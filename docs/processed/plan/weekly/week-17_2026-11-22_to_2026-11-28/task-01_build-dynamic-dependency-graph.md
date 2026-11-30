@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-dynamic-dependency-graph` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -74,13 +74,13 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#115](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/115).
-- Kết quả review: Chờ review. Code đã review bằng agent riêng, đối chiếu dữ liệu thật; các mục should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Code đã review bằng agent riêng, đối chiếu dữ liệu thật; các mục should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #115 được Bách (người phụ trách) merge ngày 30/11/2026 (merge commit `476c7f6`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-02 theo yêu cầu của Bách.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/11/2026 — cài xong module `graph/`, config `graph.v1` và `owner-map.v1`, graph validation trên 4 run train và 16 run pilot (`aiops-platform/training/evaluations/graph-validation-v1/`, README mục *Dependency graph*):
+- Cập nhật gần nhất: 30/11/2026 — đã merge PR #115 (`476c7f6`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài xong module `graph/`, config `graph.v1` và `owner-map.v1`, graph validation trên 4 run train và 16 run pilot (`aiops-platform/training/evaluations/graph-validation-v1/`, README mục *Dependency graph*):
   - Năm loại cạnh có trong schema; mọi run quan sát được `sync`, `async`, `dependency`, `auth`; `shared-resource` và `scheduler → scheduler-worker` chỉ từ thiết kế (`design_only`); cạnh auth `e25`, `e26` là cạnh thiết kế luôn có. Artifact `dependency-graph.v1` có `graph_config_version`, sha256, `graph_ref`.
   - Async quy về owner theo command catalogue (không theo span PRODUCER của relay); test với trace dựng tay gồm vòng `course → ai → course` và self-loop `notification-worker`.
   - Validation: không run nào có lỗi cấu trúc (17 `pass`, 3 `warn` vì cạnh mất do trace); coverage trace 39/44 cạnh không tính auth ở 18 run; năm cạnh chưa kích hoạt (`e08`, `e12`, `e17` × 2, `e22`) và cạnh auth thiếu đều có giải thích; không có cạnh ngoài catalogue.
