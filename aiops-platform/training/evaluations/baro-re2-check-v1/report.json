@@ -1,7 +1,7 @@
 {
   "check_version": "baro-re2-check.v1",
   "suite": "RE2-TT",
-  "config_ref": "baro.v1#baro:c4108277ba8d",
+  "config_ref": "baro.v1#baro:3b0945ed1045",
   "rcaeval_version": "1.12.3",
   "reference_main": {
     "url": "https://raw.githubusercontent.com/phamquiluan/RCAEval/1.12.3/main.py",
@@ -106,8 +106,10 @@
       "ts-travel-service_socket_2",
       "ts-travel-service_socket_3"
     ],
-    "range_requests": 3,
-    "bytes_downloaded": 136713
+    "compressed_bytes": 67258034,
+    "unpacked_bytes": 554978373,
+    "range_requests_this_run": 3,
+    "bytes_downloaded_this_run": 136713
   },
   "equality": {
     "cases": 90,
@@ -168,11 +170,11 @@
     "note": "Đủ 90 case RE2-TT"
   },
   "cost": {
-    "reference_seconds": 18.1,
-    "reference_max_rss_mb": 225.3,
-    "adapter_seconds": 53.76,
-    "adapter_max_rss_mb": 1141.5,
-    "adapter_seconds_per_case": 0.597
+    "reference_seconds": 19.13,
+    "reference_max_rss_mb": 226.2,
+    "adapter_seconds": 77.12,
+    "process_max_rss_mb": 1068.2,
+    "adapter_seconds_per_case": 0.857
   },
   "per_case": [
     {

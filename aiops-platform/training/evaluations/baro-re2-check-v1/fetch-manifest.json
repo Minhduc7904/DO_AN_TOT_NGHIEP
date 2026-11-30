@@ -998,6 +998,6 @@
       "crc32": "dc5b7216"
     }
   },
-  "range_requests": 3,
-  "bytes_downloaded": 136713
+  "unpacked_bytes": 554978373,
+  "compressed_bytes": 67258034
 }

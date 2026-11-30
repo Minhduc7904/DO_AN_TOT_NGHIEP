@@ -16,6 +16,7 @@ from .baro import (
     DEFAULT_BARO_CONFIG,
     export_matrix,
     load_baro_config,
+    require_rcaeval,
     run_incident,
 )
 from .baro import NAME as BARO_NAME
@@ -174,6 +175,7 @@ def _register_baro(sub: argparse._SubParsersAction) -> None:
 
 
 def _run_baro(args: argparse.Namespace) -> int:
+    require_rcaeval()
     config = load_baro_config(args.config).with_overrides(
         pre_seconds=args.pre_seconds, post_seconds=args.post_seconds
     )
@@ -194,7 +196,7 @@ def _run_baro(args: argparse.Namespace) -> int:
     summary = []
     for incident in record.incidents:
         started = time.perf_counter()
-        run = run_incident(incident, matrix, config, time_start)
+        run = run_incident(incident, matrix, config, time_start, record.incidents)
         seconds = time.perf_counter() - started
         result = baro_result(run, record, config, created_at, {"telemetry": telemetry})
         write_result(result, root)

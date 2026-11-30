@@ -40,6 +40,8 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
+# Bản sao nguyên văn main.py của RCAEval (ghim sha256 trong configs/baro-v1.json), không sửa.
+extend-exclude = ["tests/fixtures/rcaeval-*"]
 target-version = "py312"
 
 [tool.ruff.lint]

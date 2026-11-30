@@ -28,6 +28,7 @@ from aiops_training.evaluation.rca.rcaeval_re2 import (
     adapter_ranks,
     convert_case,
     fetch_suite,
+    reference_ranks,
 )
 from aiops_training.graph.config import TRAINING_ROOT
 from aiops_training.rca.baro import (
@@ -407,28 +408,13 @@ def _re2_case(directory: Path, rows: int = 240, inject_at: int = 120) -> Path:
     return case
 
 
-def _main_py_ranks(case: Path, length_rows: int) -> list[str]:
-    """Các bước của `process()` trong `main.py` RCAEval 1.12.3 cho `baro` (đọc CSV, bỏ
-    `_latency-50`, inf → NaN, ffill, fillna(0), `tail`/`head` theo số dòng, đổi tên latency)."""
-    import numpy as np
-    import pandas as pd
-    from RCAEval.e2e import baro
+MAIN_PY = Path(__file__).parent / "fixtures" / "rcaeval-1.12.3" / "main.py"
 
-    data = pd.read_csv(case / "simple_metrics.csv")
-    data = data.loc[:, ~data.columns.str.endswith("_latency-50")]
-    data = data.replace([np.inf, -np.inf], np.nan).ffill().fillna(0)
-    inject = int((case / "inject_time.txt").read_text().splitlines()[0].strip())
-    normal = data[data["time"] < inject].tail(length_rows)
-    anomal = data[data["time"] >= inject].head(length_rows)
-    data = pd.concat([normal, anomal], ignore_index=True)
-    data = data.rename(
-        columns={
-            c: c.replace("_latency-90", "_latency")
-            for c in data.columns
-            if c.endswith("_latency-90")
-        }
-    )
-    return baro(data, inject, dataset="re2-tt", anomalies=None, dk_select_useful=False)["ranks"]
+
+def test_main_py_fixture_is_the_pinned_file():
+    data = json.loads(DEFAULT_BARO_CONFIG.read_text(encoding="utf-8"))
+    pinned = data["implementation"]["reference_main"]["sha256"]
+    assert hashlib.sha256(MAIN_PY.read_bytes()).hexdigest() == pinned
 
 
 def test_re2_case_two_paths_give_same_ranking(tmp_path, config):
@@ -436,7 +422,12 @@ def test_re2_case_two_paths_give_same_ranking(tmp_path, config):
     case = _re2_case(tmp_path)
     small = config.with_overrides(pre_seconds=60, post_seconds=60, min_pre_seconds=30)
     got = adapter_ranks(case, tmp_path / "work", RE2_TT, small)
-    assert got == _main_py_ranks(case, 60)
+    # Loader gốc: main.py nguyên văn (fixture ghim sha256); --length 2 = 60 dòng mỗi phía.
+    reference, summary, _ = reference_ranks(
+        MAIN_PY, {"svc-b_cpu_1": case}, RE2_TT, tmp_path / "reference", 2
+    )
+    assert reference == {"svc-b_cpu_1": got}
+    assert summary == ["Avg@5-CPU:   1.0"]
     assert got[0] == "svc-b_cpu"
     artifact = tmp_path / "work" / "svc-b_cpu_1"
     manifest = json.loads((artifact / "manifest.json").read_text(encoding="utf-8"))
@@ -548,3 +539,110 @@ def test_service_metrics_use_rcaeval_evaluator():
     assert metrics["AC@3"] == 1.0
     assert metrics["Avg@5"] == pytest.approx((0.5 + 0.5 + 1 + 1 + 1) / 5)
     assert set(metrics["Avg@5_by_fault"]) == {"cpu", "mem"}
+
+
+# --- Các ca do review bổ sung ------------------------------------------------------------------
+
+
+def test_data_after_detected_at_does_not_change_scores(tmp_path, config):
+    pytest.importorskip("RCAEval")
+    matrix = export_matrix(_scenario(tmp_path), config.candidates)
+    base = run_incident(_incident(), matrix, config, T0)
+    cap = DETECTED.timestamp() - 10
+    for values in matrix.columns.values():
+        for i, moment in enumerate(matrix.times):
+            if moment > cap:
+                values[i] = 1e9
+    changed = run_incident(_incident(), matrix, config, T0)
+    assert changed.metric_scores == base.metric_scores
+
+
+def test_constant_pre_segment_column_is_dropped_by_baro():
+    """Hành vi của baro() (known_limitations): cột hằng ở đoạn trước bị bỏ dù đoạn sau tăng vọt."""
+    pytest.importorskip("RCAEval")
+    from aiops_training.rca.baro import run_baro
+
+    times = [float(t) for t in range(0, 200, 5)]
+    matrix = MetricMatrix(
+        times=times,
+        columns={
+            "course_error": [0.0 if t < 100 else 50.0 for t in times],
+            "course_cpu": [
+                0.1 + 0.01 * (i % 3) + (1.0 if t >= 100 else 0) for i, t in enumerate(times)
+            ],
+        },
+    )
+    frame, _ = prepare_frame(matrix, 100, 100, 100)
+    scores = run_baro(frame, 100)["scores"]
+    assert "course_cpu" in scores and "course_error" not in scores
+
+
+def test_all_constant_matrix_is_insufficient(config):
+    pytest.importorskip("RCAEval")
+    start = T0.timestamp()
+    times = [start + 5 * i for i in range(STEPS)]
+    matrix = MetricMatrix(times=times, columns={"identity_mem": [1.0] * STEPS})
+    run = run_incident(_incident(), matrix, config, T0)
+    assert run.insufficient and "drop_constant" in run.reason
+
+
+def test_prior_incident_is_removed_from_pre_segment(tmp_path, config):
+    pytest.importorskip("RCAEval")
+    matrix = export_matrix(_scenario(tmp_path), config.candidates)
+    prior = Incident(
+        incident_id="inc-0",
+        detected_at=T0 + timedelta(seconds=720),
+        estimated_start_time=T0 + timedelta(seconds=700),
+        symptom={},
+        resolved_at=T0 + timedelta(seconds=800),
+    )
+    alone = run_incident(_incident(), matrix, config, T0)
+    run = run_incident(_incident(), matrix, config, T0, (prior, _incident()))
+    # Mốc 700..800 s (21 mốc 5 s) bị bỏ khỏi đoạn trước.
+    assert alone.window.pre_rows - run.window.pre_rows == 21
+    result = to_result(run, _record(), config, "2026-11-30T12:00:00Z", {})
+    assert result["model"]["reference"]["excluded"] == [
+        ["2026-11-30T09:11:40Z", "2026-11-30T09:13:20Z"]
+    ]
+
+
+def test_irregular_grid_is_rejected(tmp_path, config):
+    rows = _counter("process_cpu_time_seconds_total", "identity", [0.5] * 10)
+    shifted = _counter("process_cpu_time_seconds_total", "course", [0.5] * 10)
+    for row in shifted:
+        row["timestamp"] += timedelta(seconds=2)
+    with pytest.raises(BaselineError, match="không đều"):
+        export_matrix(_write_run(tmp_path / "run", rows + shifted), config.candidates)
+
+
+def test_passthrough_rejects_duplicate_cells(tmp_path):
+    rows = [_row("cpu", "gauge", "svc-a", 0, 1.0), _row("cpu", "gauge", "svc-a", 0, 2.0)]
+    with pytest.raises(BaselineError, match="trùng"):
+        passthrough_matrix(_write_run(tmp_path / "run", rows))
+
+
+def test_fetch_suite_rejects_bad_crc_and_changed_files(tmp_path):
+    buffer = io.BytesIO()
+    content = b"time,x_cpu\n1,2\n"
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_STORED) as archive:
+        archive.writestr("RE2-TT/ts-a-service_cpu/1/simple_metrics.csv", content)
+        archive.writestr("RE2-TT/ts-a-service_cpu/1/inject_time.txt", "1\n")
+    good = buffer.getvalue()
+    bad = good.replace(content, b"time,x_cpu\n1,3\n", 1)
+    client, _ = _range_server(bad)
+    with pytest.raises(Re2CheckError, match="CRC"):
+        fetch_suite(client, _suite(bad), tmp_path / "bad")
+    client, _ = _range_server(good)
+    expected = {"files": {"RE2-TT/ts-a-service_cpu/1/simple_metrics.csv": {"sha256": "0" * 64}}}
+    with pytest.raises(Re2CheckError, match="sha256"):
+        fetch_suite(client, _suite(good), tmp_path / "good", expected=expected)
+
+
+def test_fetch_suite_limit_keeps_earlier_cases_in_cache_manifest(tmp_path):
+    payload = _zip_bytes()
+    client, _ = _range_server(payload)
+    fetch_suite(client, _suite(payload), tmp_path, limit=3)
+    run = fetch_suite(client, _suite(payload), tmp_path, limit=1)
+    assert run["cases"] == ["ts-a-service_cpu_1"]
+    saved = json.loads((tmp_path / "RE2-TT" / "fetch-manifest.json").read_text(encoding="utf-8"))
+    assert len(saved["cases"]) == 3 and len(saved["files"]) == 6

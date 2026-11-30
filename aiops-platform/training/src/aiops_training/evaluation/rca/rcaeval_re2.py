@@ -39,11 +39,15 @@ import httpx
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from ...rca.baro import BaroConfig, passthrough_matrix, prepare_frame, run_baro
+from ...rca.baro import BaroConfig, passthrough_matrix, prepare_frame, require_rcaeval, run_baro
 from ...telemetry.schema import METRIC_SCHEMA, SCHEMA_VERSION
 
 CHECK_VERSION = "baro-re2-check.v1"
 CASE_FILES = ("simple_metrics.csv", "inject_time.txt")
+RETRIES = 2
+#: main.py cắt `length × 60 // 2` dòng mỗi phía với `length` nguyên (phút): đoạn trước phải là bội
+#: của 30 s thì hai đường cắt cùng số dòng.
+LENGTH_UNIT_SECONDS = 30
 
 
 @dataclass(frozen=True)
@@ -114,9 +118,17 @@ class HttpRangeReader(io.RawIOBase):
         if wanted == 0 or self._pos >= self._size:
             return 0
         end = min(self._pos + wanted, self._size) - 1
-        response = self._client.get(
-            self._url, headers={"Range": f"bytes={self._pos}-{end}"}, follow_redirects=True
-        )
+        for attempt in range(RETRIES + 1):
+            try:
+                response = self._client.get(
+                    self._url, headers={"Range": f"bytes={self._pos}-{end}"}, follow_redirects=True
+                )
+                break
+            except httpx.TransportError:
+                # Lỗi mạng tạm thời: thử lại; hết lượt thì để lỗi gốc nổi lên.
+                if attempt == RETRIES:
+                    raise
+                time.sleep(2.0 * (attempt + 1))
         if response.status_code != 206:
             raise Re2CheckError(f"{self._url}: cần HTTP 206 cho Range, nhận {response.status_code}")
         data = response.content
@@ -141,11 +153,17 @@ def case_key(member: str) -> str:
 
 
 def fetch_suite(
-    client: httpx.Client, suite: Suite, cache: Path, limit: int | None = None
+    client: httpx.Client,
+    suite: Suite,
+    cache: Path,
+    limit: int | None = None,
+    expected: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Tải `CASE_FILES` của các case (sắp theo tên; `limit` case đầu) vào `cache/<suite>/...`.
 
-    File đã có và khớp sha256 của lần tải trước thì không tải lại.
+    File đã có và khớp sha256 của lần tải trước thì không tải lại. `expected` (fetch manifest đã
+    commit) là mốc: file nào có trong đó mà sha256 lệch thì báo lỗi (Zenodo đổi file, cache bị sửa).
+    Manifest trong cache gộp các lần tải (chạy `--limit` không làm mất case đã có).
     """
     manifest_path = cache / suite.name / "fetch-manifest.json"
     previous = (
@@ -172,27 +190,58 @@ def fetch_suite(
             entry = known.get(info.filename)
             if not (entry and target.is_file() and _sha256(target) == entry["sha256"]):
                 target.parent.mkdir(parents=True, exist_ok=True)
-                # ZipFile.read kiểm CRC-32 của file và báo lỗi nếu lệch.
-                target.write_bytes(archive.read(info))
+                try:
+                    # ZipFile.read kiểm CRC-32 của file và báo lỗi nếu lệch.
+                    target.write_bytes(archive.read(info))
+                except zipfile.BadZipFile as error:
+                    raise Re2CheckError(f"{info.filename}: {error}") from error
             files[info.filename] = {
                 "sha256": _sha256(target),
                 "size": info.file_size,
                 "crc32": f"{info.CRC:08x}",
             }
-    manifest = {
+    reference = (expected or {}).get("files", {})
+    changed = sorted(
+        name
+        for name, entry in files.items()
+        if name in reference and reference[name]["sha256"] != entry["sha256"]
+    )
+    if changed:
+        raise Re2CheckError(f"sha256 lệch fetch manifest đã commit: {changed[:5]}")
+    merged = {name: entry for name, entry in known.items() if (cache / name).is_file()} | files
+    common = {
         "suite": suite.name,
         "url": suite.url,
         "zip_size": suite.size,
         "zip_md5_published": suite.md5,
         "zip_md5_verified": False,
-        "cases": cases,
-        "files": files,
-        "range_requests": reader.requests,
-        "bytes_downloaded": reader.bytes_read,
     }
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    return manifest
+    manifest_path.write_text(
+        json.dumps(
+            {
+                **common,
+                "cases": sorted({case_key(name) for name in merged}),
+                "files": dict(sorted(merged.items())),
+                "unpacked_bytes": sum(entry["size"] for entry in merged.values()),
+                "compressed_bytes": sum(
+                    info.compress_size for info in members if info.filename in merged
+                ),
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return {
+        **common,
+        "cases": cases,
+        "files": files,
+        "compressed_bytes": sum(info.compress_size for info in selected),
+        "unpacked_bytes": sum(info.file_size for info in selected),
+        "range_requests_this_run": reader.requests,
+        "bytes_downloaded_this_run": reader.bytes_read,
+    }
 
 
 def case_dirs(cache: Path, suite: Suite, cases: list[str]) -> dict[str, Path]:
@@ -224,6 +273,9 @@ def convert_case(case_dir: Path, out_dir: Path, run_id: str) -> Path:
     seconds = table["time"].to_numpy(dtype=float)
     data = table.drop(columns=[name for name in ("time", "time.1") if name in table.columns])
     names = list(data.columns)
+    odd = [name for name in names if "_" not in name]
+    if odd:
+        raise Re2CheckError(f"{case_dir}: cột {odd[:3]} không có dạng <service>_<chỉ số>")
     rows = len(table)
     total = rows * len(names)
     # Thứ tự cột của CSV rồi thời gian: chuyển vị ma trận rồi trải phẳng.
@@ -299,17 +351,26 @@ def fetch_main(client: httpx.Client, url: str, sha256: str, target: Path) -> Pat
 
 
 def reference_ranks(
-    main_py: Path, cache: Path, suite: Suite, workdir: Path, length_minutes: int
+    main_py: Path,
+    cases: dict[str, Path],
+    suite: Suite,
+    workdir: Path,
+    length_minutes: int,
 ) -> tuple[dict[str, list[str]], list[str], float]:
-    """Chạy `main.py` gốc trong `workdir` (dữ liệu ở `data/RE2/<suite>` trỏ tới cache).
+    """Chạy `main.py` gốc trong `workdir`: `data/RE2/<suite>/<service>_<lỗi>/<n>/` chỉ chứa (link
+    tới) file của các case được chọn, nên `main.py` chạy đúng tập case của lần kiểm.
 
     Trả ranking theo case (`output/results/<case>.json`), các dòng `Avg@5-*` của stdout và thời gian
-    chạy.
+    chạy (gồm khởi động Python và import).
     """
     if workdir.exists():
         shutil.rmtree(workdir)
-    (workdir / "data" / "RE2").mkdir(parents=True)
-    os.symlink((cache / suite.name).resolve(), workdir / "data" / "RE2" / suite.name)
+    root = workdir / "data" / "RE2" / suite.name
+    for case_dir in cases.values():
+        target = root / case_dir.parent.name / case_dir.name
+        target.mkdir(parents=True)
+        for name in CASE_FILES:
+            os.symlink((case_dir / name).resolve(), target / name)
     shutil.copy(main_py, workdir / "main.py")
     started = time.perf_counter()
     completed = subprocess.run(
@@ -380,17 +441,23 @@ def run_check(
     main_sha256: str,
     cache: Path,
     limit: int | None = None,
+    expected: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    fetched = fetch_suite(client, suite, cache, limit)
+    require_rcaeval()
+    # main.py lấy length phút tổng, chia đôi mỗi phía (length * 60 // 2 dòng 1 giây).
+    if config.pre_seconds != config.post_seconds:
+        raise Re2CheckError("main.py chỉ hỗ trợ đoạn trước = đoạn sau")
+    if config.pre_seconds % LENGTH_UNIT_SECONDS:
+        raise Re2CheckError(
+            f"pre_seconds phải là bội của {LENGTH_UNIT_SECONDS} s để main.py cắt cùng số dòng"
+        )
+    length_minutes = int(2 * config.pre_seconds // 60)
+    fetched = fetch_suite(client, suite, cache, limit, expected)
     cases = fetched["cases"]
     dirs = case_dirs(cache, suite, cases)
     main_py = fetch_main(client, main_url, main_sha256, cache / "rcaeval-main" / "main.py")
-    # main.py lấy length phút tổng, chia đôi mỗi phía (length * 60 // 2 dòng 1 giây).
-    length_minutes = int(round((config.pre_seconds + config.post_seconds) / 60))
-    if config.pre_seconds != config.post_seconds:
-        raise Re2CheckError("main.py chỉ hỗ trợ đoạn trước = đoạn sau")
     reference, stdout_summary, reference_seconds = reference_ranks(
-        main_py, cache, suite, cache / "reference-run", length_minutes
+        main_py, dirs, suite, cache / "reference-run", length_minutes
     )
     reference_rss = _max_rss_mb(resource.RUSAGE_CHILDREN)
     started = time.perf_counter()
@@ -399,7 +466,8 @@ def run_check(
         shutil.rmtree(work)
     adapter = {key: adapter_ranks(dirs[key], work, suite, config) for key in cases}
     adapter_seconds = time.perf_counter() - started
-    adapter_rss = _max_rss_mb(resource.RUSAGE_SELF)
+    # Đỉnh RSS của cả tiến trình kiểm (gồm đọc zip, HTTP), không riêng adapter.
+    process_rss = _max_rss_mb(resource.RUSAGE_SELF)
     from RCAEval.benchmark.scoring import service_ranks
 
     mismatches = []
@@ -465,7 +533,7 @@ def run_check(
             "reference_seconds": round(reference_seconds, 2),
             "reference_max_rss_mb": reference_rss,
             "adapter_seconds": round(adapter_seconds, 2),
-            "adapter_max_rss_mb": adapter_rss,
+            "process_max_rss_mb": process_rss,
             "adapter_seconds_per_case": round(adapter_seconds / max(1, len(cases)), 3),
         },
         "per_case": per_case,

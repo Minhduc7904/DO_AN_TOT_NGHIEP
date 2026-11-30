@@ -54,6 +54,7 @@ from ..telemetry.window import parse_utc
 from .baselines import BaselineError, Incident, IncidentRecord, _iso
 from .candidates import load_candidate_set
 from .schema import SCHEMA_VERSION, CandidateSet
+from .simplerca import prior_incidents
 
 DEFAULT_BARO_CONFIG = TRAINING_ROOT / "configs" / "baro-v1.json"
 NAME = "baro"
@@ -87,6 +88,8 @@ class BaroConfig:
             "min_pre_seconds": self.min_pre_seconds,
             "step_seconds": self.step_seconds,
             "dk_select_useful": False,
+            "warmup_seconds": FeatureConfig().warmup_s,
+            "exclude_prior_incidents": True,
             "rcaeval_version": self.rcaeval_version,
             "noise_filter_version": self.noise_filter_version,
         }
@@ -139,8 +142,25 @@ def load_baro_config(path: Path = DEFAULT_BARO_CONFIG) -> BaroConfig:
         evidence_per_candidate=int(params.get("evidence_per_candidate", 3)),
         noise_filter_version=data["inputs"]["noise_filter_version"],
     )
+    if config.noise_filter_version != NoiseFilter().version:
+        raise BaselineError(
+            f"{path}: noise_filter_version {config.noise_filter_version}, feature pipeline có "
+            f"{NoiseFilter().version}"
+        )
     config.validate()
     return config
+
+
+def require_rcaeval() -> None:
+    """Báo lỗi rõ ngay đầu lệnh khi chưa cài nhóm dependency `baro` (pandas, RCAEval)."""
+    try:
+        import pandas  # noqa: F401
+        from RCAEval.e2e.baro import baro  # noqa: F401
+    except ImportError as error:
+        raise BaroUnavailable(
+            f"Chưa cài nhóm dependency baro ({error}): chạy `uv sync --group baro` trong "
+            "aiops-platform/training"
+        ) from error
 
 
 # --- Ma trận metric -------------------------------------------------------------------------------
@@ -155,17 +175,26 @@ class MetricMatrix:
 
 
 def column_service(column: str) -> str:
-    """Service của cột `<service>_<chỉ số>`; như `to_service` của RCAEval (phần trước dấu `_`)."""
+    """Service của cột `<service>_<chỉ số>`: phần trước dấu `_` như `to_service` của RCAEval (không
+    gộp đuôi `-db`; candidate của testbed không có đuôi này)."""
     return column.split("_", 1)[0]
 
 
-def _grid(index: dict[str, Any], end: float | None) -> list[float]:
+def _grid(index: dict[str, Any], end: float | None, step: float) -> list[float]:
+    """Hợp các mốc mẫu; phải là lưới đều đúng `step` (export dùng một `query_range` step cho mọi
+    metric), không thì nhãn `(t − step, t]` sai nên báo lỗi."""
     times: set[float] = set()
     for groups in index.values():
         for items in groups.values():
             for item in items:
                 times.update(item.times)
-    return sorted(t for t in times if end is None or t <= end)
+    grid = sorted(t for t in times if end is None or t <= end)
+    gaps = {round(b - a, 6) for a, b in zip(grid, grid[1:], strict=False)}
+    if gaps - {round(step, 6)}:
+        raise BaselineError(
+            f"Mốc metric không đều {step} s (khoảng cách {sorted(gaps)[:5]}): kiểm step của export"
+        )
+    return grid
 
 
 def _per_step(
@@ -213,7 +242,7 @@ def export_matrix(
     manifest = json.loads((artifact_dir / "manifest.json").read_text(encoding="utf-8"))
     time_start = parse_utc(manifest["time_start"]).timestamp()
     index = load_metric_index(artifact_dir, time_start, step_s=step_seconds, noise=noise)
-    grid = _grid(index, end)
+    grid = _grid(index, end, step_seconds)
     matrix = MetricMatrix(times=grid)
     step = step_seconds
 
@@ -300,10 +329,11 @@ def passthrough_matrix(artifact_dir: Path) -> MetricMatrix:
     rows = encoded.indices.to_numpy()
     grid = np.unique(moments)
     data = np.full((len(encoded.dictionary), len(grid)), np.nan)
-    # Null (ô rỗng) thành NaN rồi None; trùng (cột, thời điểm) thì dòng sau thắng.
-    data[rows, np.searchsorted(grid, moments)] = (
-        table.column("value").to_numpy(zero_copy_only=False).astype(float)
-    )
+    positions = np.searchsorted(grid, moments)
+    if len(np.unique(rows.astype(np.int64) * len(grid) + positions)) != len(rows):
+        raise BaselineError(f"{artifact_dir}: trùng (cột, thời điểm) trong metrics.parquet")
+    # Null (ô rỗng) thành NaN rồi None.
+    data[rows, positions] = table.column("value").to_numpy(zero_copy_only=False).astype(float)
     matrix = MetricMatrix(times=(grid / 1e9).tolist())
     for name, series in zip(encoded.dictionary.to_pylist(), data, strict=True):
         matrix.columns[name] = [None if math.isnan(v) else v for v in series.tolist()]
@@ -322,6 +352,8 @@ class FrameWindow:
     post_rows: int
     #: Đoạn trước ngắn hơn `pre_seconds` (đầu run hoặc warmup).
     truncated: bool
+    #: Khoảng của incident trước đã bỏ khỏi đoạn trước.
+    excluded: tuple[tuple[float, float], ...] = ()
 
 
 def prepare_frame(
@@ -331,6 +363,7 @@ def prepare_frame(
     post_seconds: float,
     floor: float | None = None,
     cap: float | None = None,
+    exclude: tuple[tuple[float, float], ...] = (),
 ) -> tuple[Any, FrameWindow]:
     """DataFrame cho `baro()`, làm đúng các bước của `process()` trong `main.py` RCAEval 1.12.3:
 
@@ -339,7 +372,7 @@ def prepare_frame(
     `inject_time`; đổi `_latency-90` → `_latency`. `main.py` cắt theo **số dòng** với dữ liệu 1 giây
     (`length × 60 // 2` dòng mỗi phía); ở đây cắt theo **thời gian** (bằng nhau khi lưới đều 1 s).
     `floor` (hết warmup) chặn đầu đoạn trước; `cap` (mốc dữ liệu có ở `detected_at`) chặn cuối đoạn
-    sau.
+    sau; dòng của đoạn trước nằm trong `exclude` (khoảng `[đầu, cuối]` của incident trước) bị bỏ.
     """
     import numpy as np
     import pandas as pd
@@ -364,6 +397,8 @@ def prepare_frame(
     if cap is not None:
         post_end = min(post_end, cap)
     normal = data[(data["time"] < inject_time) & (data["time"] >= pre_start)]
+    for low, high in exclude:
+        normal = normal[(normal["time"] < low) | (normal["time"] > high)]
     anomal = data[(data["time"] >= inject_time) & (data["time"] < post_end)]
     frame = pd.concat([normal, anomal], ignore_index=True)
     frame = frame.rename(
@@ -380,6 +415,7 @@ def prepare_frame(
         pre_rows=len(normal),
         post_rows=len(anomal),
         truncated=inject_time - pre_start < pre_seconds,
+        excluded=tuple(exclude),
     )
     return frame, window
 
@@ -430,7 +466,7 @@ def ranking(
         else:
             best[service] = score
     known = sorted(
-        (s for s in candidates.order if s in best and math.isfinite(best[s])),
+        (s for s in candidates.order if s in best),
         key=lambda s: (-best[s], candidates.position(s)),
     )
     rest = [s for s in candidates.order if s not in known]
@@ -442,7 +478,10 @@ def run_incident(
     matrix: MetricMatrix,
     config: BaroConfig,
     time_start: datetime,
+    others: tuple[Incident, ...] = (),
 ) -> BaroRun:
+    """BARO trên một incident. `others`: incident cùng record; khoảng `[onset, resolved_at]` của
+    incident phát hiện trước bị bỏ khỏi đoạn trước như đoạn tham chiếu của SimpleRCA."""
     inject = incident.estimated_start_time.timestamp()
     floor = (time_start + timedelta(seconds=FeatureConfig().warmup_s)).timestamp()
     # Mẫu metric có thời điểm t chỉ chắc có trong Prometheus sau t + độ trễ thu thập.
@@ -454,21 +493,33 @@ def run_incident(
         config.post_seconds,
         floor=floor,
         cap=cap + 1e-6,
+        exclude=tuple(
+            (low.timestamp(), high.timestamp()) for low, high in prior_incidents(incident, others)
+        ),
     )
-    if inject - window.pre_start < config.min_pre_seconds or window.pre_rows == 0:
+    # Đếm theo dòng thật (export có khoảng trống, incident trước bị bỏ), không theo thời gian.
+    if window.pre_rows * config.step_seconds < config.min_pre_seconds:
         return BaroRun(incident, window, {}, True, "đoạn trước ngắn hơn min_pre_seconds")
     if window.post_rows == 0:
         return BaroRun(
             incident, window, {}, True, "không có dữ liệu sau inject_time trước detected_at"
         )
     out = run_baro(frame, inject)
-    return BaroRun(incident, window, dict(out["scores"]), False)
+    scores = dict(out["scores"])
+    bad = sorted(column for column, score in scores.items() if not math.isfinite(score))
+    if bad:
+        raise BaselineError(f"{incident.incident_id}: baro() trả điểm không hữu hạn ở {bad[:5]}")
+    if not any(column_service(column) in config.candidates.order for column in scores):
+        # Mọi cột bị drop_constant bỏ: thứ tự chỉ còn là tie-break, không phải kết luận (mục 18.1).
+        return BaroRun(incident, window, {}, True, "không còn metric nào sau drop_constant")
+    return BaroRun(incident, window, scores, False)
 
 
 def _evidence(service: str, columns: list[tuple[str, float]], run: BaroRun) -> list[dict[str, Any]]:
     window = {
         "start": _iso(datetime.fromtimestamp(run.window.inject_time, tz=UTC)),
-        "end": _iso(run.incident.detected_at),
+        # Mốc cuối có dữ liệu ở đoạn sau (detected_at − độ trễ thu thập, hoặc inject + post).
+        "end": _iso(datetime.fromtimestamp(math.floor(run.window.post_end), tz=UTC)),
     }
     items = []
     for column, score in columns:
@@ -517,6 +568,13 @@ def to_result(
                 "start": _iso(datetime.fromtimestamp(window.pre_start, tz=UTC)),
                 "end": _iso(datetime.fromtimestamp(window.inject_time, tz=UTC)),
                 "rows": window.pre_rows,
+                "excluded": [
+                    [
+                        _iso(datetime.fromtimestamp(low, tz=UTC)),
+                        _iso(datetime.fromtimestamp(high, tz=UTC)),
+                    ]
+                    for low, high in window.excluded
+                ],
                 "truncated": window.truncated,
             },
             "analysis_rows": window.post_rows,
