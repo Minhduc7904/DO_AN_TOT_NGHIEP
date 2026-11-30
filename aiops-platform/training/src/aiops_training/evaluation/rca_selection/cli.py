@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 COMMANDS = ("select-rca-baselines",)
-ACTIONS = ("setup", "prepare", "score", "select", "freeze", "graph", "report", "compare", "all")
+ACTIONS = ("setup", "prepare", "score", "select", "graph", "freeze", "report", "compare", "all")
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -56,7 +56,7 @@ def dispatch(args: argparse.Namespace) -> int:
         "report": lambda: {"tables": str(write_tables(ctx))},
         "compare": lambda: compare(ctx, args.against),
     }
-    order = ["setup", "prepare", "score", "select", "freeze", "graph", "report"]
+    order = ["setup", "prepare", "score", "select", "graph", "freeze", "report"]
     if args.action == "compare" and args.against is None:
         raise SystemExit("compare cần --against")
     for action in order if args.action == "all" else [args.action]:

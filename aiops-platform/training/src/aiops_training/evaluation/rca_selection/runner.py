@@ -1,8 +1,9 @@
 """Chọn tham số baseline RCA trên validation theo `rca-candidates.v1` (evaluation-protocol-v1 mục
 6.1.4; task-08 tuần 17).
 
-Thứ tự: `setup` → `prepare` → `score` (27 tổ hợp và hai mốc tham chiếu) → `select` → `freeze`
-→ `graph` → `report`. Cơ chế giống `select-detectors` (task-06 tuần 16):
+Thứ tự: `setup` → `prepare` → `score` (27 tổ hợp và hai mốc tham chiếu) → `select` → `graph`
+→ `freeze` → `report` (graph chạy trước freeze vì freeze ghi vào `configs/`, làm code bẩn).
+Cơ chế giống `select-detectors` (task-06 tuần 16):
 
 - mọi lần chấm chạy trên commit chứa merge commit của PR khai báo `rca-candidates.v1` (PR #121),
   code training không có thay đổi chưa commit, cùng nội dung code với lúc `setup`;
@@ -91,7 +92,7 @@ class Context:
         self.ledger = Ledger(self.out_dir / "ledger.jsonl")
 
     def code(self) -> dict[str, Any]:
-        return scoring_code(self.training_root, self.required_commit)
+        return scoring_code(self.training_root, self.required_commit, "rca-candidates.v1")
 
     def validation_runs(self) -> list[str]:
         return [s.run_id for s in slots_from_dataset(self.dataset, "validation") if s.run_id]
@@ -118,12 +119,19 @@ class Context:
         return self.training_root / self.detector_config["selected"]["fused"]["artifact"]
 
     def rel(self, path: Path) -> str:
-        try:
-            return str(path.resolve().relative_to(self.training_root.resolve()))
-        except ValueError:
-            return str(path)
+        """Đường dẫn theo gốc training; ngoài đó thì theo gốc repo (dataset manifest), để ledger
+        không phụ thuộc checkout."""
+        resolved = path.resolve()
+        for base, prefix in ((self.training_root, ""), (self.training_root.parents[1], "<repo>/")):
+            try:
+                return prefix + str(resolved.relative_to(base.resolve()))
+            except ValueError:
+                continue
+        return str(path)
 
     def path(self, rel: str) -> Path:
+        if rel.startswith("<repo>/"):
+            return self.training_root.parents[1] / rel.removeprefix("<repo>/")
         return self.training_root / rel
 
 
@@ -210,7 +218,17 @@ def _require_setup(ctx: Context) -> dict[str, Any]:
         raise SelectionError("Chưa chạy setup: ledger chưa có dòng setup")
     entry = entries[0]
     current = input_hashes(ctx)
-    changed = sorted(name for name, value in current.items() if entry.get(name) != value)
+
+    def identity(value: Any) -> Any:
+        # So nội dung (sha256, version, dataset_id), không so đường dẫn: chạy lại từ checkout khác
+        # vẫn dùng được ledger đã commit.
+        if isinstance(value, dict) and "sha256" in value:
+            return {k: v for k, v in value.items() if k != "path"}
+        return value
+
+    changed = sorted(
+        name for name, value in current.items() if identity(entry.get(name)) != identity(value)
+    )
     if changed:
         raise SelectionError(
             f"Đầu vào đã đổi so với lúc setup: {changed}; bắt đầu ledger mới (thư mục kết quả mới)"
@@ -327,8 +345,36 @@ def _run_combination(ctx: Context, combo: Combination, results: Path) -> None:
         _run_cli(args + _flags(combo))
 
 
-def _check_binding(predictions: Path, expected_ref: str, model_name: str) -> list[Path]:
+def _refuse_orphan(ctx: Context, variant: str) -> None:
+    """Artifact đã ghi mà ledger chưa có `score` (dừng giữa `_record_score`): số đã ra đĩa, không
+    chấm lại âm thầm; xóa tay kèm ghi chú nếu thật sự cần."""
+    path = ctx.out_dir / "scores" / f"{variant}.json"
+    if path.exists():
+        raise LedgerError(f"{path} có sẵn nhưng ledger không có dòng score: không ghi đè")
+
+
+def _expected_incidents(ctx: Context) -> set[str]:
+    return {
+        f"{record.run_id}/{incident.incident_id}"
+        for record in (
+            load_incident_record(ctx.incident_record("fused", run)) for run in ctx.validation_runs()
+        )
+        for incident in record.incidents
+    }
+
+
+def _check_binding(
+    ctx: Context, predictions: Path, expected_ref: str, model_name: str
+) -> list[Path]:
+    """Mỗi incident fused của run validation có đúng một prediction, đúng tổ hợp."""
     files = sorted(path for path in predictions.glob("*/*.json") if path.name != "manifest.json")
+    found = {f"{path.parent.name}/{path.stem}" for path in files}
+    expected = _expected_incidents(ctx)
+    if found != expected:
+        raise SelectionError(
+            f"{predictions}: prediction không khớp incident (thiếu {sorted(expected - found)[:3]}, "
+            f"thừa {sorted(found - expected)[:3]})"
+        )
     for path in files:
         model = _read_json(path)["model"]
         if model["config_ref"] != expected_ref or model["name"] != model_name:
@@ -402,42 +448,44 @@ def score(ctx: Context, combo: Combination) -> dict[str, Any]:
     if not ctx.ledger.find("prepare"):
         raise SelectionError("Chưa chạy prepare")
     _, expected_ref = apply(combo)
+    _refuse_orphan(ctx, combo.variant)
     ctx.ledger.append(
         "score_started",
         combination_id=combo.combination_id,
         config_ref=expected_ref,
         code_commit=code["commit"],
     )
-    results = ctx.work_dir / "results"
-    stale = results / combo.variant
-    if stale.exists():
-        # Lần chấm trước dừng giữa chừng (có score_started, không có score): làm lại từ đầu.
-        shutil.rmtree(stale)
-    _run_combination(ctx, combo, results)
-    model_name = (
-        combo.baseline
-        if combo.baseline in INTERNAL
-        else {
-            "base-manual-auto": "base-manual-auto",
-            "simplerca": "simplerca",
-            "baro": "baro",
-        }[combo.baseline]
-    )
-    _check_binding(results / combo.variant, expected_ref, model_name)
-    artifact = _evaluate(ctx, combo.variant, _analyst_kind(ctx, combo.baseline), code)
-    return _record_score(
-        ctx,
-        {
-            "baseline": combo.baseline,
-            "combination_id": combo.combination_id,
-            "tie_rank": combo.tie_rank,
-            "overrides": dict(combo.overrides),
-            "config_ref": expected_ref,
-        },
-        combo.variant,
-        artifact,
-        code,
-    )
+    try:
+        results = ctx.work_dir / "results"
+        stale = results / combo.variant
+        if stale.exists():
+            # Kết quả trung gian của lần chấm đã ghi score_failed: làm lại từ đầu.
+            shutil.rmtree(stale)
+        _run_combination(ctx, combo, results)
+        # model.name của mọi baseline là tên baseline.
+        _check_binding(ctx, results / combo.variant, expected_ref, combo.baseline)
+        artifact = _evaluate(ctx, combo.variant, _analyst_kind(ctx, combo.baseline), code)
+        return _record_score(
+            ctx,
+            {
+                "baseline": combo.baseline,
+                "combination_id": combo.combination_id,
+                "tie_rank": combo.tie_rank,
+                "overrides": dict(combo.overrides),
+                "config_ref": expected_ref,
+            },
+            combo.variant,
+            artifact,
+            code,
+        )
+    except Exception as error:
+        ctx.ledger.append(
+            "score_failed",
+            combination_id=combo.combination_id,
+            error=f"{type(error).__name__}: {error}"[:2000],
+            code_commit=code["commit"],
+        )
+        raise
 
 
 def _reference_results(ctx: Context, variant: str, kind: str) -> None:
@@ -527,11 +575,7 @@ def score_all(ctx: Context) -> list[dict[str, Any]]:
 
 
 def select_all(ctx: Context) -> dict[str, Any]:
-    setup_entry = _require_setup(ctx)
-    lineage = (
-        setup_entry["detection_artifact"]["sha256"],
-        setup_entry["evaluation_config"]["sha256"],
-    )
+    _require_setup(ctx)
     selections = {}
     for baseline in BASELINES:
         scored = []
@@ -540,13 +584,23 @@ def select_all(ctx: Context) -> dict[str, Any]:
             if not entries:
                 raise SelectionError(f"{combo.combination_id} chưa chấm")
             entry = entries[-1]
+            started = len(ctx.ledger.find("score_started", combination_id=combo.combination_id))
+            failed = len(ctx.ledger.find("score_failed", combination_id=combo.combination_id))
+            if len(entries) != 1 or started != failed + 1:
+                raise SelectionError(
+                    f"{combo.combination_id}: ledger có {len(entries)} score, {started} "
+                    f"score_started, {failed} score_failed"
+                )
             artifact = _read_json(
                 _verified(ctx, entry["artifact"], entry["artifact_sha256"], combo.combination_id)
             )
-            run_set = tuple(sorted(row["run_id"] for row in artifact["runs"]))
-            scored.append(
-                Scored(combo, entry["n"], entry["top1_hits"], entry["mrr"], (*lineage, run_set))
+            lineage = artifact["lineage"]
+            key = (
+                lineage["detection_artifact"]["sha256"],
+                lineage["evaluation_config"]["sha256"],
+                tuple(sorted(row["run_id"] for row in artifact["runs"])),
             )
+            scored.append(Scored(combo, entry["n"], entry["top1_hits"], entry["mrr"], key))
         table = select(ctx.candidates, baseline, scored)
         doc = {
             "baseline": baseline,
@@ -649,16 +703,25 @@ def graph(ctx: Context) -> dict[str, Any]:
     """Graph cả run và graph validation với catalogue v2 cho run validation (không đọc ground
     truth; không phải lần chấm)."""
     out = ctx.out_dir / "graph-validation"
-    if not (out / "summary.json").exists():
-        _run_cli(
-            [
-                "validate-graph",
-                *(str(ctx.telemetry(run)) for run in ctx.validation_runs()),
-                "--out-dir",
-                str(out),
-            ]
-        )
-    return {"dir": ctx.rel(out)}
+    recorded = ctx.ledger.find("graph")
+    if recorded:
+        _verified(ctx, recorded[-1]["summary"], recorded[-1]["sha256"], "graph")
+        return recorded[-1]
+    code = ctx.code()  # graph artifact ghi commit; code bẩn thì từ chối như lần chấm
+    if out.exists():
+        shutil.rmtree(out)
+    _run_cli(
+        [
+            "validate-graph",
+            *(str(ctx.telemetry(run)) for run in ctx.validation_runs()),
+            "--out-dir",
+            str(out),
+        ]
+    )
+    summary = out / "summary.json"
+    return ctx.ledger.append(
+        "graph", summary=ctx.rel(summary), sha256=sha256_file(summary), code_commit=code["commit"]
+    )
 
 
 # --- so lượt tái lập ----------------------------------------------------------------------------

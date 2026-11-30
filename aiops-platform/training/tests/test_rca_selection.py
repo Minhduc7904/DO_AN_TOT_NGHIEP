@@ -4,6 +4,7 @@ chiếu, kiểm đầu vào đã ghim, so lượt tái lập. Không chấm run 
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,6 @@ import pytest
 import aiops_training.evaluation.rca_selection.runner as runner
 from aiops_training.evaluation.detector_selection.ledger import Ledger
 from aiops_training.evaluation.rca.rca_candidates import BASELINES, apply
-from aiops_training.evaluation.rca.references import constant_ranking
 from aiops_training.rca.schema import ranking_violations, schema_errors
 
 
@@ -35,54 +35,82 @@ def test_flags_match_cli_options_of_each_baseline(ctx):
                 assert float(getattr(args, key)) == float(value), (combo.combination_id, key)
 
 
-def test_binding_rejects_results_of_another_combination(ctx, tmp_path):
+def _record(tmp_path: Path, run: str = "run-1", incident: str = "inc-1") -> Path:
+    path = tmp_path / f"incidents-{run}.json"
+    path.write_text(
+        json.dumps(
+            {
+                "run_id": run,
+                "detector": "fused",
+                "window_seconds": 30,
+                "generated_at": "2026-11-30T12:00:00Z",
+                "incidents": [
+                    {
+                        "incident_id": incident,
+                        "detected_at": "2026-11-30T09:16:00Z",
+                        "estimated_start_time": "2026-11-30T09:15:00Z",
+                        "first_symptom": {"service": "course"},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_binding_rejects_other_combination_and_missing_predictions(ctx, monkeypatch, tmp_path):
+    record = _record(tmp_path)
+    monkeypatch.setattr(runner.Context, "validation_runs", lambda self: ["run-1"])
+    monkeypatch.setattr(runner.Context, "incident_record", lambda self, d, r: record)
     combo = ctx.candidates.combinations("simplerca")[1]
     _, ref = apply(combo)
+    with pytest.raises(runner.SelectionError, match="thiếu"):
+        runner._check_binding(ctx, tmp_path / "pred", ref, "simplerca")  # không có file nào
     run = tmp_path / "pred" / "run-1"
     run.mkdir(parents=True)
     (run / "inc-1.json").write_text(
         json.dumps({"model": {"config_ref": ref, "name": "simplerca"}}), encoding="utf-8"
     )
-    runner._check_binding(tmp_path / "pred", ref, "simplerca")
+    runner._check_binding(ctx, tmp_path / "pred", ref, "simplerca")
     _, other = apply(ctx.candidates.combinations("simplerca")[0])
     with pytest.raises(runner.SelectionError, match="config_ref"):
-        runner._check_binding(tmp_path / "pred", other, "simplerca")
+        runner._check_binding(ctx, tmp_path / "pred", other, "simplerca")
 
 
-def test_reference_results_are_valid_and_constant_follows_tie_break(ctx, monkeypatch, tmp_path):
-    record = {
-        "run_id": "run-1",
-        "detector": "fused",
-        "window_seconds": 30,
-        "generated_at": "2026-11-30T12:00:00Z",
-        "incidents": [
-            {
-                "incident_id": "inc-1",
-                "detected_at": "2026-11-30T09:16:00Z",
-                "estimated_start_time": "2026-11-30T09:15:00Z",
-                "first_symptom": {"service": "course"},
-            }
-        ],
-    }
-    path = tmp_path / "incidents.json"
-    path.write_text(json.dumps(record), encoding="utf-8")
+def test_reference_results_are_valid_and_deterministic(ctx, monkeypatch, tmp_path):
+    record = _record(tmp_path)
     monkeypatch.setattr(runner.Context, "validation_runs", lambda self: ["run-1"])
-    monkeypatch.setattr(runner.Context, "incident_record", lambda self, d, r: path)
+    monkeypatch.setattr(runner.Context, "incident_record", lambda self, d, r: record)
     candidates = ctx.evaluation_config.candidates
-    for variant, kind in runner.REFERENCES.items():
-        runner._reference_results(ctx, variant, kind)
-        result = json.loads(
-            (ctx.work_dir / "results" / variant / "run-1" / "inc-1.json").read_text("utf-8")
-        )
+
+    def order(variant: str) -> list[str]:
+        path = ctx.work_dir / "results" / variant / "run-1" / "inc-1.json"
+        result = json.loads(path.read_text("utf-8"))
         assert schema_errors(result) == []
         assert ranking_violations(result, candidates) == []
-    constant = json.loads(
-        (ctx.work_dir / "results" / "constant-reference" / "run-1" / "inc-1.json").read_text(
-            "utf-8"
-        )
-    )
-    order = [entry["candidate"]["service"] for entry in constant["ranking"]]
-    assert order == constant_ranking(candidates)
+        return [entry["candidate"]["service"] for entry in result["ranking"]]
+
+    for variant, kind in runner.REFERENCES.items():
+        runner._reference_results(ctx, variant, kind)
+    # Mốc hằng là thứ tự khai báo của service-candidates.v1 (mục 18.1).
+    assert order("constant-reference") == [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker",
+    ]
+    first = order("random-reference")
+    assert sorted(first) == sorted(candidates.order)
+    shutil.rmtree(ctx.work_dir / "results" / "random-reference")
+    runner._reference_results(ctx, "random-reference", runner.REFERENCES["random-reference"])
+    assert order("random-reference") == first  # cùng seed, cùng incident: cùng hoán vị
 
 
 def test_declared_inputs_are_checked(ctx):
@@ -120,3 +148,69 @@ def test_compare_reports_different_predictions(ctx, tmp_path):
     write(tmp_path / "third", "b")
     result = runner.compare(ctx, tmp_path / "third")
     assert not result["predictions_identical"] and result["selections_identical"]
+
+
+def _setup_ledger(ctx, code_tree: str = "tree-a"):
+    ctx.ledger.append(
+        "setup", code={"commit": "c", "code_tree": code_tree}, **runner.input_hashes(ctx)
+    )
+
+
+def test_score_reads_back_and_refuses_changed_code_or_orphan(ctx, monkeypatch, tmp_path):
+    combo = ctx.candidates.combinations("baro")[0]
+    artifact = tmp_path / "artifact.json"
+    artifact.write_text("{}", encoding="utf-8")
+    _setup_ledger(ctx)
+    entry = ctx.ledger.append(
+        "score",
+        combination_id=combo.combination_id,
+        artifact=str(artifact),
+        artifact_sha256=runner.sha256_file(artifact),
+    )
+    assert runner.score(ctx, combo) == entry  # không chấm lại
+    artifact.write_text("{ }", encoding="utf-8")
+    with pytest.raises(runner.LedgerError, match="sha256"):
+        runner.score(ctx, combo)
+    other = ctx.candidates.combinations("baro")[1]
+    monkeypatch.setattr(runner.Context, "code", lambda self: {"commit": "d", "code_tree": "b"})
+    with pytest.raises(runner.LedgerError, match="Code đã đổi"):
+        runner.score(ctx, other)
+    monkeypatch.setattr(runner.Context, "code", lambda self: {"commit": "d", "code_tree": "tree-a"})
+    ctx.ledger.append("prepare", anomalies_sha256={})
+    orphan = ctx.out_dir / "scores" / f"{other.variant}.json"
+    orphan.parent.mkdir(parents=True)
+    orphan.write_text("{}", encoding="utf-8")
+    with pytest.raises(runner.LedgerError, match="không ghi đè"):
+        runner.score(ctx, other)
+
+
+def test_setup_ignores_dataset_path_but_not_content(ctx):
+    _setup_ledger(ctx)
+    lines = ctx.ledger.path.read_text("utf-8").splitlines()
+    entry = json.loads(lines[0])
+    entry["dataset_manifest"]["path"] = "/khác/dataset-v0.json"
+    ctx.ledger.path.write_text(json.dumps(entry) + "\n", encoding="utf-8")
+    runner._require_setup(ctx)
+    entry["dataset_manifest"]["sha256"] = "0" * 64
+    ctx.ledger.path.write_text(json.dumps(entry) + "\n", encoding="utf-8")
+    with pytest.raises(runner.SelectionError, match="dataset_manifest"):
+        runner._require_setup(ctx)
+
+
+def test_select_refuses_missing_combination(ctx):
+    _setup_ledger(ctx)
+    with pytest.raises(runner.SelectionError, match="chưa chấm"):
+        runner.select_all(ctx)
+
+
+def test_frozen_config_reproduces_selected_config_refs(ctx):
+    frozen = json.loads((runner.TRAINING_ROOT / "configs" / "rca-e2-v1.json").read_text("utf-8"))
+    assert set(frozen["baselines"]) == set(BASELINES)
+    for baseline, entry in frozen["baselines"].items():
+        combo = next(
+            c
+            for c in ctx.candidates.combinations(baseline)
+            if c.combination_id == entry["combination_id"]
+        )
+        assert dict(combo.overrides) == entry["overrides"]
+        assert apply(combo)[1] == entry["config_ref"], baseline
