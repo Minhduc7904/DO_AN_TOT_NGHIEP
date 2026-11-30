@@ -1204,6 +1204,10 @@ Bản đầu (ADR-002) mô tả baseline đọc dashboard và trace "theo đư�
 - Ngưỡng chọn trace "chậm", số trace xem tối đa, cách chuyển span tìm được thành ranking là tham số; chọn trên validation, version hóa (`rca_config_version`) và freeze trước final test (mục 6.3).
 - Đây là baseline chặt: nó không phải "người thật" và không đại diện cho mọi cách chẩn đoán thủ công; thử nghiệm người (15.3) từng được dự kiến bù giới hạn này nhưng đã ra khỏi kế hoạch, nên giới hạn được ghi thẳng trong báo cáo.
 
+> **Đã cài và chốt (30/11/2026, task-04 tuần 17; Bách giao agent quyết theo best practice):** `base-manual-auto.v1` (`aiops-platform/training/src/aiops_training/rca/manual.py`, `configs/base-manual-auto-v1.json`).
+> - "Span CLIENT lỗi hoặc chậm **sâu nhất**" được cài là span CLIENT sâu nhất trên **nhánh lỗi/chậm** của cây span. Nhánh gồm span lỗi, span chậm hơn `slow_threshold_ms`, hoặc span chiếm ít nhất `dominant_fraction` (mặc định 0,5) thời lượng của span cha đang nằm trên nhánh. Lý do: span cha luôn dài hơn span con, nên ngưỡng tuyệt đối đơn thuần dừng ở span vượt ngưỡng nông nhất; đi theo phần thời gian chiếm ưu thế là cách SRE đọc waterfall. Không gian chọn của `dominant_fraction` khai báo ở `rca-candidates.v1`.
+> - Nhật ký thao tác E4 nằm trong trường `operation_log` của `RcaIncidentResult` v0 (trường thêm, không đổi nghĩa trường cũ, nên không bump `rca_result_schema_version`; ghi ở catalogue case mục 5.2). Bước tìm trace không tính là artifact; "kết luận đúng ở artifact thứ mấy" do harness tính (artifact mà từ đó tới hết candidate dẫn đầu luôn đúng).
+
 Hai mốc tham chiếu bắt buộc (ADR-006, ADR-007 mục 5): **constant ranking** theo thứ tự tie-break và **random ranking** (kỳ vọng Top-1 = 1/10, mục 18.4), để biết một kết quả Top-K cao có cần telemetry hay không. Thêm baseline **ngưỡng tĩnh** của blueprint (xếp service theo số tín hiệu vượt ngưỡng cố định) vào bảng chính E2.
 
 ### 15.2.1. Baseline đã công bố: SimpleRCA và BARO (ADR-007, E2)

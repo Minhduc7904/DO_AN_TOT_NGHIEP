@@ -36,6 +36,7 @@
   - Task-07 viết khi interface và tham số của task-03 đến task-06 đã rõ. Nó phải nằm trên `main` **trước mọi lần chấm RCA trên validation** (protocol mục 6.1.2: không gian ứng viên commit trước lần chạy validation đầu tiên dùng nó).
   - Task-08 cần task-01 đến task-07.
 - Rủi ro:
+  - **Baseline mạnh, ít chỗ cho ranker đề xuất (ghi 30/11/2026, số đo trên 4 fault run pilot, chỉ kiểm code):** `base-manual-auto` Top-1 4/4; Max anomaly, Graph-aware simple Top-1 3/4, Top-3 4/4; Earliest anomaly, ngưỡng tĩnh, SimpleRCA Top-1 3/4. Lý do: bốn case MVP có lỗi nằm ngay ở service gốc và span lỗi/chậm của nguyên nhân nằm trong trace (protocol mục 15.1, ADR-007). Mọi baseline dựa trên điểm bất thường trượt C3 vì `ai-worker` đứng trên `ai` (owner-level đúng). Hướng cho tuần 18: ranker nhắm vào phân biệt owner (C3), telemetry suy giảm (RQ4/E3), chất lượng evidence và lời giải thích; báo cáo nguyên trạng nếu baseline ngang engine.
   - **Validation rất nhỏ cho RCA:** 4 fault run, một mỗi case; Top-1 chỉ có 5 mức (0/4 tới 4/4). Bộ case MVP có bốn root cause khác nhau (`course`, `ai`, `media`, `identity`) nên ranking hằng tốt nhất đạt 25% Top-1 và 75% Top-3 (protocol mục 18.4). Validation chỉ dùng để chọn; nhiều tổ hợp sẽ hòa và luật hòa khai báo trước quyết định.
   - **Đánh giá RCA phụ thuộc phát hiện:** chỉ incident matched mới có RCA; ở validation, 4 detector E1 đều khớp 4/4 nên chưa thấy tác động, nhưng end-to-end trên test phải dùng semantic miss (mục 18.6).
   - **Owner khác `service.name`:** bằng chứng C3 nằm ở `ai-worker` trong khi ground truth ghi `ai`, C4 ở `media-worker`/`gateway → media` trong khi ground truth ghi `media` (blueprint mục 11.3). Bảng quy về chủ sở hữu ảnh hưởng trực tiếp tới Top-1.
@@ -45,6 +46,10 @@
 - Quyết định cần chốt:
   - Detector nào nuôi incident cho RCA (đề xuất: fused, theo blueprint mục 9.7) được khai báo ở task-07.
 - Quyết định đã chốt:
+  - **Luật "nhánh lỗi/chậm" của `base-manual-auto`, trường `operation_log` và rủi ro baseline mạnh** (Bách giao agent quyết theo best practice, chốt ngày 30/11/2026):
+    - Giữ luật đi theo nhánh lỗi/chậm (`dominant_fraction`) để "sâu nhất" của protocol mục 15.2 không dừng ở span vượt ngưỡng nông nhất; ghi ở protocol mục 15.2, không gian chọn ở task-07.
+    - Giữ `operation_log` là trường thêm của `RcaIncidentResult` v0, không bump phiên bản schema; ghi ở catalogue case mục 5.2.
+    - Ghi rủi ro baseline mạnh (dưới đây) làm đầu vào cho bảng task tuần 18; không đổi case hay baseline để tạo khoảng cách.
   - **Giữ tương quan incident theo thời gian** của `incident-e1.v1`; graph chỉ dùng cho RCA. Bách giao agent chọn theo best practice, chốt ngày 25/11/2026. Lý do:
     - **Cô lập đóng góp của graph cho RQ2.** Protocol mục 11 yêu cầu so sánh severity-only với graph-aware trên **cùng incident artifact**, chỉ thay phần graph. Nếu incident đã gộp theo graph thì phía "severity-only" cũng nhận incident do graph quyết định, nên không còn tách được đóng góp của graph.
     - **Campaign có đúng một fault mỗi run.** Lợi ích chính của gộp theo graph là tách các incident độc lập xảy ra cùng lúc, mà kịch bản này không có. Trên validation, mỗi fault run cho đúng một incident ở cả 4 detector (detection-validation-report-v1 mục 7).
