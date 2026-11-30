@@ -244,7 +244,7 @@ Nguyên tắc:
 
 Đây là đề xuất để mảng AI xác nhận; đổi định dạng hoặc nơi lưu chỉ cần cập nhật mục này và `rca_result_schema_version`.
 
-> **Đã cài (30/11/2026, task-02 tuần 17):** định dạng giữ nguyên (mỗi incident một file JSON bất biến kèm `manifest.json`), schema v0 không đổi. Vị trí thêm một tầng analysis variant: `aiops-platform/training/results/<analysis_variant_id>/<run_id>/<incident_id>.json`, để nhiều phương pháp chấm trên cùng run không ghi đè nhau (`evaluation/rca/results.py`, `configs/rca-evaluation-v1.json`).
+> **Đã cài (30/11/2026, task-02 tuần 17):** định dạng giữ nguyên (mỗi incident một file JSON bất biến kèm `manifest.json`), schema v0 không đổi. Vị trí thêm một tầng analysis variant: `aiops-platform/training/results/<analysis_variant_id>/<run_id>/<incident_id>.json`, để nhiều phương pháp chấm trên cùng run không ghi đè nhau (`aiops_training/rca/results.py`, dùng chung cho bên sinh kết quả và harness; `configs/rca-evaluation-v1.json`).
 
 ---
 

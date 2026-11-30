@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_build-internal-rca-baselines` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -55,10 +55,10 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 
 ## Definition of Done
 
-- [ ] Bốn baseline xuất `RcaIncidentResult` hợp lệ theo harness của task-02 (đủ 10 candidate, tie-break đúng).
-- [ ] Test trên incident và điểm dựng tay cho từng baseline, gồm hòa điểm, candidate không có điểm, vòng trên graph.
-- [ ] Graph-aware simple chỉ khác Max anomaly ở thành phần graph (test kiểm khi tắt graph thì ranking trùng Max anomaly).
-- [ ] Chạy end-to-end trên run pilot (không phải validation) để kiểm code chạy đúng; test, lint đạt.
+- [x] Bốn baseline xuất `RcaIncidentResult` hợp lệ theo harness của task-02 (đủ 10 candidate, tie-break đúng).
+- [x] Test trên incident và điểm dựng tay cho từng baseline, gồm hòa điểm, candidate không có điểm, vòng trên graph.
+- [x] Graph-aware simple chỉ khác Max anomaly ở thành phần graph (test kiểm khi tắt graph thì ranking trùng Max anomaly).
+- [x] Chạy end-to-end trên run pilot (không phải validation) để kiểm code chạy đúng; test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -71,5 +71,14 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 25/11/2026 — lập card.
-- Ghi chú/tồn đọng: Không có.
+- Cập nhật gần nhất: 30/11/2026 — cài xong gói `rca/` (README `aiops-platform/training`, mục *Baseline RCA nội bộ và ngưỡng tĩnh*), config `rca-baselines.v1`, lệnh `rca-baselines`:
+  - Bốn baseline xuất `RcaIncidentResult` hợp lệ theo harness task-02 (đủ 10 candidate, tie-break đúng); `analyst_kind` `rca_engine` cho ba baseline nội bộ (phân biệt bằng `model.name`), `static_threshold_baseline` cho ngưỡng tĩnh.
+  - Test trên incident và điểm dựng tay cho từng baseline: hòa điểm, candidate không điểm, nhiều candidate im lặng, quy tín hiệu `gateway`, cửa sổ phân tích, graph có vòng và giới hạn độ dài đường.
+  - Graph-aware simple với `propagation_weight = 0` cho ranking và điểm trùng Max anomaly (test trên điểm dựng tay và `run_baseline`; reviewer kiểm thêm trên 4 incident pilot).
+  - Chạy end-to-end trên bản sao 5 run pilot (fused, `detector-e1.v1`, `incident-e1.v1`) rồi chấm bằng `evaluate-rca`: Top-1 0,75 cho cả bốn, 0 run `diagnostic_only`. 288 test và ruff đạt.
+  - Schema `RcaIncidentResult`, lưu kết quả và candidate set chuyển từ `evaluation/rca/` sang `rca/` để bên sinh kết quả không import evaluator.
+  - Code review bằng agent riêng: không có must-fix; 7 should-fix (chiều `propagation_path`, onset từ episode sau `detected_at`, lineage `config_ref`, evidence của Earliest và ngưỡng tĩnh, kiểm tham số, đếm cửa sổ gateway hai lần) và các nit đã sửa. Chạy end-to-end cũng bắt được lỗi làm tròn điểm làm sai tie-break, đã sửa.
+- Ghi chú/tồn đọng:
+  - Tham số còn mở (`lookback_seconds`, `max_path_length`, `propagation_weight`, `graph_window_seconds`) đưa vào tập ứng viên của task-07.
+  - Lan truyền theo `normalized_call_count` chia điểm triệu chứng của `gateway` theo tỉ lệ lưu lượng (điểm yếu đã biết của luật đơn giản, blueprint mục 12.5); proposed ranker xử lý ở tuần 18.
+  - Evidence truy về bảng anomalies; truy về span/log làm cùng evidence aggregation tuần 18.

@@ -70,6 +70,7 @@ class BaselineConfig:
     graph_config: GraphConfig
     baselines: dict[str, dict[str, Any]]
     evidence_per_candidate: int
+    candidates_sha256: str = ""
 
     def parameters(self, name: str) -> dict[str, Any]:
         """Tham số hiệu lực của baseline (vào `model.parameters` và `config_ref`)."""
@@ -86,8 +87,24 @@ class BaselineConfig:
             )
         return params
 
+    def lineage(self) -> dict[str, str]:
+        """sha256 các config quyết định kết quả: luật baseline, owner-map, candidate set, graph."""
+        return {
+            "rca_config_sha256": self.sha256,
+            "owner_map_version": self.owner_map.version,
+            "owner_map_sha256": self.owner_map.sha256,
+            "candidate_set_version": self.candidates.version,
+            "candidates_sha256": self.candidates_sha256,
+            "graph_config_version": self.graph_config.version,
+            "graph_config_sha256": self.graph_config.sha256,
+        }
+
     def config_ref(self, name: str) -> str:
-        encoded = json.dumps(self.parameters(name), sort_keys=True).encode()
+        """`<rca_config_version>#<baseline>:<sha>`; sha băm tham số hiệu lực và lineage config, nên
+        đổi owner-map, luật hay tham số mà không bump version vẫn ra config_ref khác."""
+        encoded = json.dumps(
+            {"parameters": self.parameters(name), "lineage": self.lineage()}, sort_keys=True
+        ).encode()
         return f"{self.version}#{name}:{hashlib.sha256(encoded).hexdigest()[:12]}"
 
     def with_overrides(self, **overrides: Any) -> BaselineConfig:
@@ -97,7 +114,7 @@ class BaselineConfig:
         for key, value in overrides.items():
             if value is not None:
                 baselines[GRAPH_AWARE][key] = value
-        return BaselineConfig(
+        updated = BaselineConfig(
             version=self.version,
             sha256=self.sha256,
             lookback_seconds=self.lookback_seconds if lookback is None else float(lookback),
@@ -106,18 +123,32 @@ class BaselineConfig:
             graph_config=self.graph_config,
             baselines=baselines,
             evidence_per_candidate=self.evidence_per_candidate,
+            candidates_sha256=self.candidates_sha256,
         )
+        updated.validate()
+        return updated
+
+    def validate(self) -> None:
+        params = self.parameters(GRAPH_AWARE)
+        if self.lookback_seconds < 0:
+            raise BaselineError("lookback_seconds phải >= 0")
+        if params["max_path_length"] < 1:
+            raise BaselineError("max_path_length phải >= 1")
+        if params["propagation_weight"] < 0:
+            raise BaselineError("propagation_weight phải >= 0")
+        if params["graph_window_seconds"] <= 0:
+            raise BaselineError("graph_window_seconds phải > 0")
 
 
 def load_baseline_config(path: Path = DEFAULT_RCA_BASELINES_CONFIG) -> BaselineConfig:
     raw = path.read_bytes()
     data = json.loads(raw)
-    candidates, _ = load_candidate_set(TRAINING_ROOT / data["candidates_config"])
+    candidates, candidates_sha = load_candidate_set(TRAINING_ROOT / data["candidates_config"])
     if set(data["baselines"]) != set(BASELINES):
         raise BaselineError(f"{path}: baselines phải là {list(BASELINES)}")
     if data["baselines"][GRAPH_AWARE]["edge_types"] != ["sync"]:
         raise BaselineError(f"{path}: Graph-aware simple chỉ dùng cạnh sync (blueprint mục 12.6)")
-    return BaselineConfig(
+    config = BaselineConfig(
         version=data["rca_config_version"],
         sha256=hashlib.sha256(raw).hexdigest(),
         lookback_seconds=float(data["window"]["lookback_seconds"]),
@@ -126,7 +157,10 @@ def load_baseline_config(path: Path = DEFAULT_RCA_BASELINES_CONFIG) -> BaselineC
         graph_config=load_graph_config(TRAINING_ROOT / data["graph_config"]),
         baselines=data["baselines"],
         evidence_per_candidate=int(data["evidence"]["per_candidate"]),
+        candidates_sha256=candidates_sha,
     )
+    config.validate()
+    return config
 
 
 # --- Đầu vào ---------------------------------------------------------------------------------
@@ -205,8 +239,9 @@ def load_anomalies(path: Path) -> Anomalies:
 class Incident:
     incident_id: str
     detected_at: datetime
+    #: Onset ước lượng chỉ từ episode đã mở tới `detected_at` (xem `causal_start`).
     estimated_start_time: datetime
-    first_symptom: dict[str, Any] | None
+    symptom: dict[str, Any]
 
 
 @dataclass(frozen=True)
@@ -217,6 +252,7 @@ class IncidentRecord:
     detector: str
     generated_at: str | None
     anomalies_sha256: str | None
+    window_seconds: float | None
     incidents: tuple[Incident, ...]
 
 
@@ -229,15 +265,46 @@ def load_incident_record(path: Path) -> IncidentRecord:
         detector=data["detector"],
         generated_at=data.get("generated_at"),
         anomalies_sha256=(data.get("lineage") or {}).get("anomalies_sha256"),
-        incidents=tuple(
-            Incident(
-                incident_id=item["incident_id"],
-                detected_at=parse_utc(item["detected_at"]),
-                estimated_start_time=parse_utc(item["estimated_start_time"]),
-                first_symptom=item.get("first_symptom"),
-            )
-            for item in data["incidents"]
-        ),
+        window_seconds=data.get("window_seconds"),
+        incidents=tuple(causal_incident(item) for item in data["incidents"]),
+    )
+
+
+def causal_incident(item: dict[str, Any]) -> Incident:
+    """Incident nhìn từ thời điểm `detected_at`.
+
+    `estimated_start_time` và `first_symptom` của incident record tính trên cả nhóm episode, kể cả
+    episode mở sau `detected_at` (cửa sổ tương quan). Baseline chỉ được dùng thông tin có tới
+    `detected_at`, nên onset và triệu chứng đầu lấy từ episode có `opened_at <= detected_at`; không
+    có episode (record cũ) thì dùng trường của incident.
+    """
+    detected = parse_utc(item["detected_at"])
+    episodes = [
+        episode
+        for episode in item.get("episodes") or []
+        if parse_utc(episode["opened_at"]) <= detected
+    ]
+    if episodes:
+        first = min(
+            episodes,
+            key=lambda episode: (parse_utc(episode["estimated_start_time"]), episode["service"]),
+        )
+        start = parse_utc(first["estimated_start_time"])
+        signal = (first.get("evidence_key") or "").split("@", 1)[0] or None
+        symptom = {"service": first["service"], "signal": signal, "first_seen": _iso(start)}
+    else:
+        start = parse_utc(item["estimated_start_time"])
+        first_symptom = item.get("first_symptom") or {}
+        symptom = {
+            "service": first_symptom.get("service"),
+            "signal": first_symptom.get("signal"),
+            "first_seen": first_symptom.get("window_start"),
+        }
+    return Incident(
+        incident_id=item["incident_id"],
+        detected_at=detected,
+        estimated_start_time=start,
+        symptom=symptom,
     )
 
 
@@ -270,6 +337,21 @@ def attribute(row: AnomalyRow, config: BaselineConfig) -> str | None:
     if row.service == "gateway":
         return gateway_candidate(row.top_key, config.owner_map)
     return None
+
+
+def static_candidates(row: AnomalyRow, config: BaselineConfig) -> dict[str, set[str]]:
+    """Candidate → khóa vượt ngưỡng của một cửa sổ (mọi `evidence_keys`; gateway quy theo khóa)."""
+    found: dict[str, set[str]] = defaultdict(set)
+    if not row.flagged:
+        return found
+    for key in row.evidence_keys:
+        if row.service in config.candidates.order:
+            found[row.service].add(key)
+        elif row.service == "gateway":
+            candidate = gateway_candidate(key, config.owner_map)
+            if candidate is not None:
+                found[candidate].add(key)
+    return found
 
 
 def window_rows(
@@ -321,22 +403,16 @@ def static_threshold_scores(rows: list[AnomalyRow], config: BaselineConfig) -> d
     """Số khóa tín hiệu khác nhau vượt ngưỡng; mọi candidate có điểm (0 khi không vượt)."""
     keys: dict[str, set[str]] = defaultdict(set)
     for row in rows:
-        if not row.flagged:
-            continue
-        for key in row.evidence_keys:
-            if row.service in config.candidates.order:
-                keys[row.service].add(key)
-            elif row.service == "gateway":
-                candidate = gateway_candidate(key, config.owner_map)
-                if candidate is not None:
-                    keys[candidate].add(key)
+        for candidate, found in static_candidates(row, config).items():
+            keys[candidate] |= found
     return {candidate: float(len(keys.get(candidate, ()))) for candidate in config.candidates.order}
 
 
 @dataclass
 class Propagation:
     scores: dict[str, float] = field(default_factory=dict)
-    #: Đường đóng góp lớn nhất tới mỗi candidate (u → … → s), để ghi `propagation_path`.
+    #: Đường đóng góp lớn nhất của mỗi candidate, theo chiều lan của lỗi: từ candidate s (callee,
+    #: nguồn) tới triệu chứng u (caller), như `propagation_path` của catalogue mục 5.2.
     best_path: dict[str, list[str]] = field(default_factory=dict)
 
 
@@ -383,15 +459,23 @@ def propagate(
                     stack.append((source, weight_product, route))
         result.scores[target] = total
         if best[1]:
-            result.best_path[target] = best[1]
+            result.best_path[target] = list(reversed(best[1]))
     return result
 
 
-def node_scores(rows: list[AnomalyRow]) -> tuple[dict[str, float], set[str]]:
-    """Điểm Max anomaly theo service thô (kể cả `gateway`) và tập service có cửa sổ vượt."""
+def node_scores(
+    rows: list[AnomalyRow], config: BaselineConfig
+) -> tuple[dict[str, float], set[str]]:
+    """Điểm Max anomaly theo service thô (kể cả `gateway`) và tập service có cửa sổ vượt.
+
+    Cửa sổ của `gateway` đã quy về candidate phía sau (qua `top_key` cạnh) đã nằm trong điểm của
+    candidate đó, nên không lan truyền lại (tránh đếm một triệu chứng hai lần, blueprint mục 12.5).
+    """
     scores: dict[str, float] = {}
     affected: set[str] = set()
     for row in rows:
+        if row.service == "gateway" and attribute(row, config) is not None:
+            continue
         value = _row_value(row)
         if value is not None:
             scores[row.service] = max(scores.get(row.service, -math.inf), value)
@@ -452,16 +536,29 @@ def rank(scores: dict[str, float], candidates: CandidateSet) -> list[tuple[str, 
 
 
 def _evidence(
-    rows: list[AnomalyRow], candidate: str, config: BaselineConfig, detector: str, artifact: str
+    name: str,
+    rows: list[AnomalyRow],
+    candidate: str,
+    config: BaselineConfig,
+    detector: str,
+    artifact: str,
 ) -> list[dict[str, Any]]:
-    mine = [row for row in rows if row.flagged and attribute(row, config) == candidate]
-    mine.sort(
-        key=lambda row: (
-            -(math.inf if row.silent else (row.score if row.score is not None else -math.inf)),
-            row.window_start,
-            row.service,
+    """Cửa sổ vượt ngưỡng tạo ra điểm của candidate, theo đúng luật của từng baseline: Earliest
+    lấy cửa sổ vượt sớm nhất; ngưỡng tĩnh lấy cửa sổ có khóa được đếm; còn lại lấy điểm cao nhất."""
+    if name == STATIC_THRESHOLD:
+        mine = [row for row in rows if candidate in static_candidates(row, config)]
+    else:
+        mine = [row for row in rows if row.flagged and attribute(row, config) == candidate]
+    if name == EARLIEST_ANOMALY:
+        mine.sort(key=lambda row: (row.window_start, row.service))
+    else:
+        mine.sort(
+            key=lambda row: (
+                -(math.inf if row.silent else (row.score if row.score is not None else -math.inf)),
+                row.window_start,
+                row.service,
+            )
         )
-    )
     items = []
     for row in mine[: config.evidence_per_candidate]:
         signal = "telemetry_silent" if row.silent else row.top_signal
@@ -533,9 +630,13 @@ def run_baseline(
     elif name == STATIC_THRESHOLD:
         scores = static_threshold_scores(rows, config)
     else:
+        params = config.parameters(GRAPH_AWARE)
+        base = max_anomaly_scores(rows, config)
+        if params["propagation_weight"] == 0:
+            # Tắt graph: đúng ranking và điểm của Max anomaly, không dựng graph.
+            return BaselineRun(name, incident, start, rank(base, config.candidates), rows)
         if telemetry_dir is None:
             raise BaselineError("Graph-aware simple cần thư mục telemetry để dựng graph")
-        params = config.parameters(GRAPH_AWARE)
         graph = build_graph(
             telemetry_dir,
             config.graph_config,
@@ -553,11 +654,9 @@ def run_baseline(
             and edge["observed"]
             and edge["normalized_call_count"] is not None
         ]
-        nodes, affected = node_scores(rows)
+        nodes, affected = node_scores(rows, config)
         propagation = propagate(edges, nodes, affected, targets, params["max_path_length"])
-        scores = graph_aware_scores(
-            max_anomaly_scores(rows, config), propagation, params["propagation_weight"], targets
-        )
+        scores = graph_aware_scores(base, propagation, params["propagation_weight"], targets)
         paths = propagation.best_path
     return BaselineRun(
         name=name,
@@ -579,7 +678,6 @@ def to_result(
     telemetry_dir: Path | None,
     created_at: str,
 ) -> dict[str, Any]:
-    first = run.incident.first_symptom or {}
     artifact = anomalies.path.name
     return {
         "rca_result_schema_version": SCHEMA_VERSION,
@@ -596,17 +694,14 @@ def to_result(
             "config_ref": config.config_ref(run.name),
             "parameters": config.parameters(run.name),
             "detector": anomalies.detector,
+            "lineage": config.lineage(),
             "inputs": {
                 "incident_record_sha256": record.sha256,
                 "anomalies": artifact,
                 "anomalies_sha256": anomalies.sha256,
             },
         },
-        "symptom": {
-            "service": first.get("service"),
-            "signal": first.get("signal"),
-            "first_seen": first.get("window_start"),
-        },
+        "symptom": dict(run.incident.symptom),
         "ranking": [
             {
                 "rank": position + 1,
@@ -614,11 +709,23 @@ def to_result(
                 "score": score,
                 "mechanism": None,
                 "propagation_path": run.paths.get(service, []),
-                "evidence": _evidence(run.rows, service, config, anomalies.detector, artifact),
+                "evidence": _evidence(
+                    run.name, run.rows, service, config, anomalies.detector, artifact
+                ),
             }
             for position, (service, score) in enumerate(run.ranking)
         ],
     }
+
+
+def check_lookback(record: IncidentRecord, config: BaselineConfig) -> None:
+    """Onset ước lượng nằm trong cửa sổ đầu tiên vượt ngưỡng; lookback ngắn hơn một cửa sổ thì
+    cửa sổ đó (bắt đầu trước onset) bị loại khỏi cửa sổ phân tích."""
+    if record.window_seconds is not None and config.lookback_seconds < float(record.window_seconds):
+        raise BaselineError(
+            f"lookback_seconds {config.lookback_seconds} < độ dài cửa sổ {record.window_seconds} s "
+            "của incident record: mất cửa sổ vượt ngưỡng đầu tiên"
+        )
 
 
 def check_inputs(record: IncidentRecord, anomalies: Anomalies, name: str) -> None:

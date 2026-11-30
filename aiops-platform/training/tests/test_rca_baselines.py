@@ -27,12 +27,15 @@ from aiops_training.rca.baselines import (
     MAX_ANOMALY,
     STATIC_THRESHOLD,
     BaselineError,
+    causal_incident,
     check_inputs,
+    check_lookback,
     graph_aware_scores,
     load_anomalies,
     load_baseline_config,
     load_incident_record,
     max_anomaly_scores,
+    node_scores,
     propagate,
     rank,
     run_baseline,
@@ -266,7 +269,8 @@ def test_propagate_handles_cycles_and_path_length():
     two = propagate(edges, scores, {"gateway", "a"}, ("a", "b"), max_path_length=2)
     # L = 2: b thêm gateway → a → b = 0,5 × 1 × 10 = 5; a không đi vòng a → b → a.
     assert two.scores == {"a": 5.0, "b": 7.0}
-    assert two.best_path["b"] == ["gateway", "a", "b"]
+    # Chiều lan của lỗi: từ candidate (callee) tới triệu chứng (caller), catalogue mục 5.2.
+    assert two.best_path["b"] == ["b", "a", "gateway"]
     many = propagate(edges, scores, {"gateway", "a"}, ("a", "b"), max_path_length=10)
     assert many.scores == two.scores
     # Node im lặng đóng góp điểm hữu hạn lớn nhất.
@@ -327,10 +331,10 @@ def test_graph_aware_builds_real_graph(tmp_path, config):
     # identity = 0,5 + 0,5 × 0,25 × 8 = 1,5.
     assert scores["course"] == pytest.approx(3.5)
     assert scores["identity"] == pytest.approx(1.5)
-    assert run.paths["course"] == ["gateway", "course"]
+    assert run.paths["course"] == ["course", "gateway"]
     result = to_result(run, record, anomalies, config, telemetry_dir=telemetry, created_at="x")
     assert result["model"]["graph_ref"] == run.graph_ref
-    assert result["ranking"][0]["propagation_path"] == ["gateway", "course"]
+    assert result["ranking"][0]["propagation_path"] == ["course", "gateway"]
     with pytest.raises(BaselineError):
         run_baseline(GRAPH_AWARE, record.incidents[0], anomalies, config)
 
@@ -430,3 +434,156 @@ def test_rca_package_never_reads_ground_truth_or_evaluation():
         assert not any("ground_truth" in name or "evaluation" in name for name in imported), path
         for word in ("ground-truth.json", "root_cause_service", "fault_start", "fault_type"):
             assert word not in text, (path, word)
+
+
+# --- Các ca do review bổ sung ------------------------------------------------------------------
+
+
+def test_causal_incident_ignores_episodes_opened_after_detection():
+    item = {
+        "incident_id": "inc",
+        "detected_at": "2026-11-30T09:10:00Z",
+        "estimated_start_time": "2026-11-30T09:05:00Z",
+        "first_symptom": {
+            "service": "media",
+            "signal": "x",
+            "window_start": "2026-11-30T09:05:00Z",
+        },
+        "episodes": [
+            {
+                "service": "gateway",
+                "evidence_key": "edge.error_ratio@gateway|gateway-course",
+                "opened_at": "2026-11-30T09:10:00Z",
+                "estimated_start_time": "2026-11-30T09:09:00Z",
+            },
+            # Mở sau detected_at (cửa sổ tương quan) nhưng onset sớm hơn: không được dùng.
+            {
+                "service": "media",
+                "evidence_key": "service.error_rate@media",
+                "opened_at": "2026-11-30T09:12:00Z",
+                "estimated_start_time": "2026-11-30T09:05:00Z",
+            },
+        ],
+    }
+    incident = causal_incident(item)
+    assert incident.estimated_start_time == T0 + timedelta(minutes=9)
+    assert incident.symptom == {
+        "service": "gateway",
+        "signal": "edge.error_ratio",
+        "first_seen": "2026-11-30T09:09:00Z",
+    }
+
+
+def test_evidence_follows_each_baseline_rule(inputs, config, tmp_path):
+    record, anomalies, _ = inputs
+    early = to_result(
+        run_baseline(EARLIEST_ANOMALY, record.incidents[0], anomalies, config),
+        record,
+        anomalies,
+        config,
+        telemetry_dir=None,
+        created_at="x",
+    )
+    identity = next(e for e in early["ranking"] if e["candidate"]["service"] == "identity")
+    # Earliest: cửa sổ vượt sớm nhất của identity (450 s, qua gateway-identity-token) đứng đầu,
+    # trước cửa sổ im lặng 470 s dù im lặng có điểm cao hơn.
+    assert identity["evidence"][0]["window"]["start"] == "2026-11-30T09:07:30Z"
+    rows = [
+        row(
+            "gateway",
+            450,
+            5.0,
+            key="edge.error_ratio@gateway|gateway-identity-token",
+            evidence=(
+                "edge.error_ratio@gateway|gateway-identity-token",
+                "edge.error_ratio@gateway|gateway-media",
+            ),
+            detector="static",
+        )
+    ]
+    static_path = write_anomalies(tmp_path / "s" / "anomalies-static.parquet", rows)
+    static = load_anomalies(static_path)
+    static_record = load_incident_record(write_record(tmp_path / "s.json", static_path, "static"))
+    result = to_result(
+        run_baseline(STATIC_THRESHOLD, static_record.incidents[0], static, config),
+        static_record,
+        static,
+        config,
+        telemetry_dir=None,
+        created_at="x",
+    )
+    media = next(e for e in result["ranking"] if e["candidate"]["service"] == "media")
+    # media có điểm 1 từ khóa gateway-media nên phải có bằng chứng là cửa sổ đó.
+    assert media["score"] == 1.0 and len(media["evidence"]) == 1
+
+
+def test_parameters_are_validated(config, inputs):
+    for overrides in (
+        {"max_path_length": 0},
+        {"propagation_weight": -0.1},
+        {"lookback_seconds": -1},
+        {"graph_window_seconds": 0},
+    ):
+        with pytest.raises(BaselineError):
+            config.with_overrides(**overrides)
+    record, _, _ = inputs
+    record_30 = record.__class__(**{**record.__dict__, "window_seconds": 30})
+    check_lookback(record_30, config)
+    with pytest.raises(BaselineError, match="lookback"):
+        check_lookback(record_30, config.with_overrides(lookback_seconds=15))
+
+
+def test_config_ref_tracks_config_lineage(config):
+    import dataclasses
+
+    changed = dataclasses.replace(config, sha256="0" * 64)
+    assert changed.config_ref(MAX_ANOMALY) != config.config_ref(MAX_ANOMALY)
+    assert config.lineage()["owner_map_version"] == "owner-map.v1"
+
+
+def test_graph_off_skips_graph_and_gateway_not_counted_twice(inputs, config):
+    record, anomalies, _ = inputs
+    off = config.with_overrides(propagation_weight=0.0)
+    run = run_baseline(GRAPH_AWARE, record.incidents[0], anomalies, off)
+    assert run.graph_ref is None and run.paths == {}
+    assert run.ranking == run_baseline(MAX_ANOMALY, record.incidents[0], anomalies, config).ranking
+    _, rows = window_rows(anomalies, record.incidents[0], config.lookback_seconds)
+    nodes, affected = node_scores(rows, config)
+    # Cửa sổ gateway trên cạnh (đã quy về notification, identity) không lan truyền lại; chỉ cửa sổ
+    # service.error_rate của gateway (20,0) còn ở node gateway.
+    assert nodes["gateway"] == 20.0
+
+
+def test_several_silent_candidates_tie_by_tie_break(tmp_path, config):
+    rows = [
+        row("ai", 470, None, silent=True),
+        row("course", 470, None, silent=True),
+        row("media", 470, 4.0, key="service.error_rate@media"),
+    ]
+    path = write_anomalies(tmp_path / "anomalies-fused.parquet", rows)
+    record = load_incident_record(write_record(tmp_path / "i.json", path))
+    run = run_baseline(MAX_ANOMALY, record.incidents[0], load_anomalies(path), config)
+    assert run.ranking[:3] == [("course", 5.0), ("ai", 5.0), ("media", 4.0)]
+
+
+def test_cli_checks_everything_before_writing(tmp_path, capsys):
+    fused = write_anomalies(tmp_path / "anomalies-fused.parquet", SCENARIO)
+    record = write_record(tmp_path / "incidents-fused.json", fused)
+    out = tmp_path / "results"
+    args = ["rca-baselines", "--incidents", str(record), "--anomalies", str(fused)]
+    assert (
+        main(
+            [
+                *args,
+                "--out-root",
+                str(out),
+                "--baseline",
+                "max-anomaly",
+                "--baseline",
+                "graph-aware-simple",
+            ]
+        )
+        == 2
+    )
+    assert "--telemetry" in capsys.readouterr().err
+    assert not out.exists()

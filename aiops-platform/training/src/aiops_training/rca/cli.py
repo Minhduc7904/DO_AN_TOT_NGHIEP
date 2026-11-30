@@ -17,6 +17,7 @@ from .baselines import (
     STATIC_THRESHOLD,
     BaselineError,
     check_inputs,
+    check_lookback,
     load_anomalies,
     load_baseline_config,
     load_incident_record,
@@ -45,13 +46,19 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
     parser.add_argument("--config", type=Path, default=DEFAULT_RCA_BASELINES_CONFIG)
     parser.add_argument("--out-root", type=Path, required=True, help="Ví dụ results/")
-    parser.add_argument("--variant-suffix", default="", help="Thêm vào tên thư mục variant")
+    parser.add_argument(
+        "--variant-suffix",
+        default="",
+        help="Thêm vào tên thư mục variant; giá trị bắt đầu bằng '-' viết --variant-suffix=-w0",
+    )
     parser.add_argument("--lookback-seconds", type=float)
     parser.add_argument("--max-path-length", type=int)
     parser.add_argument("--propagation-weight", type=float)
     parser.add_argument("--graph-window-seconds", type=float)
     parser.add_argument(
-        "--created-at", help="Mặc định generated_at của incident record (tái lập được)"
+        "--created-at",
+        help="Mặc định generated_at của incident record: kết quả tái lập được, file bất biến "
+        "không bị từ chối khi chạy lại (không phải thời điểm chạy RCA)",
     )
 
 
@@ -69,12 +76,23 @@ def dispatch(args: argparse.Namespace) -> int:
         created_at = args.created_at or record.generated_at
         if not created_at:
             raise BaselineError("Incident record không có generated_at: truyền --created-at")
-        summary = {}
-        for name in args.baseline or BASELINES:
+        names = args.baseline or list(BASELINES)
+        # Kiểm mọi điều kiện trước khi ghi kết quả nào (không để lại kết quả dở dang).
+        check_lookback(record, config)
+        for name in names:
             source = static if name == STATIC_THRESHOLD else anomalies
             if source is None:
                 raise BaselineError("Baseline ngưỡng tĩnh cần --static-anomalies")
             check_inputs(record, source, name)
+            if (
+                name == GRAPH_AWARE
+                and args.telemetry is None
+                and config.parameters(GRAPH_AWARE)["propagation_weight"] > 0
+            ):
+                raise BaselineError("Graph-aware simple cần --telemetry để dựng graph")
+        summary = {}
+        for name in names:
+            source = static if name == STATIC_THRESHOLD else anomalies
             variant = f"{name}{args.variant_suffix}"
             root = args.out_root / variant
             started = time.perf_counter()
