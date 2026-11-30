@@ -287,6 +287,30 @@ Theo Fang et al. 2025 (arXiv 2510.04711v2 mục 3.1.2) và protocol mục 15.2.1
 
 Chạy thử trên bản sao 4 fault run pilot (incident fused): Top-1 0,75, MRR 0,80 (C3 xếp `media`, `ai-worker` trên `ai`: nhiễu nền của luật đếm cảnh báo, ghi ở `known_limitations`); một run 2,2 s, RSS 0,28 GB. Pilot chỉ để kiểm code; chưa chạy validation (task-08).
 
+## BARO (`rca/baro.py`, qua RCAEval)
+
+```bash
+uv sync --group baro   # nhóm dependency tùy chọn: RCAEval 1.12.3 (MIT), pandas, numpy, ...
+T=../experiments/runs/<run_id>/telemetry
+uv run aiops-training baro --incidents $T/features-w30/anomalies/incidents-fused.json \
+  --telemetry $T --out-root results    # đọc $T/metrics.parquet
+uv run aiops-training evaluate-rca ... --predictions results/baro --analyst-kind baro_baseline ...
+# Kiểm adapter trên RCAEval RE2-TT (tải từng phần, ~180 MB, vào cache không commit)
+uv run aiops-training baro-re2-check --cache artifacts/rcaeval --out evaluations/baro-re2-check-v1/report.json
+```
+
+BARO của Pham, Ha, Zhang (FSE 2024) qua mã RCAEval, không sửa thuật toán (`RCAEval.e2e.baro.baro`: mỗi metric chuẩn hóa bằng median/IQR của đoạn trước, điểm = z lớn nhất ở đoạn sau). Phiên bản, hash wheel, license và `main.py` tham chiếu ghim ở [`configs/baro-v1.json`](configs/baro-v1.json) (`baro.v1`); test kiểm config khớp `pyproject.toml` và `uv.lock`. Môi trường chính không cần nhóm `baro`; CI cài nhóm này để test chạy thật, thiếu thì test cần RCAEval/pandas tự bỏ qua.
+
+- **Adapter (`export_matrix`):** `metrics.parquet` → ma trận lưới 5 s theo candidate: `cpu`, `mem`, `workload`, `error`, `latency-90` của service; `dep-workload/dep-error/dep-latency-90@<identity>` quy về bên gọi; `queue-messages-ready/unacked/consumers@<queue>` quy về worker tiêu thụ. Dùng lại `load_metric_index`, `increase`, `histogram_quantile` và lọc nhiễu `noise.v1` của feature pipeline. Mốc `t` đo khoảng `(t − 5 s, t]`.
+- **Tiền xử lý (`prepare_frame`):** đúng các bước `process()` của `main.py` (bỏ `_latency-50`, inf → NaN, `ffill`, `fillna(0)`, đổi `_latency-90` → `_latency`), cắt theo thời gian thay số dòng.
+- **Cửa sổ:** `inject_time` = `estimated_start_time` của incident (không dùng thời điểm fault); đoạn trước 600 s (mặc định RCAEval `--length 20`), chặn ở hết warmup; đoạn sau chỉ tới `detected_at − 10 s` (baseline phân tích ở `detected_at`). Đoạn trước dưới 60 s hoặc không có dòng sau `inject_time`: `insufficient_evidence`.
+- **Ranking:** điểm service = điểm lớn nhất trong các metric của service; service không còn metric (cột hằng bị `drop_constant` bỏ) có điểm null, xếp cuối. Evidence là 3 metric điểm cao nhất.
+- Chỗ khác bản gốc (`deviations_from_reference`) và giới hạn đã biết ở config: BARO chỉ bắt lệch lên; metric thưa (ít call mỗi 5 s) thành hằng sau `ffill` ở một đoạn nên bị bỏ.
+
+**Kiểm trên RE2-TT** ([`evaluations/baro-re2-check-v1/report.json`](evaluations/baro-re2-check-v1/report.json), `fetch-manifest.json` ghi sha256 từng file): đủ 90 case, `main.py` gốc của RCAEval 1.12.3 (sha256 ghim) và đường adapter (CSV → `metrics.parquet` schema export → `passthrough_matrix` → `prepare_frame` → `baro()`) cho **ranking metric giống hệt ở 90/90 case**. AC@1 0,667, AC@3 0,822, Avg@5 0,80 mức service, khớp số công bố (0,67; 0,82; 0,80; protocol mục 15.7 bước 1); Avg@5 theo lỗi khớp README RCAEval (CPU 0,72, MEM 0,99, DISK 1,0, SOCKET 0,83, DELAY 0,63, LOSS 0,64). Bước chuyển CSV dùng `pandas.read_csv` như `main.py`: đọc bằng pyarrow làm lệch bit cuối vài giá trị, đủ đổi thứ tự đuôi ranking. File zip Zenodo (2,8 GB) chỉ đọc bằng HTTP Range và CRC-32 từng file; MD5 cả zip không kiểm được. Chi phí: `main.py` 18 s cho 90 case (0,2 s/case, RSS 0,23 GB); đường adapter 0,6 s/case (gồm chuyển đổi).
+
+Chạy thử trên bản sao 5 run pilot (incident fused): Top-1 0,25, Top-3 1,0, MRR 0,583 (C2 đúng; C3 xếp `scheduler-worker` trên `ai`, C4 `media-worker` trên `media`, C6 `identity` hạng 3). Mỗi run: dựng ma trận 16 s, mỗi incident 0,2 s, RSS 1,8 GB (đọc cả `metrics.parquet` qua `load_metric_index`). Pilot chỉ để kiểm code; chưa chạy validation (task-08).
+
 ## RCA evaluation harness (`evaluation/rca/`)
 
 ```bash
