@@ -171,11 +171,27 @@ def graph_table(ctx: Context) -> list[str]:
     if not path.exists():
         return []
     summary = _read(path)
-    lines = ["## Graph validation trên run validation", ""]
-    lines.append("```json")
-    lines.append(json.dumps(summary.get("aggregate", summary), indent=2, ensure_ascii=False)[:4000])
-    lines.append("```")
-    return lines + [""]
+    rows = []
+    for run in summary["runs"]:
+        coverage = run.get("coverage") or {}
+        rows.append(
+            [
+                f"`{run['run_id']}`",
+                run["status"],
+                ", ".join(run.get("observed_edge_types") or []),
+                coverage.get("units"),
+                coverage.get("trace"),
+                coverage.get("metric_only"),
+                coverage.get("missing"),
+                len(run.get("warnings") or []),
+            ]
+        )
+    header = ["Run", "Trạng thái", "Loại cạnh quan sát", "Đơn vị", "Trace", "Chỉ metric"]
+    header += ["Thiếu", "Cảnh báo"]
+    lines = ["## Graph validation trên run validation (catalogue e01–e29)", ""]
+    lines += _table(header, rows)
+    lines += ["", "Chi tiết từng cạnh: `graph-validation/coverage.md` và file JSON từng run.", ""]
+    return lines
 
 
 def write_tables(ctx: Context) -> Path:

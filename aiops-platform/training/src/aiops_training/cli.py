@@ -470,7 +470,7 @@ def _run_evaluate_detection(args: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="aiops-training")
     sub = parser.add_subparsers(dest="command", required=True)
     _export_parser(sub)
@@ -487,6 +487,11 @@ def main(argv: list[str] | None = None) -> int:
     graph_cli.register(sub)
     rca_cli.register(sub)
     rca_baselines_cli.register(sub)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "evaluate-detection":
         return _run_evaluate_detection(args)
