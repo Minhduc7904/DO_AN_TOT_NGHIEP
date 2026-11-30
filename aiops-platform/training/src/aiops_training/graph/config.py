@@ -64,6 +64,9 @@ class GraphConfig:
     catalogue_edges: tuple[CatalogueEdge, ...]
     design_edges: tuple[DesignEdge, ...]
     owner_map_path: str
+    metric_polling_filter: str
+    #: Identity hạ tầng → service vào hợp lệ (workflow catalogue v2 mục 7).
+    workflow_entries: dict[str, tuple[str, ...]]
 
     def catalogue_ids(self, source: str, target: str, edge_type: str) -> list[str]:
         return sorted(
@@ -127,4 +130,9 @@ def load_graph_config(path: Path = DEFAULT_GRAPH_CONFIG) -> GraphConfig:
         catalogue_edges=edges,
         design_edges=_design_edges(data),
         owner_map_path=data["owner_map"],
+        metric_polling_filter=data["metric_polling_filter"],
+        workflow_entries={
+            identity: tuple(entry["entry_services"])
+            for identity, entry in data["workflow_entries"].items()
+        },
     )

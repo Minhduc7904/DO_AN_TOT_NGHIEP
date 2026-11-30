@@ -7,16 +7,22 @@ Kiểm trên graph đã dựng (`build_graph`), không đọc ground truth:
 - async: CONSUMER không nối được PRODUCER, PRODUCER không có CONSUMER, command lạ, quy sai owner
   (service ghi outbox khác owner của command), consumer/queue sai;
 - span CLIENT HTTP có span SERVER con thuộc service khác callee; identity lệch bên gọi;
-- trace sampling làm mất cạnh: metric có lời gọi, trace không có;
+- trace sampling làm mất cạnh: metric có lời gọi, trace không có (cạnh sync, dependency; chỉ trên
+  graph cả run vì metric trễ 5–10 s so với span nên cửa sổ ngắn lệch tự nhiên; không xét auth vì
+  metric là nguồn chính của cạnh tần suất thấp này);
 - graph rời: thành phần liên thông giữa service (cạnh sync, async, auth đã quan sát);
 - nhiễu: span của trace `/ready`, thăm dò `scheduler-worker` đã bỏ và cạnh mà chúng sẽ thêm;
-- dependency edge: trace gốc thường gặp, để đối chiếu workflow;
-- coverage theo cạnh catalogue: `trace`, `metric_only`, `missing`. Cạnh `shared-resource` và bàn
-  giao `scheduler → scheduler-worker` chỉ có trong thiết kế, không tính vào coverage.
+- dependency edge đúng workflow: SMTP, MinIO, LLM provider chỉ xuất hiện trong trace có service vào
+  thuộc workflow của catalogue mục 7 (`workflow_entries` của graph config);
+- coverage theo cạnh catalogue: `trace`, `metric_only`, `missing`. Cạnh auth (`e25`, `e26`) là
+  cạnh thiết kế (blueprint mục 11.5–11.6): vẫn báo trạng thái nhưng tách khỏi chỉ số coverage
+  trace (`coverage_summary`), thống kê riêng ở `auth_summary`. Cạnh `shared-resource` và bàn giao
+  `scheduler → scheduler-worker` chỉ có trong thiết kế, không là đơn vị coverage.
 
-`status`: `fail` khi có lỗi cấu trúc (self-loop sai, đảo chiều, quy sai owner, consumer sai, span
-SERVER sai service, identity lệch bên gọi), `warn` khi có cạnh ngoài catalogue, async không ghép
-được, cạnh mất do trace hoặc graph rời; còn lại `pass`. Cạnh catalogue chưa quan sát được
+`status`: `fail` khi có lỗi cấu trúc (`ERROR_KEYS`: self-loop sai, đảo chiều, quy sai owner,
+không quy được owner, command lạ, consumer sai, span SERVER sai service, identity lệch bên gọi),
+`warn` khi có cạnh ngoài catalogue, identity lạ, async không ghép được, cạnh mất do trace,
+dependency ngoài workflow hoặc graph rời; còn lại `pass`. Cạnh catalogue chưa quan sát được
 (`missing`) là coverage, không phải lỗi.
 """
 
@@ -131,15 +137,35 @@ def validate_graph(graph: dict[str, Any], config: GraphConfig) -> dict[str, Any]
                 reversed_edges.append(_edge_summary(edge))
             else:
                 out_of_catalogue.append(_edge_summary(edge))
+    whole_run = graph["window"]["whole_run"]
     sampling_loss = [
         _edge_summary(edge)
         for edge in observed
-        if edge["type"] != ASYNC and (edge["metric_calls"] or 0) > 0 and edge["trace_calls"] == 0
+        if whole_run
+        and edge["type"] in (SYNC, DEPENDENCY)
+        and (edge["metric_calls"] or 0) > 0
+        and edge["trace_calls"] == 0
     ]
+    outside_workflow = []
+    for edge in observed:
+        expected = config.workflow_entries.get(edge["target"])
+        if edge["type"] != DEPENDENCY or expected is None:
+            continue
+        unexpected = {
+            entry: count
+            for entry, count in edge.get("entry_services", {}).items()
+            if entry not in expected and entry != "unknown"
+        }
+        if unexpected:
+            outside_workflow.append(
+                {**_edge_summary(edge), "expected": list(expected), "unexpected": unexpected}
+            )
     coverage = _coverage(graph, config)
     counts = {status: 0 for status in (TRACE, METRIC_ONLY, MISSING)}
+    auth_counts = {status: 0 for status in (TRACE, METRIC_ONLY, MISSING)}
     for row in coverage:
-        counts[row["status"]] += 1
+        (auth_counts if row["type"] == AUTH else counts)[row["status"]] += 1
+    units = sum(counts.values())
     components = _components(graph)
     findings = {
         "invalid_self_loops": invalid_self_loops,
@@ -155,6 +181,7 @@ def validate_graph(graph: dict[str, Any], config: GraphConfig) -> dict[str, Any]
         "unpaired_consumers": diagnostics["unpaired_consumers"],
         "unpaired_producers": diagnostics["unpaired_producers"],
         "sampling_loss": sampling_loss,
+        "dependency_outside_workflow": outside_workflow,
     }
     errors = [key for key in ERROR_KEYS if findings[key]]
     warnings = [
@@ -165,6 +192,7 @@ def validate_graph(graph: dict[str, Any], config: GraphConfig) -> dict[str, Any]
             "unpaired_consumers",
             "unpaired_producers",
             "sampling_loss",
+            "dependency_outside_workflow",
         )
         if findings[key]
     ]
@@ -182,10 +210,12 @@ def validate_graph(graph: dict[str, Any], config: GraphConfig) -> dict[str, Any]
         "observed_edge_types": graph["observed_edge_types"],
         "trace_export": graph["trace_export"],
         "coverage_summary": {
-            "units": len(coverage),
+            "units": units,
             **counts,
-            "trace_ratio": round(counts[TRACE] / len(coverage), 4) if coverage else None,
+            "trace_ratio": round(counts[TRACE] / units, 4) if units else None,
         },
+        "auth_summary": {"units": sum(auth_counts.values()), **auth_counts},
+        "sampling_loss_checked": whole_run,
         "coverage": coverage,
         "findings": findings,
         "async": {
@@ -206,17 +236,13 @@ def validate_graph(graph: dict[str, Any], config: GraphConfig) -> dict[str, Any]
             ),
         },
         "noise": diagnostics["noise"],
-        "dependency_trace_roots": {
-            f"{edge['source']}->{edge['target']}": edge.get("top_trace_roots", [])
+        "dependency_entry_services": {
+            f"{edge['source']}->{edge['target']}": edge.get("entry_services", {})
             for edge in observed
-            if edge["type"] == DEPENDENCY and edge["target"].split("-")[-1] in _WORKFLOW_DEPS
+            if edge["type"] == DEPENDENCY and edge["target"] in config.workflow_entries
         },
         "design_only_edges": sum(1 for edge in graph["edges"] if edge["design_only"]),
     }
-
-
-#: Dependency gắn với một workflow (catalogue mục 7): SMTP (W5), MinIO (W4), LLM provider (W6).
-_WORKFLOW_DEPS = ("smtp", "minio", "provider")
 
 
 def _edge_summary(edge: dict[str, Any]) -> dict[str, Any]:
@@ -242,9 +268,13 @@ def coverage_table(reports: list[dict[str, Any]]) -> str:
         lines.append(
             "| " + " | ".join([unit["id"], unit["source"], target, unit["type"], *cells]) + " |"
         )
-    totals = ["", "", "", "**T/M/·**"]
-    for report in reports:
-        summary = report["coverage_summary"]
-        totals.append(f"{summary[TRACE]}/{summary[METRIC_ONLY]}/{summary[MISSING]}")
-    lines.append("| " + " | ".join(totals) + " |")
+    for label, key in (
+        ("**T/M/· (trừ auth)**", "coverage_summary"),
+        ("**Auth T/M/·**", "auth_summary"),
+    ):
+        totals = ["", "", "", label]
+        for report in reports:
+            summary = report[key]
+            totals.append(f"{summary[TRACE]}/{summary[METRIC_ONLY]}/{summary[MISSING]}")
+        lines.append("| " + " | ".join(totals) + " |")
     return "\n".join(lines)

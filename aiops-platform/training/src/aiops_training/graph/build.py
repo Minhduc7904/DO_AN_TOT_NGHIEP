@@ -24,9 +24,14 @@ Cửa sổ `[start, end)`: span tính theo thời điểm kết thúc (như feat
 theo CONSUMER; metric tính mức tăng counter trong cửa sổ. Trace nhiễu (`NOISE_TRACE_ROOT_NAMES`)
 bị bỏ trước khi dựng cạnh, số span bị bỏ và cạnh mà chúng sẽ thêm được ghi ở `diagnostics.noise`.
 
-Trọng số `normalized_call_count` = số lời gọi của cạnh / tổng số lời gọi của các cạnh cùng nguồn
-và cùng loại. Nguồn đếm theo loại cạnh khai báo ở graph config (`count_source`): metric đủ 100%
-nên dùng cho `sync`, `auth`, `dependency`; `async` không có counter theo cặp nên đếm theo trace.
+Trọng số `normalized_call_count` = số lời gọi của cạnh / tổng số lời gọi của các cạnh cùng nguồn,
+cùng loại và cùng nguồn đếm. Nguồn đếm theo loại cạnh khai báo ở graph config (`count_source`):
+metric đủ 100% nên dùng cho `sync`, `auth`, `dependency`; `async` không có counter theo cặp nên đếm
+theo trace. Cạnh không có series metric (RabbitMQ) lùi về trace, chuẩn hóa trong nhóm trace riêng.
+
+Nhiễu metric: `noise.v1` (bỏ `ping` của probe) cộng luật `metric_polling_filter` của graph config
+(bỏ series **thành công** của thăm dò DB `scheduler-worker`, cùng thao tác mà export đã bỏ khỏi
+trace); series thăm dò lỗi được giữ.
 Graph có vòng (`course → ai`, `ai-worker → course`) và cạnh tự lặp hợp lệ
 (`notification-worker → notification-worker`); không giả định DAG.
 """
@@ -98,7 +103,7 @@ class EdgeAccumulator:
     server_matched: int = 0
     by_identity: dict[str, dict[str, float]] = field(default_factory=dict)
     commands: Counter = field(default_factory=Counter)
-    trace_roots: Counter = field(default_factory=Counter)
+    entry_services: Counter = field(default_factory=Counter)
 
     def identity(self, name: str) -> dict[str, float]:
         return self.by_identity.setdefault(name, {"trace_calls": 0, "metric_calls": 0.0})
@@ -112,6 +117,8 @@ class Spans:
     end_ns: list[int]
     by_id: dict[str, int]
     children: dict[str, list[int]]
+    #: trace_id → service vào của request (xem `_trace_entries`).
+    entries: dict[str, str] = field(default_factory=dict)
 
     def __len__(self) -> int:
         return len(self.end_ns)
@@ -150,7 +157,42 @@ def load_spans(path: Path) -> Spans:
         parent = columns["parent_span_id"][index]
         if parent:
             children[parent].append(index)
-    return Spans(columns=columns, end_ns=end_ns, by_id=by_id, children=dict(children))
+    spans = Spans(columns=columns, end_ns=end_ns, by_id=by_id, children=dict(children))
+    spans.entries = _trace_entries(spans)
+    return spans
+
+
+def _trace_entries(spans: Spans) -> dict[str, str]:
+    """Service vào của mỗi trace, để đối chiếu workflow (catalogue v2 mục 7).
+
+    `trace_root_name` của request qua gateway là route catch-all (`POST /api/v1/*path`) nên không
+    phân biệt được workflow. Service vào là service của span SERVER sớm nhất có cha là span CLIENT
+    HTTP của gateway (`gateway-<service>`; bỏ lời gọi lấy token `gateway-identity-token`); trace
+    không qua gateway (job của `scheduler-worker`) lấy service của span gốc.
+    """
+    columns = spans.columns
+    best: dict[str, tuple[int, str]] = {}
+    roots: dict[str, str] = {}
+    for index, trace_id in enumerate(columns["trace_id"]):
+        parent = spans.by_id.get(columns["parent_span_id"][index] or "")
+        if parent is None:
+            roots.setdefault(trace_id, columns["service_name"][index])
+            continue
+        if (
+            columns["span_kind"][index] == "server"
+            and columns["service_name"][parent] == "gateway"
+            and columns["span_kind"][parent] == "client"
+            and columns["dependency_identity"][parent]
+            == f"gateway-{columns['service_name'][index]}"
+        ):
+            moment = spans.end_ns[index]
+            if trace_id not in best or moment < best[trace_id][0]:
+                best[trace_id] = (moment, columns["service_name"][index])
+    entries = {trace_id: service for trace_id, (_, service) in best.items()}
+    for trace_id, service in roots.items():
+        if trace_id not in entries and service != "gateway":
+            entries[trace_id] = service
+    return entries
 
 
 @dataclass
@@ -176,7 +218,13 @@ class Diagnostics:
         def rows(counter: Counter, keys: tuple[str, ...]) -> list[dict[str, Any]]:
             return [
                 {**dict(zip(keys, key, strict=True)), "count": count}
-                for key, count in sorted(counter.items(), key=lambda item: (-item[1], item[0]))
+                for key, count in sorted(
+                    counter.items(),
+                    key=lambda item: (
+                        -item[1],
+                        tuple("" if v is None else str(v) for v in item[0]),
+                    ),
+                )
             ]
 
         return {
@@ -222,9 +270,7 @@ class _Builder:
         edge.identity(identity)["trace_calls"] += 1
         if spans.get("status", index) == "error":
             edge.trace_errors += 1
-        root = spans.get("trace_root_name", index)
-        if root:
-            edge.trace_roots[root] += 1
+        edge.entry_services[spans.entries.get(spans.get("trace_id", index), "unknown")] += 1
         return edge
 
     def add_spans(self, spans: Spans, indices: list[int]) -> None:
@@ -412,7 +458,8 @@ def _metric_counts(
         if noise.drops(metric, route, operation):
             counts.probe_calls += amount
             continue
-        if (identity, operation) in POLLING_OPERATIONS:
+        # Chỉ bỏ thăm dò thành công: thăm dò lỗi (DB của scheduler hỏng) vẫn là bằng chứng.
+        if (identity, operation) in POLLING_OPERATIONS and status in (None, "ok"):
             counts.polling_calls += amount
             continue
         bucket = counts.totals[metric][(service, identity)]
@@ -563,6 +610,8 @@ def build_graph(
             "spans_in_window": len(in_window),
             "services_with_spans": services_with_spans,
             "noise": {
+                "noise_filter_version": NoiseFilter().version,
+                "metric_polling_filter": config.metric_polling_filter,
                 "spans_dropped": len(noisy),
                 "edges_from_noise": [
                     {"source": s, "target": t, "type": k} for s, t, k in noise_edges
@@ -612,6 +661,9 @@ def _edges(builder: _Builder, config: GraphConfig) -> list[dict[str, Any]]:
                 "target": target,
                 "type": edge_type,
                 "observed": observed,
+                # Cạnh auth là cạnh thiết kế luôn tồn tại (blueprint mục 11.5): có trong graph kể cả
+                # khi cửa sổ không có lời gọi, không tính vào coverage trace (mục 11.6).
+                "design": edge_type == AUTH,
                 "design_only": False,
                 "in_catalogue": bool(catalogue),
                 "catalogue_edges": catalogue,
@@ -628,20 +680,21 @@ def _edges(builder: _Builder, config: GraphConfig) -> list[dict[str, Any]]:
                     for name, item in sorted(edge.by_identity.items())
                 },
                 "commands": dict(sorted(edge.commands.items())),
-                "top_trace_roots": [
-                    {"root": root, "count": count}
-                    for root, count in sorted(
-                        edge.trace_roots.items(), key=lambda item: (-item[1], item[0])
-                    )[:3]
-                ],
+                "entry_services": dict(
+                    sorted(edge.entry_services.items(), key=lambda item: (-item[1], item[0]))
+                ),
             }
         )
-    totals: dict[tuple[str, str], float] = defaultdict(float)
+    # Chuẩn hóa trong nhóm cùng nguồn, cùng loại cạnh và cùng nguồn đếm: không chia số đếm metric
+    # (đủ 100%) cho tổng có lẫn số đếm trace (có thể bị cắt). Cạnh không có series metric (RabbitMQ
+    # không có `lms_dependency_*`; cạnh có trace mà metric chưa tăng trong cửa sổ ngắn) lùi về trace
+    # và được chuẩn hóa trong nhóm trace riêng, nên tổng trọng số theo (nguồn, loại) có thể > 1.
+    totals: dict[tuple[str, str, str], float] = defaultdict(float)
     for row in rows:
         if row["observed"]:
-            totals[(row["source"], row["type"])] += row["call_count"]
+            totals[(row["source"], row["type"], row["count_source"])] += row["call_count"]
     for row in rows:
-        total = totals.get((row["source"], row["type"]), 0.0)
+        total = totals.get((row["source"], row["type"], row["count_source"]), 0.0)
         if row["observed"] and total > 0:
             row["normalized_call_count"] = _round(row["call_count"] / total)
     for design in config.design_edges:
@@ -651,6 +704,7 @@ def _edges(builder: _Builder, config: GraphConfig) -> list[dict[str, Any]]:
                 "target": design.target,
                 "type": SHARED_RESOURCE,
                 "observed": False,
+                "design": True,
                 "design_only": True,
                 "in_catalogue": False,
                 "catalogue_edges": [],

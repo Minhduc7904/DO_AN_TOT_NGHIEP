@@ -12,13 +12,14 @@
     "shared-resource"
   ],
   "weight": "normalized_call_count",
-  "weight_normalization": "Chia số lời gọi của cạnh cho tổng số lời gọi của các cạnh cùng nguồn và cùng loại (mỗi loại một nguồn đếm, không trộn đếm metric với đếm trace).",
+  "weight_normalization": "Chia số lời gọi của cạnh cho tổng số lời gọi của các cạnh cùng nguồn, cùng loại và cùng nguồn đếm (metric hoặc trace); không chia số đếm metric cho tổng có lẫn số đếm trace. Cạnh không có series metric (RabbitMQ không có lms_dependency_*) lùi về trace và được chuẩn hóa trong nhóm trace riêng.",
   "count_source": {
     "sync": "metric",
     "auth": "metric",
     "dependency": "metric",
     "async": "trace"
   },
+  "metric_polling_filter": "polling.v1: bỏ series thành công (status ok) của thao tác thăm dò DB của scheduler-worker (scheduler-postgres run.claim-next, run.fail-exhausted, job.lock-due-cron; cùng thao tác export đã bỏ khỏi trace, evaluation-protocol-v1 mục 8.5); giữ series lỗi. Áp thêm sau noise.v1.",
   "allowed_self_loops": [
     [
       "notification-worker",
@@ -488,5 +489,35 @@
       "resource": "scheduler_db",
       "description": "Bàn giao job/run qua bảng của scheduler_db, không cùng trace (blueprint mục 11.5)"
     }
-  ]
+  ],
+  "workflow_entries": {
+    "notification-smtp": {
+      "workflows": [
+        "W5"
+      ],
+      "entry_services": [
+        "notification"
+      ]
+    },
+    "media-minio": {
+      "workflows": [
+        "W4",
+        "W7"
+      ],
+      "entry_services": [
+        "media",
+        "scheduler-worker"
+      ]
+    },
+    "ai-llm-provider": {
+      "workflows": [
+        "W6"
+      ],
+      "entry_services": [
+        "course",
+        "ai",
+        "media"
+      ]
+    }
+  }
 }

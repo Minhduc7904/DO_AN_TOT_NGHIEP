@@ -87,7 +87,7 @@ class Trace:
         self.rows.append(row)
         return row
 
-    def call(self, caller: dict, callee: str, status: str = "ok") -> dict:
+    def call(self, caller: dict, callee: str, status: str = "ok", end_offset: float = 0.5) -> dict:
         """CLIENT `<caller>-<callee>` của span `caller` và SERVER con ở `callee`."""
         client = self.span(
             caller["service_name"],
@@ -95,15 +95,20 @@ class Trace:
             caller,
             identity=f"{caller['service_name']}-{callee}",
             status=status,
+            end_offset=end_offset,
         )
-        return self.span(callee, "server", client, status=status)
+        return self.span(callee, "server", client, status=status, end_offset=end_offset)
 
-    def command(self, writer: dict, relay: str, name: str, consumer: str, queue: str) -> dict:
+    def command(
+        self, writer: dict | None, relay: str, name: str, consumer: str, queue: str
+    ) -> dict:
+        # Như dữ liệu thật: relay outbox trong notification-worker phát identity của notification.
+        relay_identity = "notification" if relay == "notification-worker" else relay
         producer = self.span(
             relay,
             "producer",
             writer,
-            identity=f"{relay}-rabbitmq",
+            identity=f"{relay_identity}-rabbitmq",
             command=name,
             queue="lms.commands",
         )
@@ -323,7 +328,14 @@ def test_graph_keeps_cycle_and_valid_self_loop(healthy, config, owner_map):
     report = validate_graph(graph, config)
     assert report["errors"] == []
     assert report["findings"]["invalid_self_loops"] == []
-    assert report["connectivity"]["components"] == [sorted(report["connectivity"]["components"][0])]
+    assert len(report["connectivity"]["components"]) == 1
+    # Relay outbox trong notification-worker phát identity `notification-rabbitmq`: quy về
+    # `notification-worker-rabbitmq` (e24) theo alias của owner-map, không thành cạnh lạ.
+    relay = edges[("notification-worker", "notification-worker-rabbitmq", "dependency")]
+    assert relay["catalogue_edges"] == ["e24"]
+    # 2 PRODUCER do relay notification-worker phát + 3 CONSUMER của notification-worker.
+    assert relay["evidence_by_identity"]["notification-worker-rabbitmq"]["trace_calls"] == 5
+    assert report["findings"]["out_of_catalogue"] == []
 
 
 def test_async_owner_follows_command_catalogue_not_relay(healthy, config, owner_map):
@@ -333,9 +345,13 @@ def test_async_owner_follows_command_catalogue_not_relay(healthy, config, owner_
     assert edges[("notification", "notification-worker", "async")]["commands"] == {
         "notification.batch.snapshot": 1
     }
-    assert ("notification-worker", "notification-worker", "async") in edges
-    # Không có cạnh async nào mang bên phát là tiến trình relay sai owner.
-    assert ("notification", "notification-worker", "async") in edges
+    # Bên phát của mọi cạnh async là owner trong command catalogue, không phải relay.
+    assert {key for key in edges if key[2] == "async"} == {
+        ("ai", "ai-worker", "async"),
+        ("media", "ai-worker", "async"),
+        ("notification", "notification-worker", "async"),
+        ("notification-worker", "notification-worker", "async"),
+    }
     # Command hai producer: lấy service ghi outbox (media).
     assert edges[("media", "ai-worker", "async")]["commands"] == {"ai.document.extract": 1}
     relays = {
@@ -357,12 +373,14 @@ def test_edge_types_weights_and_design_edges(healthy, config, owner_map):
     identity = edges[("gateway", "identity", "sync")]
     assert (course["metric_calls"], identity["metric_calls"]) == (30.0, 10.0)
     # gateway → media, gateway → notification không có series metric: lùi về đếm trace (1 lời gọi),
-    # ghi ở `count_source`. Trọng số = lời gọi / tổng lời gọi sync của gateway (30 + 10 + 1 + 1).
-    assert (course["count_source"], course["normalized_call_count"]) == ("metric", 0.714286)
-    assert identity["normalized_call_count"] == 0.238095
+    # ghi ở `count_source`, và
+    # chuẩn hóa trong nhóm trace riêng, không chia chung với số đếm metric.
+    assert (course["count_source"], course["normalized_call_count"]) == ("metric", 0.75)
+    assert identity["normalized_call_count"] == 0.25
     fallback = edges[("gateway", "media", "sync")]
     assert (fallback["count_source"], fallback["call_count"]) == ("trace", 1.0)
-    assert fallback["normalized_call_count"] == 0.02381
+    assert fallback["normalized_call_count"] == 0.5
+    assert edges[("gateway", "notification", "sync")]["normalized_call_count"] == 0.5
     # Async đếm theo trace, chuẩn hóa trong cùng nguồn và loại cạnh.
     assert edges[("ai", "ai-worker", "async")]["count_source"] == "trace"
     assert edges[("ai", "ai-worker", "async")]["normalized_call_count"] == 1.0
@@ -383,7 +401,12 @@ def test_edge_types_weights_and_design_edges(healthy, config, owner_map):
     jwks = edges[("scheduler", "identity", "auth")]
     assert (jwks["observed"], jwks["count_source"], jwks["trace_calls"]) == (True, "metric", 0)
     media_auth = edges[("media", "identity", "auth")]
-    assert (media_auth["observed"], media_auth["normalized_call_count"]) == (False, None)
+    assert (media_auth["observed"], media_auth["design"], media_auth["normalized_call_count"]) == (
+        False,
+        True,
+        None,
+    )
+    assert not course["design"]
     # shared-resource và bàn giao scheduler → scheduler-worker chỉ từ thiết kế, không trọng số.
     handoff = edges[("scheduler", "scheduler-worker", "shared-resource")]
     assert handoff["design_only"] and handoff["resources"] == ["postgres-instance", "scheduler_db"]
@@ -577,3 +600,160 @@ def test_catalogue_edges_reference_only_canonical_services(config):
     ids = {edge.id for edge in config.catalogue_edges}
     expected = {f"e{index:02d}" for index in range(1, 30)} - {"e03", "e09"}
     assert ids == expected
+
+
+# --- Các ca biên do review bổ sung -------------------------------------------------------------
+
+
+def test_owner_fallbacks_and_structural_mismatches(tmp_path, config, owner_map):
+    trace = Trace()
+    gateway = trace.span("gateway", "server")
+    ai = trace.call(gateway, "ai")
+    # `ai` ghi outbox: owner ai (command hai producer).
+    trace.command(ai, "ai", "ai.document.extract", "ai-worker", "ai-worker--extract-ai-document-v1")
+    # Không có span cha của PRODUCER (trace bị cắt): lùi về relay `media`.
+    trace.command(
+        None, "media", "ai.document.extract", "ai-worker", "ai-worker--extract-ai-document-v1"
+    )
+    # Relay và writer đều không thuộc producer: không quy được owner.
+    trace.command(
+        gateway,
+        "media-worker",
+        "ai.document.extract",
+        "ai-worker",
+        "ai-worker--extract-ai-document-v1",
+    )
+    # Command lạ và consumer sai queue/catalogue.
+    trace.command(ai, "ai", "ai.unknown.command", "ai-worker", "ai-worker--x-v1")
+    trace.command(ai, "ai", "ai.job.run", "media-worker", "media-worker--run-ai-job-v1")
+    # SERVER con không thuộc callee; span CLIENT mang identity của bên gọi khác.
+    client = trace.span("gateway", "client", gateway, identity="gateway-course")
+    trace.span("media", "server", client)
+    trace.span("course", "client", ai, identity="gateway-media")
+    artifact = _write_artifact(tmp_path / "edge", [trace], [])
+    graph = build_graph(artifact, config, owner_map, code=CODE)
+    edges = _edges(graph)
+    assert edges[("ai", "ai-worker", "async")]["commands"] == {"ai.document.extract": 1}
+    assert edges[("media", "ai-worker", "async")]["commands"] == {"ai.document.extract": 1}
+    diagnostics = graph["diagnostics"]
+    assert diagnostics["owner_unresolved"] == [
+        {"command": "ai.document.extract", "writer": "gateway", "relay": "media-worker", "count": 1}
+    ]
+    assert diagnostics["unknown_commands"] == [{"command": "ai.unknown.command", "count": 1}]
+    assert diagnostics["consumer_mismatch"][0]["consumer"] == "media-worker"
+    assert diagnostics["server_mismatch"] == [
+        {"caller": "gateway", "callee": "course", "server": "media", "count": 1}
+    ]
+    assert diagnostics["identity_caller_mismatch"] == [
+        {"service": "course", "identity": "gateway-media", "count": 1}
+    ]
+    report = validate_graph(graph, config)
+    assert {
+        "owner_unresolved",
+        "unknown_commands",
+        "consumer_mismatch",
+        "server_mismatch",
+        "identity_caller_mismatch",
+    } <= set(report["errors"])
+
+
+def test_error_counts_window_boundary_and_polling_errors(tmp_path, config, owner_map):
+    trace = Trace(at=60.0)
+    gateway = trace.span("gateway", "server")
+    trace.call(gateway, "identity", status="error")
+    trace.call(gateway, "identity")
+    # Span kết thúc đúng mốc `end` (120 s) không thuộc cửa sổ [60, 120).
+    late = Trace(at=119.0)
+    late.call(late.span("gateway", "server"), "identity", end_offset=1.0)
+    steps = RUN_S // 5 + 1
+    metrics = _metric_rows(
+        [
+            (
+                "scheduler-worker",
+                "scheduler-postgres",
+                "run.claim-next",
+                [float(i) for i in range(steps)],
+            ),
+        ]
+    )
+    # Thăm dò lỗi (DB của scheduler hỏng) vẫn là bằng chứng, không bị lọc.
+    for row in _metric_rows(
+        [
+            (
+                "scheduler-worker",
+                "scheduler-postgres",
+                "run.claim-next",
+                [float(i) for i in range(steps)],
+            )
+        ]
+    ):
+        metrics.append({**row, "status": "error"})
+    artifact = _write_artifact(tmp_path / "errors", [trace, late], metrics)
+    graph = build_graph(
+        artifact,
+        config,
+        owner_map,
+        start=T0 + timedelta(seconds=60),
+        end=T0 + timedelta(seconds=120),
+        code=CODE,
+    )
+    edges = _edges(graph)
+    sync = edges[("gateway", "identity", "sync")]
+    assert (sync["trace_calls"], sync["trace_errors"]) == (2, 1)
+    polling = edges[("scheduler-worker", "scheduler-postgres", "dependency")]
+    assert (polling["metric_calls"], polling["metric_errors"]) == (12.0, 12.0)
+    assert graph["diagnostics"]["noise"]["metric_polling_calls_dropped"] == 12.0
+    # Cửa sổ ngắn: không kết luận mất do sampling (metric trễ so với span).
+    report = validate_graph(graph, config)
+    assert report["sampling_loss_checked"] is False and report["findings"]["sampling_loss"] == []
+
+
+def test_dependency_outside_workflow_and_auth_coverage_split(tmp_path, config, owner_map):
+    trace = Trace()
+    course = trace.call(trace.span("gateway", "server"), "course")
+    trace.span("course", "client", course, identity="gateway-course")  # bị bỏ qua: bên gọi lệch
+    media = trace.call(course, "media")
+    trace.span("media", "client", media, identity="media-minio")  # W2 qua course: ngoài W4/W7
+    smtp = Trace()
+    notification = smtp.call(smtp.span("gateway", "server"), "notification")
+    worker = smtp.command(
+        notification,
+        "notification",
+        "notification.single.dispatch",
+        "notification-worker",
+        "notification-worker--dispatch-single-notification-v1",
+    )
+    smtp.span("notification-worker", "client", worker, identity="notification-smtp")
+    artifact = _write_artifact(tmp_path / "workflow", [trace, smtp], [])
+    report = validate_graph(build_graph(artifact, config, owner_map, code=CODE), config)
+    outside = report["findings"]["dependency_outside_workflow"]
+    assert [(row["source"], row["target"], row["unexpected"]) for row in outside] == [
+        ("media", "media-minio", {"course": 1})
+    ]
+    assert report["dependency_entry_services"]["notification-worker->notification-smtp"] == {
+        "notification": 1
+    }
+    assert "dependency_outside_workflow" in report["warnings"]
+    auth_units = sum(1 for edge in config.catalogue_edges if edge.type == "auth")
+    assert report["auth_summary"]["units"] == auth_units == 12
+    assert report["coverage_summary"]["units"] == len(config.catalogue_edges) - auth_units
+
+
+def test_diagnostics_sort_handles_missing_attributes(tmp_path, config, owner_map):
+    trace = Trace()
+    trace.span("media-worker", "consumer", None, identity="media-worker-rabbitmq", queue=None)
+    trace.span("media-worker", "consumer", None, identity="media-worker-rabbitmq", queue="q--x-v1")
+    artifact = _write_artifact(tmp_path / "none", [trace], [])
+    graph = build_graph(artifact, config, owner_map, code=CODE)
+    queues = [row["queue"] for row in graph["diagnostics"]["unpaired_consumers"]]
+    assert queues == [None, "q--x-v1"]
+
+
+def test_cli_reports_graph_error_and_millisecond_names(healthy, tmp_path, capsys):
+    assert main(["build-graph", str(tmp_path / "missing")]) == 2
+    assert "Lỗi:" in capsys.readouterr().err
+    start = (T0 + timedelta(seconds=100, milliseconds=250)).isoformat()
+    end = (T0 + timedelta(seconds=200)).isoformat()
+    assert main(["build-graph", str(healthy), "--start", start, "--end", end]) == 0
+    out = Path(json.loads(capsys.readouterr().out)["out"])
+    assert out.name == "graph-graph.v1-20261130T090140250Z-20261130T090320000Z.json"

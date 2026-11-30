@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from ..telemetry.window import parse_utc
-from .build import build_graph, code_provenance, write_graph
+from .build import GraphError, build_graph, code_provenance, write_graph
 from .config import DEFAULT_GRAPH_CONFIG, TRAINING_ROOT, GraphConfig, load_graph_config
 from .ownership import OwnerMap, load_owner_map
 from .validate import coverage_table, validate_graph
@@ -47,7 +48,7 @@ def _load(args: argparse.Namespace) -> tuple[GraphConfig, OwnerMap]:
 
 
 def _tag(moment: datetime) -> str:
-    return moment.strftime("%Y%m%dT%H%M%SZ")
+    return moment.strftime("%Y%m%dT%H%M%S") + f"{moment.microsecond // 1000:03d}Z"
 
 
 def _run_build(args: argparse.Namespace) -> int:
@@ -89,6 +90,7 @@ def _summary_row(report: dict[str, Any]) -> dict[str, Any]:
         "warnings": report["warnings"],
         "observed_edge_types": report["observed_edge_types"],
         "coverage": report["coverage_summary"],
+        "auth": report["auth_summary"],
         "async_pairs": report["async"]["pairs"],
         "components": len(report["connectivity"]["components"]),
         "trace_export": report["trace_export"],
@@ -125,7 +127,8 @@ def _run_validate(args: argparse.Namespace) -> int:
     )
     (args.out_dir / "coverage.md").write_text(
         f"# Coverage cạnh catalogue v2 ({config.version})\n\n"
-        "T: có trong trace; M: chỉ có trong metric; ·: chưa quan sát.\n\n"
+        "T: có trong trace; M: chỉ có trong metric; ·: chưa quan sát. Cạnh auth (e25, e26) là cạnh "
+        "thiết kế, tách khỏi tỉ lệ coverage trace (blueprint mục 11.6).\n\n"
         f"{legend}\n\n{coverage_table(reports)}\n",
         encoding="utf-8",
     )
@@ -133,6 +136,10 @@ def _run_validate(args: argparse.Namespace) -> int:
 
 
 def dispatch(args: argparse.Namespace) -> int:
-    if args.command == "build-graph":
-        return _run_build(args)
-    return _run_validate(args)
+    try:
+        if args.command == "build-graph":
+            return _run_build(args)
+        return _run_validate(args)
+    except GraphError as error:
+        print(f"Lỗi: {error}", file=sys.stderr)
+        return 2
