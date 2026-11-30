@@ -4,13 +4,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
+import httpx
+
+from ...graph.config import TRAINING_ROOT
+from ...rca.baro import DEFAULT_BARO_CONFIG, load_baro_config
+from ...rca.baselines import BaselineError
 from .config import DEFAULT_RCA_EVALUATION_CONFIG, RcaConfigError, load_rca_config
 from .harness import RcaEvaluationError, compare_rca, evaluate_rca
+from .rcaeval_re2 import RE2_TT, Re2CheckError, run_check
 
-COMMANDS = ("evaluate-rca", "compare-rca")
+COMMANDS = ("evaluate-rca", "compare-rca", "baro-re2-check")
+DEFAULT_RE2_FETCH_MANIFEST = (
+    TRAINING_ROOT / "evaluations" / "baro-re2-check-v1" / "fetch-manifest.json"
+)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -45,6 +55,64 @@ def register(sub: argparse._SubParsersAction) -> None:
     compare.add_argument("--config", type=Path, default=DEFAULT_RCA_EVALUATION_CONFIG)
     compare.add_argument("--out", type=Path, required=True)
 
+    check = sub.add_parser(
+        "baro-re2-check",
+        help="Kiểm adapter BARO trên RCAEval RE2-TT: main.py gốc và adapter cho cùng ranking",
+    )
+    check.add_argument("--config", type=Path, default=DEFAULT_BARO_CONFIG, help="baro-v1.json")
+    check.add_argument(
+        "--cache", type=Path, required=True, help="Thư mục dữ liệu RE2 tải về (không commit)"
+    )
+    check.add_argument("--limit", type=int, help="Chỉ N case đầu (sắp theo tên); mặc định cả 90")
+    check.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="File báo cáo JSON; fetch-manifest.json (sha256 từng file) ghi cạnh nó",
+    )
+    check.add_argument(
+        "--expected-manifest",
+        type=Path,
+        default=DEFAULT_RE2_FETCH_MANIFEST,
+        help="Fetch manifest đã commit: sha256 lệch thì dừng (mặc định của baro-re2-check-v1)",
+    )
+
+
+def _run_baro_re2_check(args: argparse.Namespace) -> int:
+    config = load_baro_config(args.config)
+    raw = json.loads(args.config.read_text(encoding="utf-8"))
+    main = raw["implementation"]["reference_main"]
+    expected = (
+        json.loads(args.expected_manifest.read_text(encoding="utf-8"))
+        if args.expected_manifest and args.expected_manifest.is_file()
+        else None
+    )
+    with httpx.Client(timeout=120.0) as client:
+        report = run_check(
+            client,
+            RE2_TT,
+            config,
+            main["url"],
+            main["sha256"],
+            args.cache,
+            args.limit,
+            expected,
+        )
+    # Báo cáo kiểm tái lập: chạy lại ghi đè (không phải evaluation artifact bất biến).
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(
+        args.cache / RE2_TT.name / "fetch-manifest.json", args.out.parent / "fetch-manifest.json"
+    )
+    args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(
+        json.dumps(
+            {key: report[key] for key in ("suite", "equality", "cost")}
+            | {"metrics": {k: report["metrics"][k] for k in ("reference", "adapter", "published")}},
+            ensure_ascii=False,
+        )
+    )
+    return 0 if not report["equality"]["mismatches"] else 1
+
 
 def _write(data: dict, out: Path) -> None:
     """Không ghi đè artifact đã có (mục 21.4): kết quả mới là file mới."""
@@ -55,6 +123,12 @@ def _write(data: dict, out: Path) -> None:
 
 
 def dispatch(args: argparse.Namespace) -> int:
+    if args.command == "baro-re2-check":
+        try:
+            return _run_baro_re2_check(args)
+        except (BaselineError, Re2CheckError, httpx.HTTPError) as error:
+            print(f"Lỗi: {error}", file=sys.stderr)
+            return 2
     try:
         config = load_rca_config(args.config)
         if args.command == "evaluate-rca":

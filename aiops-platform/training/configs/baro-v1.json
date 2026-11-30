@@ -1,0 +1,85 @@
+{
+  "rca_config_version": "baro.v1",
+  "declared_at": "2026-11-30",
+  "source": "Pham, Ha, Zhang, 'BARO: Robust Root Cause Analysis for Microservices via Multivariate Bayesian Online Change Point Detection', FSE 2024, arXiv 2405.09330; mã RCAEval (Pham et al., WWW 2025 Companion, arXiv 2412.17015); evaluation-protocol-v1 mục 15.2.1, 15.7",
+  "status": "Tham số mặc định của RCAEval (main.py --length 20: 10 phút mỗi phía); không gian chọn (pre_seconds = post_seconds ∈ {300, 600}) khai báo ở rca-candidates.v1 (task-07), chọn trên validation (task-08)",
+  "implementation": {
+    "package": "RCAEval",
+    "version": "1.12.3",
+    "license": "MIT (Copyright (c) 2024 Luan Pham); BARO trong RCAEval cũng MIT (LICENSES/LICENSE-BARO)",
+    "repository": "https://github.com/phamquiluan/RCAEval",
+    "wheel": "rcaeval-1.12.3-py3-none-any.whl",
+    "wheel_sha256": "630903eb3ddb353e814d8cad811ae0c0f07be24979070e804899b7dea4e99d2f",
+    "function": "RCAEval.e2e.baro.baro",
+    "install": "uv sync --group baro (nhóm dependency tùy chọn trong pyproject.toml; môi trường chính không cần)",
+    "reference_main": {
+      "url": "https://raw.githubusercontent.com/phamquiluan/RCAEval/1.12.3/main.py",
+      "sha256": "b1a919ccc9e32706a42dce9fd13120028b4f954d499e844ae6a43247cddd9ef4",
+      "note": "main.py không nằm trong wheel; chỉ dùng ở lệnh baro-re2-check để chạy đường loader gốc"
+    }
+  },
+  "candidates_config": "configs/service-candidates-v1.json",
+  "analyst_kind": "baro_baseline",
+  "parameters": {
+    "pre_seconds": 600,
+    "post_seconds": 600,
+    "min_pre_seconds": 60,
+    "step_seconds": 5,
+    "evidence_per_candidate": 3
+  },
+  "inputs": {
+    "incident": "Incident record của detector nuôi RCA: inject_time = estimated_start_time (onset từ episode đã mở tới detected_at), dữ liệu sau chỉ tới detected_at − 10 s (độ trễ thu thập metric)",
+    "metrics": "metrics.parquet của export (lưới 5 s); lọc nhiễu noise.v1 của feature pipeline",
+    "noise_filter_version": "noise.v1"
+  },
+  "matrix": {
+    "service": {
+      "cpu": "tốc độ tăng process_cpu_time_seconds_total (giây CPU / giây)",
+      "mem": "process_memory_usage_bytes, max theo instance (đuôi _mem nên RCAEval đổi sang MB như RE2)",
+      "workload": "tốc độ tăng http_server_request_count_total (bỏ route probe)",
+      "error": "tốc độ tăng http_server_request_error_count_total",
+      "latency-90": "p90 từ hiệu bucket http_server_request_duration_seconds trong bước (đổi thành _latency như main.py)"
+    },
+    "dependency": {
+      "dep-workload@<identity>": "tốc độ tăng lms_dependency_request_count_total, quy về bên gọi (bỏ thao tác probe, identity alias của noise.v1)",
+      "dep-error@<identity>": "tốc độ tăng lms_dependency_error_count_total",
+      "dep-latency-90@<identity>": "p90 từ hiệu bucket lms_dependency_duration_seconds"
+    },
+    "queue": {
+      "queue-messages-ready@<queue>": "rabbitmq_detailed_queue_messages_ready, quy về worker tiêu thụ, cộng theo series",
+      "queue-messages-unacked@<queue>": "rabbitmq_detailed_queue_messages_unacked",
+      "queue-consumers@<queue>": "rabbitmq_detailed_queue_consumers"
+    },
+    "time_label": "Giá trị ở mốc t tính trên khoảng (t − 5 s, t] (counter: hiệu mẫu ở t với mẫu trước, histogram: hiệu bucket), không dùng dữ liệu sau t",
+    "order": "Theo thứ tự candidate (service-candidates.v1), trong mỗi service: chỉ số service, dependency (identity sắp tên), hàng đợi (tên sắp); thứ tự này là tie-break của baro() khi hai metric cùng điểm",
+    "rationale": "Giữ mọi metric testbed export (service, dependency, hàng đợi) và quy về service như protocol mục 15.2.1 (service.name; queue theo tiền tố như mục 4.1), giống SimpleRCA; không chọn hay bỏ nhóm metric theo kết quả. 'Chỉ dùng metric' của card nghĩa là chỉ modality metric (không trace/log như multi-source BARO). Hệ quả ghi ở known_limitations"
+  },
+  "rules": {
+    "preprocess": "Như process() của main.py RCAEval 1.12.3: bỏ cột _latency-50, inf → NaN, ffill rồi fillna(0) trên cả chuỗi, cắt đoạn trước [inject − pre_seconds, inject) và đoạn sau [inject, inject + post_seconds), đổi _latency-90 → _latency; baro(dataset='aiops-testbed', anomalies=None, dk_select_useful=False) bỏ cột time và cột hằng rồi đổi _mem sang MB",
+    "score": "Điểm metric = z lớn nhất ở đoạn sau theo RobustScaler fit trên đoạn trước (của baro()); điểm service = điểm lớn nhất trong các metric của service; service không còn metric (mọi cột hằng hoặc không có metric) có điểm null, xếp cuối theo thứ tự tie-break",
+    "insufficient_evidence": "Đoạn trước có ít hơn min_pre_seconds dữ liệu (số dòng × step_seconds, sau khi chặn ở hết warmup và bỏ incident trước); không có dòng nào ở đoạn sau trước detected_at − 10 s; hoặc baro() không còn metric nào của candidate (mọi cột bị drop_constant bỏ: thứ tự lúc đó chỉ là tie-break, không phải kết luận, mục 18.1)",
+    "evidence": "Tối đa evidence_per_candidate metric có điểm cao nhất của service (kind metric, cột và z)",
+    "reference_exclusion": "Dòng của đoạn trước nằm trong [onset, resolved_at] của incident phát hiện trước incident đang xét trong cùng record (chưa kết thúc thì tới detected_at) bị bỏ, cùng hàm prior_incidents của SimpleRCA; ghi ở model.reference.excluded",
+    "grid": "Mốc metric phải đều đúng step_seconds (một step query_range cho mọi metric của export); lệch thì lệnh dừng vì nhãn (t − 5 s, t] sẽ sai"
+  },
+  "deviations_from_reference": [
+    "Thời điểm chia: BARO gốc phát hiện điểm đổi bằng BOCPD đa biến; RCAEval và bản này nhận inject_time từ ngoài. Ở testbed inject_time là estimated_start_time của incident do detector khai báo (protocol mục 15.2.1), không phải thời điểm fault.",
+    "Đoạn sau: RCAEval lấy 10 phút sau inject_time (phân tích offline); ở testbed chỉ lấy dữ liệu có trước detected_at − 10 s vì baseline phân tích ở detected_at (protocol mục 15.4). Thực tế đoạn sau ngắn hơn post_seconds nhiều (thường 1–2 phút), nên post_seconds hiếm khi có tác dụng.",
+    "Đoạn trước bị chặn ở hết warmup (time_start + 360 s, feature.v1) và đầu artifact; ngắn hơn pre_seconds thì ghi reference.truncated. RCAEval không có warmup (RE2 có 12 phút trước inject_time).",
+    "Cắt theo thời gian thay cho số dòng (main.py lấy length × 60 // 2 dòng, giả định dữ liệu 1 giây); lưới của testbed là 5 giây. Trên RE2-TT hai cách cho cùng đoạn khi dữ liệu đều 1 giây (kiểm ở baro-re2-check).",
+    "Ma trận metric: RE2 có cpu, mem, diskio, socket, workload, latency-50/90, error theo service (simple_metrics.csv). Testbed không có diskio, socket; có thêm metric dependency theo bên gọi và gauge hàng đợi theo worker (cùng quy ước quy owner của feature pipeline và SimpleRCA). Không bỏ metric nào theo kết quả.",
+    "Đoạn trước bỏ khoảng của incident trước trong cùng record (như SimpleRCA), để hai baseline của E2 dùng cùng luật tham chiếu; RE2 mỗi case một fault nên RCAEval không cần.",
+    "Khi baro() không còn metric nào (mọi cột hằng) thì verdict insufficient_evidence; RCAEval vẫn trả ranking rỗng/thứ tự cột."
+  ],
+  "known_limitations": [
+    "baro() chỉ lấy z lớn nhất (lệch lên); tín hiệu giảm (consumer về 0, workload giảm) không làm tăng điểm.",
+    "baro() gọi drop_constant riêng cho đoạn trước và đoạn sau rồi lấy giao: cột hằng ở đoạn trước bị bỏ dù đoạn sau tăng vọt. Ở testbed, error/dep-error bằng 0 lúc khỏe và hàng đợi rỗng không bao giờ góp điểm; BARO chỉ còn thấy fault qua latency, CPU, workload (có test ghi lại hành vi này).",
+    "Số cột lệch nhiều giữa các service (pilot C4: media-worker 48 cột, notification-worker 28, ai-worker 24, identity 6); điểm service là max nên service nhiều cột (worker nhiều hàng đợi) có lợi thế thống kê.",
+    "Cột dependency quy về bên gọi: lỗi ở bên bị gọi làm bên gọi có điểm cao (pilot C4, root cause media: media-worker_dep-latency-90@media-minio z = 200 trên media_dep-latency-90@media-minio z = 188,9).",
+    "Metric thưa (ít call mỗi bước 5 s): p90 rỗng ở bước không có request, ffill giữ giá trị cũ; chuỗi chưa từng có giá trị thì fillna(0) thành 0, median 0 và IQR rất nhỏ nên z phóng đại khi có vài giá trị (pilot C4: cột top-1 có median 0, IQR 0,0045). RE2 lấy mẫu 1 giây trên tải liên tục nên hầu như không gặp.",
+    "Service ngừng hẳn: Collector giữ giá trị cuối khoảng 5 phút, ffill giữ giá trị cũ, nên metric của service im lặng có thể thành hằng và bị drop_constant bỏ (điểm null). Đây là hành vi của BARO, không sửa.",
+    "Với IQR = 0 ở đoạn trước, RobustScaler của scikit-learn dùng thang 1, nên điểm phụ thuộc đơn vị của metric (ví dụ _mem đổi sang MB).",
+    "Kiểm trên RE2-TT chỉ phủ đường passthrough_matrix → prepare_frame → baro(); dựng ma trận từ counter/histogram/gauge (export_matrix), cửa sổ incident và ranking mức service chỉ có unit test.",
+    "T_base_seconds trong timings.jsonl không gồm thời gian dựng ma trận của run (khoảng 16 s, ghi riêng ở matrix_seconds); so chi phí ở E4 phải cộng phần chia đều."
+  ]
+}

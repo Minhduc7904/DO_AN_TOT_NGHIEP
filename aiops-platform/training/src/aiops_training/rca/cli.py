@@ -6,11 +6,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import resource
 import sys
 import time
 from pathlib import Path
 
 from ..graph.build import GraphError
+from .baro import (
+    DEFAULT_BARO_CONFIG,
+    export_matrix,
+    load_baro_config,
+    require_rcaeval,
+    run_incident,
+)
+from .baro import NAME as BARO_NAME
+from .baro import to_result as baro_result
 from .baselines import (
     BASELINES,
     DEFAULT_RCA_BASELINES_CONFIG,
@@ -33,12 +43,13 @@ from .simplerca import DEFAULT_SIMPLERCA_CONFIG, METRIC_RULES, load_simplerca_co
 from .simplerca import NAME as SIMPLERCA_NAME
 from .simplerca import to_result as simplerca_result
 
-COMMANDS = ("rca-baselines", "base-manual-auto", "simplerca")
+COMMANDS = ("rca-baselines", "base-manual-auto", "simplerca", "baro")
 
 
 def register(sub: argparse._SubParsersAction) -> None:
     _register_manual(sub)
     _register_simplerca(sub)
+    _register_baro(sub)
     parser = sub.add_parser(
         "rca-baselines", help="Baseline RCA nội bộ và ngưỡng tĩnh trên incident của một run"
     )
@@ -123,26 +134,100 @@ def _run_manual(args: argparse.Namespace) -> int:
                 },
             }
         )
-    if timings:
-        # Một dòng cho mỗi (incident, config_ref): chạy lại thay dòng cũ, không cộng dồn.
-        path = root / record.run_id / "timings.jsonl"
-        keys = {(entry["incident_id"], entry["config_ref"]) for entry in timings}
-        kept = []
-        if path.is_file():
-            for line in path.read_text(encoding="utf-8").splitlines():
-                entry = json.loads(line)
-                if (entry.get("incident_id"), entry.get("config_ref")) not in keys:
-                    kept.append(entry)
-        path.write_text(
-            "".join(
-                json.dumps(entry, ensure_ascii=False) + "\n"
-                for entry in sorted(
-                    [*kept, *timings], key=lambda item: (item["incident_id"], item["config_ref"])
-                )
-            ),
-            encoding="utf-8",
-        )
+    write_timings(root / record.run_id / "timings.jsonl", timings)
     print(json.dumps({"run_id": record.run_id, "incidents": timings}, ensure_ascii=False))
+    return 0
+
+
+def write_timings(path: Path, timings: list[dict]) -> None:
+    """Một dòng cho mỗi (incident, config_ref): chạy lại thay dòng cũ, không cộng dồn."""
+    if not timings:
+        return
+    keys = {(entry["incident_id"], entry["config_ref"]) for entry in timings}
+    kept = []
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            entry = json.loads(line)
+            if (entry.get("incident_id"), entry.get("config_ref")) not in keys:
+                kept.append(entry)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "".join(
+            json.dumps(entry, ensure_ascii=False) + "\n"
+            for entry in sorted(
+                [*kept, *timings], key=lambda item: (item["incident_id"], item["config_ref"])
+            )
+        ),
+        encoding="utf-8",
+    )
+
+
+def _register_baro(sub: argparse._SubParsersAction) -> None:
+    parser = sub.add_parser("baro", help="BARO (RCAEval) trên incident của một run")
+    parser.add_argument("--incidents", type=Path, required=True, help="incidents-<detector>.json")
+    parser.add_argument("--telemetry", type=Path, required=True, help="Thư mục export của run")
+    parser.add_argument("--config", type=Path, default=DEFAULT_BARO_CONFIG)
+    parser.add_argument("--out-root", type=Path, required=True, help="Ví dụ results/")
+    parser.add_argument("--variant", default=BARO_NAME, help="Tên thư mục analysis variant")
+    parser.add_argument("--pre-seconds", type=float)
+    parser.add_argument("--post-seconds", type=float)
+    parser.add_argument("--created-at", help="Mặc định generated_at của incident record")
+
+
+def _run_baro(args: argparse.Namespace) -> int:
+    require_rcaeval()
+    config = load_baro_config(args.config).with_overrides(
+        pre_seconds=args.pre_seconds, post_seconds=args.post_seconds
+    )
+    record = load_incident_record(args.incidents)
+    created_at = args.created_at or record.generated_at
+    if not created_at:
+        raise BaselineError("Incident record không có generated_at: truyền --created-at")
+    if not (args.telemetry / "metrics.parquet").is_file():
+        raise BaselineError(f"Thiếu {args.telemetry / 'metrics.parquet'}")
+    telemetry, time_start = telemetry_lineage(args.telemetry, record.run_id)
+    if time_start is None:
+        raise BaselineError(f"{args.telemetry / 'manifest.json'} không có time_start")
+    started = time.perf_counter()
+    matrix = export_matrix(args.telemetry, config.candidates, config.step_seconds)
+    matrix_seconds = time.perf_counter() - started
+    root = args.out_root / args.variant
+    timings = []
+    summary = []
+    for incident in record.incidents:
+        started = time.perf_counter()
+        run = run_incident(incident, matrix, config, time_start, record.incidents)
+        seconds = time.perf_counter() - started
+        result = baro_result(run, record, config, created_at, {"telemetry": telemetry})
+        write_result(result, root)
+        timings.append(
+            {
+                "incident_id": incident.incident_id,
+                "T_base_seconds": round(seconds, 4),
+                "matrix_seconds": round(matrix_seconds, 4),
+                "config_ref": config.config_ref(),
+            }
+        )
+        summary.append(
+            {
+                "incident_id": incident.incident_id,
+                "verdict": result["verdict"],
+                "top": result["ranking"][0]["candidate"]["service"] if result["ranking"] else None,
+            }
+        )
+    write_timings(root / record.run_id / "timings.jsonl", timings)
+    print(
+        json.dumps(
+            {
+                "run_id": record.run_id,
+                "columns": len(matrix.columns),
+                "matrix_seconds": round(matrix_seconds, 2),
+                "max_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
+                "incidents": summary,
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 
@@ -221,6 +306,12 @@ def _run_simplerca(args: argparse.Namespace) -> int:
 
 
 def dispatch(args: argparse.Namespace) -> int:
+    if args.command == "baro":
+        try:
+            return _run_baro(args)
+        except (BaselineError, ResultStoreError) as error:
+            print(f"Lỗi: {error}", file=sys.stderr)
+            return 2
     if args.command == "simplerca":
         try:
             return _run_simplerca(args)

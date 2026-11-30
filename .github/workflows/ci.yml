@@ -306,8 +306,9 @@ jobs:
         with:
           version: 0.12.5
 
+      # Nhóm baro (RCAEval, pandas) là tùy chọn với người dùng; CI cài để test adapter BARO chạy thật.
       - name: Install locked dependencies
-        run: uv sync --frozen
+        run: uv sync --frozen --group baro
 
       - name: Lint and format
         run: |

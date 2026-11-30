@@ -14,6 +14,14 @@ dependencies = [
 aiops-training = "aiops_training.cli:main"
 
 [dependency-groups]
+baro = [
+    "networkx>=3.4,<4",
+    "numpy>=2.3.3,<3",
+    "pandas>=2.3.3,<3",
+    "rcaeval==1.12.3",
+    "requests>=2.32,<3",
+    "tqdm>=4.66,<5",
+]
 dev = [
     "pytest>=8.4,<9",
     "ruff>=0.13,<0.14",
@@ -32,6 +40,8 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
+# Bản sao nguyên văn main.py của RCAEval (ghim sha256 trong configs/baro-v1.json), không sửa.
+extend-exclude = ["tests/fixtures/rcaeval-*"]
 target-version = "py312"
 
 [tool.ruff.lint]
