@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_build-base-manual-auto` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -52,21 +52,28 @@ Theo [ADR-006](../../../adr/adr-006-trim-project-scope-v1.md) mục 3.2, [evalua
 
 ## Definition of Done
 
-- [ ] Baseline đi theo span CLIENT lỗi/chậm sâu nhất qua cạnh sync, async và auth trên trace dựng tay, có test cho từng loại cạnh và cho callee không có span SERVER (C6).
-- [ ] Nhật ký thao tác đếm đúng `N_trace`, `N_metric_query`, `N_log_query` theo quy ước đã ghi; có test.
-- [ ] Không đọc ground truth hay `fault_start` (test kiểm import như harness tuần 16).
-- [ ] Xuất `RcaIncidentResult` hợp lệ (đủ 10 candidate); chạy được trên run pilot; test, lint đạt.
+- [x] Baseline đi theo span CLIENT lỗi/chậm sâu nhất qua cạnh sync, async và auth trên trace dựng tay, có test cho từng loại cạnh và cho callee không có span SERVER (C6).
+- [x] Nhật ký thao tác đếm đúng `N_trace`, `N_metric_query`, `N_log_query` theo quy ước đã ghi; có test.
+- [x] Không đọc ground truth hay `fault_start` (test kiểm import như harness tuần 16).
+- [x] Xuất `RcaIncidentResult` hợp lệ (đủ 10 candidate); chạy được trên run pilot; test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#118](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/118).
+- Kết quả review: Chờ review. Code đã review bằng agent riêng có chạy trên dữ liệu pilot; must-fix và should-fix đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 25/11/2026 — lập card.
-- Ghi chú/tồn đọng: Không có.
+- Cập nhật gần nhất: 30/11/2026 — cài xong `rca/manual.py`, config `base-manual-auto.v1`, lệnh `base-manual-auto`, phần E4 ở harness RCA (README `aiops-platform/training`, mục *Baseline thủ công tự động*):
+  - Baseline đi theo nhánh lỗi/chậm tới span CLIENT sâu nhất qua cạnh sync, async và auth; test trên trace dựng tay cho từng loại cạnh, callee không có span SERVER (C6), nhánh chiếm ưu thế, trace bị cắt (span mồ côi), vòng cha-con hỏng, log fallback, fallback dashboard.
+  - Nhật ký thao tác đếm `N_trace`, `N_metric_query`, `N_log_query` theo quy ước `manual-artifacts.v1`; harness tính `correct_at_artifact` (ổn định tới hết) và tổng hợp E4 theo case, kèm `T_base`; có test.
+  - Không đọc ground truth hay `fault_start` (test AST và chuỗi của gói `rca/`); không dùng điểm bất thường, graph model hay mô hình đã học; chỉ dữ liệu trước `detected_at`.
+  - Xuất `RcaIncidentResult` hợp lệ đủ 10 candidate; trên bản sao 4 fault run pilot: Top-1 4/4, 4–5 artifact mỗi incident, `T_base` 1,1–1,3 s. 302 test và ruff đạt.
+  - Code review bằng agent riêng: 1 must-fix (fallback dashboard hòa tỉ lệ 5xx sắp theo p95 làm harness loại run) và 6 should-fix (`correct_at_artifact` chưa ổn định, telemetry khác run, `timings.jsonl` ghi trùng, "sâu nhất" thành "nông nhất vượt ngưỡng", trace bị cắt, E4 thiếu thời gian) cùng các nit đã sửa.
+- Ghi chú/tồn đọng:
+  - Không gian chọn của `slow_threshold_ms`, `dominant_fraction`, `max_traces`, `confirm_votes` khai báo ở task-07.
+  - Baseline mạnh (gần TraceRCA): ở cả 4 case pilot, span lỗi/chậm của nguyên nhân nằm ngay trong trace; kết quả báo nguyên trạng (protocol mục 15.1).
