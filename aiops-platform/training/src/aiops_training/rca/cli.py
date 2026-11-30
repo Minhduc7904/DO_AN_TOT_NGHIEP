@@ -170,14 +170,16 @@ def _register_baro(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("--out-root", type=Path, required=True, help="Ví dụ results/")
     parser.add_argument("--variant", default=BARO_NAME, help="Tên thư mục analysis variant")
     parser.add_argument("--pre-seconds", type=float)
-    parser.add_argument("--post-seconds", type=float)
+    parser.add_argument("--post-seconds", type=float, help="Mặc định bằng --pre-seconds nếu có")
     parser.add_argument("--created-at", help="Mặc định generated_at của incident record")
 
 
 def _run_baro(args: argparse.Namespace) -> int:
     require_rcaeval()
+    # Đoạn sau theo đoạn trước khi chỉ truyền --pre-seconds (RCAEval có một --length cho hai phía).
+    post = args.post_seconds if args.post_seconds is not None else args.pre_seconds
     config = load_baro_config(args.config).with_overrides(
-        pre_seconds=args.pre_seconds, post_seconds=args.post_seconds
+        pre_seconds=args.pre_seconds, post_seconds=post
     )
     record = load_incident_record(args.incidents)
     created_at = args.created_at or record.generated_at

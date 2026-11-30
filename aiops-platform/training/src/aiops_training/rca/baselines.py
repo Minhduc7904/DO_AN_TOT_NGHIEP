@@ -56,6 +56,23 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def coerce_overrides(current: Any, overrides: dict[str, Any]) -> dict[str, Any]:
+    """Bỏ override None và ép về kiểu của field hiện có (float/int như `load_*`), để cùng giá trị
+    cho cùng `model.parameters` và `config_ref` dù truyền 600 (JSON) hay 600.0 (CLI)."""
+    values = {}
+    for key, value in overrides.items():
+        if value is None:
+            continue
+        existing = getattr(current, key)
+        if isinstance(existing, bool) or not isinstance(existing, int | float):
+            values[key] = value
+        elif isinstance(existing, int) and float(value) != int(value):
+            raise BaselineError(f"{key} phải là số nguyên, nhận {value}")
+        else:
+            values[key] = type(existing)(value)
+    return values
+
+
 def _iso(moment: datetime) -> str:
     return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")
 

@@ -1,0 +1,241 @@
+{
+  "pilot-c2-normal-mixed-s31-20261123t140747z": {
+    "by_kind": {
+      "client": {
+        "spans": 51677,
+        "p99_ms": 1213.1,
+        "p99_9_ms": 2286.1,
+        "max_ms": 3011.7
+      },
+      "consumer": {
+        "spans": 281,
+        "p99_ms": 1063.5,
+        "p99_9_ms": 2061.2,
+        "max_ms": 2079.5
+      },
+      "producer": {
+        "spans": 281,
+        "p99_ms": 14.4,
+        "p99_9_ms": 65.5,
+        "max_ms": 72.0
+      },
+      "server": {
+        "spans": 27981,
+        "p99_ms": 1255.0,
+        "p99_9_ms": 2551.9,
+        "max_ms": 3012.3
+      }
+    },
+    "spans_at_or_over_ms": {
+      "500": {
+        "client:ai-worker": 2,
+        "client:course": 1034,
+        "client:gateway": 985,
+        "consumer:ai-worker": 2,
+        "consumer:notification-worker": 20,
+        "server:course": 987,
+        "server:gateway": 985
+      },
+      "1000": {
+        "client:ai-worker": 2,
+        "client:course": 66,
+        "client:gateway": 928,
+        "consumer:ai-worker": 2,
+        "consumer:notification-worker": 15,
+        "server:course": 930,
+        "server:gateway": 928
+      }
+    },
+    "sparse_sync_calls_per_600s": {
+      "ai-worker-course": 5.8,
+      "ai-worker-media": 3.0,
+      "scheduler-worker-media": 0.0
+    }
+  },
+  "pilot-c3-normal-mixed-s32-20261123t151656z": {
+    "by_kind": {
+      "client": {
+        "spans": 53574,
+        "p99_ms": 44.4,
+        "p99_9_ms": 56.7,
+        "max_ms": 34845.3
+      },
+      "consumer": {
+        "spans": 302,
+        "p99_ms": 64825.6,
+        "p99_9_ms": 66167.4,
+        "max_ms": 66298.4
+      },
+      "producer": {
+        "spans": 302,
+        "p99_ms": 4.3,
+        "p99_9_ms": 65.0,
+        "max_ms": 71.5
+      },
+      "server": {
+        "spans": 28825,
+        "p99_ms": 44.1,
+        "p99_9_ms": 53.7,
+        "max_ms": 99.9
+      }
+    },
+    "spans_at_or_over_ms": {
+      "500": {
+        "client:ai-worker": 23,
+        "consumer:ai-worker": 16,
+        "consumer:notification-worker": 20
+      },
+      "1000": {
+        "client:ai-worker": 23,
+        "consumer:ai-worker": 16,
+        "consumer:notification-worker": 16
+      }
+    },
+    "sparse_sync_calls_per_600s": {
+      "ai-worker-course": 12.2,
+      "ai-worker-media": 4.4,
+      "scheduler-worker-media": 0.0
+    }
+  },
+  "pilot-c4-normal-mixed-s33-20261123t162228z": {
+    "by_kind": {
+      "client": {
+        "spans": 52703,
+        "p99_ms": 45.0,
+        "p99_9_ms": 601.9,
+        "max_ms": 1904.1
+      },
+      "consumer": {
+        "spans": 312,
+        "p99_ms": 1038.7,
+        "p99_9_ms": 1058.7,
+        "max_ms": 1064.2
+      },
+      "producer": {
+        "spans": 312,
+        "p99_ms": 2.9,
+        "p99_9_ms": 63.3,
+        "max_ms": 69.5
+      },
+      "server": {
+        "spans": 28327,
+        "p99_ms": 45.4,
+        "p99_9_ms": 1841.9,
+        "max_ms": 1904.9
+      }
+    },
+    "spans_at_or_over_ms": {
+      "500": {
+        "client:ai-worker": 4,
+        "client:gateway": 28,
+        "client:media": 32,
+        "client:media-worker": 20,
+        "consumer:ai-worker": 4,
+        "consumer:media-worker": 20,
+        "consumer:notification-worker": 20,
+        "server:gateway": 28,
+        "server:media": 32
+      },
+      "1000": {
+        "client:gateway": 28,
+        "consumer:media-worker": 1,
+        "consumer:notification-worker": 14,
+        "server:gateway": 28,
+        "server:media": 28
+      }
+    },
+    "sparse_sync_calls_per_600s": {
+      "ai-worker-course": 9.0,
+      "ai-worker-media": 3.5,
+      "scheduler-worker-media": 0.0
+    }
+  },
+  "pilot-c6-normal-mixed-s34-20261123t172546z": {
+    "by_kind": {
+      "client": {
+        "spans": 41943,
+        "p99_ms": 45.1,
+        "p99_9_ms": 5000.6,
+        "max_ms": 5001.7
+      },
+      "consumer": {
+        "spans": 226,
+        "p99_ms": 1040.9,
+        "p99_9_ms": 1082.6,
+        "max_ms": 1092.8
+      },
+      "producer": {
+        "spans": 226,
+        "p99_ms": 36.4,
+        "p99_9_ms": 49.3,
+        "max_ms": 49.5
+      },
+      "server": {
+        "spans": 22679,
+        "p99_ms": 1514.9,
+        "p99_9_ms": 5001.5,
+        "max_ms": 300017.4
+      }
+    },
+    "spans_at_or_over_ms": {
+      "500": {
+        "client:gateway": 127,
+        "consumer:notification-worker": 20,
+        "server:gateway": 276,
+        "server:identity": 2
+      },
+      "1000": {
+        "client:gateway": 127,
+        "consumer:notification-worker": 17,
+        "server:gateway": 257,
+        "server:identity": 2
+      }
+    },
+    "sparse_sync_calls_per_600s": {
+      "ai-worker-course": 4.1,
+      "ai-worker-media": 1.8,
+      "scheduler-worker-media": 0.0
+    }
+  },
+  "pilot-healthy-normal-mixed-s21-20261123t025936z": {
+    "by_kind": {
+      "client": {
+        "spans": 52263,
+        "p99_ms": 45.1,
+        "p99_9_ms": 55.8,
+        "max_ms": 102.3
+      },
+      "consumer": {
+        "spans": 308,
+        "p99_ms": 1051.0,
+        "p99_9_ms": 1111.2,
+        "max_ms": 1125.9
+      },
+      "producer": {
+        "spans": 308,
+        "p99_ms": 4.6,
+        "p99_9_ms": 49.5,
+        "max_ms": 49.7
+      },
+      "server": {
+        "spans": 28198,
+        "p99_ms": 45.6,
+        "p99_9_ms": 58.2,
+        "max_ms": 103.2
+      }
+    },
+    "spans_at_or_over_ms": {
+      "500": {
+        "consumer:notification-worker": 20
+      },
+      "1000": {
+        "consumer:notification-worker": 18
+      }
+    },
+    "sparse_sync_calls_per_600s": {
+      "ai-worker-course": 9.7,
+      "ai-worker-media": 4.4,
+      "scheduler-worker-media": 0.0
+    }
+  }
+}

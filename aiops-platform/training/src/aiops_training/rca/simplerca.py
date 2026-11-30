@@ -32,7 +32,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from ..graph.config import TRAINING_ROOT
-from .baselines import BaselineError, Incident, IncidentRecord, _iso
+from .baselines import BaselineError, Incident, IncidentRecord, _iso, coerce_overrides
 from .candidates import load_candidate_set
 from .schema import SCHEMA_VERSION, CandidateSet
 
@@ -100,7 +100,7 @@ class SimpleRcaConfig:
         return f"{self.version}#{NAME}:{hashlib.sha256(encoded).hexdigest()[:12]}"
 
     def with_overrides(self, **overrides: Any) -> SimpleRcaConfig:
-        values = {key: value for key, value in overrides.items() if value is not None}
+        values = coerce_overrides(self, overrides)
         updated = SimpleRcaConfig(**{**self.__dict__, **values})
         updated.validate()
         return updated
