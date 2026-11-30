@@ -1,0 +1,1003 @@
+{
+  "suite": "RE2-TT",
+  "url": "https://zenodo.org/records/14590730/files/RE2-TT.zip?download=1",
+  "zip_size": 2801345134,
+  "zip_md5_published": "a7fbcd1ada406067dcc50771ae398408",
+  "zip_md5_verified": false,
+  "cases": [
+    "ts-auth-service_cpu_1",
+    "ts-auth-service_cpu_2",
+    "ts-auth-service_cpu_3",
+    "ts-auth-service_delay_1",
+    "ts-auth-service_delay_2",
+    "ts-auth-service_delay_3",
+    "ts-auth-service_disk_1",
+    "ts-auth-service_disk_2",
+    "ts-auth-service_disk_3",
+    "ts-auth-service_loss_1",
+    "ts-auth-service_loss_2",
+    "ts-auth-service_loss_3",
+    "ts-auth-service_mem_1",
+    "ts-auth-service_mem_2",
+    "ts-auth-service_mem_3",
+    "ts-auth-service_socket_1",
+    "ts-auth-service_socket_2",
+    "ts-auth-service_socket_3",
+    "ts-order-service_cpu_1",
+    "ts-order-service_cpu_2",
+    "ts-order-service_cpu_3",
+    "ts-order-service_delay_1",
+    "ts-order-service_delay_2",
+    "ts-order-service_delay_3",
+    "ts-order-service_disk_1",
+    "ts-order-service_disk_2",
+    "ts-order-service_disk_3",
+    "ts-order-service_loss_1",
+    "ts-order-service_loss_2",
+    "ts-order-service_loss_3",
+    "ts-order-service_mem_1",
+    "ts-order-service_mem_2",
+    "ts-order-service_mem_3",
+    "ts-order-service_socket_1",
+    "ts-order-service_socket_2",
+    "ts-order-service_socket_3",
+    "ts-route-service_cpu_1",
+    "ts-route-service_cpu_2",
+    "ts-route-service_cpu_3",
+    "ts-route-service_delay_1",
+    "ts-route-service_delay_2",
+    "ts-route-service_delay_3",
+    "ts-route-service_disk_1",
+    "ts-route-service_disk_2",
+    "ts-route-service_disk_3",
+    "ts-route-service_loss_1",
+    "ts-route-service_loss_2",
+    "ts-route-service_loss_3",
+    "ts-route-service_mem_1",
+    "ts-route-service_mem_2",
+    "ts-route-service_mem_3",
+    "ts-route-service_socket_1",
+    "ts-route-service_socket_2",
+    "ts-route-service_socket_3",
+    "ts-train-service_cpu_1",
+    "ts-train-service_cpu_2",
+    "ts-train-service_cpu_3",
+    "ts-train-service_delay_1",
+    "ts-train-service_delay_2",
+    "ts-train-service_delay_3",
+    "ts-train-service_disk_1",
+    "ts-train-service_disk_2",
+    "ts-train-service_disk_3",
+    "ts-train-service_loss_1",
+    "ts-train-service_loss_2",
+    "ts-train-service_loss_3",
+    "ts-train-service_mem_1",
+    "ts-train-service_mem_2",
+    "ts-train-service_mem_3",
+    "ts-train-service_socket_1",
+    "ts-train-service_socket_2",
+    "ts-train-service_socket_3",
+    "ts-travel-service_cpu_1",
+    "ts-travel-service_cpu_2",
+    "ts-travel-service_cpu_3",
+    "ts-travel-service_delay_1",
+    "ts-travel-service_delay_2",
+    "ts-travel-service_delay_3",
+    "ts-travel-service_disk_1",
+    "ts-travel-service_disk_2",
+    "ts-travel-service_disk_3",
+    "ts-travel-service_loss_1",
+    "ts-travel-service_loss_2",
+    "ts-travel-service_loss_3",
+    "ts-travel-service_mem_1",
+    "ts-travel-service_mem_2",
+    "ts-travel-service_mem_3",
+    "ts-travel-service_socket_1",
+    "ts-travel-service_socket_2",
+    "ts-travel-service_socket_3"
+  ],
+  "files": {
+    "RE2-TT/ts-auth-service_cpu/1/inject_time.txt": {
+      "sha256": "9217645ed126bbf5641f4ed2263f848b8336526a58db0c574301137d93648831",
+      "size": 10,
+      "crc32": "778a9f89"
+    },
+    "RE2-TT/ts-auth-service_cpu/1/simple_metrics.csv": {
+      "sha256": "56c752d037f2f802fce9e3c94df668ee09b93d380a417e487dc7f70b1fa06aeb",
+      "size": 6220997,
+      "crc32": "995f319f"
+    },
+    "RE2-TT/ts-auth-service_cpu/2/inject_time.txt": {
+      "sha256": "ecc8ac8295583809dc546a829b3079120d7762f44cca6a573aa03706f741b8b3",
+      "size": 10,
+      "crc32": "eaf5cad0"
+    },
+    "RE2-TT/ts-auth-service_cpu/2/simple_metrics.csv": {
+      "sha256": "85cd5477d182e8fef154a2fac36393ceaa5ee61f57749573e998ded014b0c11f",
+      "size": 6202457,
+      "crc32": "b2ecbab8"
+    },
+    "RE2-TT/ts-auth-service_cpu/3/inject_time.txt": {
+      "sha256": "a6288dff27d70bb1238845c9711dd396560bef874ec64c44688d505d60edc42e",
+      "size": 10,
+      "crc32": "a9d08294"
+    },
+    "RE2-TT/ts-auth-service_cpu/3/simple_metrics.csv": {
+      "sha256": "dc5ab0fe6e663a522cd3b1061fc569192ec092cd98c6596cc6e79b3f18263fbc",
+      "size": 6208546,
+      "crc32": "9b88e6ba"
+    },
+    "RE2-TT/ts-auth-service_delay/1/inject_time.txt": {
+      "sha256": "6b50e3c5db3ee0c3a3e7b5ca6c6f2e4251fd76405739bd0bf3d36aa1ce00d5bf",
+      "size": 10,
+      "crc32": "14a936da"
+    },
+    "RE2-TT/ts-auth-service_delay/1/simple_metrics.csv": {
+      "sha256": "8a66d457803f1bef4ee8e7e0069cf682c971b85b3617ef79725a8213661992f4",
+      "size": 6217193,
+      "crc32": "23857772"
+    },
+    "RE2-TT/ts-auth-service_delay/2/inject_time.txt": {
+      "sha256": "fd9f54a9e9bf637461210e4f7eaa856183085a7898af0327c4c4cc4731412f2e",
+      "size": 10,
+      "crc32": "12943fb5"
+    },
+    "RE2-TT/ts-auth-service_delay/2/simple_metrics.csv": {
+      "sha256": "642ea9183eecbef1540c404aca463e336e045ff7e3b09593c3af622c54edad32",
+      "size": 6214817,
+      "crc32": "43f54549"
+    },
+    "RE2-TT/ts-auth-service_delay/3/inject_time.txt": {
+      "sha256": "f69fffffb5e0dfa8b930fe81dc9b5595d0a78e93576f38fe87b8934340ccfc89",
+      "size": 10,
+      "crc32": "826b9566"
+    },
+    "RE2-TT/ts-auth-service_delay/3/simple_metrics.csv": {
+      "sha256": "88046875b9c3d8b3bfa1df690b8553a376b203ca89660bd273d697f12d335f99",
+      "size": 6232269,
+      "crc32": "eefca84d"
+    },
+    "RE2-TT/ts-auth-service_disk/1/inject_time.txt": {
+      "sha256": "9c4383747b1c6a4872d7008968b08552a99231c9ace2e3116815b822855f2728",
+      "size": 10,
+      "crc32": "3efedfdb"
+    },
+    "RE2-TT/ts-auth-service_disk/1/simple_metrics.csv": {
+      "sha256": "58e58ea85cdf057f1ce853333d6fee69b8e5f4645fb674ebc0119b38be091013",
+      "size": 6203755,
+      "crc32": "755a265f"
+    },
+    "RE2-TT/ts-auth-service_disk/2/inject_time.txt": {
+      "sha256": "2de9d768f8bc6cff8bcd1896e220c2726e8ac67784b92ef46ae3bd208de10bd9",
+      "size": 10,
+      "crc32": "f1bfc834"
+    },
+    "RE2-TT/ts-auth-service_disk/2/simple_metrics.csv": {
+      "sha256": "06ef42039c74e523de7a39e35440152cafcf505b4dd952bea813ac4d560e404a",
+      "size": 6184401,
+      "crc32": "6f9e4634"
+    },
+    "RE2-TT/ts-auth-service_disk/3/inject_time.txt": {
+      "sha256": "2ec44a9b6291c8ecc8cc59fdacf450be213a27ff5e3c5742da697f9104c9fed8",
+      "size": 10,
+      "crc32": "5e739326"
+    },
+    "RE2-TT/ts-auth-service_disk/3/simple_metrics.csv": {
+      "sha256": "1ad97f16d914ee794a9ca57925fb58e9bad6e381b0b7528cada616d6ec66c2ef",
+      "size": 6205531,
+      "crc32": "b148810a"
+    },
+    "RE2-TT/ts-auth-service_loss/1/inject_time.txt": {
+      "sha256": "348699bef7c06c3a9338579d40ade483c0f7d9c89c70d4b481a0529bd204d6e5",
+      "size": 10,
+      "crc32": "453ab5fb"
+    },
+    "RE2-TT/ts-auth-service_loss/1/simple_metrics.csv": {
+      "sha256": "cd80d18e5399153ed26603fc640040330d73898e42218a696e4c9e821207b2de",
+      "size": 6205438,
+      "crc32": "77ba5e67"
+    },
+    "RE2-TT/ts-auth-service_loss/2/inject_time.txt": {
+      "sha256": "385da4c75279b44e45c6313b5fed7aa9a0fe55f67aa169ae0e641726b2d2e4a1",
+      "size": 10,
+      "crc32": "4297c717"
+    },
+    "RE2-TT/ts-auth-service_loss/2/simple_metrics.csv": {
+      "sha256": "ad9c2352401bc97bd9924384826f087004133ff1cf6f58e8d9669d812ec32ee2",
+      "size": 6236648,
+      "crc32": "a3e8bdf4"
+    },
+    "RE2-TT/ts-auth-service_loss/3/inject_time.txt": {
+      "sha256": "fc7536a51ddbeeec9f78c212c82ef898ca62c6f333ec947e85c5c40d8e730781",
+      "size": 10,
+      "crc32": "b35a7c38"
+    },
+    "RE2-TT/ts-auth-service_loss/3/simple_metrics.csv": {
+      "sha256": "c524369b032cceec0507ef49fdf5e140e40253b818dc098b3aacdc17cd0ad5aa",
+      "size": 6225368,
+      "crc32": "b16f3579"
+    },
+    "RE2-TT/ts-auth-service_mem/1/inject_time.txt": {
+      "sha256": "509301804e46072ede044a7a943115aac9ae65a244725e2bfd7bf2ac624d1ef3",
+      "size": 10,
+      "crc32": "b2f55102"
+    },
+    "RE2-TT/ts-auth-service_mem/1/simple_metrics.csv": {
+      "sha256": "b4b94aaa53c65cdf4dcdb720054e426ca288a76b413e14253912c644c768d0c2",
+      "size": 6242457,
+      "crc32": "044eb360"
+    },
+    "RE2-TT/ts-auth-service_mem/2/inject_time.txt": {
+      "sha256": "0d9b261a7e7175b3ad0bae4d5069164e8d1d5a37abb00b6a8f39270a8750ebcf",
+      "size": 10,
+      "crc32": "d9ee84eb"
+    },
+    "RE2-TT/ts-auth-service_mem/2/simple_metrics.csv": {
+      "sha256": "cd8df9e241914e9ae0c90ec55526756723171ea0f6cf59f464133d158e41bfce",
+      "size": 6231078,
+      "crc32": "d56d8b51"
+    },
+    "RE2-TT/ts-auth-service_mem/3/inject_time.txt": {
+      "sha256": "c392fa9fd9181446da0cfd5792fd4b1ae833c68ca9b37c0f65c52e27a0abccf7",
+      "size": 10,
+      "crc32": "b4e27a95"
+    },
+    "RE2-TT/ts-auth-service_mem/3/simple_metrics.csv": {
+      "sha256": "2c20c7751e448ccd9b71ea51499cf38f92c461769c5b351ce7c402c413c7582d",
+      "size": 6187608,
+      "crc32": "7c160c99"
+    },
+    "RE2-TT/ts-auth-service_socket/1/inject_time.txt": {
+      "sha256": "30ab641bab10e65055578d691018e1285f005e0846950ebcbd9ff55a81bc2845",
+      "size": 10,
+      "crc32": "7e2a6613"
+    },
+    "RE2-TT/ts-auth-service_socket/1/simple_metrics.csv": {
+      "sha256": "5f4bebb7116e984d2c557173cb9a3c037f4753d1019bb031a1d4fe86336b204d",
+      "size": 6197585,
+      "crc32": "fbd366ac"
+    },
+    "RE2-TT/ts-auth-service_socket/2/inject_time.txt": {
+      "sha256": "f696288f3d53e98429bd6e5808e802282da9aae7fd06d9d07e1fbcbe4ce4b84e",
+      "size": 10,
+      "crc32": "a8f18608"
+    },
+    "RE2-TT/ts-auth-service_socket/2/simple_metrics.csv": {
+      "sha256": "a994b27a9148dfa415db4c180754c4aaddc7e2c91b77ab49f72062b057ea5e0d",
+      "size": 6162834,
+      "crc32": "1262c6a8"
+    },
+    "RE2-TT/ts-auth-service_socket/3/inject_time.txt": {
+      "sha256": "09c4da507576a3e12bd2a9653fbeff08d028d118ddcecb5435a36f1d7a5108c5",
+      "size": 10,
+      "crc32": "98179d57"
+    },
+    "RE2-TT/ts-auth-service_socket/3/simple_metrics.csv": {
+      "sha256": "4762e316ccd1338b8ec38816f63ae0f883ccee54cb5ec6f0d03067a538f96481",
+      "size": 6224490,
+      "crc32": "3a8aa9d6"
+    },
+    "RE2-TT/ts-order-service_cpu/1/inject_time.txt": {
+      "sha256": "702bdfd6a6e74f043dc36c905a29833c69b82a8255bdc3fe943037ced877ea7f",
+      "size": 10,
+      "crc32": "cd1676b6"
+    },
+    "RE2-TT/ts-order-service_cpu/1/simple_metrics.csv": {
+      "sha256": "fbd3629367766282c8bcbb8852b0803fb0a68b4baa7907245cca643d8726b7da",
+      "size": 6187657,
+      "crc32": "4d3aca58"
+    },
+    "RE2-TT/ts-order-service_cpu/2/inject_time.txt": {
+      "sha256": "cb952ab070df47954050ec316d7c0b617834a878e18d8fa44bccc02198a33960",
+      "size": 10,
+      "crc32": "ee402005"
+    },
+    "RE2-TT/ts-order-service_cpu/2/simple_metrics.csv": {
+      "sha256": "6cee12e683f8231e9e5e58597e3d2e54b1d820d09dd3a68cf770d2604f46bcbf",
+      "size": 6239729,
+      "crc32": "53fb7ad7"
+    },
+    "RE2-TT/ts-order-service_cpu/3/inject_time.txt": {
+      "sha256": "ce5aaf992f5eb796ee201c5393e46cc0095db11e0db579206f3772f7c8298e1c",
+      "size": 10,
+      "crc32": "14105469"
+    },
+    "RE2-TT/ts-order-service_cpu/3/simple_metrics.csv": {
+      "sha256": "fac7dcd40c04d1d6e66d5bddf885ef3d6dee8cf2f04f268d677308fd97984ef7",
+      "size": 6227684,
+      "crc32": "c93739d7"
+    },
+    "RE2-TT/ts-order-service_delay/1/inject_time.txt": {
+      "sha256": "304feaf4eb34a2fd824f7a9ea55bf5c3295d435c7fd15ad4bdd8dc86d588f350",
+      "size": 10,
+      "crc32": "8b9da270"
+    },
+    "RE2-TT/ts-order-service_delay/1/simple_metrics.csv": {
+      "sha256": "41d9b98ea569af90247812b6137c07f977b5e6f3e0a6bbcbdd95e24633ee6369",
+      "size": 6191814,
+      "crc32": "c3e00296"
+    },
+    "RE2-TT/ts-order-service_delay/2/inject_time.txt": {
+      "sha256": "52129ae3a529b7088caae16baab322862823761105676bb40927ec0507171a07",
+      "size": 10,
+      "crc32": "b9187a18"
+    },
+    "RE2-TT/ts-order-service_delay/2/simple_metrics.csv": {
+      "sha256": "ae15aa8a35e6ff74132715fb542da7d4452259730e199db0efb428ba63676b6d",
+      "size": 5818799,
+      "crc32": "8f9c82d1"
+    },
+    "RE2-TT/ts-order-service_delay/3/inject_time.txt": {
+      "sha256": "b529318f1b8da9a25b7d6e026084b6c78d4219e777491a5f205d21cc61165883",
+      "size": 10,
+      "crc32": "70202dbb"
+    },
+    "RE2-TT/ts-order-service_delay/3/simple_metrics.csv": {
+      "sha256": "56531eebe6f103147f9ec6f4567d8fa9ce1d055d22bb6dfcb9d38ac2e967ec7a",
+      "size": 5821428,
+      "crc32": "326bf04e"
+    },
+    "RE2-TT/ts-order-service_disk/1/inject_time.txt": {
+      "sha256": "9161cc5bb78159d433554f5413a17673f9255c7b06e5e92e7f816ec1eb6aecba",
+      "size": 10,
+      "crc32": "4502d56d"
+    },
+    "RE2-TT/ts-order-service_disk/1/simple_metrics.csv": {
+      "sha256": "562048fa5f3d098f60235421823812e076b749b2fdaa511c9914f7e37a534290",
+      "size": 6224942,
+      "crc32": "6e5876e8"
+    },
+    "RE2-TT/ts-order-service_disk/2/inject_time.txt": {
+      "sha256": "13a5e1ca86cb27e5bf00083d79a9964d029f635affff84340f20968ffe353146",
+      "size": 10,
+      "crc32": "cae38bc3"
+    },
+    "RE2-TT/ts-order-service_disk/2/simple_metrics.csv": {
+      "sha256": "5d23e0df57c800c7159b470dc770f0e239b55e679f55e893aab1430a3355a9cd",
+      "size": 5828473,
+      "crc32": "827f8425"
+    },
+    "RE2-TT/ts-order-service_disk/3/inject_time.txt": {
+      "sha256": "f09b1ef47eaa2f9b1a7fb0c51a22b01d48b75beec564afe5070e996e5bb6487e",
+      "size": 10,
+      "crc32": "4ed2f2ce"
+    },
+    "RE2-TT/ts-order-service_disk/3/simple_metrics.csv": {
+      "sha256": "aea2d4521788b46151a60bcd89fe19e54f7b44e414534f43ff65291e342ab9b9",
+      "size": 5807045,
+      "crc32": "acc3cff4"
+    },
+    "RE2-TT/ts-order-service_loss/1/inject_time.txt": {
+      "sha256": "08a8a4d23f283347e6be080bb997622b7b3bd7c3225560e76a5fe77fd33a5475",
+      "size": 10,
+      "crc32": "b78fb59d"
+    },
+    "RE2-TT/ts-order-service_loss/1/simple_metrics.csv": {
+      "sha256": "c68fbde99e7f1ec5363ad4bfb0a5e6230c0e932657a0542ff50ecdc2f7c99f0a",
+      "size": 6260713,
+      "crc32": "c844c6a0"
+    },
+    "RE2-TT/ts-order-service_loss/2/inject_time.txt": {
+      "sha256": "5b5c62abc6830400f4764f60596678eb0282450deca3eb6fd7e6e66179470c6e",
+      "size": 10,
+      "crc32": "1c841151"
+    },
+    "RE2-TT/ts-order-service_loss/2/simple_metrics.csv": {
+      "sha256": "50f8b046f855429e1a86fc2f4779554cd65b4a79ee4a0d555d0b0fa255053814",
+      "size": 5791006,
+      "crc32": "714a07bf"
+    },
+    "RE2-TT/ts-order-service_loss/3/inject_time.txt": {
+      "sha256": "24c3f059c1844e1af5dd001e233d240bc031d3d4fe4e590afd2ea129543950f7",
+      "size": 10,
+      "crc32": "a883700c"
+    },
+    "RE2-TT/ts-order-service_loss/3/simple_metrics.csv": {
+      "sha256": "781a80af3805e8e40bf84ad39aa5a8daf95d130b2964bf08a691f7071735d6e2",
+      "size": 5769391,
+      "crc32": "af84acfb"
+    },
+    "RE2-TT/ts-order-service_mem/1/inject_time.txt": {
+      "sha256": "4e243ad98c77eccd71e99764bcdc0ca05257e8f67a9d1ed101690ebe6fdc5afc",
+      "size": 10,
+      "crc32": "0a3688a3"
+    },
+    "RE2-TT/ts-order-service_mem/1/simple_metrics.csv": {
+      "sha256": "ce1e264a0b9bbd3888e9a9cac0294f58f34ffe1adcb6b3f797c65008e3c983be",
+      "size": 6224345,
+      "crc32": "1a1c921f"
+    },
+    "RE2-TT/ts-order-service_mem/2/inject_time.txt": {
+      "sha256": "b2b2b5e406ab0af951175d9ca4f340f9ad3bf47c7ef600724d883cdec9df2ecb",
+      "size": 10,
+      "crc32": "9a8b9b63"
+    },
+    "RE2-TT/ts-order-service_mem/2/simple_metrics.csv": {
+      "sha256": "a5f63d527788bf2a451620c449433380e537231794872e3ccbd6a852fd221b5e",
+      "size": 6211696,
+      "crc32": "499e88cf"
+    },
+    "RE2-TT/ts-order-service_mem/3/inject_time.txt": {
+      "sha256": "102b0ee43709c7d1d86fe5f0544b61eea8599211809d3a22255eb86806157c5a",
+      "size": 10,
+      "crc32": "31a9d785"
+    },
+    "RE2-TT/ts-order-service_mem/3/simple_metrics.csv": {
+      "sha256": "966c6b1383eaed9f70b3bdcec968c9f3d51a278e9bfcb31c2fb788b1e244cb75",
+      "size": 6214205,
+      "crc32": "32a18f13"
+    },
+    "RE2-TT/ts-order-service_socket/1/inject_time.txt": {
+      "sha256": "5eff76a30bcdbe12fe53d76a41c9919fe5f84fe19447f084964aa309ae874baa",
+      "size": 10,
+      "crc32": "4fedf51d"
+    },
+    "RE2-TT/ts-order-service_socket/1/simple_metrics.csv": {
+      "sha256": "51160f1ef0bd4850e6b39a6608ee427faa10f4ef41a51a52c8fbc99966d11ff9",
+      "size": 6240439,
+      "crc32": "5b03e6a1"
+    },
+    "RE2-TT/ts-order-service_socket/2/inject_time.txt": {
+      "sha256": "58bf83e2891c8f58fb42011285c89ad94065b35455eb299b1a3fd3b3e71f03ea",
+      "size": 10,
+      "crc32": "c2894d9f"
+    },
+    "RE2-TT/ts-order-service_socket/2/simple_metrics.csv": {
+      "sha256": "db11bee68ae7386c7fb9fc77acf0bd3b78d6463275d4cc2dc0d3d2ab9c8e5d2a",
+      "size": 5780917,
+      "crc32": "446ed064"
+    },
+    "RE2-TT/ts-order-service_socket/3/inject_time.txt": {
+      "sha256": "850eab5c8ab4c9b0701674ded7d23f02ec76dadf6263de50155b3a1fa64a0ea4",
+      "size": 10,
+      "crc32": "8ab462c1"
+    },
+    "RE2-TT/ts-order-service_socket/3/simple_metrics.csv": {
+      "sha256": "25636cb9ddba809180ddea7ea2f5219a9fb90f293efce6c2ba9cc4dfa0389f08",
+      "size": 6186037,
+      "crc32": "3d4a1f0d"
+    },
+    "RE2-TT/ts-route-service_cpu/1/inject_time.txt": {
+      "sha256": "2522b37ddcd10ceaa337cf8e590628d237aa591fef71421a3929f025f968fafc",
+      "size": 10,
+      "crc32": "fa5f9c84"
+    },
+    "RE2-TT/ts-route-service_cpu/1/simple_metrics.csv": {
+      "sha256": "6fe77b5ce5964870f039046979a2bb25bf706479a7dbb2552594fdab1c44c613",
+      "size": 6164487,
+      "crc32": "cc727e19"
+    },
+    "RE2-TT/ts-route-service_cpu/2/inject_time.txt": {
+      "sha256": "35202c261f202f1eed3131aa9de6901d844988475d3213d7afe98a8a411fc790",
+      "size": 10,
+      "crc32": "b1cb54fc"
+    },
+    "RE2-TT/ts-route-service_cpu/2/simple_metrics.csv": {
+      "sha256": "cb0ff874bd24a5456d0e4ab13416efda3e35dd944913aea2514b78ea2ec850f0",
+      "size": 5856617,
+      "crc32": "afc9d4dc"
+    },
+    "RE2-TT/ts-route-service_cpu/3/inject_time.txt": {
+      "sha256": "b1fd60a2c78f2cfa7a3764fe468b3d579c6a0ff69b9a6845044c5db16634e35f",
+      "size": 10,
+      "crc32": "2bca1c22"
+    },
+    "RE2-TT/ts-route-service_cpu/3/simple_metrics.csv": {
+      "sha256": "00b703aed37af5601cca66975e7a54b2f6d30864b6bb43512e97254807818166",
+      "size": 5833432,
+      "crc32": "6c9de967"
+    },
+    "RE2-TT/ts-route-service_delay/1/inject_time.txt": {
+      "sha256": "12f936f6209fab8555e832a3fce8d56fc58017697d0ac92a0d00e32b6c70f5e4",
+      "size": 10,
+      "crc32": "aecf4851"
+    },
+    "RE2-TT/ts-route-service_delay/1/simple_metrics.csv": {
+      "sha256": "71f2f1a218a13136db237e590c09ca0de68d97d7d10229632631b61a845cc213",
+      "size": 6177961,
+      "crc32": "39e1ae6e"
+    },
+    "RE2-TT/ts-route-service_delay/2/inject_time.txt": {
+      "sha256": "e89afb360abbf9d83e7e786ed76ceb79a7dbd698079f81794fcb5992a4c24d24",
+      "size": 10,
+      "crc32": "1da7667b"
+    },
+    "RE2-TT/ts-route-service_delay/2/simple_metrics.csv": {
+      "sha256": "4c661718711ba3f71ad61492de9858494eb145b69f53a3ea921eb40e8cda8a72",
+      "size": 6189909,
+      "crc32": "1c4e6956"
+    },
+    "RE2-TT/ts-route-service_delay/3/inject_time.txt": {
+      "sha256": "a12bb4fbcf0636c87b19577c315dd1fb2997db3416139c7ab88b89f6bc342daa",
+      "size": 10,
+      "crc32": "0937e2a7"
+    },
+    "RE2-TT/ts-route-service_delay/3/simple_metrics.csv": {
+      "sha256": "e67a7ec38a36a4d8c5bea5a3ce6d6bc2a71498a79b6c276e8468020141cae6e0",
+      "size": 6184567,
+      "crc32": "4cec3215"
+    },
+    "RE2-TT/ts-route-service_disk/1/inject_time.txt": {
+      "sha256": "fd9c5b7dd87c6f3fd65d89425c7184d7afa2ecbfe245276ba5aa4664e2e1b635",
+      "size": 10,
+      "crc32": "7822c0c5"
+    },
+    "RE2-TT/ts-route-service_disk/1/simple_metrics.csv": {
+      "sha256": "943db5a855df7de9e27271d7129ca40ffbada59ec28222a6d4b66ad8c34ac7f1",
+      "size": 6238842,
+      "crc32": "72c2d585"
+    },
+    "RE2-TT/ts-route-service_disk/2/inject_time.txt": {
+      "sha256": "b21871b8b5c3a46e551a8f5b3d97947fb4cf5e160e304e41dfc6b1c8a2e47a93",
+      "size": 10,
+      "crc32": "c7167765"
+    },
+    "RE2-TT/ts-route-service_disk/2/simple_metrics.csv": {
+      "sha256": "d7d636df273fcf2df747714dd52631d310a3a22d0ee08abf6085d175d49f2142",
+      "size": 6218319,
+      "crc32": "f56c9046"
+    },
+    "RE2-TT/ts-route-service_disk/3/inject_time.txt": {
+      "sha256": "4d498668cfec1932e5cbc6af4255fcef773b924e125eff5508f2934908074bb3",
+      "size": 10,
+      "crc32": "c951f6b9"
+    },
+    "RE2-TT/ts-route-service_disk/3/simple_metrics.csv": {
+      "sha256": "a3cc57eb1b000a36a7e2f67c9fdfe678278d6f448731163d7995c17662c46b32",
+      "size": 6168030,
+      "crc32": "79e18446"
+    },
+    "RE2-TT/ts-route-service_loss/1/inject_time.txt": {
+      "sha256": "cf717fd140f07a236d2d0fa43394c1788fd16ce03cb92d1e5906fa7f8ea88fca",
+      "size": 10,
+      "crc32": "b569e47d"
+    },
+    "RE2-TT/ts-route-service_loss/1/simple_metrics.csv": {
+      "sha256": "94a6fe22b61a21092d9f4478a70fce0e3d8eaf48012ae00bc51b6b69e95b666e",
+      "size": 6233713,
+      "crc32": "9122c1c3"
+    },
+    "RE2-TT/ts-route-service_loss/2/inject_time.txt": {
+      "sha256": "01618b9ae4e659f0a20e6a6e1eb06b24985bf10843230b600ecc7cb60dafb77b",
+      "size": 10,
+      "crc32": "0dad9f24"
+    },
+    "RE2-TT/ts-route-service_loss/2/simple_metrics.csv": {
+      "sha256": "0744ebf0bc26ae74d56d14f276f02ca7eb55e25df581363ece871e0bdfa71860",
+      "size": 6213228,
+      "crc32": "4cc7ca97"
+    },
+    "RE2-TT/ts-route-service_loss/3/inject_time.txt": {
+      "sha256": "495b221a7f10e4ebea648ef5b822045cd1322d38ce7cf7040040d9c0efc67b98",
+      "size": 10,
+      "crc32": "f94ac85f"
+    },
+    "RE2-TT/ts-route-service_loss/3/simple_metrics.csv": {
+      "sha256": "b431d8f9eca7d7a247013c93e8bdf2590435fc6893ae7941be9751aab089e845",
+      "size": 6214767,
+      "crc32": "bd5b39e5"
+    },
+    "RE2-TT/ts-route-service_mem/1/inject_time.txt": {
+      "sha256": "6f2fbc3a5cf6de9f91ecab9d5b19fe082293135ee7e5525122b16cdf97a2d75f",
+      "size": 10,
+      "crc32": "a5ef5f28"
+    },
+    "RE2-TT/ts-route-service_mem/1/simple_metrics.csv": {
+      "sha256": "00dfa11ef2da43fd956d9acfeb8e808bd5ccf00e44db47a204452f1b6e094147",
+      "size": 6237352,
+      "crc32": "3e555b30"
+    },
+    "RE2-TT/ts-route-service_mem/2/inject_time.txt": {
+      "sha256": "bf43dbdd441f6a35fa67e4a4ecbc44670b762f0f2398688257818e2a5e1bee95",
+      "size": 10,
+      "crc32": "b68990a9"
+    },
+    "RE2-TT/ts-route-service_mem/2/simple_metrics.csv": {
+      "sha256": "bf94c597283f18d5aa3c4a1ce374a0c8784ab5e5f75908ba2a7e0255045547d5",
+      "size": 6225781,
+      "crc32": "3b872d37"
+    },
+    "RE2-TT/ts-route-service_mem/3/inject_time.txt": {
+      "sha256": "135bc6148c4bae568c3f51a4d152f4d6835c602eb42f5ecb311cc076008acc51",
+      "size": 10,
+      "crc32": "e88e3882"
+    },
+    "RE2-TT/ts-route-service_mem/3/simple_metrics.csv": {
+      "sha256": "95a83bb97e38bc8bf9bb0c8e77a8ded8c0ca66c5edaf898736397738bb2af5c2",
+      "size": 6212577,
+      "crc32": "1b50b492"
+    },
+    "RE2-TT/ts-route-service_socket/1/inject_time.txt": {
+      "sha256": "19dcd93acec0ff037e9833dda59e5405aef64193640e53c4e968b91f0f4a1858",
+      "size": 10,
+      "crc32": "d4e0caa5"
+    },
+    "RE2-TT/ts-route-service_socket/1/simple_metrics.csv": {
+      "sha256": "f16f9eeed8fc172f6ba4454cfa7d459a7b1f7af85b0899837f2ed17add92d790",
+      "size": 6249672,
+      "crc32": "b51d2dac"
+    },
+    "RE2-TT/ts-route-service_socket/2/inject_time.txt": {
+      "sha256": "73ced2e65fb0a10f09a1550f356921cc9c20d66d8c8882b0a441d99a295b00de",
+      "size": 10,
+      "crc32": "ac75fe02"
+    },
+    "RE2-TT/ts-route-service_socket/2/simple_metrics.csv": {
+      "sha256": "e33f31c6f2b914caff6b2a00324831b228ec81d30be39cf1a4a4165e2ff42cdf",
+      "size": 6216736,
+      "crc32": "c992777b"
+    },
+    "RE2-TT/ts-route-service_socket/3/inject_time.txt": {
+      "sha256": "9f41cf7cd0e81b933c875edbaa2e7dc1d0bd774a470786aafad95ebcb269883e",
+      "size": 10,
+      "crc32": "96bb7796"
+    },
+    "RE2-TT/ts-route-service_socket/3/simple_metrics.csv": {
+      "sha256": "26fb4d8a8409d1add0fca4eda92702c000d92353325f4ff3150980008311a0a9",
+      "size": 6200220,
+      "crc32": "85d4923e"
+    },
+    "RE2-TT/ts-train-service_cpu/1/inject_time.txt": {
+      "sha256": "de5d880cc21396d4f4db7f4877782a44252a2df036572bab76ae8f99bd2fe942",
+      "size": 10,
+      "crc32": "0faaaf23"
+    },
+    "RE2-TT/ts-train-service_cpu/1/simple_metrics.csv": {
+      "sha256": "926189e96f14cf65ad9f4e2fef39d049c1791bf52039ae5b18b2380b0414dcb1",
+      "size": 6226635,
+      "crc32": "8315e264"
+    },
+    "RE2-TT/ts-train-service_cpu/2/inject_time.txt": {
+      "sha256": "a97e6c0e00fb8e0b83b436025356dda23cf57e553d145437a652251345f4b8d5",
+      "size": 10,
+      "crc32": "cc83f30b"
+    },
+    "RE2-TT/ts-train-service_cpu/2/simple_metrics.csv": {
+      "sha256": "e73496f14fc0f47c53d4e66aa001c7b68f9356a337c6453a21b52f0254276473",
+      "size": 6227694,
+      "crc32": "70eb953e"
+    },
+    "RE2-TT/ts-train-service_cpu/3/inject_time.txt": {
+      "sha256": "df57d6b636faf9261e121e46344832fece73c9d4d161ddecb89390a10912b2e0",
+      "size": 10,
+      "crc32": "aa9c91ac"
+    },
+    "RE2-TT/ts-train-service_cpu/3/simple_metrics.csv": {
+      "sha256": "6b029a7236b16a2a017f15b05d107a7b102840626fcfe338c2c2cfcdfd3d9670",
+      "size": 6241789,
+      "crc32": "314f36d2"
+    },
+    "RE2-TT/ts-train-service_delay/1/inject_time.txt": {
+      "sha256": "c929f81cbb8c4f0d8952c5cf876daacaf51088af72a3269c6a2791a26616e8d4",
+      "size": 10,
+      "crc32": "bbd8eb9c"
+    },
+    "RE2-TT/ts-train-service_delay/1/simple_metrics.csv": {
+      "sha256": "05eb8a0baadade2e84229062166667a9f8694747b2d24989c570147d82d02bbb",
+      "size": 6192766,
+      "crc32": "e0468505"
+    },
+    "RE2-TT/ts-train-service_delay/2/inject_time.txt": {
+      "sha256": "f9f826ed06a16e30dff0dbbfe0ab86b1ddd34f8e424a26c6619c8655ca9e9c25",
+      "size": 10,
+      "crc32": "c13eacfd"
+    },
+    "RE2-TT/ts-train-service_delay/2/simple_metrics.csv": {
+      "sha256": "c5b50719ff18279ef911787b889d5ff857082a2d9432210c7febfd6dcd045fac",
+      "size": 6145364,
+      "crc32": "da91cb04"
+    },
+    "RE2-TT/ts-train-service_delay/3/inject_time.txt": {
+      "sha256": "b5616dc4b7a07132c31b401a814c0999e717f35863ab8385c7aef7d103da3505",
+      "size": 10,
+      "crc32": "7ffbecf9"
+    },
+    "RE2-TT/ts-train-service_delay/3/simple_metrics.csv": {
+      "sha256": "d1ba1a4dc207f02ee9dad2f181bce341938e01934e57e4f39e4c67baf7afb670",
+      "size": 6185886,
+      "crc32": "9f603ee3"
+    },
+    "RE2-TT/ts-train-service_disk/1/inject_time.txt": {
+      "sha256": "13d95377f2980132d1c99b8891d21a23b3c4ddbbebebce91e7d8df44c6598675",
+      "size": 10,
+      "crc32": "056ec0aa"
+    },
+    "RE2-TT/ts-train-service_disk/1/simple_metrics.csv": {
+      "sha256": "dad2e7d0d0e95e7eed4147bb0d2ae43262ef7f7bf7151491a715046ee0ac8737",
+      "size": 6221398,
+      "crc32": "a39e76f8"
+    },
+    "RE2-TT/ts-train-service_disk/2/inject_time.txt": {
+      "sha256": "09bdc82c7a9e35f33bcb78dfcc545b0e7ebd80f61e7be89ba55971b66c670d97",
+      "size": 10,
+      "crc32": "65dea27a"
+    },
+    "RE2-TT/ts-train-service_disk/2/simple_metrics.csv": {
+      "sha256": "7f8609941382194a18dbd4d0c83bd547b5b8ffff9b6384d909437058888eabbb",
+      "size": 6239931,
+      "crc32": "5b772c27"
+    },
+    "RE2-TT/ts-train-service_disk/3/inject_time.txt": {
+      "sha256": "fc0b0301005f25c9794206eb010aaafac9df23dbd7218b745bb62892e6bae480",
+      "size": 10,
+      "crc32": "28171b78"
+    },
+    "RE2-TT/ts-train-service_disk/3/simple_metrics.csv": {
+      "sha256": "7a52ff44da5eb19eab4f6f1d4ee3a16c23c053f9ee13f4dae11c61ca4f3b1f0c",
+      "size": 6250685,
+      "crc32": "16cafb07"
+    },
+    "RE2-TT/ts-train-service_loss/1/inject_time.txt": {
+      "sha256": "3ccf760f424e411bf8c31c46780fa5b6d008f02db1f3108e80795c1be0d0ea03",
+      "size": 10,
+      "crc32": "bc39b3d5"
+    },
+    "RE2-TT/ts-train-service_loss/1/simple_metrics.csv": {
+      "sha256": "b275a3e1f1f3bb8fbdf6632f7e2ccd06b65b7b59169603a823f02ceb9e56f7a0",
+      "size": 6229213,
+      "crc32": "41943987"
+    },
+    "RE2-TT/ts-train-service_loss/2/inject_time.txt": {
+      "sha256": "aff13ac02bc5a66c74e66a9207222e362c090b398125edcd532adcbee96d3d11",
+      "size": 10,
+      "crc32": "cf6490a9"
+    },
+    "RE2-TT/ts-train-service_loss/2/simple_metrics.csv": {
+      "sha256": "279f1492c9e17ce040ad0c7fb1a83d4d7c97e4538abb1b727f54447bfc797c3b",
+      "size": 6221196,
+      "crc32": "97570641"
+    },
+    "RE2-TT/ts-train-service_loss/3/inject_time.txt": {
+      "sha256": "858579759b6983ad51390c51d978949ce07627608959d44248da88c3f144e996",
+      "size": 10,
+      "crc32": "cde938a3"
+    },
+    "RE2-TT/ts-train-service_loss/3/simple_metrics.csv": {
+      "sha256": "7f4e2c8aaa5f60652bfbeda7690f8baec4038b34d92734383fe89774f5831c14",
+      "size": 6224127,
+      "crc32": "21e20ce2"
+    },
+    "RE2-TT/ts-train-service_mem/1/inject_time.txt": {
+      "sha256": "26dec7a98c255fbabf97d84e77a83a4a20024ad2914bc3412132664bfc1dc9fa",
+      "size": 10,
+      "crc32": "d8f68de0"
+    },
+    "RE2-TT/ts-train-service_mem/1/simple_metrics.csv": {
+      "sha256": "5aa305d74ac5c660cb48fa877cd893922e8a29956b21da6b9f2b557f3745e3e4",
+      "size": 6232275,
+      "crc32": "9925b689"
+    },
+    "RE2-TT/ts-train-service_mem/2/inject_time.txt": {
+      "sha256": "c450bc0eb4d90854abe63bad0a3ec20f6889029a346a18a2530da98f3570cbc9",
+      "size": 10,
+      "crc32": "202c189e"
+    },
+    "RE2-TT/ts-train-service_mem/2/simple_metrics.csv": {
+      "sha256": "1da40bdbb6b4abbd29d336ee1c4b745d38278bb3f126e0332dc68c383bf2748b",
+      "size": 6241717,
+      "crc32": "26c13012"
+    },
+    "RE2-TT/ts-train-service_mem/3/inject_time.txt": {
+      "sha256": "60f8258f0080469bf19cb63938bfb4aec684b09925a638d2e39f914cba574bbd",
+      "size": 10,
+      "crc32": "e19e6688"
+    },
+    "RE2-TT/ts-train-service_mem/3/simple_metrics.csv": {
+      "sha256": "6e60aa016634e80890283f63034adc9bf269054c962bbb11084f994af67e3810",
+      "size": 6242897,
+      "crc32": "86931a1a"
+    },
+    "RE2-TT/ts-train-service_socket/1/inject_time.txt": {
+      "sha256": "5a97cc1e654d6aafe7cc5c1447b70185e93b60fc05afba712c4d5a58720ed0ca",
+      "size": 10,
+      "crc32": "eb08401d"
+    },
+    "RE2-TT/ts-train-service_socket/1/simple_metrics.csv": {
+      "sha256": "e926ed976e1610067d6e4314da34bc5c117b7002d467396093d1681842f43264",
+      "size": 6248807,
+      "crc32": "168573b9"
+    },
+    "RE2-TT/ts-train-service_socket/2/inject_time.txt": {
+      "sha256": "cfd069a4a612fdeab0b317127a2b8cac668839c29b60c5ea8c0a1d39c2b76285",
+      "size": 10,
+      "crc32": "86d1f3d7"
+    },
+    "RE2-TT/ts-train-service_socket/2/simple_metrics.csv": {
+      "sha256": "553a2f6a2330f468fe781b8f6abfe0c5b29a4b000ffc3a54a1264b23433b7cac",
+      "size": 6244948,
+      "crc32": "7a0e0071"
+    },
+    "RE2-TT/ts-train-service_socket/3/inject_time.txt": {
+      "sha256": "55cb08ca7846903c73faf83273806ce682d8dcaaf6063cf00ac50be9409e7b1a",
+      "size": 10,
+      "crc32": "473cfece"
+    },
+    "RE2-TT/ts-train-service_socket/3/simple_metrics.csv": {
+      "sha256": "d8a91eeb903ced0d2a6bad60763cd6641b945d7c5de04af87aaa1ca8cf45212f",
+      "size": 6220585,
+      "crc32": "0abc446d"
+    },
+    "RE2-TT/ts-travel-service_cpu/1/inject_time.txt": {
+      "sha256": "8c2d13483fd70e2f6f8fc2f8036a8ccc1748bae3e2caee88d5a3784cacf64dd7",
+      "size": 10,
+      "crc32": "6dfe039e"
+    },
+    "RE2-TT/ts-travel-service_cpu/1/simple_metrics.csv": {
+      "sha256": "37547fb0f603feaaf25cc3bae8111b7981350eeb791fc46864663e45b6a65be1",
+      "size": 6201183,
+      "crc32": "4b0cf4d8"
+    },
+    "RE2-TT/ts-travel-service_cpu/2/inject_time.txt": {
+      "sha256": "4423c9ffd462753541875eff742773204bcd016f14b7d9fc43ddf1520dd93ddc",
+      "size": 10,
+      "crc32": "8ae1e3ec"
+    },
+    "RE2-TT/ts-travel-service_cpu/2/simple_metrics.csv": {
+      "sha256": "27b1deecb1848b9ecbd23176665ef6781b49ec8d47cff32aea02fe7338cde0ff",
+      "size": 6231084,
+      "crc32": "5f41736c"
+    },
+    "RE2-TT/ts-travel-service_cpu/3/inject_time.txt": {
+      "sha256": "91ce94b0e15cd27e6fabd380855f82f004c5cb149fdb5a0dc1d78d73052c08e9",
+      "size": 10,
+      "crc32": "9bf9b1dd"
+    },
+    "RE2-TT/ts-travel-service_cpu/3/simple_metrics.csv": {
+      "sha256": "5486c0dbabc8472cc2d52ee0da2e7961ccea9a9012ded1ff7e856b77a0d7edb3",
+      "size": 6229259,
+      "crc32": "9bc4ea3b"
+    },
+    "RE2-TT/ts-travel-service_delay/1/inject_time.txt": {
+      "sha256": "3c5e929ce9927a1531793c87593b8c49045799152eec109498ea58c82ec99d01",
+      "size": 10,
+      "crc32": "89235d50"
+    },
+    "RE2-TT/ts-travel-service_delay/1/simple_metrics.csv": {
+      "sha256": "e9f1fd1592d9bd64d3d155e3cb2c6b015e73a7fa1345cfed675d909baf1f83dc",
+      "size": 6186083,
+      "crc32": "a80615f1"
+    },
+    "RE2-TT/ts-travel-service_delay/2/inject_time.txt": {
+      "sha256": "13ec124704ad08e96962e4cac53c35da63ac66a87e943c161704a1e880ad4fb2",
+      "size": 10,
+      "crc32": "4ac29840"
+    },
+    "RE2-TT/ts-travel-service_delay/2/simple_metrics.csv": {
+      "sha256": "74c117ffc14ea12827b349ff15b3e9f6a1668a7722da01dc7a50e1a92f85236f",
+      "size": 6200524,
+      "crc32": "83998e74"
+    },
+    "RE2-TT/ts-travel-service_delay/3/inject_time.txt": {
+      "sha256": "5394d81ec85a1e46d048a4d2942796a2660f842c2384da02a389cd5608914c5f",
+      "size": 10,
+      "crc32": "b41f909e"
+    },
+    "RE2-TT/ts-travel-service_delay/3/simple_metrics.csv": {
+      "sha256": "bf002940a39e9c89d27cf24d40e16ca9125926d06b42f9078a1bd488b1e788cf",
+      "size": 6218861,
+      "crc32": "924828d6"
+    },
+    "RE2-TT/ts-travel-service_disk/1/inject_time.txt": {
+      "sha256": "ae7b47b22bda3ba160bc3fb81a2e79a1f6a88eae8f8f36bf9f0262ee69b4f93f",
+      "size": 10,
+      "crc32": "2ea871b2"
+    },
+    "RE2-TT/ts-travel-service_disk/1/simple_metrics.csv": {
+      "sha256": "1164bda3da2312276b09fdb019ef49b175d4c76f1fe020abb064a6153f70720d",
+      "size": 6221099,
+      "crc32": "af0c59e1"
+    },
+    "RE2-TT/ts-travel-service_disk/2/inject_time.txt": {
+      "sha256": "a6853ff7bf4f9966874a1209375d67fa58ecbd55a59ca88f5bfe2dfa2918a0b1",
+      "size": 10,
+      "crc32": "ecd1161d"
+    },
+    "RE2-TT/ts-travel-service_disk/2/simple_metrics.csv": {
+      "sha256": "a8b3ce27f5d3c4d9426fc8c3de16842e08c86a5f8ce94f4243f4a6cb00cdebc7",
+      "size": 5955944,
+      "crc32": "bf2706cb"
+    },
+    "RE2-TT/ts-travel-service_disk/3/inject_time.txt": {
+      "sha256": "beaf8b2e707c4339dbb8cb4616ebdbf03d2689702d28ba9be8769606512ce9da",
+      "size": 10,
+      "crc32": "8dc5bce8"
+    },
+    "RE2-TT/ts-travel-service_disk/3/simple_metrics.csv": {
+      "sha256": "e934b2e6119c5fb0476849df895bed7312e788090c6a08a4aefc1171bddacd61",
+      "size": 5969867,
+      "crc32": "73409f82"
+    },
+    "RE2-TT/ts-travel-service_loss/1/inject_time.txt": {
+      "sha256": "6ba385df2c8c7203bd6f9f70547b1d2582a4d9b56b8fd34330a7383c892ec85c",
+      "size": 10,
+      "crc32": "bdef9bc7"
+    },
+    "RE2-TT/ts-travel-service_loss/1/simple_metrics.csv": {
+      "sha256": "91c3f2401e067c42855d54d0ff00d797e1f0398a7e53b0b28da220bb028fccde",
+      "size": 6196163,
+      "crc32": "3e44fb2a"
+    },
+    "RE2-TT/ts-travel-service_loss/2/inject_time.txt": {
+      "sha256": "1a47480e12e63deff1e176b973c4c2b424ee48c7fa4daa664a0bf799536d7b1b",
+      "size": 10,
+      "crc32": "7cde0245"
+    },
+    "RE2-TT/ts-travel-service_loss/2/simple_metrics.csv": {
+      "sha256": "00c9223b5ef04927e6d78dcb1b19a74743eb71ef029aacfe0c6345363ad6ccc0",
+      "size": 6270745,
+      "crc32": "ae50c2a6"
+    },
+    "RE2-TT/ts-travel-service_loss/3/inject_time.txt": {
+      "sha256": "c144de8c5baa2b328b3ec17c08a8eecacdc4783bba679349ea33aa4b89e33c56",
+      "size": 10,
+      "crc32": "ab9a0def"
+    },
+    "RE2-TT/ts-travel-service_loss/3/simple_metrics.csv": {
+      "sha256": "0bb951786e2508158d2108d06bb51356425dfffe8f8c95be3ec05bed8a719ac2",
+      "size": 6214195,
+      "crc32": "b3e00787"
+    },
+    "RE2-TT/ts-travel-service_mem/1/inject_time.txt": {
+      "sha256": "4c38fbf0ded48fa646edd8aa448134cc9670656fec809c2516cd365129099ef4",
+      "size": 10,
+      "crc32": "0fd022bb"
+    },
+    "RE2-TT/ts-travel-service_mem/1/simple_metrics.csv": {
+      "sha256": "cb12d92e410bcd80b88b0fda0fa58686af2acb819c9f43cce9bbc9538603cb7a",
+      "size": 6221494,
+      "crc32": "a3cb64a2"
+    },
+    "RE2-TT/ts-travel-service_mem/2/inject_time.txt": {
+      "sha256": "a5e903a898fb227d628e1156911b1b5ee582e7efc263166270560fc236081988",
+      "size": 10,
+      "crc32": "bbd743e6"
+    },
+    "RE2-TT/ts-travel-service_mem/2/simple_metrics.csv": {
+      "sha256": "180e9f38ca5903055c6f2a078afd2f502f87d06247a88084942a5051b28f51dc",
+      "size": 6208091,
+      "crc32": "f08a8a96"
+    },
+    "RE2-TT/ts-travel-service_mem/3/inject_time.txt": {
+      "sha256": "093b53855297d6a86fe88023d705bb87cc11042aa6f3c1524447e85e89dff345",
+      "size": 10,
+      "crc32": "4cab0622"
+    },
+    "RE2-TT/ts-travel-service_mem/3/simple_metrics.csv": {
+      "sha256": "dfc4a52dc372e938a5805b3d18ed7e7b736949d92f17c1d1cbcc425edead4202",
+      "size": 6170118,
+      "crc32": "3c968a71"
+    },
+    "RE2-TT/ts-travel-service_socket/1/inject_time.txt": {
+      "sha256": "cc28dadd6bfedd79162619c7d549e1c803d1e8291a97f9b0c87be0e7bfd7b0ab",
+      "size": 10,
+      "crc32": "c4bb7940"
+    },
+    "RE2-TT/ts-travel-service_socket/1/simple_metrics.csv": {
+      "sha256": "3f15ee855fed77d57dd52c3fac28449e10b9c419fe85e1aa6d0318795d89d026",
+      "size": 5950713,
+      "crc32": "e0ce5f3d"
+    },
+    "RE2-TT/ts-travel-service_socket/2/inject_time.txt": {
+      "sha256": "8d84b1104aa088b604f4f533b40d75818e10f4f5e39715333440bd785239225d",
+      "size": 10,
+      "crc32": "236da6af"
+    },
+    "RE2-TT/ts-travel-service_socket/2/simple_metrics.csv": {
+      "sha256": "91b9570db9e59b85b2bb220d46d24d40fa90cc66e124a7291e53db61942c2502",
+      "size": 6225192,
+      "crc32": "7cc3685f"
+    },
+    "RE2-TT/ts-travel-service_socket/3/inject_time.txt": {
+      "sha256": "83d31df4df49b75e022036c85118dd251e0571e3c3e019ea46fa2e2ee46b31af",
+      "size": 10,
+      "crc32": "d06f65d1"
+    },
+    "RE2-TT/ts-travel-service_socket/3/simple_metrics.csv": {
+      "sha256": "fae9d6be95a17553ffcc1e465c06b8cd59f44ffcb4d97fcb45887a9611b90a4e",
+      "size": 6202943,
+      "crc32": "dc5b7216"
+    }
+  },
+  "range_requests": 3,
+  "bytes_downloaded": 136713
+}
