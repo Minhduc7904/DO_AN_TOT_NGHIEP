@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_build-rca-evaluation-harness` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -70,13 +70,13 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#116](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/116).
-- Kết quả review: Chờ review. Code đã review bằng agent riêng có chạy ca biên; must-fix và should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Code đã review bằng agent riêng có chạy ca biên; must-fix và should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #116 được Bách (người phụ trách) merge ngày 30/11/2026 (merge commit `26e5d27`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-03 theo yêu cầu của Bách.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/11/2026 — cài xong gói `evaluation/rca/`, config `rca-evaluation.v1` và `service-candidates.v1`, lệnh `evaluate-rca`, `compare-rca` (README `aiops-platform/training`, mục *RCA evaluation harness*):
+- Cập nhật gần nhất: 30/11/2026 — đã merge PR #116 (`26e5d27`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài xong gói `evaluation/rca/`, config `rca-evaluation.v1` và `service-candidates.v1`, lệnh `evaluate-rca`, `compare-rca` (README `aiops-platform/training`, mục *RCA evaluation harness*):
   - Schema `RcaIncidentResult` v0 và luật ranking được kiểm; sai schema, candidate ngoài set, thiếu/trùng candidate, sai tie-break, sha256 lệch manifest làm run `diagnostic_only` kèm lý do; có test.
   - Chỉ số conditional, coverage, end-to-end, owner-level theo case và gộp có test trên prediction và ground truth dựng tay, gồm `insufficient_evidence`, run không có incident matched, thiếu prediction, hòa điểm.
   - Mốc constant và random (seed 20261130, tất định) có trong artifact, kèm kỳ vọng giải tích.
