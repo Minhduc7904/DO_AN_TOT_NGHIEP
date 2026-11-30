@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_build-simplerca-baseline` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -51,10 +51,10 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Definition of Done
 
-- [ ] Ba loại cảnh báo tính đúng trên chuỗi dựng tay (gồm std bằng 0, cửa sổ không có dữ liệu, đoạn tham chiếu không đủ dài).
-- [ ] Xuất `RcaIncidentResult` hợp lệ; ranking tất định, hòa theo tie-break.
-- [ ] Danh sách chỗ khác bài gốc được ghi kèm nguồn đối chiếu.
-- [ ] Chạy được trên run pilot; test, lint đạt.
+- [x] Ba loại cảnh báo tính đúng trên chuỗi dựng tay (gồm std bằng 0, cửa sổ không có dữ liệu, đoạn tham chiếu không đủ dài).
+- [x] Xuất `RcaIncidentResult` hợp lệ; ranking tất định, hòa theo tie-break.
+- [x] Danh sách chỗ khác bài gốc được ghi kèm nguồn đối chiếu.
+- [x] Chạy được trên run pilot; test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -67,5 +67,12 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 25/11/2026 — lập card.
-- Ghi chú/tồn đọng: Không có.
+- Cập nhật gần nhất: 30/11/2026 — cài xong `rca/simplerca.py`, config `simplerca.v1`, lệnh `simplerca` (README `aiops-platform/training`, mục *SimpleRCA*; protocol mục 15.2.1):
+  - Ba loại cảnh báo (metric, trace, log) cùng cảnh báo im lặng tính đúng trên chuỗi dựng tay: std bằng 0, cửa sổ không dữ liệu, đoạn tham chiếu không đủ dài (cắt ngắn có ghi và `insufficient_evidence`), đoạn tham chiếu bỏ incident trước, quy cạnh/hàng đợi về service, số span tối thiểu, span CLIENT bị loại.
+  - Xuất `RcaIncidentResult` hợp lệ; ranking tất định, hòa theo tie-break; lineage gồm sha256 telemetry và bảng feature; CLI kiểm cùng run, feature 30 s và `noise.v1`.
+  - Tám chỗ khác hoặc bổ sung so với bài (arXiv 2510.04711v2 mục 3.1.2; bài không công bố mã) và giới hạn đã biết ghi ở config.
+  - Chạy trên bản sao 4 fault run pilot rồi chấm bằng `evaluate-rca`: Top-1 0,75, MRR 0,80, 0 run `diagnostic_only`. 313 test và ruff đạt.
+  - Code review bằng agent riêng có chạy trên dữ liệu pilot: 2 must-fix (lint; service im lặng không sinh cảnh báo nên C6 đúng do trùng hợp) và 4 should-fix (luật khác bài chưa ghi, mỗi cạnh một chuỗi làm điểm nền cao, đoạn tham chiếu không loại incident trước, tài liệu) cùng các nit đã sửa.
+- Ghi chú/tồn đọng:
+  - Không gian chọn (`k_sigma`, `m`, độ dài đoạn tham chiếu) khai báo ở task-07.
+  - Nhiễu nền của luật đếm cảnh báo (service nhiều metric có điểm nền cao) là tính chất của baseline, báo nguyên trạng.

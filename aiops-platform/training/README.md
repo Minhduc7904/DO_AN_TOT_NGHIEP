@@ -263,6 +263,30 @@ Ranking: candidate có phiếu theo số phiếu; chạm trace đã mở nhưng 
 
 Chạy thử trên bản sao 4 fault run pilot (incident của detector fused): Top-1 4/4 (C3 qua span chậm `ai-worker → ai-llm-provider` quy về owner `ai`); mỗi incident 4–5 artifact (2 panel, 2–3 trace), kết luận đúng từ artifact thứ 3; `T_base` 1,1–1,3 s, RSS khoảng 0,5 GB. Ép fallback dashboard (`--slow-threshold-ms 100000`): Top-1 3/4, không run nào `diagnostic_only`. Đây là baseline mạnh, gần TraceRCA (protocol mục 15.2); kết quả báo nguyên trạng. Pilot chỉ để kiểm code; chưa chạy validation (task-08).
 
+## SimpleRCA (`rca/simplerca.py`)
+
+```bash
+T=../experiments/runs/<run_id>/telemetry
+uv run aiops-training simplerca --incidents $T/features-w30/anomalies/incidents-fused.json \
+  --telemetry $T --out-root results   # đọc bảng feature $T/features-w30 (30 s, noise.v1)
+uv run aiops-training evaluate-rca ... --predictions results/simplerca --analyst-kind simplerca_baseline ...
+```
+
+Theo Fang et al. 2025 (arXiv 2510.04711v2 mục 3.1.2) và protocol mục 15.2.1; luật, tham số và **danh sách chỗ khác bài gốc** (`deviations_from_paper`) cùng giới hạn đã biết ở [`configs/simplerca-v1.json`](configs/simplerca-v1.json) (`simplerca.v1`). Điểm của service là **số cảnh báo**, hòa theo tie-break:
+
+| Cảnh báo | Luật (mặc định `k_sigma` 3, `m` 3, đoạn tham chiếu 600 s) |
+| --- | --- |
+| Metric | Mỗi (service, bảng, cột) của bảng feature 30 s (cạnh quy về bên gọi, hàng đợi về worker) một cảnh báo nếu trong cửa sổ phân tích có giá trị `|x − mean| > k_sigma × std` hoặc `x > P95` của đoạn tham chiếu (`metric_rule = either`, công thức protocol) |
+| Im lặng | Service `telemetry_silent` trong cửa sổ phân tích: một cảnh báo (bài không nói cách xử lý metric thiếu; service bị dừng không còn metric, span, log) |
+| Trace | P95 span SERVER/CONSUMER trong cửa sổ phân tích ≥ `m` × P95 tham chiếu, mỗi đoạn ít nhất 5 span |
+| Log | Có log chứa từ khóa `error`, `exception`, `fail`, `timeout` (level, event, message) |
+
+- **Cửa sổ:** `[onset − 60 s, detected_at]` từ incident (onset từ episode đã mở tới `detected_at`). **Đoạn tham chiếu** ngay trước đó, bỏ warmup và khoảng của incident trước trong cùng record; ngắn hơn thì ghi `model.reference.truncated` và độ dài thật, dưới 60 s thì `insufficient_evidence`.
+- **Đầu vào được kiểm:** telemetry và bảng feature cùng run với incident, bảng feature đúng 30 s và `noise.v1`; sha256 manifest, từng parquet export và ba bảng feature ghi ở `model.inputs`.
+- **Không dùng:** điểm bất thường, mô hình học từ train, graph, ground truth.
+
+Chạy thử trên bản sao 4 fault run pilot (incident fused): Top-1 0,75, MRR 0,80 (C3 xếp `media`, `ai-worker` trên `ai`: nhiễu nền của luật đếm cảnh báo, ghi ở `known_limitations`); một run 2,2 s, RSS 0,28 GB. Pilot chỉ để kiểm code; chưa chạy validation (task-08).
+
 ## RCA evaluation harness (`evaluation/rca/`)
 
 ```bash
