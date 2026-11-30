@@ -206,6 +206,7 @@ def test_coverage_conditional_and_end_to_end(campaign, config):
         "rca_output_runs": 2,
         "insufficient_evidence_runs": 1,
         "rca_output_missing_runs": 1,
+        "diagnostic_only_runs": 0,
         "rca_evaluable_runs": 2,
         "rca_coverage": 0.4,
     }
@@ -233,7 +234,12 @@ def test_coverage_conditional_and_end_to_end(campaign, config):
     assert rows["v-c4"]["end_to_end_reciprocal_rank"] == 0.0
     assert rows["v-c4"]["conditional_top1_hit"] is None
     assert rows["v-c6"]["end_to_end_top1_hit"] is False and rows["v-c6"]["verdict"] is None
-    assert rows["v-c2b"]["exclusion_reasons"] == ["rca_output_missing"]
+    assert rows["v-c2b"]["exclusion_reasons"] == []
+    assert rows["v-c2b"]["rca_notes"] == ["rca_output_missing"]
+    assert summary["excluded_count"] == 1 and summary["diagnostic_only_count"] == 0
+    c2_case = summary["per_case"]["C2"]
+    assert (c2_case["n_runs"], c2_case["repeat_indices"]) == (2, [1])
+    assert c2_case["case_verification_status"] == ["run"]
     assert rows["v-c2"]["ground_truth_service"] == "course"
     assert "ground_truth_service" not in rows["v-healthy"]
     assert rows["v-c2"]["window_outside_evaluation_interval"] is False
@@ -333,8 +339,20 @@ def test_invalid_predictions_make_run_diagnostic_only(campaign, config):
     }
     rows = {row["run_id"]: row for row in artifact["runs"]}
     assert rows["v-c3"]["inclusion_status"] == "diagnostic_only"
-    # Run diagnostic_only không vào chỉ số: còn v-c2, v-c4, v-c6 eligible.
-    assert artifact["summary"]["coverage"]["eligible_fault_runs"] == 3
+    # Output sai không làm mẫu số co lại: vẫn 5 eligible fault run, hai run diagnostic_only là
+    # miss end-to-end (chỉ v-c2 đúng: 1/5), không vào conditional.
+    coverage = artifact["summary"]["coverage"]
+    assert (coverage["eligible_fault_runs"], coverage["diagnostic_only_runs"]) == (5, 2)
+    assert coverage["rca_evaluable_runs"] == 1 and coverage["rca_coverage"] == 0.2
+    assert artifact["summary"]["end_to_end"]["top1"] == 0.2
+    assert artifact["summary"]["per_case"]["C2"]["coverage"]["diagnostic_only_runs"] == 1
+    assert rows["v-c3"]["end_to_end_reciprocal_rank"] == 0.0
+    # Lineage vẫn trỏ tới đúng file prediction lỗi.
+    tampered = predictions / "v-c3" / "inc-c3.json"
+    assert (
+        rows["v-c3"]["lineage"]["prediction_artifact_ref"]["sha256"]
+        == hashlib.sha256(tampered.read_bytes()).hexdigest()
+    )
     assert (
         artifact["references"]["constant_ranking_reference"]["coverage"]["eligible_fault_runs"] == 5
     )
@@ -495,13 +513,13 @@ def test_compare_rca_counts_and_final_test_statistics(campaign, config):
         campaign,
         config,
         predictions_root=other_root,
-        analyst_kind="constant_ranking_reference",
+        analyst_kind="static_threshold_baseline",
         analysis_variant_id="constant",
     )
     comparison = compare_rca(primary, [other], config)
     # Chỉ v-c2 khác: phương pháp chính đúng Top-1, constant (course rank 2) sai.
     assert comparison["comparisons"]["constant"] == {
-        "analyst_kind": "constant_ranking_reference",
+        "analyst_kind": "static_threshold_baseline",
         "n_pairs": 5,
         "primary_only_top1": 1,
         "other_only_top1": 0,
@@ -551,12 +569,156 @@ def test_cli_evaluate_and_compare(campaign, capsys):
     )
 
 
-def test_rca_harness_reads_ground_truth_only_inside_evaluation():
-    """Ranh giới mục 3.3: `ground-truth.json` chỉ đọc trong gói `evaluation`."""
-    root = Path(__file__).parents[1] / "src" / "aiops_training" / "evaluation" / "rca"
+def test_truth_fields_only_inside_evaluation_and_ground_truth():
+    """Ranh giới mục 3.3: ngoài gói `evaluation`, `ground_truth` (và lệnh ground truth của
+    `cli.py`), không module nào nhắc `root_cause_service`, `fault_type` hay `ground-truth.json`.
+    Trong `evaluation/rca`, chỉ `harness.py` đọc ground truth."""
+    package = Path(__file__).parents[1] / "src" / "aiops_training"
+    allowed_dirs = {package / "evaluation", package / "ground_truth"}
+    words = ("root_cause_service", "ground-truth.json", "GROUND_TRUTH_FILE", "fault_type")
+    offenders = [
+        str(path.relative_to(package))
+        for path in package.rglob("*.py")
+        # cli.py có lệnh ground-truth; leakage.py giữ danh sách trường truth bị cấm để quét feature.
+        if path not in (package / "cli.py", package / "features" / "leakage.py")
+        and not any(parent in allowed_dirs for parent in path.parents)
+        and any(word in path.read_text(encoding="utf-8") for word in words)
+    ]
+    assert offenders == []
+    rca = package / "evaluation" / "rca"
     readers = [
         path.name
-        for path in sorted(root.glob("*.py"))
-        if "GROUND_TRUTH_FILE" in path.read_text(encoding="utf-8")
+        for path in sorted(rca.glob("*.py"))
+        if any(
+            word in path.read_text(encoding="utf-8")
+            for word in ("GROUND_TRUTH_FILE", "root_cause_service")
+        )
     ]
     assert readers == ["harness.py"]
+
+
+# --- Các ca do review bổ sung ------------------------------------------------------------------
+
+
+def test_final_test_flag_must_match_detection_artifact(campaign, config):
+    with pytest.raises(RcaEvaluationError, match="final_test"):
+        _evaluate(campaign, config, final_test=True)
+
+
+def test_null_scores_must_follow_scored_entries_in_tie_break_order(config):
+    candidates = config.candidates
+    # Null xen giữa: 0,5 rồi null rồi 0,9 là sai thứ tự.
+    gap = result("r", "i", scores=[0.5, None, 0.9, 0.1, *[0.0] * 6])
+    assert ranking_violations(gap, candidates) == ["tie_break_or_score_order"]
+    # Toàn null theo thứ tự tie-break: hợp lệ; đảo thứ tự: vi phạm.
+    assert ranking_violations(result("r", "i", scores=[None] * 10), candidates) == []
+    reversed_null = result("r", "i", list(reversed(CANDIDATES)), scores=[None] * 10)
+    assert ranking_violations(reversed_null, candidates) == ["tie_break_or_score_order"]
+    # Có điểm trước, null sau theo tie-break: hợp lệ.
+    tail = result(
+        "r", "i", ["ai", *[c for c in CANDIDATES if c != "ai"]], scores=[2.0, *[None] * 9]
+    )
+    assert ranking_violations(tail, candidates) == []
+
+
+def test_schema_rejects_ground_truth_and_bad_mechanism():
+    leaked = {**result("r", "i"), "ground_truth": {"root_cause_service": "course"}}
+    assert "ground_truth_present" in schema_errors(leaked)
+    bad = result("r", "i")
+    bad["ranking"][0]["mechanism"] = 3
+    assert "ranking[0].mechanism_invalid" in schema_errors(bad)
+
+
+def test_manifest_problems_and_fp_incident_on_fault_run(campaign, config):
+    predictions = campaign["predictions"]
+    # Manifest hỏng ở v-c3; file prediction không có trong manifest ở v-c2b.
+    (predictions / "v-c3" / "manifest.json").write_text("{not json", encoding="utf-8")
+    (predictions / "v-c2b").mkdir()
+    (predictions / "v-c2b" / "inc-c2b.json").write_text("{}", encoding="utf-8")
+    # Prediction của incident FP trên fault run v-c2: lưu nhưng không chấm.
+    write_result(result("v-c2", "inc-fp-c2", list(reversed(CANDIDATES))), predictions)
+    artifact = _evaluate(campaign, config)
+    assert artifact["summary"]["diagnostic_only_by_reason"] == {
+        "prediction_manifest_invalid": ["v-c3"],
+        "prediction_not_in_manifest": ["v-c2b"],
+    }
+    rows = {row["run_id"]: row for row in artifact["runs"]}
+    assert rows["v-c2"]["predicted_rank"] == 1
+    assert rows["v-c2"]["matched_incident_id"] == "inc-c2"
+
+
+def test_one_method_check_includes_invalid_predictions(campaign, config):
+    broken = result("v-c2b", "inc-c2b", model="other")
+    broken["verdict"] = "maybe"
+    run_dir = campaign["predictions"] / "v-c2b"
+    run_dir.mkdir()
+    encoded = json.dumps(broken).encode()
+    (run_dir / "inc-c2b.json").write_bytes(encoded)
+    (run_dir / "manifest.json").write_text(
+        json.dumps(
+            {
+                "results": [
+                    {
+                        "incident_id": "inc-c2b",
+                        "run_id": "v-c2b",
+                        "created_at": "x",
+                        "sha256": hashlib.sha256(encoded).hexdigest(),
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(RcaEvaluationError, match="nhiều phương pháp"):
+        _evaluate(campaign, config)
+
+
+def test_compare_rejects_family_and_config_mismatch(campaign, config):
+    primary = _evaluate(campaign, config)
+    reference = {
+        **_evaluate(campaign, config, analysis_variant_id="r"),
+        "analyst_kind": "random_ranking_reference",
+    }
+    with pytest.raises(RcaEvaluationError, match="họ so sánh"):
+        compare_rca(primary, [reference], config)
+    baseline = _evaluate(campaign, config, analyst_kind="baro_baseline", analysis_variant_id="baro")
+    with pytest.raises(RcaEvaluationError, match="Phương pháp chính"):
+        compare_rca(baseline, [primary], config)
+    other_config = copy.deepcopy(baseline)
+    other_config["lineage"]["evaluation_config"]["sha256"] = "0" * 64
+    with pytest.raises(RcaEvaluationError, match="evaluation_config"):
+        compare_rca(primary, [other_config], config)
+
+
+def test_bootstrap_two_valued_stratum_spans_full_range():
+    # Một tầng {0, 1}: trung bình mẫu lấy lại ∈ {0; 0,5; 1} với xác suất 1/4, 1/2, 1/4; với 10.000
+    # lần, phân vị 2,5% là 0 và 97,5% là 1.
+    units = [("A", "a1", 0.0), ("A", "a2", 1.0)]
+    ci = bootstrap_mean_ci(
+        units, lambda u: u[2], stratum=lambda u: u[0], key=lambda u: u[1], resamples=10000, seed=1
+    )
+    assert (ci["point"], ci["ci_low"], ci["ci_high"], ci["status"]) == (0.5, 0.0, 1.0, "ok")
+
+
+def test_cli_refuses_to_overwrite_artifact(campaign, capsys):
+    out = campaign["tmp"] / "rca.json"
+    out.write_text("{}", encoding="utf-8")
+    args = [
+        "evaluate-rca",
+        "--detection-artifact",
+        str(campaign["detection"]),
+        "--predictions",
+        str(campaign["predictions"]),
+        "--runs-dir",
+        str(campaign["runs"]),
+        "--variant",
+        "v",
+        "--analyst-kind",
+        "rca_engine",
+        "--out",
+        str(out),
+        "--allow-dirty",
+    ]
+    assert main(args) == 2
+    assert "không ghi đè" in capsys.readouterr().err
+    assert out.read_text(encoding="utf-8") == "{}"

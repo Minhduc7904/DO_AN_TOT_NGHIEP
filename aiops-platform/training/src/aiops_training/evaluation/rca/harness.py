@@ -9,8 +9,11 @@ phát hiện, đối chiếu `root_cause_service` của `RunGroundTruth`, ra RCA
   detection artifact đã dùng.
 - Mỗi artifact chấm một phương pháp: mọi prediction cùng `model.name`, `model.version`,
   `model.config_ref`; `analyst_kind` (trường của evaluation instance, mục 3.2) kiểm theo enum.
+- Prediction của incident matched sai schema/luật: run `diagnostic_only` kèm lý do, vẫn nằm trong
+  mẫu số end-to-end và coverage như một miss (output sai không được làm mẫu số co lại).
 - Mốc constant và random (mục 18.4) chấm trên đúng các incident matched đó, kèm kỳ vọng giải tích.
-- Khoảng tin cậy chỉ tính khi `final_test`; trên validation chỉ báo số đếm.
+- Khoảng tin cậy chỉ tính khi `final_test` (phải khớp cờ của detection artifact); trên validation
+  chỉ báo số đếm.
 """
 
 from __future__ import annotations
@@ -43,7 +46,7 @@ from .metrics import (
     summarize_outcomes,
 )
 from .references import CONSTANT, RANDOM, constant_ranking, random_expectation, random_ranking
-from .results import load_result
+from .results import StoredResult, load_result
 from .schema import ranking_violations, schema_errors, window_of
 from .stats import bootstrap_mean_ci, holm, mcnemar_exact, paired_difference_ci
 
@@ -113,6 +116,8 @@ def _read_truth(
             f"{run_id}: ground truth khác bản detection artifact đã dùng (sha256 lệch hoặc thiếu)"
         )
     truth = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(truth.get("root_cause_service"), str):
+        raise RcaEvaluationError(f"{run_id}: ground truth của fault run thiếu root_cause_service")
     return truth["root_cause_service"], truth.get("fault_type"), ref
 
 
@@ -227,8 +232,11 @@ def evaluate_rca(
     if not isinstance(detection, dict) or detection.get("schema") != DETECTION_SCHEMA:
         raise RcaEvaluationError(f"{detection_artifact_path}: không phải {DETECTION_SCHEMA}")
     _guard_test(None, detection.get("split"), final_test)
-    if detection.get("final_test") and not final_test:
-        raise RcaEvaluationError("Detection artifact chấm final test: chỉ chấm RCA với final_test")
+    if bool(detection.get("final_test")) != final_test:
+        raise RcaEvaluationError(
+            "final_test phải khớp detection artifact: RCA chỉ chấm final test trên detection "
+            "artifact final test và ngược lại"
+        )
     code = code if code is not None else code_provenance()
     if code.get("dirty") is not False and not allow_dirty:
         raise RcaEvaluationError(
@@ -280,13 +288,20 @@ def evaluate_rca(
             lineage["run_ground_truth_ref"] = truth_ref
             base["ground_truth_service"] = truth
             base["ground_truth_owner"] = owners.get(truth)
-            outcome, reasons, prediction = _score_fault_run(
+            outcome, reasons, prediction, stored = _score_fault_run(
                 row, truth, fault_type, predictions_root, config
             )
             truths[str(run_id)] = truth
+            if stored is not None and stored.sha256:
+                # Lineage của mọi prediction đọc được, kể cả prediction làm run diagnostic_only.
+                lineage["prediction_artifact_ref"] = {
+                    "path": str(stored.path),
+                    "sha256": stored.sha256,
+                }
+            model = _model_of(stored.data if stored is not None else None)
+            if model is not None:
+                models.add(model)
             if prediction is not None:
-                models.add(prediction.model)
-                lineage["prediction_artifact_ref"] = prediction.ref
                 base["rca_candidate_list_ref"] = config.candidates.version
                 base["model"] = dict(prediction.data["model"])
                 start, end = window_of(prediction.data)
@@ -303,12 +318,16 @@ def evaluate_rca(
                 base["evidence_count"] = sum(
                     len(entry.get("evidence", [])) for entry in prediction.data["ranking"]
                 )
+                # Truy ngược evidence về telemetry (mục 22) làm cùng evidence aggregation (tuần 18).
+                base["evidence_traceable_count"] = None
         outcomes.append(outcome)
+        diagnostic = outcome.inclusion_status in (EXCLUDED, DIAGNOSTIC_ONLY)
         rows.append(
             {
                 **base,
                 "inclusion_status": outcome.inclusion_status,
-                "exclusion_reasons": reasons,
+                "exclusion_reasons": reasons if diagnostic else [],
+                "rca_notes": [] if diagnostic else reasons,
                 **_outcome_fields(outcome),
                 "lineage": lineage,
             }
@@ -330,13 +349,27 @@ def evaluate_rca(
         if row["inclusion_status"] == EXCLUDED:
             for reason in row["exclusion_reasons"]:
                 excluded.setdefault(reason, []).append(str(row["run_id"] or row["slot_id"]))
+    per_case = summarize_by_case(outcomes)
+    for case, entry in per_case.items():
+        case_rows = [row for row in rows if (row["case_id"] or "unknown") == case]
+        entry["n_runs"] = len(case_rows)
+        entry["excluded_runs"] = sum(1 for row in case_rows if row["inclusion_status"] == EXCLUDED)
+        entry["repeat_indices"] = sorted(
+            {row["repeat_index"] for row in case_rows if row["repeat_index"] is not None}
+        )
+        entry["case_verification_status"] = sorted(
+            {str(row["case_verification_status"]) for row in case_rows}
+        )
     summary = {
         **summarize_outcomes(outcomes),
-        "per_case": summarize_by_case(outcomes),
+        "per_case": per_case,
         "n_runs": len(rows),
         "n_fault_runs": sum(1 for row in rows if row["case_id"] is not None),
         "n_healthy_runs": sum(1 for row in rows if row["case_id"] is None),
-        "excluded_count": sum(1 for row in rows if row["inclusion_status"] != ELIGIBLE),
+        "excluded_count": sum(1 for row in rows if row["inclusion_status"] == EXCLUDED),
+        "diagnostic_only_count": sum(
+            1 for row in rows if row["inclusion_status"] == DIAGNOSTIC_ONLY
+        ),
         "excluded_by_reason": {k: sorted(v) for k, v in sorted(excluded.items())},
         "diagnostic_only_by_reason": {k: sorted(v) for k, v in sorted(by_reason.items())},
         "cases": sorted({row["case_id"] for row in rows if row["case_id"]}),
@@ -376,6 +409,7 @@ def evaluate_rca(
             "config": lineage["evaluation_config"]["sha256"],
             "candidates": lineage["candidates_config"]["sha256"],
             "code": code.get("commit"),
+            "code_dirty": code.get("dirty"),
             "variant": analysis_variant_id,
             "analyst_kind": analyst_kind,
             "final_test": final_test,
@@ -412,22 +446,31 @@ def evaluate_rca(
     }
 
 
+def _model_of(data: Any) -> tuple[str, str, str] | None:
+    model = data.get("model") if isinstance(data, dict) else None
+    if not isinstance(model, dict):
+        return None
+    values = tuple(model.get(key) for key in ("name", "version", "config_ref"))
+    return values if all(isinstance(value, str) for value in values) else None  # type: ignore[return-value]
+
+
 def _score_fault_run(
     row: dict[str, Any],
     truth: str,
     fault_type: str | None,
     predictions_root: Path,
     config: RcaEvaluationConfig,
-) -> tuple[RcaOutcome, list[str], _Prediction | None]:
+) -> tuple[RcaOutcome, list[str], _Prediction | None, StoredResult | None]:
     run_id, case_id = row["run_id"], row.get("case_id")
     incident_id = row.get("matched_incident_id")
     if incident_id is None:
-        return RcaOutcome(run_id, case_id, ELIGIBLE, True), [], None
+        return RcaOutcome(run_id, case_id, ELIGIBLE, True), [], None, None
     stored = load_result(predictions_root, run_id, incident_id)
     if stored is None:
         return (
             RcaOutcome(run_id, case_id, ELIGIBLE, True, matched=True, output=MISSING),
             ["rca_output_missing"],
+            None,
             None,
         )
     prediction, problems = _check_prediction(stored, config)
@@ -436,6 +479,7 @@ def _score_fault_run(
             RcaOutcome(run_id, case_id, DIAGNOSTIC_ONLY, True, matched=True),
             problems,
             None,
+            stored,
         )
     data = prediction.data
     if data["verdict"] == INSUFFICIENT:
@@ -443,6 +487,7 @@ def _score_fault_run(
             RcaOutcome(run_id, case_id, ELIGIBLE, True, matched=True, output=INSUFFICIENT),
             [],
             prediction,
+            stored,
         )
     owners = config.candidates.owners
     mechanism = data["ranking"][0].get("mechanism")
@@ -462,6 +507,7 @@ def _score_fault_run(
         ),
         [],
         prediction,
+        stored,
     )
 
 
@@ -472,12 +518,13 @@ def _references(
     config: RcaEvaluationConfig,
 ) -> dict[str, Any]:
     """Constant và random trên đúng các incident matched của artifact (run diagnostic_only của
-    phương pháp vẫn có prediction tham chiếu, nên được chấm như eligible)."""
+    phương pháp vẫn có prediction tham chiếu hợp lệ, nên được chấm như eligible)."""
     candidates = config.candidates
     constant, randomized = [], []
     for outcome, row in zip(outcomes, rows, strict=True):
         base = outcome
         if outcome.inclusion_status == DIAGNOSTIC_ONLY:
+            # Mốc tham chiếu có prediction hợp lệ cho mọi incident matched.
             base = RcaOutcome(outcome.run_id, outcome.case_id, ELIGIBLE, True, matched=True)
         truth = truths.get(str(outcome.run_id))
         incident = row.get("matched_incident_id")
@@ -511,11 +558,26 @@ def _references(
     }
 
 
+#: Họ so sánh của bảng chính E2 (mục 15.5, 20.7): phương pháp chính là RCA engine; phương pháp
+#: so sánh là baseline (gồm baseline nội bộ của engine, phân biệt bằng `model.name`). Mốc constant
+#: và random đã có trong từng artifact, không vào họ kiểm định.
+PRIMARY_KIND = "rca_engine"
+COMPARISON_KINDS = frozenset(
+    {
+        "rca_engine",
+        "manual_baseline_auto",
+        "simplerca_baseline",
+        "baro_baseline",
+        "static_threshold_baseline",
+    }
+)
+
+
 def _paired_rows(artifact: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {
         row["run_id"]: row
         for row in artifact["runs"]
-        if row["case_id"] is not None and row["inclusion_status"] == ELIGIBLE
+        if row["case_id"] is not None and row["inclusion_status"] in (ELIGIBLE, DIAGNOSTIC_ONLY)
     }
 
 
@@ -530,7 +592,10 @@ def compare_rca(
     nhau). McNemar exact cho Top-1 end-to-end, Holm cho cả họ, bootstrap ghép cặp cho chênh lệch
     reciprocal rank. Không phải split test thì chỉ báo số cặp bất đồng.
     """
+    if primary["analyst_kind"] != PRIMARY_KIND:
+        raise RcaEvaluationError(f"Phương pháp chính phải có analyst_kind {PRIMARY_KIND}")
     detection_sha = primary["lineage"]["detection_artifact"]["sha256"]
+    shared = ("evaluation_config", "candidates_config")
     base_rows = _paired_rows(primary)
     final_test = bool(primary["final_test"])
     comparisons: dict[str, dict[str, Any]] = {}
@@ -538,8 +603,16 @@ def compare_rca(
         name = other["analysis_variant_id"]
         if name in comparisons or name == primary["analysis_variant_id"]:
             raise RcaEvaluationError(f"analysis_variant_id trùng: {name}")
+        if other["analyst_kind"] not in COMPARISON_KINDS:
+            raise RcaEvaluationError(
+                f"{name}: analyst_kind {other['analyst_kind']} không thuộc họ so sánh "
+                f"{sorted(COMPARISON_KINDS)} (mốc constant/random đã có trong artifact)"
+            )
         if other["lineage"]["detection_artifact"]["sha256"] != detection_sha:
             raise RcaEvaluationError(f"{name}: khác detection artifact, không ghép cặp được")
+        for key in shared:
+            if other["lineage"][key]["sha256"] != primary["lineage"][key]["sha256"]:
+                raise RcaEvaluationError(f"{name}: khác {key} của phương pháp chính")
         if bool(other["final_test"]) != final_test:
             raise RcaEvaluationError(f"{name}: khác final_test với phương pháp chính")
         other_rows = _paired_rows(other)

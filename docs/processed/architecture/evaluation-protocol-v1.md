@@ -1363,6 +1363,8 @@ Trình bày một run final test của C6 dưới dạng hai chuỗi đặt cạ
 
 Prediction artifact của evaluation là `RcaIncidentResult` ([catalogue case mục 5.2](complex-case-catalogue-and-rca-result-v0.md), `rca_result_schema_version = "0"`), mỗi incident một file JSON bất biến cùng `manifest.json` (`incident_id`, `run_id`, `created_at`, `sha256`) ở `aiops-platform/training/results/<run_id hoặc ngày>/<incident_id>.json` (gói `aiops-platform/training/` đã có từ PR #77 nhưng thư mục `results/` cho kết quả RCA chưa có; nơi lưu chỉ là đề xuất của catalogue mục 5.3). Evaluation pin phiên bản schema; đổi schema hoặc nơi lưu phải cập nhật catalogue và bump `evaluation_config_version`. `base-manual-auto`, SimpleRCA, BARO và ngưỡng tĩnh cũng xuất đúng schema này.
 
+> **Đã cài (30/11/2026, task-02 tuần 17):** harness RCA `aiops-platform/training/src/aiops_training/evaluation/rca/`, config `rca-evaluation.v1` và `service-candidates.v1`. Nơi lưu chốt là `results/<analysis_variant_id>/<run_id>/<incident_id>.json` kèm `manifest.json` (thêm tầng analysis variant so với đề xuất ở catalogue mục 5.3, ghi ở chính mục đó); schema v0 không đổi. Ranking của verdict `ranked` phải đủ 10 candidate (mục 18.2); prediction vi phạm làm run `diagnostic_only` kèm lý do. Để mục 16.2 không mâu thuẫn với mục 18.5–18.6 và 20.6, run `diagnostic_only` vẫn nằm trong `eligible_fault_runs`, mẫu số coverage và end-to-end như một miss (đếm riêng `diagnostic_only_runs`), không vào conditional: output sai không được làm mẫu số co lại. Luật chi tiết ở README `aiops-platform/training`, mục *RCA evaluation harness*.
+
 ### 16.1. Trường được chấm
 
 | Trường `RcaIncidentResult` | Dùng trong evaluation |

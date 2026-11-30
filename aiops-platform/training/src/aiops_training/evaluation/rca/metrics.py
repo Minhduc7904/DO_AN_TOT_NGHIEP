@@ -9,8 +9,11 @@ Mỗi run có một `RcaOutcome`. Từ đó:
   matched, không có output hay `insufficient_evidence` là miss và reciprocal rank 0.
 - **Owner-level** (diagnostic phụ): như conditional nhưng trên ranking gộp theo owner.
 
-Run `diagnostic_only` (prediction sai schema/luật) và run bị loại không vào chỉ số nào; số đếm theo
-lý do nằm ở summary. Tỉ lệ và trung bình là null khi mẫu số 0.
+Run `diagnostic_only` (prediction của incident matched sai schema/luật) **vẫn ở trong mẫu số**
+`eligible_fault_runs` và end-to-end (miss, reciprocal rank 0), đếm riêng ở
+`coverage.diagnostic_only_runs`; nó không vào conditional. Như vậy output sai không làm mẫu số
+co lại (mục 18.5, 18.6, 20.6). Run bị detection loại không vào chỉ số nào. Tỉ lệ và trung bình
+là null khi mẫu số 0.
 """
 
 from __future__ import annotations
@@ -44,11 +47,16 @@ class RcaOutcome:
 
     @property
     def eligible_fault(self) -> bool:
-        return self.inclusion_status == ELIGIBLE and self.is_fault_run
+        return self.inclusion_status in (ELIGIBLE, DIAGNOSTIC_ONLY) and self.is_fault_run
 
     @property
     def evaluable(self) -> bool:
-        return self.eligible_fault and self.matched and self.output == RANKED
+        return (
+            self.inclusion_status == ELIGIBLE
+            and self.is_fault_run
+            and self.matched
+            and self.output == RANKED
+        )
 
     def hit(self, k: int) -> bool:
         """End-to-end: miss khi không evaluable."""
@@ -98,6 +106,9 @@ def summarize_outcomes(outcomes: Iterable[RcaOutcome]) -> dict[str, Any]:
             "rca_output_missing_runs": sum(
                 1 for item in fault if item.matched and item.output == MISSING
             ),
+            "diagnostic_only_runs": sum(
+                1 for item in fault if item.inclusion_status == DIAGNOSTIC_ONLY
+            ),
             "rca_evaluable_runs": len(evaluable),
             "rca_coverage": len(evaluable) / eligible if eligible else None,
         },
@@ -124,7 +135,7 @@ def summarize_outcomes(outcomes: Iterable[RcaOutcome]) -> dict[str, Any]:
 def summarize_by_case(outcomes: Iterable[RcaOutcome]) -> dict[str, Any]:
     groups: dict[str, list[RcaOutcome]] = defaultdict(list)
     for item in outcomes:
-        if item.is_fault_run and item.inclusion_status == ELIGIBLE:
+        if item.eligible_fault:
             groups[item.stratum].append(item)
     return {case: summarize_outcomes(group) for case, group in sorted(groups.items())}
 

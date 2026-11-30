@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_build-rca-evaluation-harness` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -58,12 +58,12 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Definition of Done
 
-- [ ] Schema `RcaIncidentResult` v0 được kiểm; prediction sai schema hoặc có candidate ngoài set bị đánh dấu `diagnostic_only` kèm lý do, có test.
-- [ ] Top-1/Top-3/MRR/Average Rank, coverage và end-to-end tính đúng trên prediction và ground truth dựng tay, gồm `insufficient_evidence`, run không có incident matched, hòa điểm.
-- [ ] Mốc constant và random có trong artifact; random tất định theo seed.
-- [ ] Bootstrap CI, McNemar exact (kèm Holm) và bootstrap ghép cặp cho chênh lệch MRR có test với ví dụ tính tay.
-- [ ] `analyst_kind` ngoài enum của mục 3.2 bị từ chối, có test.
-- [ ] Split test bị chặn khi không có `--final-test`; artifact có lineage sha256; test, lint đạt.
+- [x] Schema `RcaIncidentResult` v0 được kiểm; prediction sai schema hoặc có candidate ngoài set bị đánh dấu `diagnostic_only` kèm lý do, có test.
+- [x] Top-1/Top-3/MRR/Average Rank, coverage và end-to-end tính đúng trên prediction và ground truth dựng tay, gồm `insufficient_evidence`, run không có incident matched, hòa điểm.
+- [x] Mốc constant và random có trong artifact; random tất định theo seed.
+- [x] Bootstrap CI, McNemar exact (kèm Holm) và bootstrap ghép cặp cho chênh lệch MRR có test với ví dụ tính tay.
+- [x] `analyst_kind` ngoài enum của mục 3.2 bị từ chối, có test.
+- [x] Split test bị chặn khi không có `--final-test`; artifact có lineage sha256; test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -76,5 +76,15 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 25/11/2026 — lập card.
-- Ghi chú/tồn đọng: Không có.
+- Cập nhật gần nhất: 30/11/2026 — cài xong gói `evaluation/rca/`, config `rca-evaluation.v1` và `service-candidates.v1`, lệnh `evaluate-rca`, `compare-rca` (README `aiops-platform/training`, mục *RCA evaluation harness*):
+  - Schema `RcaIncidentResult` v0 và luật ranking được kiểm; sai schema, candidate ngoài set, thiếu/trùng candidate, sai tie-break, sha256 lệch manifest làm run `diagnostic_only` kèm lý do; có test.
+  - Chỉ số conditional, coverage, end-to-end, owner-level theo case và gộp có test trên prediction và ground truth dựng tay, gồm `insufficient_evidence`, run không có incident matched, thiếu prediction, hòa điểm.
+  - Mốc constant và random (seed 20261130, tất định) có trong artifact, kèm kỳ vọng giải tích.
+  - Bootstrap phân tầng, McNemar exact kèm Holm, bootstrap ghép cặp cho chênh lệch MRR có test với ví dụ tính tay; chỉ tính khi `final_test`.
+  - `analyst_kind` ngoài enum mục 3.2 bị từ chối; split test bị chặn khi thiếu `--final-test`; code chưa commit bị chặn; artifact có lineage sha256.
+  - 269 test và ruff đạt. Chạy thử end-to-end trên bản sao 5 run pilot (ngưỡng tĩnh `detector-e1.v1`): xếp hạng hằng ra Top-1 0,25, Top-3 0,75, MRR 0,486, đúng mốc tính tay của mục 18.4; `evaluate-rca` 0,8 s, RSS 164 MB.
+  - Code review bằng agent riêng: 1 must-fix (run `diagnostic_only` làm mẫu số co lại) và 7 should-fix (cờ `final_test`, lineage prediction lỗi, score null, họ so sánh, kiểm một phương pháp, manifest hỏng, trường theo case) cùng các nit đã sửa.
+- Ghi chú/tồn đọng:
+  - Nơi lưu kết quả thêm tầng analysis variant (`results/<analysis_variant_id>/<run_id>/`), ghi ở catalogue mục 5.3 và protocol mục 16.
+  - `evidence_traceable_count` để null; truy ngược evidence làm cùng evidence aggregation tuần 18.
+  - Chưa chấm validation (task-08).

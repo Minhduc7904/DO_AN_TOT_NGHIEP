@@ -89,6 +89,9 @@ def schema_errors(data: Any) -> list[str]:
         or not (model.get("graph_ref") is None or isinstance(model.get("graph_ref"), str))
     ):
         errors.append("model_invalid")
+    # Ground truth không được nằm trong RcaIncidentResult (catalogue mục 5.2, protocol mục 16.2).
+    if "ground_truth" in data:
+        errors.append("ground_truth_present")
     symptom = data.get("symptom")
     if symptom is not None and not isinstance(symptom, dict):
         errors.append("symptom_invalid")
@@ -119,6 +122,8 @@ def _entry_errors(entry: Any) -> list[str]:
         errors.append("candidate_invalid")
     if "score" not in entry or not (entry["score"] is None or _is_number(entry["score"])):
         errors.append("score_invalid")
+    if not (entry.get("mechanism") is None or isinstance(entry.get("mechanism"), str)):
+        errors.append("mechanism_invalid")
     if not isinstance(entry.get("propagation_path", []), list):
         errors.append("propagation_path_invalid")
     evidence = entry.get("evidence", [])
@@ -149,19 +154,26 @@ def ranking_violations(data: dict[str, Any], candidates: CandidateSet) -> list[s
         violations.append("missing_candidates:" + ",".join(missing))
     if [entry["rank"] for entry in ranking] != list(range(1, len(ranking) + 1)):
         violations.append("ranks_not_consecutive")
-    if not outside:
-        for upper, lower in zip(ranking, ranking[1:], strict=False):
-            a, b = upper["score"], lower["score"]
-            if a is None or b is None:
-                continue
-            if b > a or (
-                b == a
-                and candidates.position(lower["candidate"]["service"])
-                < candidates.position(upper["candidate"]["service"])
-            ):
-                violations.append("tie_break_or_score_order")
-                break
+    if not outside and not _ordered(ranking, candidates):
+        violations.append("tie_break_or_score_order")
     return violations
+
+
+def _ordered(ranking: list[dict[str, Any]], candidates: CandidateSet) -> bool:
+    """Score không tăng, hòa theo tie-break; score null (candidate không tính được điểm, mục 18.2)
+    chỉ được đứng sau mọi entry có score và giữa chúng theo thứ tự tie-break."""
+    for upper, lower in zip(ranking, ranking[1:], strict=False):
+        a, b = upper["score"], lower["score"]
+        if a is None and b is not None:
+            return False
+        tied = a == b or (a is None and b is None)
+        if (b is not None and a is not None and b > a) or (
+            tied
+            and candidates.position(lower["candidate"]["service"])
+            < candidates.position(upper["candidate"]["service"])
+        ):
+            return False
+    return True
 
 
 def window_of(data: dict[str, Any]) -> tuple[datetime, datetime]:

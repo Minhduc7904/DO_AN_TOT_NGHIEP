@@ -7,3 +7,5 @@ __pycache__/
 models/*.joblib
 # Metadata đi kèm model của lượt chọn validation đã chép vào evaluations/validation-v1/models/.
 models/*.joblib.json
+# Kết quả RCA (RcaIncidentResult) theo analysis variant: sinh lại được, không commit.
+results/

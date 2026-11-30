@@ -86,13 +86,24 @@ def load_result(predictions_root: Path, run_id: str, incident_id: str) -> Stored
     """Kết quả của một incident theo manifest; None khi manifest không liệt kê incident đó."""
     run_dir = predictions_root / run_id
     manifest_path = run_dir / MANIFEST_FILE
-    if not manifest_path.is_file():
-        return None
-    entries = json.loads(manifest_path.read_text(encoding="utf-8")).get("results", [])
+    path = run_dir / f"{incident_id}.json"
+    entries: list[dict[str, Any]] = []
+    if manifest_path.is_file():
+        try:
+            entries = json.loads(manifest_path.read_text(encoding="utf-8")).get("results", [])
+        except (json.JSONDecodeError, AttributeError):
+            return StoredResult(path, "", None, "prediction_manifest_invalid")
     entry = next((item for item in entries if item.get("incident_id") == incident_id), None)
     if entry is None:
+        # File có trên đĩa mà manifest không liệt kê: có output nhưng không truy được lineage.
+        if path.is_file():
+            return StoredResult(
+                path,
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+                None,
+                "prediction_not_in_manifest",
+            )
         return None
-    path = run_dir / f"{incident_id}.json"
     if not path.is_file():
         return StoredResult(path, "", None, "prediction_file_missing")
     raw = path.read_bytes()

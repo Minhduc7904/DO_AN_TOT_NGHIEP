@@ -47,6 +47,9 @@ def register(sub: argparse._SubParsersAction) -> None:
 
 
 def _write(data: dict, out: Path) -> None:
+    """Không ghi đè artifact đã có (mục 21.4): kết quả mới là file mới."""
+    if out.exists():
+        raise RcaEvaluationError(f"{out} đã tồn tại; artifact không ghi đè, chọn --out mới")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

@@ -7,6 +7,7 @@ Phần chính của đề tài: từ telemetry của một run thí nghiệm đi
 | `telemetry/adapters` — export Prometheus, Tempo, Loki theo run | **Có** (tuần 13) |
 | `telemetry/validation` — data-quality check (`TelemetryQualityReport`) | **Có** (tuần 13) |
 | `evaluation/detection` — evaluation harness cho phát hiện sự cố | **Có** (tuần 16) |
+| `evaluation/rca` — RCA evaluation harness (Top-K, coverage, mốc tham chiếu) | **Có** (tuần 17) |
 | `graph` — dynamic dependency graph v2, bảng quy về chủ sở hữu, graph validation | **Có** (tuần 17) |
 | `features`, `anomaly`, `incident`, `rca` | Tuần 14 trở đi |
 
@@ -212,6 +213,35 @@ uv run aiops-training select-detectors report                              # sin
 - **Ngưỡng phân vị** của Isolation Forest và fused tính trên 4 run train khỏe bằng baseline và model của cửa sổ chọn ở bước 1 (`train-thresholds-w<W>.json`). Model ghi ở `models/iforest-validation-v1-w<W>.joblib` (không commit; metadata chép vào `evaluations/validation-v1/models/`).
 - Đầu ra trung gian (bảng anomalies, incident record của mọi tổ hợp) ở `artifacts/validation-v1/` (không commit). Incident record của 4 tổ hợp E1 được chép vào `evaluations/validation-v1/e1/incidents/` cho error analysis.
 - Tái lập: chạy `all` với `--out-dir` và `--work-dir` mới rồi so bảng.
+
+## RCA evaluation harness (`evaluation/rca/`)
+
+```bash
+# Chấm kết quả RCA của một phương pháp trên incident matched của detector nuôi RCA
+uv run aiops-training evaluate-rca --detection-artifact evaluations/<detection>.json \
+  --predictions results/<analysis_variant_id> --runs-dir ../experiments/runs \
+  --analyst-kind rca_engine --variant <analysis_variant_id> --out evaluations/<rca>.json
+# So sánh ghép cặp phương pháp chính với các phương pháp khác (cùng detection artifact, cùng run)
+uv run aiops-training compare-rca --primary evaluations/<engine>.json --others evaluations/<baseline>.json ... --out evaluations/<compare>.json
+```
+
+Theo evaluation-protocol-v1 mục 16, 18, 20.3, 20.6, 20.7 và catalogue case mục 5.2–5.3. Luật nằm trong [`configs/rca-evaluation-v1.json`](configs/rca-evaluation-v1.json) (`rca-evaluation.v1`); candidate set và thứ tự tie-break trong [`configs/service-candidates-v1.json`](configs/service-candidates-v1.json) (`service-candidates.v1`).
+
+| Phần | Luật |
+| --- | --- |
+| Kết quả (`RcaIncidentResult` v0) | `write_result` kiểm schema rồi ghi `<predictions_root>/<run_id>/<incident_id>.json` bất biến kèm `manifest.json` (`incident_id`, `run_id`, `created_at`, `sha256`). `predictions_root` là một thư mục mỗi analysis variant (`results/<analysis_variant_id>/`, không commit) để nhiều phương pháp chấm trên cùng run không ghi đè nhau |
+| Luật ranking | Candidate thuộc `service-candidates.v1`, tối đa một entry mỗi candidate, **đủ 10 candidate** (mục 18.2), rank 1..n liên tiếp, score không tăng, hòa theo thứ tự tie-break (mục 18.1); score null (không tính được điểm) chỉ đứng sau mọi entry có score, giữa chúng theo tie-break. `insufficient_evidence` thì ranking rỗng. Không được có trường `ground_truth` |
+| Ghép prediction | Tập run, eligibility và incident matched lấy từ detection artifact (`evaluate-detection`) của detector nuôi RCA; chỉ prediction của incident matched được chấm. Prediction sai schema, vi phạm luật ranking, sha256 lệch manifest, manifest hỏng hoặc file không có trong manifest: run `diagnostic_only` kèm lý do (`summary.diagnostic_only_by_reason`), **vẫn ở trong mẫu số** end-to-end và coverage như một miss (đếm riêng `coverage.diagnostic_only_runs`), không vào conditional, để output sai không làm mẫu số co lại. Incident matched không có prediction: miss, ghi `rca_notes`. Mỗi artifact một phương pháp: mọi prediction (kể cả prediction lỗi) cùng `model.name/version/config_ref` |
+| Ground truth | Chỉ harness đọc `root_cause_service`, `fault_type`, sau bước chặn split test; sha256 phải khớp `run_ground_truth_ref` của detection artifact |
+| Chỉ số | Coverage (`eligible_fault_runs`, `matched_detected_runs`, `rca_output_runs`, `insufficient_evidence_runs`, `rca_output_missing_runs`, `rca_evaluable_runs`, `rca_coverage`); conditional Top-1/Top-3/MRR/Average Rank; end-to-end Top-1/Top-3/MRR trên mọi eligible fault run (miss/0 khi không matched, không output, `insufficient_evidence`); owner-level và khớp `mechanism` là diagnostic. Gộp và theo case, kèm số đếm và mẫu số; null khi mẫu số 0 |
+| Mốc tham chiếu | Constant (thứ tự tie-break) và random (hoán vị đều, `random.Random(f"{seed}:{run_id}:{incident_id}")`, seed 20261130) chấm trên đúng incident matched, kèm kỳ vọng giải tích (Top-1 0,1; Top-3 0,3; MRR H₁₀/10 ≈ 0,293) |
+| Thống kê (mục 20.7) | Chỉ khi `--final-test` (phải khớp cờ của detection artifact): bootstrap percentile 10.000 lần, phân tầng theo case (tầng một run: `partially_degenerate`, mọi tầng một run: `degenerate`); `compare-rca`: McNemar exact hai phía cho Top-1 end-to-end ghép cặp, Holm cho cả họ (phương pháp chính `rca_engine`; phương pháp so sánh là baseline, kể cả baseline nội bộ; mốc constant/random không vào họ; mọi artifact cùng detection artifact, config, candidate set và tập run), bootstrap ghép cặp CI của chênh lệch reciprocal rank. Validation chỉ báo số đếm (số cặp bất đồng) |
+| `analyst_kind` | Trường của evaluation instance (mục 3.2), kiểm theo enum `rca_engine`, `manual_baseline_auto`, `simplerca_baseline`, `baro_baseline`, `static_threshold_baseline`, `constant_ranking_reference`, `random_ranking_reference`; phương pháp cùng loại phân biệt bằng `model.name` |
+| Chặn | Run split test (run manifest, dataset, tiền tố `test-`) chỉ chấm với `--final-test`; code chưa commit bị từ chối trừ `--allow-dirty` (artifact ghi `analysis_code_dirty`) |
+
+Artifact `rca-evaluation-artifact.v1` gồm từng run (phần RCA của mục 22: `ground_truth_service`, `ground_truth_owner`, `verdict`, `predicted_rank`, các cờ hit conditional/end-to-end/owner-level, `rca_evaluable`, ranking ứng viên, cửa sổ và cờ nằm ngoài evaluation interval), tổng hợp, mốc tham chiếu, thống kê và lineage (sha256 detection artifact, ground truth, incident artifact, từng prediction kể cả prediction lỗi, config). `evaluation_artifact_id` băm nội dung và cờ code dirty, không băm đường dẫn; CLI không ghi đè `--out` đã có. `evidence_traceable_count` để null, làm cùng evidence aggregation tuần 18.
+
+Chạy thử end-to-end trên bản sao 5 run pilot (`pilot-c{2,3,4,6}-normal-mixed-s31..34`, `pilot-healthy-normal-mixed-s21`; feature 30 s → baseline → ngưỡng tĩnh `detector-e1.v1` → `incident-e1.v1` → `evaluate-detection` → prediction xếp hạng hằng → `evaluate-rca`): 4/4 fault run có incident matched; Top-1 0,25, Top-3 0,75, MRR 0,486, đúng mốc ranking hằng của bộ case MVP (protocol mục 18.4). `evaluate-rca` 0,8 s, RSS 164 MB. Pilot chỉ để kiểm code; chưa chấm validation (task-08).
 
 ## Dependency graph (`graph/`)
 
