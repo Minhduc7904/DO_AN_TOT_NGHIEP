@@ -1,0 +1,30 @@
+{
+  "candidate_set_version": "service-candidates.v1",
+  "source": "evaluation-protocol-v1 mục 4.1 (freeze cho toàn campaign), 18.1 (thứ tự tie-break); service-catalogue-and-topology-v2 mục 8",
+  "candidates": [
+    "identity",
+    "course",
+    "media",
+    "media-worker",
+    "notification",
+    "notification-worker",
+    "scheduler",
+    "scheduler-worker",
+    "ai",
+    "ai-worker"
+  ],
+  "tie_break_order": "Thứ tự của danh sách candidates: điểm bằng nhau thì candidate đứng trước xếp trên. Chỉ bảo đảm tất định, không mang ngữ nghĩa ưu tiên nguyên nhân gốc (mục 18.1).",
+  "owners": {
+    "identity": "identity",
+    "course": "course",
+    "media": "media",
+    "media-worker": "media",
+    "notification": "notification",
+    "notification-worker": "notification",
+    "scheduler": "scheduler",
+    "scheduler-worker": "scheduler",
+    "ai": "ai",
+    "ai-worker": "ai"
+  },
+  "owner_note": "Owner-level Top-K (mục 4.2, 18.3) gộp X và X-worker; chỉ là diagnostic phụ."
+}

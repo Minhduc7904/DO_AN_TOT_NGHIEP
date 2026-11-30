@@ -1,0 +1,66 @@
+{
+  "evaluation_config_version": "rca-evaluation.v1",
+  "declared_at": "2026-11-30",
+  "source": "docs/processed/architecture/evaluation-protocol-v1.md mục 3.2, 15.2, 16, 18, 20.3, 20.6, 20.7, 22; complex-case-catalogue-and-rca-result-v0.md mục 5.2–5.3",
+  "protocol_version": "evaluation-protocol-v1",
+  "rca_result_schema_version": "0",
+  "candidates_config": "configs/service-candidates-v1.json",
+  "analyst_kinds": [
+    "rca_engine",
+    "manual_baseline_auto",
+    "simplerca_baseline",
+    "baro_baseline",
+    "static_threshold_baseline",
+    "constant_ranking_reference",
+    "random_ranking_reference"
+  ],
+  "storage": {
+    "layout": "<predictions_root>/<run_id>/<incident_id>.json kèm <predictions_root>/<run_id>/manifest.json (incident_id, run_id, created_at, sha256)",
+    "predictions_root": "results/<analysis_variant_id>/ trong aiops-platform/training (không commit)",
+    "note": "Catalogue mục 5.3 đề xuất results/<run_id>/; thêm tầng analysis_variant_id để nhiều phương pháp chấm trên cùng run không ghi đè nhau."
+  },
+  "inputs": {
+    "detection_artifact": "detection-evaluation-artifact.v1 của detector nuôi RCA: tập run, eligibility, incident matched (mục 17.4)",
+    "ground_truth": "root_cause_service, fault_type của RunGroundTruth; chỉ harness đọc, sau bước chặn split test; sha256 phải khớp run_ground_truth_ref trong detection artifact"
+  },
+  "ranking_rules": {
+    "candidate_set": "Mọi candidate.service thuộc service-candidates.v1; tối đa một entry mỗi candidate (mục 16.2)",
+    "complete": "Ranking của verdict ranked phải có đủ mọi candidate (mục 18.2: candidate không bị bỏ vì thiếu modality)",
+    "ranks": "rank là 1..n liên tiếp theo thứ tự mảng",
+    "tie_break": "score không tăng theo rank; score bằng nhau thì theo thứ tự tie-break (mục 18.1). Entry có score null không được kiểm thứ tự",
+    "insufficient_evidence": "ranking rỗng"
+  },
+  "inclusion": {
+    "diagnostic_only": "Prediction của incident matched sai schema hoặc vi phạm luật ranking: run thành diagnostic_only kèm lý do, không vào chỉ số, liệt kê ở summary.diagnostic_only_by_reason (mục 16.2, 20.6)",
+    "excluded": "Run bị detection artifact loại giữ nguyên lý do",
+    "missing_prediction": "Incident matched không có RcaIncidentResult: rca_output_missing, tính miss end-to-end (không có RCA output)"
+  },
+  "metrics": {
+    "conditional": "Top-1, Top-3, MRR, Average Rank trên run rca_evaluable (matched, verdict ranked, hợp lệ) (mục 18.3)",
+    "coverage": "eligible_fault_runs, matched_detected_runs, rca_output_runs (ranked), insufficient_evidence_runs, rca_evaluable_runs, rca_coverage = rca_evaluable_runs / eligible_fault_runs (mục 18.5)",
+    "end_to_end": "Trên mọi eligible fault run: không có incident matched, không có output, insufficient_evidence là miss Top-1/Top-3 và reciprocal rank 0; Average Rank chỉ conditional (mục 18.6)",
+    "owner_level": "Diagnostic phụ: ranking gộp theo owner (giữ lần xuất hiện đầu), so với owner của root_cause_service (mục 18.3, 20.3)",
+    "mechanism_match": "Diagnostic phụ: ranking[0].mechanism == fault_type của RunGroundTruth",
+    "per_case": "Mọi chỉ số theo case và gộp, kèm số đếm và mẫu số (mục 20.3, 20.6)",
+    "null_policy": "Tỉ lệ và trung bình là null khi mẫu số 0"
+  },
+  "references": {
+    "constant": "Ranking hằng theo thứ tự tie-break cho mọi incident matched (analyst_kind constant_ranking_reference)",
+    "random": "Hoán vị đều của candidate set cho mỗi incident matched, sinh bằng random.Random(f'{seed}:{run_id}:{incident_id}') (analyst_kind random_ranking_reference); kèm kỳ vọng giải tích Top-1 = 1/10, Top-3 = 3/10, MRR = H_10/10",
+    "random_seed": 20261130
+  },
+  "statistics": {
+    "policy": "Khoảng tin cậy và kiểm định chỉ tính khi chấm split test (final_test, mục 20.7); trên validation chỉ báo số đếm (mục 6.2, card task-02 tuần 17)",
+    "bootstrap": {
+      "method": "percentile",
+      "resamples": 10000,
+      "seed": 20261130,
+      "confidence": 0.95,
+      "unit": "run",
+      "strata": "case_id"
+    },
+    "mcnemar": "Exact hai phía trên các cặp bất đồng Top-1 end-to-end cùng run; p = min(1, 2 · P(X ≤ min(b, c))), X ~ Bin(b + c, 0,5)",
+    "holm": "Hiệu chỉnh Holm–Bonferroni cho họ so sánh khai báo (engine với từng baseline của bảng chính)",
+    "paired_mrr": "Bootstrap ghép cặp (cùng run, phân tầng theo case) CI 95% của trung bình chênh lệch reciprocal rank end-to-end"
+  }
+}
