@@ -7,7 +7,7 @@
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 17](../../plan-v0.4-24-weeks.md#tuần-17--dependency-graph-và-rca-baselines) |
 | Mục tiêu tuần | Dynamic dependency graph từ trace (cạnh sync, async, xác thực, hạ tầng) kèm graph validation với catalogue v2; RCA harness Top-1/Top-3/MRR có mốc constant/random; baseline nội bộ Max anomaly, Earliest anomaly, Graph-aware simple và baseline ngưỡng tĩnh; `base-manual-auto` có nhật ký thao tác cho E4; SimpleRCA và BARO; khai báo tập ứng viên RCA trước validation; kết quả RCA baseline trên validation |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 25/11/2026; bắt đầu ngày 30/11/2026; task-01 hoàn thành (PR #115, `476c7f6`), task-02 hoàn thành (PR #116, `26e5d27`), task-03 hoàn thành (PR #117, `8ef3df3`), task-04 hoàn thành (PR #118, `7b15e2f`), task-05 hoàn thành (PR #119, `c5a661b`), task-06 hoàn thành (PR #120, `cafa5fc`), task-07 đang thực hiện. Hạn task-06 đến task-08 (02–05/12/2026) chồng lên tuần 18 canonical |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 25/11/2026; bắt đầu ngày 30/11/2026; task-01 hoàn thành (PR #115, `476c7f6`), task-02 hoàn thành (PR #116, `26e5d27`), task-03 hoàn thành (PR #117, `8ef3df3`), task-04 hoàn thành (PR #118, `7b15e2f`), task-05 hoàn thành (PR #119, `c5a661b`), task-06 hoàn thành (PR #120, `cafa5fc`), task-07 chờ review. Hạn task-06 đến task-08 (02–05/12/2026) chồng lên tuần 18 canonical |
 
 > Tuần canonical là 22/11/2026–28/11/2026. Bảng được lập ngày 25/11/2026, ngay sau khi tuần 16 xong phần task; hạn task bên dưới là mốc bù tiến độ. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -23,7 +23,7 @@
 | [task-04_build-base-manual-auto](task-04_build-base-manual-auto.md) | `base-manual-auto` theo ADR-006 mục 3.2 trên artifact đã export, nhật ký thao tác đếm trace/PromQL/LogQL cho E4 | Bách | Không có | Cao | Hoàn thành |
 | [task-05_build-simplerca-baseline](task-05_build-simplerca-baseline.md) | SimpleRCA (Fang et al. 2025) theo protocol mục 15.2.1, ghi chỗ khác bài gốc | Bách | Không có | Cao | Hoàn thành |
 | [task-06_build-baro-baseline](task-06_build-baro-baseline.md) | BARO qua RCAEval (MIT): adapter `metrics.parquet`, kiểm adapter trên một phần RE2 trước khi dùng trên testbed | Bách | Không có | Cao | Hoàn thành |
-| [task-07_declare-rca-candidates-v1](task-07_declare-rca-candidates-v1.md) | Khai báo trước validation: detector nuôi RCA, không gian tham số của các baseline, luật chọn và luật hòa, policy điểm thiếu | Bách | Không có | Cao | Đã giao |
+| [task-07_declare-rca-candidates-v1](task-07_declare-rca-candidates-v1.md) | Khai báo trước validation: detector nuôi RCA, không gian tham số của các baseline, luật chọn và luật hòa, policy điểm thiếu | Bách | Không có | Cao | Chờ review |
 | [task-08_select-rca-baselines-on-validation](task-08_select-rca-baselines-on-validation.md) | Chạy mọi RCA baseline và mốc tham chiếu trên validation theo luật của task-07, freeze `rca_config_version`, báo cáo kết quả và error analysis | Bách | Không có | Cao | Đã giao |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
@@ -43,8 +43,7 @@
   - **Graph thiếu cạnh:** `scheduler → scheduler-worker` không cùng trace; cạnh xác thực tần suất thấp; trace validation `healthy-spike` là mẫu 52,5%; vòng `course → ai → course` (protocol mục 11).
   - **BARO và RCAEval:** đã xử lý ở task-06: nhóm dependency tùy chọn; RE2-TT chỉ đọc phần cần bằng HTTP Range (67 MB nén thay vì 2,8 GB); BARO một run testbed tốn RSS khoảng 2 GB (đọc cả `metrics.parquet`).
   - **Mô tả SimpleRCA chưa đối chiếu từng dòng với mã tác giả** (protocol mục 15.2.1): bản cài phải ghi chỗ khác bài gốc.
-- Quyết định cần chốt:
-  - Detector nào nuôi incident cho RCA (đề xuất: fused, theo blueprint mục 9.7) được khai báo ở task-07.
+- Quyết định cần chốt: không còn mục nào trong phạm vi tuần 17.
 - Quyết định đã chốt:
   - **Luật "nhánh lỗi/chậm" của `base-manual-auto`, trường `operation_log` và rủi ro baseline mạnh** (Bách giao agent quyết theo best practice, chốt ngày 30/11/2026):
     - Giữ luật đi theo nhánh lỗi/chậm (`dominant_fraction`) để "sâu nhất" của protocol mục 15.2 không dừng ở span vượt ngưỡng nông nhất; ghi ở protocol mục 15.2, không gian chọn ở task-07.
@@ -69,6 +68,10 @@
     - Ma trận giữ mọi metric testbed export (service, dependency theo bên gọi, hàng đợi theo worker) theo luật quy về service của protocol mục 15.2.1; không chọn nhóm metric theo kết quả. Hệ quả (cột hằng bị bỏ, số cột lệch, đổ lỗi cho bên gọi) ghi thành giới hạn, không chỉnh.
     - Chạy đủ 90 case RE2-TT thay vì một phần (rẻ: 67 MB nén, 19 s), nên bước 1 của E6 đã xong; phần còn lại của E6 vẫn là Target.
     - Phép kiểm RE2 đặt ở gói `evaluation` vì nó đọc đáp án của RE2; gói `rca` vẫn không đọc ground truth (test kiểm import).
+  - **Tập ứng viên baseline RCA `rca-candidates.v1`** (Bách giao agent quyết theo best practice, chốt ngày 30/11/2026, task-07; protocol mục 6.1.4):
+    - Detector nuôi RCA là fused của `detector-e1.v1` (cùng incident với engine, mục 15.2.1), không chọn theo kết quả phát hiện.
+    - Lookback 60 s chung cho mọi baseline để chỉ phần xếp hạng khác nhau; thủ tục của `base-manual-auto`, luật P95 và từ khóa của SimpleRCA cố định thay vì chọn, vì validation chỉ 4 run.
+    - 27 tổ hợp; luật hòa đưa về mặc định hoặc tổ hợp lệch ít tham số nhất. Chọn theo end-to-end (mục 18.6), không theo chi phí E4.
   - Giai đoạn tự bắt kịp: mọi task do Bách phụ trách, không collaborator; review/merge theo ngoại lệ Bách xác nhận (plan v0.4 mục 0.1, dòng "Nhân sự").
   - Không chạm split test: campaign tuần 19, RCA chính thức đo trên test ở tuần 20.
   - Proposed ranker "Hướng 1", evidence aggregation và pipeline một lệnh làm ở tuần 18; E6 (RCAEval RE2 đầy đủ) là Target, chỉ bắt đầu khi M4 đúng hạn. Tuần này đã chạy BARO trên đủ 90 case RE2-TT để kiểm adapter và tái lập số công bố (bước 1 của E6, task-06); engine trên RCAEval chưa chạy.
