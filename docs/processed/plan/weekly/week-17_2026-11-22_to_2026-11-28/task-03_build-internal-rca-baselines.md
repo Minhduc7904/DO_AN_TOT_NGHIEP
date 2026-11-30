@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_build-internal-rca-baselines` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -65,13 +65,13 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#117](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/117).
-- Kết quả review: Chờ review. Code đã review bằng agent riêng có chạy ca biên; should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Code đã review bằng agent riêng có chạy ca biên; should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #117 được Bách (người phụ trách) merge ngày 30/11/2026 (merge commit `8ef3df3`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-04 theo yêu cầu của Bách.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/11/2026 — cài xong gói `rca/` (README `aiops-platform/training`, mục *Baseline RCA nội bộ và ngưỡng tĩnh*), config `rca-baselines.v1`, lệnh `rca-baselines`:
+- Cập nhật gần nhất: 30/11/2026 — đã merge PR #117 (`8ef3df3`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài xong gói `rca/` (README `aiops-platform/training`, mục *Baseline RCA nội bộ và ngưỡng tĩnh*), config `rca-baselines.v1`, lệnh `rca-baselines`:
   - Bốn baseline xuất `RcaIncidentResult` hợp lệ theo harness task-02 (đủ 10 candidate, tie-break đúng); `analyst_kind` `rca_engine` cho ba baseline nội bộ (phân biệt bằng `model.name`), `static_threshold_baseline` cho ngưỡng tĩnh.
   - Test trên incident và điểm dựng tay cho từng baseline: hòa điểm, candidate không điểm, nhiều candidate im lặng, quy tín hiệu `gateway`, cửa sổ phân tích, graph có vòng và giới hạn độ dài đường.
   - Graph-aware simple với `propagation_weight = 0` cho ranking và điểm trùng Max anomaly (test trên điểm dựng tay và `run_baseline`; reviewer kiểm thêm trên 4 incident pilot).
