@@ -1,0 +1,70 @@
+{
+  "rca_config_version": "simplerca.v1",
+  "declared_at": "2026-11-30",
+  "source": "Fang et al. 2025, 'Rethinking the Evaluation of Microservice RCA with a Fault Propagation-Aware Benchmark', arXiv 2510.04711v2, mục 3.1.2 'Heuristic Method Design (SimpleRCA)'; evaluation-protocol-v1 mục 15.2.1; analysis-anomaly-rca-blueprint-v1 mục 12.6 (baseline 5)",
+  "status": "Mặc định theo bài và protocol; không gian chọn (k_sigma ∈ {2, 3}, m ∈ {2, 3}, reference_seconds ∈ {300, 600}) khai báo ở rca-candidates.v1 (task-07), chọn trên validation (task-08)",
+  "candidates_config": "configs/service-candidates-v1.json",
+  "analyst_kind": "simplerca_baseline",
+  "parameters": {
+    "k_sigma": 3.0,
+    "m": 3.0,
+    "reference_seconds": 600,
+    "min_reference_seconds": 60,
+    "lookback_seconds": 60,
+    "metric_rule": "either",
+    "log_threshold": 1,
+    "log_keywords": [
+      "error",
+      "exception",
+      "fail",
+      "timeout"
+    ]
+  },
+  "inputs": {
+    "incident": "Incident record của detector nuôi RCA: cửa sổ [onset − lookback_seconds, detected_at] (onset từ episode đã mở tới detected_at); không dùng điểm bất thường",
+    "metrics": "Bảng feature 30 s (features-w30: service_windows, edge_windows, queue_windows; giá trị thô, không dùng bảng _z) đã lọc nhiễu noise.v1",
+    "traces": "spans.parquet của export (trace nhiễu đã bỏ ở export)",
+    "logs": "logs.parquet của export (log probe đã bỏ ở export)"
+  },
+  "rules": {
+    "reference": "Đoạn tham chiếu = [đầu cửa sổ phân tích − reference_seconds, đầu cửa sổ phân tích), chỉ phần không warmup của run. Ngắn hơn reference_seconds thì dùng phần có, ghi reference.truncated = true và độ dài thật (không âm thầm rút ngắn); ngắn hơn min_reference_seconds thì verdict insufficient_evidence",
+    "metric": "Mỗi chuỗi metric (service × cột metric của service_windows; cạnh × cột của edge_windows quy về bên gọi; hàng đợi × cột của queue_windows quy về worker tiêu thụ) cảnh báo một lần nếu có cửa sổ trong cửa sổ phân tích thỏa luật: 3sigma = |x − mean_ref| > k_sigma × std_ref (std quần thể; std = 0 thì mọi giá trị khác mean là vượt); p95 = x > P95_ref (nội suy tuyến tính); either = một trong hai (công thức của protocol mục 15.2.1). Chuỗi không có giá trị nào ở đoạn tham chiếu hoặc ở cửa sổ phân tích thì không cảnh báo",
+    "metric_columns": {
+      "service_windows": [
+        "request_rate",
+        "error_rate",
+        "latency_p50",
+        "latency_p95",
+        "latency_p99",
+        "cpu_usage",
+        "memory_usage",
+        "downstream_latency_p95"
+      ],
+      "edge_windows": [
+        "call_count",
+        "error_ratio",
+        "timeout_ratio",
+        "duration_mean",
+        "duration_p95",
+        "duration_p99"
+      ],
+      "queue_windows": [
+        "messages_ready",
+        "messages_unacked",
+        "consumers"
+      ]
+    },
+    "trace": "Một cảnh báo khi P95 thời lượng span SERVER/CONSUMER của service kết thúc trong cửa sổ phân tích >= m × P95 cùng loại ở đoạn tham chiếu; không có span ở một trong hai đoạn thì không cảnh báo",
+    "log": "Một cảnh báo khi số log của service trong cửa sổ phân tích có level, event hoặc message chứa một từ khóa (không phân biệt hoa thường) >= log_threshold",
+    "score": "Tổng số cảnh báo của service (gateway và hạ tầng không là candidate); hòa theo tie-break service-candidates.v1"
+  },
+  "deviations_from_paper": [
+    "Bài (mục 3.1.2) chỉ nêu ví dụ 'such as the 3-sigma rule or the 95th percentile (P95)' cho metric; bản cài dùng công thức của protocol (một trong hai, metric_rule = either), có tùy chọn 3sigma hoặc p95",
+    "Bài không nêu độ dài và vị trí đoạn tham chiếu ('historical data', 'normal-period baseline'); bản cài dùng đoạn ngay trước cửa sổ phân tích trong cùng run, độ dài theo không gian của protocol",
+    "Bài không nêu danh sách metric; bản cài dùng mọi cột metric của bảng feature 30 s (đã lọc nhiễu), quy về service theo service.name; tín hiệu trace và log của bảng feature không dùng ở phần metric vì đã có luật trace và log riêng",
+    "Bài nêu từ khóa log là ví dụ (ERROR, FAIL, EXCEPTION) và ngưỡng đếm 'predefined' không có giá trị; bản cài thêm 'timeout' theo protocol và dùng ngưỡng 1",
+    "Bài không nêu cách đếm cảnh báo theo thời gian; bản cài tính mỗi chuỗi tối đa một cảnh báo trong cửa sổ phân tích (không cộng theo số cửa sổ, để cửa sổ dài không thổi phồng điểm)",
+    "Bài không nêu cách phân xử hòa; bản cài theo tie-break mục 18.1",
+    "Không tìm thấy mã nguồn SimpleRCA công khai trong bài (mục 9 chỉ hứa công bố); đối chiếu dựa trên văn bản arXiv v2"
+  ]
+}

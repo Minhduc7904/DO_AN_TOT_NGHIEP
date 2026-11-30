@@ -4,6 +4,7 @@ incident của một run, ghi `RcaIncidentResult` vào `<out-root>/<baseline>/<r
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -28,12 +29,16 @@ from .manual import DEFAULT_MANUAL_CONFIG, load_manual_config, run_manual, telem
 from .manual import NAME as MANUAL_NAME
 from .manual import to_result as manual_result
 from .results import ResultStoreError, write_result
+from .simplerca import DEFAULT_SIMPLERCA_CONFIG, METRIC_RULES, load_simplerca_config, run_simplerca
+from .simplerca import NAME as SIMPLERCA_NAME
+from .simplerca import to_result as simplerca_result
 
-COMMANDS = ("rca-baselines", "base-manual-auto")
+COMMANDS = ("rca-baselines", "base-manual-auto", "simplerca")
 
 
 def register(sub: argparse._SubParsersAction) -> None:
     _register_manual(sub)
+    _register_simplerca(sub)
     parser = sub.add_parser(
         "rca-baselines", help="Baseline RCA nội bộ và ngưỡng tĩnh trên incident của một run"
     )
@@ -141,7 +146,73 @@ def _run_manual(args: argparse.Namespace) -> int:
     return 0
 
 
+def _register_simplerca(sub: argparse._SubParsersAction) -> None:
+    parser = sub.add_parser(
+        "simplerca", help="SimpleRCA (Fang et al. 2025) trên incident của một run"
+    )
+    parser.add_argument("--incidents", type=Path, required=True, help="incidents-<detector>.json")
+    parser.add_argument("--telemetry", type=Path, required=True, help="Thư mục export của run")
+    parser.add_argument(
+        "--features", type=Path, help="Bảng feature 30 s (mặc định <telemetry>/features-w30)"
+    )
+    parser.add_argument("--config", type=Path, default=DEFAULT_SIMPLERCA_CONFIG)
+    parser.add_argument("--out-root", type=Path, required=True, help="Ví dụ results/")
+    parser.add_argument("--variant", default=SIMPLERCA_NAME, help="Tên thư mục analysis variant")
+    parser.add_argument("--k-sigma", type=float)
+    parser.add_argument("--m", type=float)
+    parser.add_argument("--reference-seconds", type=float)
+    parser.add_argument("--metric-rule", choices=METRIC_RULES)
+    parser.add_argument("--created-at", help="Mặc định generated_at của incident record")
+
+
+def _run_simplerca(args: argparse.Namespace) -> int:
+    config = load_simplerca_config(args.config).with_overrides(
+        k_sigma=args.k_sigma,
+        m=args.m,
+        reference_seconds=args.reference_seconds,
+        metric_rule=args.metric_rule,
+    )
+    record = load_incident_record(args.incidents)
+    created_at = args.created_at or record.generated_at
+    if not created_at:
+        raise BaselineError("Incident record không có generated_at: truyền --created-at")
+    telemetry, _ = telemetry_lineage(args.telemetry, record.run_id)
+    features = args.features or args.telemetry / "features-w30"
+    manifest = features / "features-manifest.json"
+    if not manifest.is_file():
+        raise BaselineError(f"Thiếu {manifest}: chạy features --window-s 30 trước")
+    feature_run = json.loads(manifest.read_text(encoding="utf-8")).get("run_id")
+    if feature_run != record.run_id:
+        raise BaselineError(f"Feature của {feature_run}, incident của {record.run_id}: khác run")
+    inputs = {
+        "telemetry": telemetry,
+        "features_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+    }
+    root = args.out_root / args.variant
+    summary = []
+    for incident in record.incidents:
+        run = run_simplerca(incident, args.telemetry, features, config)
+        result = simplerca_result(run, record, config, created_at, inputs)
+        write_result(result, root)
+        summary.append(
+            {
+                "incident_id": incident.incident_id,
+                "verdict": result["verdict"],
+                "top": result["ranking"][0]["candidate"]["service"] if result["ranking"] else None,
+                "alerts": {service: len(items) for service, items in sorted(run.alerts.items())},
+            }
+        )
+    print(json.dumps({"run_id": record.run_id, "incidents": summary}, ensure_ascii=False))
+    return 0
+
+
 def dispatch(args: argparse.Namespace) -> int:
+    if args.command == "simplerca":
+        try:
+            return _run_simplerca(args)
+        except (BaselineError, ResultStoreError) as error:
+            print(f"Lỗi: {error}", file=sys.stderr)
+            return 2
     if args.command == "base-manual-auto":
         try:
             return _run_manual(args)
