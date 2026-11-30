@@ -7,7 +7,7 @@
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 17](../../plan-v0.4-24-weeks.md#tuần-17--dependency-graph-và-rca-baselines) |
 | Mục tiêu tuần | Dynamic dependency graph từ trace (cạnh sync, async, xác thực, hạ tầng) kèm graph validation với catalogue v2; RCA harness Top-1/Top-3/MRR có mốc constant/random; baseline nội bộ Max anomaly, Earliest anomaly, Graph-aware simple và baseline ngưỡng tĩnh; `base-manual-auto` có nhật ký thao tác cho E4; SimpleRCA và BARO; khai báo tập ứng viên RCA trước validation; kết quả RCA baseline trên validation |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 25/11/2026; bắt đầu ngày 30/11/2026 với task-01 (chờ review). Hạn task-06 đến task-08 (02–05/12/2026) chồng lên tuần 18 canonical |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 25/11/2026; bắt đầu ngày 30/11/2026; task-01 hoàn thành (PR #115, `476c7f6`), task-02 đang thực hiện. Hạn task-06 đến task-08 (02–05/12/2026) chồng lên tuần 18 canonical |
 
 > Tuần canonical là 22/11/2026–28/11/2026. Bảng được lập ngày 25/11/2026, ngay sau khi tuần 16 xong phần task; hạn task bên dưới là mốc bù tiến độ. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -17,7 +17,7 @@
 
 | Mã task | Task | Người phụ trách | Collaborator | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| [task-01_build-dynamic-dependency-graph](task-01_build-dynamic-dependency-graph.md) | Dynamic graph theo run/cửa sổ từ trace (sync, async, dependency, auth) cộng cạnh thiết kế (shared-resource, `scheduler → scheduler-worker`), bảng quy về chủ sở hữu, graph artifact có version; graph validation với catalogue v2 | Bách | Không có | Cao | Chờ review |
+| [task-01_build-dynamic-dependency-graph](task-01_build-dynamic-dependency-graph.md) | Dynamic graph theo run/cửa sổ từ trace (sync, async, dependency, auth) cộng cạnh thiết kế (shared-resource, `scheduler → scheduler-worker`), bảng quy về chủ sở hữu, graph artifact có version; graph validation với catalogue v2 | Bách | Không có | Cao | Hoàn thành |
 | [task-02_build-rca-evaluation-harness](task-02_build-rca-evaluation-harness.md) | Đọc và kiểm `RcaIncidentResult`, `service-candidates.v1`, ghép với incident matched; Top-1/Top-3/MRR/Average Rank, coverage, end-to-end; mốc constant/random | Bách | Không có | Cao | Đã giao |
 | [task-03_build-internal-rca-baselines](task-03_build-internal-rca-baselines.md) | Max anomaly, Earliest anomaly, Graph-aware simple (chỉ cạnh sync) và baseline ngưỡng tĩnh; xuất `RcaIncidentResult` từ incident và điểm bất thường | Bách | Không có | Cao | Đã giao |
 | [task-04_build-base-manual-auto](task-04_build-base-manual-auto.md) | `base-manual-auto` theo ADR-006 mục 3.2 trên artifact đã export, nhật ký thao tác đếm trace/PromQL/LogQL cho E4 | Bách | Không có | Cao | Đã giao |
