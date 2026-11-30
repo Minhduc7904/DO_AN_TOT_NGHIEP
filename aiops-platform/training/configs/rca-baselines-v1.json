@@ -1,0 +1,62 @@
+{
+  "rca_config_version": "rca-baselines.v1",
+  "declared_at": "2026-11-30",
+  "source": "analysis-anomaly-rca-blueprint-v1 mục 11, 12.6–12.7, 17.5–17.6; evaluation-protocol-v1 mục 11, 15.2, 18.1–18.2",
+  "candidates_config": "configs/service-candidates-v1.json",
+  "owner_map": "configs/owner-map-v1.json",
+  "graph_config": "configs/graph-v1.json",
+  "status": "Giá trị mặc định để chạy và kiểm code. Không gian chọn của tham số còn mở (lookback, max_path_length, propagation_weight, graph_window_seconds) khai báo ở rca-candidates.v1 (task-07 tuần 17), chọn trên validation ở task-08.",
+  "inputs": {
+    "incident": "Incident record (incident-record.v1) của detector nuôi RCA; mọi incident của run đều có kết quả, harness chỉ chấm incident matched",
+    "anomalies": "anomalies-<detector>.parquet cùng detector với incident record; sha256 phải khớp lineage.anomalies_sha256 của incident record",
+    "static_anomalies": "anomalies-static.parquet (ngưỡng tĩnh của detector-e1.v1), chỉ cho baseline ngưỡng tĩnh",
+    "telemetry": "Thư mục export của run: quality-report.json cho telemetry_quality; spans/metrics cho graph (chỉ Graph-aware simple)",
+    "no_truth": "Không đọc ground truth, fault manifest, fault_start (evaluation-protocol-v1 mục 3.3)"
+  },
+  "window": {
+    "rule": "[onset − lookback_seconds, detected_at]: onset là estimated_start_time nhỏ nhất của các episode đã mở tới detected_at (không dùng episode mở sau đó trong cửa sổ tương quan); chỉ cửa sổ anomalies có window_start >= đầu và window_end <= detected_at; bỏ cửa sổ warmup. lookback_seconds phải >= window_seconds của incident record (nếu không mất cửa sổ vượt ngưỡng đầu tiên)",
+    "lookback_seconds": 60
+  },
+  "policies": {
+    "gateway": "gateway không là candidate. Cửa sổ của gateway được quy về candidate phía sau khi tín hiệu là cạnh: khóa edge.<cột>@gateway|<identity> quy về candidate theo owner-map (gateway-course → course, gateway-identity-token → identity). Max/Earliest/Graph-aware dùng top_key của cửa sổ, nên chỉ cửa sổ gateway đã vượt ngưỡng mới được quy (cửa sổ chưa vượt không có top_key), khác service thường lấy cả cửa sổ chưa vượt; ngưỡng tĩnh dùng mọi evidence_keys. Tín hiệu của gateway không phải cạnh bị bỏ khỏi điểm candidate",
+    "telemetry_silent": "Cửa sổ telemetry_silent của một service là bằng chứng mạnh nhất (detector coi luôn vượt ngưỡng): điểm vô cực khi xếp hạng. Trong RcaIncidentResult, điểm vô cực ghi bằng điểm hữu hạn lớn nhất của ranking cộng 1 (giữ thứ tự, JSON không biểu diễn được vô cực)",
+    "missing_score": "Candidate không có cửa sổ nào có điểm trong cửa sổ phân tích: score null, xếp sau mọi candidate có điểm theo thứ tự tie-break (evaluation-protocol-v1 mục 18.2)",
+    "tie_break": "Điểm bằng nhau theo thứ tự service-candidates.v1 (mục 18.1); thứ tự không phụ thuộc thứ tự dict (blueprint mục 12.7)",
+    "verdict": "Baseline luôn trả ranked (không có insufficient_evidence)",
+    "created_at": "created_at = generated_at của incident record (tham số --created-at để ghi đè): kết quả tái lập được và file bất biến không bị từ chối khi chạy lại; không phải thời điểm chạy RCA",
+    "symptom": "symptom lấy từ episode đã mở tới detected_at có onset sớm nhất"
+  },
+  "baselines": {
+    "max-anomaly": {
+      "analyst_kind": "rca_engine",
+      "rule": "Điểm của candidate = điểm bất thường lớn nhất trong cửa sổ phân tích (mọi cửa sổ có điểm, kể cả chưa vượt ngưỡng)"
+    },
+    "earliest-anomaly": {
+      "analyst_kind": "rca_engine",
+      "rule": "Điểm = detected_at - window_start của cửa sổ vượt ngưỡng sớm nhất (giây): vượt sớm hơn xếp trên; chưa từng vượt thì null"
+    },
+    "graph-aware-simple": {
+      "analyst_kind": "rca_engine",
+      "rule": "Điểm = a(s) + propagation_weight × P(s); a(s) là điểm Max anomaly. P(s) = tổng trên mọi service u bị ảnh hưởng (có cửa sổ vượt) và mọi đường đơn (không lặp node) u → … → s độ dài 1..max_path_length trên cạnh sync đã quan sát của graph: tích normalized_call_count của các cạnh × a(u) (blueprint mục 12.5 bỏ thành phần thời gian). Cửa sổ gateway đã quy về candidate qua top_key cạnh không lan truyền lại (không đếm một triệu chứng hai lần). u im lặng đóng góp điểm hữu hạn lớn nhất của các node. propagation_weight = 0 thì không dựng graph, ranking và điểm trùng Max anomaly. Graph không giả định DAG. propagation_path ghi đường đóng góp lớn nhất theo chiều lan của lỗi: candidate → … → triệu chứng",
+      "edge_types": [
+        "sync"
+      ],
+      "max_path_length": 2,
+      "propagation_weight": 0.5,
+      "graph_window_seconds": 600,
+      "graph_window_rule": "Graph dựng trên [detected_at − graph_window_seconds, detected_at) bằng build_graph (graph.v1); chỉ dùng mẫu và span kết thúc trước detected_at. Độ trễ thu thập (metric tới 10 s, trace 2,5 s) không được trừ thêm: giới hạn đã biết, ảnh hưởng chỉ ở trọng số cạnh",
+      "constraints": "max_path_length >= 1, propagation_weight >= 0, graph_window_seconds > 0, lookback_seconds >= 0"
+    },
+    "static-threshold": {
+      "analyst_kind": "static_threshold_baseline",
+      "detector": "static",
+      "detector_config": "configs/detector-e1-v1.json",
+      "rule": "Điểm = số khóa tín hiệu khác nhau vượt ngưỡng tĩnh (evidence_keys của anomalies-static) trong cửa sổ phân tích, gồm telemetry_silent; 0 khi không có"
+    }
+  },
+  "evidence": {
+    "per_candidate": 3,
+    "rule": "Tối đa 3 cửa sổ vượt ngưỡng tạo ra điểm của candidate: Earliest lấy cửa sổ vượt sớm nhất; ngưỡng tĩnh lấy cửa sổ có khóa được đếm; Max và Graph-aware lấy cửa sổ điểm cao nhất. kind metric (tín hiệu là đặc trưng theo cửa sổ), metric = top_signal, labels gồm entity, modality, detector, artifact; window là cửa sổ anomaly"
+  },
+  "lineage": "model.config_ref = <rca_config_version>#<baseline>:<sha12>, sha băm tham số hiệu lực và sha256 của config baseline, owner-map, candidate set, graph config; model.lineage ghi các sha đó, model.inputs ghi sha256 incident record và bảng anomalies"
+}

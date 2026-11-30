@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from ...telemetry.window import parse_utc
+from ..telemetry.window import parse_utc
 
 SCHEMA_VERSION = "0"
 RANKED = "ranked"

@@ -19,14 +19,14 @@ from aiops_training.cli import main
 from aiops_training.evaluation.rca.config import load_rca_config
 from aiops_training.evaluation.rca.harness import RcaEvaluationError, compare_rca, evaluate_rca
 from aiops_training.evaluation.rca.references import random_expectation, random_ranking
-from aiops_training.evaluation.rca.results import ResultStoreError, write_result
-from aiops_training.evaluation.rca.schema import ranking_violations, schema_errors
 from aiops_training.evaluation.rca.stats import (
     bootstrap_mean_ci,
     holm,
     mcnemar_exact,
     paired_difference_ci,
 )
+from aiops_training.rca.results import ResultStoreError, write_result
+from aiops_training.rca.schema import ranking_violations, schema_errors
 
 CANDIDATES = [
     "identity",
@@ -586,6 +586,7 @@ def test_truth_fields_only_inside_evaluation_and_ground_truth():
     ]
     assert offenders == []
     rca = package / "evaluation" / "rca"
+    assert not (rca / "schema.py").exists()
     readers = [
         path.name
         for path in sorted(rca.glob("*.py"))

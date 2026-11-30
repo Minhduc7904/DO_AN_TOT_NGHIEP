@@ -35,6 +35,7 @@ from .ground_truth.build import build_ground_truth, read_jsonl
 from .ground_truth.symptoms import SymptomConfig, measure_from_ground_truth, measure_symptoms
 from .ground_truth.validate import apply_verification, verify
 from .incident import cli as incident_cli
+from .rca import cli as rca_baselines_cli
 from .telemetry.adapters.loki import LokiAdapter
 from .telemetry.adapters.prometheus import PrometheusAdapter
 from .telemetry.adapters.tempo import TempoAdapter, TempoExportOptions
@@ -483,6 +484,7 @@ def main(argv: list[str] | None = None) -> int:
     selection_cli.register(sub)
     graph_cli.register(sub)
     rca_cli.register(sub)
+    rca_baselines_cli.register(sub)
     args = parser.parse_args(argv)
     if args.command == "evaluate-detection":
         return _run_evaluate_detection(args)
@@ -496,6 +498,8 @@ def main(argv: list[str] | None = None) -> int:
         return graph_cli.dispatch(args)
     if args.command in rca_cli.COMMANDS:
         return rca_cli.dispatch(args)
+    if args.command in rca_baselines_cli.COMMANDS:
+        return rca_baselines_cli.dispatch(args)
     if args.command == "symptoms":
         return _run_symptoms(args)
     if args.command == "fit-baseline":

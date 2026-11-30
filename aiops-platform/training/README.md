@@ -9,7 +9,8 @@ Phần chính của đề tài: từ telemetry của một run thí nghiệm đi
 | `evaluation/detection` — evaluation harness cho phát hiện sự cố | **Có** (tuần 16) |
 | `evaluation/rca` — RCA evaluation harness (Top-K, coverage, mốc tham chiếu) | **Có** (tuần 17) |
 | `graph` — dynamic dependency graph v2, bảng quy về chủ sở hữu, graph validation | **Có** (tuần 17) |
-| `features`, `anomaly`, `incident`, `rca` | Tuần 14 trở đi |
+| `rca` — schema `RcaIncidentResult`, lưu kết quả, baseline nội bộ và ngưỡng tĩnh | **Có** (tuần 17) |
+| `features`, `anomaly`, `incident` | Tuần 14–16 |
 
 ## Cài đặt
 
@@ -214,6 +215,33 @@ uv run aiops-training select-detectors report                              # sin
 - Đầu ra trung gian (bảng anomalies, incident record của mọi tổ hợp) ở `artifacts/validation-v1/` (không commit). Incident record của 4 tổ hợp E1 được chép vào `evaluations/validation-v1/e1/incidents/` cho error analysis.
 - Tái lập: chạy `all` với `--out-dir` và `--work-dir` mới rồi so bảng.
 
+## Baseline RCA nội bộ và ngưỡng tĩnh (`rca/`)
+
+```bash
+# Bốn baseline trên mọi incident của một run (kết quả ở <out-root>/<baseline>/<run_id>/)
+A=../experiments/runs/<run_id>/telemetry/features-w30/anomalies
+uv run aiops-training rca-baselines --incidents $A/incidents-fused.json --anomalies $A/anomalies-fused.parquet \
+  --static-anomalies $A/anomalies-static.parquet --telemetry ../experiments/runs/<run_id>/telemetry --out-root results
+# Rồi chấm từng baseline bằng evaluate-rca (--predictions results/<baseline>)
+```
+
+Theo blueprint mục 12.6–12.7 và protocol mục 11, 15.2, 18.1–18.2. Luật trong [`configs/rca-baselines-v1.json`](configs/rca-baselines-v1.json) (`rca-baselines.v1`); giá trị mặc định chỉ để chạy, không gian chọn của tham số còn mở khai báo ở `rca-candidates.v1` (task-07), chọn trên validation (task-08). Lệnh nhận ghi đè `--lookback-seconds`, `--max-path-length`, `--propagation-weight`, `--graph-window-seconds`.
+
+| Baseline (`model.name`) | `analyst_kind` | Điểm của candidate |
+| --- | --- | --- |
+| `max-anomaly` | `rca_engine` | Điểm bất thường lớn nhất trong cửa sổ phân tích |
+| `earliest-anomaly` | `rca_engine` | `detected_at − window_start` của cửa sổ vượt ngưỡng sớm nhất; chưa vượt thì null |
+| `graph-aware-simple` | `rca_engine` | Max anomaly + `propagation_weight × P(s)`; P cộng trên đường đơn tối đa `max_path_length` cạnh sync (tích `normalized_call_count` × điểm service bị ảnh hưởng phía gọi) của graph `[detected_at − 600 s, detected_at)`. `propagation_weight = 0` trùng Max anomaly (không dựng graph) |
+| `static-threshold` | `static_threshold_baseline` | Số khóa tín hiệu khác nhau vượt ngưỡng tĩnh của `detector-e1.v1` (`anomalies-static`), gồm `telemetry_silent` |
+
+- **Đầu vào:** incident record và bảng anomalies **cùng detector** nuôi RCA (kiểm sha256 với lineage của incident record, không trộn thang điểm); `anomalies-static` cho ngưỡng tĩnh; thư mục telemetry cho graph và `telemetry_quality`. Không đọc ground truth (có test kiểm import và chuỗi).
+- **Cửa sổ phân tích:** `[onset − lookback (60 s), detected_at]`, onset lấy từ episode đã mở tới `detected_at`; chỉ cửa sổ anomalies kết thúc trước `detected_at`, bỏ warmup.
+- **`gateway`:** không là candidate; tín hiệu cạnh `edge.*@gateway|<identity>` quy về candidate theo owner-map (`gateway-identity-token` → `identity`). Graph-aware không lan truyền lại cửa sổ đã quy (tránh đếm hai lần).
+- **Điểm đặc biệt:** `telemetry_silent` là vô cực (ghi ra bằng điểm hữu hạn lớn nhất + 1); candidate không điểm thì null, xếp sau theo tie-break; điểm làm tròn 9 chữ số trước khi sắp.
+- **Đầu ra:** `RcaIncidentResult` v0 đủ 10 candidate, `verdict = ranked`; `model.config_ref` băm tham số hiệu lực và sha256 các config (luật, owner-map, candidate set, graph); Graph-aware ghi `graph_ref` (graph lưu ở `<out-root>/graph-aware-simple/graphs/`) và `propagation_path` theo chiều lan của lỗi (candidate → triệu chứng). Evidence là tối đa 3 cửa sổ anomaly tạo ra điểm (truy về bảng anomalies; truy về span/log để tuần 18).
+
+Chạy thử end-to-end trên bản sao 4 fault run pilot và 1 run pilot khỏe (detector fused của `detector-e1.v1`, `incident-e1.v1`): mỗi fault run một incident matched. Max anomaly và Graph-aware: Top-1 0,75, Top-3 1,0, MRR 0,833; Earliest và ngưỡng tĩnh: Top-1 0,75, Top-3 0,75, MRR 0,775. Cả bốn trượt C3 vì `ai-worker` đứng trên `ai` (owner-level Top-1 1,0 cho cả bốn). Mốc constant và random: Top-1 0,25. Một run 2,2 s, RSS 0,66–0,70 GB (gần hết là dựng graph). Pilot chỉ để kiểm code; chưa chạy validation (task-08).
+
 ## RCA evaluation harness (`evaluation/rca/`)
 
 ```bash
@@ -229,7 +257,7 @@ Theo evaluation-protocol-v1 mục 16, 18, 20.3, 20.6, 20.7 và catalogue case m�
 
 | Phần | Luật |
 | --- | --- |
-| Kết quả (`RcaIncidentResult` v0) | `write_result` kiểm schema rồi ghi `<predictions_root>/<run_id>/<incident_id>.json` bất biến kèm `manifest.json` (`incident_id`, `run_id`, `created_at`, `sha256`). `predictions_root` là một thư mục mỗi analysis variant (`results/<analysis_variant_id>/`, không commit) để nhiều phương pháp chấm trên cùng run không ghi đè nhau |
+| Kết quả (`RcaIncidentResult` v0) | `rca/results.py` `write_result` kiểm schema rồi ghi `<predictions_root>/<run_id>/<incident_id>.json` bất biến kèm `manifest.json` (`incident_id`, `run_id`, `created_at`, `sha256`). `predictions_root` là một thư mục mỗi analysis variant (`results/<analysis_variant_id>/`, không commit) để nhiều phương pháp chấm trên cùng run không ghi đè nhau |
 | Luật ranking | Candidate thuộc `service-candidates.v1`, tối đa một entry mỗi candidate, **đủ 10 candidate** (mục 18.2), rank 1..n liên tiếp, score không tăng, hòa theo thứ tự tie-break (mục 18.1); score null (không tính được điểm) chỉ đứng sau mọi entry có score, giữa chúng theo tie-break. `insufficient_evidence` thì ranking rỗng. Không được có trường `ground_truth` |
 | Ghép prediction | Tập run, eligibility và incident matched lấy từ detection artifact (`evaluate-detection`) của detector nuôi RCA; chỉ prediction của incident matched được chấm. Prediction sai schema, vi phạm luật ranking, sha256 lệch manifest, manifest hỏng hoặc file không có trong manifest: run `diagnostic_only` kèm lý do (`summary.diagnostic_only_by_reason`), **vẫn ở trong mẫu số** end-to-end và coverage như một miss (đếm riêng `coverage.diagnostic_only_runs`), không vào conditional, để output sai không làm mẫu số co lại. Incident matched không có prediction: miss, ghi `rca_notes`. Mỗi artifact một phương pháp: mọi prediction (kể cả prediction lỗi) cùng `model.name/version/config_ref` |
 | Ground truth | Chỉ harness đọc `root_cause_service`, `fault_type`, sau bước chặn split test; sha256 phải khớp `run_ground_truth_ref` của detection artifact |
