@@ -27,6 +27,7 @@ from .evaluation.detection.harness import (
 )
 from .evaluation.detector_selection import cli as selection_cli
 from .evaluation.rca import cli as rca_cli
+from .evaluation.rca_selection import cli as rca_selection_cli
 from .features.baseline import apply_baseline, fit_baseline, sha256_file
 from .features.leakage import check_leakage, is_healthy
 from .features.pipeline import FeatureConfig, FeatureError, write_features
@@ -482,6 +483,7 @@ def main(argv: list[str] | None = None) -> int:
     anomaly_cli.register(sub)
     incident_cli.register(sub)
     selection_cli.register(sub)
+    rca_selection_cli.register(sub)
     graph_cli.register(sub)
     rca_cli.register(sub)
     rca_baselines_cli.register(sub)
@@ -494,6 +496,8 @@ def main(argv: list[str] | None = None) -> int:
         return incident_cli.dispatch(args)
     if args.command in selection_cli.COMMANDS:
         return selection_cli.dispatch(args)
+    if args.command in rca_selection_cli.COMMANDS:
+        return rca_selection_cli.dispatch(args)
     if args.command in graph_cli.COMMANDS:
         return graph_cli.dispatch(args)
     if args.command in rca_cli.COMMANDS:
