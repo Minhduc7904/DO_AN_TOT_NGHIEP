@@ -7,8 +7,8 @@
   "owner_map": "configs/owner-map-v1.json",
   "analyst_kind": "manual_baseline_auto",
   "inputs": {
-    "incident": "Incident record của detector nuôi RCA: chỉ dùng cửa sổ (onset từ episode đã mở tới detected_at, detected_at) và service triệu chứng; không dùng điểm bất thường",
-    "telemetry": "spans.parquet, metrics.parquet, logs.parquet của export (đã lọc nhiễu noise.v1 ở bước export)",
+    "incident": "Incident record của detector nuôi RCA: chỉ dùng cửa sổ (onset từ episode đã mở tới detected_at, detected_at) và service triệu chứng (để xếp thứ tự mở trace); không dùng điểm bất thường",
+    "telemetry": "spans.parquet, metrics.parquet, logs.parquet của export (đã lọc nhiễu noise.v1 ở bước export); manifest.json phải cùng run_id với incident record, sha256 manifest và từng file ghi ở model.inputs.telemetry",
     "forbidden": "Mô hình đã học, graph model, điểm bất thường học từ train, ground truth, fault_start (protocol mục 15.2, 3.3)"
   },
   "window": {
@@ -18,15 +18,16 @@
   "procedure": [
     "1. Dashboard RED: hai panel theo service trong cửa sổ (tỉ lệ 5xx của http_server_request_count_total, p95 của http_server_request_duration_seconds); mỗi panel là một truy vấn PromQL",
     "2. Tìm trace: trace có span lỗi (status error) hoặc chậm (duration_ms >= slow_threshold_ms) kết thúc trong cửa sổ; thứ tự mở: chạm service triệu chứng trước, nhiều span lỗi hơn, span dài hơn, trace_id",
-    "3. Mở từng trace (một artifact): span CLIENT lỗi hoặc chậm sâu nhất (độ sâu theo cây span của trace, gồm nhánh async nối qua RabbitMQ và lời gọi auth); hòa thì span dài hơn rồi span_id. Kết luận của trace = candidate sở hữu dependency_identity của span đó theo owner-map (HTTP → callee, hạ tầng → owner, auth → identity), nên callee không có span SERVER (C6) vẫn kết luận được",
-    "4. Trace không có span CLIENT lỗi/chậm: truy vấn log theo trace_id (một truy vấn LogQL); kết luận = service (candidate) của log lỗi sớm nhất trong trace",
+    "3. Mở từng trace (một artifact): đi theo nhánh lỗi/chậm của cây span — span lỗi, span có duration_ms >= slow_threshold_ms, hoặc span chiếm ít nhất dominant_fraction thời lượng của cha đang nằm trên nhánh (như SRE đọc waterfall, đi xuống phần thời gian chiếm ưu thế); gồm nhánh async nối qua RabbitMQ và lời gọi auth. Kết luận = candidate sở hữu dependency_identity của span CLIENT sâu nhất trên nhánh (hòa: dài hơn, rồi span_id) theo owner-map (HTTP → callee, hạ tầng → owner, auth → identity), nên callee không có span SERVER (C6) vẫn kết luận được. Span mồ côi (cha không có trong dữ liệu vì trace bị cắt tại detected_at) đặt sâu hơn mọi span của cây gốc thật",
+    "4. Trace không kết luận được từ span (không có span CLIENT trên nhánh, hoặc identity không quy được): truy vấn log theo trace_id (một truy vấn LogQL); kết luận = candidate của log lỗi sớm nhất (dependency_identity của log quy qua owner-map; không có thì service ghi log nếu là candidate)",
     "5. Mỗi kết luận là một phiếu; dừng khi candidate dẫn đầu có confirm_votes phiếu hoặc đã mở max_traces trace",
-    "6. Không có phiếu nào: xếp theo dashboard RED (tỉ lệ 5xx giảm dần, rồi p95 giảm dần)"
+    "6. Không có phiếu nào: xếp theo dashboard RED. Panel dùng để xếp: tỉ lệ 5xx nếu có candidate có lỗi, không thì p95; điểm bằng nhau chỉ phân xử theo tie-break (mục 18.1). Kết luận khi đó tính từ sau panel thứ hai"
   ],
   "parameters": {
     "slow_threshold_ms": 1000,
     "max_traces": 10,
-    "confirm_votes": 3
+    "confirm_votes": 3,
+    "dominant_fraction": 0.5
   },
   "ranking": "Candidate có phiếu theo số phiếu giảm dần; candidate xuất hiện trong trace đã mở nhưng không có phiếu điểm 0; candidate không chạm trace nào điểm null; hòa theo tie-break service-candidates.v1 (mục 18.1). Khi xếp theo dashboard: điểm là tỉ lệ 5xx",
   "artifact_counting": {
@@ -34,7 +35,9 @@
     "N_trace": "Mỗi trace được mở ở bước 3 (tải từ Tempo) là một artifact; bước tìm trace không tính",
     "N_metric_query": "Mỗi panel dashboard ở bước 1 là một truy vấn PromQL (2)",
     "N_log_query": "Mỗi truy vấn log theo trace_id ở bước 4 là một artifact",
-    "correct_at_artifact": "Evaluator tính: thứ tự (từ 1) của artifact đầu tiên mà sau nó candidate dẫn đầu là root_cause_service, khi kết luận cuối đúng; baseline chỉ ghi candidate dẫn đầu sau mỗi artifact"
+    "correct_at_artifact": "Evaluator tính: thứ tự (từ 1) của artifact mà từ đó tới hết candidate dẫn đầu luôn là root_cause_service, khi kết luận cuối đúng; baseline chỉ ghi candidate dẫn đầu sau mỗi artifact (operation_log.steps)",
+    "search": "Bước tìm trace (TraceQL search) không tính là artifact; chỉ trace được mở"
   },
-  "timing": "T_base (giây chạy luật trên một incident) ghi ở <out>/<run_id>/timings.jsonl, ngoài RcaIncidentResult bất biến"
+  "timing": "T_base (giây chạy luật trên một incident) ghi ở <out>/<run_id>/timings.jsonl, một dòng cho mỗi (incident_id, config_ref), chạy lại thì thay dòng cũ; ngoài RcaIncidentResult bất biến. Harness đọc file này để báo thời gian tới kết luận đúng theo case",
+  "result_extension": "RcaIncidentResult v0 có thêm trường operation_log (N_trace, N_metric_query, N_log_query, fallback_dashboard, fallback_metric, votes, steps); schema v0 không cấm trường thêm, harness đọc trường này cho E4"
 }

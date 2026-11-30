@@ -156,12 +156,14 @@ def _outcome_fields(outcome: RcaOutcome) -> dict[str, Any]:
     }
 
 
-def diagnosis_cost(data: dict[str, Any], truth: str) -> dict[str, Any] | None:
+def diagnosis_cost(
+    data: dict[str, Any], truth: str, t_base_seconds: float | None = None
+) -> dict[str, Any] | None:
     """Chi phí chẩn đoán E4 (mục 15.4) từ `operation_log` của baseline thủ công tự động.
 
-    `correct_at_artifact`: thứ tự (từ 1) của artifact đầu tiên mà sau nó candidate dẫn đầu là
-    `root_cause_service`, chỉ khi kết luận cuối (rank 1) đúng; sai thì None. Chỉ evaluator tính vì
-    cần ground truth.
+    `correct_at_artifact`: thứ tự (từ 1) của artifact mà **từ đó tới hết** candidate dẫn đầu luôn là
+    `root_cause_service` (kết luận đúng và không đổi nữa), chỉ khi kết luận cuối (rank 1) đúng; sai
+    thì None. Chỉ evaluator tính vì cần ground truth. `T_base_seconds` đọc từ `timings.jsonl`.
     """
     log = data.get("operation_log")
     if not isinstance(log, dict) or data.get("verdict") != RANKED:
@@ -169,33 +171,59 @@ def diagnosis_cost(data: dict[str, Any], truth: str) -> dict[str, Any] | None:
     counts = {key: int(log.get(key) or 0) for key in ("N_trace", "N_metric_query", "N_log_query")}
     correct = bool(data["ranking"]) and data["ranking"][0]["candidate"]["service"] == truth
     at = None
+    steps = [step for step in log.get("steps") or [] if isinstance(step, dict)]
     if correct:
-        at = next(
-            (
-                step["index"]
-                for step in log.get("steps") or []
-                if isinstance(step, dict) and step.get("leader_after") == truth
-            ),
-            None,
-        )
+        for step in reversed(steps):
+            if step.get("leader_after") != truth:
+                break
+            at = step.get("index")
     return {
         **counts,
         "N_total": sum(counts.values()),
+        "T_base_seconds": t_base_seconds,
         "artifact_counting": log.get("artifact_counting"),
         "conclusion_correct": correct,
         "correct_at_artifact": at,
     }
 
 
+def _t_base(predictions_root: Path, run_id: str, data: dict[str, Any]) -> float | None:
+    """`T_base_seconds` của incident theo `timings.jsonl` (cùng `config_ref`); không có thì None."""
+    path = predictions_root / run_id / "timings.jsonl"
+    if not path.is_file():
+        return None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            entry = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if entry.get("incident_id") == data.get("incident_id") and entry.get("config_ref") == (
+            data.get("model") or {}
+        ).get("config_ref"):
+            value = entry.get("T_base_seconds")
+            return float(value) if isinstance(value, int | float) else None
+    return None
+
+
 def summarize_cost(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Theo case: trung vị, min, max số artifact tới kết luận đúng; run kết luận sai báo riêng."""
+    """Theo case: trung vị, min, max số artifact và thời gian tới kết luận đúng; run kết luận sai
+    báo riêng; eligible fault run không có chi phí (thiếu output, không matched, diagnostic_only)
+    đếm ở `runs_without_cost`. Rỗng khi không run nào có `operation_log`."""
     groups: dict[str, list[dict[str, Any]]] = {}
+    missing: dict[str, int] = {}
     for row in rows:
+        if row["case_id"] is None or row["inclusion_status"] == EXCLUDED:
+            continue
+        case = row["case_id"]
         cost = row.get("diagnosis_cost")
         if cost is not None and row["inclusion_status"] == ELIGIBLE:
-            groups.setdefault(row["case_id"] or "unknown", []).append(cost)
+            groups.setdefault(case, []).append(cost)
+        else:
+            missing[case] = missing.get(case, 0) + 1
+    if not groups:
+        return {}
 
-    def describe(values: list[int]) -> dict[str, Any]:
+    def describe(values: list[float]) -> dict[str, Any]:
         if not values:
             return {"n": 0, "median": None, "min": None, "max": None}
         ordered = sorted(values)
@@ -206,10 +234,12 @@ def summarize_cost(rows: list[dict[str, Any]]) -> dict[str, Any]:
         return {"n": len(ordered), "median": median, "min": ordered[0], "max": ordered[-1]}
 
     result = {}
-    for case, costs in sorted(groups.items()):
+    for case in sorted(set(groups) | set(missing)):
+        costs = groups.get(case, [])
         correct = [cost for cost in costs if cost["conclusion_correct"]]
         result[case] = {
             "runs": len(costs),
+            "runs_without_cost": missing.get(case, 0),
             "correct_runs": len(correct),
             "incorrect_runs": len(costs) - len(correct),
             "correct_at_artifact": describe(
@@ -218,6 +248,9 @@ def summarize_cost(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "artifacts_to_conclusion_correct": describe([c["N_total"] for c in correct]),
             "artifacts_to_conclusion_incorrect": describe(
                 [c["N_total"] for c in costs if not c["conclusion_correct"]]
+            ),
+            "t_base_seconds_correct": describe(
+                [c["T_base_seconds"] for c in correct if c.get("T_base_seconds") is not None]
             ),
         }
     return result
@@ -387,7 +420,11 @@ def evaluate_rca(
                 )
                 # Truy ngược evidence về telemetry (mục 22) làm cùng evidence aggregation (tuần 18).
                 base["evidence_traceable_count"] = None
-                cost = diagnosis_cost(prediction.data, truth)
+                cost = diagnosis_cost(
+                    prediction.data,
+                    truth,
+                    _t_base(predictions_root, str(run_id), prediction.data),
+                )
                 if cost is not None:
                     base["diagnosis_cost"] = cost
         outcomes.append(outcome)

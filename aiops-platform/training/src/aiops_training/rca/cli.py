@@ -24,7 +24,7 @@ from .baselines import (
     run_baseline,
     to_result,
 )
-from .manual import DEFAULT_MANUAL_CONFIG, load_manual_config, run_manual
+from .manual import DEFAULT_MANUAL_CONFIG, load_manual_config, run_manual, telemetry_lineage
 from .manual import NAME as MANUAL_NAME
 from .manual import to_result as manual_result
 from .results import ResultStoreError, write_result
@@ -79,6 +79,7 @@ def _register_manual(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("--slow-threshold-ms", type=float)
     parser.add_argument("--max-traces", type=int)
     parser.add_argument("--confirm-votes", type=int)
+    parser.add_argument("--dominant-fraction", type=float)
     parser.add_argument("--created-at", help="Mặc định generated_at của incident record")
 
 
@@ -88,6 +89,7 @@ def _run_manual(args: argparse.Namespace) -> int:
         slow_threshold_ms=args.slow_threshold_ms,
         max_traces=args.max_traces,
         confirm_votes=args.confirm_votes,
+        dominant_fraction=args.dominant_fraction,
     )
     record = load_incident_record(args.incidents)
     created_at = args.created_at or record.generated_at
@@ -96,13 +98,14 @@ def _run_manual(args: argparse.Namespace) -> int:
     for name in ("spans.parquet", "metrics.parquet"):
         if not (args.telemetry / name).is_file():
             raise BaselineError(f"Thiếu {args.telemetry / name}")
+    telemetry, time_start = telemetry_lineage(args.telemetry, record.run_id)
     root = args.out_root / args.variant
     timings = []
     for incident in record.incidents:
         started = time.perf_counter()
-        run = run_manual(incident, args.telemetry, config)
+        run = run_manual(incident, args.telemetry, config, time_start)
         seconds = time.perf_counter() - started
-        result = manual_result(run, record, config, created_at)
+        result = manual_result(run, record, config, created_at, telemetry)
         write_result(result, root)
         timings.append(
             {
@@ -116,10 +119,24 @@ def _run_manual(args: argparse.Namespace) -> int:
             }
         )
     if timings:
+        # Một dòng cho mỗi (incident, config_ref): chạy lại thay dòng cũ, không cộng dồn.
         path = root / record.run_id / "timings.jsonl"
-        with path.open("a", encoding="utf-8") as handle:
-            for entry in timings:
-                handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        keys = {(entry["incident_id"], entry["config_ref"]) for entry in timings}
+        kept = []
+        if path.is_file():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                entry = json.loads(line)
+                if (entry.get("incident_id"), entry.get("config_ref")) not in keys:
+                    kept.append(entry)
+        path.write_text(
+            "".join(
+                json.dumps(entry, ensure_ascii=False) + "\n"
+                for entry in sorted(
+                    [*kept, *timings], key=lambda item: (item["incident_id"], item["config_ref"])
+                )
+            ),
+            encoding="utf-8",
+        )
     print(json.dumps({"run_id": record.run_id, "incidents": timings}, ensure_ascii=False))
     return 0
 

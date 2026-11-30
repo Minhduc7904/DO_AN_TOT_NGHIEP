@@ -244,6 +244,8 @@ Nguyên tắc:
 
 Đây là đề xuất để mảng AI xác nhận; đổi định dạng hoặc nơi lưu chỉ cần cập nhật mục này và `rca_result_schema_version`.
 
+> **Trường bổ sung của `base-manual-auto` (30/11/2026, task-04 tuần 17):** kết quả của baseline thủ công tự động có thêm trường `operation_log` (`N_trace`, `N_metric_query`, `N_log_query`, candidate dẫn đầu sau mỗi artifact) cho E4 (evaluation-protocol-v1 mục 15.4). Schema v0 không cấm trường thêm nên không đổi phiên bản; harness đọc trường này để tính `correct_at_artifact`.
+
 > **Đã cài (30/11/2026, task-02 tuần 17):** định dạng giữ nguyên (mỗi incident một file JSON bất biến kèm `manifest.json`), schema v0 không đổi. Vị trí thêm một tầng analysis variant: `aiops-platform/training/results/<analysis_variant_id>/<run_id>/<incident_id>.json`, để nhiều phương pháp chấm trên cùng run không ghi đè nhau (`aiops_training/rca/results.py`, dùng chung cho bên sinh kết quả và harness; `configs/rca-evaluation-v1.json`).
 
 ---

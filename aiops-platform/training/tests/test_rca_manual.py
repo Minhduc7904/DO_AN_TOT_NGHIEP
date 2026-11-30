@@ -326,3 +326,185 @@ def test_cli_writes_results_and_timings(tmp_path, capsys):
     assert main(args) == 0  # kết quả bất biến, chạy lại cùng đầu vào không lỗi
     capsys.readouterr()
     assert main([*args[:-2], "--out-root", str(tmp_path / "r"), "--max-traces", "0"]) == 2
+
+
+# --- Các ca do review bổ sung ------------------------------------------------------------------
+
+
+def test_slow_path_descends_into_dominant_child(config):
+    # gateway → course (1,2 s) → course-media (0,9 s, chiếm 75 %): kết luận media, không dừng ở
+    # course.
+    trace = Trace(at=420.0)
+    gateway = trace.span("gateway", "server", end_offset=1.2)
+    course = trace.call(gateway, "course", end_offset=1.2)
+    trace.call(course, "media", end_offset=0.9)
+    assert deepest_client(trace.rows, config)["dependency_identity"] == "course-media"
+    # Con chỉ chiếm 45 % (truy vấn DB chậm rải rác như C2): dừng ở gateway → course.
+    c2 = Trace(at=430.0)
+    gateway = c2.span("gateway", "server", end_offset=1.8)
+    course = c2.call(gateway, "course", end_offset=1.8)
+    c2.span("course", "client", course, identity="course-postgres", end_offset=0.8)
+    assert deepest_client(c2.rows, config)["dependency_identity"] == "gateway-course"
+    assert (
+        deepest_client(c2.rows, config.with_overrides(dominant_fraction=0.4))["dependency_identity"]
+        == "course-postgres"
+    )
+
+
+def test_orphan_subtree_of_truncated_trace_is_deeper(config):
+    # Trace bị cắt: CONSUMER của ai-worker kết thúc sau detected_at nên không có; span LLM mồ côi.
+    trace = Trace(at=420.0)
+    gateway = trace.span("gateway", "server", end_offset=1.5)
+    course = trace.call(gateway, "course", end_offset=1.5)
+    producer = trace.span("course", "producer", course, identity="course-rabbitmq")
+    missing = {"span_id": "f" * 16}
+    trace.span("ai-worker", "client", missing, identity="ai-llm-provider", end_offset=35.0)
+    del producer
+    assert deepest_client(trace.rows, config)["dependency_identity"] == "ai-llm-provider"
+    # Vòng cha-con hỏng vẫn có độ sâu (không treo).
+    loop = [
+        {
+            "span_id": "a",
+            "parent_span_id": "b",
+            "span_kind": "client",
+            "status": "error",
+            "duration_ms": 1.0,
+            "dependency_identity": "course-media",
+            "service_name": "course",
+        },
+        {
+            "span_id": "b",
+            "parent_span_id": "a",
+            "span_kind": "server",
+            "status": "ok",
+            "duration_ms": 1.0,
+            "dependency_identity": None,
+            "service_name": "media",
+        },
+    ]
+    assert deepest_client(loop, config)["span_id"] == "a"
+
+
+def test_dashboard_fallback_ties_follow_tie_break(tmp_path, config):
+    def histogram(service: str, slow: bool) -> list[dict]:
+        rows = []
+        for le, fraction in (("0.1", 0.0 if slow else 1.0), ("1.0", 1.0), ("+Inf", 1.0)):
+            for step in range(121):
+                rows.append(
+                    {
+                        **red_rows(service, "2xx", [0.0])[0],
+                        "timestamp": T0 + timedelta(seconds=5 * step),
+                        "metric_name": "http_server_request_duration_seconds_bucket",
+                        "metric_kind": "histogram_bucket",
+                        "le": le,
+                        "value": float(step) * fraction,
+                    }
+                )
+        return rows
+
+    metrics = [
+        *red_rows("media", "2xx", [float(i) for i in range(121)]),
+        *red_rows("identity", "2xx", [float(i) for i in range(121)]),
+        *red_rows("course", "2xx", [float(i) for i in range(121)]),
+        *histogram("media", slow=True),
+        *histogram("identity", slow=False),
+        *histogram("course", slow=False),
+    ]
+    telemetry = _write_artifact(tmp_path / "t", [], [])
+    pq.write_table(to_table(metrics, METRIC_SCHEMA), telemetry / "metrics.parquet")
+    run = run_manual(incident(), telemetry, config)
+    result = to_result(run, _record(), config, "x")
+    # Không service nào lỗi 5xx: xếp theo p95; identity và course hòa p95 → theo tie-break.
+    assert result["operation_log"]["fallback_metric"] == "p95_seconds"
+    services = [entry["candidate"]["service"] for entry in result["ranking"]]
+    assert services[:3] == ["media", "identity", "course"]
+    assert ranking_violations(result, config.candidates) == []
+    assert [step["leader_after"] for step in run.steps] == [None, "media"]
+
+
+def test_correct_at_artifact_requires_stable_leader():
+    leaders = [None, None, "media", "course", "media", "course", "media"]
+    steps = [
+        {"index": i + 1, "kind": TRACE, "leader_after": leader} for i, leader in enumerate(leaders)
+    ]
+    data = {
+        "verdict": "ranked",
+        "ranking": [{"candidate": {"service": "media"}}],
+        "operation_log": {"N_trace": 5, "N_metric_query": 2, "N_log_query": 0, "steps": steps},
+    }
+    assert diagnosis_cost(data, "media")["correct_at_artifact"] == 7
+    rows = [
+        {
+            "case_id": "C4",
+            "inclusion_status": "eligible",
+            "diagnosis_cost": diagnosis_cost(data, "media", 1.5),
+        },
+        {"case_id": "C4", "inclusion_status": "diagnostic_only"},
+        {"case_id": "C4", "inclusion_status": "eligible"},
+        {"case_id": None, "inclusion_status": "eligible"},
+    ]
+    summary = summarize_cost(rows)["C4"]
+    assert (summary["runs"], summary["runs_without_cost"]) == (1, 2)
+    assert summary["t_base_seconds_correct"] == {"n": 1, "median": 1.5, "min": 1.5, "max": 1.5}
+    assert summarize_cost([{"case_id": "C2", "inclusion_status": "eligible"}]) == {}
+
+
+def test_log_conclusion_uses_owner_map_and_skips_non_candidates(tmp_path, config):
+    trace = Trace(at=420.0)
+    trace.span("gateway", "server", status="error")
+    telemetry = _write_artifact(tmp_path / "t", [trace], [])
+    write_logs(
+        telemetry,
+        [
+            log_row("gateway", trace.trace_id, 420.1),  # gateway không là candidate: bỏ qua
+            {**log_row("course", trace.trace_id, 420.2), "dependency_identity": "course-postgres"},
+            log_row("media", trace.trace_id, 600.0),  # sau detected_at: không thấy
+        ],
+    )
+    run = run_manual(incident(), telemetry, config)
+    assert dict(run.votes) == {"course": 1}
+    assert run.evidence["course"][0]["kind"] == "log"
+
+
+def test_cli_rejects_other_run_and_keeps_one_timing_line(tmp_path, capsys):
+    telemetry = _write_artifact(tmp_path / "t", [sync_trace(420.0)], [])
+    record = tmp_path / "incidents-fused.json"
+    payload = {
+        "run_id": "run-graph",
+        "detector": "fused",
+        "window_seconds": 30,
+        "generated_at": "2026-11-30T12:00:00Z",
+        "incidents": [
+            {
+                "incident_id": "inc-1",
+                "detected_at": DETECTED.isoformat().replace("+00:00", "Z"),
+                "estimated_start_time": (T0 + timedelta(seconds=400))
+                .isoformat()
+                .replace("+00:00", "Z"),
+                "first_symptom": {"service": "gateway"},
+            }
+        ],
+    }
+    record.write_text(json.dumps(payload), encoding="utf-8")
+    out = tmp_path / "results"
+    args = [
+        "base-manual-auto",
+        "--incidents",
+        str(record),
+        "--telemetry",
+        str(telemetry),
+        "--out-root",
+        str(out),
+    ]
+    assert main(args) == 0 and main(args) == 0
+    capsys.readouterr()
+    timings = (out / "base-manual-auto" / "run-graph" / "timings.jsonl").read_text(encoding="utf-8")
+    assert len(timings.splitlines()) == 1
+    result = json.loads(
+        (out / "base-manual-auto" / "run-graph" / "inc-1.json").read_text(encoding="utf-8")
+    )
+    assert result["model"]["inputs"]["telemetry"]["files_sha256"] == {}
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps({**payload, "run_id": "run-other"}), encoding="utf-8")
+    assert main([*args[:2], str(other), *args[3:]]) == 2
+    assert "khác run" in capsys.readouterr().err

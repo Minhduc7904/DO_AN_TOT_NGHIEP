@@ -242,6 +242,27 @@ Theo blueprint mục 12.6–12.7 và protocol mục 11, 15.2, 18.1–18.2. Luậ
 
 Chạy thử end-to-end trên bản sao 4 fault run pilot và 1 run pilot khỏe (detector fused của `detector-e1.v1`, `incident-e1.v1`): mỗi fault run một incident matched. Max anomaly và Graph-aware: Top-1 0,75, Top-3 1,0, MRR 0,833; Earliest và ngưỡng tĩnh: Top-1 0,75, Top-3 0,75, MRR 0,775. Cả bốn trượt C3 vì `ai-worker` đứng trên `ai` (owner-level Top-1 1,0 cho cả bốn). Mốc constant và random: Top-1 0,25. Một run 2,2 s, RSS 0,66–0,70 GB (gần hết là dựng graph). Pilot chỉ để kiểm code; chưa chạy validation (task-08).
 
+## Baseline thủ công tự động (`rca/manual.py`, `base-manual-auto`)
+
+```bash
+T=../experiments/runs/<run_id>/telemetry
+uv run aiops-training base-manual-auto --incidents $T/features-w30/anomalies/incidents-fused.json \
+  --telemetry $T --out-root results   # kết quả ở results/base-manual-auto/<run_id>/, kèm timings.jsonl
+uv run aiops-training evaluate-rca ... --predictions results/base-manual-auto --analyst-kind manual_baseline_auto ...
+```
+
+Theo ADR-006 mục 3.2 và protocol mục 15.2, 15.4; luật và quy ước đếm trong [`configs/base-manual-auto-v1.json`](configs/base-manual-auto-v1.json) (`base-manual-auto.v1`, đếm artifact `manual-artifacts.v1`). Mô phỏng SRE trên artifact export, chỉ dùng tín hiệu người có (dashboard RED, trace, log theo `trace_id`); không dùng điểm bất thường, mô hình đã học, graph model hay ground truth; chỉ dữ liệu trước `detected_at`.
+
+1. **Dashboard RED** (2 truy vấn PromQL): tỉ lệ 5xx và p95 theo service trong cửa sổ `[onset − 60 s, detected_at)`.
+2. **Mở trace** lỗi/chậm (`slow_threshold_ms` = 1000) theo thứ tự: chạm service triệu chứng của incident, nhiều span lỗi, span dài, `trace_id`. Mỗi trace mở là một artifact; bước tìm trace không tính.
+3. **Mỗi trace:** đi theo nhánh lỗi/chậm (span lỗi, chậm hơn ngưỡng, hoặc chiếm ít nhất `dominant_fraction` = 0,5 thời lượng của cha trên nhánh), kể cả nhánh async và lời gọi auth, tới span CLIENT sâu nhất; kết luận là candidate sở hữu `dependency_identity` theo owner-map (callee không có span SERVER như C6 vẫn kết luận được). Span mồ côi do trace bị cắt tại `detected_at` đặt sâu hơn cây gốc thật.
+4. **Trace không kết luận được:** truy vấn log theo `trace_id` (một truy vấn LogQL), log lỗi sớm nhất (quy `dependency_identity` qua owner-map).
+5. **Dừng** khi candidate dẫn đầu có `confirm_votes` = 3 phiếu hoặc đã mở `max_traces` = 10 trace. Không phiếu nào: xếp theo dashboard (tỉ lệ 5xx; mọi tỉ lệ 0 thì p95), hòa theo tie-break.
+
+Ranking: candidate có phiếu theo số phiếu; chạm trace đã mở nhưng không phiếu điểm 0; không chạm trace nào điểm null (theo tie-break). `operation_log` trong kết quả ghi `N_trace`, `N_metric_query`, `N_log_query` và candidate dẫn đầu sau mỗi artifact; `T_base` ở `timings.jsonl` (một dòng mỗi incident và `config_ref`). Telemetry phải cùng run với incident record; sha256 manifest và từng file ghi ở `model.inputs.telemetry`. Harness (`evaluate-rca`) tính `diagnosis_cost` cho mỗi run (`correct_at_artifact`: artifact mà từ đó tới hết candidate dẫn đầu luôn đúng) và `summary.diagnosis_cost` theo case: trung vị, min, max số artifact và `T_base` tới kết luận đúng, run sai và run không có chi phí báo riêng (E4, mục 15.4).
+
+Chạy thử trên bản sao 4 fault run pilot (incident của detector fused): Top-1 4/4 (C3 qua span chậm `ai-worker → ai-llm-provider` quy về owner `ai`); mỗi incident 4–5 artifact (2 panel, 2–3 trace), kết luận đúng từ artifact thứ 3; `T_base` 1,1–1,3 s, RSS khoảng 0,5 GB. Ép fallback dashboard (`--slow-threshold-ms 100000`): Top-1 3/4, không run nào `diagnostic_only`. Đây là baseline mạnh, gần TraceRCA (protocol mục 15.2); kết quả báo nguyên trạng. Pilot chỉ để kiểm code; chưa chạy validation (task-08).
+
 ## RCA evaluation harness (`evaluation/rca/`)
 
 ```bash

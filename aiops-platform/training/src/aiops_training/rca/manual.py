@@ -7,12 +7,15 @@ mô hình đã học, graph model hay ground truth. Quy trình và quy ước đ
 
 1. Mở dashboard RED (2 truy vấn PromQL): tỉ lệ 5xx và p95 theo service trong cửa sổ.
 2. Tìm trace có span lỗi/chậm; mở theo thứ tự: chạm service triệu chứng, nhiều span lỗi, span dài.
-3. Mỗi trace mở (1 artifact): span CLIENT lỗi/chậm **sâu nhất** (kể cả nhánh async và lời gọi
-   auth trong cùng trace) → candidate sở hữu `dependency_identity` của span theo owner-map. Callee
-   không có span SERVER phía sau (C6: `identity` bị dừng) vẫn kết luận được.
-4. Trace không có span CLIENT lỗi/chậm: truy vấn log theo `trace_id` (1 artifact); log lỗi sớm nhất.
+3. Mỗi trace mở (1 artifact): đi theo **nhánh lỗi/chậm** của cây span (span lỗi, span chậm hơn
+   ngưỡng, hoặc span chiếm ít nhất `dominant_fraction` thời lượng của cha đang nằm trên nhánh;
+   gồm nhánh async và lời gọi auth trong cùng trace) tới span CLIENT **sâu nhất** → candidate sở hữu
+   `dependency_identity` của span theo owner-map. Callee không có span SERVER phía sau (C6:
+   `identity` bị dừng) vẫn kết luận được.
+4. Trace không kết luận được từ span: truy vấn log theo `trace_id` (1 artifact); log lỗi sớm nhất
+   (quy `dependency_identity` của log qua owner-map nếu có).
 5. Mỗi kết luận một phiếu; dừng khi dẫn đầu đủ `confirm_votes` hoặc đã mở `max_traces`.
-6. Không phiếu nào: xếp theo dashboard RED.
+6. Không phiếu nào: xếp theo dashboard RED (tỉ lệ 5xx; mọi tỉ lệ bằng 0 thì p95).
 
 Nhật ký thao tác ghi candidate dẫn đầu sau mỗi artifact; "kết luận đúng ở artifact thứ mấy" do
 evaluator tính vì cần ground truth.
@@ -35,6 +38,7 @@ import pyarrow.parquet as pq
 from ..features.pipeline import histogram_quantile, increase
 from ..graph.config import TRAINING_ROOT
 from ..graph.ownership import OwnerMap, load_owner_map
+from ..telemetry.identity import PROBE_ROUTES
 from .baselines import BaselineError, Incident, IncidentRecord, _iso
 from .candidates import load_candidate_set
 from .schema import SCHEMA_VERSION, CandidateSet
@@ -71,11 +75,13 @@ class ManualConfig:
     max_traces: int
     confirm_votes: int
     counting_version: str
+    dominant_fraction: float = 0.5
 
     def parameters(self) -> dict[str, Any]:
         return {
             "lookback_seconds": self.lookback_seconds,
             "slow_threshold_ms": self.slow_threshold_ms,
+            "dominant_fraction": self.dominant_fraction,
             "max_traces": self.max_traces,
             "confirm_votes": self.confirm_votes,
             "artifact_counting": self.counting_version,
@@ -105,6 +111,8 @@ class ManualConfig:
     def validate(self) -> None:
         if self.lookback_seconds < 0 or self.slow_threshold_ms <= 0:
             raise BaselineError("lookback_seconds >= 0 và slow_threshold_ms > 0")
+        if not 0 < self.dominant_fraction <= 1:
+            raise BaselineError("dominant_fraction phải trong (0, 1]")
         if self.max_traces < 1 or self.confirm_votes < 1:
             raise BaselineError("max_traces và confirm_votes phải >= 1")
 
@@ -124,6 +132,7 @@ def load_manual_config(path: Path = DEFAULT_MANUAL_CONFIG) -> ManualConfig:
         slow_threshold_ms=float(params["slow_threshold_ms"]),
         max_traces=int(params["max_traces"]),
         confirm_votes=int(params["confirm_votes"]),
+        dominant_fraction=float(params["dominant_fraction"]),
         counting_version=data["artifact_counting"]["version"],
     )
     config.validate()
@@ -145,11 +154,11 @@ def _spans(path: Path, start: datetime, end: datetime) -> dict[str, list[dict[st
     keep = pc.less(end_ns, pa.scalar(_ns(end), pa.int64()))
     table = table.filter(keep).append_column("end_ns", end_ns.filter(keep))
     in_window = pc.greater_equal(table.column("end_ns"), pa.scalar(_ns(start), pa.int64()))
-    traces = set(table.filter(in_window).column("trace_id").to_pylist())
+    traces = pc.unique(table.filter(in_window).column("trace_id"))
+    table = table.filter(pc.is_in(table.column("trace_id"), value_set=traces))
     by_trace: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in table.drop_columns(["end_time"]).to_pylist():
-        if row["trace_id"] in traces:
-            by_trace[row["trace_id"]].append(row)
+        by_trace[row["trace_id"]].append(row)
     return by_trace
 
 
@@ -158,7 +167,15 @@ def _error_logs(path: Path, trace_id: str, end: datetime) -> list[dict[str, Any]
         return []
     table = pq.read_table(
         path,
-        columns=["trace_id", "service_name", "level", "timestamp", "event"],
+        columns=[
+            "trace_id",
+            "span_id",
+            "service_name",
+            "level",
+            "timestamp",
+            "event",
+            "dependency_identity",
+        ],
         filters=[("trace_id", "=", trace_id)],
     ).to_pylist()
     return sorted(
@@ -171,11 +188,14 @@ def _error_logs(path: Path, trace_id: str, end: datetime) -> list[dict[str, Any]
     )
 
 
-def red_dashboard(path: Path, start: datetime, end: datetime) -> dict[str, dict[str, float | None]]:
+def red_dashboard(
+    path: Path, start: datetime, end: datetime, time_start: datetime | None = None
+) -> dict[str, dict[str, float | None]]:
     """Tỉ lệ 5xx và p95 (giây) theo service trong `[start, end)` từ counter/histogram thô.
 
     Chỉ đọc mẫu trong `[start − 60 s, end)`: mẫu trước `start` làm mốc của counter (series có mẫu
-    trước `start` coi là đã tồn tại, như quy tắc `carried` của feature pipeline).
+    trước `start`, hoặc có mẫu đầu trong một bước scrape từ đầu artifact `time_start`, coi là đã tồn
+    tại: mẫu đầu chỉ là mốc, như quy tắc `carried` của feature pipeline).
     """
     margin = start - timedelta(seconds=60)
     table = pq.read_table(
@@ -200,7 +220,7 @@ def red_dashboard(path: Path, start: datetime, end: datetime) -> dict[str, dict[
     ).to_pylist()
     series: dict[tuple, list[tuple[float, float]]] = defaultdict(list)
     for row in table:
-        if row["value"] is None or row["http_route_template"] in ("/ready", "/health"):
+        if row["value"] is None or row["http_route_template"] in PROBE_ROUTES:
             continue
         key = (
             row["metric_name"],
@@ -222,7 +242,8 @@ def red_dashboard(path: Path, start: datetime, end: datetime) -> dict[str, dict[
             [p[1] for p in points],
             start.timestamp(),
             end.timestamp(),
-            points[0][0] < start.timestamp(),
+            points[0][0] < start.timestamp()
+            or (time_start is not None and points[0][0] <= time_start.timestamp() + 5.0),
         )
         service = key[1]
         if key[0] == _REQUESTS:
@@ -249,34 +270,89 @@ def _flagged(span: dict[str, Any], config: ManualConfig) -> bool:
 
 
 def _depths(spans: list[dict[str, Any]]) -> dict[str, int]:
-    """Độ sâu trong cây span của trace (gốc = 0); span có cha ngoài trace coi như gốc; vòng cha-con
-    hỏng bị cắt."""
+    """Độ sâu trong cây span của trace.
+
+    Gốc thật (không có cha) = 0. Span mồ côi (cha không có trong dữ liệu: trace bị cắt tại
+    `detected_at` hoặc do ngân sách export) không biết vị trí thật, nên cây con của nó được đặt sâu
+    hơn mọi span của cây gốc thật (cha của nó chắc chắn nằm dưới gốc). Vòng cha-con hỏng bị cắt.
+    """
     by_id = {span["span_id"]: span for span in spans}
+    children: dict[str, list[str]] = defaultdict(list)
+    roots, orphans = [], []
+    for span in spans:
+        parent = span["parent_span_id"]
+        if not parent:
+            roots.append(span["span_id"])
+        elif parent not in by_id:
+            orphans.append(span["span_id"])
+        else:
+            children[parent].append(span["span_id"])
     depths: dict[str, int] = {}
-    for span_id in by_id:
-        path: list[str] = []
-        current, base = span_id, -1
-        while True:
-            if current in depths:
-                base = depths[current]
-                break
-            path.append(current)
-            parent = by_id[current]["parent_span_id"]
-            if not parent or parent not in by_id or parent in path:
-                break
-            current = parent
-        for offset, node in enumerate(reversed(path)):
-            depths[node] = base + 1 + offset
+
+    def walk(starts: list[str], base: int) -> int:
+        deepest = base - 1
+        stack = [(span_id, base) for span_id in sorted(starts)]
+        while stack:
+            span_id, depth = stack.pop()
+            if span_id in depths:
+                continue
+            depths[span_id] = depth
+            deepest = max(deepest, depth)
+            stack.extend((child, depth + 1) for child in sorted(children.get(span_id, [])))
+        return deepest
+
+    deepest = walk(roots, 0)
+    walk(orphans, deepest + 1)
+    for span_id in by_id:  # vòng cha-con hỏng: không tới được từ gốc nào
+        depths.setdefault(span_id, 0)
     return depths
 
 
+def slow_path(spans: list[dict[str, Any]], config: ManualConfig) -> set[str]:
+    """Span trên nhánh lỗi/chậm: lỗi, chậm hơn ngưỡng, hoặc chiếm ít nhất `dominant_fraction` thời
+    lượng của cha đang ở trên nhánh (đi theo phần thời gian chiếm ưu thế như SRE đọc waterfall)."""
+    by_id = {span["span_id"]: span for span in spans}
+    children: dict[str, list[str]] = defaultdict(list)
+    starts = []
+    for span in spans:
+        parent = span["parent_span_id"]
+        if parent and parent in by_id:
+            children[parent].append(span["span_id"])
+        else:
+            starts.append(span["span_id"])
+    followed: set[str] = set()
+    stack = [(span_id, None) for span_id in sorted(starts)]
+    seen: set[str] = set()
+    while stack:
+        span_id, parent_duration = stack.pop()
+        if span_id in seen:
+            continue
+        seen.add(span_id)
+        span = by_id[span_id]
+        duration = span["duration_ms"] or 0.0
+        if _flagged(span, config) or (
+            parent_duration is not None and duration >= config.dominant_fraction * parent_duration
+        ):
+            followed.add(span_id)
+            next_duration = duration
+        else:
+            next_duration = None
+        stack.extend((child, next_duration) for child in sorted(children.get(span_id, [])))
+    # Span không tới được từ gốc nào (vòng cha-con hỏng): chỉ xét chính nó.
+    followed |= {
+        span_id for span_id, span in by_id.items() if span_id not in seen and _flagged(span, config)
+    }
+    return followed
+
+
 def deepest_client(spans: list[dict[str, Any]], config: ManualConfig) -> dict[str, Any] | None:
-    """Span CLIENT lỗi/chậm sâu nhất của trace (hòa: dài hơn, rồi span_id)."""
+    """Span CLIENT sâu nhất trên nhánh lỗi/chậm (hòa: dài hơn, rồi span_id)."""
     depths = _depths(spans)
+    path = slow_path(spans, config)
     clients = [
         span
         for span in spans
-        if span["span_kind"] == "client" and span["dependency_identity"] and _flagged(span, config)
+        if span["span_kind"] == "client" and span["dependency_identity"] and span["span_id"] in path
     ]
     if not clients:
         return None
@@ -333,12 +409,17 @@ class ManualRun:
         )
 
 
-def run_manual(incident: Incident, telemetry_dir: Path, config: ManualConfig) -> ManualRun:
+def run_manual(
+    incident: Incident,
+    telemetry_dir: Path,
+    config: ManualConfig,
+    time_start: datetime | None = None,
+) -> ManualRun:
     start = incident.estimated_start_time - timedelta(seconds=config.lookback_seconds)
     end = incident.detected_at
     run = ManualRun(incident=incident, window_start=start)
     candidates = config.candidates
-    run.dashboard = red_dashboard(telemetry_dir / "metrics.parquet", start, end)
+    run.dashboard = red_dashboard(telemetry_dir / "metrics.parquet", start, end, time_start)
     run.record(METRIC_QUERY, "red:error_ratio_by_service", candidates)
     run.record(METRIC_QUERY, "red:latency_p95_by_service", candidates)
     traces = _spans(telemetry_dir / "spans.parquet", start, end)
@@ -355,67 +436,83 @@ def run_manual(incident: Incident, telemetry_dir: Path, config: ManualConfig) ->
         if span is not None:
             resolution = config.owner_map.resolve(span["dependency_identity"], span["service_name"])
             conclusion = resolution.candidate if resolution else None
-            if conclusion is not None:
-                run.votes[conclusion] += 1
-                run.evidence[conclusion].append(
-                    {
-                        "kind": "trace",
-                        "service": span["service_name"],
-                        "trace_id": trace_id,
-                        "span_id": span["span_id"],
-                        "summary": f"{span['span_name']}: {span['status']}, "
-                        f"{(span['duration_ms'] or 0.0):.0f} ms (span CLIENT lỗi/chậm sâu nhất)",
-                    }
-                )
+        if conclusion is not None and span is not None:
+            run.votes[conclusion] += 1
+            run.evidence[conclusion].append(
+                {
+                    "kind": "trace",
+                    "service": span["service_name"],
+                    "trace_id": trace_id,
+                    "span_id": span["span_id"],
+                    "summary": f"{span['span_name']}: {span['status']}, "
+                    f"{(span['duration_ms'] or 0.0):.0f} ms (span CLIENT sâu nhất trên nhánh "
+                    "lỗi/chậm)",
+                }
+            )
             run.record(TRACE, trace_id, candidates)
             continue
         run.record(TRACE, trace_id, candidates)
         logs = _error_logs(telemetry_dir / "logs.parquet", trace_id, end)
         for log in logs:
-            if log["service_name"] in candidates.order:
-                conclusion = log["service_name"]
+            resolution = config.owner_map.resolve(log["dependency_identity"], log["service_name"])
+            conclusion = (
+                resolution.candidate
+                if resolution is not None and resolution.candidate is not None
+                else log["service_name"]
+                if log["service_name"] in candidates.order
+                else None
+            )
+            if conclusion is not None:
                 run.votes[conclusion] += 1
                 run.evidence[conclusion].append(
                     {
                         "kind": "log",
-                        "service": conclusion,
+                        "service": log["service_name"],
                         "trace_id": trace_id,
-                        "span_id": None,
+                        "span_id": log["span_id"],
                         "summary": f"log lỗi sớm nhất của trace: {log['event']}",
                     }
                 )
                 break
         run.record(LOG_QUERY, f"trace_id={trace_id}", candidates)
     run.fallback = not run.votes
+    if run.fallback:
+        # Kết luận đến từ dashboard (sau panel thứ hai) và giữ nguyên qua các trace không kết luận.
+        top = ranking(run, config)[0]
+        if top[1] is not None:
+            for step in run.steps[1:]:
+                step["leader_after"] = top[0]
     return run
+
+
+def dashboard_metric(
+    dashboard: dict[str, dict[str, float | None]], candidates: CandidateSet
+) -> str:
+    """Panel dùng để xếp khi không có phiếu: tỉ lệ 5xx nếu có candidate lỗi, không thì p95.
+    Điểm bằng nhau chỉ phân xử theo tie-break (mục 18.1), để ranking khớp luật của harness."""
+    if any(
+        (values["error_ratio"] or 0.0) > 0
+        for service, values in dashboard.items()
+        if service in candidates.order
+    ):
+        return "error_ratio"
+    return "p95_seconds"
 
 
 def ranking(run: ManualRun, config: ManualConfig) -> list[tuple[str, float | None]]:
     candidates = config.candidates
     if run.fallback:
+        metric = dashboard_metric(run.dashboard, candidates)
         scores = {
-            service: values["error_ratio"]
+            service: round(values[metric], 9) + 0.0
             for service, values in run.dashboard.items()
-            if service in candidates.order and values["error_ratio"] is not None
-        }
-        p95 = {
-            service: values["p95_seconds"] or 0.0
-            for service, values in run.dashboard.items()
-            if service in candidates.order
+            if service in candidates.order and values[metric] is not None
         }
         order = sorted(
             candidates.order,
-            key=lambda s: (
-                s not in scores,
-                -round(scores.get(s, 0.0), 9),
-                -p95.get(s, 0.0),
-                candidates.position(s),
-            ),
+            key=lambda s: (s not in scores, -scores.get(s, 0.0), candidates.position(s)),
         )
-        return [
-            (service, round(scores[service], 9) + 0.0 if service in scores else None)
-            for service in order
-        ]
+        return [(service, scores.get(service)) for service in order]
     scored = {service: float(run.votes.get(service, 0)) for service in run.touched | set(run.votes)}
     order = sorted(
         candidates.order,
@@ -425,7 +522,11 @@ def ranking(run: ManualRun, config: ManualConfig) -> list[tuple[str, float | Non
 
 
 def to_result(
-    run: ManualRun, record: IncidentRecord, config: ManualConfig, created_at: str
+    run: ManualRun,
+    record: IncidentRecord,
+    config: ManualConfig,
+    created_at: str,
+    telemetry: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     counts = Counter(step["kind"] for step in run.steps)
     ranked = ranking(run, config)
@@ -444,7 +545,7 @@ def to_result(
             "config_ref": config.config_ref(),
             "parameters": config.parameters(),
             "lineage": config.lineage(),
-            "inputs": {"incident_record_sha256": record.sha256},
+            "inputs": {"incident_record_sha256": record.sha256, "telemetry": telemetry},
         },
         "symptom": dict(run.incident.symptom),
         "ranking": [
@@ -464,7 +565,37 @@ def to_result(
             "N_metric_query": counts.get(METRIC_QUERY, 0),
             "N_log_query": counts.get(LOG_QUERY, 0),
             "fallback_dashboard": run.fallback,
+            "fallback_metric": dashboard_metric(run.dashboard, config.candidates)
+            if run.fallback
+            else None,
             "votes": dict(sorted(run.votes.items())),
             "steps": run.steps,
         },
     }
+
+
+def telemetry_lineage(telemetry_dir: Path, run_id: str) -> tuple[dict[str, Any], datetime | None]:
+    """Kiểm telemetry cùng run với incident; trả lineage (sha256 manifest và từng file) và
+    `time_start` của artifact."""
+    path = telemetry_dir / "manifest.json"
+    if not path.is_file():
+        raise BaselineError(f"Thiếu {path}")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if manifest.get("run_id") != run_id:
+        raise BaselineError(
+            f"Telemetry của {manifest.get('run_id')}, incident của {run_id}: khác run"
+        )
+    files = {
+        name: entry.get("sha256")
+        for name, entry in sorted((manifest.get("files") or {}).items())
+        if isinstance(entry, dict)
+    }
+    time_start = manifest.get("time_start")
+    return (
+        {
+            "run_id": run_id,
+            "manifest_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "files_sha256": files,
+        },
+        datetime.fromisoformat(time_start.replace("Z", "+00:00")) if time_start else None,
+    )
