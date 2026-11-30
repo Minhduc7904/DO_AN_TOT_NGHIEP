@@ -241,6 +241,21 @@ def test_static_threshold_counts_distinct_keys(tmp_path, config):
     assert _ranking(run)[:3] == ["identity", "course", "media"]
 
 
+def test_rank_rounds_before_sorting(config):
+    # Điểm nhỉnh hơn 0 sau chữ số thứ 9 hòa với 0 khi ghi ra: thứ tự phải theo tie-break.
+    scores = {"scheduler-worker": 1e-12, "media": 0.0, "course": -0.0, "ai": 2.0}
+    ranking = rank(scores, config.candidates)
+    assert [service for service, _ in ranking[:4]] == ["ai", "course", "media", "scheduler-worker"]
+    result = {
+        "verdict": "ranked",
+        "ranking": [
+            {"rank": i + 1, "candidate": {"service": s}, "score": v}
+            for i, (s, v) in enumerate(ranking)
+        ],
+    }
+    assert ranking_violations(result, config.candidates) == []
+
+
 def test_propagate_handles_cycles_and_path_length():
     # gateway → a → b → a (vòng a ↔ b); gateway bị ảnh hưởng điểm 10, a điểm 2.
     edges = [("gateway", "a", 0.5), ("a", "b", 1.0), ("b", "a", 1.0)]

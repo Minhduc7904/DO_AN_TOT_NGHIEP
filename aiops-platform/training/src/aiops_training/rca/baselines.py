@@ -419,8 +419,14 @@ def graph_aware_scores(
 def rank(scores: dict[str, float], candidates: CandidateSet) -> list[tuple[str, float | None]]:
     """Có điểm trước (giảm dần), hòa theo tie-break; không điểm sau, theo tie-break (mục 18.1–18.2).
 
-    Điểm vô cực ghi ra bằng điểm hữu hạn lớn nhất + 1 (giữ thứ tự; JSON không có vô cực).
+    Điểm vô cực ghi ra bằng điểm hữu hạn lớn nhất + 1 (giữ thứ tự; JSON không có vô cực). Điểm làm
+    tròn 9 chữ số **trước** khi sắp, để hai điểm chỉ khác nhau sau chữ số thứ 9 hòa theo tie-break
+    đúng như giá trị ghi ra.
     """
+    scores = {
+        service: value if math.isinf(value) else round(value, 9) + 0.0
+        for service, value in scores.items()
+    }
     order = sorted(
         candidates.order,
         key=lambda service: (
@@ -436,7 +442,7 @@ def rank(scores: dict[str, float], candidates: CandidateSet) -> list[tuple[str, 
             service,
             None
             if service not in scores
-            else (ceiling if math.isinf(scores[service]) else round(scores[service], 9)),
+            else (ceiling if math.isinf(scores[service]) else scores[service]),
         )
         for service in order
     ]
