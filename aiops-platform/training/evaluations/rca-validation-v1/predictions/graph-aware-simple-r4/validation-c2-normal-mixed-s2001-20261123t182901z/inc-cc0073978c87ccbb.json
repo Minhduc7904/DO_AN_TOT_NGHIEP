@@ -1,0 +1,222 @@
+{
+  "created_at": "2026-11-25T08:24:20.889550Z",
+  "incident_id": "inc-cc0073978c87ccbb",
+  "model": {
+    "config_ref": "rca-baselines.v1#graph-aware-simple:5cdb737bf32f",
+    "detector": "fused",
+    "graph_ref": "graph.v1/validation-c2-normal-mixed-s2001-20261123t182901z/2026-11-23T18:41:40.000Z_2026-11-23T18:51:40.000Z@sha256:dc369f5f6b704ead95ecf4050749a3c616ad8b1a49beb4614985df04b388e482",
+    "inputs": {
+      "anomalies": "anomalies-fused.parquet",
+      "anomalies_sha256": "eb1a1824ce4eca72b332913e58806bccca63d339bfb13a9bdee3d530ab9055fd",
+      "incident_record_sha256": "0d1a596a2974c9e8a8ddd0d70c1deaf8348da1a5537da59cfb2ec8252c97532b"
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+      "graph_config_version": "graph.v1",
+      "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+      "owner_map_version": "owner-map.v1",
+      "rca_config_sha256": "e3e47128b00fd0d2f4a4f3fd85c0b08df037a871e57f4f5dce4b4861928c7d82"
+    },
+    "name": "graph-aware-simple",
+    "parameters": {
+      "edge_types": [
+        "sync"
+      ],
+      "graph_window_seconds": 600.0,
+      "lookback_seconds": 60.0,
+      "max_path_length": 3,
+      "propagation_weight": 0.5
+    },
+    "version": "1"
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": "course",
+            "modality": "metrics"
+          },
+          "metric": "service.latency_p95",
+          "service": "course",
+          "summary": "service.latency_p95 tại course: điểm 73.59",
+          "window": {
+            "end": "2026-11-23T18:51:15Z",
+            "start": "2026-11-23T18:50:45Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": "gateway|gateway-course",
+            "modality": "metrics"
+          },
+          "metric": "edge.duration_p95",
+          "service": "gateway",
+          "summary": "edge.duration_p95 tại gateway|gateway-course: điểm 73.58",
+          "window": {
+            "end": "2026-11-23T18:51:15Z",
+            "start": "2026-11-23T18:50:45Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": "course",
+            "modality": "metrics"
+          },
+          "metric": "service.latency_p95",
+          "service": "course",
+          "summary": "service.latency_p95 tại course: điểm 73.42",
+          "window": {
+            "end": "2026-11-23T18:51:30Z",
+            "start": "2026-11-23T18:51:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 73.590654115
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": 0.217460317
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": 0.10431713
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": 0.070833333
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": 0.0
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "validation-c2-normal-mixed-s2001-20261123t182901z",
+  "symptom": {
+    "first_seen": "2026-11-23T18:50:30Z",
+    "service": "course",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": {
+    "report": "quality-report.json",
+    "sha256": "d72429dc9fd06bc321dbe63fe432151b1ced2491e986e2651263b5aac4e6c835",
+    "status": "partial"
+  },
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-11-23T18:51:40Z",
+    "start": "2026-11-23T18:49:30Z"
+  }
+}

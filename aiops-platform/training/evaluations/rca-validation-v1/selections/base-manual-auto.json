@@ -1,0 +1,125 @@
+{
+  "baseline": "base-manual-auto",
+  "candidate_set_version": "rca-candidates.v1",
+  "rule": [
+    "end_to_end.top1 lớn hơn (so số run trúng, số nguyên)",
+    "end_to_end.mrr lớn hơn (so tổng reciprocal rank làm tròn 9 chữ số, tránh nhiễu dấu phẩy động)",
+    "tie_rank nhỏ hơn"
+  ],
+  "selected": "base-manual-auto-slow_threshold_ms1000-dominant_fraction0.5-max_traces10",
+  "selected_variant": "base-manual-auto-r1",
+  "table": [
+    {
+      "order": 1,
+      "combination_id": "base-manual-auto-slow_threshold_ms1000-dominant_fraction0.5-max_traces10",
+      "variant": "base-manual-auto-r1",
+      "tie_rank": 1,
+      "overrides": {
+        "slow_threshold_ms": 1000,
+        "dominant_fraction": 0.5,
+        "max_traces": 10
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 2,
+      "combination_id": "base-manual-auto-slow_threshold_ms1000-dominant_fraction0.5-max_traces5",
+      "variant": "base-manual-auto-r2",
+      "tie_rank": 2,
+      "overrides": {
+        "slow_threshold_ms": 1000,
+        "dominant_fraction": 0.5,
+        "max_traces": 5
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 3,
+      "combination_id": "base-manual-auto-slow_threshold_ms1000-dominant_fraction0.8-max_traces10",
+      "variant": "base-manual-auto-r3",
+      "tie_rank": 3,
+      "overrides": {
+        "slow_threshold_ms": 1000,
+        "dominant_fraction": 0.8,
+        "max_traces": 10
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 4,
+      "combination_id": "base-manual-auto-slow_threshold_ms500-dominant_fraction0.5-max_traces10",
+      "variant": "base-manual-auto-r4",
+      "tie_rank": 4,
+      "overrides": {
+        "slow_threshold_ms": 500,
+        "dominant_fraction": 0.5,
+        "max_traces": 10
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 5,
+      "combination_id": "base-manual-auto-slow_threshold_ms1000-dominant_fraction0.8-max_traces5",
+      "variant": "base-manual-auto-r5",
+      "tie_rank": 5,
+      "overrides": {
+        "slow_threshold_ms": 1000,
+        "dominant_fraction": 0.8,
+        "max_traces": 5
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 6,
+      "combination_id": "base-manual-auto-slow_threshold_ms500-dominant_fraction0.5-max_traces5",
+      "variant": "base-manual-auto-r6",
+      "tie_rank": 6,
+      "overrides": {
+        "slow_threshold_ms": 500,
+        "dominant_fraction": 0.5,
+        "max_traces": 5
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 7,
+      "combination_id": "base-manual-auto-slow_threshold_ms500-dominant_fraction0.8-max_traces10",
+      "variant": "base-manual-auto-r7",
+      "tie_rank": 7,
+      "overrides": {
+        "slow_threshold_ms": 500,
+        "dominant_fraction": 0.8,
+        "max_traces": 10
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 8,
+      "combination_id": "base-manual-auto-slow_threshold_ms500-dominant_fraction0.8-max_traces5",
+      "variant": "base-manual-auto-r8",
+      "tie_rank": 8,
+      "overrides": {
+        "slow_threshold_ms": 500,
+        "dominant_fraction": 0.8,
+        "max_traces": 5
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    }
+  ]
+}

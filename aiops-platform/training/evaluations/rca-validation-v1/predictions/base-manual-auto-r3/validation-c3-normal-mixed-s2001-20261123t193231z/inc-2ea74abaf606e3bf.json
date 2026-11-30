@@ -1,0 +1,211 @@
+{
+  "created_at": "2026-11-25T08:24:21.974986Z",
+  "incident_id": "inc-2ea74abaf606e3bf",
+  "model": {
+    "config_ref": "base-manual-auto.v1#base-manual-auto:3cb27cd36121",
+    "graph_ref": null,
+    "inputs": {
+      "incident_record_sha256": "390ef1a4935ef86757886d72a890dffd0a1cbb3f6ff8adec561fa96cc4362fb8",
+      "telemetry": {
+        "files_sha256": {
+          "logs": "c47053dd162cfee5d7ec7eec0c4bbd4d044f77b6e32be3b44409fb5b92f56ff8",
+          "metrics": "40313c696af46d1b8e4de0032b0b2bb19719b14f6ddb00f8c20cbd9ad1e3a42e",
+          "traces": "4972e474e8a480c394db3ca1cab455d6723d2f219755b6f1bf567bd097012b52"
+        },
+        "manifest_sha256": "2fd19fc698bbd2bab31856f2a7528153212d7f35edea578d692f61ab058b4ed6",
+        "run_id": "validation-c3-normal-mixed-s2001-20261123t193231z"
+      }
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+      "owner_map_version": "owner-map.v1",
+      "rca_config_sha256": "9ab0f69048999d06063b2eeb5672dffb59ac894779fc84143f9a226ce25da570"
+    },
+    "name": "base-manual-auto",
+    "parameters": {
+      "artifact_counting": "manual-artifacts.v1",
+      "confirm_votes": 3,
+      "dominant_fraction": 0.8,
+      "lookback_seconds": 60.0,
+      "max_traces": 10,
+      "slow_threshold_ms": 1000.0
+    },
+    "version": "1"
+  },
+  "operation_log": {
+    "N_log_query": 0,
+    "N_metric_query": 2,
+    "N_trace": 1,
+    "artifact_counting": "manual-artifacts.v1",
+    "fallback_dashboard": false,
+    "fallback_metric": null,
+    "steps": [
+      {
+        "index": 1,
+        "kind": "metric_query",
+        "leader_after": null,
+        "ref": "red:error_ratio_by_service"
+      },
+      {
+        "index": 2,
+        "kind": "metric_query",
+        "leader_after": null,
+        "ref": "red:latency_p95_by_service"
+      },
+      {
+        "index": 3,
+        "kind": "trace",
+        "leader_after": "ai",
+        "ref": "69c0c20f1427cacf52d1ea5e2c3c54d5"
+      }
+    ],
+    "votes": {
+      "ai": 1
+    }
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [
+        {
+          "kind": "trace",
+          "service": "ai-worker",
+          "span_id": "ab1a4285eaaa036f",
+          "summary": "ai-llm-provider POST chat/completions: unset, 34846 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "69c0c20f1427cacf52d1ea5e2c3c54d5"
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 1.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": null
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "validation-c3-normal-mixed-s2001-20261123t193231z",
+  "symptom": {
+    "first_seen": "2026-11-23T20:02:15Z",
+    "service": "ai-worker",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": null,
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-11-23T20:03:25Z",
+    "start": "2026-11-23T20:01:15Z"
+  }
+}

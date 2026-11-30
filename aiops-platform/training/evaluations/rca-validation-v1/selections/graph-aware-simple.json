@@ -1,0 +1,91 @@
+{
+  "baseline": "graph-aware-simple",
+  "candidate_set_version": "rca-candidates.v1",
+  "rule": [
+    "end_to_end.top1 lớn hơn (so số run trúng, số nguyên)",
+    "end_to_end.mrr lớn hơn (so tổng reciprocal rank làm tròn 9 chữ số, tránh nhiễu dấu phẩy động)",
+    "tie_rank nhỏ hơn"
+  ],
+  "selected": "graph-aware-simple-max_path_length2-propagation_weight0.5",
+  "selected_variant": "graph-aware-simple-r1",
+  "table": [
+    {
+      "order": 1,
+      "combination_id": "graph-aware-simple-max_path_length2-propagation_weight0.5",
+      "variant": "graph-aware-simple-r1",
+      "tie_rank": 1,
+      "overrides": {
+        "max_path_length": 2,
+        "propagation_weight": 0.5
+      },
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.8333333333333334
+    },
+    {
+      "order": 2,
+      "combination_id": "graph-aware-simple-max_path_length2-propagation_weight1.0",
+      "variant": "graph-aware-simple-r2",
+      "tie_rank": 2,
+      "overrides": {
+        "max_path_length": 2,
+        "propagation_weight": 1.0
+      },
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.8333333333333334
+    },
+    {
+      "order": 3,
+      "combination_id": "graph-aware-simple-max_path_length3-propagation_weight0.5",
+      "variant": "graph-aware-simple-r4",
+      "tie_rank": 4,
+      "overrides": {
+        "max_path_length": 3,
+        "propagation_weight": 0.5
+      },
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.8333333333333334
+    },
+    {
+      "order": 4,
+      "combination_id": "graph-aware-simple-max_path_length3-propagation_weight1.0",
+      "variant": "graph-aware-simple-r6",
+      "tie_rank": 6,
+      "overrides": {
+        "max_path_length": 3,
+        "propagation_weight": 1.0
+      },
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.8333333333333334
+    },
+    {
+      "order": 5,
+      "combination_id": "graph-aware-simple-max_path_length1-propagation_weight0.5",
+      "variant": "graph-aware-simple-r3",
+      "tie_rank": 3,
+      "overrides": {
+        "max_path_length": 1,
+        "propagation_weight": 0.5
+      },
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.8125
+    },
+    {
+      "order": 6,
+      "combination_id": "graph-aware-simple-max_path_length1-propagation_weight1.0",
+      "variant": "graph-aware-simple-r5",
+      "tie_rank": 5,
+      "overrides": {
+        "max_path_length": 1,
+        "propagation_weight": 1.0
+      },
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.8125
+    }
+  ]
+}

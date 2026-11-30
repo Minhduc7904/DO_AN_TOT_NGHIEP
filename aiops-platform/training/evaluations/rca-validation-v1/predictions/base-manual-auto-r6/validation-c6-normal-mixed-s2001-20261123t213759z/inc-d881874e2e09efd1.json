@@ -1,0 +1,237 @@
+{
+  "created_at": "2026-11-25T08:24:24.537737Z",
+  "incident_id": "inc-d881874e2e09efd1",
+  "model": {
+    "config_ref": "base-manual-auto.v1#base-manual-auto:b1b2763f05fa",
+    "graph_ref": null,
+    "inputs": {
+      "incident_record_sha256": "137ec12b5e2680307312f4c6076566908429abbbb7767d1da8b56aa55042358a",
+      "telemetry": {
+        "files_sha256": {
+          "logs": "f8da6f7b0e76331efabb2d90aef1c0c442b779974017c301574880201fe88b55",
+          "metrics": "6d76b9877f581825b682990f298c8751d4aef1efc1d2b12b0a410634079a9409",
+          "traces": "286937b3477b25085c57cbac1040b3ae15fbfb03fb3a3a2d448b68b0183c9940"
+        },
+        "manifest_sha256": "4830e224351e45dfea356fc8dfe5d85ab48f222fb7685e9321aaf16250a7283c",
+        "run_id": "validation-c6-normal-mixed-s2001-20261123t213759z"
+      }
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+      "owner_map_version": "owner-map.v1",
+      "rca_config_sha256": "9ab0f69048999d06063b2eeb5672dffb59ac894779fc84143f9a226ce25da570"
+    },
+    "name": "base-manual-auto",
+    "parameters": {
+      "artifact_counting": "manual-artifacts.v1",
+      "confirm_votes": 3,
+      "dominant_fraction": 0.5,
+      "lookback_seconds": 60.0,
+      "max_traces": 5,
+      "slow_threshold_ms": 500.0
+    },
+    "version": "1"
+  },
+  "operation_log": {
+    "N_log_query": 0,
+    "N_metric_query": 2,
+    "N_trace": 3,
+    "artifact_counting": "manual-artifacts.v1",
+    "fallback_dashboard": false,
+    "fallback_metric": null,
+    "steps": [
+      {
+        "index": 1,
+        "kind": "metric_query",
+        "leader_after": null,
+        "ref": "red:error_ratio_by_service"
+      },
+      {
+        "index": 2,
+        "kind": "metric_query",
+        "leader_after": null,
+        "ref": "red:latency_p95_by_service"
+      },
+      {
+        "index": 3,
+        "kind": "trace",
+        "leader_after": "identity",
+        "ref": "7de2fbe63e0457ababf8cbd0dc004493"
+      },
+      {
+        "index": 4,
+        "kind": "trace",
+        "leader_after": "identity",
+        "ref": "c91ab61d4e32497f5bcc99b920f1d46a"
+      },
+      {
+        "index": 5,
+        "kind": "trace",
+        "leader_after": "identity",
+        "ref": "bf28143ea6df377a0beb1a24623ec19e"
+      }
+    ],
+    "votes": {
+      "identity": 3
+    }
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [
+        {
+          "kind": "trace",
+          "service": "gateway",
+          "span_id": "88a04a1a201f02d5",
+          "summary": "gateway-identity POST: error, 5001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "7de2fbe63e0457ababf8cbd0dc004493"
+        },
+        {
+          "kind": "trace",
+          "service": "gateway",
+          "span_id": "44fbd25ad3d06f8e",
+          "summary": "gateway-identity POST: error, 5001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "c91ab61d4e32497f5bcc99b920f1d46a"
+        },
+        {
+          "kind": "trace",
+          "service": "gateway",
+          "span_id": "f821d237cfe031ff",
+          "summary": "gateway-identity POST: error, 5000 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "bf28143ea6df377a0beb1a24623ec19e"
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 3.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": null
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "validation-c6-normal-mixed-s2001-20261123t213759z",
+  "symptom": {
+    "first_seen": "2026-11-23T21:56:30Z",
+    "service": "gateway",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": null,
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-11-23T21:57:40Z",
+    "start": "2026-11-23T21:55:30Z"
+  }
+}

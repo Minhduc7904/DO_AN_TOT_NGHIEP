@@ -1,0 +1,10 @@
+{
+  "results": [
+    {
+      "incident_id": "inc-cc0073978c87ccbb",
+      "run_id": "validation-c2-normal-mixed-s2001-20261123t182901z",
+      "created_at": "2026-11-25T08:24:20.889550Z",
+      "sha256": "1655ced4030185e8a9fd1c685c93953328ca9eda8e6a583600e67ce00755b930"
+    }
+  ]
+}

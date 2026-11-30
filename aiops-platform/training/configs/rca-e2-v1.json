@@ -1,0 +1,194 @@
+{
+  "rca_config_version": "rca-e2.v1",
+  "candidate_set_version": "rca-candidates.v1",
+  "status": "Đã freeze sau khi chọn trên validation (task-08 tuần 17); dùng cho E2 ở test. Áp tổ hợp bằng rca_candidates.apply hoặc cờ CLI của baseline với overrides dưới đây.",
+  "baselines": {
+    "max-anomaly": {
+      "combination_id": "max-anomaly-default",
+      "tie_rank": 1,
+      "overrides": {},
+      "config_ref": "rca-baselines.v1#max-anomaly:8c76d8eb2699",
+      "analyst_kind": "rca_engine",
+      "evaluation_artifact": {
+        "file": "evaluations/rca-validation-v1/scores/max-anomaly-r1.json",
+        "sha256": "76d9bcf8e1e51b42cdf68e46a50ffe9e47de8a2e3ea8e62196683ea73dff38ec"
+      },
+      "selection": {
+        "file": "evaluations/rca-validation-v1/selections/max-anomaly.json",
+        "sha256": "7295b8165fb70baa9f22a14258eb28da3eaac7a5aefa4ef3aad9411d426349b4"
+      }
+    },
+    "earliest-anomaly": {
+      "combination_id": "earliest-anomaly-default",
+      "tie_rank": 1,
+      "overrides": {},
+      "config_ref": "rca-baselines.v1#earliest-anomaly:8c76d8eb2699",
+      "analyst_kind": "rca_engine",
+      "evaluation_artifact": {
+        "file": "evaluations/rca-validation-v1/scores/earliest-anomaly-r1.json",
+        "sha256": "5353e632c2bbd127d991abd827cc7d64d72a6c27c55392ec30838ce39413678f"
+      },
+      "selection": {
+        "file": "evaluations/rca-validation-v1/selections/earliest-anomaly.json",
+        "sha256": "3317ca423fdfa6bafd62c00c24b6643a70982d1a7eb5b52fcdf0c82eaa0b1a8c"
+      }
+    },
+    "static-threshold": {
+      "combination_id": "static-threshold-default",
+      "tie_rank": 1,
+      "overrides": {},
+      "config_ref": "rca-baselines.v1#static-threshold:8c76d8eb2699",
+      "analyst_kind": "static_threshold_baseline",
+      "evaluation_artifact": {
+        "file": "evaluations/rca-validation-v1/scores/static-threshold-r1.json",
+        "sha256": "f78b95fb433760b9a2a9f755285caa8ef0ba71242cafa7dc919987c5a841f353"
+      },
+      "selection": {
+        "file": "evaluations/rca-validation-v1/selections/static-threshold.json",
+        "sha256": "8ed5e36cdf1300b8a476a96ae09a4ad93d6b0c9d8f71a873e61b5b5b71b8543f"
+      }
+    },
+    "graph-aware-simple": {
+      "combination_id": "graph-aware-simple-max_path_length2-propagation_weight0.5",
+      "tie_rank": 1,
+      "overrides": {
+        "max_path_length": 2,
+        "propagation_weight": 0.5
+      },
+      "config_ref": "rca-baselines.v1#graph-aware-simple:fee3b836b734",
+      "analyst_kind": "rca_engine",
+      "evaluation_artifact": {
+        "file": "evaluations/rca-validation-v1/scores/graph-aware-simple-r1.json",
+        "sha256": "b1d27f16c21ed79b2ddae32f1d7d9b061782965e1e2e9f89abff55e2ce1aaba4"
+      },
+      "selection": {
+        "file": "evaluations/rca-validation-v1/selections/graph-aware-simple.json",
+        "sha256": "bb6660e78faa245b67c3f6d33ee5e6c818614e36df8c959f706a49b42c0e8ecc"
+      }
+    },
+    "base-manual-auto": {
+      "combination_id": "base-manual-auto-slow_threshold_ms1000-dominant_fraction0.5-max_traces10",
+      "tie_rank": 1,
+      "overrides": {
+        "slow_threshold_ms": 1000,
+        "dominant_fraction": 0.5,
+        "max_traces": 10
+      },
+      "config_ref": "base-manual-auto.v1#base-manual-auto:1e28c5650586",
+      "analyst_kind": "manual_baseline_auto",
+      "evaluation_artifact": {
+        "file": "evaluations/rca-validation-v1/scores/base-manual-auto-r1.json",
+        "sha256": "d368bdda9074dc39babd279a55cac69189c6d867b05cd1f5d7947c29005aa7a9"
+      },
+      "selection": {
+        "file": "evaluations/rca-validation-v1/selections/base-manual-auto.json",
+        "sha256": "473acdca9e7be43935a2274c1b8ed226524f5c2eca2ea89bac1682670a9be671"
+      }
+    },
+    "simplerca": {
+      "combination_id": "simplerca-k_sigma2.0-m3.0-reference_seconds600",
+      "tie_rank": 4,
+      "overrides": {
+        "k_sigma": 2.0,
+        "m": 3.0,
+        "reference_seconds": 600
+      },
+      "config_ref": "simplerca.v1#simplerca:4415fbb61ad9",
+      "analyst_kind": "simplerca_baseline",
+      "evaluation_artifact": {
+        "file": "evaluations/rca-validation-v1/scores/simplerca-r4.json",
+        "sha256": "36fc528d89665412e570273f4aa333d8a270cca74e4505c4890aa0f95f1d275a"
+      },
+      "selection": {
+        "file": "evaluations/rca-validation-v1/selections/simplerca.json",
+        "sha256": "a484905cf151344e7a91416af7a07ffd77aba51f3690502b25a6a15b3098015b"
+      }
+    },
+    "baro": {
+      "combination_id": "baro-pre_seconds600",
+      "tie_rank": 1,
+      "overrides": {
+        "pre_seconds": 600,
+        "post_seconds": 600
+      },
+      "config_ref": "baro.v1#baro:3b0945ed1045",
+      "analyst_kind": "baro_baseline",
+      "evaluation_artifact": {
+        "file": "evaluations/rca-validation-v1/scores/baro-r1.json",
+        "sha256": "1fe3b2abc277516398e2ca0990cbe693349f9feeb500e49cb6c0f5d36ff15f21"
+      },
+      "selection": {
+        "file": "evaluations/rca-validation-v1/selections/baro.json",
+        "sha256": "bf024593c400713c25fe7805aa248ef4033f51416903a8d68dc5fc8c10633611"
+      }
+    }
+  },
+  "lineage": {
+    "rca_candidates": {
+      "path": "configs/rca-candidates-v1.json",
+      "sha256": "2bd52f82cafe26ee5c3bdabb95d1828ef1840a5329358d1f244538f34bfb1149",
+      "version": "rca-candidates.v1"
+    },
+    "pinned_configs": {
+      "configs/rca-baselines-v1.json": {
+        "version": "rca-baselines.v1",
+        "sha256": "e3e47128b00fd0d2f4a4f3fd85c0b08df037a871e57f4f5dce4b4861928c7d82"
+      },
+      "configs/base-manual-auto-v1.json": {
+        "version": "base-manual-auto.v1",
+        "sha256": "9ab0f69048999d06063b2eeb5672dffb59ac894779fc84143f9a226ce25da570"
+      },
+      "configs/simplerca-v1.json": {
+        "version": "simplerca.v1",
+        "sha256": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50"
+      },
+      "configs/baro-v1.json": {
+        "version": "baro.v1",
+        "sha256": "c4a41b8d5e60c047d6e099d8067dbfcecb9ab922a365414a735acf6bc5a603cb"
+      },
+      "configs/service-candidates-v1.json": {
+        "version": "service-candidates.v1",
+        "sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b"
+      },
+      "configs/owner-map-v1.json": {
+        "version": "owner-map.v1",
+        "sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93"
+      },
+      "configs/graph-v1.json": {
+        "version": "graph.v1",
+        "sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3"
+      },
+      "configs/detector-e1-v1.json": {
+        "version": "detection-candidates.v2",
+        "sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c"
+      },
+      "configs/incident-e1-v1.json": {
+        "version": "detection-candidates.v2",
+        "sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a"
+      },
+      "configs/rca-evaluation-v1.json": {
+        "version": "rca-evaluation.v1",
+        "sha256": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e"
+      }
+    },
+    "detection_artifact": {
+      "path": "evaluations/validation-v1/step2b-fused/fused-equal-q0.999.json",
+      "sha256": "99425c5d4c53bbcf37a871475822ce1965a5456cd106ce1ba4e60ad8fb7fa64d"
+    },
+    "evaluation_config": {
+      "path": "configs/rca-evaluation-v1.json",
+      "sha256": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e",
+      "version": "rca-evaluation.v1"
+    },
+    "dataset_manifest": {
+      "dataset_id": "dataset-v0",
+      "path": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/experiments/datasets/dataset-v0.json",
+      "sha256": "e42e093703ea5c7da1cfecced04901fca6bce2cb02834d3e17231e59af45efb2"
+    },
+    "ledger": {
+      "file": "evaluations/rca-validation-v1/ledger.jsonl",
+      "sha256": "9a15e7f0babc862b2859d5bcd6563623d59c79baec54db1ac81b400154fc76a2"
+    },
+    "code_commit": "bcebf884e35da476541d762f37399c053d20869c"
+  }
+}
