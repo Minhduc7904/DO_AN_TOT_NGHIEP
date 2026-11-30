@@ -8,9 +8,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ...telemetry.identity import CANDIDATE_SET
+from ...rca.candidates import CandidateSetError, load_candidate_set
+from ...rca.schema import SCHEMA_VERSION, CandidateSet
 from ..detection.config import TRAINING_ROOT
-from .schema import SCHEMA_VERSION, CandidateSet
 
 DEFAULT_RCA_EVALUATION_CONFIG = TRAINING_ROOT / "configs" / "rca-evaluation-v1.json"
 
@@ -36,27 +36,16 @@ class RcaEvaluationConfig:
     raw: dict[str, Any]
 
 
-def load_candidate_set(path: Path) -> tuple[CandidateSet, str]:
-    raw = path.read_bytes()
-    data = json.loads(raw)
-    order = tuple(data["candidates"])
-    if set(order) != set(CANDIDATE_SET) or len(order) != len(CANDIDATE_SET):
-        raise RcaConfigError(f"{path}: candidate set phải đúng 10 service của mục 4.1")
-    owners = dict(data["owners"])
-    if set(owners) != set(order):
-        raise RcaConfigError(f"{path}: owners phải phủ đúng candidate set")
-    return CandidateSet(version=data["candidate_set_version"], order=order, owners=owners), (
-        hashlib.sha256(raw).hexdigest()
-    )
-
-
 def load_rca_config(path: Path = DEFAULT_RCA_EVALUATION_CONFIG) -> RcaEvaluationConfig:
     raw = path.read_bytes()
     data = json.loads(raw)
     if data.get("rca_result_schema_version") != SCHEMA_VERSION:
         raise RcaConfigError(f"{path}: chỉ hỗ trợ rca_result_schema_version {SCHEMA_VERSION}")
     candidates_path = TRAINING_ROOT / data["candidates_config"]
-    candidates, candidates_sha = load_candidate_set(candidates_path)
+    try:
+        candidates, candidates_sha = load_candidate_set(candidates_path)
+    except CandidateSetError as error:
+        raise RcaConfigError(str(error)) from error
     statistics = data["statistics"]["bootstrap"]
     return RcaEvaluationConfig(
         version=data["evaluation_config_version"],

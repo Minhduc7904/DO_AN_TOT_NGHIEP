@@ -9,7 +9,7 @@ from __future__ import annotations
 import random
 from fractions import Fraction
 
-from .schema import CandidateSet
+from ...rca.schema import CandidateSet
 
 CONSTANT = "constant_ranking_reference"
 RANDOM = "random_ranking_reference"

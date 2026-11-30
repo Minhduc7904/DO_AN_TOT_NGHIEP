@@ -1,0 +1,58 @@
+{
+  "rca_config_version": "rca-baselines.v1",
+  "declared_at": "2026-11-30",
+  "source": "analysis-anomaly-rca-blueprint-v1 mục 11, 12.6–12.7, 17.5–17.6; evaluation-protocol-v1 mục 11, 15.2, 18.1–18.2",
+  "candidates_config": "configs/service-candidates-v1.json",
+  "owner_map": "configs/owner-map-v1.json",
+  "graph_config": "configs/graph-v1.json",
+  "status": "Giá trị mặc định để chạy và kiểm code. Không gian chọn của tham số còn mở (lookback, max_path_length, propagation_weight, graph_window_seconds) khai báo ở rca-candidates.v1 (task-07 tuần 17), chọn trên validation ở task-08.",
+  "inputs": {
+    "incident": "Incident record (incident-record.v1) của detector nuôi RCA; mọi incident của run đều có kết quả, harness chỉ chấm incident matched",
+    "anomalies": "anomalies-<detector>.parquet cùng detector với incident record; sha256 phải khớp lineage.anomalies_sha256 của incident record",
+    "static_anomalies": "anomalies-static.parquet (ngưỡng tĩnh của detector-e1.v1), chỉ cho baseline ngưỡng tĩnh",
+    "telemetry": "Thư mục export của run: quality-report.json cho telemetry_quality; spans/metrics cho graph (chỉ Graph-aware simple)",
+    "no_truth": "Không đọc ground truth, fault manifest, fault_start (evaluation-protocol-v1 mục 3.3)"
+  },
+  "window": {
+    "rule": "[estimated_start_time - lookback_seconds, detected_at]: cửa sổ anomalies có window_start >= đầu và window_end <= detected_at (không dùng dữ liệu sau thời điểm phát hiện); bỏ cửa sổ warmup",
+    "lookback_seconds": 60
+  },
+  "policies": {
+    "gateway": "gateway không là candidate. Cửa sổ của gateway được quy về candidate phía sau khi tín hiệu là cạnh: khóa edge.<cột>@gateway|<identity> quy về candidate theo owner-map (gateway-course → course, gateway-identity-token → identity). Max/Earliest/Graph-aware dùng top_key của cửa sổ; ngưỡng tĩnh dùng mọi evidence_keys. Tín hiệu của gateway không phải cạnh bị bỏ",
+    "telemetry_silent": "Cửa sổ telemetry_silent của một service là bằng chứng mạnh nhất (detector coi luôn vượt ngưỡng): điểm vô cực khi xếp hạng. Trong RcaIncidentResult, điểm vô cực ghi bằng điểm hữu hạn lớn nhất của ranking cộng 1 (giữ thứ tự, JSON không biểu diễn được vô cực)",
+    "missing_score": "Candidate không có cửa sổ nào có điểm trong cửa sổ phân tích: score null, xếp sau mọi candidate có điểm theo thứ tự tie-break (evaluation-protocol-v1 mục 18.2)",
+    "tie_break": "Điểm bằng nhau theo thứ tự service-candidates.v1 (mục 18.1); thứ tự không phụ thuộc thứ tự dict (blueprint mục 12.7)",
+    "verdict": "Baseline luôn trả ranked (không có insufficient_evidence)"
+  },
+  "baselines": {
+    "max-anomaly": {
+      "analyst_kind": "rca_engine",
+      "rule": "Điểm của candidate = điểm bất thường lớn nhất trong cửa sổ phân tích (mọi cửa sổ có điểm, kể cả chưa vượt ngưỡng)"
+    },
+    "earliest-anomaly": {
+      "analyst_kind": "rca_engine",
+      "rule": "Điểm = detected_at - window_start của cửa sổ vượt ngưỡng sớm nhất (giây): vượt sớm hơn xếp trên; chưa từng vượt thì null"
+    },
+    "graph-aware-simple": {
+      "analyst_kind": "rca_engine",
+      "rule": "Điểm = a(s) + propagation_weight × P(s); a(s) là điểm Max anomaly. P(s) = tổng trên mọi service u bị ảnh hưởng (có cửa sổ vượt) và mọi đường đơn (không lặp node) u → … → s độ dài 1..max_path_length trên cạnh sync đã quan sát của graph: tích normalized_call_count của các cạnh × a(u) (blueprint mục 12.5 bỏ thành phần thời gian). u im lặng đóng góp điểm hữu hạn lớn nhất của cửa sổ. propagation_weight = 0 thì ranking trùng Max anomaly. Graph không giả định DAG",
+      "edge_types": [
+        "sync"
+      ],
+      "max_path_length": 2,
+      "propagation_weight": 0.5,
+      "graph_window_seconds": 600,
+      "graph_window_rule": "Graph dựng trên [detected_at - graph_window_seconds, detected_at) bằng build_graph (graph.v1)"
+    },
+    "static-threshold": {
+      "analyst_kind": "static_threshold_baseline",
+      "detector": "static",
+      "detector_config": "configs/detector-e1-v1.json",
+      "rule": "Điểm = số khóa tín hiệu khác nhau vượt ngưỡng tĩnh (evidence_keys của anomalies-static) trong cửa sổ phân tích, gồm telemetry_silent; 0 khi không có"
+    }
+  },
+  "evidence": {
+    "per_candidate": 3,
+    "rule": "Tối đa 3 cửa sổ vượt ngưỡng có điểm cao nhất của candidate: kind metric (tín hiệu là đặc trưng theo cửa sổ), metric = top_signal, labels gồm entity, modality, detector, artifact; window là cửa sổ anomaly"
+  }
+}
