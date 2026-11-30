@@ -27,8 +27,8 @@
 
 ## 1. Thực thi và chống rò rỉ
 
-- **Thứ tự thời gian:** tập ứng viên vào `main` bằng merge commit `6229cd6` (PR #121) lúc 11:18:55 UTC ngày 30/11/2026. Lần chấm đầu tiên ghi vào ledger lúc 11:32:04 UTC trên commit `bcebf88`, là hậu duệ của `6229cd6`. Trước đó không có baseline RCA nào chạy trên run validation.
-- **Ledger:** [`evaluations/rca-validation-v1/ledger.jsonl`](../../../aiops-platform/training/evaluations/rca-validation-v1/ledger.jsonl), 68 dòng: `setup`, `prepare`, 29 cặp `score_started`/`score`, 7 `select`, `freeze`.
+- **Thứ tự thời gian:** tập ứng viên vào `main` bằng merge commit `6229cd6` (PR #121) lúc 11:18:55 UTC ngày 30/11/2026. Dòng `setup` của ledger ghi lúc 11:32:00 UTC và `score_started` đầu tiên lúc 11:32:04 UTC, trên commit `bcebf88`, là hậu duệ của `6229cd6`. Trước đó không có baseline RCA nào chạy trên run validation.
+- **Ledger:** [`evaluations/rca-validation-v1/ledger.jsonl`](../../../aiops-platform/training/evaluations/rca-validation-v1/ledger.jsonl), 69 dòng: `setup`, `prepare`, 29 cặp `score_started`/`score` (không `score_failed`), 7 `select`, `freeze` (sha256 ledger tại lúc freeze ghi ở config, ứng với 67 dòng đầu), và `graph`. Bước `graph` lần đầu chạy sau `freeze` nên graph artifact ghi code bẩn (`configs/rca-e2-v1.json` chưa commit); đã chạy lại riêng bước này trên commit sạch `f9ff8ca` (dòng 69). Bước này không đọc ground truth, không phải lần chấm; nội dung graph không đổi.
   - Cơ chế giống `select-detectors`: chặn code chưa commit, chặn chấm lại, mọi bước phải cùng nội dung code với lúc `setup`.
   - Ledger dùng lại hàm `scoring_code` của phần phát hiện, nên trường kiểm commit vẫn mang tên `contains_candidates_v2_merge`; giá trị ghi trong đó là `6229cd6`.
 - **Đầu vào đã ghim:**
@@ -78,7 +78,7 @@ Luật chọn của `rca-candidates.v1`: số run trúng Top-1 end-to-end, rồi
 | SimpleRCA | 8 | `k_sigma` 2, `m` 3, tham chiếu 600 s (`tie_rank` 4) | `k_sigma` 2 với tham chiếu 600 s đưa C6 từ hạng 3 lên 1 (3/4); mặc định 2/4. `m` không đổi kết quả (hòa giữa `m` 3 và 2) |
 | BARO | 2 | Đoạn trước/sau 600 s (mặc định) | Hòa Top-1 2/4; 600 s có MRR 0,625, 300 s có 0,598 (C6 hạng 4 so với 7) |
 
-SimpleRCA là baseline duy nhất lệch mặc định. Lệch này được báo cáo cạnh kết quả test như protocol mục 15.2.1 yêu cầu. Lý do: ở C6, với `k_sigma` 2, `identity` (đã ngừng) có thêm cảnh báo `call_count` của cạnh `identity-postgres` và `latency_p99`, đạt 5 cảnh báo so với 4 của `course`; với `k_sigma` 3, `identity` chỉ có cảnh báo im lặng và bộ nhớ (2), xếp sau `course` và `media`.
+SimpleRCA là baseline duy nhất lệch mặc định. Lệch này được báo cáo cạnh kết quả test như protocol mục 15.2.1 yêu cầu. Lý do: ở C6, với `k_sigma` 2, `identity` (đã ngừng) có thêm ít nhất cảnh báo `call_count` của cạnh `identity-postgres` và `latency_p99` (evidence chỉ hiện tối đa 3 mục), đạt 5 cảnh báo so với 4 của `course`; với `k_sigma` 3, `identity` chỉ có cảnh báo im lặng và bộ nhớ (2), xếp sau `course` và `media`.
 
 ## 4. Chi phí chẩn đoán của `base-manual-auto` đã chọn (E4)
 
@@ -106,27 +106,27 @@ Graph cả run và graph validation với catalogue e01–e29 ở [`evaluations/
 | C4 | pass | sync, async, dependency, auth | 44 | 39 | 0 | 5 | 0 |
 | C6 | pass | sync, async, dependency, auth | 44 | 39 | 0 | 5 | 0 |
 
-Cảnh báo của `healthy-spike` là trace bị lấy mẫu (52,5%, protocol bảng F). Đơn vị "thiếu" là cạnh của catalogue không xuất hiện trong run, chủ yếu là luồng theo lịch hoặc tần suất thấp: `gateway → scheduler` và `scheduler-worker → media` vắng ở run khỏe `normal-mixed` và C2; `gateway → ai`, `media → identity`, `notification → media-worker` vắng ở mọi run (hoặc chỉ thấy qua metric). Chi tiết ở `coverage.md`.
+Cảnh báo của `healthy-spike` là trace bị lấy mẫu (52,5%, protocol bảng F). Đơn vị "thiếu" là cạnh của catalogue không xuất hiện trong run: `gateway → scheduler` và `scheduler-worker → media` vắng ở run khỏe `normal-mixed` và C2 (luồng theo lịch); `gateway → ai` (chỉ thấy qua metric ở `healthy-spike`), `media → identity`, `notification → media-worker`, `notification-worker → media-worker` và `ai → ai-llm-provider` (e22) vắng ở mọi run. Nguyên nhân của từng cạnh vắng chưa kiểm; e22 đáng chú ý vì lời gọi provider ở testbed do `ai-worker` thực hiện (cạnh `ai-worker → ai-llm-provider` có), đúng điểm lệch owner của C3. Chi tiết ở `coverage.md`.
 
 ## 6. Error analysis ban đầu
 
-Mỗi dòng là một run bị xếp sai của tổ hợp đã chọn. `base-manual-auto` không có run sai.
+Mỗi dòng là một run bị xếp sai của tổ hợp đã chọn (tổ hợp không được chọn có hạng theo case ở `tables.md`). `base-manual-auto` không có run sai.
 
 | Baseline | Run | Xếp đầu | Hạng của đáp án | Bằng chứng | Giả thuyết |
 | --- | --- | --- | --- | --- | --- |
 | Max anomaly | C3 | `ai-worker` (điểm 499,8) | 3 (`ai` 0,42) | `edge.duration_p95@ai-worker\|ai-llm-provider` | **Owner khác `service.name`:** độ trễ provider LLM hiện ở cạnh do `ai-worker` gọi, còn ground truth ghi `ai` (owner của provider). Owner-level đúng |
-| Graph-aware simple | C3 | `ai-worker` (499,8) | 3 (`ai` 136,7, `course` 167,0) | Như trên; lan truyền qua cạnh sync cộng điểm cho `course` và `ai` nhưng không vượt được `ai-worker` | Như trên. Graph sync-only không có cạnh `ai-worker → ai` (quan hệ async qua hàng đợi, đi chiều `ai → ai-worker`) nên không đẩy được điểm về `ai` |
+| Graph-aware simple | C3 | `ai-worker` (499,8) | 3 (`ai` 136,7, `course` 167,0) | Như trên; lan truyền qua cạnh sync cộng điểm cho `course` và `ai` nhưng không vượt được `ai-worker` | Như trên. Lan truyền chỉ **cộng** `propagation_weight` × trọng số cạnh × điểm của service bị ảnh hưởng cho bên bị gọi (cả hai ≤ 1) và không giảm điểm của chính triệu chứng, nên bên bị gọi chỉ vượt được khi có bất thường riêng: ngay cả với trọng số 1 (`graph-aware-simple-r2`), `ai` 273,0 vẫn sau `ai-worker` 499,8 và `course` 333,6. Việc graph sync-only không có cạnh `ai-worker → ai` chỉ là phụ |
 | Earliest anomaly | C3 | `ai-worker` (cửa sổ vượt đầu tiên bắt đầu 85 s trước `detected_at`) | 10 (`ai` không có cửa sổ vượt) | Như trên | Như trên; `ai` không có điểm nên xếp cuối theo tie-break (`ai` đứng thứ 9 trong thứ tự, sau tất cả trừ `ai-worker`) |
 | Ngưỡng tĩnh | C3 | `ai-worker` (2 khóa vượt) | 10 (`ai` 0 khóa) | `service.downstream_latency_p95@ai-worker` vượt 2 s | Như trên |
 | SimpleRCA | C3 | `notification` (9 cảnh báo) | 7 (`ai` 3) | P95 span SERVER 9 ms so với tham chiếu 2 ms; `duration_mean` của `notification-postgres` | **Nhiễu nền của luật đếm cảnh báo:** `notification` có nhiều metric và cạnh nên tích lũy cảnh báo nhỏ, nhiều hơn `ai` và `ai-worker`. Đã ghi ở `known_limitations` của `simplerca.v1` (pilot cũng trượt C3 vì `media`) |
-| BARO | C3 | `media` (z 48,0) | 4 (`ai` 7,4; `ai-worker` 30,1) | `dep-workload@media-minio` của `media` tăng (z 48) | **Cột thưa và tải biến động:** lượng gọi MinIO của `media` dao động theo tải, nên một bước nhảy cho z lớn vì IQR tham chiếu nhỏ. Lỗi provider của `ai-worker` (z 30) không đủ vượt (`known_limitations` của `baro.v1`) |
-| BARO | C6 | `course` (bộ nhớ z 6,4) | 4 (`identity` 4,7) | `course_mem`, `ai_*`; `identity` chỉ có `mem` 4,7 và `cpu` 2,0 | **Service bị dừng:** `identity` ngừng, metric thành hằng sau `ffill`; BARO chỉ bắt lệch lên nên không có tín hiệu im lặng. Triệu chứng lan sang service gọi `identity` (lỗi xác thực ở `gateway`, không là candidate). Hành vi của BARO, đã ghi ở `known_limitations` |
+| BARO | C3 | `media` (z 48,0) | 4 (`ai` 7,4; `ai-worker` 30,1) | `dep-workload@media-minio` của `media` tăng (z 48) | **Cột thưa và tải biến động:** lượng gọi MinIO của `media` dao động theo tải, nên một bước nhảy cho z lớn vì IQR tham chiếu nhỏ. z 30 của `ai-worker` đến từ CPU; cột latency của cạnh `ai-llm-provider` không nằm trong 3 bằng chứng đầu của `ai-worker` (giả thuyết: cột thưa bị `drop_constant` bỏ, xem `known_limitations` của `baro.v1`; chưa đối chiếu ma trận) |
+| BARO | C6 | `course` (bộ nhớ z 6,4) | 4 (`identity` 4,7) | `course_mem`, `ai_*`; `identity` chỉ có `mem` 4,7 và `cpu` 2,0 | **Service bị dừng (giả thuyết, chưa kiểm):** BARO không có tín hiệu im lặng và chỉ bắt lệch lên. Metric của `identity` không hằng hoàn toàn (`mem` z 4,7; `workload` z 1,75) nhưng nhỏ hơn biến động của `course` và `ai`; một phần triệu chứng có thể nằm ở `gateway` (lỗi xác thực, không là candidate) |
 
 Nhóm nguyên nhân:
 - **Owner khác `service.name` (C3):** làm trượt cả bốn baseline dựa trên điểm bất thường. Owner-level của chúng đều 4/4. Đây là chỗ ranker đề xuất (tuần 18) có thể tách bằng quan hệ async và owner map, như overview tuần 17 đã ghi.
 - **Nhiễu nền khi gộp nhiều tín hiệu nhỏ (SimpleRCA, BARO):** service có nhiều metric hoặc nhiều cạnh có lợi thế.
 - **Service im lặng (C6):** baseline nào xử lý `telemetry_silent` (Max anomaly, ngưỡng tĩnh, SimpleRCA) đều đúng; BARO thì không.
-- **Không case nào trượt do triệu chứng ở `gateway`:** ở C6, Max anomaly xếp `identity` đầu nhờ tín hiệu im lặng và cạnh `gateway-identity` (quy về `identity` qua owner map).
+- **Triệu chứng ở `gateway`:** không baseline dựa trên điểm bất thường nào trượt vì `gateway`; ở C6, Max anomaly xếp `identity` đầu nhờ tín hiệu im lặng và cạnh `gateway-identity` (quy về `identity` qua owner map). BARO trượt C6 có thể một phần vì triệu chứng nằm ở `gateway` (giả thuyết ở trên).
 
 ## 7. Config đã freeze
 
@@ -144,10 +144,15 @@ Lineage gồm:
 
 ## 8. Giới hạn
 
-- 4 fault run, một mỗi case: Top-1 chỉ có 5 mức, và hầu hết tổ hợp hòa. 6/7 lựa chọn do `tie_rank` quyết định, tức là về mặc định. Chênh lệch giữa các baseline không có ý nghĩa thống kê.
+- 4 fault run, một mỗi case: Top-1 chỉ có 5 mức, và hầu hết tổ hợp hòa. 6/7 lựa chọn là mặc định: `tie_rank` quyết định ở 3 baseline (Graph-aware simple, `base-manual-auto`, và SimpleRCA giữa `simplerca-r4` và `simplerca-r7`), BARO quyết bằng MRR, 3 baseline không có tham số. Chênh lệch giữa các baseline không có ý nghĩa thống kê.
 - SimpleRCA được chọn qua 8 tổ hợp và thắng mặc định nhờ đúng một run (C6). Đây là ngân sách chọn không đều đã ghi ở `known_risks` của tập ứng viên.
 - `base-manual-auto` đúng 4/4 ở mọi tổ hợp, nên validation không phân biệt được các tham số của nó. Rủi ro "baseline mạnh" của overview tuần 17 được xác nhận trên validation.
 - Mọi baseline dùng cùng incident fused. Onset của fused quyết định cửa sổ và đoạn tham chiếu, nên chất lượng phát hiện ảnh hưởng mọi baseline như nhau.
+- Dòng `setup` của ledger và `configs/rca-e2-v1.json` ghi đường dẫn tuyệt đối của dataset manifest (lúc chấm, runner chưa ghi đường dẫn theo gốc repo). Runner đã sửa để so dataset theo sha256 và `dataset_id`, nên đọc lại ledger từ checkout khác vẫn được; file đã commit không sửa vì sha256 của chúng nằm trong ledger.
+- Lệch nhỏ so với `execution` của tập ứng viên (không đổi được vì tập đã ghim):
+  - dòng `score` của ledger không lặp sha256 tập ứng viên và detection artifact; hai giá trị này có ở dòng `setup` và mọi bước so lại với `setup`;
+  - prediction nằm ở `artifacts/rca-validation-v1/results/<variant>/` (không commit) và bản chép ở `evaluations/rca-validation-v1/predictions/<variant>/`, thay vì `results/rca-validation-v1/` như `execution.variant` ghi;
+  - config freeze là một file `rca-e2.v1` cho cả 7 baseline, mỗi baseline có `config_ref` riêng.
 
 ## 9. Tái lập
 
