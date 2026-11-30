@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_build-baro-baseline` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -51,22 +51,27 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Definition of Done
 
-- [ ] RCAEval được ghim phiên bản trong nhóm dependency tùy chọn; license và nguồn có ghi.
-- [ ] Adapter có test trên ma trận metric dựng tay (service thiếu metric, cửa sổ ngắn).
-- [ ] Trên các case RE2-TT đã chọn, BARO qua loader gốc của RCAEval và qua adapter `metrics.parquet` cho cùng ranking.
-- [ ] Trạng thái tái lập số công bố trên RE2-TT được ghi: đã chạy đủ 90 case kèm AC@1/AC@3/Avg@5, hoặc chưa chạy kèm lý do.
-- [ ] Xuất `RcaIncidentResult` hợp lệ trên run pilot; số đo thời gian/RAM có ghi; test, lint đạt.
+- [x] RCAEval được ghim phiên bản trong nhóm dependency tùy chọn; license và nguồn có ghi.
+- [x] Adapter có test trên ma trận metric dựng tay (service thiếu metric, cửa sổ ngắn).
+- [x] Trên các case RE2-TT đã chọn, BARO qua loader gốc của RCAEval và qua adapter `metrics.parquet` cho cùng ranking.
+- [x] Trạng thái tái lập số công bố trên RE2-TT được ghi: đã chạy đủ 90 case kèm AC@1/AC@3/Avg@5, hoặc chưa chạy kèm lý do.
+- [x] Xuất `RcaIncidentResult` hợp lệ trên run pilot; số đo thời gian/RAM có ghi; test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Kết quả review: Chờ review. Code đã review bằng agent riêng có chạy thử trên RCAEval và dữ liệu pilot; must-fix và should-fix đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 25/11/2026 — lập card.
-- Ghi chú/tồn đọng: Không có.
+- Cập nhật gần nhất: 30/11/2026 — cài xong `rca/baro.py`, config `baro.v1`, lệnh `baro` và `baro-re2-check` (README `aiops-platform/training`, mục *BARO*; protocol mục 15.2.1, 15.7 bước 1):
+  - RCAEval 1.12.3 (MIT) trong nhóm dependency tùy chọn `baro`, ghim phiên bản và sha256 wheel; test kiểm config khớp `pyproject.toml`/`uv.lock`. CI cài nhóm này; thiếu nhóm thì test cần RCAEval/pandas tự bỏ qua.
+  - Adapter dựng ma trận lưới 5 s từ `metrics.parquet` bằng hàm của feature pipeline (counter, histogram, gauge, `noise.v1`), tiền xử lý đúng `process()` của `main.py`, gọi `baro()` nguyên bản; điểm service = max metric. `inject_time` = `estimated_start_time`, đoạn sau chỉ tới `detected_at − 10 s`, đoạn trước bỏ warmup và incident trước.
+  - Đủ 90 case RE2-TT: `main.py` gốc và đường adapter cho ranking metric giống hệt 90/90; AC@1 0,667, AC@3 0,822, Avg@5 0,80, khớp số công bố (0,67; 0,82; 0,80), Avg@5 theo lỗi khớp README RCAEval. Báo cáo và sha256 từng file ở `evaluations/baro-re2-check-v1/`. Chi phí BARO trên RE2: 0,2 s/case, RSS 0,23 GB.
+  - Chạy thử trên bản sao 5 run pilot: Top-1 0,25, Top-3 1,0, MRR 0,583 (C2 đúng; C3 `scheduler-worker` trên `ai`, C4 `media-worker` trên `media`, C6 `identity` hạng 3). Mỗi run dựng ma trận 16–18 s, mỗi incident 0,2 s, RSS 1,7–2,0 GB. Pilot chỉ để kiểm code; chưa chạy validation (task-08).
+  - Test 23 ca BARO (tổng 336 test), ruff sạch.
+- Ghi chú/tồn đọng: không gian chọn `pre_seconds` ∈ {300, 600} khai báo ở task-07. Giới hạn của cách dựng ma trận (cột hằng bị `drop_constant` bỏ, số cột lệch giữa service, cột dependency đổ lỗi cho bên gọi) ghi ở `known_limitations`; không sửa thuật toán để bù.
