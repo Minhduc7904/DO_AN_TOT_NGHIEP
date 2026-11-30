@@ -29,6 +29,7 @@ from .evaluation.detector_selection import cli as selection_cli
 from .features.baseline import apply_baseline, fit_baseline, sha256_file
 from .features.leakage import check_leakage, is_healthy
 from .features.pipeline import FeatureConfig, FeatureError, write_features
+from .graph import cli as graph_cli
 from .ground_truth.build import build_ground_truth, read_jsonl
 from .ground_truth.symptoms import SymptomConfig, measure_from_ground_truth, measure_symptoms
 from .ground_truth.validate import apply_verification, verify
@@ -479,6 +480,7 @@ def main(argv: list[str] | None = None) -> int:
     anomaly_cli.register(sub)
     incident_cli.register(sub)
     selection_cli.register(sub)
+    graph_cli.register(sub)
     args = parser.parse_args(argv)
     if args.command == "evaluate-detection":
         return _run_evaluate_detection(args)
@@ -488,6 +490,8 @@ def main(argv: list[str] | None = None) -> int:
         return incident_cli.dispatch(args)
     if args.command in selection_cli.COMMANDS:
         return selection_cli.dispatch(args)
+    if args.command in graph_cli.COMMANDS:
+        return graph_cli.dispatch(args)
     if args.command == "symptoms":
         return _run_symptoms(args)
     if args.command == "fit-baseline":

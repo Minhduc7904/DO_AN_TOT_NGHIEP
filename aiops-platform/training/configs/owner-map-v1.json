@@ -1,0 +1,86 @@
+{
+  "owner_map_version": "owner-map.v1",
+  "description": "Bảng quy dependency_identity về candidate (analysis-anomaly-rca-blueprint-v1 mục 11.3). Dùng chung cho graph và mọi baseline RCA; đây là bảng tra tĩnh, không phải graph model.",
+  "infrastructure": {
+    "ai-llm-provider": {
+      "candidate": "ai",
+      "component": "llm-provider"
+    },
+    "ai-postgres": {
+      "candidate": "ai",
+      "component": "postgresql"
+    },
+    "ai-rabbitmq": {
+      "candidate": "ai",
+      "component": "rabbitmq"
+    },
+    "ai-worker-rabbitmq": {
+      "candidate": "ai-worker",
+      "component": "rabbitmq"
+    },
+    "course-postgres": {
+      "candidate": "course",
+      "component": "postgresql"
+    },
+    "course-rabbitmq": {
+      "candidate": "course",
+      "component": "rabbitmq"
+    },
+    "identity-postgres": {
+      "candidate": "identity",
+      "component": "postgresql"
+    },
+    "media-minio": {
+      "candidate": "media",
+      "component": "minio"
+    },
+    "media-postgres": {
+      "candidate": "media",
+      "component": "postgresql"
+    },
+    "media-rabbitmq": {
+      "candidate": "media",
+      "component": "rabbitmq"
+    },
+    "media-worker-rabbitmq": {
+      "candidate": "media-worker",
+      "component": "rabbitmq"
+    },
+    "notification-postgres": {
+      "candidate": "notification",
+      "component": "postgresql"
+    },
+    "notification-rabbitmq": {
+      "candidate": "notification",
+      "component": "rabbitmq"
+    },
+    "notification-smtp": {
+      "candidate": "notification-worker",
+      "component": "smtp"
+    },
+    "notification-worker-rabbitmq": {
+      "candidate": "notification-worker",
+      "component": "rabbitmq"
+    },
+    "scheduler-postgres": {
+      "candidate": "scheduler",
+      "component": "postgresql"
+    }
+  },
+  "auth": {
+    "suffixes": {
+      "-identity-token": "token",
+      "-identity-jwks": "jwks"
+    },
+    "candidate": "identity"
+  },
+  "http": "<caller>-<callee> với caller, callee là service.name canonical: quy về callee",
+  "caller_aliases": [
+    {
+      "caller": "notification-worker",
+      "identity": "notification-rabbitmq",
+      "canonical": "notification-worker-rabbitmq",
+      "reason": "Relay outbox trong notification-worker dùng chung OutboxRelayService với notification nên span PRODUCER mang identity notification-rabbitmq (evaluation-protocol-v1 mục 8.5, catalogue case mục 2)"
+    }
+  ]
+}
