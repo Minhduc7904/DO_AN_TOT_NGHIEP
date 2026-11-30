@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_build-simplerca-baseline` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -61,13 +61,13 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#119](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/119).
-- Kết quả review: Chờ review. Code đã review bằng agent riêng có chạy trên dữ liệu pilot; must-fix và should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Code đã review bằng agent riêng có chạy trên dữ liệu pilot; must-fix và should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #119 được Bách (người phụ trách) merge ngày 30/11/2026 (merge commit `c5a661b`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-06.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/11/2026 — cài xong `rca/simplerca.py`, config `simplerca.v1`, lệnh `simplerca` (README `aiops-platform/training`, mục *SimpleRCA*; protocol mục 15.2.1):
+- Cập nhật gần nhất: 30/11/2026 — đã merge PR #119 (`c5a661b`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài xong `rca/simplerca.py`, config `simplerca.v1`, lệnh `simplerca` (README `aiops-platform/training`, mục *SimpleRCA*; protocol mục 15.2.1):
   - Ba loại cảnh báo (metric, trace, log) cùng cảnh báo im lặng tính đúng trên chuỗi dựng tay: std bằng 0, cửa sổ không dữ liệu, đoạn tham chiếu không đủ dài (cắt ngắn có ghi và `insufficient_evidence`), đoạn tham chiếu bỏ incident trước, quy cạnh/hàng đợi về service, số span tối thiểu, span CLIENT bị loại.
   - Xuất `RcaIncidentResult` hợp lệ; ranking tất định, hòa theo tie-break; lineage gồm sha256 telemetry và bảng feature; CLI kiểm cùng run, feature 30 s và `noise.v1`.
   - Tám chỗ khác hoặc bổ sung so với bài (arXiv 2510.04711v2 mục 3.1.2; bài không công bố mã) và giới hạn đã biết ghi ở config.
