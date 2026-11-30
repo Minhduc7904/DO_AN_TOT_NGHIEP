@@ -7,7 +7,8 @@ Phần chính của đề tài: từ telemetry của một run thí nghiệm đi
 | `telemetry/adapters` — export Prometheus, Tempo, Loki theo run | **Có** (tuần 13) |
 | `telemetry/validation` — data-quality check (`TelemetryQualityReport`) | **Có** (tuần 13) |
 | `evaluation/detection` — evaluation harness cho phát hiện sự cố | **Có** (tuần 16) |
-| `features`, `anomaly`, `incident`, `graph`, `rca` | Tuần 14 trở đi |
+| `graph` — dynamic dependency graph v2, bảng quy về chủ sở hữu, graph validation | **Có** (tuần 17) |
+| `features`, `anomaly`, `incident`, `rca` | Tuần 14 trở đi |
 
 ## Cài đặt
 
@@ -211,6 +212,50 @@ uv run aiops-training select-detectors report                              # sin
 - **Ngưỡng phân vị** của Isolation Forest và fused tính trên 4 run train khỏe bằng baseline và model của cửa sổ chọn ở bước 1 (`train-thresholds-w<W>.json`). Model ghi ở `models/iforest-validation-v1-w<W>.joblib` (không commit; metadata chép vào `evaluations/validation-v1/models/`).
 - Đầu ra trung gian (bảng anomalies, incident record của mọi tổ hợp) ở `artifacts/validation-v1/` (không commit). Incident record của 4 tổ hợp E1 được chép vào `evaluations/validation-v1/e1/incidents/` cho error analysis.
 - Tái lập: chạy `all` với `--out-dir` và `--work-dir` mới rồi so bảng.
+
+## Dependency graph (`graph/`)
+
+```bash
+# Graph cả run (mặc định ghi <artifact_dir>/graph/graph-graph.v1-run.json, không ghi đè)
+uv run aiops-training build-graph ../experiments/runs/<run_id>/telemetry
+# Graph một cửa sổ [start, end) (ví dụ cửa sổ phân tích của incident)
+uv run aiops-training build-graph <artifact_dir> --start 2026-11-23T17:44:23Z --end 2026-11-23T17:49:23Z
+# Graph validation với cạnh e01–e29 của catalogue v2 (báo cáo từng run, summary.json, coverage.md)
+uv run aiops-training validate-graph <artifact_dir>... --out-dir evaluations/graph-validation-v1
+```
+
+Theo [blueprint v1](../../docs/processed/architecture/analysis-anomaly-rca-blueprint-v1.md) mục 11 và 17.5. Đầu vào chỉ là `manifest.json`, `spans.parquet`, `metrics.parquet` của export; không đọc ground truth (có test kiểm import). Config [`configs/graph-v1.json`](configs/graph-v1.json) (`graph.v1`: cạnh catalogue, command catalogue, tài nguyên dùng chung, luật lọc, workflow của dependency) và bảng quy về chủ sở hữu [`configs/owner-map-v1.json`](configs/owner-map-v1.json) (`owner-map.v1`).
+
+| Loại cạnh | Nguồn | Luật |
+| --- | --- | --- |
+| `sync` | Span CLIENT `<caller>-<callee>` và `lms_dependency_request_count_total` | Bên gọi là `service_name` của span/series; đếm span SERVER con khớp callee (`server_matched`) |
+| `async` | CONSUMER nối PRODUCER cha (cùng trace, `parent_span_id`) | Bên phát là **owner của command** theo http-and-event-contracts-v2 mục 6.3, không theo `service_name` của PRODUCER (tiến trình relay). `ai.document.extract` (hai producer) lấy service ghi outbox (span cha của PRODUCER), không có thì relay |
+| `dependency` | Span CLIENT/PRODUCER/CONSUMER và metric tới hạ tầng | Đích là node hạ tầng (không phải candidate); identity `notification-rabbitmq` do relay của `notification-worker` phát được quy về `notification-worker-rabbitmq` |
+| `auth` | `<caller>-identity-token`, `-jwks` (span và metric) | Cạnh thiết kế `e25`, `e26` luôn có trong graph (`design = true`), kể cả khi cửa sổ không có lời gọi (`observed = false`) |
+| `shared-resource` | Topology thiết kế | Instance PostgreSQL, broker RabbitMQ chung; bàn giao `scheduler → scheduler-worker` qua `scheduler_db`. `design_only = true`, không trọng số |
+
+- **Cửa sổ `[start, end)`:** span tính theo thời điểm kết thúc (như feature pipeline v1), cặp async theo CONSUMER, metric theo mức tăng counter (quy tắc `carried` như feature pipeline). Hai cửa sổ liền nhau cộng lại bằng graph cả run.
+- **Trọng số `normalized_call_count`:** số lời gọi / tổng số lời gọi của các cạnh cùng nguồn, cùng loại và cùng nguồn đếm. Metric (đủ 100%) cho `sync`, `auth`, `dependency`; trace cho `async`. Cạnh không có series metric (RabbitMQ; cạnh có trace mà metric chưa tăng trong cửa sổ ngắn) lùi về trace và được chuẩn hóa trong nhóm trace riêng, ghi ở `count_source`. Graph có vòng (`course → ai`, `ai-worker → course`) và self-loop hợp lệ `notification-worker → notification-worker`; không giả định DAG.
+- **Nhiễu:** trace `/ready`, `/health` và thăm dò DB của `scheduler-worker` đã bị export bỏ; graph bỏ thêm trace nhiễu còn sót (ghi cạnh mà chúng sẽ thêm), `ping` khỏi metric (`noise.v1`) và series **thành công** của thao tác thăm dò `scheduler-postgres` (`polling.v1`; series lỗi được giữ).
+- **Artifact** `dependency-graph.v1`: node (service/hạ tầng, `candidate`, `owner`), cạnh (số lời gọi và lỗi theo trace và metric, bằng chứng theo identity, command, service vào), `observed_edge_types`, chẩn đoán, sha256 của input. `sha256` băm nội dung (bỏ `code`), `graph_ref` = `graph.v1/<run_id>/<start>_<end>@sha256:<sha>` dùng cho `RcaIncidentResult.model.graph_ref`. Tham số lan truyền (prior theo loại cạnh, `max_path_length`) thuộc RCA config, khai báo ở `rca-candidates.v1`.
+- **Bảng quy về chủ sở hữu** (`graph/ownership.py`, blueprint mục 11.3): `<service>-postgres`, `<service>-rabbitmq` → `<service>`; `media-minio` → `media`; `notification-smtp` → `notification-worker`; `ai-llm-provider` → `ai`; `<caller>-<callee>` → `<callee>`; `<caller>-identity-token|jwks` → `identity`. Hạ tầng liệt kê tường minh; identity lạ trả `None`. Dùng chung cho mọi baseline RCA.
+
+**Graph validation** (blueprint mục 11.6): `fail` khi có self-loop sai, cạnh đảo chiều, async quy sai/không quy được owner, command lạ, consumer sai, span SERVER sai service hoặc identity lệch bên gọi; `warn` khi có cạnh ngoài catalogue, identity lạ, async không ghép được, cạnh mất do trace (metric có, trace không; chỉ xét graph cả run, không xét auth), dependency ngoài workflow (SMTP chỉ từ `notification`, MinIO từ `media`/`scheduler-worker`, LLM provider từ `course`/`ai`/`media`) hoặc graph rời. Coverage theo cạnh catalogue: `trace`, `metric_only`, `missing`; cạnh auth báo riêng (`auth_summary`), không tính vào tỉ lệ coverage trace.
+
+**Kết quả trên 4 run train và 16 run pilot** (30/11/2026, commit `5753968`, [`evaluations/graph-validation-v1/`](evaluations/graph-validation-v1/coverage.md)):
+
+- Không run nào có lỗi cấu trúc: 17 `pass`, 3 `warn` (`sampling_loss`). Không có cạnh ngoài catalogue, identity lạ, cạnh đảo chiều hay dependency ngoài workflow. 0 CONSUMER/PRODUCER không ghép được; 38–314 cặp async mỗi run, đều quy đúng owner. Có `relay_not_owner` (ví dụ `notification.batch.dispatch` do relay `notification` phát), đúng quy ước mục 4.1 của protocol. Mọi run một thành phần liên thông gồm đủ 11 service.
+- Coverage trace (44 đơn vị không tính auth): 39 `trace`, 5 `missing` ở 18 run. Riêng `train-…-s1004`: `e08` chỉ có metric. Riêng `pilot-c3-…-s24` (Tempo OOM lúc run): 32 `trace`, 6 `metric_only`, 6 `missing`.
+- Năm cạnh catalogue chưa được workload kích hoạt (coverage, không phải lỗi):
+  - `e08` `gateway → ai` và `e22` `ai → ai-llm-provider`: chỉ được gọi ở bước setup của k6 (đăng ký provider, model, binding, health-check; `load/scenarios/profile.js`), trước hoặc ngay đầu cửa sổ. 6 lời gọi `gateway → ai` của `s1004` rơi vào 10 s đầu và chỉ có trong metric. Luồng AI của workload đi qua facade của `course` (`e11`).
+  - `e12` `media → identity`: chỉ khi học viên đặt avatar; thao tác này chỉ có ở journey mức 1 (`journeys/w4-media-upload.js`), không có ở profile mức 2.
+  - `e17` (`notification`, `notification-worker` → `media-worker`): thông báo của workload không đính kèm media nên không có command usage.
+- Cạnh auth (12 đơn vị): 10 `trace` ở hầu hết run. `media-identity-token` không có ở mọi run (chỉ cần cho `e12`). JWKS của `scheduler` không có ở 16 run, chỉ có trong metric ở 4 run: `scheduler` nhận rất ít request (3 request ở `train-…-s1001`) nên JWKS thường đã được tải từ trước cửa sổ và còn trong cache.
+- Cạnh mất do trace: `s1004` (`gateway → ai`), `pilot-c3-…-s24` (6 cạnh của luồng AI, Tempo OOM), `pilot-c6-…-s22` (`ai → ai-llm-provider` 1 lời gọi metric). Graph dùng metric cho cạnh sync/dependency nên các cạnh này vẫn có trong graph với `count_source = metric`.
+- Nhiễu: export đã bỏ hết trace probe/thăm dò (0 span nhiễu còn sót); mỗi run graph bỏ khoảng 7.500 lời gọi `ping` và 12.300 lời gọi thăm dò thành công khỏi metric.
+- Kiểm cửa sổ ngắn trên `pilot-c6-normal-mixed-s34` (5 phút fault, `identity` bị dừng): cạnh auth `gateway → identity` 881/881 lời gọi lỗi trong trace, cạnh sync `gateway → identity` 87/87 lỗi.
+
+Số đo (`/usr/bin/time`, một run): `normal-mixed` 84 nghìn span 2,2 s, RSS 0,70 GB; `healthy-spike` 206 nghìn span 3,1 s, RSS 0,75 GB. `validate-graph` 20 run trong một tiến trình: 27,6 s, RSS tối đa 1,09 GB. RAM chủ yếu do cột span ở dạng list Python.
 
 ## Cách export bảo vệ Tempo
 

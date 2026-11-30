@@ -1,0 +1,523 @@
+{
+  "graph_config_version": "graph.v1",
+  "description": "Dynamic dependency graph v2 theo analysis-anomaly-rca-blueprint-v1 mục 11 và 17.5; cạnh thiết kế theo service-catalogue-and-topology-v2 mục 5–6; command theo http-and-event-contracts-v2 mục 6.3. Tham số lan truyền (prior theo loại cạnh, max_path_length) thuộc RCA config, khai báo ở rca-candidates.v1 (task-07 tuần 17).",
+  "catalogue_ref": "service-catalogue-and-topology-v2",
+  "command_catalogue_ref": "http-and-event-contracts-v2#6.3",
+  "owner_map": "configs/owner-map-v1.json",
+  "edge_types": [
+    "sync",
+    "async",
+    "dependency",
+    "auth",
+    "shared-resource"
+  ],
+  "weight": "normalized_call_count",
+  "weight_normalization": "Chia số lời gọi của cạnh cho tổng số lời gọi của các cạnh cùng nguồn, cùng loại và cùng nguồn đếm (metric hoặc trace); không chia số đếm metric cho tổng có lẫn số đếm trace. Cạnh không có series metric (RabbitMQ không có lms_dependency_*) lùi về trace và được chuẩn hóa trong nhóm trace riêng.",
+  "count_source": {
+    "sync": "metric",
+    "auth": "metric",
+    "dependency": "metric",
+    "async": "trace"
+  },
+  "metric_polling_filter": "polling.v1: bỏ series thành công (status ok) của thao tác thăm dò DB của scheduler-worker (scheduler-postgres run.claim-next, run.fail-exhausted, job.lock-due-cron; cùng thao tác export đã bỏ khỏi trace, evaluation-protocol-v1 mục 8.5); giữ series lỗi. Áp thêm sau noise.v1.",
+  "allowed_self_loops": [
+    [
+      "notification-worker",
+      "notification-worker",
+      "async"
+    ]
+  ],
+  "commands": {
+    "media.markdown-usage.synchronize": {
+      "producers": [
+        "course"
+      ],
+      "consumer": "media-worker"
+    },
+    "media.usages.delete-by-ids": {
+      "producers": [
+        "course"
+      ],
+      "consumer": "media-worker"
+    },
+    "media.thumbnail.generate": {
+      "producers": [
+        "media"
+      ],
+      "consumer": "media-worker"
+    },
+    "media.notification-usage.register": {
+      "producers": [
+        "notification"
+      ],
+      "consumer": "media-worker"
+    },
+    "media.notification-usage.register-batch": {
+      "producers": [
+        "notification-worker"
+      ],
+      "consumer": "media-worker"
+    },
+    "media.notification-usage.start-job": {
+      "producers": [
+        "notification"
+      ],
+      "consumer": "media-worker"
+    },
+    "media.notification-usage.complete-job": {
+      "producers": [
+        "notification-worker"
+      ],
+      "consumer": "media-worker"
+    },
+    "ai.document.extract": {
+      "producers": [
+        "ai",
+        "media"
+      ],
+      "consumer": "ai-worker"
+    },
+    "ai.job.run": {
+      "producers": [
+        "ai"
+      ],
+      "consumer": "ai-worker"
+    },
+    "notification.batch.snapshot": {
+      "producers": [
+        "notification"
+      ],
+      "consumer": "notification-worker"
+    },
+    "notification.batch.dispatch": {
+      "producers": [
+        "notification-worker"
+      ],
+      "consumer": "notification-worker"
+    },
+    "notification.single.dispatch": {
+      "producers": [
+        "notification"
+      ],
+      "consumer": "notification-worker"
+    }
+  },
+  "catalogue_edges": [
+    {
+      "id": "e01",
+      "source": "client",
+      "target": "gateway",
+      "type": "sync",
+      "observed_by": "gateway_root_server"
+    },
+    {
+      "id": "e02",
+      "source": "gateway",
+      "target": "identity",
+      "type": "sync"
+    },
+    {
+      "id": "e04",
+      "source": "gateway",
+      "target": "course",
+      "type": "sync"
+    },
+    {
+      "id": "e05",
+      "source": "gateway",
+      "target": "media",
+      "type": "sync"
+    },
+    {
+      "id": "e06",
+      "source": "gateway",
+      "target": "notification",
+      "type": "sync"
+    },
+    {
+      "id": "e07",
+      "source": "gateway",
+      "target": "scheduler",
+      "type": "sync"
+    },
+    {
+      "id": "e08",
+      "source": "gateway",
+      "target": "ai",
+      "type": "sync"
+    },
+    {
+      "id": "e10",
+      "source": "course",
+      "target": "media",
+      "type": "sync"
+    },
+    {
+      "id": "e11",
+      "source": "course",
+      "target": "ai",
+      "type": "sync"
+    },
+    {
+      "id": "e12",
+      "source": "media",
+      "target": "identity",
+      "type": "sync"
+    },
+    {
+      "id": "e13",
+      "source": "notification-worker",
+      "target": "identity",
+      "type": "sync"
+    },
+    {
+      "id": "e14",
+      "source": "scheduler-worker",
+      "target": "media",
+      "type": "sync"
+    },
+    {
+      "id": "e15",
+      "source": "course",
+      "target": "media-worker",
+      "type": "async"
+    },
+    {
+      "id": "e16",
+      "source": "media",
+      "target": "media-worker",
+      "type": "async"
+    },
+    {
+      "id": "e17",
+      "source": "notification",
+      "target": "media-worker",
+      "type": "async"
+    },
+    {
+      "id": "e17",
+      "source": "notification-worker",
+      "target": "media-worker",
+      "type": "async"
+    },
+    {
+      "id": "e18",
+      "source": "notification",
+      "target": "notification-worker",
+      "type": "async"
+    },
+    {
+      "id": "e19",
+      "source": "notification-worker",
+      "target": "notification-worker",
+      "type": "async"
+    },
+    {
+      "id": "e20",
+      "source": "notification-worker",
+      "target": "notification-smtp",
+      "type": "dependency"
+    },
+    {
+      "id": "e21",
+      "source": "media",
+      "target": "media-minio",
+      "type": "dependency"
+    },
+    {
+      "id": "e21",
+      "source": "media-worker",
+      "target": "media-minio",
+      "type": "dependency"
+    },
+    {
+      "id": "e22",
+      "source": "ai",
+      "target": "ai-llm-provider",
+      "type": "dependency"
+    },
+    {
+      "id": "e22",
+      "source": "ai-worker",
+      "target": "ai-llm-provider",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "ai",
+      "target": "ai-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "ai-worker",
+      "target": "ai-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "course",
+      "target": "course-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "identity",
+      "target": "identity-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "media",
+      "target": "media-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "media-worker",
+      "target": "media-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "notification",
+      "target": "notification-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "notification-worker",
+      "target": "notification-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "scheduler",
+      "target": "scheduler-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e23",
+      "source": "scheduler-worker",
+      "target": "scheduler-postgres",
+      "type": "dependency"
+    },
+    {
+      "id": "e24",
+      "source": "ai",
+      "target": "ai-rabbitmq",
+      "type": "dependency"
+    },
+    {
+      "id": "e24",
+      "source": "ai-worker",
+      "target": "ai-worker-rabbitmq",
+      "type": "dependency"
+    },
+    {
+      "id": "e24",
+      "source": "course",
+      "target": "course-rabbitmq",
+      "type": "dependency"
+    },
+    {
+      "id": "e24",
+      "source": "media",
+      "target": "media-rabbitmq",
+      "type": "dependency"
+    },
+    {
+      "id": "e24",
+      "source": "media-worker",
+      "target": "media-worker-rabbitmq",
+      "type": "dependency"
+    },
+    {
+      "id": "e24",
+      "source": "notification",
+      "target": "notification-rabbitmq",
+      "type": "dependency"
+    },
+    {
+      "id": "e24",
+      "source": "notification-worker",
+      "target": "notification-worker-rabbitmq",
+      "type": "dependency"
+    },
+    {
+      "id": "e25",
+      "source": "ai",
+      "target": "identity",
+      "type": "auth",
+      "identity": "ai-identity-jwks"
+    },
+    {
+      "id": "e25",
+      "source": "course",
+      "target": "identity",
+      "type": "auth",
+      "identity": "course-identity-jwks"
+    },
+    {
+      "id": "e25",
+      "source": "gateway",
+      "target": "identity",
+      "type": "auth",
+      "identity": "gateway-identity-jwks"
+    },
+    {
+      "id": "e25",
+      "source": "media",
+      "target": "identity",
+      "type": "auth",
+      "identity": "media-identity-jwks"
+    },
+    {
+      "id": "e25",
+      "source": "notification",
+      "target": "identity",
+      "type": "auth",
+      "identity": "notification-identity-jwks"
+    },
+    {
+      "id": "e25",
+      "source": "scheduler",
+      "target": "identity",
+      "type": "auth",
+      "identity": "scheduler-identity-jwks"
+    },
+    {
+      "id": "e26",
+      "source": "ai-worker",
+      "target": "identity",
+      "type": "auth",
+      "identity": "ai-worker-identity-token"
+    },
+    {
+      "id": "e26",
+      "source": "course",
+      "target": "identity",
+      "type": "auth",
+      "identity": "course-identity-token"
+    },
+    {
+      "id": "e26",
+      "source": "gateway",
+      "target": "identity",
+      "type": "auth",
+      "identity": "gateway-identity-token"
+    },
+    {
+      "id": "e26",
+      "source": "media",
+      "target": "identity",
+      "type": "auth",
+      "identity": "media-identity-token"
+    },
+    {
+      "id": "e26",
+      "source": "notification-worker",
+      "target": "identity",
+      "type": "auth",
+      "identity": "notification-worker-identity-token"
+    },
+    {
+      "id": "e26",
+      "source": "scheduler-worker",
+      "target": "identity",
+      "type": "auth",
+      "identity": "scheduler-worker-identity-token"
+    },
+    {
+      "id": "e27",
+      "source": "ai-worker",
+      "target": "course",
+      "type": "sync"
+    },
+    {
+      "id": "e28",
+      "source": "ai-worker",
+      "target": "media",
+      "type": "sync"
+    },
+    {
+      "id": "e29",
+      "source": "ai",
+      "target": "ai-worker",
+      "type": "async"
+    },
+    {
+      "id": "e29",
+      "source": "media",
+      "target": "ai-worker",
+      "type": "async"
+    }
+  ],
+  "shared_resources": {
+    "postgres-instance": {
+      "description": "Một instance PostgreSQL 17 chứa 6 logical DB (data-ownership v2 mục 4)",
+      "members": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ]
+    },
+    "rabbitmq-broker": {
+      "description": "Một broker RabbitMQ, mỗi worker một queue riêng",
+      "members": [
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "ai",
+        "ai-worker"
+      ]
+    }
+  },
+  "handoff_edges": [
+    {
+      "source": "scheduler",
+      "target": "scheduler-worker",
+      "resource": "scheduler_db",
+      "description": "Bàn giao job/run qua bảng của scheduler_db, không cùng trace (blueprint mục 11.5)"
+    }
+  ],
+  "workflow_entries": {
+    "notification-smtp": {
+      "workflows": [
+        "W5"
+      ],
+      "entry_services": [
+        "notification"
+      ]
+    },
+    "media-minio": {
+      "workflows": [
+        "W4",
+        "W7"
+      ],
+      "entry_services": [
+        "media",
+        "scheduler-worker"
+      ]
+    },
+    "ai-llm-provider": {
+      "workflows": [
+        "W6"
+      ],
+      "entry_services": [
+        "course",
+        "ai",
+        "media"
+      ]
+    }
+  }
+}

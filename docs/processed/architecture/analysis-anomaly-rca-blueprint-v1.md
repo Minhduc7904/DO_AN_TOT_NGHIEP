@@ -1027,6 +1027,8 @@ Candidate là service, còn nhiều tín hiệu gắn với `dependency_identity
 
 Worker và API cùng owner dùng chung schema DB nhưng khác `service.name` (catalogue v2, quy tắc 7), nên cùng một nguyên nhân có thể có bằng chứng ở `ai-worker` trong khi ground truth ghi `ai` (C3) hoặc ở `media-worker` trong khi ground truth ghi `media` (C4). Engine xuất candidate theo `service.name` quan sát được; chỉ số chính chấm đúng `root_cause_service` của `RunGroundTruth`; evaluation-protocol-v1 mục 4.2 đề xuất thêm **owner-level Top-K** (gộp `X` và `X-worker`) làm diagnostic phụ, không thay chỉ số chính (đề xuất chờ Đức xác nhận).
 
+> **Đã cài (30/11/2026, task-01 tuần 17):** bảng trên thành `owner-map.v1` (`aiops-platform/training/configs/owner-map-v1.json`, `graph/ownership.py`), hạ tầng liệt kê tường minh, identity lạ không được đoán. Thêm một luật sửa lệch đã biết: identity `notification-rabbitmq` do relay outbox trong `notification-worker` phát được quy về `notification-worker-rabbitmq` (evaluation-protocol-v1 mục 8.5).
+
 ### 11.4. Edge weight
 
 Baseline:
@@ -1069,6 +1071,8 @@ Kiểm tra:
 - cạnh nhiễu từ trace `/ready` và thăm dò của `scheduler-worker`;
 - dependency edge xuất hiện trong workflow đúng;
 - cạnh chỉ có trong thiết kế (xác thực, dùng chung, scheduler → worker): ghi nhận là "thiết kế", không tính vào chỉ số coverage trace.
+
+> **Kết quả đầu tiên (30/11/2026, task-01 tuần 17, `graph.v1`):** chạy trên 4 run train và 16 run pilot, không run nào có lỗi cấu trúc (cạnh ngoài catalogue, đảo chiều, self-loop sai, async quy sai owner, dependency ngoài workflow). Coverage trace 39/44 cạnh không tính auth ở 18 run. Năm cạnh chưa được workload kích hoạt: `e08`, `e22` (chỉ ở bước setup của k6), `e12` (đặt avatar chỉ có ở journey mức 1), `e17` (thông báo không đính kèm media). Cạnh auth báo riêng. Chi tiết, giải thích và số đo ở README `aiops-platform/training` mục *Dependency graph* và `evaluations/graph-validation-v1/`.
 
 ## 12. RCA candidate ranking
 
