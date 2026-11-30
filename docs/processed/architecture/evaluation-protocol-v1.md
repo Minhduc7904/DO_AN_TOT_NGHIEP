@@ -1204,6 +1204,10 @@ Bản đầu (ADR-002) mô tả baseline đọc dashboard và trace "theo đư�
 - Ngưỡng chọn trace "chậm", số trace xem tối đa, cách chuyển span tìm được thành ranking là tham số; chọn trên validation, version hóa (`rca_config_version`) và freeze trước final test (mục 6.3).
 - Đây là baseline chặt: nó không phải "người thật" và không đại diện cho mọi cách chẩn đoán thủ công; thử nghiệm người (15.3) từng được dự kiến bù giới hạn này nhưng đã ra khỏi kế hoạch, nên giới hạn được ghi thẳng trong báo cáo.
 
+> **Đã cài và chốt (30/11/2026, task-04 tuần 17; Bách giao agent quyết theo best practice):** `base-manual-auto.v1` (`aiops-platform/training/src/aiops_training/rca/manual.py`, `configs/base-manual-auto-v1.json`).
+> - "Span CLIENT lỗi hoặc chậm **sâu nhất**" được cài là span CLIENT sâu nhất trên **nhánh lỗi/chậm** của cây span. Nhánh gồm span lỗi, span chậm hơn `slow_threshold_ms`, hoặc span chiếm ít nhất `dominant_fraction` (mặc định 0,5) thời lượng của span cha đang nằm trên nhánh. Lý do: span cha luôn dài hơn span con, nên ngưỡng tuyệt đối đơn thuần dừng ở span vượt ngưỡng nông nhất; đi theo phần thời gian chiếm ưu thế là cách SRE đọc waterfall. Không gian chọn của `dominant_fraction` khai báo ở `rca-candidates.v1`.
+> - Nhật ký thao tác E4 nằm trong trường `operation_log` của `RcaIncidentResult` v0 (trường thêm, không đổi nghĩa trường cũ, nên không bump `rca_result_schema_version`; ghi ở catalogue case mục 5.2). Bước tìm trace không tính là artifact; "kết luận đúng ở artifact thứ mấy" do harness tính (artifact mà từ đó tới hết candidate dẫn đầu luôn đúng).
+
 Hai mốc tham chiếu bắt buộc (ADR-006, ADR-007 mục 5): **constant ranking** theo thứ tự tie-break và **random ranking** (kỳ vọng Top-1 = 1/10, mục 18.4), để biết một kết quả Top-K cao có cần telemetry hay không. Thêm baseline **ngưỡng tĩnh** của blueprint (xếp service theo số tín hiệu vượt ngưỡng cố định) vào bảng chính E2.
 
 ### 15.2.1. Baseline đã công bố: SimpleRCA và BARO (ADR-007, E2)
@@ -1227,6 +1231,8 @@ không gian chọn  = k_sigma ∈ {2, 3}; m ∈ {2, 3}; độ dài đoạn tham 
 ```
 
 Chi tiết luật nào trong bài gốc (ví dụ ngưỡng 3-sigma hay P95 cho từng loại metric) chưa đối chiếu từng dòng với mã của tác giả; bản cài đặt phải ghi rõ chỗ khác bài gốc.
+
+> **Đã cài (30/11/2026, task-05 tuần 17):** `simplerca.v1` (`aiops-platform/training/src/aiops_training/rca/simplerca.py`, `configs/simplerca-v1.json`). Đối chiếu với văn bản arXiv 2510.04711v2 mục 3.1.2; bài không công bố mã SimpleRCA nên không đối chiếu được từng dòng mã. Bài chỉ nêu ví dụ cho ngưỡng (3-sigma hoặc P95, 3x), không nêu đoạn tham chiếu, danh sách metric, ngưỡng đếm log hay cách xử lý metric thiếu; tám chỗ bản cài chọn khác hoặc bổ sung (gồm luật hai phía của protocol, mỗi metric của service một cảnh báo, service im lặng là một cảnh báo, đoạn tham chiếu bỏ khoảng incident trước) ghi ở `deviations_from_paper` của config, kèm giới hạn đã biết (nhiễu nền của luật đếm cảnh báo).
 
 **BARO** (Pham, Ha, Zhang, FSE 2024, [arXiv 2405.09330](https://arxiv.org/abs/2405.09330), `[L-BARO]`): (1) phát hiện thời điểm bất thường bằng Bayesian online change point detection đa biến trên ma trận metric; (2) xếp hạng nguyên nhân bằng kiểm định phi tham số dựa trên median và IQR (RobustScaler) của từng metric sau điểm đổi so với trước điểm đổi; điểm của service là điểm lớn nhất trong các metric của service đó. Dùng mã trong RCAEval (MIT, [GitHub](https://github.com/phamquiluan/RCAEval), `[L-RCAEval]`) qua adapter đọc `metrics.parquet` của export (PR #77) thành ma trận chuỗi thời gian theo service. Chỉ dùng metric như bản gốc; "multi-source BARO" của RCAEval là diagnostic. Tham số giữ mặc định của RCAEval; chỉ chọn trên validation độ dài dữ liệu trước/sau đưa vào (∈ {5, 10} phút). Pham et al. ghi nhận BARO bền hơn các phương pháp khác khi thời điểm lỗi ước lượng lệch khoảng 1 phút (ASE 2024, `[L-Pham2024ASE]`), nên dùng cửa sổ do detector khai báo là công bằng với BARO.
 

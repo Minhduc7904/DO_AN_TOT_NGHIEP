@@ -7,7 +7,7 @@
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 17](../../plan-v0.4-24-weeks.md#tuần-17--dependency-graph-và-rca-baselines) |
 | Mục tiêu tuần | Dynamic dependency graph từ trace (cạnh sync, async, xác thực, hạ tầng) kèm graph validation với catalogue v2; RCA harness Top-1/Top-3/MRR có mốc constant/random; baseline nội bộ Max anomaly, Earliest anomaly, Graph-aware simple và baseline ngưỡng tĩnh; `base-manual-auto` có nhật ký thao tác cho E4; SimpleRCA và BARO; khai báo tập ứng viên RCA trước validation; kết quả RCA baseline trên validation |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 25/11/2026; bắt đầu ngày 30/11/2026; task-01 hoàn thành (PR #115, `476c7f6`), task-02 hoàn thành (PR #116, `26e5d27`), task-03 hoàn thành (PR #117, `8ef3df3`), task-04 chờ review. Hạn task-06 đến task-08 (02–05/12/2026) chồng lên tuần 18 canonical |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 25/11/2026; bắt đầu ngày 30/11/2026; task-01 hoàn thành (PR #115, `476c7f6`), task-02 hoàn thành (PR #116, `26e5d27`), task-03 hoàn thành (PR #117, `8ef3df3`), task-04 hoàn thành (PR #118, `7b15e2f`), task-05 chờ review. Hạn task-06 đến task-08 (02–05/12/2026) chồng lên tuần 18 canonical |
 
 > Tuần canonical là 22/11/2026–28/11/2026. Bảng được lập ngày 25/11/2026, ngay sau khi tuần 16 xong phần task; hạn task bên dưới là mốc bù tiến độ. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -20,8 +20,8 @@
 | [task-01_build-dynamic-dependency-graph](task-01_build-dynamic-dependency-graph.md) | Dynamic graph theo run/cửa sổ từ trace (sync, async, dependency, auth) cộng cạnh thiết kế (shared-resource, `scheduler → scheduler-worker`), bảng quy về chủ sở hữu, graph artifact có version; graph validation với catalogue v2 | Bách | Không có | Cao | Hoàn thành |
 | [task-02_build-rca-evaluation-harness](task-02_build-rca-evaluation-harness.md) | Đọc và kiểm `RcaIncidentResult`, `service-candidates.v1`, ghép với incident matched; Top-1/Top-3/MRR/Average Rank, coverage, end-to-end; mốc constant/random | Bách | Không có | Cao | Hoàn thành |
 | [task-03_build-internal-rca-baselines](task-03_build-internal-rca-baselines.md) | Max anomaly, Earliest anomaly, Graph-aware simple (chỉ cạnh sync) và baseline ngưỡng tĩnh; xuất `RcaIncidentResult` từ incident và điểm bất thường | Bách | Không có | Cao | Hoàn thành |
-| [task-04_build-base-manual-auto](task-04_build-base-manual-auto.md) | `base-manual-auto` theo ADR-006 mục 3.2 trên artifact đã export, nhật ký thao tác đếm trace/PromQL/LogQL cho E4 | Bách | Không có | Cao | Chờ review |
-| [task-05_build-simplerca-baseline](task-05_build-simplerca-baseline.md) | SimpleRCA (Fang et al. 2025) theo protocol mục 15.2.1, ghi chỗ khác bài gốc | Bách | Không có | Cao | Đã giao |
+| [task-04_build-base-manual-auto](task-04_build-base-manual-auto.md) | `base-manual-auto` theo ADR-006 mục 3.2 trên artifact đã export, nhật ký thao tác đếm trace/PromQL/LogQL cho E4 | Bách | Không có | Cao | Hoàn thành |
+| [task-05_build-simplerca-baseline](task-05_build-simplerca-baseline.md) | SimpleRCA (Fang et al. 2025) theo protocol mục 15.2.1, ghi chỗ khác bài gốc | Bách | Không có | Cao | Chờ review |
 | [task-06_build-baro-baseline](task-06_build-baro-baseline.md) | BARO qua RCAEval (MIT): adapter `metrics.parquet`, kiểm adapter trên một phần RE2 trước khi dùng trên testbed | Bách | Không có | Cao | Đã giao |
 | [task-07_declare-rca-candidates-v1](task-07_declare-rca-candidates-v1.md) | Khai báo trước validation: detector nuôi RCA, không gian tham số của các baseline, luật chọn và luật hòa, policy điểm thiếu | Bách | Không có | Cao | Đã giao |
 | [task-08_select-rca-baselines-on-validation](task-08_select-rca-baselines-on-validation.md) | Chạy mọi RCA baseline và mốc tham chiếu trên validation theo luật của task-07, freeze `rca_config_version`, báo cáo kết quả và error analysis | Bách | Không có | Cao | Đã giao |
@@ -36,6 +36,7 @@
   - Task-07 viết khi interface và tham số của task-03 đến task-06 đã rõ. Nó phải nằm trên `main` **trước mọi lần chấm RCA trên validation** (protocol mục 6.1.2: không gian ứng viên commit trước lần chạy validation đầu tiên dùng nó).
   - Task-08 cần task-01 đến task-07.
 - Rủi ro:
+  - **Baseline mạnh, ít chỗ cho ranker đề xuất (ghi 30/11/2026, số đo trên 4 fault run pilot, chỉ kiểm code):** `base-manual-auto` Top-1 4/4; Max anomaly, Graph-aware simple Top-1 3/4, Top-3 4/4; Earliest anomaly, ngưỡng tĩnh, SimpleRCA Top-1 3/4. Lý do: bốn case MVP có lỗi nằm ngay ở service gốc và span lỗi/chậm của nguyên nhân nằm trong trace (protocol mục 15.1, ADR-007). Mọi baseline dựa trên điểm bất thường trượt C3 vì `ai-worker` đứng trên `ai` (owner-level đúng). Hướng cho tuần 18: ranker nhắm vào phân biệt owner (C3), telemetry suy giảm (RQ4/E3), chất lượng evidence và lời giải thích; báo cáo nguyên trạng nếu baseline ngang engine.
   - **Validation rất nhỏ cho RCA:** 4 fault run, một mỗi case; Top-1 chỉ có 5 mức (0/4 tới 4/4). Bộ case MVP có bốn root cause khác nhau (`course`, `ai`, `media`, `identity`) nên ranking hằng tốt nhất đạt 25% Top-1 và 75% Top-3 (protocol mục 18.4). Validation chỉ dùng để chọn; nhiều tổ hợp sẽ hòa và luật hòa khai báo trước quyết định.
   - **Đánh giá RCA phụ thuộc phát hiện:** chỉ incident matched mới có RCA; ở validation, 4 detector E1 đều khớp 4/4 nên chưa thấy tác động, nhưng end-to-end trên test phải dùng semantic miss (mục 18.6).
   - **Owner khác `service.name`:** bằng chứng C3 nằm ở `ai-worker` trong khi ground truth ghi `ai`, C4 ở `media-worker`/`gateway → media` trong khi ground truth ghi `media` (blueprint mục 11.3). Bảng quy về chủ sở hữu ảnh hưởng trực tiếp tới Top-1.
@@ -45,6 +46,10 @@
 - Quyết định cần chốt:
   - Detector nào nuôi incident cho RCA (đề xuất: fused, theo blueprint mục 9.7) được khai báo ở task-07.
 - Quyết định đã chốt:
+  - **Luật "nhánh lỗi/chậm" của `base-manual-auto`, trường `operation_log` và rủi ro baseline mạnh** (Bách giao agent quyết theo best practice, chốt ngày 30/11/2026):
+    - Giữ luật đi theo nhánh lỗi/chậm (`dominant_fraction`) để "sâu nhất" của protocol mục 15.2 không dừng ở span vượt ngưỡng nông nhất; ghi ở protocol mục 15.2, không gian chọn ở task-07.
+    - Giữ `operation_log` là trường thêm của `RcaIncidentResult` v0, không bump phiên bản schema; ghi ở catalogue case mục 5.2.
+    - Ghi rủi ro baseline mạnh (dưới đây) làm đầu vào cho bảng task tuần 18; không đổi case hay baseline để tạo khoảng cách.
   - **Giữ tương quan incident theo thời gian** của `incident-e1.v1`; graph chỉ dùng cho RCA. Bách giao agent chọn theo best practice, chốt ngày 25/11/2026. Lý do:
     - **Cô lập đóng góp của graph cho RQ2.** Protocol mục 11 yêu cầu so sánh severity-only với graph-aware trên **cùng incident artifact**, chỉ thay phần graph. Nếu incident đã gộp theo graph thì phía "severity-only" cũng nhận incident do graph quyết định, nên không còn tách được đóng góp của graph.
     - **Campaign có đúng một fault mỗi run.** Lợi ích chính của gộp theo graph là tách các incident độc lập xảy ra cùng lúc, mà kịch bản này không có. Trên validation, mỗi fault run cho đúng một incident ở cả 4 detector (detection-validation-report-v1 mục 7).
