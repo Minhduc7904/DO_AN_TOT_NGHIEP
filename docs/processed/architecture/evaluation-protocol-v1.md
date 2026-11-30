@@ -602,12 +602,13 @@ Lưu ý khi đọc kết quả (không đổi pipeline): với recall chỉ có 
 **Còn lại cho validation, khai báo trong versioned config trước khi dùng.** Phần thuộc phát hiện (Isolation Forest, điểm hợp nhất, tham số incident, ngưỡng tĩnh của E1) đã khai báo ở mục 6.1.3 (`detection-candidates.v2`). Các giá trị dưới đây vẫn do validation chọn (mục 6.2, 9.2) nhưng chưa có tập ứng viên, vì RCA engine chưa cài (phần phát hiện đã cài ở tuần 16). Không gian ứng viên của từng giá trị phải được commit trong versioned config **trước** lần chạy validation đầu tiên dùng nó (tuần 16–18 của [plan-v0.4](../plan/plan-v0.4-24-weeks.md)):
 
 - ngưỡng và hyperparameter của Isolation Forest; ngưỡng của điểm hợp nhất (fused) *(đã khai báo ở 6.1.3)*;
-- fusion weight (hoặc equal weight làm baseline) *(đã khai báo ở 6.1.3)* và RCA weight;
+- fusion weight (hoặc equal weight làm baseline) *(đã khai báo ở 6.1.3)*; RCA weight *(còn mở, tuần 18)*;
 - merge gap, recovery rule, `correlation_window_seconds` của incident (analysis blueprint mục 17.4) *(đã khai báo ở 6.1.3)*;
 - ngưỡng cố định của baseline ngưỡng tĩnh cho E1 (mục 17.8) *(đã khai báo ở 6.1.3)*;
-- luật `base-manual-auto` và cách đếm artifact (mục 15.2, 15.4);
-- tham số SimpleRCA và BARO trong không gian đã khai báo ở mục 15.2.1 (`k_sigma` ∈ {2, 3}, `m` ∈ {2, 3}, đoạn tham chiếu ∈ {5, 10} phút; BARO ∈ {5, 10} phút). Đoạn 10 phút vừa trong pre-fault 720 s của lịch mặc định và 900 s của slot validation C2;
-- tie/fallback rule *(phần phát hiện đã khai báo ở 6.1.3; phần RCA còn mở)*.
+- luật `base-manual-auto` và cách đếm artifact (mục 15.2, 15.4) *(đã khai báo ở 6.1.4)*;
+- tham số SimpleRCA và BARO trong không gian đã khai báo ở mục 15.2.1 (`k_sigma` ∈ {2, 3}, `m` ∈ {2, 3}, đoạn tham chiếu ∈ {5, 10} phút; BARO ∈ {5, 10} phút). Đoạn 10 phút vừa trong pre-fault 720 s của lịch mặc định và 900 s của slot validation C2 *(đã khai báo ở 6.1.4)*;
+- tie/fallback rule *(phần phát hiện đã khai báo ở 6.1.3; phần baseline RCA ở 6.1.4)*;
+- RCA weight của proposed ranker, `max_path_length` và `edge_type_prior` của graph engine (blueprint mục 17.5, khác `max_path_length` của baseline Graph-aware simple), ngưỡng `insufficient_evidence` của engine *(còn mở: tuần 18, phiên bản sau của `rca-candidates`)*.
 
 Ngưỡng data-quality và luật lọc nhiễu đã chốt ở mục 6.1.1. Validation chỉ xác nhận chúng khả thi (mục 6.2), không chọn lại.
 
@@ -682,6 +683,47 @@ Các lưới vì vậy trải từ mức báo nhiều tới mức gần như kh�
 **Thực thi.** Task-02, task-01, task-03, task-04 và task-05 tuần 16 phải nằm trên `main` trước lần chấm validation đầu tiên. Mọi lần chấm chạy trên commit chứa merge commit của PR khai báo v2 và được ghi vào ledger chấm validation (task-06 tuần 16). Harness vẫn đọc `late_tolerance` và `step_seconds` từ v1 (v2 không định nghĩa lại); sha256 của v2 ghi vào ledger và config đã freeze.
 
 **Kết quả (25/11/2026, task-06 tuần 16).** 27 lần chấm như khai báo, ghi ở ledger [`evaluations/validation-v1/ledger.jsonl`](../../../aiops-platform/training/evaluations/validation-v1/ledger.jsonl). Kết quả chọn: cửa sổ 30 s, persistence 4, robust z 5; merge gap 300 s, `max_chain_gap` 120 s; ngưỡng tĩnh `loose`; Isolation Forest q 99,5%; fused trọng số bằng nhau q 99,9%. Config đã freeze: `detector-e1.v1`, `incident-e1.v1`. Chi tiết, E1 sơ bộ và error analysis ở [detection-validation-report-v1](detection-validation-report-v1.md). Luật phân vị gộp mọi service làm Isolation Forest không vượt được ở `course` và `scheduler` (mục 5, 9 của báo cáo); giới hạn này được ghi lại, không đổi sau khi xem kết quả.
+
+### 6.1.4. Tập ứng viên của baseline RCA (30/11/2026)
+
+Khai báo ngày 30/11/2026, **trước mọi lần chạy baseline RCA trên validation**. Phiên bản `rca-candidates.v1`, file [`rca-candidates-v1.json`](../../../aiops-platform/training/configs/rca-candidates-v1.json); file là nguồn đầy đủ, mục này tóm tắt. Căn cứ: bài gốc (Fang et al. 2025, Pham et al. 2024), mặc định của RCAEval, catalogue cạnh `graph-v1`, blueprint, số đo trên 5 run pilot tuần 15 (tái lập bằng `aiops-platform/training/scripts/rca_candidate_evidence.py`, kết quả ở `evaluations/rca-candidates-v1/pilot-evidence.json`). Không dùng số đo RCA nào của validation: chưa baseline RCA nào chạy trên run validation.
+
+**Công bố.** Kết quả phát hiện trên validation (detection-validation-report-v1) đã có trước tập này, gồm onset và độ trễ từng case; tác giả biết các số này khi đặt lookback, đoạn tham chiếu và cửa sổ graph. Detector nuôi RCA không chọn theo kết quả đó mà theo mục 15.2.1. Các baseline đã chạy thử trên bản sao 5 run pilot khi cài (task-03 đến task-06 tuần 17), và một số luật được thêm khi đã có pilot (ví dụ `dominant_fraction` của `base-manual-auto`), nên pilot không phải dữ liệu ngoài mẫu đối với luật baseline; mặc định không đổi sau khi thấy pilot.
+
+**Đầu vào chung.** Detector nuôi RCA là **fused** của `detector-e1.v1` với incident `incident-e1.v1`: mục 15.2.1 yêu cầu baseline dùng cùng cửa sổ incident do detector của engine khai báo, và engine dùng điểm hợp nhất (blueprint mục 9.7). Baseline ngưỡng tĩnh đọc điểm `anomalies-static` nhưng dùng incident của fused. Cửa sổ phân tích: onset là `estimated_start_time` nhỏ nhất của episode đã mở tới `detected_at`, kết thúc ở `detected_at` (không dùng `fault_start`). Artifact lọc nhiễu `noise.v1`, feature 30 s, candidate set `service-candidates.v1`.
+
+**Luật cố định** (mỗi tham số trong `model.parameters` của một baseline phải nằm ở không gian chọn hoặc ở `fixed_parameters` kèm lý do; test kiểm khớp config thật):
+
+| Luật | Giá trị | Lý do |
+| --- | --- | --- |
+| `lookback_seconds` (baseline nội bộ, `base-manual-auto`, SimpleRCA) | 60 s | Hai cửa sổ 30 s của detector, giữ cửa sổ vượt ngưỡng đầu tiên; chung để mọi baseline bắt đầu từ cùng cửa sổ phân tích |
+| Owner-map, tie-break, điểm thiếu, seed random | `owner-map.v1`; mục 18.1; mục 18.2; 20261130 | Không phải tham số hiệu năng |
+| Graph-aware simple | Chỉ cạnh sync, graph 600 s | Luật của baseline (task-03). Cửa sổ graph quyết định cả cạnh nào được quan sát: cạnh sync thưa nhất `ai-worker → course` khoảng 4–12 lời gọi / 600 s, `ai-worker → media` 2–4 / 600 s trên pilot |
+| Ngưỡng tĩnh | Bộ `loose` của `detector-e1.v1` | Mục 17.8: lấy từ phần phát hiện |
+| `base-manual-auto` | `confirm_votes` 3; đếm artifact `manual-artifacts.v1`; thủ tục (dashboard RED, thứ tự mở trace, phiếu theo span CLIENT sâu nhất, log fallback) và luật xếp hạng (số phiếu, fallback dashboard) | Đa số của 5 trace; quy ước đo E4 không chọn; mục 15.2 coi cách chuyển span thành ranking là chọn được, tập này cố định nó vì mỗi biến thể thủ tục là một chiều mới trên 4 run |
+| SimpleRCA | Luật `either` (3-sigma hoặc P95); từ khóa `error`, `exception`, `fail`, `timeout`; `log_threshold` 1; tối thiểu 5 span; tham chiếu tối thiểu 60 s | Mục 9.2 liệt kê percentile và danh sách từ khóa là chọn được, nhưng mục 15.2.1 (mục riêng của baseline) cố định chúng; chọn thêm hai chiều này trên 4 run dễ khớp nhiễu |
+| BARO | Bước 5 s; đoạn trước tối thiểu 60 s; đoạn sau = đoạn trước; RCAEval 1.12.3, `dk_select_useful` false; bỏ warmup và incident trước | Bước của export; RCAEval chỉ có một `--length`; như task-06 |
+
+**Không gian chọn** (giá trị đầu là mặc định):
+
+| Baseline | Tham số | Ứng viên | Lý do | Tổ hợp |
+| --- | --- | --- | --- | --- |
+| Max anomaly, Earliest anomaly, ngưỡng tĩnh | (không) | — | Không có tham số riêng | 1 + 1 + 1 |
+| Graph-aware simple | `max_path_length` × `propagation_weight` | {2, 1, 3} × {0,5; 1,0} | Lan truyền từ mọi node bị ảnh hưởng (kể cả `gateway`) ngược theo cạnh sync; đường đơn dài nhất trong catalogue là 3 cạnh (`ai-worker → course → media → identity`, `gateway → course → media → identity`), nên 3 là mức bão hòa theo catalogue; trọng số 0 trùng Max anomaly nên không gồm | 6 |
+| `base-manual-auto` | `slow_threshold_ms` × `dominant_fraction` × `max_traces` | {1000, 500} × {0,5; 0,8} × {10, 5} | Run pilot khỏe (sau warmup): p99,9 span CLIENT 56 ms, SERVER 58 ms, nhưng span CONSUMER của `notification-worker` dài khoảng 1,05–1,13 s (20 span ≥ 500 ms, 18 span ≥ 1000 ms), nên cả hai ngưỡng đánh dấu chậm các span khỏe này (giới hạn đã biết). Trên run fault, span chậm thật vượt cả hai ngưỡng (C2: 930 span SERVER của `course` ≥ 1 s; C4: 28 span SERVER của `media`; C3: 23 span CLIENT của `ai-worker`); 500 ms thêm span 0,5–1 s. 0,8 chặt hơn khi cha có nhiều lời gọi song song; 5 trace vẫn đủ đa số cho 3 phiếu | 8 |
+| SimpleRCA | `k_sigma` × `m` × đoạn tham chiếu | {3, 2} × {3, 2} × {600, 300} s | Mục 15.2.1 | 8 |
+| BARO | đoạn trước = đoạn sau | {600, 300} s | Mục 15.2.1; 600 là mặc định RCAEval | 2 |
+
+Tổng 27 tổ hợp, mỗi tổ hợp một lần chấm.
+
+**Luật chọn**, mỗi baseline độc lập, trên 4 fault run validation (eligible fault run của detection artifact fused; run không có incident matched hay kết quả là miss): số run trúng Top-1 end-to-end nhiều hơn, rồi tổng reciprocal rank lớn hơn (làm tròn 9 chữ số để nhiễu dấu phẩy động không quyết định), rồi `tie_rank` nhỏ hơn. `tie_rank` xếp theo số tham số lệch mặc định (ít trước), rồi thứ tự tích Descartes của giá trị khai báo; `tie_rank` 1 là mặc định của bài/config. Với 4 run, Top-1 chỉ có 5 mức nên hòa là bình thường; luật hòa đưa về mặc định hoặc tổ hợp lệch ít tham số nhất, giảm khớp nhiễu. Mọi tổ hợp khai báo phải có đúng một kết quả, cùng detection artifact và tập run. Chi phí E4 không dùng để chọn (là kết quả báo cáo). Cài ở `evaluation/rca/rca_candidates.py` (`select`, `apply`).
+
+**Rủi ro biết trước** (đầy đủ ở `known_risks` của file):
+- ngân sách chọn không đều (8 tổ hợp cho `base-manual-auto` và SimpleRCA, 1 cho Max anomaly);
+- mọi baseline chịu cùng lỗi phát hiện của fused;
+- ngưỡng `slow_threshold_ms` đặt khi đã biết thời lượng span pilot; span consumer khỏe của `notification-worker` vượt cả hai ứng viên.
+
+**Thực thi.** PR khai báo tập này vào `main` trước lần chấm RCA đầu tiên trên validation (task-08). Mỗi tổ hợp chạy vào thư mục variant `<baseline>-r<tie_rank>`; mỗi lần chấm một dòng ở `evaluations/rca-validation-v1/ledger.jsonl` (baseline, `combination_id`, `tie_rank`, `config_ref`, sha256 tập ứng viên, detection artifact và evaluation artifact, commit). Tập này ghim sha256 của mười file config liên quan (config baseline, candidate set, owner-map, graph, detector, incident, evaluation) và sáu incident record fused của validation; test kiểm khớp file. Đổi bất kỳ giá trị khai báo hay file đã ghim sau khi tập này vào `main` phải ra `rca-candidates.v2`. Trọng số và ngưỡng của proposed ranker khai báo ở phiên bản sau (tuần 18).
 
 ### 6.2. Validation
 
@@ -2013,8 +2055,8 @@ Protocol chốt **cách chọn, nơi lưu và freeze**, không hard-code numeric
 | Persistence | **Tập ứng viên** {3, 4} (cửa sổ 30 s), {5, 6} (cửa sổ 60 s); validation chọn bằng detector robust z | Mục 6.1.2 |
 | Ngưỡng robust z | **Tập ứng viên** {3, 4, 5}; validation chọn | Mục 6.1.2 |
 | Ngưỡng/hyperparameter Isolation Forest, fused; fusion/RCA weight; merge gap, recovery | **Còn mở**: chưa có detector, engine; không gian ứng viên commit trước validation (tuần 16–18) | Mục 6.1.2 |
-| Luật `base-manual-auto`, cách đếm artifact | **Còn mở**: chưa cài baseline; chốt trước validation | Mục 6.1.2, 15.2 |
-| Tham số SimpleRCA/BARO | **Không gian đã khai báo**; validation chọn | Mục 15.2.1 |
+| Luật `base-manual-auto`, cách đếm artifact | **Đã khai báo** 30/11/2026 (`rca-candidates.v1`): thủ tục, luật xếp hạng và quy ước đếm cố định; ngưỡng chậm, `dominant_fraction`, số trace tối đa chọn trên validation | Mục 6.1.4, 15.2 |
+| Tham số SimpleRCA/BARO, Graph-aware simple | **Không gian đã khai báo** (`rca-candidates.v1`); validation chọn | Mục 6.1.4, 15.2.1 |
 | Slot trùng cao điểm | **Validation đã chốt** (C2, giây 1.260–1.860). **Test còn mở**: chốt khi freeze tuần 19 | Mục 6.1.1 bảng H |
 | Slot cao điểm test của C3 | **Còn mở**: fault 900 s chỉ bắt đầu được trong [360, 1.380]; chọn cửa sổ nhiều phiên nhất trong khoảng đó và ghi số phiên khi freeze tuần 19 | Mục 6.1.1 bảng H |
 | Pre-fault tối thiểu của slot trùng cao điểm | **Còn mở**: `--align-peak` không ép giá trị tối thiểu. Khi freeze tuần 19, slot test phải đủ cho đoạn tham chiếu đã chọn của SimpleRCA/BARO (tối đa 10 phút) hoặc ghi giới hạn | Mục 6.1.1 bảng A |

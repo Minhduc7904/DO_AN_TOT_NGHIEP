@@ -5,7 +5,7 @@
   "candidates_config": "configs/service-candidates-v1.json",
   "owner_map": "configs/owner-map-v1.json",
   "graph_config": "configs/graph-v1.json",
-  "status": "Giá trị mặc định để chạy và kiểm code. Không gian chọn của tham số còn mở (lookback, max_path_length, propagation_weight, graph_window_seconds) khai báo ở rca-candidates.v1 (task-07 tuần 17), chọn trên validation ở task-08.",
+  "status": "Giá trị mặc định để chạy và kiểm code. Không gian chọn (max_path_length, propagation_weight) và luật cố định (lookback_seconds 60, graph_window_seconds 600, chỉ cạnh sync) khai báo ở rca-candidates.v1 (task-07 tuần 17, protocol mục 6.1.4), chọn trên validation ở task-08.",
   "inputs": {
     "incident": "Incident record (incident-record.v1) của detector nuôi RCA; mọi incident của run đều có kết quả, harness chỉ chấm incident matched",
     "anomalies": "anomalies-<detector>.parquet cùng detector với incident record; sha256 phải khớp lineage.anomalies_sha256 của incident record",

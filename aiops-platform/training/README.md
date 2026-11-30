@@ -312,6 +312,10 @@ BARO của Pham, Ha, Zhang (FSE 2024) qua mã RCAEval, không sửa thuật toá
 
 Chạy thử trên bản sao 5 run pilot (incident fused): Top-1 0,25, Top-3 1,0, MRR 0,583 (C2 đúng; C3 xếp `scheduler-worker` trên `ai`, C4 `media-worker` trên `media`, C6 `identity` hạng 3). Mỗi run: dựng ma trận 16–18 s (một lần cho mọi incident của run, ghi `matrix_seconds`), mỗi incident 0,2 s (`T_base_seconds`, không gồm dựng ma trận), RSS 1,7–2,0 GB (đọc cả `metrics.parquet` qua `load_metric_index`). Pilot chỉ để kiểm code; chưa chạy validation (task-08).
 
+## Tập ứng viên RCA cho validation (`rca-candidates.v1`)
+
+[`configs/rca-candidates-v1.json`](configs/rca-candidates-v1.json) (protocol mục 6.1.4) khai báo, trước mọi lần chạy baseline RCA trên validation: detector nuôi RCA (fused của `detector-e1.v1`, incident `incident-e1.v1`), luật cố định có lý do (`fixed_parameters`), không gian chọn của từng baseline (27 tổ hợp) và luật chọn (số run trúng Top-1 end-to-end, rồi tổng reciprocal rank, rồi `tie_rank`; `tie_rank` xếp theo số tham số lệch mặc định, `tie_rank` 1 là mặc định). `evaluation/rca/rca_candidates.py` sinh tổ hợp (`combination_id`, `tie_rank`, variant `<baseline>-r<tie_rank>`, `overrides`), áp vào config baseline (`apply`, `with_overrides` ép kiểu theo field nên `config_ref` giống đường CLI) và chọn (`select`, đòi đủ mọi tổ hợp cùng lineage). Test kiểm: mọi khóa trong `model.parameters` của mỗi baseline nằm trong không gian chọn hoặc luật cố định với giá trị khớp config; sha256 của mười config đã ghim và sáu incident record fused của validation. Căn cứ pilot tái lập bằng `scripts/rca_candidate_evidence.py` (`evaluations/rca-candidates-v1/pilot-evidence.json`). `baro --pre-seconds` không kèm `--post-seconds` thì đoạn sau theo đoạn trước.
+
 ## RCA evaluation harness (`evaluation/rca/`)
 
 ```bash

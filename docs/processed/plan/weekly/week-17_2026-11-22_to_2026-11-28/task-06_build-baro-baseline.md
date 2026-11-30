@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_build-baro-baseline` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -62,13 +62,13 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#120](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/120).
-- Kết quả review: Chờ review. Code đã review bằng agent riêng có chạy thử trên RCAEval và dữ liệu pilot; must-fix và should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Code đã review bằng agent riêng có chạy thử trên RCAEval và dữ liệu pilot; must-fix và should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #120 được Bách (người phụ trách) merge ngày 30/11/2026 (merge commit `cafa5fc`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-07.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/11/2026 — cài xong `rca/baro.py`, config `baro.v1`, lệnh `baro` và `baro-re2-check` (README `aiops-platform/training`, mục *BARO*; protocol mục 15.2.1, 15.7 bước 1):
+- Cập nhật gần nhất: 30/11/2026 — đã merge PR #120 (`cafa5fc`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài xong `rca/baro.py`, config `baro.v1`, lệnh `baro` và `baro-re2-check` (README `aiops-platform/training`, mục *BARO*; protocol mục 15.2.1, 15.7 bước 1):
   - RCAEval 1.12.3 (MIT) trong nhóm dependency tùy chọn `baro`, ghim phiên bản và sha256 wheel; test kiểm config khớp `pyproject.toml`/`uv.lock`. CI cài nhóm này; thiếu nhóm thì test cần RCAEval/pandas tự bỏ qua.
   - Adapter dựng ma trận lưới 5 s từ `metrics.parquet` bằng hàm của feature pipeline (counter, histogram, gauge, `noise.v1`), tiền xử lý đúng `process()` của `main.py`, gọi `baro()` nguyên bản; điểm service = max metric. `inject_time` = `estimated_start_time`, đoạn sau chỉ tới `detected_at − 10 s`, đoạn trước bỏ warmup và incident trước.
   - Đủ 90 case RE2-TT: `main.py` gốc và đường adapter cho ranking metric giống hệt 90/90; AC@1 0,667, AC@3 0,822, Avg@5 0,80, khớp số công bố (0,67; 0,82; 0,80), Avg@5 theo lỗi khớp README RCAEval. Báo cáo và sha256 từng file ở `evaluations/baro-re2-check-v1/`. Chi phí BARO trên RE2: 0,2 s/case, RSS 0,23 GB.

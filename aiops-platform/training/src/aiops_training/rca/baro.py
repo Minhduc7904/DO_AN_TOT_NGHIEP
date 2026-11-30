@@ -51,7 +51,7 @@ from ..features.pipeline import (
 )
 from ..graph.config import TRAINING_ROOT
 from ..telemetry.window import parse_utc
-from .baselines import BaselineError, Incident, IncidentRecord, _iso
+from .baselines import BaselineError, Incident, IncidentRecord, _iso, coerce_overrides
 from .candidates import load_candidate_set
 from .schema import SCHEMA_VERSION, CandidateSet
 from .simplerca import prior_incidents
@@ -108,7 +108,7 @@ class BaroConfig:
         return f"{self.version}#{NAME}:{hashlib.sha256(encoded).hexdigest()[:12]}"
 
     def with_overrides(self, **overrides: Any) -> BaroConfig:
-        values = {key: value for key, value in overrides.items() if value is not None}
+        values = coerce_overrides(self, overrides)
         updated = BaroConfig(**{**self.__dict__, **values})
         updated.validate()
         return updated

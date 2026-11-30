@@ -2,7 +2,7 @@
   "rca_config_version": "base-manual-auto.v1",
   "declared_at": "2026-11-30",
   "source": "ADR-006 mục 3.2; evaluation-protocol-v1 mục 15.2, 15.4; analysis-anomaly-rca-blueprint-v1 mục 12.6 (baseline 4)",
-  "status": "Giá trị mặc định để chạy và kiểm code; không gian chọn của slow_threshold_ms, max_traces, confirm_votes và quy ước đếm khai báo ở rca-candidates.v1 (task-07), chọn trên validation (task-08)",
+  "status": "Giá trị mặc định để chạy và kiểm code; không gian chọn (slow_threshold_ms, dominant_fraction, max_traces) và luật cố định (confirm_votes 3, quy ước đếm manual-artifacts.v1, thủ tục và luật xếp hạng) khai báo ở rca-candidates.v1 (task-07, protocol mục 6.1.4), chọn trên validation (task-08)",
   "candidates_config": "configs/service-candidates-v1.json",
   "owner_map": "configs/owner-map-v1.json",
   "analyst_kind": "manual_baseline_auto",
