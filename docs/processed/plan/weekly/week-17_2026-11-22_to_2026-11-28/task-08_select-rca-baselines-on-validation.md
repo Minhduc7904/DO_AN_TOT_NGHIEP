@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-08_select-rca-baselines-on-validation` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -58,23 +58,29 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Definition of Done
 
-- [ ] Ledger chấm validation được commit; lần chấm đầu tiên chạy trên commit chứa merge commit của PR task-07 trên `main`.
-- [ ] Mọi baseline và hai mốc tham chiếu có `RcaIncidentResult` hợp lệ cho cả 4 fault run validation; bảng Top-K, coverage, end-to-end tái lập bằng một lệnh.
-- [ ] Tham số được chọn đúng luật của task-07; config freeze có version và lineage.
-- [ ] Số artifact và thời gian của `base-manual-auto` (E4) có trong báo cáo.
-- [ ] Error analysis liệt kê từng run bị xếp sai của từng baseline.
-- [ ] Không có lần chấm nào trên test; lượt tái lập cho kết quả giống lượt chính.
+- [x] Ledger chấm validation được commit; lần chấm đầu tiên chạy trên commit chứa merge commit của PR task-07 trên `main`.
+- [x] Mọi baseline và hai mốc tham chiếu có `RcaIncidentResult` hợp lệ cho cả 4 fault run validation; bảng Top-K, coverage, end-to-end tái lập bằng một lệnh.
+- [x] Tham số được chọn đúng luật của task-07; config freeze có version và lineage.
+- [x] Số artifact và thời gian của `base-manual-auto` (E4) có trong báo cáo.
+- [x] Error analysis liệt kê từng run bị xếp sai của từng baseline.
+- [x] Không có lần chấm nào trên test; lượt tái lập cho kết quả giống lượt chính.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Kết quả review: Chờ review.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 25/11/2026 — lập card.
-- Ghi chú/tồn đọng: Không có.
+- Cập nhật gần nhất: 30/11/2026 — chấm và chọn xong (báo cáo [rca-baseline-validation-report-v1](../../../architecture/rca-baseline-validation-report-v1.md)):
+  - Lệnh `select-rca-baselines` (`aiops-platform/training/src/aiops_training/evaluation/rca_selection/`), ledger 68 dòng ở `evaluations/rca-validation-v1/`; lần chấm đầu tiên 11:32 UTC, sau merge commit `6229cd6` của PR #121.
+  - 27 tổ hợp và hai mốc, mỗi tổ hợp một lần trên incident fused của `detector-e1.v1`; anomalies sinh lại trùng sha256 incident record tuần 16.
+  - Chọn mặc định ở 6/7 baseline; SimpleRCA chọn `k_sigma` 2. Freeze `configs/rca-e2-v1.json` (`rca-e2.v1`).
+  - Top-1 end-to-end: `base-manual-auto` 4/4; Max anomaly, Graph-aware simple, Earliest anomaly, ngưỡng tĩnh, SimpleRCA 3/4; BARO 2/4; mốc hằng 1/4, ngẫu nhiên 0/4. E4 của `base-manual-auto`: 3–5 artifact, đúng từ artifact thứ 3.
+  - Error analysis: C3 (owner `ai-worker`/`ai`) làm trượt bốn baseline dựa trên điểm bất thường; SimpleRCA, BARO trượt vì nhiễu nền; BARO trượt C6 (service im lặng).
+  - Lượt tái lập: prediction 29/29 cùng sha256, lựa chọn giống hệt.
+- Ghi chú/tồn đọng: validation không phân biệt được tham số của `base-manual-auto` (cả 8 tổ hợp 4/4); rủi ro baseline mạnh chuyển sang bảng task tuần 18.
