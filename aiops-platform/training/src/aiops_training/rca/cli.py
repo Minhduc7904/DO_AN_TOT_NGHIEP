@@ -24,12 +24,16 @@ from .baselines import (
     run_baseline,
     to_result,
 )
+from .manual import DEFAULT_MANUAL_CONFIG, load_manual_config, run_manual
+from .manual import NAME as MANUAL_NAME
+from .manual import to_result as manual_result
 from .results import ResultStoreError, write_result
 
-COMMANDS = ("rca-baselines",)
+COMMANDS = ("rca-baselines", "base-manual-auto")
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    _register_manual(sub)
     parser = sub.add_parser(
         "rca-baselines", help="Baseline RCA nội bộ và ngưỡng tĩnh trên incident của một run"
     )
@@ -62,7 +66,71 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
 
 
+def _register_manual(sub: argparse._SubParsersAction) -> None:
+    parser = sub.add_parser(
+        "base-manual-auto", help="Baseline thủ công tự động trên incident của một run (E4)"
+    )
+    parser.add_argument("--incidents", type=Path, required=True, help="incidents-<detector>.json")
+    parser.add_argument("--telemetry", type=Path, required=True, help="Thư mục export của run")
+    parser.add_argument("--config", type=Path, default=DEFAULT_MANUAL_CONFIG)
+    parser.add_argument("--out-root", type=Path, required=True, help="Ví dụ results/")
+    parser.add_argument("--variant", default=MANUAL_NAME, help="Tên thư mục analysis variant")
+    parser.add_argument("--lookback-seconds", type=float)
+    parser.add_argument("--slow-threshold-ms", type=float)
+    parser.add_argument("--max-traces", type=int)
+    parser.add_argument("--confirm-votes", type=int)
+    parser.add_argument("--created-at", help="Mặc định generated_at của incident record")
+
+
+def _run_manual(args: argparse.Namespace) -> int:
+    config = load_manual_config(args.config).with_overrides(
+        lookback_seconds=args.lookback_seconds,
+        slow_threshold_ms=args.slow_threshold_ms,
+        max_traces=args.max_traces,
+        confirm_votes=args.confirm_votes,
+    )
+    record = load_incident_record(args.incidents)
+    created_at = args.created_at or record.generated_at
+    if not created_at:
+        raise BaselineError("Incident record không có generated_at: truyền --created-at")
+    for name in ("spans.parquet", "metrics.parquet"):
+        if not (args.telemetry / name).is_file():
+            raise BaselineError(f"Thiếu {args.telemetry / name}")
+    root = args.out_root / args.variant
+    timings = []
+    for incident in record.incidents:
+        started = time.perf_counter()
+        run = run_manual(incident, args.telemetry, config)
+        seconds = time.perf_counter() - started
+        result = manual_result(run, record, config, created_at)
+        write_result(result, root)
+        timings.append(
+            {
+                "incident_id": incident.incident_id,
+                "T_base_seconds": round(seconds, 4),
+                "config_ref": config.config_ref(),
+                **{
+                    key: result["operation_log"][key]
+                    for key in ("N_trace", "N_metric_query", "N_log_query")
+                },
+            }
+        )
+    if timings:
+        path = root / record.run_id / "timings.jsonl"
+        with path.open("a", encoding="utf-8") as handle:
+            for entry in timings:
+                handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    print(json.dumps({"run_id": record.run_id, "incidents": timings}, ensure_ascii=False))
+    return 0
+
+
 def dispatch(args: argparse.Namespace) -> int:
+    if args.command == "base-manual-auto":
+        try:
+            return _run_manual(args)
+        except (BaselineError, ResultStoreError) as error:
+            print(f"Lỗi: {error}", file=sys.stderr)
+            return 2
     try:
         config = load_baseline_config(args.config).with_overrides(
             lookback_seconds=args.lookback_seconds,
