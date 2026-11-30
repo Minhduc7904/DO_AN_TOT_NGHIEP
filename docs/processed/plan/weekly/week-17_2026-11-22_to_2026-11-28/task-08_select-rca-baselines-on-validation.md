@@ -77,10 +77,11 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 ## Cập nhật tiến độ
 
 - Cập nhật gần nhất: 30/11/2026 — chấm và chọn xong (báo cáo [rca-baseline-validation-report-v1](../../../architecture/rca-baseline-validation-report-v1.md)):
-  - Lệnh `select-rca-baselines` (`aiops-platform/training/src/aiops_training/evaluation/rca_selection/`), ledger 68 dòng ở `evaluations/rca-validation-v1/`; lần chấm đầu tiên 11:32 UTC, sau merge commit `6229cd6` của PR #121.
+  - Lệnh `select-rca-baselines` (`aiops-platform/training/src/aiops_training/evaluation/rca_selection/`), ledger 69 dòng ở `evaluations/rca-validation-v1/` (dòng 69 là bước graph chạy lại trên commit sạch); lần chấm đầu tiên 11:32 UTC, sau merge commit `6229cd6` của PR #121.
   - 27 tổ hợp và hai mốc, mỗi tổ hợp một lần trên incident fused của `detector-e1.v1`; anomalies sinh lại trùng sha256 incident record tuần 16.
   - Chọn mặc định ở 6/7 baseline; SimpleRCA chọn `k_sigma` 2. Freeze `configs/rca-e2-v1.json` (`rca-e2.v1`).
   - Top-1 end-to-end: `base-manual-auto` 4/4; Max anomaly, Graph-aware simple, Earliest anomaly, ngưỡng tĩnh, SimpleRCA 3/4; BARO 2/4; mốc hằng 1/4, ngẫu nhiên 0/4. E4 của `base-manual-auto`: 3–5 artifact, đúng từ artifact thứ 3.
   - Error analysis: C3 (owner `ai-worker`/`ai`) làm trượt bốn baseline dựa trên điểm bất thường; SimpleRCA, BARO trượt vì nhiễu nền; BARO trượt C6 (service im lặng).
   - Lượt tái lập: prediction 29/29 cùng sha256, lựa chọn giống hệt.
+  - Test 14 ca cho runner (tổng 355 test), ruff sạch. Review bằng agent riêng: không có lỗi làm sai số đã chấm (không chấm lại); lỗi báo cáo và các chỗ yếu của ledger đã sửa.
 - Ghi chú/tồn đọng: validation không phân biệt được tham số của `base-manual-auto` (cả 8 tổ hợp 4/4); rủi ro baseline mạnh chuyển sang bảng task tuần 18.
