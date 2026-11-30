@@ -242,6 +242,8 @@ class Incident:
     #: Onset ước lượng chỉ từ episode đã mở tới `detected_at` (xem `causal_start`).
     estimated_start_time: datetime
     symptom: dict[str, Any]
+    #: `resolved_at` của incident record (có thể sau `detected_at` của incident khác).
+    resolved_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -305,6 +307,7 @@ def causal_incident(item: dict[str, Any]) -> Incident:
         detected_at=detected,
         estimated_start_time=start,
         symptom=symptom,
+        resolved_at=parse_utc(item["resolved_at"]) if item.get("resolved_at") else None,
     )
 
 

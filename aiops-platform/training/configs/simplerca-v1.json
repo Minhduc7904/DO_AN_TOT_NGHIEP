@@ -18,17 +18,20 @@
       "exception",
       "fail",
       "timeout"
-    ]
+    ],
+    "min_trace_spans": 5
   },
   "inputs": {
     "incident": "Incident record của detector nuôi RCA: cửa sổ [onset − lookback_seconds, detected_at] (onset từ episode đã mở tới detected_at); không dùng điểm bất thường",
-    "metrics": "Bảng feature 30 s (features-w30: service_windows, edge_windows, queue_windows; giá trị thô, không dùng bảng _z) đã lọc nhiễu noise.v1",
+    "metrics": "Bảng feature 30 s (features-w30: service_windows, edge_windows, queue_windows; giá trị thô, không dùng bảng _z) đã lọc nhiễu noise.v1; CLI kiểm window_s = 30, noise_filter_version = noise.v1, run_id của features-manifest.json, và ghi sha256 của ba bảng",
     "traces": "spans.parquet của export (trace nhiễu đã bỏ ở export)",
-    "logs": "logs.parquet của export (log probe đã bỏ ở export)"
+    "logs": "logs.parquet của export (log probe đã bỏ ở export)",
+    "feature_window_s": 30,
+    "noise_filter_version": "noise.v1"
   },
   "rules": {
-    "reference": "Đoạn tham chiếu = [đầu cửa sổ phân tích − reference_seconds, đầu cửa sổ phân tích), chỉ phần không warmup của run. Ngắn hơn reference_seconds thì dùng phần có, ghi reference.truncated = true và độ dài thật (không âm thầm rút ngắn); ngắn hơn min_reference_seconds thì verdict insufficient_evidence",
-    "metric": "Mỗi chuỗi metric (service × cột metric của service_windows; cạnh × cột của edge_windows quy về bên gọi; hàng đợi × cột của queue_windows quy về worker tiêu thụ) cảnh báo một lần nếu có cửa sổ trong cửa sổ phân tích thỏa luật: 3sigma = |x − mean_ref| > k_sigma × std_ref (std quần thể; std = 0 thì mọi giá trị khác mean là vượt); p95 = x > P95_ref (nội suy tuyến tính); either = một trong hai (công thức của protocol mục 15.2.1). Chuỗi không có giá trị nào ở đoạn tham chiếu hoặc ở cửa sổ phân tích thì không cảnh báo",
+    "reference": "Đoạn tham chiếu = [đầu cửa sổ phân tích − reference_seconds, đầu cửa sổ phân tích), bỏ phần warmup và bỏ khoảng [onset, resolved_at] của các incident phát hiện trước incident đang xét trong cùng incident record (chưa kết thúc thì tới detected_at). Độ dài thật nhỏ hơn reference_seconds thì ghi reference.truncated = true và độ dài thật (không âm thầm rút ngắn); nhỏ hơn min_reference_seconds thì verdict insufficient_evidence",
+    "metric": "Một cảnh báo cho mỗi metric của service (owner × bảng × cột; cạnh của edge_windows quy về bên gọi, hàng đợi của queue_windows về worker tiêu thụ; nhiều thực thể cùng cột chỉ tính một cảnh báo) nếu có thực thể và cửa sổ trong cửa sổ phân tích thỏa luật: 3sigma = |x − mean_ref| > k_sigma × std_ref (std quần thể; std = 0 thì mọi giá trị khác mean là vượt); p95 = x > P95_ref (nội suy tuyến tính); either = một trong hai (công thức của protocol mục 15.2.1). Chuỗi không có giá trị ở đoạn tham chiếu hoặc ở cửa sổ phân tích thì không cảnh báo",
     "metric_columns": {
       "service_windows": [
         "request_rate",
@@ -54,17 +57,23 @@
         "consumers"
       ]
     },
-    "trace": "Một cảnh báo khi P95 thời lượng span SERVER/CONSUMER của service kết thúc trong cửa sổ phân tích >= m × P95 cùng loại ở đoạn tham chiếu; không có span ở một trong hai đoạn thì không cảnh báo",
+    "trace": "Một cảnh báo khi P95 thời lượng span SERVER/CONSUMER của service kết thúc trong cửa sổ phân tích >= m × P95 cùng loại ở đoạn tham chiếu (không gồm khoảng incident trước); mỗi đoạn cần ít nhất min_trace_spans span, không thì không cảnh báo. Evidence là span chậm nhất của service trong cửa sổ",
     "log": "Một cảnh báo khi số log của service trong cửa sổ phân tích có level, event hoặc message chứa một từ khóa (không phân biệt hoa thường) >= log_threshold",
-    "score": "Tổng số cảnh báo của service (gateway và hạ tầng không là candidate); hòa theo tie-break service-candidates.v1"
+    "score": "Tổng số cảnh báo của service (gateway và hạ tầng không là candidate); hòa theo tie-break service-candidates.v1",
+    "silent": "Service có cửa sổ telemetry_silent (nhịp tim CPU không tăng; feature pipeline để mọi metric rỗng) trong cửa sổ phân tích nhận một cảnh báo: metric biến mất là tín hiệu bất thường (ví dụ service bị dừng, C6)"
   },
   "deviations_from_paper": [
-    "Bài (mục 3.1.2) chỉ nêu ví dụ 'such as the 3-sigma rule or the 95th percentile (P95)' cho metric; bản cài dùng công thức của protocol (một trong hai, metric_rule = either), có tùy chọn 3sigma hoặc p95",
-    "Bài không nêu độ dài và vị trí đoạn tham chiếu ('historical data', 'normal-period baseline'); bản cài dùng đoạn ngay trước cửa sổ phân tích trong cùng run, độ dài theo không gian của protocol",
-    "Bài không nêu danh sách metric; bản cài dùng mọi cột metric của bảng feature 30 s (đã lọc nhiễu), quy về service theo service.name; tín hiệu trace và log của bảng feature không dùng ở phần metric vì đã có luật trace và log riêng",
-    "Bài nêu từ khóa log là ví dụ (ERROR, FAIL, EXCEPTION) và ngưỡng đếm 'predefined' không có giá trị; bản cài thêm 'timeout' theo protocol và dùng ngưỡng 1",
-    "Bài không nêu cách đếm cảnh báo theo thời gian; bản cài tính mỗi chuỗi tối đa một cảnh báo trong cửa sổ phân tích (không cộng theo số cửa sổ, để cửa sổ dài không thổi phồng điểm)",
+    "Bài (mục 3.1.2) chỉ nêu ví dụ 'such as the 3-sigma rule or the 95th percentile (P95)' và cảnh báo khi giá trị 'exceeds this threshold' (một phía, giá trị hiện tại); bản cài dùng công thức của protocol mục 15.2.1: |x − mean| hai phía hoặc x > P95 (metric_rule = either; tùy chọn 3sigma, p95), và cảnh báo nếu bất kỳ cửa sổ nào trong cửa sổ phân tích (khoảng 7 cửa sổ 30 s chồng nhau) vượt",
+    "Bài không nêu độ dài và vị trí đoạn tham chiếu ('historical data', 'normal-period baseline'); bản cài dùng đoạn ngay trước cửa sổ phân tích trong cùng run, độ dài theo không gian của protocol, bỏ warmup và khoảng của incident trước đó",
+    "Bài không nêu danh sách metric ('for each service metric'); bản cài dùng mọi cột metric của bảng feature 30 s (đã lọc nhiễu), quy về service theo service.name, mỗi (service, bảng, cột) tối đa một cảnh báo; tín hiệu trace và log của bảng feature không dùng ở phần metric vì đã có luật trace và log riêng",
+    "Bài không nói cách xử lý metric thiếu; bản cài tính service im lặng (telemetry_silent) là một cảnh báo, để service bị dừng (không còn metric, span, log) vẫn có tín hiệu",
+    "Bài tính P95 latency 'from its traces'; bản cài dùng span SERVER/CONSUMER (độ trễ của chính service), gán theo thời điểm kết thúc, cần ít nhất min_trace_spans = 5 span mỗi đoạn",
+    "Bài nêu từ khóa log là ví dụ (ERROR, FAIL, EXCEPTION) và ngưỡng đếm 'predefined' không có giá trị; bản cài thêm 'timeout' theo protocol, so khớp không phân biệt hoa thường trên level, event, message, ngưỡng 1",
     "Bài không nêu cách phân xử hòa; bản cài theo tie-break mục 18.1",
     "Không tìm thấy mã nguồn SimpleRCA công khai trong bài (mục 9 chỉ hứa công bố); đối chiếu dựa trên văn bản arXiv v2"
+  ],
+  "known_limitations": [
+    "Nhiễu nền: trên run khỏe, luật either cho khoảng 20–30 cảnh báo metric mỗi cửa sổ 70 s (đo trên pilot, trước khi gộp theo service-cột); service nhiều metric (course, media, worker) có điểm nền cao hơn; memory_usage tăng dần nên hay vượt P95. Đây là tính chất của luật đơn giản, báo nguyên trạng",
+    "Một cảnh báo cho mỗi metric bất kể độ lệch: service có nhiều metric lệch nhẹ có thể vượt service có một metric lệch mạnh"
   ]
 }

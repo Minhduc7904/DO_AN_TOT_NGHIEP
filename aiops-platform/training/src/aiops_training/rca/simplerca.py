@@ -2,13 +2,17 @@
 
 Luật cảnh báo đơn giản trên ba modality, xếp service theo **số cảnh báo**:
 
-- metric: mỗi chuỗi metric cảnh báo một lần nếu trong cửa sổ phân tích có giá trị lệch khỏi đoạn
-  tham chiếu (`|x − mean| > k_sigma × std` và/hoặc `x > P95`, theo `metric_rule`);
+- metric: mỗi metric của service (service × bảng × cột; cạnh quy về bên gọi, hàng đợi về worker)
+  cảnh báo một lần nếu trong cửa sổ phân tích có giá trị lệch khỏi đoạn tham chiếu
+  (`|x − mean| > k_sigma × std` và/hoặc `x > P95`, theo `metric_rule`); service im lặng
+  (`telemetry_silent`) trong cửa sổ phân tích là một cảnh báo;
 - trace: P95 thời lượng span SERVER/CONSUMER của service ≥ `m` × P95 ở đoạn tham chiếu;
 - log: số log chứa từ khóa lỗi ≥ `log_threshold`.
 
-Đoạn tham chiếu là phần khỏe (không warmup) ngay trước cửa sổ phân tích trong cùng run; cửa sổ phân
-tích lấy từ incident của detector (`[onset − lookback, detected_at]`), không dùng thời điểm bắt đầu fault (ground truth).
+Đoạn tham chiếu là phần ngay trước cửa sổ phân tích trong cùng run, bỏ warmup và bỏ khoảng của các
+incident trước đó (do detector khai báo); cửa sổ phân
+tích lấy từ incident của detector (`[onset − lookback, detected_at]`), không dùng thời điểm bắt
+đầu fault (ground truth).
 Chỗ khác bài gốc ghi ở `configs/simplerca-v1.json` (`deviations_from_paper`).
 """
 
@@ -63,6 +67,9 @@ class SimpleRcaConfig:
     log_threshold: int
     log_keywords: tuple[str, ...]
     metric_columns: dict[str, tuple[str, ...]]
+    min_trace_spans: int = 5
+    feature_window_s: int = 30
+    noise_filter_version: str = "noise.v1"
 
     def parameters(self) -> dict[str, Any]:
         return {
@@ -74,6 +81,9 @@ class SimpleRcaConfig:
             "metric_rule": self.metric_rule,
             "log_threshold": self.log_threshold,
             "log_keywords": list(self.log_keywords),
+            "min_trace_spans": self.min_trace_spans,
+            "feature_window_s": self.feature_window_s,
+            "noise_filter_version": self.noise_filter_version,
         }
 
     def lineage(self) -> dict[str, str]:
@@ -102,6 +112,8 @@ class SimpleRcaConfig:
             raise BaselineError(f"metric_rule phải thuộc {METRIC_RULES}")
         if not 0 < self.min_reference_seconds <= self.reference_seconds:
             raise BaselineError("0 < min_reference_seconds <= reference_seconds")
+        if self.min_trace_spans < 1:
+            raise BaselineError("min_trace_spans phải >= 1")
         if self.lookback_seconds < 0 or self.log_threshold < 1 or not self.log_keywords:
             raise BaselineError("lookback_seconds >= 0, log_threshold >= 1, có từ khóa log")
 
@@ -127,6 +139,9 @@ def load_simplerca_config(path: Path = DEFAULT_SIMPLERCA_CONFIG) -> SimpleRcaCon
         metric_columns={
             table: tuple(columns) for table, columns in data["rules"]["metric_columns"].items()
         },
+        min_trace_spans=int(params["min_trace_spans"]),
+        feature_window_s=int(data["inputs"]["feature_window_s"]),
+        noise_filter_version=data["inputs"]["noise_filter_version"],
     )
     config.validate()
     return config
@@ -173,10 +188,42 @@ class Windows:
     reference_end: datetime
     reference_seconds: float
     truncated: bool
+    #: Khoảng của incident trước đó (detector khai báo) bị loại khỏi đoạn tham chiếu.
+    excluded: tuple[tuple[datetime, datetime], ...] = ()
+
+    def in_reference(self, start: datetime, end: datetime) -> bool:
+        return (
+            self.reference_start <= start
+            and end <= self.reference_end
+            and not any(start < high and low < end for low, high in self.excluded)
+        )
+
+    def in_analysis(self, start: datetime, end: datetime) -> bool:
+        return self.analysis_start <= start and end <= self.end
 
 
-def windows(incident: Incident, features_dir: Path, config: SimpleRcaConfig) -> Windows:
-    """Cửa sổ phân tích và đoạn tham chiếu; đoạn tham chiếu chỉ gồm cửa sổ feature không warmup."""
+def prior_incidents(
+    incident: Incident, others: tuple[Incident, ...]
+) -> tuple[tuple[datetime, datetime], ...]:
+    """Khoảng `[onset, resolved_at]` của các incident phát hiện trước incident này; incident chưa
+    kết thúc tới `detected_at` thì tính tới `detected_at` (chỉ dùng thông tin có tới lúc đó)."""
+    intervals = []
+    for other in others:
+        if other.incident_id == incident.incident_id or other.detected_at > incident.detected_at:
+            continue
+        end = other.resolved_at if other.resolved_at is not None else incident.detected_at
+        intervals.append((other.estimated_start_time, min(end, incident.detected_at)))
+    return tuple(sorted(intervals))
+
+
+def windows(
+    incident: Incident,
+    features_dir: Path,
+    config: SimpleRcaConfig,
+    others: tuple[Incident, ...] = (),
+) -> Windows:
+    """Cửa sổ phân tích và đoạn tham chiếu: `reference_seconds` ngay trước cửa sổ phân tích, chỉ
+    phần không warmup, bỏ khoảng của incident trước đó; độ dài thật ghi ở `reference_seconds`."""
     start = incident.estimated_start_time - timedelta(seconds=config.lookback_seconds)
     desired = start - timedelta(seconds=config.reference_seconds)
     table = pq.read_table(
@@ -189,42 +236,59 @@ def windows(incident: Incident, features_dir: Path, config: SimpleRcaConfig) -> 
     ]
     earliest = min(healthy) if healthy else start
     reference_start = max(desired, earliest)
+    excluded = prior_incidents(incident, others)
     seconds = max(0.0, (start - reference_start).total_seconds())
+    for low, high in _merge(excluded):
+        overlap = (min(high, start) - max(low, reference_start)).total_seconds()
+        seconds -= max(0.0, overlap)
     return Windows(
         analysis_start=start,
         end=incident.detected_at,
         reference_start=reference_start,
         reference_end=start,
-        reference_seconds=seconds,
-        truncated=reference_start > desired,
+        reference_seconds=max(0.0, seconds),
+        truncated=seconds < config.reference_seconds,
+        excluded=excluded,
     )
+
+
+def _merge(intervals: tuple[tuple[datetime, datetime], ...]) -> list[tuple[datetime, datetime]]:
+    merged: list[tuple[datetime, datetime]] = []
+    for low, high in sorted(intervals):
+        if merged and low <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], high))
+        else:
+            merged.append((low, high))
+    return merged
 
 
 def _metric_series(
     features_dir: Path, config: SimpleRcaConfig, span: Windows
-) -> dict[tuple[str, str, str], dict[str, list[tuple[datetime, float]]]]:
-    """(bảng, thực thể, cột) → {"reference": [...], "window": [...]} các giá trị không rỗng."""
-    series: dict[tuple[str, str, str], dict[str, list[tuple[datetime, float]]]] = defaultdict(
+) -> tuple[dict[tuple[str, str, str, str], dict[str, list[tuple[datetime, float]]]], set[str]]:
+    """(owner, bảng, cột, thực thể) → giá trị không rỗng ở đoạn tham chiếu và cửa sổ phân tích;
+    kèm tập service im lặng (`telemetry_silent`) trong cửa sổ phân tích."""
+    series: dict[tuple[str, str, str, str], dict[str, list[tuple[datetime, float]]]] = defaultdict(
         lambda: {"reference": [], "window": []}
     )
+    silent: set[str] = set()
     for table_name, columns in config.metric_columns.items():
         path = features_dir / f"{table_name}.parquet"
         if not path.is_file():
             continue
         keys = _ENTITY[table_name]
+        extra = ["telemetry_silent"] if table_name == "service_windows" else []
         rows = pq.read_table(
-            path, columns=["window_start", "window_end", "warmup", *keys, *columns]
+            path, columns=["window_start", "window_end", "warmup", *keys, *columns, *extra]
         ).to_pylist()
         for row in rows:
             if row["warmup"]:
                 continue
-            if (
-                span.reference_start <= row["window_start"]
-                and row["window_end"] <= span.reference_end
-            ):
+            if span.in_reference(row["window_start"], row["window_end"]):
                 part = "reference"
-            elif span.analysis_start <= row["window_start"] and row["window_end"] <= span.end:
+            elif span.in_analysis(row["window_start"], row["window_end"]):
                 part = "window"
+                if row.get("telemetry_silent"):
+                    silent.add(row["service_name"])
             else:
                 continue
             entity = "|".join(str(row[key]) for key in keys)
@@ -232,15 +296,16 @@ def _metric_series(
             for column in columns:
                 value = row[column]
                 if value is not None and math.isfinite(value):
-                    series[(table_name, f"{owner}\t{entity}", column)][part].append(
+                    series[(owner, table_name, column, entity)][part].append(
                         (row["window_start"], float(value))
                     )
-    return series
+    return series, silent
 
 
-def _entry_p95(spans_path: Path, start: datetime, end: datetime) -> dict[str, float]:
+def _entry_spans(spans_path: Path, start: datetime, end: datetime) -> list[dict[str, Any]]:
     table = pq.read_table(
-        spans_path, columns=["service_name", "span_kind", "duration_ms", "end_time"]
+        spans_path,
+        columns=["service_name", "span_kind", "duration_ms", "end_time", "trace_id", "span_id"],
     )
     end_ns = table.column("end_time").cast(pa.int64())
     lower = int(start.timestamp() * 1e9)
@@ -249,11 +314,25 @@ def _entry_p95(spans_path: Path, start: datetime, end: datetime) -> dict[str, fl
         pc.and_(pc.greater_equal(end_ns, lower), pc.less(end_ns, upper)),
         pc.is_in(table.column("span_kind"), value_set=pa.array(list(_ENTRY_KINDS))),
     )
+    return [
+        row
+        for row in table.filter(mask).to_pylist()
+        if row["duration_ms"] is not None and math.isfinite(row["duration_ms"])
+    ]
+
+
+def _p95_by_service(
+    rows: list[dict[str, Any]], minimum: int, keep=lambda row: True
+) -> dict[str, float]:
     durations: dict[str, list[float]] = defaultdict(list)
-    for row in table.filter(mask).select(["service_name", "duration_ms"]).to_pylist():
-        if row["duration_ms"] is not None:
+    for row in rows:
+        if keep(row):
             durations[row["service_name"]].append(float(row["duration_ms"]))
-    return {service: percentile(values, 0.95) for service, values in durations.items()}
+    return {
+        service: percentile(values, 0.95)
+        for service, values in durations.items()
+        if len(values) >= minimum
+    }
 
 
 def _log_hits(
@@ -292,19 +371,27 @@ class SimpleRcaRun:
 
 
 def run_simplerca(
-    incident: Incident, telemetry_dir: Path, features_dir: Path, config: SimpleRcaConfig
+    incident: Incident,
+    telemetry_dir: Path,
+    features_dir: Path,
+    config: SimpleRcaConfig,
+    others: tuple[Incident, ...] = (),
 ) -> SimpleRcaRun:
-    span = windows(incident, features_dir, config)
+    span = windows(incident, features_dir, config, others)
     run = SimpleRcaRun(incident=incident, windows=span)
     if span.reference_seconds < config.min_reference_seconds:
         run.insufficient = True
         return run
     candidates = set(config.candidates.order)
-    for (table, entity, column), parts in sorted(
-        _metric_series(features_dir, config, span).items()
-    ):
-        owner = entity.split("\t", 1)[0]
-        if owner not in candidates:
+    series, silent = _metric_series(features_dir, config, span)
+    for service in sorted(silent & candidates):
+        run.alerts[service].append(
+            {"modality": "metrics", "signal": "telemetry_silent", "entity": service, "value": None}
+        )
+    # Một cảnh báo cho mỗi metric của service (owner × bảng × cột), dù có nhiều thực thể.
+    seen: set[tuple[str, str, str]] = set()
+    for (owner, table, column, entity), parts in sorted(series.items()):
+        if owner not in candidates or (owner, table, column) in seen:
             continue
         hit, value = metric_alert(
             [value for _, value in parts["reference"]],
@@ -312,20 +399,31 @@ def run_simplerca(
             config,
         )
         if hit:
+            seen.add((owner, table, column))
             run.alerts[owner].append(
                 {
                     "modality": "metrics",
                     "table": table,
-                    "entity": entity.split("\t", 1)[1],
+                    "entity": entity,
                     "signal": column,
                     "value": value,
                 }
             )
-    spans = telemetry_dir / "spans.parquet"
-    reference = _entry_p95(spans, span.reference_start, span.reference_end)
-    current = _entry_p95(spans, span.analysis_start, span.end)
+    rows = _entry_spans(telemetry_dir / "spans.parquet", span.reference_start, span.end)
+    reference = _p95_by_service(
+        rows,
+        config.min_trace_spans,
+        lambda row: span.reference_start <= _end(row) < span.reference_end
+        and span.in_reference(_end(row), _end(row)),
+    )
+    current_rows = [row for row in rows if span.analysis_start <= _end(row) < span.end]
+    current = _p95_by_service(current_rows, config.min_trace_spans)
     for service in sorted(candidates & set(reference) & set(current)):
         if reference[service] > 0 and current[service] >= config.m * reference[service]:
+            slowest = max(
+                (row for row in current_rows if row["service_name"] == service),
+                key=lambda row: (row["duration_ms"], row["span_id"] or ""),
+            )
             run.alerts[service].append(
                 {
                     "modality": "traces",
@@ -333,11 +431,12 @@ def run_simplerca(
                     "entity": service,
                     "value": current[service],
                     "reference": reference[service],
+                    "trace_id": slowest["trace_id"],
+                    "span_id": slowest["span_id"],
                 }
             )
-    for service, logs in sorted(
-        _log_hits(telemetry_dir / "logs.parquet", span.analysis_start, span.end, config).items()
-    ):
+    hits = _log_hits(telemetry_dir / "logs.parquet", span.analysis_start, span.end, config)
+    for service, logs in sorted(hits.items()):
         if service in candidates and len(logs) >= config.log_threshold:
             first = logs[0]
             run.alerts[service].append(
@@ -353,14 +452,40 @@ def run_simplerca(
     return run
 
 
+def _end(row: dict[str, Any]) -> datetime:
+    return row["end_time"]
+
+
 def ranking(run: SimpleRcaRun, candidates: CandidateSet) -> list[tuple[str, float]]:
     scores = {service: float(len(run.alerts.get(service, []))) for service in candidates.order}
     order = sorted(candidates.order, key=lambda s: (-scores[s], candidates.position(s)))
     return [(service, scores[service]) for service in order]
 
 
+#: Thứ tự trình bày evidence: tín hiệu ít và mạnh trước (im lặng, trace, log), metric sau.
+_EVIDENCE_ORDER = {"telemetry_silent": 0, "entry_span_p95_ms": 1, "error_keyword_count": 2}
+
+
 def _evidence(alert: dict[str, Any], service: str, span: Windows) -> dict[str, Any]:
     window = {"start": _iso(span.analysis_start), "end": _iso(span.end)}
+    if alert["signal"] == "telemetry_silent":
+        return {
+            "kind": "metric",
+            "service": service,
+            "metric": "telemetry_silent",
+            "labels": {"entity": service, "modality": "metrics"},
+            "window": window,
+            "summary": f"{service} im lặng (nhịp tim CPU không tăng) trong cửa sổ",
+        }
+    if alert["modality"] == "traces":
+        return {
+            "kind": "trace",
+            "service": service,
+            "trace_id": alert["trace_id"],
+            "span_id": alert["span_id"],
+            "summary": f"P95 span SERVER/CONSUMER {alert['value']:.0f} ms, tham chiếu "
+            f"{alert['reference']:.0f} ms (span chậm nhất làm ví dụ)",
+        }
     if alert["modality"] == "logs":
         return {
             "kind": "log",
@@ -429,7 +554,11 @@ def to_result(
                 "mechanism": None,
                 "propagation_path": [],
                 "evidence": [
-                    _evidence(alert, service, span) for alert in run.alerts.get(service, [])[:3]
+                    _evidence(alert, service, span)
+                    for alert in sorted(
+                        run.alerts.get(service, []),
+                        key=lambda item: _EVIDENCE_ORDER.get(item["signal"], 3),
+                    )[:3]
                 ],
             }
             for position, (service, score) in enumerate(ranking(run, config.candidates))

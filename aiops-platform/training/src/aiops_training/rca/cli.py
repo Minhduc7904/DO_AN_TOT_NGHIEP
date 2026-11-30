@@ -181,17 +181,31 @@ def _run_simplerca(args: argparse.Namespace) -> int:
     manifest = features / "features-manifest.json"
     if not manifest.is_file():
         raise BaselineError(f"Thiếu {manifest}: chạy features --window-s 30 trước")
-    feature_run = json.loads(manifest.read_text(encoding="utf-8")).get("run_id")
+    feature_manifest = json.loads(manifest.read_text(encoding="utf-8"))
+    feature_run = feature_manifest.get("run_id")
     if feature_run != record.run_id:
         raise BaselineError(f"Feature của {feature_run}, incident của {record.run_id}: khác run")
+    if feature_manifest.get("window_s") != config.feature_window_s or (
+        feature_manifest.get("noise_filter_version") != config.noise_filter_version
+    ):
+        raise BaselineError(
+            f"{features}: cần feature {config.feature_window_s} s, {config.noise_filter_version} "
+            f"(có {feature_manifest.get('window_s')} s, "
+            f"{feature_manifest.get('noise_filter_version')})"
+        )
     inputs = {
         "telemetry": telemetry,
         "features_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        "features_sha256": {
+            name: hashlib.sha256((features / f"{name}.parquet").read_bytes()).hexdigest()
+            for name in ("service_windows", "edge_windows", "queue_windows")
+            if (features / f"{name}.parquet").is_file()
+        },
     }
     root = args.out_root / args.variant
     summary = []
     for incident in record.incidents:
-        run = run_simplerca(incident, args.telemetry, features, config)
+        run = run_simplerca(incident, args.telemetry, features, config, record.incidents)
         result = simplerca_result(run, record, config, created_at, inputs)
         write_result(result, root)
         summary.append(

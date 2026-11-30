@@ -74,7 +74,10 @@ SERVICE_COLUMNS = (
 
 
 def write_features(
-    directory: Path, series: dict[tuple[str, str], list[float | None]], warmup_s=360
+    directory: Path,
+    series: dict[tuple[str, str], list[float | None]],
+    warmup_s=360,
+    silent: dict[str, range] | None = None,
 ):
     """service_windows (cửa sổ 30 s, bước 15 s từ T0): {(service, cột): giá trị theo cửa sổ}."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -90,6 +93,7 @@ def write_features(
                 "window_end": start + timedelta(seconds=30),
                 "warmup": 15 * index < warmup_s,
                 "service_name": service,
+                "telemetry_silent": index in (silent or {}).get(service, ()),
             }
             for column in SERVICE_COLUMNS:
                 values = series.get((service, column))
@@ -102,6 +106,7 @@ def write_features(
             ("window_end", pa.timestamp("ns", tz="UTC")),
             ("warmup", pa.bool_()),
             ("service_name", pa.string()),
+            ("telemetry_silent", pa.bool_()),
             *((column, pa.float64()) for column in SERVICE_COLUMNS),
         ]
     )
@@ -110,7 +115,8 @@ def write_features(
         directory / "service_windows.parquet",
     )
     (directory / "features-manifest.json").write_text(
-        json.dumps({"run_id": "run-graph"}), encoding="utf-8"
+        json.dumps({"run_id": "run-graph", "window_s": 30, "noise_filter_version": "noise.v1"}),
+        encoding="utf-8",
     )
     return directory
 
@@ -181,11 +187,11 @@ def _scenario(tmp_path: Path):
         },
     )
     traces = []
-    for at in (600.0, 700.0, 800.0, 900.0):  # tham chiếu: SERVER của media 0,1 s
+    for at in (600.0, 650.0, 700.0, 800.0, 900.0, 950.0):  # tham chiếu: SERVER media 0,1 s
         trace = Trace(at=at)
         trace.span("media", "server", end_offset=0.1)
         traces.append(trace)
-    for at in (1100.0, 1150.0):  # cửa sổ phân tích: 0,5 s ≥ 3 × 0,1 s
+    for at in (1100.0, 1110.0, 1120.0, 1150.0, 1160.0):  # 0,5 s ≥ 3 × 0,1 s
         trace = Trace(at=at)
         trace.span("media", "server", end_offset=0.5)
         traces.append(trace)
@@ -227,7 +233,6 @@ def test_alerts_ranking_and_result(tmp_path, config):
     assert result["ranking"][0]["score"] == 2.0 and result["ranking"][2]["score"] == 0.0
     log_evidence = [e for e in result["ranking"][0]["evidence"] if e["kind"] == "log"]
     assert log_evidence[0]["trace_id"] == "ab" * 16
-    assert result["model"]["inputs"]["x"] == 1
     # m = 6: 0,5 s < 6 × 0,1 s nên mất cảnh báo trace của media.
     strict = run_simplerca(incident(), telemetry, features, config.with_overrides(m=6.0))
     assert sorted(a["modality"] for a in strict.alerts["media"]) == ["metrics"]
@@ -278,10 +283,166 @@ def test_cli_runs_and_rejects_other_run(tmp_path, capsys):
             encoding="utf-8"
         )
     )
-    assert result["model"]["name"] == "simplerca"
+    assert set(result["model"]["inputs"]["features_sha256"]) == {"service_windows"}
     assert len(result["model"]["inputs"]["features_manifest_sha256"]) == 64
     (features / "features-manifest.json").write_text(
         json.dumps({"run_id": "other"}), encoding="utf-8"
     )
     assert main([*args[:-2], "--out-root", str(tmp_path / "r2")]) == 2
     assert "khác run" in capsys.readouterr().err
+
+
+# --- Các ca do review bổ sung ------------------------------------------------------------------
+
+
+def _edge_queue_tables(directory: Path) -> None:
+    """edge_windows của course (hai cạnh) và queue_windows của media-worker, 100 cửa sổ."""
+
+    def table(name: str, keys: dict[str, list], columns: dict[str, list]) -> None:
+        rows = len(next(iter(columns.values())))
+        base = {
+            "run_id": ["run-graph"] * rows,
+            "window_start": [T0 + timedelta(seconds=15 * (i % 100)) for i in range(rows)],
+            "window_end": [T0 + timedelta(seconds=15 * (i % 100) + 30) for i in range(rows)],
+            "warmup": [15 * (i % 100) < 360 for i in range(rows)],
+        }
+        pq.write_table(pa.table({**base, **keys, **columns}), directory / f"{name}.parquet")
+
+    calm = [0.01 + 0.001 * (i % 3) for i in range(100)]
+    spike = [*calm[:70], *([0.9] * 9), *calm[79:]]
+    empty = [None] * 200
+    table(
+        "edge_windows",
+        {
+            "caller_service": ["course"] * 200,
+            "dependency_identity": ["course-postgres"] * 100 + ["course-media"] * 100,
+        },
+        {
+            "error_ratio": spike + spike,  # hai cạnh cùng cột: một cảnh báo
+            "call_count": pa.array(empty, pa.float64()),
+            "timeout_ratio": pa.array(empty, pa.float64()),
+            "duration_mean": pa.array(empty, pa.float64()),
+            "duration_p95": pa.array(empty, pa.float64()),
+            "duration_p99": pa.array(empty, pa.float64()),
+        },
+    )
+    table(
+        "queue_windows",
+        {"consumer_service": ["media-worker"] * 100, "queue": ["media-worker--x-v1"] * 100},
+        {
+            "messages_ready": [*[1.0 + (i % 2) for i in range(70)], *([50.0] * 30)],
+            "messages_unacked": pa.array([None] * 100, pa.float64()),
+            "consumers": pa.array([None] * 100, pa.float64()),
+        },
+    )
+
+
+def test_edge_and_queue_attribution_one_alert_per_service_metric(tmp_path, config):
+    features = write_features(tmp_path / "f", {("identity", "request_rate"): [5.0] * 100})
+    _edge_queue_tables(features)
+    telemetry = _write_artifact(tmp_path / "t", [], [])
+    run = run_simplerca(incident(), telemetry, features, config)
+    signals = {
+        service: [(alert.get("table"), alert["signal"]) for alert in alerts]
+        for service, alerts in run.alerts.items()
+    }
+    assert signals == {
+        "course": [("edge_windows", "error_ratio")],
+        "media-worker": [("queue_windows", "messages_ready")],
+    }
+
+
+def test_silent_service_is_an_alert(tmp_path, config):
+    features = write_features(
+        tmp_path / "f",
+        {("identity", "request_rate"): [5.0] * 100, ("course", "request_rate"): [5.0] * 100},
+        silent={"identity": range(72, 100)},  # im lặng trong cửa sổ phân tích
+    )
+    telemetry = _write_artifact(tmp_path / "t", [], [])
+    run = run_simplerca(incident(), telemetry, features, config)
+    assert [alert["signal"] for alert in run.alerts["identity"]] == ["telemetry_silent"]
+    result = to_result(run, record(), config, "2026-11-30T12:00:00Z", {})
+    assert result["ranking"][0]["candidate"]["service"] == "identity"
+    assert result["ranking"][0]["evidence"][0]["metric"] == "telemetry_silent"
+
+
+def _iso(offset: float) -> str:
+    return (T0 + timedelta(seconds=offset)).isoformat().replace("+00:00", "Z")
+
+
+def test_reference_excludes_prior_incident(tmp_path, config):
+    features = write_features(tmp_path / "f", {("course", "error_rate"): [0.0] * 100})
+    prior = causal_incident(
+        {
+            "incident_id": "inc-0",
+            "detected_at": _iso(700),
+            "estimated_start_time": _iso(600),
+            "resolved_at": _iso(800),
+        }
+    )
+    later = causal_incident(
+        {"incident_id": "inc-2", "detected_at": _iso(1300), "estimated_start_time": _iso(1250)}
+    )
+    span = windows(incident(), features, config, (prior, incident(), later))
+    # Tham chiếu [450, 1050) bỏ [600, 800]: còn 400 s; incident phát hiện sau không ảnh hưởng.
+    assert span.reference_seconds == 400.0 and span.truncated
+    assert span.excluded == ((T0 + timedelta(seconds=600), T0 + timedelta(seconds=800)),)
+    assert not span.in_reference(T0 + timedelta(seconds=690), T0 + timedelta(seconds=720))
+    assert span.in_reference(T0 + timedelta(seconds=900), T0 + timedelta(seconds=930))
+
+
+def test_trace_rule_needs_min_spans_and_ignores_client_spans(tmp_path, config):
+    features = write_features(tmp_path / "f", {("media", "request_rate"): [5.0] * 100})
+    traces = []
+    for at in (600.0, 700.0):  # chỉ 2 span SERVER tham chiếu < min_trace_spans 5
+        trace = Trace(at=at)
+        trace.span("media", "server", end_offset=0.1)
+        traces.append(trace)
+    for at in (1100.0, 1150.0, 1160.0, 1170.0, 1180.0):
+        trace = Trace(at=at)
+        trace.span("media", "client", None, identity="media-minio", end_offset=5.0)
+        traces.append(trace)
+    telemetry = _write_artifact(tmp_path / "t", traces, [])
+    run = run_simplerca(incident(), telemetry, features, config)
+    assert "media" not in run.alerts
+    loose = run_simplerca(incident(), telemetry, features, config.with_overrides(min_trace_spans=1))
+    assert "media" not in loose.alerts  # span CLIENT không tính vào độ trễ của service
+
+
+def test_cli_rejects_wrong_feature_window(tmp_path, capsys):
+    telemetry, features = _scenario(tmp_path)
+    (features / "features-manifest.json").write_text(
+        json.dumps({"run_id": "run-graph", "window_s": 60, "noise_filter_version": "noise.v1"}),
+        encoding="utf-8",
+    )
+    incidents = tmp_path / "inc.json"
+    incidents.write_text(
+        json.dumps(
+            {
+                "run_id": "run-graph",
+                "detector": "fused",
+                "generated_at": "2026-11-30T12:00:00Z",
+                "incidents": [
+                    {
+                        "incident_id": "inc-1",
+                        "detected_at": DETECTED.isoformat().replace("+00:00", "Z"),
+                        "estimated_start_time": ONSET.isoformat().replace("+00:00", "Z"),
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    args = [
+        "simplerca",
+        "--incidents",
+        str(incidents),
+        "--telemetry",
+        str(telemetry),
+        "--features",
+        str(features),
+        "--out-root",
+        str(tmp_path / "r"),
+    ]
+    assert main(args) == 2
+    assert "cần feature 30 s" in capsys.readouterr().err
