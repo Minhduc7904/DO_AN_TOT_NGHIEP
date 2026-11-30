@@ -1,0 +1,19 @@
+{
+  "command": "aiops-training select-rca-baselines all --runs-dir <runs> --out-dir artifacts/rca-validation-v1-repro --work-dir artifacts/rca-validation-v1-repro-work; aiops-training select-rca-baselines compare --against artifacts/rca-validation-v1-repro",
+  "main_code_commit": "bcebf884e35da476541d762f37399c053d20869c",
+  "reproduction_code_commit": "4a1e3ff8810766ba8922079d4736c16774babc3d",
+  "note": "Lượt tái lập chạy sau khi commit kết quả lượt chính (configs/rca-e2-v1.json thêm vào configs/ nên code_tree khác); code baseline và runner giống nhau. So sánh: sha256 của mọi prediction <run_id>/<incident_id>.json, Top-1 và MRR của mọi tổ hợp, file lựa chọn của từng baseline. Thời gian (T_base) và graph không so.",
+  "combinations": 29,
+  "predictions_identical": true,
+  "different": [],
+  "selections_identical": true,
+  "selections": {
+    "max-anomaly": true,
+    "earliest-anomaly": true,
+    "static-threshold": true,
+    "graph-aware-simple": true,
+    "base-manual-auto": true,
+    "simplerca": true,
+    "baro": true
+  }
+}

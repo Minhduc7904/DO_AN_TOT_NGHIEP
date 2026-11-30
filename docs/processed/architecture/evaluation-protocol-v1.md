@@ -725,6 +725,8 @@ Tổng 27 tổ hợp, mỗi tổ hợp một lần chấm.
 
 **Thực thi.** PR khai báo tập này vào `main` trước lần chấm RCA đầu tiên trên validation (task-08). Mỗi tổ hợp chạy vào thư mục variant `<baseline>-r<tie_rank>`; mỗi lần chấm một dòng ở `evaluations/rca-validation-v1/ledger.jsonl` (baseline, `combination_id`, `tie_rank`, `config_ref`, sha256 tập ứng viên, detection artifact và evaluation artifact, commit). Tập này ghim sha256 của mười file config liên quan (config baseline, candidate set, owner-map, graph, detector, incident, evaluation) và sáu incident record fused của validation; test kiểm khớp file. Đổi bất kỳ giá trị khai báo hay file đã ghim sau khi tập này vào `main` phải ra `rca-candidates.v2`. Trọng số và ngưỡng của proposed ranker khai báo ở phiên bản sau (tuần 18).
 
+**Kết quả (30/11/2026, task-08 tuần 17).** 27 tổ hợp và hai mốc chấm đúng một lần mỗi tổ hợp, ghi ở ledger [`evaluations/rca-validation-v1/ledger.jsonl`](../../../aiops-platform/training/evaluations/rca-validation-v1/ledger.jsonl); lần chấm đầu tiên sau merge commit `6229cd6` của tập ứng viên. Chọn mặc định ở 6/7 baseline; SimpleRCA chọn `k_sigma` 2 (`m` 3, tham chiếu 600 s). Config đã freeze `rca-e2.v1` ([`rca-e2-v1.json`](../../../aiops-platform/training/configs/rca-e2-v1.json)). Top-1 end-to-end trên 4 fault run: `base-manual-auto` 4/4; Max anomaly, Graph-aware simple, Earliest anomaly, ngưỡng tĩnh, SimpleRCA 3/4; BARO 2/4; mốc hằng 1/4. Chi tiết và error analysis ở [rca-baseline-validation-report-v1](rca-baseline-validation-report-v1.md); lượt tái lập cho prediction giống hệt.
+
 ### 6.2. Validation
 
 Validation được phép dùng để:
