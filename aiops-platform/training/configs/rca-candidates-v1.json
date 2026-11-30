@@ -1,0 +1,283 @@
+{
+  "candidate_set_version": "rca-candidates.v1",
+  "declared_at": "2026-11-30",
+  "source": "docs/processed/architecture/evaluation-protocol-v1.md mục 6.1.4 (mục này tóm tắt; file là nguồn đầy đủ)",
+  "evidence_used": "Bài gốc (Fang et al. 2025, Pham et al. 2024), mặc định của RCAEval, catalogue cạnh của graph-v1, thiết kế ở blueprint và protocol, số đo trên 5 run pilot tuần 15 (split pilot). Không dùng số đo RCA nào của validation: chưa baseline RCA nào được chạy trên run validation khi khai báo.",
+  "disclosure": [
+    "Kết quả phát hiện trên validation (task-06 tuần 16, detection-validation-report-v1) đã công bố trước tập này. Detector nuôi RCA không được chọn theo kết quả đó mà theo protocol mục 15.2.1 (cùng incident với engine) và blueprint mục 9.7.",
+    "Các baseline đã chạy thử trên bản sao 5 run pilot khi cài (task-03 đến task-06 tuần 17); không gian dưới đây không được chỉnh theo Top-1 trên pilot (mặc định giữ nguyên sau khi thấy pilot)."
+  ],
+  "scope": "Mọi giá trị RCA còn mở trong phạm vi tuần 17: luật dùng chung, baseline nội bộ (max-anomaly, earliest-anomaly, graph-aware-simple, static-threshold), base-manual-auto, SimpleRCA, BARO. Không gồm trọng số/ngưỡng của proposed ranker 'Hướng 1' và ngưỡng insufficient_evidence của engine (tuần 18, phiên bản sau của tập này).",
+  "common_inputs": {
+    "detector": {
+      "value": "fused",
+      "detector_config": "configs/detector-e1-v1.json (detector-e1.v1, fused: trọng số bằng nhau, ngưỡng q 99,9%)",
+      "incident_config": "configs/incident-e1-v1.json (incident-e1.v1: merge gap 300 s, max_chain_gap 120 s, persistence 4, recovery 3, tương quan 300 s; tương quan chỉ theo thời gian)",
+      "reason": "Protocol mục 15.2.1: baseline chạy trên cùng cửa sổ incident do detector của engine khai báo; engine (Hướng 1) dùng điểm hợp nhất (blueprint mục 9.7). Mọi phương pháp RCA vì vậy chấm trên cùng incident matched, ghép cặp được ở compare-rca. Baseline ngưỡng tĩnh đọc điểm của anomalies-static (detector static của detector-e1.v1) nhưng dùng incident của fused, để chỉ phần xếp hạng khác nhau."
+    },
+    "detection_artifact": "evaluate-detection của fused theo detector-e1.v1 và incident-e1.v1 trên 6 run validation (incident ở evaluations/validation-v1/e1/incidents/fused/); sha256 ghi vào ledger RCA",
+    "analysis_window": "Từ incident: onset = estimated_start_time nhỏ nhất của các episode đã mở tới detected_at, kết thúc = detected_at; không dùng fault_start (protocol mục 15.2.1, 15.4). Mỗi baseline thêm lookback/đoạn tham chiếu theo luật cố định bên dưới",
+    "artifact": "Export đã lọc nhiễu noise.v1 (trace nhiễu và log probe bỏ ở export; metric probe bỏ ở feature pipeline); feature 30 s (feature.v1, cùng độ dài cửa sổ của detector-e1.v1)",
+    "candidate_set": "configs/service-candidates-v1.json (service-candidates.v1, 10 candidate)"
+  },
+  "fixed_rules": {
+    "owner_map": {
+      "value": "configs/owner-map-v1.json (owner-map.v1)",
+      "reason": "Quy identity về candidate theo catalogue v2 (task-01); không phải tham số hiệu năng"
+    },
+    "tie_break": {
+      "value": "Thứ tự candidates của service-candidates.v1 (mục 18.1)",
+      "reason": "Chỉ bảo đảm tất định"
+    },
+    "missing_score": {
+      "value": "Candidate không tính được điểm: score null, xếp sau mọi candidate có điểm theo tie-break; không bỏ candidate (mục 18.2)",
+      "reason": "Đã freeze ở rca-evaluation.v1 và mọi config baseline"
+    },
+    "random_reference_seed": {
+      "value": 20261130,
+      "reason": "Seed của mốc random ở rca-evaluation.v1; mốc tham chiếu không chọn"
+    },
+    "evidence_per_candidate": {
+      "value": 3,
+      "reason": "Chỉ ảnh hưởng phần trình bày, không ảnh hưởng ranking"
+    },
+    "static_threshold": {
+      "value": "Bộ ngưỡng static của detector-e1.v1 (loose, đã freeze ở task-06 tuần 16)",
+      "reason": "Protocol mục 17.8 và card: ngưỡng tĩnh lấy từ phần phát hiện, không chọn lại cho RCA"
+    }
+  },
+  "fixed_parameters": {
+    "*": {
+      "lookback_seconds": {
+        "value": 60,
+        "reason": "Hai cửa sổ 30 s của detector-e1.v1: >= window_seconds nên giữ được cửa sổ vượt ngưỡng đầu tiên (luật của rca-baselines.v1). Cố định chung để mọi baseline bắt đầu từ cùng cửa sổ phân tích (protocol mục 15.2.1); chọn riêng cho từng baseline thì phần khác nhau không còn chỉ là luật xếp hạng"
+      }
+    },
+    "graph-aware-simple": {
+      "edge_types": {
+        "value": [
+          "sync"
+        ],
+        "reason": "Chỉ cạnh sync là luật của baseline Graph-aware simple (task-03; blueprint mục 17.5 dành cạnh khác cho engine)"
+      },
+      "graph_window_seconds": {
+        "value": 600,
+        "reason": "600 s đủ để cạnh thưa xuất hiện (pilot: C3 11–15 lời gọi provider trong cửa sổ fault 600 s; C4 27–42 lượt upload trong 600 s); cửa sổ graph chỉ ảnh hưởng trọng số cạnh nên không chọn. Graph dựng bằng configs/graph-v1.json"
+      }
+    },
+    "base-manual-auto": {
+      "confirm_votes": {
+        "value": 3,
+        "reason": "Đa số của 5 trace (max_traces nhỏ nhất), nên dừng sớm chỉ khi ba trace đồng ý; không chọn để không cộng thêm chiều vào validation 4 run"
+      },
+      "artifact_counting": {
+        "value": "manual-artifacts.v1",
+        "reason": "Quy ước đo của E4 (protocol mục 15.4), không phải tham số hiệu năng; đổi thì E4 không so được giữa các tổ hợp"
+      }
+    },
+    "simplerca": {
+      "metric_rule": {
+        "value": "either",
+        "reason": "Công thức protocol mục 15.2.1 (3-sigma hoặc P95); mục 9.2 liệt kê percentile là tham số chọn được nhưng mục 15.2.1 cố định P95 và mục 15.2.1 là mục riêng của baseline. Thêm chiều này nhân đôi lưới trên 4 run"
+      },
+      "log_keywords": {
+        "value": [
+          "error",
+          "exception",
+          "fail",
+          "timeout"
+        ],
+        "reason": "Protocol mục 15.2.1: 'danh sách từ khóa cố định'. Mục 9.2 coi danh sách là tham số chọn được; chọn danh sách trên 4 run dễ khớp vào nhiễu log của chính các run đó"
+      },
+      "min_reference_seconds": {
+        "value": 60,
+        "reason": "Hai cửa sổ feature 30 s không chồng nhau: ít nhất để độ lệch chuẩn tham chiếu có nghĩa; chỉ quyết định insufficient_evidence, không đổi ranking"
+      },
+      "log_threshold": {
+        "value": 1,
+        "reason": "Bài gốc đếm bản ghi chứa từ khóa lỗi, không nêu ngưỡng; 1 là đọc đúng câu chữ"
+      },
+      "min_trace_spans": {
+        "value": 5,
+        "reason": "Bằng MIN_SPANS_FOR_RATE của feature pipeline (protocol mục 6.1.1 bảng F): P95 trên vài span quá nhiễu"
+      },
+      "feature_window_s": {
+        "value": 30,
+        "reason": "Đầu vào: bảng feature cùng độ dài cửa sổ của detector-e1.v1"
+      },
+      "noise_filter_version": {
+        "value": "noise.v1",
+        "reason": "Luật lọc nhiễu đã chốt ở protocol mục 6.1.1, không chọn lại"
+      }
+    },
+    "baro": {
+      "step_seconds": {
+        "value": 5,
+        "reason": "Bước query_range của export; không có dữ liệu mịn hơn"
+      },
+      "min_pre_seconds": {
+        "value": 60,
+        "reason": "Như min_reference_seconds của SimpleRCA"
+      },
+      "dk_select_useful": {
+        "value": false,
+        "reason": "Mặc định của main.py RCAEval (không chọn cột theo tri thức miền)"
+      },
+      "warmup_seconds": {
+        "value": 360,
+        "reason": "Warmup của feature.v1; đoạn trước không gồm warmup"
+      },
+      "exclude_prior_incidents": {
+        "value": true,
+        "reason": "Như đoạn tham chiếu của SimpleRCA (task-06), để hai baseline đã công bố cùng luật tham chiếu"
+      },
+      "rcaeval_version": {
+        "value": "1.12.3",
+        "reason": "Phiên bản đã ghim và tái lập số công bố trên RE2-TT (task-06)"
+      },
+      "noise_filter_version": {
+        "value": "noise.v1",
+        "reason": "Luật lọc nhiễu đã chốt ở protocol mục 6.1.1"
+      }
+    }
+  },
+  "spaces": {
+    "max-anomaly": {
+      "parameters": {},
+      "reason": "Không có tham số riêng (lookback cố định)"
+    },
+    "earliest-anomaly": {
+      "parameters": {},
+      "reason": "Không có tham số riêng (lookback cố định)"
+    },
+    "static-threshold": {
+      "parameters": {},
+      "reason": "Ngưỡng cố định từ detector-e1.v1"
+    },
+    "graph-aware-simple": {
+      "parameters": {
+        "max_path_length": [
+          2,
+          1,
+          3
+        ],
+        "propagation_weight": [
+          0.5,
+          1.0
+        ]
+      },
+      "default": {
+        "max_path_length": 2,
+        "propagation_weight": 0.5
+      },
+      "reason": {
+        "max_path_length": "Đường sync dài nhất giữa các candidate trong catalogue graph-v1 là 3 cạnh (ai-worker → course → media → identity); 1 chỉ hàng xóm trực tiếp; 2 là mặc định của rca-baselines.v1 (blueprint mục 12.5)",
+        "propagation_weight": "0,5: lan truyền tính nửa điểm bất thường của chính service (mặc định rca-baselines.v1); 1,0: bằng điểm chính. Không gồm 0 vì propagation_weight = 0 trùng Max anomaly, đã là baseline riêng"
+      }
+    },
+    "base-manual-auto": {
+      "parameters": {
+        "slow_threshold_ms": [
+          1000,
+          500
+        ],
+        "dominant_fraction": [
+          0.5,
+          0.8
+        ],
+        "max_traces": [
+          10,
+          5
+        ]
+      },
+      "default": {
+        "slow_threshold_ms": 1000,
+        "dominant_fraction": 0.5,
+        "max_traces": 10
+      },
+      "reason": {
+        "slow_threshold_ms": "Run pilot khỏe (pilot-healthy-normal-mixed-s21): p99,9 thời lượng span CLIENT 56 ms, SERVER 61 ms, không span nào vượt 500 ms. 1000 ms là mặc định; 500 ms vẫn cao hơn 8 lần đuôi khỏe nên không bắt nhầm tải bình thường, và gần độ lớn triệu chứng pilot (C2 khoảng 0,29 s, C4 0,3–0,6 s)",
+        "dominant_fraction": "0,5: span con chiếm đa số thời gian của cha (cách đọc waterfall, mặc định); 0,8: chỉ đi xuống khi span con gần như là toàn bộ thời gian của cha, chặt hơn khi cha có nhiều lời gọi song song",
+        "max_traces": "10 là mặc định; 5 là số nhỏ nhất vẫn đủ cho confirm_votes = 3 có đa số, rẻ hơn ở E4"
+      }
+    },
+    "simplerca": {
+      "parameters": {
+        "k_sigma": [
+          3.0,
+          2.0
+        ],
+        "m": [
+          3.0,
+          2.0
+        ],
+        "reference_seconds": [
+          600,
+          300
+        ]
+      },
+      "default": {
+        "k_sigma": 3.0,
+        "m": 3.0,
+        "reference_seconds": 600
+      },
+      "reason": {
+        "k_sigma": "Protocol mục 15.2.1; 3 là ví dụ của bài",
+        "m": "Protocol mục 15.2.1; 3 là ví dụ của bài",
+        "reference_seconds": "Protocol mục 15.2.1 ({5, 10} phút); 10 phút vừa trong pre-fault 720 s của lịch mặc định sau warmup 360 s"
+      }
+    },
+    "baro": {
+      "parameters": {
+        "pre_seconds": [
+          600,
+          300
+        ]
+      },
+      "default": {
+        "pre_seconds": 600
+      },
+      "coupled": {
+        "post_seconds": "pre_seconds"
+      },
+      "reason": {
+        "pre_seconds": "Protocol mục 15.2.1 ({5, 10} phút mỗi phía); 600 là mặc định của RCAEval (main.py --length 20). Bội của 30 s nên khớp cách cắt của main.py",
+        "post_seconds": "RCAEval chỉ có một tham số --length cho cả hai phía; ở testbed đoạn sau bị chặn ở detected_at nên post_seconds hiếm khi có tác dụng"
+      }
+    }
+  },
+  "tie_rank_rule": "Trong mỗi baseline, tổ hợp liệt kê theo tích Descartes của parameters theo thứ tự khóa và thứ tự giá trị ở trên (giá trị đầu là mặc định); tie_rank là thứ tự đó, nên tie_rank 1 luôn là mặc định của bài/config khai báo trước khi có dữ liệu. Hòa sau Top-1 và MRR thì chọn mặc định hoặc tổ hợp gần mặc định nhất theo thứ tự này",
+  "selection_rule": {
+    "unit": "Mỗi baseline chọn độc lập, trên 4 fault run validation, chỉ incident matched của detection artifact fused",
+    "order": [
+      "end_to_end.top1 lớn hơn",
+      "end_to_end.mrr lớn hơn",
+      "tie_rank nhỏ hơn"
+    ],
+    "reason": "Top-1 end-to-end là chỉ số chính của E2 (protocol mục 18.6); MRR phân biệt thứ hạng khi Top-1 hòa; với 4 run, Top-1 chỉ có 5 mức nên hòa là bình thường và tie_rank đưa về mặc định, giảm khớp nhiễu. Không dùng chi phí E4 để chọn (E4 là kết quả báo cáo, không phải mục tiêu chọn)",
+    "no_retry": "Mỗi tổ hợp chấm một lần; không thêm tổ hợp hay đổi luật sau khi xem kết quả. Đổi thì ra rca-candidates.v2, ghi lý do và thứ tự thời gian (protocol mục 6.3)"
+  },
+  "combinations": {
+    "max-anomaly": 1,
+    "earliest-anomaly": 1,
+    "static-threshold": 1,
+    "graph-aware-simple": 6,
+    "base-manual-auto": 8,
+    "simplerca": 8,
+    "baro": 2,
+    "total": 27
+  },
+  "execution": {
+    "ledger": "evaluations/rca-validation-v1/ledger.jsonl: mỗi lần chấm một dòng (baseline, combination_id, tie_rank, config_ref, sha256 của rca-candidates-v1.json, của detection artifact và của evaluation artifact, commit code)",
+    "merge_order": "PR khai báo tập này phải vào main trước lần chấm RCA đầu tiên trên validation (task-08); mọi lần chấm chạy trên commit có merge commit đó trong lịch sử",
+    "freeze": "Tổ hợp được chọn ghi thành config đã freeze của từng baseline (phiên bản *.v1-selected hoặc tương đương) trước final test",
+    "change_rule": "Sau khi tập này vào main, thay đổi luật cố định ở trên (lookback, owner-map, cạnh graph, luật đếm artifact, từ khóa log, luật P95) phải ra rca-candidates.v2"
+  },
+  "known_risks": [
+    "Validation có 4 fault run, một mỗi case: Top-1 chỉ 5 mức, chênh lệch giữa tổ hợp không có ý nghĩa thống kê; validation chỉ để chọn.",
+    "Ngân sách chọn không đều: base-manual-auto và SimpleRCA có 8 tổ hợp, graph-aware 6, BARO 2, các baseline còn lại 1. Baseline nhiều tổ hợp có lợi thế khớp validation; báo cáo ghi số tổ hợp cạnh kết quả.",
+    "Mọi baseline dùng cùng incident fused: lỗi phát hiện (incident lệch onset) ảnh hưởng mọi baseline như nhau, không phân biệt được phần nào do RCA.",
+    "Ngưỡng slow_threshold_ms đặt khi đã biết độ lớn triệu chứng pilot (C2 khoảng 0,29 s, C4 0,3–0,6 s): 1000 ms cao hơn triệu chứng latency dịch vụ của C2/C4, 500 ms nằm trong khoảng của C4. Ở mức 1000 ms, base-manual-auto bắt các case này qua span lỗi hoặc nhánh chiếm ưu thế chứ không qua ngưỡng."
+  ],
+  "fixed_parameters_rule": "Mỗi khóa trong model.parameters của một baseline phải nằm ở spaces.<baseline>.parameters, spaces.<baseline>.coupled, fixed_parameters['*'] hoặc fixed_parameters.<baseline>, với giá trị cố định bằng giá trị của config baseline (test kiểm)"
+}
