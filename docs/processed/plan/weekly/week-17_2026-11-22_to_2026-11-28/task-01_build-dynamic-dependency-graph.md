@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-dynamic-dependency-graph` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -63,11 +63,11 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 
 ## Definition of Done
 
-- [ ] Schema graph hỗ trợ đủ năm loại cạnh; graph dựng được cho mọi run train và pilot, kèm báo loại cạnh quan sát được ở từng run (run có thể không có lời gọi auth trong cửa sổ); cạnh thiết kế đánh dấu riêng; artifact có `graph_config_version` và sha256.
-- [ ] Async edge quy về owner theo queue/command, có test với trace dựng tay (gồm vòng `course → ai → course` và self-loop hợp lệ).
-- [ ] Graph validation chạy trên run train/pilot, báo coverage theo cạnh `e01–e29`, liệt kê cạnh thiếu và cạnh ngoài catalogue kèm giải thích.
-- [ ] Bảng quy về chủ sở hữu có test cho mọi loại identity của blueprint mục 11.3.
-- [ ] Không có node hạ tầng nào trong candidate; test, lint đạt; số đo thời gian/RAM có ghi.
+- [x] Schema graph hỗ trợ đủ năm loại cạnh; graph dựng được cho mọi run train và pilot, kèm báo loại cạnh quan sát được ở từng run (run có thể không có lời gọi auth trong cửa sổ); cạnh thiết kế đánh dấu riêng; artifact có `graph_config_version` và sha256.
+- [x] Async edge quy về owner theo queue/command, có test với trace dựng tay (gồm vòng `course → ai → course` và self-loop hợp lệ).
+- [x] Graph validation chạy trên run train/pilot, báo coverage theo cạnh `e01–e29`, liệt kê cạnh thiếu và cạnh ngoài catalogue kèm giải thích.
+- [x] Bảng quy về chủ sở hữu có test cho mọi loại identity của blueprint mục 11.3.
+- [x] Không có node hạ tầng nào trong candidate; test, lint đạt; số đo thời gian/RAM có ghi.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -80,5 +80,13 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 25/11/2026 — lập card.
-- Ghi chú/tồn đọng: Không có.
+- Cập nhật gần nhất: 30/11/2026 — cài xong module `graph/`, config `graph.v1` và `owner-map.v1`, graph validation trên 4 run train và 16 run pilot (`aiops-platform/training/evaluations/graph-validation-v1/`, README mục *Dependency graph*):
+  - Năm loại cạnh có trong schema; mọi run quan sát được `sync`, `async`, `dependency`, `auth`; `shared-resource` và `scheduler → scheduler-worker` chỉ từ thiết kế (`design_only`); cạnh auth `e25`, `e26` là cạnh thiết kế luôn có. Artifact `dependency-graph.v1` có `graph_config_version`, sha256, `graph_ref`.
+  - Async quy về owner theo command catalogue (không theo span PRODUCER của relay); test với trace dựng tay gồm vòng `course → ai → course` và self-loop `notification-worker`.
+  - Validation: không run nào có lỗi cấu trúc (17 `pass`, 3 `warn` vì cạnh mất do trace); coverage trace 39/44 cạnh không tính auth ở 18 run; năm cạnh chưa kích hoạt (`e08`, `e12`, `e17` × 2, `e22`) và cạnh auth thiếu đều có giải thích; không có cạnh ngoài catalogue.
+  - Bảng quy về chủ sở hữu có test cho sáu loại identity của blueprint mục 11.3 và 16 identity hạ tầng của catalogue mục 2.2.
+  - Không có node hạ tầng hay `gateway` trong candidate; 248 test và ruff đạt; một run 2,2–3,1 s, RSS 0,70–0,75 GB.
+  - Code review bằng agent riêng: không có lỗi must-fix; 6 mục should-fix (trộn nguồn đếm trong trọng số, auth trong coverage, lọc thăm dò bỏ cả series lỗi, sort chẩn đoán gặp `None`, kiểm workflow của dependency, thiếu tài liệu) đã sửa ở commit `5753968`.
+- Ghi chú/tồn đọng:
+  - Chưa chạy trên validation (card chỉ yêu cầu train/pilot); task-03 và task-08 sẽ dựng graph theo cửa sổ incident của validation.
+  - Năm cạnh catalogue chưa kích hoạt là giới hạn của workload, không sửa trong tuần này; ghi vào giới hạn của RQ2.
