@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_build-degradation-transforms` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -53,23 +53,30 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Definition of Done
 
-- [ ] Test `trace_keep`: tập giữ 10% ⊂ tập giữ 50%; metric/log không đổi; log trỏ tới trace đã bỏ được đánh dấu.
-- [ ] Test `log_trace_context_drop`: chỉ xóa `trace_id`/`span_id`, giữ nội dung, thời điểm, `service.name`.
-- [ ] Test `modality_drop`: modality bị bỏ ghi `filtered_by_degradation`, không điền 0.
-- [ ] Test tái lập: cùng seed cho artifact dẫn xuất cùng sha256; lineage `source_artifact_id` đúng; mỗi biến thể có `TelemetryQualityReport` mới.
-- [ ] Kiểm khả thi trên pilot xong trước; phần validation chạy sau merge commit của task-04 (đối chiếu timestamp); bảng khả thi có số trace, missingness và quality gate từng biến thể.
-- [ ] Test, lint đạt.
+- [x] Test `trace_keep`: tập giữ 10% ⊂ tập giữ 50%; metric/log không đổi; log trỏ tới trace đã bỏ được đánh dấu.
+- [x] Test `log_trace_context_drop`: chỉ xóa `trace_id`/`span_id`, giữ nội dung, thời điểm, `service.name`.
+- [x] Test `modality_drop`: modality bị bỏ ghi `filtered_by_degradation`, không điền 0.
+- [x] Test tái lập: cùng seed cho artifact dẫn xuất cùng sha256; lineage `source_artifact_id` đúng; mỗi biến thể có `TelemetryQualityReport` mới.
+- [x] Kiểm khả thi trên pilot xong trước; phần validation chạy sau merge commit của task-04 (đối chiếu timestamp); bảng khả thi có số trace, missingness và quality gate từng biến thể.
+- [x] Test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#130](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/130).
+- Kết quả review: Chờ review. Đã review bằng agent riêng; must-fix (`duplicates` giả ở biến thể mất `trace_id`) và 4 should-fix đã sửa trong `655aaa5`, trước bước kiểm trên validation (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — lập card.
+- Cập nhật gần nhất: 01/12/2026 — cài `degradation.v1`, kiểm khả thi xong:
+  - Bằng chứng DoD: `tests/test_degradation.py` (22 test); `evaluations/degradation-v1/pilot-feasibility.md` (pilot C3, trước khi sửa lỗi review); `evaluations/degradation-v1/validation-feasibility.{json,md}` (6 run validation, bắt đầu 07:14:50 UTC sau merge `000a67d` lúc 04:45:29 UTC, code `655aaa5`).
+  - Kết quả: 36/36 biến thể chạy được feature, z và detector `fused`; gate đều `partial`, lý do ngoài suy giảm chỉ là lý do đã có ở artifact đầy đủ; tỉ lệ giữ 0,496–0,508 và 0,099–0,104, không span mồ côi; không đổi tỉ lệ, không bump config.
+  - Fallback async (mục 13.4) không khả thi: span PRODUCER không có `message_id` ở cả 7 run; ghi là giới hạn của E3 ở protocol.
+  - Contract `filtered_by_degradation` ghi ở schema mục 6.1; quality report và feature của artifact đầy đủ không đổi.
 - Ghi chú/tồn đọng:
+  - Consumer chưa chịu được modality vắng mặt (engine, Graph-aware simple, `base-manual-auto`, BARO, SimpleRCA): giao task-07, xong trước freeze tuần 19.
+  - `rq4-drop-m` làm mất `telemetry_silent:identity` của C6: hệ quả đúng của điều kiện, ghi khi diễn giải E3.
+  - Artifact dẫn xuất của validation nằm ngoài Git (scratchpad); tái tạo bằng `degradation-feasibility`.
