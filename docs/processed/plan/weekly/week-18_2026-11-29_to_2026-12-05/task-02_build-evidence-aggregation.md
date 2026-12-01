@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_build-evidence-aggregation` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -64,13 +64,13 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#126](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/126).
-- Kết quả review: Chờ review. Đã review bằng agent riêng; 3 must-fix (component lấy nhầm cạnh HTTP vào, `mechanism` ngoài từ vựng của schema, modality thiếu ghi 0) và 7 should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review bằng agent riêng; 3 must-fix (component lấy nhầm cạnh HTTP vào, `mechanism` ngoài từ vựng của schema, modality thiếu ghi 0) và 7 should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #126 được Bách (người phụ trách) merge ngày 01/12/2026 (merge commit `902bfe0`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-03.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — cài xong `rca/engine/evidence.py` và mục `evidence` của config `rca-engine-dev.v1`:
+- Cập nhật gần nhất: 01/12/2026 — đã merge PR #126 (`902bfe0`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài xong `rca/engine/evidence.py` và mục `evidence` của config `rca-engine-dev.v1`:
   - Bằng chứng DoD: 17 test trong `tests/test_rca_engine_evidence.py`; chạy trên 4 run fault pilot (component C2 `course-postgres`, C3 `ai-llm-provider`, C4 `media-minio`, C6 `identity`) và 1 run pilot khỏe (độ mạnh trace mọi candidate bằng 0).
   - Contract `filtered_by_degradation` mà task-06 phải ghi: `modality_availability` của manifest artifact dẫn xuất.
 - Ghi chú/tồn đọng:
