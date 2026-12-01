@@ -114,6 +114,8 @@ class ComponentScores:
     #: Thành phần → lý do khi không tính được hoặc bị tắt.
     notes: dict[str, str] = field(default_factory=dict)
     graph_ref: str | None = None
+    #: Graph đã dùng (đích của `graph_ref`), để ghi kèm kết quả; không tham gia so sánh.
+    graph: dict[str, Any] | None = field(default=None, compare=False, repr=False)
 
     def best_path(self, candidate: str) -> list[str]:
         """Đường đóng góp nhiều nhất vào P(s) (theo chiều lan của lỗi: candidate → triệu chứng)."""
@@ -282,6 +284,11 @@ def score_components(
     if not params.graph_enabled:
         p_values = dict.fromkeys(order, 0.0)
         notes["P"] = "ablation: graph tắt (P = 0, không có đường)"
+    elif "traces" not in config.evidence.modalities:
+        # Graph dựng từ span (cạnh async chỉ có ở trace): biến thể modality không có trace thì P
+        # không được dùng trace (protocol mục 10.1).
+        p_values = dict.fromkeys(order, 0.0)
+        notes["P"] = "ablation modality: không có trace để dựng graph (P = 0)"
     elif graph is None:
         p_values = dict.fromkeys(order, None)
         notes["P"] = "không có graph (thiếu telemetry để dựng graph)"
@@ -340,6 +347,7 @@ def score_components(
         edge_peaks=peaks,
         notes=notes,
         graph_ref=graph.get("graph_ref") if graph else None,
+        graph=graph,
     )
 
 
@@ -373,7 +381,11 @@ def compute_components(
 ) -> ComponentScores:
     """Đọc bảng z cạnh và dựng graph (khi graph bật và có telemetry) rồi tính bốn thành phần."""
     graph = None
-    if config.components.graph_enabled and telemetry_dir is not None:
+    if (
+        config.components.graph_enabled
+        and "traces" in config.evidence.modalities
+        and telemetry_dir is not None
+    ):
         graph = build_incident_graph(incident, config, telemetry_dir, graph_out)
     return score_components(
         incident,

@@ -784,7 +784,11 @@ def collect_evidence(
         else None
     )
     notes = list(inputs.notes)
-    missing_run = [m for m in MODALITIES if not inputs.available(m) or m not in enabled]
+    missing_run = [m for m in MODALITIES if not inputs.available(m)]
     if missing_run:
         notes.append("modality không dùng được (V chiết khấu): " + ", ".join(missing_run))
+    excluded = [m for m in MODALITIES if m not in enabled]
+    if excluded:
+        # Tách khỏi modality mất do quan sát (E3): bảng RQ1 và RQ4 báo riêng (protocol mục 10.1).
+        notes.append("ablation modality (không dùng theo config): " + ", ".join(excluded))
     return EvidenceResult(result, dict(inputs.availability), notes, baseline)

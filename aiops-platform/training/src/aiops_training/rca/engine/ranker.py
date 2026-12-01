@@ -43,6 +43,10 @@ class EngineRun:
     verdict: str
     verdict_reason: str | None
 
+    @property
+    def graph(self) -> dict[str, Any] | None:
+        return self.scores.graph
+
 
 def combine(components: dict[str, float | None], weights: dict[str, float]) -> float | None:
     """Σ w × c; thành phần null góp 0; null khi mọi thành phần có trọng số > 0 đều null."""
@@ -78,9 +82,14 @@ def decide(
     if top_score is None:
         return INSUFFICIENT_EVIDENCE, "không candidate nào có điểm"
     if params.require_supporting_evidence and not any(
-        item["stance"] == SUPPORTS for item in evidence.candidates[top].items
+        item["stance"] == SUPPORTS
+        for candidate in evidence.candidates.values()
+        for item in candidate.items
     ):
-        return INSUFFICIENT_EVIDENCE, f"hạng 1 ({top}) không có evidence ủng hộ nào"
+        # Không candidate nào có bằng chứng của chính nó (ví dụ chỉ có triệu chứng ở gateway).
+        # Xét mọi candidate, không chỉ hạng 1: luật theo hạng 1 làm biến thể ablation (tắt graph)
+        # đổi thứ hạng rồi bị từ chối, thổi phồng đóng góp của thành phần bị tắt (review task-03).
+        return INSUFFICIENT_EVIDENCE, "không candidate nào có evidence ủng hộ"
     if top_score < params.min_score:
         return INSUFFICIENT_EVIDENCE, f"điểm hạng 1 {top_score:.4g} < min_score"
     second = order[1][1] if len(order) > 1 else None

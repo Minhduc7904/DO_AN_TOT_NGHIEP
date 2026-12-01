@@ -18,6 +18,7 @@ from test_rca_baselines import SCENARIO, row, write_anomalies, write_record
 
 from aiops_training.cli import main
 from aiops_training.rca.baselines import (
+    Incident,
     load_anomalies,
     load_baseline_config,
     load_incident_record,
@@ -29,7 +30,6 @@ from aiops_training.rca.candidates import load_candidate_set
 from aiops_training.rca.engine.components import ComponentScores, score_components
 from aiops_training.rca.engine.config import (
     EngineConfigError,
-    RankerParams,
     load_engine_config,
     validate_ranker,
 )
@@ -50,6 +50,7 @@ from aiops_training.rca.schema import (
 )
 
 START = datetime(2026, 11, 30, 9, 7, tzinfo=UTC)
+INCIDENT = Incident("inc-1", START + timedelta(seconds=120), START, {"service": "course"})
 
 
 @pytest.fixture(scope="module")
@@ -132,7 +133,7 @@ def test_each_weight_can_change_the_order(config):
             scores_for(config, {"course": course, "media": media}),
             evidence_for(config, strengths),
             cfg,
-            incident=None,
+            incident=INCIDENT,
         )
         assert run.order[0][0] == "media", key
 
@@ -160,7 +161,7 @@ def test_only_anomaly_component_ranks_like_max_anomaly(tmp_path, config):
 def test_ties_follow_candidate_order(config):
     cfg = with_ranker(config, require_supporting_evidence=False)
     values = {c: {"A": 0.5} for c in ("ai", "course", "identity")}
-    run = rank_incident(scores_for(config, values), evidence_for(config), cfg, incident=None)
+    run = rank_incident(scores_for(config, values), evidence_for(config), cfg, incident=INCIDENT)
     assert [s for s, _ in run.order[:3]] == ["identity", "course", "ai"]
 
 
@@ -177,11 +178,17 @@ def test_verdict_rules_in_order(config):
     assert decide(good, evidence, "pass", config) == (RANKED, None)
     assert decide(good, evidence, "fail", config)[0] == INSUFFICIENT_EVIDENCE
     assert decide(_order(("course", None)), evidence, None, config)[0] == INSUFFICIENT_EVIDENCE
-    no_support = _order(("media", 0.8), ("course", 0.3))
-    verdict, reason = decide(no_support, evidence, None, config)
-    assert verdict == INSUFFICIENT_EVIDENCE and "media" in reason
+    # Hạng 1 không có evidence nhưng candidate khác có: vẫn ranked (luật xét mọi candidate).
+    other_top = _order(("media", 0.8), ("course", 0.3))
+    assert decide(other_top, evidence, None, config) == (RANKED, None)
+    nothing = evidence_for(config)
+    verdict, reason = decide(other_top, nothing, None, config)
+    assert verdict == INSUFFICIENT_EVIDENCE and "ủng hộ" in reason
     relaxed = with_ranker(config, require_supporting_evidence=False)
-    assert decide(no_support, evidence, None, relaxed)[0] == RANKED
+    assert decide(other_top, nothing, None, relaxed)[0] == RANKED
+    # Hạng 2 không có điểm: bỏ qua luật khoảng cách.
+    lone = _order(("course", 0.8), ("media", None))
+    assert decide(lone, evidence, None, with_ranker(config, min_gap_top1_top2=0.9))[0] == RANKED
     strict = with_ranker(config, min_score=0.9)
     assert "min_score" in decide(good, evidence, None, strict)[1]
     gap = with_ranker(config, min_gap_top1_top2=0.6)
@@ -199,7 +206,6 @@ def test_ranker_config_validation(config):
     ):
         with pytest.raises(EngineConfigError):
             validate_ranker(bad)
-    assert isinstance(params, RankerParams)
     changed = with_ranker(config, weights={**params.weights, "A": 0.5})
     assert changed.config_ref() != config.config_ref()
     assert config.config_ref().startswith(f"{config.version}#rca-engine:")
@@ -305,6 +311,25 @@ def _artifact(tmp_path):
         "baseline_missing": False,
     }
     pq.write_table(pa.Table.from_pylist([edge]), features / "edge_windows_z.parquet")
+    window = {
+        "run_id": "run-graph",
+        "window_start": T0 + timedelta(seconds=445),
+        "window_end": T0 + timedelta(seconds=475),
+        "warmup": False,
+        "baseline_missing": False,
+    }
+    pq.write_table(
+        pa.Table.from_pylist([{**window, "service_name": "course", "telemetry_silent": False}]),
+        features / "service_windows_z.parquet",
+    )
+    pq.write_table(
+        pa.Table.from_pylist([{**window, "consumer_service": "ai-worker", "queue": "q"}]),
+        features / "queue_windows_z.parquet",
+    )
+    (features / "features-manifest.json").write_text(
+        json.dumps({"run_id": "run-graph", "window_s": 30, "noise_filter_version": "noise.v1"}),
+        encoding="utf-8",
+    )
     return telemetry, anomalies, incidents
 
 
@@ -335,9 +360,25 @@ def test_cli_writes_valid_results_and_is_idempotent(tmp_path, capsys, config):
     assert top["propagation_path"] == ["course", "gateway"]
     assert result["model"]["graph_ref"].startswith("graph.v1/run-graph/")
     assert (out / "rca-engine" / "graphs" / "run-graph" / "inc-1.json").is_file()
+    assert set(result["model"]["inputs"]["features"]["z_tables_sha256"]) == {
+        "service_windows_z.parquet",
+        "edge_windows_z.parquet",
+        "queue_windows_z.parquet",
+    }
+    timing = json.loads((out / "rca-engine" / "run-graph" / "timings.jsonl").read_text("utf-8"))
+    assert timing["incident_id"] == "inc-1" and timing["config_ref"] == config.config_ref()
     before = result_path.read_bytes()
     assert main(argv) == 0  # chạy lại: cùng kết quả, file bất biến không bị từ chối
     assert result_path.read_bytes() == before
+    # Cờ ghi đè: config_ref theo tổ hợp, thư mục variant riêng không đụng kết quả cũ.
+    override = [*argv[:-2], "--out-root", str(out), "--variant", "w2", "--weights", "A=0.5"]
+    override += ["--max-path-length", "3", "--require-supporting-evidence", "false"]
+    assert main(override) == 0
+    expected = config.with_overrides(
+        weights={"A": 0.5}, max_path_length=3, require_supporting_evidence=False
+    ).config_ref()
+    assert json.loads(capsys.readouterr().out.splitlines()[-1])["config_ref"] == expected
+    assert expected != config.config_ref()
 
 
 def test_cli_rejects_mismatched_inputs(tmp_path, capsys):
@@ -360,3 +401,105 @@ def test_cli_rejects_mismatched_inputs(tmp_path, capsys):
     )
     assert code == 2 and "other-run" in capsys.readouterr().err
     assert not (tmp_path / "results").exists()
+
+
+@pytest.mark.parametrize("broken", ["manifest", "z-table", "window", "config"])
+def test_cli_refuses_broken_features_or_config(tmp_path, capsys, broken):
+    telemetry, anomalies, incidents = _artifact(tmp_path)
+    features = telemetry / "features-w30"
+    extra = []
+    if broken == "manifest":
+        (features / "features-manifest.json").unlink()
+    elif broken == "z-table":
+        (features / "queue_windows_z.parquet").unlink()
+    elif broken == "window":
+        (features / "features-manifest.json").write_text(
+            json.dumps({"run_id": "run-graph", "window_s": 60, "noise_filter_version": "noise.v1"}),
+            encoding="utf-8",
+        )
+    else:
+        bad = tmp_path / "bad-config.json"
+        bad.write_text(json.dumps({"rca_config_version": "x"}), encoding="utf-8")
+        extra = ["--config", str(bad)]
+    code = main(
+        [
+            "rca-engine",
+            "--incidents",
+            str(incidents),
+            "--anomalies",
+            str(anomalies),
+            "--telemetry",
+            str(telemetry),
+            "--out-root",
+            str(tmp_path / "results"),
+            *extra,
+        ]
+    )
+    assert code == 2 and "Lỗi" in capsys.readouterr().err
+    assert not (tmp_path / "results").exists()
+
+
+# --- Ablation ở mức ranker, determinism ---------------------------------------------------
+
+
+def test_ablation_switches_at_ranker_level(tmp_path, config):
+    telemetry, anomalies_path, incidents = _artifact(tmp_path)
+    record = load_incident_record(incidents)
+    anomalies = load_anomalies(anomalies_path)
+    features = telemetry / "features-w30"
+    inputs = load_run_inputs(features, telemetry)
+
+    def run(cfg):
+        from aiops_training.rca.engine.ranker import run_engine
+
+        return run_engine(
+            record.incidents[0],
+            anomalies,
+            cfg,
+            inputs,
+            features_dir=features,
+            telemetry_dir=telemetry,
+        )
+
+    full = run(config)
+    assert full.scores.graph_ref and full.evidence.candidates["course"].propagation_path
+    no_graph = run(replace(config, components=replace(config.components, graph_enabled=False)))
+    assert no_graph.scores.graph_ref is None
+    assert all(c.propagation_path == [] for c in no_graph.evidence.candidates.values())
+    assert all(v["P"] == 0.0 for v in no_graph.components.values())
+    no_time = run(replace(config, components=replace(config.components, temporal_enabled=False)))
+    assert all(v["T"] == 0.0 for v in no_time.components.values())
+    metrics = run(replace(config, evidence=replace(config.evidence, modalities=("metrics",))))
+    # Không có trace: không dựng graph, không item trace/log; A và E giữ nguyên.
+    assert metrics.scores.graph_ref is None and "P" in metrics.scores.notes
+    kinds = {i["kind"] for c in metrics.evidence.candidates.values() for i in c.items}
+    assert kinds <= {"metric"}
+    assert {c: v["A"] for c, v in metrics.components.items()} == {
+        c: v["A"] for c, v in full.components.items()
+    }
+    assert {c: v["E"] for c, v in metrics.components.items()} == {
+        c: v["E"] for c, v in full.components.items()
+    }
+    assert any("ablation modality" in note for note in metrics.evidence.notes)
+    with_traces = run(
+        replace(config, evidence=replace(config.evidence, modalities=("metrics", "traces")))
+    )
+    assert with_traces.scores.graph_ref == full.scores.graph_ref
+    assert any(
+        i["kind"] == "trace" for c in with_traces.evidence.candidates.values() for i in c.items
+    )
+
+
+def test_ranking_is_deterministic_and_float_noise_ties(config):
+    cfg = with_ranker(config, require_supporting_evidence=False)
+    values = {"course": {"A": 0.1, "T": 0.2}, "identity": {"A": 0.3}, "media": {"T": 0.3}}
+    weights = {"A": 1.0, "T": 1.0, "P": 0.0, "E": 0.0, "V": 0.0}
+    cfg = with_ranker(cfg, weights=weights)
+    first = rank_incident(scores_for(config, values), evidence_for(config), cfg, INCIDENT)
+    # 0,1 + 0,2 = 0,30000000000000004: làm tròn 9 chữ số rồi hòa theo thứ tự candidate.
+    assert [s for s, _ in first.order[:3]] == ["identity", "course", "media"]
+    reordered = dict(reversed(list(scores_for(config, values).values.items())))
+    scores = scores_for(config, values)
+    scores.values = reordered
+    again = rank_incident(scores, evidence_for(config), cfg, INCIDENT)
+    assert again.order == first.order

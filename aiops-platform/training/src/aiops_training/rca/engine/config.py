@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -123,6 +123,9 @@ class RankerParams:
 
 def _ranker(data: dict[str, Any]) -> RankerParams:
     verdict = data["verdict"]
+    status = verdict["fail_quality_status"]
+    if not isinstance(status, list) or not all(isinstance(item, str) for item in status):
+        raise EngineConfigError("verdict.fail_quality_status phải là danh sách chuỗi")
     params = RankerParams(
         weights={str(k): float(v) for k, v in data["ranker"]["weights"].items()},
         fail_quality_status=tuple(verdict["fail_quality_status"]),
@@ -160,6 +163,42 @@ class EngineConfig:
     ranker: RankerParams
     #: Cạnh bàn giao qua DB của graph config (`handoff_edges`), dùng ngữ nghĩa async trong P.
     handoff_pairs: frozenset[tuple[str, str]] = frozenset()
+
+    def with_overrides(
+        self,
+        *,
+        weights: dict[str, float] | None = None,
+        max_path_length: int | None = None,
+        edge_type_prior: dict[str, float] | None = None,
+        min_score: float | None = None,
+        min_gap_top1_top2: float | None = None,
+        require_supporting_evidence: bool | None = None,
+    ) -> EngineConfig:
+        """Ghi đè tham số còn mở (task-04 khai báo không gian, task-05 chọn trên validation, chạy
+        qua cờ CLI như baseline); `config_ref` băm tham số hiệu lực nên khác theo tổ hợp."""
+        components = self.components
+        if max_path_length is not None or edge_type_prior is not None:
+            components = replace(
+                components,
+                max_path_length=int(max_path_length)
+                if max_path_length is not None
+                else components.max_path_length,
+                edge_type_prior={**components.edge_type_prior, **(edge_type_prior or {})},
+            )
+            validate(components)
+        ranker = replace(
+            self.ranker,
+            weights={**self.ranker.weights, **(weights or {})},
+            min_score=self.ranker.min_score if min_score is None else float(min_score),
+            min_gap_top1_top2=self.ranker.min_gap_top1_top2
+            if min_gap_top1_top2 is None
+            else float(min_gap_top1_top2),
+            require_supporting_evidence=self.ranker.require_supporting_evidence
+            if require_supporting_evidence is None
+            else bool(require_supporting_evidence),
+        )
+        validate_ranker(ranker)
+        return replace(self, components=components, ranker=ranker)
 
     def parameters(self) -> dict[str, Any]:
         """Tham số hiệu lực (vào `model.parameters` và băm vào `config_ref`)."""
@@ -246,6 +285,13 @@ def validate(params: ComponentParams) -> None:
 def load_engine_config(path: Path = DEFAULT_ENGINE_CONFIG) -> EngineConfig:
     raw = path.read_bytes()
     data = json.loads(raw)
+    try:
+        return _load(raw, data)
+    except KeyError as error:
+        raise EngineConfigError(f"{path}: thiếu khóa {error}") from error
+
+
+def _load(raw: bytes, data: dict[str, Any]) -> EngineConfig:
     candidates, candidates_sha = load_candidate_set(TRAINING_ROOT / data["candidates_config"])
     graph_path = TRAINING_ROOT / data["graph_config"]
     handoff = json.loads(graph_path.read_text(encoding="utf-8")).get("handoff_edges", [])

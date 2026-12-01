@@ -68,7 +68,7 @@
   "ablation": {
     "graph": true,
     "temporal": true,
-    "rule": "graph = false: P = 0 và không có đường (RQ2, protocol mục 11); temporal = false: T = 0 và phần so thứ tự thời gian của temporal_consistency = 1, nhưng chốt bằng chứng (no_evidence_factor) vẫn áp (RQ3, protocol mục 12: chỉ phần thời gian thay đổi). modalities: tập modality evidence được dùng (RQ1: M, M+T, M+T+L, protocol mục 10); modality ngoài tập coi như không dùng được cho mọi candidate (support null, không có item). Công tắc này chỉ đổi evidence và V của engine, không đổi detector, incident hay graph (biến thể modality của phát hiện chạy riêng ở tuần 20)",
+    "rule": "graph = false: P = 0 và không có đường (RQ2, protocol mục 11); temporal = false: T = 0 và phần so thứ tự thời gian của temporal_consistency = 1, nhưng chốt bằng chứng (no_evidence_factor) vẫn áp (RQ3, protocol mục 12: chỉ phần thời gian thay đổi). modalities: tập modality của engine (RQ1: M, M+T, M+T+L, protocol mục 10.1): modality ngoài tập không cho evidence và V (support null, ghi note ablation riêng với modality mất do quan sát); không có traces thì không dựng graph từ span nên P = 0. A, T và triệu chứng lấy từ anomalies của detector được truyền vào: biến thể RQ1 chỉ hợp lệ khi đi cùng anomalies và incident của detector chạy trên cùng tập modality (tuần 20 sinh các bảng này); engine không tự kiểm được điều đó, kết quả ghi model.parameters.evidence.modalities để đối chiếu",
     "modalities": [
       "metrics",
       "traces",
@@ -114,13 +114,13 @@
     "weights_reason": "Trọng số tham chiếu của blueprint mục 12.4 và 17.6 (w1..w5), kế thừa từ bản trước, chưa kiểm chứng trên v2. Không gian chọn ở task-04 (rca-candidates.v2), chọn trên validation ở task-05"
   },
   "verdict": {
-    "rule": "insufficient_evidence với ranking rỗng (blueprint mục 12.8) khi một trong các điều kiện sau đúng, kiểm theo thứ tự; ngược lại ranked. (1) telemetry_quality của artifact có overall_status thuộc fail_quality_status. (2) require_supporting_evidence và candidate hạng 1 không có item evidence nào ủng hộ (stance supports): không có tín hiệu nào của chính nó đạt z_floor, không span hay log bất thường; ví dụ incident chỉ có triệu chứng ở gateway. (3) điểm hạng 1 < min_score. (4) điểm hạng 1 − điểm hạng 2 < min_gap_top1_top2. Lý do ghi vào diagnostics.verdict_reason; điểm và thành phần của mọi candidate vẫn ghi ở diagnostics để báo cáo tỷ lệ từ chối và độ đúng khi ranked",
+    "rule": "insufficient_evidence với ranking rỗng (blueprint mục 12.8) khi một trong các điều kiện sau đúng, kiểm theo thứ tự; ngược lại ranked. (1) quality-report.json của artifact có overall_status thuộc fail_quality_status (đơn giản hóa của 'thiếu tín hiệu cần cho cơ chế đang nghi': không có quality report thì không từ chối theo điều kiện này). (2) không candidate nào có điểm. (3) require_supporting_evidence và không candidate nào có item evidence ủng hộ (stance supports): không tín hiệu nào đạt z_floor, không span hay log bất thường thuộc candidate nào; ví dụ incident chỉ có triệu chứng ở gateway. Xét mọi candidate, không chỉ hạng 1, để biến thể ablation không bị từ chối chỉ vì thứ hạng đổi. (4) điểm hạng 1 < min_score. (5) điểm hạng 1 − điểm hạng 2 < min_gap_top1_top2 (bỏ qua khi hạng 2 không có điểm). Lý do ghi vào diagnostics.verdict_reason; điểm và thành phần của mọi candidate vẫn ghi ở diagnostics để báo cáo tỷ lệ từ chối và độ đúng khi ranked. Ghi chú cho task-04 và bảng ablation tuần 20: luật từ chối áp cho mọi biến thể, báo số insufficient_evidence theo từng biến thể; Max anomaly luôn ranked nên 'chỉ A trùng Max anomaly' chỉ đúng khi tắt require_supporting_evidence và run không fail",
     "fail_quality_status": [
       "fail"
     ],
     "require_supporting_evidence": true,
     "min_score": 0.0,
     "min_gap_top1_top2": 0.0,
-    "reason": "Mặc định để chạy code: chỉ từ chối khi telemetry hỏng hoặc hạng 1 không có bằng chứng nào của chính nó; min_score và min_gap tắt (0). Giá trị cuối là luật cố định khai báo ở task-04 (deterministic baseline, protocol mục 9.2), không chọn theo Top-1 vì mọi run validation có incident đều là fault run"
+    "reason": "Mặc định để chạy code: chỉ từ chối khi telemetry hỏng hoặc không candidate nào có bằng chứng của chính nó; min_score và min_gap tắt (0). Giá trị cuối là luật cố định khai báo ở task-04 (deterministic baseline, protocol mục 9.2), không chọn theo Top-1 vì mọi run validation có incident đều là fault run"
   }
 }
