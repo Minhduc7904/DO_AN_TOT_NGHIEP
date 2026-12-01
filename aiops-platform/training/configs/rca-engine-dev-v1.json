@@ -1,0 +1,74 @@
+{
+  "rca_config_version": "rca-engine-dev.v1",
+  "declared_at": "2026-12-01",
+  "source": "analysis-anomaly-rca-blueprint-v1 mục 11, 12.1–12.5, 12.7; evaluation-protocol-v1 mục 11, 12, 18.1–18.2",
+  "status": "Giá trị mặc định để chạy và kiểm code của RCA engine Hướng 1 (task-01 đến task-03 tuần 18), chỉ phát triển trên run pilot. Không gian chọn và luật cố định khai báo ở rca-candidates.v2 (task-04), chọn trên validation ở task-05; config engine đã freeze là file khác.",
+  "candidates_config": "configs/service-candidates-v1.json",
+  "owner_map": "configs/owner-map-v1.json",
+  "graph_config": "configs/graph-v1.json",
+  "inputs": {
+    "incident": "Incident record (incident-record.v1) của detector nuôi RCA (fused, rca-candidates.v1)",
+    "anomalies": "anomalies-<detector>.parquet cùng detector với incident record",
+    "features": "Thư mục feature của run có <bảng>_windows_z.parquet (đầu ra apply-baseline): E(s) đọc edge_windows_z",
+    "telemetry": "Thư mục export của run: graph dựng bằng build_graph (graph.v1)",
+    "no_truth": "Không đọc ground truth, fault manifest, fault_start (evaluation-protocol-v1 mục 3.3)"
+  },
+  "window": {
+    "rule": "Như rca-baselines.v1: [onset − lookback_seconds, detected_at], onset từ episode đã mở tới detected_at, bỏ cửa sổ warmup; cùng cửa sổ với mọi baseline (rca-candidates.v1)",
+    "lookback_seconds": 60
+  },
+  "components": {
+    "anomaly": {
+      "rule": "A(s) = a(s) / max_c a(c); a(s) là điểm Max anomaly của candidate (cùng luật quy gateway theo top_key cạnh của rca-baselines.v1). Candidate im lặng có A = 1; khi có candidate im lặng, điểm hữu hạn được nhân 0,99 để im lặng đứng trên (giữ thứ tự của Max anomaly). Candidate không có cửa sổ nào có điểm: A null. max = 0 thì A = 0"
+    },
+    "temporal": {
+      "rule": "onset(s) = sớm nhất của (a) window_start cửa sổ vượt ngưỡng sớm nhất đã quy về candidate (như Earliest anomaly; im lặng là cửa sổ im lặng đầu tiên) và (b) window_start cửa sổ sớm nhất có cạnh thuộc candidate (theo owner-map, như E) với z >= z_floor của edge_degradation: blueprint mục 12.3 xét service hoặc evidence xuất hiện sớm. t0 = onset sớm nhất của mọi service có cửa sổ vượt (kể cả gateway) và mọi onset (b). T(s) = 1 khi onset(s) − t0 <= tolerance_seconds; ngược lại max(0, 1 − (onset(s) − t0 − tolerance_seconds) / (detected_at − t0)). Candidate không có onset: T = 0",
+      "tolerance_seconds": 15,
+      "tolerance_reason": "Bằng bước cửa sổ 15 s của detector: hai onset cách nhau dưới một bước không phân biệt được thứ tự vì cửa sổ chồng nhau (blueprint mục 12.3)"
+    },
+    "propagation": {
+      "rule": "Mũi tên giải thích X → Y (lỗi ở X giải thích triệu chứng ở Y) dựng từ graph: sync u → v cho v → u; auth u → identity cho identity → u (cạnh thiết kế, có cả khi chưa quan sát); async p → c cho cả p → c (producer làm consumer đói việc) và c → p (consumer chậm làm bên chờ kết quả timeout); bàn giao qua DB (handoff_edges của graph config, graph gộp vào shared-resource) dùng ngữ nghĩa và prior async, hai chiều (blueprint mục 11.5); shared-resource còn lại (cạnh thiết kế) hai chiều, chỉ dùng cho cặp (s, u) không có đường sync/async/auth. Mũi tên có prior 0 bị bỏ. Hai chiều async cùng prior: P không tự phân biệt producer với tài nguyên của consumer (blueprint mục 12.5); phân biệt này do E gánh, vì owner-map quy dependency do consumer gọi về service sở hữu nó (ví dụ media-minio do media-worker gọi quy về media). Cạnh dependency tới hạ tầng không vào P (E xử lý). Chỉ cạnh sync/async đã quan sát trong cửa sổ graph. Đường đơn (không lặp node) dài 1..max_path_length, node trung gian phải là service bị ảnh hưởng (lỗi lan qua service không bất thường thì chuỗi không được quan sát); trọng số đường = tích edge_type_prior. best(s, u) = max theo đường của trọng số × temporal_consistency(s, u). P(s) = Σ_{u bị ảnh hưởng, u ≠ s} best(s, u) × a(u) / Σ_{u bị ảnh hưởng, u ≠ s} a(u): phần triệu chứng của service khác mà s giải thích được, trong [0, 1]; mỗi triệu chứng đếm một lần; không có triệu chứng nào khác thì P = 0. Triệu chứng của chính s không vào mẫu số vì đã thuộc A; nếu vào thì service có triệu chứng lớn nhất bị chặn trên P (review task-01). u bị ảnh hưởng: service thô (kể cả gateway) có cửa sổ vượt; cửa sổ gateway đã quy về candidate qua top_key cạnh không tính lại (như rca-baselines.v1); a(u) chuẩn hóa như A, im lặng = 1",
+      "graph_window_seconds": 600,
+      "graph_window_reason": "Như Graph-aware simple (rca-candidates.v1): cạnh sync thưa nhất ai-worker → course khoảng 4–12 lời gọi / 600 s trên pilot",
+      "max_path_length": 2,
+      "max_path_length_reason": "Mặc định bằng Graph-aware simple; đường đơn dài nhất trong catalogue là 3 cạnh. Không gian chọn ở task-04",
+      "edge_type_prior": {
+        "sync": 1.0,
+        "auth": 1.0,
+        "async": 0.8,
+        "shared-resource": 0.3
+      },
+      "edge_type_prior_reason": "Blueprint mục 12.5: sync và auth là lời gọi trực tiếp lỗi lan ngay; async qua hàng đợi nên tách thời gian và có hai chiều cơ chế; shared-resource là prior yếu. Giá trị là mặc định để chạy code, không gian chọn ở task-04",
+      "temporal_consistency": {
+        "rule": "no_evidence_factor khi s không có onset (không cửa sổ vượt nào quy về s, không cạnh nào thuộc s có z >= z_floor), kể cả khi ablation temporal tắt; ngược lại 1 khi onset(s) <= onset(u) + dung sai của đường (lớn nhất theo loại cạnh trên đường), mismatch_factor khi s bắt đầu muộn hơn",
+        "tolerance_seconds": {
+          "sync": 15,
+          "async": 15,
+          "shared-resource": 15,
+          "auth": 90
+        },
+        "auth_tolerance_reason": "Lỗi identity chỉ lộ ở bên verify token khi token cache hết hạn: TTL 60 s, tracing-smoke đo lỗi token 70–74 s sau khi dừng identity (blueprint mục 12.5, 15)",
+        "mismatch_factor": 0.5,
+        "no_evidence_factor": 0.0,
+        "no_evidence_reason": "Candidate không có bằng chứng của chính nó không được cộng điểm lan truyền chỉ vì nằm trên graph: cạnh auth và shared-resource là cạnh thiết kế nối mọi service, nên với hệ số 1 identity và mọi service chung tài nguyên sẽ giải thích được mọi triệu chứng (chạy thử trên pilot C2: P(identity) = 1). Nguyên nhân không tự lộ vẫn được tính khi bằng chứng nằm ở cạnh thuộc nó (onset (b)) hoặc khi im lặng"
+      }
+    },
+    "edge_degradation": {
+      "rule": "e(s) = max(0, z lớn nhất) của tín hiệu cạnh (edge.error_ratio, edge.timeout_ratio, edge.duration_p95, chiều tăng) trên mọi cạnh có dependency_identity quy về s theo owner-map (hạ tầng do s sở hữu kể cả khi worker cùng owner gọi; HTTP về callee; auth về identity), cửa sổ trong cửa sổ phân tích, bỏ warmup, dòng thiếu baseline và dòng caller_silent. E(s) = e(s) / max(max_c e(c), z_floor). Thiếu edge_windows_z: E null",
+      "overlap_with_anomaly": "A và E cùng đọc tín hiệu edge.*: điểm fused (A) gộp z cạnh về bên gọi (caller_service), E quy cùng z đó về chủ sở hữu của dependency_identity. Hai thành phần khác nhau ở service nhận điểm, không ở tín hiệu; ablation tuần 20 phải ghi phần chồng này",
+      "signals": [
+        "edge.error_ratio",
+        "edge.timeout_ratio",
+        "edge.duration_p95"
+      ],
+      "z_floor": 3.0,
+      "z_floor_reason": "Ngưỡng robust z thấp nhất của lưới detection-candidates.v1 (mục 6.1.2): dưới mức này cạnh chưa được coi là bất thường, nên không được chuẩn hóa thành 1"
+    }
+  },
+  "ablation": {
+    "graph": true,
+    "temporal": true,
+    "rule": "graph = false: P = 0 và không có đường (RQ2, protocol mục 11); temporal = false: T = 0 và phần so thứ tự thời gian của temporal_consistency = 1, nhưng chốt bằng chứng (no_evidence_factor) vẫn áp (RQ3, protocol mục 12: chỉ phần thời gian thay đổi). Task-03 nối vào ranker"
+  },
+  "tie_break": "Thứ tự service-candidates.v1 (mục 18.1); duyệt cạnh và node theo thứ tự đã sắp, không phụ thuộc thứ tự dict (blueprint mục 12.7)"
+}

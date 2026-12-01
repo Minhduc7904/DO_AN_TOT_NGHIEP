@@ -420,7 +420,7 @@ def test_cli_runs_all_baselines_and_is_idempotent(tmp_path, capsys):
 
 def test_rca_package_never_reads_ground_truth_or_evaluation():
     root = Path(__file__).parents[1] / "src" / "aiops_training" / "rca"
-    for path in sorted(root.glob("*.py")):
+    for path in sorted(root.rglob("*.py")):
         text = path.read_text(encoding="utf-8")
         tree = ast.parse(text)
         imported = [
