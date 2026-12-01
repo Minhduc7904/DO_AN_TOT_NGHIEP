@@ -59,6 +59,43 @@ class ComponentParams:
 
 
 @dataclass(frozen=True)
+class EvidenceParams:
+    per_candidate: int
+    summary_max_chars: int
+    z_saturation: float
+    slow_expected_fraction: float
+    trace_saturation: int
+    log_saturation: int
+
+    def to_json(self) -> dict[str, Any]:
+        return dict(self.__dict__)
+
+
+def _evidence(data: dict[str, Any]) -> EvidenceParams:
+    section = data["evidence"]
+    params = EvidenceParams(
+        per_candidate=int(section["per_candidate"]),
+        summary_max_chars=int(section["summary_max_chars"]),
+        z_saturation=float(section["z_saturation"]),
+        slow_expected_fraction=float(section["slow_expected_fraction"]),
+        trace_saturation=int(section["trace_saturation"]),
+        log_saturation=int(section["log_saturation"]),
+    )
+    errors = []
+    if params.per_candidate < 1 or params.summary_max_chars < 20:
+        errors.append("per_candidate >= 1, summary_max_chars >= 20")
+    if params.z_saturation <= 0:
+        errors.append("z_saturation > 0")
+    if not 0 <= params.slow_expected_fraction < 1:
+        errors.append("0 <= slow_expected_fraction < 1")
+    if params.trace_saturation < 1 or params.log_saturation < 1:
+        errors.append("trace_saturation, log_saturation >= 1")
+    if errors:
+        raise EngineConfigError("evidence: " + "; ".join(errors))
+    return params
+
+
+@dataclass(frozen=True)
 class EngineConfig:
     version: str
     sha256: str
@@ -68,6 +105,7 @@ class EngineConfig:
     owner_map: OwnerMap
     graph_config: GraphConfig
     components: ComponentParams
+    evidence: EvidenceParams
     #: Cạnh bàn giao qua DB của graph config (`handoff_edges`), dùng ngữ nghĩa async trong P.
     handoff_pairs: frozenset[tuple[str, str]] = frozenset()
 
@@ -152,6 +190,7 @@ def load_engine_config(path: Path = DEFAULT_ENGINE_CONFIG) -> EngineConfig:
         owner_map=load_owner_map(TRAINING_ROOT / data["owner_map"]),
         graph_config=load_graph_config(graph_path),
         components=_components(data),
+        evidence=_evidence(data),
         handoff_pairs=frozenset(
             pair
             for entry in handoff

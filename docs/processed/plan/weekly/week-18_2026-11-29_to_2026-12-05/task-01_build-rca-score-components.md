@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-rca-score-components` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -68,13 +68,13 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#125](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/125).
-- Kết quả review: Chờ review. Đã review bằng agent riêng; must-fix (mẫu số của P chặn trên service có triệu chứng lớn nhất) và should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review bằng agent riêng; must-fix (mẫu số của P chặn trên service có triệu chứng lớn nhất) và should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #125 được Bách (người phụ trách) merge ngày 01/12/2026 (merge commit `361974a`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-02.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — cài xong gói `rca/engine/` (`config.py`, `paths.py`, `components.py`) và config `rca-engine-dev.v1`:
+- Cập nhật gần nhất: 01/12/2026 — đã merge PR #125 (`361974a`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài xong gói `rca/engine/` (`config.py`, `paths.py`, `components.py`) và config `rca-engine-dev.v1`:
   - Luật từng thành phần ghi trong `configs/rca-engine-dev-v1.json`. `paths.py` là nguồn duy nhất của phần duyệt đường (task-02 dùng lại cho `propagation_path`).
   - Bằng chứng DoD: 20 test trong `tests/test_rca_engine_components.py`; test kiểm import của gói `rca` quét cả gói con; chạy thử trên 4 run fault pilot (bản sao tuần 17), kết quả trong mô tả PR.
 - Ghi chú/tồn đọng (chuyển task-04):

@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_build-evidence-aggregation` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -54,21 +54,25 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 
 ## Definition of Done
 
-- [ ] Mỗi candidate có evidence đã nén, mỗi evidence truy ngược được về artifact (test kiểm `trace_id`/`span_id` hoặc metric + nhãn + cửa sổ có trong artifact).
-- [ ] Test chuẩn hóa: modality nhiều bản ghi không áp đảo; trùng template/trace bị giới hạn; `summary` bị cắt theo giới hạn.
-- [ ] Test V(s) giảm khi thiếu modality hoặc telemetry kém, và thiếu được ghi là thiếu, không điền 0.
-- [ ] Chạy end-to-end trên run pilot; test, lint đạt.
+- [x] Mỗi candidate có evidence đã nén, mỗi evidence truy ngược được về artifact (test kiểm `trace_id`/`span_id` hoặc metric + nhãn + cửa sổ có trong artifact).
+- [x] Test chuẩn hóa: modality nhiều bản ghi không áp đảo; trùng template/trace bị giới hạn; `summary` bị cắt theo giới hạn.
+- [x] Test V(s) giảm khi thiếu modality hoặc telemetry kém, và thiếu được ghi là thiếu, không điền 0.
+- [x] Chạy end-to-end trên run pilot; test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#126](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/126).
+- Kết quả review: Chờ review. Đã review bằng agent riêng; 3 must-fix (component lấy nhầm cạnh HTTP vào, `mechanism` ngoài từ vựng của schema, modality thiếu ghi 0) và 7 should-fix đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — lập card.
+- Cập nhật gần nhất: 01/12/2026 — cài xong `rca/engine/evidence.py` và mục `evidence` của config `rca-engine-dev.v1`:
+  - Bằng chứng DoD: 17 test trong `tests/test_rca_engine_evidence.py`; chạy trên 4 run fault pilot (component C2 `course-postgres`, C3 `ai-llm-provider`, C4 `media-minio`, C6 `identity`) và 1 run pilot khỏe (độ mạnh trace mọi candidate bằng 0).
+  - Contract `filtered_by_degradation` mà task-06 phải ghi: `modality_availability` của manifest artifact dẫn xuất.
 - Ghi chú/tồn đọng:
+  - Span PRODUCER/CONSUMER chưa dùng làm evidence trace (bằng chứng async lấy từ bảng z hàng đợi).
+  - Hai luật đặt sau khi chạy thử trên pilot, cần nêu trong bảng truy nguồn của task-04: `slow_expected_fraction` (trừ mức nền của span chậm) và ưu tiên im lặng khi chọn item căn cứ.
