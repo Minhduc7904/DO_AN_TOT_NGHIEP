@@ -29,7 +29,7 @@ Mỗi case một lệnh runner thí nghiệm (reset stack, nạp dữ liệu see
 | C4 | `demo-c4-normal-mixed-s41-20261201` | 14:36:46 | `completed` | `pass` | `valid` | `partial` / `pass` |
 | C6 | `demo-c6-normal-mixed-s41-20261201` | 15:54:17 | `completed` | `pass` | `valid` | `partial` / `partial` |
 
-Không run nào hỏng, không phải chạy lại. Quality `partial` của runner đều do trace `truncated` (mục 5); `partial` của pipeline ở C6 là `telemetry_silent:identity`, đúng dấu hiệu của C6 (`docker pause identity`).
+Không run nào hỏng, không phải chạy lại. Quality `partial` của runner do trace `truncated` ở cả 4 run (mục 5), riêng C6 thêm `telemetry_silent:identity`; `partial` của pipeline ở C6 chỉ là `telemetry_silent:identity`, đúng dấu hiệu của C6 (`docker pause identity`). k6 của C6 thoát 99 (threshold của profile không đạt khi `identity` bị pause, bình thường ở fault run); gate thực thi vẫn `pass`.
 
 ## 2. Thời gian
 
@@ -41,11 +41,11 @@ Không run nào hỏng, không phải chạy lại. Quality `partial` của runn
 | Pipeline: export từ stack | 11,4 phút | 13,3 phút | 12,9 phút | 14,5 phút |
 | Pipeline: quality | 23,8 s | 23,4 s | 23,6 s | 24,0 s |
 | Pipeline: feature 30 s | 17,0 s | 17,4 s | 16,7 s | 17,4 s |
-| Pipeline: robust z, detector (2), incident | 0,9 s | 0,9 s | 0,9 s | 0,9 s |
+| Pipeline: robust z, detector (2), incident | 0,8 s | 0,8 s | 0,8 s | 0,8 s |
 | Pipeline: RCA engine (gồm dựng graph) | 1,4 s | 1,4 s | 1,4 s | 1,3 s |
-| Pipeline: 7 baseline (BARO ≈ 17 s) | 19,0 s | 19,1 s | 18,7 s | 18,4 s |
+| Pipeline: 7 baseline (BARO ≈ 17 s) | 18,9 s | 19,1 s | 18,6 s | 18,5 s |
 
-Một case từ đầu tới cuối khoảng 1 giờ 15 phút; cả 4 case 5 giờ 12 phút. Phần phân tích sau export khoảng 1 phút mỗi run; export trace từ Tempo chiếm phần lớn thời gian của pipeline.
+Một case từ đầu tới cuối 75–83 phút (C2 75,3; C3 82,5; C4 77,5; C6 76,8); cả 4 case 5 giờ 12 phút. Phần phân tích sau export khoảng 1 phút mỗi run; export (metric, trace, log từ backend) chiếm phần lớn thời gian của pipeline.
 
 ## 3. Phát hiện
 
@@ -56,7 +56,7 @@ Một case từ đầu tới cuối khoảng 1 giờ 15 phút; cả 4 case 5 gi�
 | C4 | có | 84 s | 0 | `gateway` |
 | C6 | có | 68 s | 0 | `gateway` |
 
-Mỗi run đúng một incident, đều khớp fault (`evaluations/m4-demo-v1/detection.json`). Độ trễ của C3 dài vì triệu chứng chỉ xuất hiện khi job AI đầu tiên gọi LLM sau khi fault bật (giới hạn đã biết của C3, detection-validation-report-v1 mục 8.3).
+Mỗi run đúng một incident, đều khớp fault (`evaluations/m4-demo-v1/detection.json`). Độ trễ của C3 dài vì triệu chứng chỉ xuất hiện khi job AI đầu tiên gọi LLM sau khi fault bật: lời gọi đầu ở 13:22:17, 482 s sau `fault_start` (giới hạn đã biết của C3, detection-validation-report-v1 mục 8.3; validation khoảng 470 s).
 
 ## 4. RCA: hạng của root cause theo phương pháp
 
@@ -71,14 +71,17 @@ Mỗi run đúng một incident, đều khớp fault (`evaluations/m4-demo-v1/de
 | SimpleRCA | 1 | 5 | 1 | 2 | 2/4 | 0,68 |
 | BARO | 1 | 10 | 8 | 9 | 1/4 | 0,33 |
 
-Mọi phương pháp đều có `verdict` `ranked` ở cả 4 run (không `insufficient_evidence`). Bảng giống mẫu đã thấy ở validation ([rca-engine-validation-report-v1](rca-engine-validation-report-v1.md)): engine ngang `base-manual-auto`, không hơn; bốn baseline dựa trên điểm bất thường chỉ hỏng ở C3.
+Mọi phương pháp đều có `verdict` `ranked` ở cả 4 run (không `insufficient_evidence`). So với validation ([rca-engine-validation-report-v1](rca-engine-validation-report-v1.md)):
+
+- giống: engine ngang `base-manual-auto` (4/4), không hơn; bốn baseline dựa trên điểm bất thường chỉ hỏng ở C3;
+- khác: SimpleRCA 2/4 (validation 3/4, hỏng thêm C6); BARO 1/4 (validation 2/4, hỏng thêm C4); ở C3, Max anomaly xếp `ai` hạng 10 và Graph-aware simple hạng 4 (validation đều hạng 3); ở C6, thành phần P của engine bằng 0 (validation 1, mục 4.2).
 
 ### 4.1. Evidence chính của engine
 
 | Case | Hạng 1 (điểm, cơ chế) | Evidence đầu |
 | --- | --- | --- |
 | C2 | `course` (0,767, `dependency_latency`) | `service.latency_p95` của `course` 2,30 s (z 228) từ 11:58:45; 800 span CLIENT chậm `course-postgres` trong 345 trace, chậm nhất 2.451 ms |
-| C3 | `ai` (0,600, `dependency_latency`) | `edge.duration_p95` `ai-worker → ai-llm-provider` 10 s (z vượt trần) từ 13:22:30; 2 span CLIENT chậm của `ai-worker` tới `ai-llm-provider` trong 1 trace, chậm nhất 34.845 ms |
+| C3 | `ai` (0,600, `dependency_latency`) | `edge.duration_p95` `ai-worker → ai-llm-provider` 10 s (trần histogram; lời gọi thật 34,8 s), z ≈ 1.000, từ 13:22:30; 2 span CLIENT chậm của `ai-worker` tới `ai-llm-provider` trong 1 trace, chậm nhất 34.845 ms |
 | C4 | `media` (0,947, `dependency_latency`) | `service.latency_p95` của `media` 2,23 s (z 220) từ 14:36:45; 7 span CLIENT chậm `gateway-media` trong 7 trace |
 | C6 | `identity` (0,800, `dependency_unavailable`) | `identity` im lặng (không còn telemetry) từ 15:54:30; 128 span CLIENT lỗi `gateway-identity` trong 128 trace |
 
@@ -88,7 +91,12 @@ Mọi phương pháp đều có `verdict` `ranked` ở cả 4 run (không `insuf
 
 - **C3, Max anomaly / Earliest anomaly / ngưỡng tĩnh (hạng 10) và Graph-aware simple (hạng 4):** tín hiệu duy nhất của fault là độ trễ cạnh `ai-worker → ai-llm-provider`, được tính cho phía gọi `ai-worker` (điểm Max anomaly 499,8; các service khác < 0,11). `ai` không có cửa sổ vượt ngưỡng nào. Graph-aware simple lan một phần điểm sang `ai` qua graph nhưng vẫn để `ai-worker`, `media`, `course` đứng trên. Nguyên nhân thuộc **thành phần điểm** (quy tín hiệu về service phía gọi), không phải phát hiện hay telemetry.
 - **C3 và C6, SimpleRCA (hạng 5 và 2):** SimpleRCA xếp theo số cảnh báo; `media` có nhiều cảnh báo nhất ở cả hai run (10) từ biến động tải (`call_count`, `duration_mean`, `duration_p95` của cạnh) chứ không từ fault. Ở C6, `identity` có 6 cảnh báo (gồm `telemetry_silent`) nhưng vẫn đứng sau. Nguyên nhân: **luật của baseline** (đếm cảnh báo, không chuẩn hóa theo mức độ).
-- **C3, C4, C6, BARO (hạng 10, 8, 9):** BARO chỉ dùng metric; hạng đầu là cột CPU (`scheduler-worker_cpu`, `media-worker_cpu`, `ai_cpu`) dao động theo tải. Nguyên nhân: **telemetry dùng được** (BARO bản gốc chỉ có metric, protocol mục 8.2) và phép chuẩn hóa median/IQR trên đoạn trước ngắn.
+- **C3, C4, C6, BARO (hạng 10, 8, 9):** hạng đầu là cột CPU dao động theo tải (`scheduler-worker_cpu`, `media-worker_cpu` z 55, `ai_cpu`).
+  - C4: ma trận có metric độ trễ của `media` (`media_latency` z 2,3) nhưng bị cột CPU át sau chuẩn hóa median/IQR trên đoạn trước; nguyên nhân thuộc **thành phần điểm** (cách chuẩn hóa), không do thiếu telemetry (engine đúng ở C4 cũng nhờ metric).
+  - C3: tín hiệu độ trễ tới `ai-llm-provider` là metric phía gọi `ai-worker`, nên dù nổi lên cũng không quy về `ai`; **thành phần điểm** như Max anomaly.
+  - C6: metric RED của `identity` vẫn "sống" khoảng 5 phút sau `docker pause` (Collector giữ giá trị cuối), còn cờ `telemetry_silent` nằm ở quality report mà BARO không đọc; đây là giới hạn **telemetry dùng được** của BARO (chỉ metric, protocol mục 8.2).
+  - C2 BARO đúng nhờ chính một metric (`course_dep-latency-90@course-postgres`, z 267).
+- **Engine ở C6: graph không đóng góp.** `identity` có P = 0 và `propagation_path` rỗng (điểm 0,800 từ A, T, E, V đều bằng 1); ở validation P = 1. Engine vẫn xếp đúng nhờ im lặng của `identity` và lỗi cạnh `gateway-identity`; ghi ở nguyên nhân **graph** để xem lại khi phân tích E3/RQ2.
 - **Engine: không hỏng case nào, nhưng thành công ở C3 mong manh.** Toàn bộ bằng chứng của `ai` là một tín hiệu ở `ai-worker` (cạnh tới `ai-llm-provider`, 2 span trong 1 trace), được quy về `ai` theo owner-map (E = 1, P = 0,8; A của `ai` = 0). `base-manual-auto` đúng ở C3 nhờ cùng luật quy dependency về chủ sở hữu. Đây không phải bằng chứng độc lập từ `ai`, đúng như đã ghi ở báo cáo chọn engine trên validation.
 
 ## 5. Export của pipeline so với export của runner
@@ -100,15 +108,17 @@ Mọi phương pháp đều có `verdict` `ranked` ở cả 4 run (không `insuf
 | C4 | 1.895.971 / 1.895.971 | 28.446 / 28.446 | 13.950 / 13.956 | 16 / 0 |
 | C6 | 1.922.216 / 1.922.216 | 24.105 / 24.105 | 11.789 / 11.798 | 16 / 0 |
 
-Cùng cửa sổ (`time_start`, `time_end` trùng), metric và log trùng số bản ghi. Export của runner chạy ngay khi workload kết thúc và chạm giới hạn kết quả tìm kiếm của Tempo 16 lần, nên modality trace là `truncated` (quality `partial`); export của pipeline chạy sau đó 12–18 phút (sau khi runner xong), không chạm giới hạn, nhiều hơn 6–9 trace (≤ 0,08%). Chênh lệch nằm ở cơ chế tìm kiếm của Tempo, không ở pipeline; ghi lại để biết export ngay sau run có thể thiếu vài trace.
+Cùng cửa sổ (`time_start`, `time_end` trùng), metric và log trùng số bản ghi. Export của runner chạy ngay khi workload kết thúc và chạm giới hạn kết quả tìm kiếm của Tempo 16 lần, nên modality trace là `truncated` (quality `partial`); export của pipeline bắt đầu 11,5–18,4 phút sau export của runner (khoảng 0,8 phút sau khi runner xong), không chạm giới hạn, nhiều hơn 6–9 trace (≤ 0,08%). Chênh lệch nằm ở cơ chế tìm kiếm của Tempo, không ở pipeline; ghi lại để biết export ngay sau run có thể thiếu vài trace.
 
 ## 6. Kết luận cho Gate M4
 
-- Một lệnh từ `run_id` (qua `k6-summary.json` của run) tới incident, Top-3 và evidence, kèm baseline đã freeze, chạy được trên 4 run mới từ môi trường sạch; mọi bước thoát 0, manifest lần chạy có sha256 mọi file.
+- Một lệnh từ `run_id` (qua `k6-summary.json` của run) tới incident, Top-3 và evidence, kèm baseline đã freeze, chạy được trên 4 run mới từ môi trường sạch; mọi bước của pipeline thoát 0, manifest lần chạy có sha256 mọi file, `code.dirty = false`.
 - Engine Top-1 4/4 trên run demo, ngang `base-manual-auto`; không đủ để nói engine tốt hơn baseline (mục 0). Giá trị cần chứng minh vẫn ở E3 (quan sát suy giảm) và E4 (chi phí chẩn đoán) trên test.
 
 ## 7. Tồn đọng
 
 - Evaluation artifact (`detection.json`, `rca/*.json`) còn đường dẫn tuyệt đối tới config của máy chạy, cùng tồn đọng của harness đã ghi ở task-05 (sửa trước tuần 20).
 - Export trace ngay sau run chạm giới hạn tìm kiếm của Tempo (mục 5); không đổi trước freeze tuần 19, ghi là giới hạn đã biết.
+- `detection.json` lấy `telemetry_quality_status` từ gate của run manifest (bản export của runner, `partial`), không từ quality report của artifact mà pipeline phân tích (C2–C4 `pass`); không đổi kết quả nhưng lệch tinh thần protocol mục 8.2, xem lại ở harness trước tuần 20.
+- Vòng build không cache của [docker-compose/README](../../../docker-compose/README.md) chỉ có 7 service, bỏ sót 4 worker và 5 image observability (checklist mục 9); đã sửa README trong task này.
 - Không làm thử nghiệm với người (E7 đã ra khỏi kế hoạch); ngoại lệ "case do người khác chọn" ghi ở overview.

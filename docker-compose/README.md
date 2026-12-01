@@ -120,10 +120,12 @@ Không dùng lệnh reset volume với dữ liệu cần giữ lại.
 
 ### Build lại image không dùng cache
 
-Khi Docker chỉ có khoảng 4 GB RAM, build từng image có Dockerfile theo thứ tự rồi khởi động bằng image vừa build:
+Khi Docker chỉ có khoảng 4 GB RAM, build từng image có Dockerfile theo thứ tự rồi khởi động bằng image vừa build. Danh sách gồm mọi service có `build` của `compose.full.yaml` (7 service, 4 worker, 5 thành phần observability); bản trước chỉ có 7 service nên image worker và observability không được build lại (phát hiện ở checklist môi trường sạch Gate M4, 01/12/2026):
 
 ```bash
-for service in gateway identity course media notification ai scheduler; do
+for service in gateway identity course media notification ai scheduler \
+  media-worker notification-worker ai-worker scheduler-worker \
+  otel-collector prometheus tempo loki grafana; do
   docker compose --env-file docker-compose/.env -f docker-compose/compose.full.yaml build --no-cache "$service"
 done
 docker compose --env-file docker-compose/.env -f docker-compose/compose.full.yaml up -d --wait

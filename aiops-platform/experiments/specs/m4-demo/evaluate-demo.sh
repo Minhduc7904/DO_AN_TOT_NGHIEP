@@ -14,7 +14,7 @@ runs=()
 for spec in ../experiments/specs/m4-demo/demo-*.json; do
   runs+=("$(node -e "console.log(JSON.parse(require('fs').readFileSync('$spec','utf8')).run_id)")")
 done
-rm -rf "$out/predictions" "$out/rca"
+rm -rf "$out/predictions" "$out/rca" "$out/analysis" "$out/detection.json"
 mkdir -p "$out/predictions" "$out/analysis"
 for run in "${runs[@]}"; do
   root="results/pipeline/$run/m4-demo"
@@ -23,8 +23,10 @@ for run in "${runs[@]}"; do
     variant=$(basename "$variant_dir")
     mkdir -p "$out/predictions/$variant/$run"
     # Giữ manifest.json của result store: harness chỉ chấm prediction có trong manifest.
-    cp "$variant_dir/$run"/*.json "$variant_dir/$run"/*.jsonl "$out/predictions/$variant/$run/" \
-      2>/dev/null || true
+    cp "$variant_dir/$run"/*.json "$out/predictions/$variant/$run/"
+    if compgen -G "$variant_dir/$run/*.jsonl" >/dev/null; then
+      cp "$variant_dir/$run"/*.jsonl "$out/predictions/$variant/$run/"
+    fi
   done
   mkdir -p "$out/analysis/$run"
   cp "$root/pipeline-manifest.json" "$root/summary.json" "$root/summary.md" "$out/analysis/$run/"
