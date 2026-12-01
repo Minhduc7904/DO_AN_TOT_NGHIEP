@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-rca-score-components` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -57,22 +57,27 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 
 ## Definition of Done
 
-- [ ] Bốn thành phần trả giá trị trong [0, 1] cho đủ 10 candidate, có lý do khi không tính được.
-- [ ] Test trên incident/graph dựng tay cho từng loại cạnh (sync, async, auth, shared-resource), có vòng, có service im lặng, có worker cùng owner.
-- [ ] Test determinism: cùng đầu vào cho cùng điểm và cùng thứ tự khi đổi thứ tự cạnh/dict.
-- [ ] Test A đơn điệu theo điểm của Max anomaly trên cùng đầu vào.
-- [ ] Chạy end-to-end trên run pilot (không phải validation) để kiểm code chạy đúng; test, lint đạt.
+- [x] Bốn thành phần trả giá trị trong [0, 1] cho đủ 10 candidate, có lý do khi không tính được.
+- [x] Test trên incident/graph dựng tay cho từng loại cạnh (sync, async, auth, shared-resource), có vòng, có service im lặng, có worker cùng owner.
+- [x] Test determinism: cùng đầu vào cho cùng điểm và cùng thứ tự khi đổi thứ tự cạnh/dict.
+- [x] Test A đơn điệu theo điểm của Max anomaly trên cùng đầu vào.
+- [x] Chạy end-to-end trên run pilot (không phải validation) để kiểm code chạy đúng; test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#125](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/125).
+- Kết quả review: Chờ review. Đã review bằng agent riêng; must-fix (mẫu số của P chặn trên service có triệu chứng lớn nhất) và should-fix đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — lập card.
-- Ghi chú/tồn đọng:
+- Cập nhật gần nhất: 01/12/2026 — cài xong gói `rca/engine/` (`config.py`, `paths.py`, `components.py`) và config `rca-engine-dev.v1`:
+  - Luật từng thành phần ghi trong `configs/rca-engine-dev-v1.json`. `paths.py` là nguồn duy nhất của phần duyệt đường (task-02 dùng lại cho `propagation_path`).
+  - Bằng chứng DoD: 20 test trong `tests/test_rca_engine_components.py`; test kiểm import của gói `rca` quét cả gói con; chạy thử trên 4 run fault pilot (bản sao tuần 17), kết quả trong mô tả PR.
+- Ghi chú/tồn đọng (chuyển task-04):
+  - Hai luật đặt sau khi chạy thử trên pilot, cần nêu trong bảng truy nguồn: `no_evidence_factor` = 0 (pilot C2: `identity` nhận P = 1 qua cạnh auth thiết kế) và node trung gian phải là triệu chứng.
+  - Async hai chiều cùng prior; phân biệt producer với tài nguyên của consumer do E gánh.
+  - A và E cùng đọc tín hiệu `edge.*`, khác ở service nhận điểm; ablation tuần 20 phải ghi phần chồng này.
