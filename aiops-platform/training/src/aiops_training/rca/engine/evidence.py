@@ -63,7 +63,7 @@ _LOG_COLUMNS = (
     "dependency_identity",
     "http_status",
 )
-#: Từ vựng `mechanism` = `fault_type` dự đoán (catalogue v0 mục 5.2; protocol mục 4.2).
+#: Từ vựng `mechanism`: loại lỗi dự đoán theo catalogue v0 mục 5.2 và protocol mục 4.2.
 QUEUE_BACKLOG = "queue_backlog"
 DEPENDENCY_LATENCY = "dependency_latency"
 DEPENDENCY_UNAVAILABLE = "dependency_unavailable"
