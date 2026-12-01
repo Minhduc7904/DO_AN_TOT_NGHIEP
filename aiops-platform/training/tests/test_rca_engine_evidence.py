@@ -17,10 +17,9 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from aiops_training.rca.engine.components import ComponentScores, EdgePeak
+from aiops_training.rca.engine.components import ComponentScores
 from aiops_training.rca.engine.config import load_engine_config
 from aiops_training.rca.engine.evidence import (
-    MODALITIES,
     REFUTES,
     SUPPORTS,
     clip,
@@ -158,6 +157,8 @@ def write_run(
     logs=(),
     availability=None,
     baseline_stats=None,
+    runtimes=None,
+    span_table: pa.Table | None = None,
 ) -> tuple[Path, Path, Path]:
     features, telemetry, search = root / "features", root / "telemetry", root / "baselines"
     for directory in (features, telemetry, search):
@@ -176,14 +177,20 @@ def write_run(
         or {"metrics": "available", "traces": "available", "logs": "available"}
     }
     (telemetry / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-    if spans:
+    if runtimes is not None:
+        (telemetry / "quality-report.json").write_text(
+            json.dumps({"runtimes": runtimes}), encoding="utf-8"
+        )
+    if span_table is not None:
+        pq.write_table(span_table, telemetry / "spans.parquet")
+    elif spans:
         pq.write_table(pa.Table.from_pylist(list(spans)), telemetry / "spans.parquet")
     if logs:
         pq.write_table(pa.Table.from_pylist(list(logs)), telemetry / "logs.parquet")
     return features, telemetry, search
 
 
-def scores_for(config, *, peaks=None, explanations=None, symptoms=None) -> ComponentScores:
+def scores_for(config, *, explanations=None, symptoms=None) -> ComponentScores:
     return ComponentScores(
         incident_id="inc-1",
         window_start=START,
@@ -192,7 +199,6 @@ def scores_for(config, *, peaks=None, explanations=None, symptoms=None) -> Compo
         onsets=dict.fromkeys(config.candidates.order),
         symptoms=symptoms or {},
         explanations=explanations or {},
-        edge_peaks=peaks or {},
     )
 
 
@@ -203,7 +209,12 @@ def run_evidence(config, root: Path, scores=None, **tables):
 
 
 BASELINE = {
-    "edge": {"media|media-minio": {"duration_p95": {"median": 0.05, "scale": 0.01}}},
+    "edge": {
+        "media|media-minio": {
+            "duration_p95": {"median": 0.05, "scale": 0.01},
+            "error_ratio": {"median": 0.0, "scale": 0.01},
+        }
+    },
     "service": {"course": {"latency_p95": {"median": 0.1, "scale": 0.02}}},
 }
 
@@ -223,6 +234,10 @@ def test_find_baseline_matches_sha(tmp_path):
 
 
 def test_metric_evidence_follows_ownership_and_floor(tmp_path, config):
+    silent_caller = edge_row("course", "course-postgres", 440, duration_p95=99.0)
+    silent_caller["caller_silent"] = True
+    no_baseline = edge_row("course", "course-postgres", 445, duration_p95=99.0)
+    no_baseline["baseline_missing"] = True
     result, _ = run_evidence(
         config,
         tmp_path,
@@ -237,51 +252,102 @@ def test_metric_evidence_follows_ownership_and_floor(tmp_path, config):
             edge_row("gateway", "gateway-course", 430, error_ratio=4.0),
             edge_row("media", "media-minio", 300, duration_p95=99.0),  # ngoài cửa sổ
             edge_row("media", "media-minio", 430, duration_p95=99.0, warmup=True),
+            silent_caller,
+            no_baseline,
         ],
         queue=[
             queue_row("notification-worker", "nw--q", 430, messages_ready=7.0),
             queue_row("notification-worker", "nw--q.error", 430, dead=True, consumers=-9.0),
         ],
-        baseline_stats={"service": {"course": {"latency_p95": {"median": 0.5, "scale": 0.1}}}},
+        baseline_stats={
+            "service": {
+                "course": {"latency_p95": {"median": 0.5, "scale": 0.1, "scale_basis": "mad"}}
+            }
+        },
     )
     course = result.candidates["course"]
-    metrics = {
-        (i["metric"], i["labels"]["entity"]): i for i in course.items if i["kind"] == "metric"
-    }
-    # downstream_latency_p95 là phía gọi, không thuộc course.
-    assert set(metrics) == {
-        ("service.latency_p95", "course"),
-        ("edge.error_ratio", "gateway|gateway-course"),
-    }
+    metrics = {(i["metric"], i["service"]): i for i in course.items if i["kind"] == "metric"}
+    # downstream_latency_p95 là phía gọi; caller_silent và baseline_missing bị bỏ.
+    assert set(metrics) == {("service.latency_p95", "course"), ("edge.error_ratio", "gateway")}
     latency = metrics[("service.latency_p95", "course")]
     assert (
         latency["statistical_score"] == 12.0
         and latency["first_observed_at"] == "2026-11-30T09:07:00Z"
     )
     assert latency["window"]["start"] == "2026-11-30T09:07:30Z"
-    assert latency["baseline"] == {"median": 0.5, "scale": 0.1} and latency["change_ratio"] == 2.0
+    assert latency["baseline"] == {"median": 0.5, "scale": 0.1, "scale_basis": "mad"}
+    assert latency["change_ratio"] == 2.0 and latency["delta"] == 0.5
+    edge_item = metrics[("edge.error_ratio", "gateway")]
+    assert edge_item["labels"] == {
+        "caller_service": "gateway",
+        "dependency_identity": "gateway-course",
+    }
     media = result.candidates["media"]
-    assert [i["labels"]["entity"] for i in media.items if i["stance"] == SUPPORTS] == [
-        "media-worker|media-minio"
+    assert [i["labels"] for i in media.items if i["stance"] == SUPPORTS] == [
+        {"caller_service": "media-worker", "dependency_identity": "media-minio"}
     ]
-    assert media.items[0]["service"] == "media-worker"  # bên báo, không phải owner
     worker = result.candidates["notification-worker"]
     # Hàng đợi dead-letter không dùng tín hiệu mất consumer.
     assert [i["metric"] for i in worker.items] == ["queue.messages_ready"]
     assert worker.mechanism == "queue_backlog"
 
 
-def test_silence_is_strongest_metric_evidence(tmp_path, config):
+def test_silence_decides_mechanism_and_component(tmp_path, config):
     result, _ = run_evidence(
         config,
         tmp_path,
         service=[service_row("identity", 430, silent=True)],
-        edge=[edge_row("gateway", "gateway-identity-token", 440, error_ratio=40.0)],
+        edge=[edge_row("gateway", "gateway-identity-token", 440, duration_p95=40.0)],
     )
     identity = result.candidates["identity"]
-    assert identity.mechanism == "service_unavailable"
+    assert identity.mechanism == "dependency_unavailable"
+    assert (identity.component, identity.dependency_identity) == ("identity", None)
     assert identity.items[0]["metric"] == "telemetry_silent"
     assert identity.support["metrics"] == 1.0
+
+
+def test_component_prefers_infrastructure_edge_over_inbound_http(tmp_path, config):
+    """Cạnh HTTP vào có z lớn hơn nhưng component là hạ tầng của chính candidate (blueprint
+    mục 11.3); mechanism theo tín hiệu của cạnh đó, không theo thứ tự chữ cái."""
+    result, _ = run_evidence(
+        config,
+        tmp_path,
+        service=[service_row("course", 430, latency_p95=224.0)],
+        edge=[
+            edge_row("gateway", "gateway-course", 430, duration_p95=224.0),
+            edge_row("course", "course-postgres", 430, duration_p95=82.7),
+            edge_row("course", "course-rabbitmq", 430, error_ratio=1.0),  # dưới ngưỡng
+            edge_row("ai-worker", "ai-llm-provider", 430, timeout_ratio=9.0),
+        ],
+    )
+    course = result.candidates["course"]
+    assert (course.component, course.dependency_identity, course.mechanism) == (
+        "course-postgres",
+        "course-postgres",
+        "dependency_latency",
+    )
+    ai = result.candidates["ai"]
+    assert (ai.component, ai.dependency_identity, ai.mechanism) == (
+        "ai-llm-provider",
+        "ai-llm-provider",
+        "dependency_unavailable",
+    )
+    # Chỉ có cạnh HTTP vào: component là service, identity là cạnh đó.
+    only_http, _ = run_evidence(
+        config,
+        tmp_path / "http",
+        edge=[edge_row("gateway", "gateway-media", 430, duration_p95=9.0)],
+    )
+    media = only_http.candidates["media"]
+    assert (media.component, media.dependency_identity) == ("media", "gateway-media")
+    # Không cạnh nào đạt ngưỡng: component là service, identity null.
+    assert (
+        only_http.candidates["ai"].component,
+        only_http.candidates["ai"].dependency_identity,
+    ) == (
+        "ai",
+        None,
+    )
 
 
 # --- Trace -------------------------------------------------------------------------------------
@@ -291,32 +357,90 @@ def test_trace_evidence_errors_slow_spans_and_templates(tmp_path, config):
     spans = [
         # media-minio của media: ngưỡng chậm = (0,05 + 3 × 0,01) s = 80 ms.
         span("media", "client", 430, identity="media-minio", duration=79.0),
-        span("media", "client", 431, identity="media-minio", duration=120.0),
-        span("media", "client", 432, identity="media-minio", duration=300.0),
+        span("media", "client", 431, identity="media-minio", operation="put", duration=120.0),
+        span("media", "client", 432, identity="media-minio", operation="get", duration=300.0),
         span("media-worker", "client", 433, identity="media-minio", status="error"),
         span("media", "client", 300, identity="media-minio", duration=999.0),  # ngoài cửa sổ
         span("media", "client", 520, identity="media-minio", duration=999.0),  # = detected_at
         # SERVER của course: ngưỡng (0,1 + 3 × 0,02) s = 160 ms.
-        span("course", "server", 440, duration=200.0),
+        span("course", "SERVER", 440, duration=200.0),
         span("course", "server", 441, duration=150.0),
     ]
     result, _ = run_evidence(config, tmp_path, spans=spans, baseline_stats=BASELINE)
     media = [i for i in result.candidates["media"].items if i["kind"] == "trace"]
-    assert {(i["service"], i["labels"]["status"], i["labels"]["span_count"]) for i in media} == {
-        ("media", "ok", 2),
-        ("media-worker", "error", 1),
-    }
-    slow = next(i for i in media if i["labels"]["status"] == "ok")
-    assert slow["labels"]["duration_ms"] == 300.0 and slow["labels"][
-        "threshold_ms"
-    ] == pytest.approx(80.0)
+    by_status = {i["labels"]["status"]: i for i in media}
+    assert set(by_status) == {"ok", "error"}
+    slow = by_status["ok"]
+    # Một mẫu cho cả hai operation của cùng dependency.
+    assert slow["labels"]["span_count"] == 2 and slow["labels"]["operation_count"] == 2
+    assert slow["labels"]["operations"] == ["get", "put"]
+    assert slow["labels"]["duration_ms"] == 300.0
+    assert slow["labels"]["threshold_ms"] == pytest.approx(80.0)
     assert slow["span_id"] == "s-media-client-432-300.0-ok"
+    assert slow["window"] == {"start": "2026-11-30T09:07:11Z", "end": "2026-11-30T09:07:12Z"}
+    assert by_status["error"]["service"] == "media-worker"
     course = [i for i in result.candidates["course"].items if i["kind"] == "trace"]
-    assert [i["labels"]["span_count"] for i in course] == [1]
+    assert [i["labels"]["span_count"] for i in course] == [
+        1
+    ]  # span_kind không phân biệt hoa thường
     # Không có baseline: chỉ span lỗi.
     plain, _ = run_evidence(config, tmp_path / "plain", spans=spans)
     assert [i["labels"]["status"] for i in plain.candidates["media"].items] == ["error"]
     assert plain.candidates["course"].items == []
+
+
+def test_trace_strength_counts_traces_above_background(tmp_path, config):
+    """Khoảng 5% span khỏe vượt ngưỡng (ngưỡng ~ p95): không thành bằng chứng; một request đi qua
+    nhiều span chỉ tính một trace."""
+    healthy = [
+        span(
+            "media", "client", 430 + i * 0.5, identity="media-minio", duration=10.0, span_id=f"h{i}"
+        )
+        for i in range(100)
+    ]
+    healthy += [
+        span("media", "client", 481 + i, identity="media-minio", duration=200.0, span_id=f"x{i}")
+        for i in range(4)
+    ]
+    result, _ = run_evidence(config, tmp_path, spans=healthy, baseline_stats=BASELINE)
+    # 4 span chậm trên 104 span: kỳ vọng nền 5,2 nên độ mạnh trace bằng 0 (vẫn có item tham chiếu).
+    assert result.candidates["media"].support["traces"] == 0.0
+    assert result.candidates["media"].items
+    burst = healthy[:10] + [
+        {
+            **span("media", "client", 490, identity="media-minio", duration=500.0, span_id=f"b{i}"),
+            "trace_id": f"same-{i // 2}",
+        }
+        for i in range(20)
+    ]
+    result, _ = run_evidence(config, tmp_path / "burst", spans=burst, baseline_stats=BASELINE)
+    # 20 span chậm vượt nền (0,05 × 30) nhưng chỉ 10 trace phân biệt.
+    params = config.evidence
+    assert result.candidates["media"].support["traces"] == pytest.approx(
+        min(1.0, 10 / params.trace_saturation)
+    )
+
+
+def test_nanosecond_and_naive_timestamps(tmp_path, config):
+    """Cột thời gian ns có phần lẻ dưới µs và cột không tz vẫn đọc và lọc được."""
+    base = int(at(440).timestamp() * 1e9) + 123  # phần lẻ ns
+    table = pa.table(
+        {
+            "trace_id": ["t1"],
+            "span_id": ["s1"],
+            "service_name": ["media"],
+            "span_kind": ["client"],
+            "span_name": ["media-minio get"],
+            "operation_name": ["get"],
+            "duration_ms": [5.0],
+            "status": ["error"],
+            "dependency_identity": ["media-minio"],
+            "end_time": pa.array([base], pa.timestamp("ns")),  # không tz
+        }
+    )
+    result, _ = run_evidence(config, tmp_path, span_table=table)
+    items = result.candidates["media"].items
+    assert [i["span_id"] for i in items] == ["s1"]
 
 
 # --- Log ---------------------------------------------------------------------------------------
@@ -335,24 +459,23 @@ def test_log_evidence_and_trace_reference(tmp_path, config):
     ]
     logs = [
         log(
-            "gateway", 450, "dependency.failure", identity="gateway-identity-token", span_id="kept"
+            "gateway", 449, "dependency.failure", identity="gateway-identity-token", span_id="gone"
         ),
         log(
-            "gateway",
-            451,
-            "dependency.failure",
-            identity="gateway-identity-token",
-            span_id="dropped",
+            "gateway", 450, "dependency.failure", identity="gateway-identity-token", span_id="kept"
         ),
         log("course", 452, "http.server.request", status=503),
         log("course", 453, "http.server.request", status=404),  # không phải lỗi phía server
         log("course", 454, "http.server.request", status=200),
     ]
+    for record, status in zip(logs, (None, None, "503", "n/a", "200"), strict=True):
+        record["http_status"] = status  # cột chuỗi: số dạng chuỗi vẫn đọc, chuỗi lạ bỏ qua
     result, _ = run_evidence(config, tmp_path, spans=spans, logs=logs)
     identity = [i for i in result.candidates["identity"].items if i["kind"] == "log"]
     assert len(identity) == 1 and identity[0]["labels"]["record_count"] == 2
-    # Mẫu giữ bản ghi sớm nhất; span của nó còn trong spans.parquet nên có tham chiếu.
+    # Mẫu ưu tiên bản ghi còn span trong artifact để giữ tham chiếu.
     assert identity[0]["span_id"] == "kept"
+    assert identity[0]["window"] == {"start": "2026-11-30T09:07:29Z", "end": "2026-11-30T09:07:30Z"}
     course = [i for i in result.candidates["course"].items if i["kind"] == "log"]
     assert [i["labels"]["status_class"] for i in course] == ["5xx"]
     assert "span_id" not in course[0]
@@ -360,20 +483,23 @@ def test_log_evidence_and_trace_reference(tmp_path, config):
     assert "IGNORE PREVIOUS" not in encoded  # không chép message thô
 
 
-def test_log_reference_dropped_when_trace_not_in_artifact(tmp_path, config):
-    logs = [
-        log("gateway", 450, "dependency.failure", identity="gateway-identity-token", span_id="gone")
-    ]
-    spans = [span("course", "server", 450, span_id="other")]
-    result, _ = run_evidence(config, tmp_path, spans=spans, logs=logs)
-    item = result.candidates["identity"].items[0]
-    assert "trace_id" not in item and item["labels"]["timestamp"] == "2026-11-30T09:07:30Z"
+def test_untrusted_strings_are_clipped_in_labels(tmp_path, config):
+    limit = config.evidence.summary_max_chars
+    record = log("gateway", 450, "dependency.failure", identity="gateway-identity-token")
+    record["error_type"] = "x" * 1000
+    noisy = span("course", "server", 440, operation="y" * 1000, status="error")
+    result, _ = run_evidence(config, tmp_path, spans=[noisy], logs=[record])
+    log_item = result.candidates["identity"].items[0]
+    assert len(log_item["labels"]["error_type"]) == limit
+    trace_item = result.candidates["course"].items[0]
+    assert all(len(op) <= limit for op in trace_item["labels"]["operations"])
+    assert clip("x" * 300, 200) == "x" * 199 + "…" and clip(5, 3) == 5
 
 
-# --- V, chọn item, mechanism ---------------------------------------------------------------
+# --- V, chọn item, modality thiếu -----------------------------------------------------------
 
 
-def test_strength_normalizes_by_modality_and_discounts_missing(tmp_path, config):
+def test_strength_normalizes_by_modality_and_marks_missing(tmp_path, config):
     logs = [
         log("gateway", 450 + i * 0.1, "dependency.failure", identity="gateway-identity-token")
         for i in range(50)
@@ -381,82 +507,98 @@ def test_strength_normalizes_by_modality_and_discounts_missing(tmp_path, config)
     edge = [edge_row("gateway", "gateway-identity-token", 440, error_ratio=5.0)]
     result, _ = run_evidence(config, tmp_path, edge=edge, logs=logs)
     params = config.evidence
-    support = result.candidates["identity"].support
+    identity = result.candidates["identity"]
     # 50 bản ghi log không vượt 1: không cộng số bản ghi thô.
-    assert support == {
+    assert identity.support == {
         "metrics": pytest.approx(5.0 / params.z_saturation),
         "traces": 0.0,
         "logs": 1.0,
     }
-    assert result.candidates["identity"].strength == pytest.approx(sum(support.values()) / 3)
+    assert identity.strength == pytest.approx((5.0 / params.z_saturation + 1.0) / 3)
     degraded, _ = run_evidence(
         config,
         tmp_path / "degraded",
         edge=edge,
         logs=logs,
+        service=[service_row("identity", 440, log_error_rate=8.0)],
         availability={
             "metrics": "available",
             "traces": "available",
             "logs": "filtered_by_degradation",
         },
     )
-    assert degraded.candidates["identity"].support["logs"] == 0.0
-    assert degraded.candidates["identity"].strength < result.candidates["identity"].strength
+    identity = degraded.candidates["identity"]
+    # Thiếu ghi là thiếu (null), không phải 0; V giảm; tín hiệu log của bảng z không thành item.
+    assert identity.support["logs"] is None and identity.missing_modalities == ["logs"]
+    assert identity.strength < result.candidates["identity"].strength
+    assert all(i["metric"] != "service.log_error_rate" for i in identity.items)
     assert any("logs" in note for note in degraded.notes)
 
 
-def test_selection_limit_modality_first_and_clip(tmp_path, config):
+def test_runtime_quality_marks_worker_logs_missing(tmp_path, config):
+    result, _ = run_evidence(
+        config,
+        tmp_path,
+        edge=[edge_row("media-worker", "media-worker-rabbitmq", 440, error_ratio=6.0)],
+        runtimes={
+            "media-worker": {"traces_state": "observed", "logs_state": "not_instrumented"},
+            "media": {"traces_state": "observed", "logs_state": "observed"},
+        },
+    )
+    worker = result.candidates["media-worker"]
+    assert worker.support["logs"] is None and worker.missing_modalities == ["logs"]
+    assert worker.support["metrics"] == pytest.approx(6.0 / config.evidence.z_saturation)
+    assert result.candidates["media"].support["logs"] == 0.0  # có log, không thấy lỗi
+
+
+def test_selection_rotates_modalities(tmp_path, config):
     edge = [edge_row("gateway", "gateway-course", 430, duration_p95=20.0)]
-    service = [service_row("course", 430, latency_p95=30.0, error_rate=25.0, trace_error_rate=4.0)]
+    service = [service_row("course", 430, latency_p95=30.0, error_rate=25.0)]
     spans = [
-        span("course", "server", 440 + i, operation=f"op-{i}", status="error") for i in range(8)
+        span("course", "client", 440 + i, identity=f"course-{dep}", status="error")
+        for i, dep in enumerate(("postgres", "rabbitmq"))
     ]
     logs = [log("course", 445, "http.server.request", status=500)]
     result, _ = run_evidence(config, tmp_path, edge=edge, service=service, spans=spans, logs=logs)
     items = result.candidates["course"].items
     assert len(items) == config.evidence.per_candidate
-    assert [i["kind"] for i in items[:3]] == ["metric", "trace", "log"]
-    assert items[0]["metric"] == "service.latency_p95"  # z lớn nhất
-    assert result.candidates["course"].mechanism == "service_latency"
-    assert clip("x" * 300, 200) == "x" * 199 + "…"
-    assert all(len(i["summary"]) <= config.evidence.summary_max_chars for i in items)
+    assert [i["kind"] for i in items] == ["metric", "trace", "log", "metric", "trace"]
 
 
-def test_refute_item_when_own_signals_are_normal(tmp_path, config):
+def test_refute_item_references_real_signal(tmp_path, config):
     result, _ = run_evidence(
         config, tmp_path, service=[service_row("scheduler", 430, error_rate=1.2, latency_p95=0.3)]
     )
     scheduler = result.candidates["scheduler"]
     assert [i["stance"] for i in scheduler.items] == [REFUTES]
-    assert scheduler.items[0]["statistical_score"] == 1.2 and scheduler.strength == 0.0
-    # Candidate không có tín hiệu nào: không có item.
-    assert result.candidates["ai"].items == []
+    refute = scheduler.items[0]
+    assert (refute["metric"], refute["labels"], refute["statistical_score"]) == (
+        "service.error_rate",
+        {"service_name": "scheduler"},
+        1.2,
+    )
+    assert scheduler.strength == 0.0
+    assert result.candidates["ai"].items == []  # không có tín hiệu nào: không có item
+    # Có item ủng hộ (trace) thì không thêm item phản bác.
+    mixed, _ = run_evidence(
+        config,
+        tmp_path / "mixed",
+        service=[service_row("scheduler", 430, error_rate=1.2)],
+        spans=[span("scheduler", "server", 440, status="error")],
+    )
+    assert [i["stance"] for i in mixed.candidates["scheduler"].items] == [SUPPORTS]
 
 
-def test_component_and_propagation_path(tmp_path, config):
-    peaks = {
-        "ai": EdgePeak("ai-worker", "ai-llm-provider", "edge.duration_p95", 50.0, at(430), at(460)),
-        "course": EdgePeak("gateway", "gateway-course", "edge.error_ratio", 5.0, at(430), at(460)),
-    }
+def test_propagation_path_comes_from_components(tmp_path, config):
     explanations = {
         "ai": {"ai-worker": Explanation("ai-worker", 0.8, ("ai", "ai-worker"), ("async",))}
     }
     scores = scores_for(
-        config,
-        peaks=peaks,
-        explanations=explanations,
-        symptoms={"ai-worker": {"a": 1.0, "onset": at(430)}},
+        config, explanations=explanations, symptoms={"ai-worker": {"a": 1.0, "onset": at(430)}}
     )
     result, _ = run_evidence(config, tmp_path, scores=scores)
-    ai = result.candidates["ai"]
-    assert (ai.component, ai.dependency_identity, ai.propagation_path) == (
-        "llm-provider",
-        "ai-llm-provider",
-        ["ai", "ai-worker"],
-    )
-    course = result.candidates["course"]
-    assert (course.component, course.dependency_identity) == ("course", "gateway-course")
-    assert result.candidates["media"].dependency_identity is None
+    assert result.candidates["ai"].propagation_path == ["ai", "ai-worker"]
+    assert result.candidates["media"].propagation_path == []
 
 
 def test_order_of_inputs_does_not_change_evidence(tmp_path, config):
@@ -479,12 +621,16 @@ def test_order_of_inputs_does_not_change_evidence(tmp_path, config):
         assert again.candidates == first.candidates
 
 
-def test_missing_artifacts_give_zero_strength_with_notes(tmp_path, config):
+def test_missing_artifacts_give_null_support_with_notes(tmp_path, config):
     inputs = load_run_inputs(None, None)
     result = collect_evidence(scores_for(config), inputs, config)
-    assert all(c.strength == 0.0 and c.items == [] for c in result.candidates.values())
+    assert all(
+        c.strength == 0.0
+        and c.items == []
+        and c.missing_modalities == ["metrics", "traces", "logs"]
+        for c in result.candidates.values()
+    )
     assert any("manifest" in note for note in result.notes)
-    assert set(MODALITIES) == {"metrics", "traces", "logs"}
 
 
 def test_integration_with_components_on_real_graph(tmp_path, config):
@@ -529,4 +675,7 @@ def test_integration_with_components_on_real_graph(tmp_path, config):
     assert course.propagation_path == scores.best_path("course") == ["course", "gateway"]
     assert course.dependency_identity == "gateway-course"
     trace_items = [i for i in course.items if i["kind"] == "trace"]
-    assert trace_items and all(i["span_id"] in inputs.span_ids for i in trace_items)
+    span_ids = set(
+        pq.read_table(telemetry / "spans.parquet", columns=["span_id"]).column(0).to_pylist()
+    )
+    assert trace_items and all(i["span_id"] in span_ids for i in trace_items)

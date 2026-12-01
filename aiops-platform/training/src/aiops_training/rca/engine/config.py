@@ -62,8 +62,8 @@ class ComponentParams:
 class EvidenceParams:
     per_candidate: int
     summary_max_chars: int
-    z_floor: float
     z_saturation: float
+    slow_expected_fraction: float
     trace_saturation: int
     log_saturation: int
 
@@ -76,16 +76,18 @@ def _evidence(data: dict[str, Any]) -> EvidenceParams:
     params = EvidenceParams(
         per_candidate=int(section["per_candidate"]),
         summary_max_chars=int(section["summary_max_chars"]),
-        z_floor=float(section["z_floor"]),
         z_saturation=float(section["z_saturation"]),
+        slow_expected_fraction=float(section["slow_expected_fraction"]),
         trace_saturation=int(section["trace_saturation"]),
         log_saturation=int(section["log_saturation"]),
     )
     errors = []
     if params.per_candidate < 1 or params.summary_max_chars < 20:
         errors.append("per_candidate >= 1, summary_max_chars >= 20")
-    if not 0 < params.z_floor < params.z_saturation:
-        errors.append("0 < z_floor < z_saturation")
+    if params.z_saturation <= 0:
+        errors.append("z_saturation > 0")
+    if not 0 <= params.slow_expected_fraction < 1:
+        errors.append("0 <= slow_expected_fraction < 1")
     if params.trace_saturation < 1 or params.log_saturation < 1:
         errors.append("trace_saturation, log_saturation >= 1")
     if errors:
