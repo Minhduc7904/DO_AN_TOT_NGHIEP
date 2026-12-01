@@ -70,5 +70,30 @@
     "temporal": true,
     "rule": "graph = false: P = 0 và không có đường (RQ2, protocol mục 11); temporal = false: T = 0 và phần so thứ tự thời gian của temporal_consistency = 1, nhưng chốt bằng chứng (no_evidence_factor) vẫn áp (RQ3, protocol mục 12: chỉ phần thời gian thay đổi). Task-03 nối vào ranker"
   },
-  "tie_break": "Thứ tự service-candidates.v1 (mục 18.1); duyệt cạnh và node theo thứ tự đã sắp, không phụ thuộc thứ tự dict (blueprint mục 12.7)"
+  "tie_break": "Thứ tự service-candidates.v1 (mục 18.1); duyệt cạnh và node theo thứ tự đã sắp, không phụ thuộc thứ tự dict (blueprint mục 12.7)",
+  "evidence": {
+    "rule": "Evidence do engine chọn và nén sẵn cho mỗi candidate (blueprint mục 13; catalogue v0 mục 5.2). Chỉ đọc artifact đã export và feature của run, không truy vấn Prometheus/Tempo/Loki. Mọi item truy ngược được: metric = tên tín hiệu + nhãn thực thể + cửa sổ có trong bảng <bảng>_windows_z; trace = trace_id/span_id có trong spans.parquet; log = service + timestamp + event, kèm trace_id/span_id chỉ khi span đó còn trong spans.parquet (trace bị bỏ do lấy mẫu không làm tham chiếu mở)",
+    "ownership": "Tín hiệu thuộc candidate s: service.* của chính s (trừ downstream_latency_p95, là phía gọi), queue.* của hàng đợi do s tiêu thụ, edge.* và span CLIENT / log dependency.failure có dependency_identity quy về s theo owner-map (như E), span SERVER và log http.server.request lỗi của chính s. telemetry_silent của s là bằng chứng metric mạnh nhất",
+    "metric": "Mỗi (tín hiệu, thực thể) có z >= z_floor trong cửa sổ phân tích: item ở cửa sổ có z lớn nhất, ghi value, z (statistical_score), first_observed_at (cửa sổ đầu tiên z >= z_floor), baseline median/scale và change_ratio = value / median (khi median > 0) lấy từ baseline đã fit mà baseline-apply.json của thư mục feature trỏ tới (khớp sha256); không tìm thấy baseline thì bỏ các trường baseline",
+    "trace": "Span bất thường thuộc candidate trong [window.start, detected_at): status error, hoặc chậm hơn ngưỡng = median + z_floor × scale của duration_p95 (cạnh, cho span CLIENT) hoặc latency_p95 (service, cho span SERVER) trong baseline. Không có baseline thì chỉ span lỗi. Gộp theo mẫu (service, kind, dependency_identity, operation_name, status); mỗi mẫu một item (span chậm nhất của mẫu)",
+    "log": "Log thuộc candidate trong cửa sổ: dependency.failure có dependency_identity quy về s, và http.server.request/http.server.error của chính s với http_status >= 500. Gộp theo mẫu (service, event, dependency_identity, error_type, lớp status); mỗi mẫu một item có số bản ghi. summary dựng từ trường có cấu trúc, không chép message thô",
+    "per_candidate": 5,
+    "per_candidate_reason": "Đủ cho một item mỗi modality cộng hai item mạnh tiếp theo; rca-baselines.v1 dùng 3 cho một modality",
+    "selection": "Item mạnh nhất của mỗi modality trước (metric, trace, log), rồi các item còn lại theo độ mạnh giảm dần; độ mạnh: metric theo z, trace theo số span của mẫu, log theo số bản ghi; hòa theo khóa mẫu",
+    "summary_max_chars": 200,
+    "summary_reason": "Chuỗi trích từ log/trace là dữ liệu không tin cậy (blueprint mục 13.5): giới hạn độ dài, không diễn giải",
+    "z_floor": 3.0,
+    "z_saturation": 10.0,
+    "z_saturation_reason": "Gấp đôi ngưỡng robust z cao nhất của lưới detection-candidates.v1 (5): z từ 10 trở lên coi là bằng chứng metric đầy đủ",
+    "trace_saturation": 5,
+    "trace_saturation_reason": "Bằng số span tối thiểu của luật trace SimpleRCA (rca-candidates.v1): 5 span bất thường là bằng chứng trace đầy đủ",
+    "log_saturation": 5,
+    "log_saturation_reason": "Cùng mức với trace để hai modality cùng thang",
+    "strength": "support_m(s) trong [0, 1] cho m ∈ {metrics, traces, logs}: metrics = min(1, z_max / z_saturation) với z_max >= z_floor (im lặng = 1); traces = max(min(1, số span bất thường / trace_saturation), support của tín hiệu service.trace_error_rate); logs = max(min(1, số log / log_saturation), support của service.log_error_rate). V(s) = (Σ_m support_m(s)) / 3: chia cho cả ba modality nên modality thiếu (manifest modality_availability là missing hoặc filtered_by_degradation) góp 0 và làm V giảm, không chuẩn hóa lại theo số modality còn lại (blueprint mục 12.3, 13.5: không cộng số bản ghi thô, có chiết khấu khi telemetry thiếu)",
+    "degradation_contract": "Thành phần V đọc contract của task-06: modality bị bỏ do suy giảm ghi modality_availability = filtered_by_degradation trong manifest.json của artifact dẫn xuất; giá trị missing có cùng hiệu ứng",
+    "stance": "Mọi item ủng hộ candidate (stance supports). Một item phản bác (stance refutes) khi candidate có tín hiệu của chính nó trong cửa sổ nhưng không tín hiệu nào đạt z_floor và không im lặng",
+    "mechanism": "Từ item metric mạnh nhất: telemetry_silent → service_unavailable; edge.duration_p95 → dependency_latency; edge.error_ratio, edge.timeout_ratio → dependency_error; queue.messages_ready, queue.messages_unacked → queue_backlog; queue.consumers → consumer_unavailable; service.latency_p95 → service_latency; service.error_rate, service.trace_error_rate, service.log_error_rate → service_error. Không có item metric thì null",
+    "component": "candidate.component và candidate.dependency_identity lấy từ cạnh có z lớn nhất thuộc candidate (EdgePeak của E): component theo owner-map (ví dụ media-minio → minio); không có thì component = service, dependency_identity null",
+    "propagation_path": "Đường đóng góp nhiều nhất vào P(s) (phần duyệt đường của task-01, paths.py), theo chiều lan của lỗi: candidate → triệu chứng; rỗng khi P = 0"
+  }
 }
