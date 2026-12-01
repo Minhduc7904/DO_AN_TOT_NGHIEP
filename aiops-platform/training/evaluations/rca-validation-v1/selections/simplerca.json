@@ -1,0 +1,125 @@
+{
+  "baseline": "simplerca",
+  "candidate_set_version": "rca-candidates.v1",
+  "rule": [
+    "end_to_end.top1 lớn hơn (so số run trúng, số nguyên)",
+    "end_to_end.mrr lớn hơn (so tổng reciprocal rank làm tròn 9 chữ số, tránh nhiễu dấu phẩy động)",
+    "tie_rank nhỏ hơn"
+  ],
+  "selected": "simplerca-k_sigma2.0-m3.0-reference_seconds600",
+  "selected_variant": "simplerca-r4",
+  "table": [
+    {
+      "order": 1,
+      "combination_id": "simplerca-k_sigma2.0-m3.0-reference_seconds600",
+      "variant": "simplerca-r4",
+      "tie_rank": 4,
+      "overrides": {
+        "k_sigma": 2.0,
+        "m": 3.0,
+        "reference_seconds": 600
+      },
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.7857142857142857
+    },
+    {
+      "order": 2,
+      "combination_id": "simplerca-k_sigma2.0-m2.0-reference_seconds600",
+      "variant": "simplerca-r7",
+      "tie_rank": 7,
+      "overrides": {
+        "k_sigma": 2.0,
+        "m": 2.0,
+        "reference_seconds": 600
+      },
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.7857142857142857
+    },
+    {
+      "order": 3,
+      "combination_id": "simplerca-k_sigma3.0-m3.0-reference_seconds300",
+      "variant": "simplerca-r2",
+      "tie_rank": 2,
+      "overrides": {
+        "k_sigma": 3.0,
+        "m": 3.0,
+        "reference_seconds": 300
+      },
+      "n": 4,
+      "top1_hits": 2,
+      "mrr": 0.6333333333333333
+    },
+    {
+      "order": 4,
+      "combination_id": "simplerca-k_sigma3.0-m2.0-reference_seconds300",
+      "variant": "simplerca-r5",
+      "tie_rank": 5,
+      "overrides": {
+        "k_sigma": 3.0,
+        "m": 2.0,
+        "reference_seconds": 300
+      },
+      "n": 4,
+      "top1_hits": 2,
+      "mrr": 0.6333333333333333
+    },
+    {
+      "order": 5,
+      "combination_id": "simplerca-k_sigma2.0-m3.0-reference_seconds300",
+      "variant": "simplerca-r6",
+      "tie_rank": 6,
+      "overrides": {
+        "k_sigma": 2.0,
+        "m": 3.0,
+        "reference_seconds": 300
+      },
+      "n": 4,
+      "top1_hits": 2,
+      "mrr": 0.625
+    },
+    {
+      "order": 6,
+      "combination_id": "simplerca-k_sigma2.0-m2.0-reference_seconds300",
+      "variant": "simplerca-r8",
+      "tie_rank": 8,
+      "overrides": {
+        "k_sigma": 2.0,
+        "m": 2.0,
+        "reference_seconds": 300
+      },
+      "n": 4,
+      "top1_hits": 2,
+      "mrr": 0.625
+    },
+    {
+      "order": 7,
+      "combination_id": "simplerca-k_sigma3.0-m3.0-reference_seconds600",
+      "variant": "simplerca-r1",
+      "tie_rank": 1,
+      "overrides": {
+        "k_sigma": 3.0,
+        "m": 3.0,
+        "reference_seconds": 600
+      },
+      "n": 4,
+      "top1_hits": 2,
+      "mrr": 0.6190476190476191
+    },
+    {
+      "order": 8,
+      "combination_id": "simplerca-k_sigma3.0-m2.0-reference_seconds600",
+      "variant": "simplerca-r3",
+      "tie_rank": 3,
+      "overrides": {
+        "k_sigma": 3.0,
+        "m": 2.0,
+        "reference_seconds": 600
+      },
+      "n": 4,
+      "top1_hits": 2,
+      "mrr": 0.6190476190476191
+    }
+  ]
+}

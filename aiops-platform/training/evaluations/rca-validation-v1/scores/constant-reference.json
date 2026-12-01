@@ -1,0 +1,1203 @@
+{
+  "schema": "rca-evaluation-artifact.v1",
+  "evaluation_artifact_id": "rca-eval-255e10ff193e1035",
+  "protocol_version": "evaluation-protocol-v1",
+  "evaluation_config_version": "rca-evaluation.v1",
+  "rca_result_schema_version": "0",
+  "candidate_set_version": "service-candidates.v1",
+  "generated_at": "2026-11-30T11:35:49.339004Z",
+  "dataset_id": "dataset-v0",
+  "split": "validation",
+  "final_test": false,
+  "analysis_variant_id": "constant-reference",
+  "analyst_kind": "constant_ranking_reference",
+  "model": {
+    "name": "constant-reference",
+    "version": "1",
+    "config_ref": "rca-evaluation.v1#constant-reference"
+  },
+  "detector": "fused",
+  "summary": {
+    "coverage": {
+      "eligible_fault_runs": 4,
+      "matched_detected_runs": 4,
+      "rca_output_runs": 4,
+      "insufficient_evidence_runs": 0,
+      "rca_output_missing_runs": 0,
+      "diagnostic_only_runs": 0,
+      "rca_evaluable_runs": 4,
+      "rca_coverage": 1.0
+    },
+    "conditional": {
+      "n": 4,
+      "top1": 0.25,
+      "top3": 0.75,
+      "mrr": 0.4861111111111111,
+      "average_rank": 3.75,
+      "top1_hits": 1,
+      "top3_hits": 3
+    },
+    "end_to_end": {
+      "n": 4,
+      "top1": 0.25,
+      "top3": 0.75,
+      "mrr": 0.4861111111111111,
+      "top1_hits": 1,
+      "top3_hits": 3,
+      "average_rank": null,
+      "average_rank_note": "Chỉ có conditional (mục 18.6)"
+    },
+    "owner_level": {
+      "n": 4,
+      "top1": 0.25,
+      "top3": 0.75,
+      "mrr": 0.5,
+      "average_rank": 3.0,
+      "top1_hits": 1,
+      "top3_hits": 3,
+      "role": "diagnostic"
+    },
+    "mechanism_match": {
+      "n": 0,
+      "matches": 0,
+      "role": "diagnostic"
+    },
+    "per_case": {
+      "C2": {
+        "coverage": {
+          "eligible_fault_runs": 1,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.5,
+          "average_rank": 2.0,
+          "top1_hits": 0,
+          "top3_hits": 1
+        },
+        "end_to_end": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.5,
+          "top1_hits": 0,
+          "top3_hits": 1,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.5,
+          "average_rank": 2.0,
+          "top1_hits": 0,
+          "top3_hits": 1,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 1,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          1
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C3": {
+        "coverage": {
+          "eligible_fault_runs": 1,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.1111111111111111,
+          "average_rank": 9.0,
+          "top1_hits": 0,
+          "top3_hits": 0
+        },
+        "end_to_end": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.1111111111111111,
+          "top1_hits": 0,
+          "top3_hits": 0,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.16666666666666666,
+          "average_rank": 6.0,
+          "top1_hits": 0,
+          "top3_hits": 0,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 1,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          1
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C4": {
+        "coverage": {
+          "eligible_fault_runs": 1,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.3333333333333333,
+          "average_rank": 3.0,
+          "top1_hits": 0,
+          "top3_hits": 1
+        },
+        "end_to_end": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.3333333333333333,
+          "top1_hits": 0,
+          "top3_hits": 1,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.3333333333333333,
+          "average_rank": 3.0,
+          "top1_hits": 0,
+          "top3_hits": 1,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 1,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          1
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C6": {
+        "coverage": {
+          "eligible_fault_runs": 1,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "average_rank": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1
+        },
+        "end_to_end": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "average_rank": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 1,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          1
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      }
+    },
+    "n_runs": 6,
+    "n_fault_runs": 4,
+    "n_healthy_runs": 2,
+    "excluded_count": 0,
+    "diagnostic_only_count": 0,
+    "excluded_by_reason": {},
+    "diagnostic_only_by_reason": {},
+    "cases": [
+      "C2",
+      "C3",
+      "C4",
+      "C6"
+    ],
+    "diagnosis_cost": {}
+  },
+  "references": {
+    "constant_ranking_reference": {
+      "ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "coverage": {
+        "eligible_fault_runs": 4,
+        "matched_detected_runs": 4,
+        "rca_output_runs": 4,
+        "insufficient_evidence_runs": 0,
+        "rca_output_missing_runs": 0,
+        "diagnostic_only_runs": 0,
+        "rca_evaluable_runs": 4,
+        "rca_coverage": 1.0
+      },
+      "conditional": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.75,
+        "mrr": 0.4861111111111111,
+        "average_rank": 3.75,
+        "top1_hits": 1,
+        "top3_hits": 3
+      },
+      "end_to_end": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.75,
+        "mrr": 0.4861111111111111,
+        "top1_hits": 1,
+        "top3_hits": 3,
+        "average_rank": null,
+        "average_rank_note": "Chỉ có conditional (mục 18.6)"
+      },
+      "owner_level": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.75,
+        "mrr": 0.5,
+        "average_rank": 3.0,
+        "top1_hits": 1,
+        "top3_hits": 3,
+        "role": "diagnostic"
+      },
+      "mechanism_match": {
+        "n": 0,
+        "matches": 0,
+        "role": "diagnostic"
+      },
+      "per_case": {
+        "C2": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "average_rank": 2.0,
+            "top1_hits": 0,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "average_rank": 2.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C3": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111,
+            "average_rank": 9.0,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666,
+            "average_rank": 6.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C4": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "average_rank": 3.0,
+            "top1_hits": 0,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "average_rank": 3.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C6": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "average_rank": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "average_rank": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        }
+      }
+    },
+    "random_ranking_reference": {
+      "seed": 20261130,
+      "coverage": {
+        "eligible_fault_runs": 4,
+        "matched_detected_runs": 4,
+        "rca_output_runs": 4,
+        "insufficient_evidence_runs": 0,
+        "rca_output_missing_runs": 0,
+        "diagnostic_only_runs": 0,
+        "rca_evaluable_runs": 4,
+        "rca_coverage": 1.0
+      },
+      "conditional": {
+        "n": 4,
+        "top1": 0.0,
+        "top3": 0.25,
+        "mrr": 0.24305555555555555,
+        "average_rank": 6.0,
+        "top1_hits": 0,
+        "top3_hits": 1
+      },
+      "end_to_end": {
+        "n": 4,
+        "top1": 0.0,
+        "top3": 0.25,
+        "mrr": 0.24305555555555555,
+        "top1_hits": 0,
+        "top3_hits": 1,
+        "average_rank": null,
+        "average_rank_note": "Chỉ có conditional (mục 18.6)"
+      },
+      "owner_level": {
+        "n": 4,
+        "top1": 0.0,
+        "top3": 0.5,
+        "mrr": 0.3208333333333333,
+        "average_rank": 3.5,
+        "top1_hits": 0,
+        "top3_hits": 2,
+        "role": "diagnostic"
+      },
+      "mechanism_match": {
+        "n": 0,
+        "matches": 0,
+        "role": "diagnostic"
+      },
+      "per_case": {
+        "C2": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "average_rank": 2.0,
+            "top1_hits": 0,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "average_rank": 2.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C3": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111,
+            "average_rank": 9.0,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2,
+            "average_rank": 5.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C4": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111,
+            "average_rank": 9.0,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.25,
+            "average_rank": 4.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C6": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.25,
+            "average_rank": 4.0,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.25,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "average_rank": 3.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        }
+      },
+      "expectation": {
+        "top1": 0.1,
+        "top3": 0.3,
+        "mrr": 0.2928968253968254,
+        "average_rank": 5.5
+      }
+    }
+  },
+  "statistics": {
+    "status": "not_computed",
+    "reason": "CI chỉ tính trên split test (final_test); validation chỉ báo số đếm"
+  },
+  "runs": [
+    {
+      "run_id": "validation-healthy-normal-mixed-s2002-20261123t091816z",
+      "slot_id": "validation-healthy-normal-mixed-1",
+      "split": "validation",
+      "scenario_id": "healthy",
+      "case_id": null,
+      "case_verification_status": "not_applicable",
+      "repeat_index": 0,
+      "analysis_variant_id": "constant-reference",
+      "analyst_kind": "constant_ranking_reference",
+      "matched_incident_id": null,
+      "detected": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": null,
+      "end_to_end_top3_hit": null,
+      "end_to_end_reciprocal_rank": null,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-healthy-normal-mixed-s2002-20261123t091816z/run-manifest.json",
+          "sha256": "0a0e23c95accd25c3b3147e32f3ec1b47e6cc6d6d2de71717d863848853692e5"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-healthy-normal-mixed-s2002-20261123t091816z/ground-truth.json",
+          "sha256": "45df5cdfd4563d51a3817499788057f89fa266b1704fd0bbda06dc6fe111ce30"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w16-t06/aiops-platform/training/artifacts/validation-v1/incidents/step2b-fused/fused-equal-q0.999/validation-healthy-normal-mixed-s2002-20261123t091816z.json",
+          "sha256": "ad13f779e6ae220df51d92c76d236c24257252625a479d389efd79e3a9a3bbcc"
+        }
+      }
+    },
+    {
+      "run_id": "validation-healthy-healthy-spike-s2003-20261123t123352z",
+      "slot_id": "validation-healthy-healthy-spike-1",
+      "split": "validation",
+      "scenario_id": "healthy",
+      "case_id": null,
+      "case_verification_status": "not_applicable",
+      "repeat_index": 0,
+      "analysis_variant_id": "constant-reference",
+      "analyst_kind": "constant_ranking_reference",
+      "matched_incident_id": null,
+      "detected": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": null,
+      "end_to_end_top3_hit": null,
+      "end_to_end_reciprocal_rank": null,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-healthy-healthy-spike-s2003-20261123t123352z/run-manifest.json",
+          "sha256": "f2e835fccec980a4fb653557e3ad6ec7675f3e7b627844e74e78438de0d23c18"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-healthy-healthy-spike-s2003-20261123t123352z/ground-truth.json",
+          "sha256": "4f00e43978e9868a16ff5b9c02d640e7d49552f55cc347838b59c2f3f7369365"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w16-t06/aiops-platform/training/artifacts/validation-v1/incidents/step2b-fused/fused-equal-q0.999/validation-healthy-healthy-spike-s2003-20261123t123352z.json",
+          "sha256": "c2da593549fb58f75f782ba97efa832703e72a8d72cfa4ad53d65a682eccd2a4"
+        }
+      }
+    },
+    {
+      "run_id": "validation-c2-normal-mixed-s2001-20261123t182901z",
+      "slot_id": "validation-c2-normal-mixed-r1",
+      "split": "validation",
+      "scenario_id": "C2",
+      "case_id": "C2",
+      "case_verification_status": "succeeded",
+      "repeat_index": 1,
+      "analysis_variant_id": "constant-reference",
+      "analyst_kind": "constant_ranking_reference",
+      "matched_incident_id": "inc-cc0073978c87ccbb",
+      "detected": true,
+      "ground_truth_service": "course",
+      "ground_truth_owner": "course",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-evaluation.v1#constant-reference",
+        "graph_ref": null,
+        "name": "constant-reference",
+        "parameters": {},
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-11-23T18:50:30Z",
+        "end": "2026-11-23T18:51:40Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "evidence_count": 0,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 2,
+      "rca_evaluable": true,
+      "conditional_top1_hit": false,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 0.5,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 0.5,
+      "owner_level_top1_hit": false,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-c2-normal-mixed-s2001-20261123t182901z/run-manifest.json",
+          "sha256": "922c815b27f7894d4dd038750e85db82a39e427167a9aeb494e22d85b6760c44"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-c2-normal-mixed-s2001-20261123t182901z/ground-truth.json",
+          "sha256": "83e78d31ac067c5423173bc1907f95d1aa8c9c1f903d11e084a58a113c88dd20"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w16-t06/aiops-platform/training/artifacts/validation-v1/incidents/step2b-fused/fused-equal-q0.999/validation-c2-normal-mixed-s2001-20261123t182901z.json",
+          "sha256": "0d1a596a2974c9e8a8ddd0d70c1deaf8348da1a5537da59cfb2ec8252c97532b"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/training/artifacts/rca-validation-v1/results/constant-reference/validation-c2-normal-mixed-s2001-20261123t182901z/inc-cc0073978c87ccbb.json",
+          "sha256": "2702db90fbdfd518810180888f440cc79d22022cf89c7853ff2b30eaf454d6ba"
+        }
+      }
+    },
+    {
+      "run_id": "validation-c3-normal-mixed-s2001-20261123t193231z",
+      "slot_id": "validation-c3-normal-mixed-r1",
+      "split": "validation",
+      "scenario_id": "C3",
+      "case_id": "C3",
+      "case_verification_status": "succeeded",
+      "repeat_index": 1,
+      "analysis_variant_id": "constant-reference",
+      "analyst_kind": "constant_ranking_reference",
+      "matched_incident_id": "inc-2ea74abaf606e3bf",
+      "detected": true,
+      "ground_truth_service": "ai",
+      "ground_truth_owner": "ai",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-evaluation.v1#constant-reference",
+        "graph_ref": null,
+        "name": "constant-reference",
+        "parameters": {},
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-11-23T20:02:15Z",
+        "end": "2026-11-23T20:03:25Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "evidence_count": 0,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 9,
+      "rca_evaluable": true,
+      "conditional_top1_hit": false,
+      "conditional_top3_hit": false,
+      "conditional_reciprocal_rank": 0.1111111111111111,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.1111111111111111,
+      "owner_level_top1_hit": false,
+      "owner_level_top3_hit": false,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-c3-normal-mixed-s2001-20261123t193231z/run-manifest.json",
+          "sha256": "6dad625b936f1ef0d6c072aeda6569265964bac26275c851c23e461dc7cf1ebb"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-c3-normal-mixed-s2001-20261123t193231z/ground-truth.json",
+          "sha256": "22b2808b281fb5f6663d2a044cf65c7f0fc2cbac8f0e0a388ce30a54f0bad6bd"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w16-t06/aiops-platform/training/artifacts/validation-v1/incidents/step2b-fused/fused-equal-q0.999/validation-c3-normal-mixed-s2001-20261123t193231z.json",
+          "sha256": "390ef1a4935ef86757886d72a890dffd0a1cbb3f6ff8adec561fa96cc4362fb8"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/training/artifacts/rca-validation-v1/results/constant-reference/validation-c3-normal-mixed-s2001-20261123t193231z/inc-2ea74abaf606e3bf.json",
+          "sha256": "eb7ca92ea346c575cdc8c50c855e4696d53a357e8d6bff6b27d67afdb40ba608"
+        }
+      }
+    },
+    {
+      "run_id": "validation-c4-normal-mixed-s2001-20261123t203506z",
+      "slot_id": "validation-c4-normal-mixed-r1",
+      "split": "validation",
+      "scenario_id": "C4",
+      "case_id": "C4",
+      "case_verification_status": "succeeded",
+      "repeat_index": 1,
+      "analysis_variant_id": "constant-reference",
+      "analyst_kind": "constant_ranking_reference",
+      "matched_incident_id": "inc-e6d99b048e4c9611",
+      "detected": true,
+      "ground_truth_service": "media",
+      "ground_truth_owner": "media",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-evaluation.v1#constant-reference",
+        "graph_ref": null,
+        "name": "constant-reference",
+        "parameters": {},
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-11-23T20:54:30Z",
+        "end": "2026-11-23T20:55:40Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "evidence_count": 0,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 3,
+      "rca_evaluable": true,
+      "conditional_top1_hit": false,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 0.3333333333333333,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 0.3333333333333333,
+      "owner_level_top1_hit": false,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-c4-normal-mixed-s2001-20261123t203506z/run-manifest.json",
+          "sha256": "cfe472802e2b1f0ebcbb12cd542a13a6b295dfe3207e454cbb5eb8d4c25a0cbb"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-c4-normal-mixed-s2001-20261123t203506z/ground-truth.json",
+          "sha256": "fc7e6617df2fdacd8cb92a18971836e614fc01b291e23c036668e4fa2a7c02d3"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w16-t06/aiops-platform/training/artifacts/validation-v1/incidents/step2b-fused/fused-equal-q0.999/validation-c4-normal-mixed-s2001-20261123t203506z.json",
+          "sha256": "3f05a615b16516bb9377ee8002e16b505828eeca6cad5b8f68986ad3b4f38a80"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/training/artifacts/rca-validation-v1/results/constant-reference/validation-c4-normal-mixed-s2001-20261123t203506z/inc-e6d99b048e4c9611.json",
+          "sha256": "6da84b99e6c28a41ca852cca143e6630ec14997535a7959bdf1f84a9f113d6bd"
+        }
+      }
+    },
+    {
+      "run_id": "validation-c6-normal-mixed-s2001-20261123t213759z",
+      "slot_id": "validation-c6-normal-mixed-r1",
+      "split": "validation",
+      "scenario_id": "C6",
+      "case_id": "C6",
+      "case_verification_status": "succeeded",
+      "repeat_index": 1,
+      "analysis_variant_id": "constant-reference",
+      "analyst_kind": "constant_ranking_reference",
+      "matched_incident_id": "inc-d881874e2e09efd1",
+      "detected": true,
+      "ground_truth_service": "identity",
+      "ground_truth_owner": "identity",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-evaluation.v1#constant-reference",
+        "graph_ref": null,
+        "name": "constant-reference",
+        "parameters": {},
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-11-23T21:56:30Z",
+        "end": "2026-11-23T21:57:40Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "evidence_count": 0,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 1,
+      "rca_evaluable": true,
+      "conditional_top1_hit": true,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 1.0,
+      "end_to_end_top1_hit": true,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 1.0,
+      "owner_level_top1_hit": true,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-c6-normal-mixed-s2001-20261123t213759z/run-manifest.json",
+          "sha256": "efe7a3e29e7a1d81e5c221fa89fc17e96a6aef2241690ee31498fcdfb263a9b6"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w15-t04/aiops-platform/experiments/runs/validation-c6-normal-mixed-s2001-20261123t213759z/ground-truth.json",
+          "sha256": "20c5490ffcf93dcee6bd0bc21530d22f4496f4a3ccf0d14c5b2a5da26d02ced8"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w16-t06/aiops-platform/training/artifacts/validation-v1/incidents/step2b-fused/fused-equal-q0.999/validation-c6-normal-mixed-s2001-20261123t213759z.json",
+          "sha256": "137ec12b5e2680307312f4c6076566908429abbbb7767d1da8b56aa55042358a"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/training/artifacts/rca-validation-v1/results/constant-reference/validation-c6-normal-mixed-s2001-20261123t213759z/inc-d881874e2e09efd1.json",
+          "sha256": "f32683560e54217bcd8ed81d36c716744b7481aa93d85c633af1be4066b93c47"
+        }
+      }
+    }
+  ],
+  "lineage": {
+    "detection_artifact": {
+      "path": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/training/evaluations/validation-v1/step2b-fused/fused-equal-q0.999.json",
+      "sha256": "99425c5d4c53bbcf37a871475822ce1965a5456cd106ce1ba4e60ad8fb7fa64d",
+      "evaluation_artifact_id": "det-eval-f1d3c848427d2554",
+      "detector": "fused",
+      "detector_config_version": "validation-v1.fused-equal-q0.999-w30",
+      "incident_config_version": "validation-v1.incident-w30-p4-m300-g120"
+    },
+    "evaluation_config": {
+      "path": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/training/configs/rca-evaluation-v1.json",
+      "sha256": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e",
+      "evaluation_config_version": "rca-evaluation.v1"
+    },
+    "candidates_config": {
+      "path": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/training/configs/service-candidates-v1.json",
+      "sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "candidate_set_version": "service-candidates.v1"
+    },
+    "predictions_root": "/home/maikhoabach/DATN/wt-w17-t08/aiops-platform/training/artifacts/rca-validation-v1/results/constant-reference",
+    "analysis_code_commit": "bcebf884e35da476541d762f37399c053d20869c",
+    "analysis_code_dirty": false,
+    "allow_dirty": false
+  }
+}

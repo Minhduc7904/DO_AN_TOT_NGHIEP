@@ -1,0 +1,553 @@
+{
+  "created_at": "2026-11-25T08:24:21.974986Z",
+  "incident_id": "inc-2ea74abaf606e3bf",
+  "model": {
+    "config_ref": "simplerca.v1#simplerca:cfc01b9d4fa3",
+    "graph_ref": null,
+    "inputs": {
+      "features_manifest_sha256": "e78e75e5ecd97dab2cd0064d2d033d6ee730cf5d9ca7b4bae85d05c3bfbfa2d2",
+      "features_sha256": {
+        "edge_windows": "44d6844c7662f2aa658f1b51c3fcb3212f9abaf7220a9c494d9da13b87c503a3",
+        "queue_windows": "9f4fad97c9124f9cfe18ac7b5188a961e68bd16ad15daf2e9951c7e99e115798",
+        "service_windows": "25ed53bb58061afae96bebfc136775b22a5508ab173abfdacaf5f747ce39171c"
+      },
+      "incident_record_sha256": "390ef1a4935ef86757886d72a890dffd0a1cbb3f6ff8adec561fa96cc4362fb8",
+      "telemetry": {
+        "files_sha256": {
+          "logs": "c47053dd162cfee5d7ec7eec0c4bbd4d044f77b6e32be3b44409fb5b92f56ff8",
+          "metrics": "40313c696af46d1b8e4de0032b0b2bb19719b14f6ddb00f8c20cbd9ad1e3a42e",
+          "traces": "4972e474e8a480c394db3ca1cab455d6723d2f219755b6f1bf567bd097012b52"
+        },
+        "manifest_sha256": "2fd19fc698bbd2bab31856f2a7528153212d7f35edea578d692f61ab058b4ed6",
+        "run_id": "validation-c3-normal-mixed-s2001-20261123t193231z"
+      }
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "rca_config_sha256": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50"
+    },
+    "name": "simplerca",
+    "parameters": {
+      "feature_window_s": 30,
+      "k_sigma": 2.0,
+      "log_keywords": [
+        "error",
+        "exception",
+        "fail",
+        "timeout"
+      ],
+      "log_threshold": 1,
+      "lookback_seconds": 60.0,
+      "m": 2.0,
+      "metric_rule": "either",
+      "min_reference_seconds": 60.0,
+      "min_trace_spans": 5,
+      "noise_filter_version": "noise.v1",
+      "reference_seconds": 600.0
+    },
+    "reference": {
+      "end": "2026-11-23T20:01:15Z",
+      "seconds": 600.0,
+      "start": "2026-11-23T19:51:15Z",
+      "truncated": false
+    },
+    "version": "1"
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [
+        {
+          "kind": "trace",
+          "service": "notification",
+          "span_id": "1fcb2fa4616d42d7",
+          "summary": "P95 span SERVER/CONSUMER 9 ms, tham chiếu 2 ms (span chậm nhất làm ví dụ)",
+          "trace_id": "8a0a7bf19af77fc38698a32ceb9e75ef"
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "notification|notification-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_mean",
+          "service": "notification",
+          "summary": "duration_mean của notification|notification-postgres = 0.001335 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "notification|notification-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_p95",
+          "service": "notification",
+          "summary": "duration_p95 của notification|notification-postgres = 0.00625 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 9.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "identity|identity-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_mean",
+          "service": "identity",
+          "summary": "duration_mean của identity|identity-postgres = 0.002336 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "identity|identity-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_p95",
+          "service": "identity",
+          "summary": "duration_p95 của identity|identity-postgres = 0.0118 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "identity|identity-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_p99",
+          "service": "identity",
+          "summary": "duration_p99 của identity|identity-postgres = 0.02236 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": 5.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "media-worker|media-minio",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "call_count",
+          "service": "media-worker",
+          "summary": "call_count của media-worker|media-minio = 8 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "media-worker|media-minio",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_mean",
+          "service": "media-worker",
+          "summary": "duration_mean của media-worker|media-minio = 0.001898 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "media-worker|media-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_p95",
+          "service": "media-worker",
+          "summary": "duration_p95 của media-worker|media-postgres = 0.004908 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": 5.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "ai-worker|ai-llm-provider",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "call_count",
+          "service": "ai-worker",
+          "summary": "call_count của ai-worker|ai-llm-provider = 1 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "ai-worker|ai-llm-provider",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_mean",
+          "service": "ai-worker",
+          "summary": "duration_mean của ai-worker|ai-llm-provider = 32.64 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "ai-worker|ai-worker--run-ai-job-v1",
+            "modality": "metrics",
+            "table": "queue_windows"
+          },
+          "metric": "messages_unacked",
+          "service": "ai-worker",
+          "summary": "messages_unacked của ai-worker|ai-worker--run-ai-job-v1 = 1 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": 5.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "media|media-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_mean",
+          "service": "media",
+          "summary": "duration_mean của media|media-postgres = 0.0006152 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "media",
+            "modality": "metrics",
+            "table": "service_windows"
+          },
+          "metric": "latency_p95",
+          "service": "media",
+          "summary": "latency_p95 của media = 0.00475 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "media",
+            "modality": "metrics",
+            "table": "service_windows"
+          },
+          "metric": "latency_p99",
+          "service": "media",
+          "summary": "latency_p99 của media = 0.00495 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": 4.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "course|course-ai",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "call_count",
+          "service": "course",
+          "summary": "call_count của course|course-ai = 4 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "course|course-identity-token",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_mean",
+          "service": "course",
+          "summary": "duration_mean của course|course-identity-token = 0.03417 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "course",
+            "modality": "metrics",
+            "table": "service_windows"
+          },
+          "metric": "latency_p99",
+          "service": "course",
+          "summary": "latency_p99 của course = 0.02461 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": 3.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "ai|ai-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "call_count",
+          "service": "ai",
+          "summary": "call_count của ai|ai-postgres = 8 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "ai|ai-postgres",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_p99",
+          "service": "ai",
+          "summary": "duration_p99 của ai|ai-postgres = 0.00495 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "ai",
+            "modality": "metrics",
+            "table": "service_windows"
+          },
+          "metric": "request_rate",
+          "service": "ai",
+          "summary": "request_rate của ai = 0.1333 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": 3.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "notification-worker|notification-smtp",
+            "modality": "metrics",
+            "table": "edge_windows"
+          },
+          "metric": "duration_mean",
+          "service": "notification-worker",
+          "summary": "duration_mean của notification-worker|notification-smtp = 0.04197 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "notification-worker",
+            "modality": "metrics",
+            "table": "service_windows"
+          },
+          "metric": "memory_usage",
+          "service": "notification-worker",
+          "summary": "memory_usage của notification-worker = 1.497e+08 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": 2.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "entity": "scheduler",
+            "modality": "metrics",
+            "table": "service_windows"
+          },
+          "metric": "memory_usage",
+          "service": "scheduler",
+          "summary": "memory_usage của scheduler = 1.427e+08 vượt tham chiếu",
+          "window": {
+            "end": "2026-11-23T20:03:25Z",
+            "start": "2026-11-23T20:01:15Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": 1.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": 0.0
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "validation-c3-normal-mixed-s2001-20261123t193231z",
+  "symptom": {
+    "first_seen": "2026-11-23T20:02:15Z",
+    "service": "ai-worker",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": null,
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-11-23T20:03:25Z",
+    "start": "2026-11-23T20:01:15Z"
+  }
+}

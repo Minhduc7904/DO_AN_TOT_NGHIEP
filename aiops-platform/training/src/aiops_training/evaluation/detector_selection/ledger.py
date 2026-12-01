@@ -24,7 +24,11 @@ class LedgerError(RuntimeError):
     pass
 
 
-def scoring_code(training_root: Path, required_commit: str = CANDIDATES_V2_MERGE_COMMIT) -> dict:
+def scoring_code(
+    training_root: Path,
+    required_commit: str = CANDIDATES_V2_MERGE_COMMIT,
+    label: str = "detection-candidates.v2",
+) -> dict:
     """Commit hiện tại nếu được phép chấm; ngược lại báo lỗi."""
     code = code_provenance(training_root)
     if code.get("commit") is None or code.get("dirty") is not False:
@@ -40,11 +44,12 @@ def scoring_code(training_root: Path, required_commit: str = CANDIDATES_V2_MERGE
     if ancestor.returncode != 0:
         raise LedgerError(
             f"HEAD {code['commit']} không chứa merge commit {required_commit} của PR khai báo "
-            "detection-candidates.v2: không được chấm validation"
+            f"{label}: không được chấm validation"
         )
     return {
         **code,
         "code_tree": code_tree(training_root),
+        # Tên khóa giữ như ledger tuần 16; giá trị là merge commit của tập ứng viên tương ứng.
         "contains_candidates_v2_merge": required_commit,
     }
 

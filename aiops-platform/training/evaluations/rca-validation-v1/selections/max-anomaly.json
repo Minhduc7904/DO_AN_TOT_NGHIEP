@@ -1,0 +1,23 @@
+{
+  "baseline": "max-anomaly",
+  "candidate_set_version": "rca-candidates.v1",
+  "rule": [
+    "end_to_end.top1 lớn hơn (so số run trúng, số nguyên)",
+    "end_to_end.mrr lớn hơn (so tổng reciprocal rank làm tròn 9 chữ số, tránh nhiễu dấu phẩy động)",
+    "tie_rank nhỏ hơn"
+  ],
+  "selected": "max-anomaly-default",
+  "selected_variant": "max-anomaly-r1",
+  "table": [
+    {
+      "order": 1,
+      "combination_id": "max-anomaly-default",
+      "variant": "max-anomaly-r1",
+      "tie_rank": 1,
+      "overrides": {},
+      "n": 4,
+      "top1_hits": 3,
+      "mrr": 0.8333333333333334
+    }
+  ]
+}

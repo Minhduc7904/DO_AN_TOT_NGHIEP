@@ -1,0 +1,39 @@
+{
+  "baseline": "baro",
+  "candidate_set_version": "rca-candidates.v1",
+  "rule": [
+    "end_to_end.top1 lớn hơn (so số run trúng, số nguyên)",
+    "end_to_end.mrr lớn hơn (so tổng reciprocal rank làm tròn 9 chữ số, tránh nhiễu dấu phẩy động)",
+    "tie_rank nhỏ hơn"
+  ],
+  "selected": "baro-pre_seconds600",
+  "selected_variant": "baro-r1",
+  "table": [
+    {
+      "order": 1,
+      "combination_id": "baro-pre_seconds600",
+      "variant": "baro-r1",
+      "tie_rank": 1,
+      "overrides": {
+        "pre_seconds": 600,
+        "post_seconds": 600
+      },
+      "n": 4,
+      "top1_hits": 2,
+      "mrr": 0.625
+    },
+    {
+      "order": 2,
+      "combination_id": "baro-pre_seconds300",
+      "variant": "baro-r2",
+      "tie_rank": 2,
+      "overrides": {
+        "pre_seconds": 300,
+        "post_seconds": 300
+      },
+      "n": 4,
+      "top1_hits": 2,
+      "mrr": 0.5982142857142857
+    }
+  ]
+}

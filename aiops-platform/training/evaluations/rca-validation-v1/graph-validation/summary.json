@@ -1,0 +1,213 @@
+{
+  "schema": "graph-validation-summary.v1",
+  "graph_config_version": "graph.v1",
+  "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+  "owner_map_version": "owner-map.v1",
+  "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+  "code": {
+    "commit": "f9ff8cab449d820789bd8b81c8da69663825d582",
+    "dirty": false
+  },
+  "runs": [
+    {
+      "run_id": "validation-healthy-normal-mixed-s2002-20261123t091816z",
+      "status": "pass",
+      "errors": [],
+      "warnings": [],
+      "observed_edge_types": [
+        "sync",
+        "async",
+        "dependency",
+        "auth"
+      ],
+      "coverage": {
+        "units": 44,
+        "trace": 35,
+        "metric_only": 0,
+        "missing": 9,
+        "trace_ratio": 0.7955
+      },
+      "auth": {
+        "units": 12,
+        "trace": 9,
+        "metric_only": 0,
+        "missing": 3
+      },
+      "async_pairs": 301,
+      "components": 1,
+      "trace_export": {
+        "modality": "truncated",
+        "selected": 12852,
+        "dropped_by_budget": 0,
+        "search_limit_hit": 16
+      }
+    },
+    {
+      "run_id": "validation-healthy-healthy-spike-s2003-20261123t123352z",
+      "status": "warn",
+      "errors": [],
+      "warnings": [
+        "sampling_loss"
+      ],
+      "observed_edge_types": [
+        "sync",
+        "async",
+        "dependency",
+        "auth"
+      ],
+      "coverage": {
+        "units": 44,
+        "trace": 39,
+        "metric_only": 1,
+        "missing": 4,
+        "trace_ratio": 0.8864
+      },
+      "auth": {
+        "units": 12,
+        "trace": 9,
+        "metric_only": 1,
+        "missing": 2
+      },
+      "async_pairs": 179,
+      "components": 1,
+      "trace_export": {
+        "modality": "truncated",
+        "selected": 20000,
+        "dropped_by_budget": 18099,
+        "search_limit_hit": 16
+      }
+    },
+    {
+      "run_id": "validation-c2-normal-mixed-s2001-20261123t182901z",
+      "status": "pass",
+      "errors": [],
+      "warnings": [],
+      "observed_edge_types": [
+        "sync",
+        "async",
+        "dependency",
+        "auth"
+      ],
+      "coverage": {
+        "units": 44,
+        "trace": 35,
+        "metric_only": 0,
+        "missing": 9,
+        "trace_ratio": 0.7955
+      },
+      "auth": {
+        "units": 12,
+        "trace": 9,
+        "metric_only": 0,
+        "missing": 3
+      },
+      "async_pairs": 273,
+      "components": 1,
+      "trace_export": {
+        "modality": "truncated",
+        "selected": 12868,
+        "dropped_by_budget": 0,
+        "search_limit_hit": 16
+      }
+    },
+    {
+      "run_id": "validation-c3-normal-mixed-s2001-20261123t193231z",
+      "status": "pass",
+      "errors": [],
+      "warnings": [],
+      "observed_edge_types": [
+        "sync",
+        "async",
+        "dependency",
+        "auth"
+      ],
+      "coverage": {
+        "units": 44,
+        "trace": 39,
+        "metric_only": 0,
+        "missing": 5,
+        "trace_ratio": 0.8864
+      },
+      "auth": {
+        "units": 12,
+        "trace": 10,
+        "metric_only": 0,
+        "missing": 2
+      },
+      "async_pairs": 267,
+      "components": 1,
+      "trace_export": {
+        "modality": "truncated",
+        "selected": 12902,
+        "dropped_by_budget": 0,
+        "search_limit_hit": 16
+      }
+    },
+    {
+      "run_id": "validation-c4-normal-mixed-s2001-20261123t203506z",
+      "status": "pass",
+      "errors": [],
+      "warnings": [],
+      "observed_edge_types": [
+        "sync",
+        "async",
+        "dependency",
+        "auth"
+      ],
+      "coverage": {
+        "units": 44,
+        "trace": 39,
+        "metric_only": 0,
+        "missing": 5,
+        "trace_ratio": 0.8864
+      },
+      "auth": {
+        "units": 12,
+        "trace": 10,
+        "metric_only": 0,
+        "missing": 2
+      },
+      "async_pairs": 263,
+      "components": 1,
+      "trace_export": {
+        "modality": "truncated",
+        "selected": 12845,
+        "dropped_by_budget": 0,
+        "search_limit_hit": 16
+      }
+    },
+    {
+      "run_id": "validation-c6-normal-mixed-s2001-20261123t213759z",
+      "status": "pass",
+      "errors": [],
+      "warnings": [],
+      "observed_edge_types": [
+        "sync",
+        "async",
+        "dependency",
+        "auth"
+      ],
+      "coverage": {
+        "units": 44,
+        "trace": 39,
+        "metric_only": 0,
+        "missing": 5,
+        "trace_ratio": 0.8864
+      },
+      "auth": {
+        "units": 12,
+        "trace": 10,
+        "metric_only": 0,
+        "missing": 2
+      },
+      "async_pairs": 215,
+      "components": 1,
+      "trace_export": {
+        "modality": "truncated",
+        "selected": 11349,
+        "dropped_by_budget": 0,
+        "search_limit_hit": 16
+      }
+    }
+  ]
+}

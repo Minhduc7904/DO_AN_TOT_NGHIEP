@@ -316,6 +316,23 @@ Chạy thử trên bản sao 5 run pilot (incident fused): Top-1 0,25, Top-3 1,0
 
 [`configs/rca-candidates-v1.json`](configs/rca-candidates-v1.json) (protocol mục 6.1.4) khai báo, trước mọi lần chạy baseline RCA trên validation: detector nuôi RCA (fused của `detector-e1.v1`, incident `incident-e1.v1`), luật cố định có lý do (`fixed_parameters`), không gian chọn của từng baseline (27 tổ hợp) và luật chọn (số run trúng Top-1 end-to-end, rồi tổng reciprocal rank, rồi `tie_rank`; `tie_rank` xếp theo số tham số lệch mặc định, `tie_rank` 1 là mặc định). `evaluation/rca/rca_candidates.py` sinh tổ hợp (`combination_id`, `tie_rank`, variant `<baseline>-r<tie_rank>`, `overrides`), áp vào config baseline (`apply`, `with_overrides` ép kiểu theo field nên `config_ref` giống đường CLI) và chọn (`select`, đòi đủ mọi tổ hợp cùng lineage). Test kiểm: mọi khóa trong `model.parameters` của mỗi baseline nằm trong không gian chọn hoặc luật cố định với giá trị khớp config; sha256 của mười config đã ghim và sáu incident record fused của validation. Căn cứ pilot tái lập bằng `scripts/rca_candidate_evidence.py` (`evaluations/rca-candidates-v1/pilot-evidence.json`). `baro --pre-seconds` không kèm `--post-seconds` thì đoạn sau theo đoạn trước.
 
+## Chọn baseline RCA trên validation (`select-rca-baselines`)
+
+```bash
+uv sync --group baro
+uv run aiops-training select-rca-baselines all --runs-dir ../experiments/runs
+uv run aiops-training select-rca-baselines report   # sinh lại tables.md từ file đã commit
+uv run aiops-training select-rca-baselines compare --against <thư mục lượt tái lập>
+```
+
+`evaluation/rca_selection/` (protocol mục 6.1.4, task-08 tuần 17). Các bước `setup` → `prepare` → `score` → `select` → `freeze` → `graph` → `report`, ledger chỉ ghi thêm như `select-detectors`:
+- chặn code chưa commit, commit không chứa merge của `rca-candidates.v1` (`6229cd6`), chấm lại tổ hợp đã chấm, đầu vào lệch sha256 ghim;
+- `prepare` sinh lại anomalies fused/static của `detector-e1.v1` và đòi trùng `anomalies_sha256` của incident record đã commit;
+- mỗi tổ hợp chạy qua lệnh CLI của baseline (variant `<baseline>-r<tie_rank>`), `config_ref` phải bằng của tổ hợp; hai mốc hằng/ngẫu nhiên ghi thành `RcaIncidentResult`;
+- chọn bằng `rca_candidates.select`, freeze `configs/rca-e2-v1.json` (`rca-e2.v1`).
+
+Kết quả ở `evaluations/rca-validation-v1/` (ledger, evaluation artifact, prediction, lựa chọn, graph validation, `tables.md`, `reproduction.json`); báo cáo [rca-baseline-validation-report-v1](../../docs/processed/architecture/rca-baseline-validation-report-v1.md). Một lượt khoảng 4 phút.
+
 ## RCA evaluation harness (`evaluation/rca/`)
 
 ```bash
