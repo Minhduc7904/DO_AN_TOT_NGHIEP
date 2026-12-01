@@ -543,9 +543,12 @@ def to_result(
 ) -> dict[str, Any]:
     counts = Counter(step["kind"] for step in run.steps)
     ranked = ranking(run, config)
-    # Không phiếu nào và dashboard không có dữ liệu (metric không dùng được): không có căn cứ xếp
+    # Metric không dùng được, không phiếu nào và dashboard không có dữ liệu: không có căn cứ xếp
     # hạng; thứ tự còn lại chỉ là tie-break, nên trả insufficient_evidence (mục 18.1, 18.5).
-    insufficient = run.fallback and all(score is None for _, score in ranked)
+    # Artifact đầy đủ giữ hành vi cũ (ranked theo tie-break) dù dashboard rỗng.
+    insufficient = (
+        "metrics" in run.unavailable and run.fallback and all(score is None for _, score in ranked)
+    )
     if insufficient:
         ranked = []
     return {

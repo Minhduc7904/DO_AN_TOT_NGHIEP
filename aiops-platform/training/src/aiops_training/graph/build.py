@@ -52,8 +52,8 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from ..features.pipeline import NoiseFilter, increase
+from ..telemetry.availability import is_unavailable
 from ..telemetry.identity import CANDIDATE_SET, NOISE_TRACE_ROOT_NAMES, PROBE_ROUTES, RUNTIMES
-from ..telemetry.validation.quality import FILTERED
 from ..telemetry.window import parse_utc
 from .config import (
     ASYNC,
@@ -521,9 +521,9 @@ def build_graph(
     start_ns, end_ns, time_start_ns = _ns(start), _ns(end), _ns(time_start)
     spans_path = artifact_dir / "spans.parquet"
     metrics_path = artifact_dir / "metrics.parquet"
-    # Metric bị bỏ có chủ đích (artifact suy giảm E3, `filtered_by_degradation`): graph chỉ dựng từ
-    # span, không có cạnh chỉ thấy ở metric. Thiếu file vì lý do khác vẫn là lỗi.
-    metrics_filtered = (manifest.get("modality_availability") or {}).get("metrics") == FILTERED
+    # Metric manifest khai không dùng được (artifact suy giảm E3, export lỗi): graph chỉ dựng từ
+    # span, không có cạnh chỉ thấy ở metric. File vắng mặt mà manifest không khai vẫn là lỗi.
+    metrics_filtered = is_unavailable((manifest.get("modality_availability") or {}).get("metrics"))
     for path in (spans_path, metrics_path):
         if not path.is_file() and not (path == metrics_path and metrics_filtered):
             raise GraphError(f"Không có {path}")

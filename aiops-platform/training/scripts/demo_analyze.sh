@@ -8,8 +8,8 @@
 # evidence của RCA engine và hạng đầu của từng phương pháp; kết quả ở results/pipeline/<run_id>/.
 # Không đọc ground truth: đối chiếu với RunGroundTruth là lệnh evaluate-rca riêng.
 set -euo pipefail
+run_dir=$(realpath "${1:?Cần thư mục run, ví dụ ../experiments/runs/<run_id>}")
 cd "$(dirname "$0")/.."
-run_dir=${1:?Cần thư mục run, ví dụ ../experiments/runs/<run_id>}
 if [[ "${2:-}" == "--export" ]]; then
   source=(--k6-summary "$run_dir/k6-summary.json")
 else

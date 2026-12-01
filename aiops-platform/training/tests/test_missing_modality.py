@@ -43,6 +43,7 @@ from aiops_training.rca.simplerca import load_simplerca_config, run_simplerca
 from aiops_training.telemetry.availability import (
     DROPPED_TRACE_FLAG,
     unavailable_modalities,
+    undeclared_missing,
 )
 from aiops_training.telemetry.schema import LOG_SCHEMA, METRIC_SCHEMA, to_table
 
@@ -74,10 +75,13 @@ def _traffic(tmp_path: Path) -> Path:
 
 def test_unavailable_modalities_reads_manifest_and_files(tmp_path):
     telemetry = _traffic(tmp_path)
-    # logs.parquet chưa từng có trong artifact dựng tay: thiếu file là không dùng được.
-    assert unavailable_modalities(telemetry) == ["logs"]
+    # logs.parquet chưa từng có trong artifact dựng tay và manifest không khai: không phải modality
+    # thiếu có chủ đích, mà là file vắng mặt chưa khai (caller xử lý như trước).
+    assert unavailable_modalities(telemetry) == []
+    assert undeclared_missing(telemetry) == ["logs"]
     drop(telemetry, "metrics")
-    assert unavailable_modalities(telemetry) == ["metrics", "logs"]
+    assert unavailable_modalities(telemetry) == ["metrics"]
+    assert undeclared_missing(telemetry) == ["logs"]
 
 
 def test_graph_builds_from_spans_when_metrics_filtered(tmp_path):
@@ -113,13 +117,20 @@ def test_graph_aware_without_traces_equals_max_anomaly(tmp_path):
     result = baseline_result(
         aware, record, anomalies, config, telemetry_dir=telemetry, created_at="2026-11-30T12:00:00Z"
     )
-    assert result["model"]["inputs"]["unavailable_modalities"] == ["traces", "logs"]
-    assert (
-        "unavailable_modalities"
-        not in baseline_result(
-            plain, record, anomalies, config, telemetry_dir=None, created_at="2026-11-30T12:00:00Z"
-        )["model"]["inputs"]
+    assert result["model"]["inputs"]["telemetry"]["unavailable_modalities"] == ["traces"]
+    plain_result = baseline_result(
+        plain, record, anomalies, config, telemetry_dir=None, created_at="2026-11-30T12:00:00Z"
     )
+    assert "telemetry" not in plain_result["model"]["inputs"]
+    # Thiếu metric nhưng còn trace: graph dựng từ span, modality thiếu vẫn được ghi.
+    no_metrics = drop(_traffic(tmp_path / "m"), "metrics")
+    aware = run_baseline(GRAPH_AWARE, incident, anomalies, config, telemetry_dir=no_metrics)
+    assert aware.graph_ref is not None and aware.unavailable_modalities == ["metrics"]
+    # Thiếu file trace mà manifest không khai: vẫn là lỗi như trước.
+    broken = _traffic(tmp_path / "b")
+    (broken / "spans.parquet").unlink()
+    with pytest.raises(Exception, match="spans.parquet"):
+        run_baseline(GRAPH_AWARE, incident, anomalies, config, telemetry_dir=broken)
 
 
 def test_engine_builds_no_graph_without_traces(tmp_path):
@@ -177,7 +188,7 @@ def test_manual_cli_accepts_declared_missing_file_only(tmp_path, capsys):
     result = json.loads(
         next((tmp_path / "results" / "base-manual-auto").rglob("inc-*.json")).read_text()
     )
-    assert result["model"]["inputs"]["telemetry"]["unavailable_modalities"] == ["traces", "logs"]
+    assert result["model"]["inputs"]["telemetry"]["unavailable_modalities"] == ["traces"]
 
 
 def test_simplerca_drops_trace_rule_and_dangling_trace_links(tmp_path):
@@ -226,8 +237,13 @@ def test_baro_cli_with_filtered_metrics(tmp_path, capsys):
     args = ["baro", "--incidents", str(tmp_path / "inc.json"), "--telemetry", str(telemetry)]
     assert main([*args, "--out-root", str(out), "--created-at", "2026-11-30T12:00:00Z"]) == 0
     capsys.readouterr()
-    for path in (out / "baro").rglob("inc-*.json"):
-        assert json.loads(path.read_text())["verdict"] == "insufficient_evidence"
+    results = sorted((out / "baro").rglob("inc-*.json"))
+    assert results
+    for path in results:
+        result = json.loads(path.read_text())
+        assert result["verdict"] == "insufficient_evidence"
+        assert "metric" in result["model"]["insufficient_reason"]
+        assert result["model"]["inputs"]["telemetry"]["unavailable_modalities"] == ["metrics"]
 
 
 def test_full_artifact_lineage_has_no_unavailable_key(tmp_path):
@@ -244,3 +260,14 @@ def test_unavailable_constant_is_shared():
     from aiops_training.telemetry import availability
 
     assert evidence.UNAVAILABLE is availability.UNAVAILABLE
+
+
+def test_manual_full_artifact_with_empty_dashboard_stays_ranked(tmp_path):
+    """Artifact đầy đủ (không modality nào thiếu), không phiếu, dashboard rỗng: hành vi cũ (ranked
+    theo tie-break), không đổi thành insufficient_evidence."""
+    config = load_manual_config()
+    telemetry = _write_artifact(tmp_path / "t", [sync_trace(420.0, slow=0.1)], [])
+    run = run_manual(manual_incident(), telemetry, config)
+    assert run.fallback and run.dashboard == {}
+    result = manual_result(run, _record(), config, "2026-11-30T12:00:00Z")
+    assert result["verdict"] == "ranked" and len(result["ranking"]) == len(config.candidates.order)

@@ -30,6 +30,7 @@ import contextlib
 import hashlib
 import io
 import json
+import re
 import shutil
 import subprocess
 import time
@@ -40,6 +41,7 @@ from pathlib import Path
 from typing import Any
 
 from ..graph.config import TRAINING_ROOT
+from ..telemetry.availability import unavailable_modalities
 
 PIPELINE_VERSION = "pipeline-run.v1"
 FEATURE_WINDOW_S = 30
@@ -66,6 +68,24 @@ EXIT_CODES = {
     "report": 20,
 }
 GATE_FAILED = EXIT_CODES["quality_gate"]
+#: Lệnh duy nhất pipeline được gọi (không có lệnh đọc ground truth hay chấm điểm).
+ALLOWED_COMMANDS = frozenset(
+    {
+        "export",
+        "quality",
+        "features",
+        "apply-baseline",
+        "detect",
+        "incidents",
+        "rca-engine",
+        "rca-baselines",
+        "base-manual-auto",
+        "simplerca",
+        "baro",
+    }
+)
+#: run_id, analysis_id và tên file trong manifest: một thành phần đường dẫn an toàn.
+SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,159}")
 
 
 class StepError(RuntimeError):
@@ -148,39 +168,59 @@ def flags(overrides: dict[str, Any]) -> list[str]:
     return result
 
 
+def _last_json(text: str) -> Any:
+    for line in reversed(text.splitlines()):
+        if line.startswith("{"):
+            try:
+                return json.loads(line)
+            except json.JSONDecodeError:
+                return None
+    return None
+
+
 def _cli(analysis: Analysis, step: str, args: list[str], *, ok_codes: tuple[int, ...] = (0,)):
-    """Chạy một lệnh `aiops-training` trong tiến trình; ghi bước (tham số tương đối với thư mục
-    phân tích, mã thoát, thời gian, dòng JSON cuối của stdout); lỗi giữ nguyên stderr hoặc exception
-    gốc."""
+    """Chạy một lệnh `aiops-training` (chỉ lệnh trong `ALLOWED_COMMANDS`) trong tiến trình; ghi bước
+    (tham số tương đối với thư mục phân tích, mã thoát, thời gian, dòng JSON cuối của stdout).
+
+    `ok_codes` chỉ áp cho mã lệnh **trả về**; lệnh ném exception luôn là lỗi của bước, traceback đầy
+    đủ ghi vào bước và exception gốc giữ làm `__cause__`."""
     from ..cli import main  # trễ: cli.py đăng ký chính gói này
 
+    if args[0] not in ALLOWED_COMMANDS:
+        raise StepError(step, f"lệnh {args[0]} không thuộc pipeline")
     out, err = io.StringIO(), io.StringIO()
     started = time.perf_counter()
-    error: str | None = None
+    failure: BaseException | None = None
+    message: str | None = None
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         try:
             code = main(args)
         except SystemExit as exit_:
-            code = exit_.code if isinstance(exit_.code, int) else 1
-            error = None if isinstance(exit_.code, int) else str(exit_.code)
-        except Exception as exc:  # noqa: BLE001 - giữ lỗi gốc của lệnh trong thông báo
-            code = 1
-            error = "".join(traceback.format_exception_only(type(exc), exc)).strip()
-    seconds = round(time.perf_counter() - started, 3)
-    lines = [line for line in out.getvalue().splitlines() if line.startswith("{")]
+            if isinstance(exit_.code, int):
+                code = exit_.code
+            else:  # raise SystemExit("<thông báo>") của lệnh: lỗi có thông báo
+                code, message = 1, str(exit_.code)
+                failure = exit_
+        except Exception as exc:  # noqa: BLE001 - chuyển thành StepError, giữ exception gốc
+            code, failure = 1, exc
+            message = "".join(traceback.format_exception_only(type(exc), exc)).strip()
     record = {
         "step": step,
         "command": args[0],
         "args": [_relative_arg(analysis, arg) for arg in args],
         "exit": code,
-        "seconds": seconds,
-        "output": json.loads(lines[-1]) if lines else None,
+        "seconds": round(time.perf_counter() - started, 3),
+        "output": _last_json(out.getvalue()),
     }
     analysis.steps.append(record)
-    if code not in ok_codes:
-        detail = error or err.getvalue().strip()[-2000:] or f"thoát mã {code}"
+    if failure is not None and not isinstance(failure, SystemExit):
+        record["traceback"] = "".join(
+            traceback.format_exception(type(failure), failure, failure.__traceback__)
+        )
+    if failure is not None or code not in ok_codes:
+        detail = message or err.getvalue().strip()[-2000:] or f"thoát mã {code}"
         record["error"] = detail
-        raise StepError(step, f"{args[0]} thoát mã {code}: {detail}")
+        raise StepError(step, f"{args[0]} thoát mã {code}: {detail}") from failure
     return record
 
 
@@ -201,25 +241,27 @@ def _relative_arg(analysis: Analysis, arg: str) -> str:
 # --- Bước ---------------------------------------------------------------------------------------
 
 
-def _prepare(options: Options) -> Analysis:
-    """Chọn run, tạo thư mục mới, chép artifact nguồn (kiểm sha256) hoặc export từ stack."""
+def _open(options: Options) -> Analysis:
+    """Chọn run và tạo thư mục mới của lần chạy (chưa chép gì)."""
     try:
         if options.telemetry is not None:
-            manifest = _read_json(options.telemetry / "manifest.json")
-            run_id = manifest["run_id"]
+            run_id = _read_json(options.telemetry / "manifest.json")["run_id"]
         else:
             run_id = _read_json(options.k6_summary)["run_id"]
     except (OSError, KeyError, json.JSONDecodeError) as error:
         raise StepError("input", f"{type(error).__name__}: {error}") from error
     analysis_id = options.analysis_id or "analyze-" + _iso_now().replace("-", "").replace(":", "")
+    for name, value in (("run_id", run_id), ("analysis_id", analysis_id)):
+        # Tên thư mục: không cho `/`, `..` đưa kết quả ra ngoài out-root.
+        if not isinstance(value, str) or not SAFE_NAME.fullmatch(value):
+            raise StepError("input", f"{name} không hợp lệ làm tên thư mục: {value!r}")
     root = options.out_root / run_id / analysis_id
-    if root.exists():
-        raise StepError("input", f"{root} đã tồn tại: mỗi lần chạy một thư mục mới")
-    root.mkdir(parents=True)
-    analysis = Analysis(root=root, run_id=run_id, analysis_id=analysis_id)
-    if options.telemetry is not None:
-        _copy_artifact(options.telemetry, analysis)
-    return analysis
+    root.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        root.mkdir()
+    except FileExistsError as error:
+        raise StepError("input", f"{root} đã tồn tại: mỗi lần chạy một thư mục mới") from error
+    return Analysis(root=root, run_id=run_id, analysis_id=analysis_id)
 
 
 def _copy_artifact(source: Path, analysis: Analysis) -> None:
@@ -231,6 +273,8 @@ def _copy_artifact(source: Path, analysis: Analysis) -> None:
     target.mkdir()
     copied = {}
     for modality, entry in (manifest.get("files") or {}).items():
+        if not SAFE_NAME.fullmatch(entry["path"]):
+            raise StepError("input", f"Đường dẫn file lạ trong manifest: {entry['path']!r}")
         path = source / entry["path"]
         if not path.is_file():
             raise StepError("input", f"Thiếu {path} ({modality}) mà manifest khai báo")
@@ -246,7 +290,10 @@ def _copy_artifact(source: Path, analysis: Analysis) -> None:
         moment, origin = resolve_query_start(source, manifest)
     except FeatureError as error:
         raise StepError("input", str(error)) from error
-    analysis.query_started_at = moment.isoformat().replace("+00:00", "Z")
+    # Chỉ truyền mốc cho `features` khi mốc nằm ngoài manifest (run-manifest.json của runner), để
+    # feature-manifest giống hệt khi chạy `features` riêng trên artifact có `query_started_at`.
+    moment_iso = moment.isoformat().replace("+00:00", "Z")
+    analysis.query_started_at = None if origin == "export_manifest" else moment_iso
     analysis.steps.append(
         {
             "step": "input",
@@ -255,7 +302,7 @@ def _copy_artifact(source: Path, analysis: Analysis) -> None:
             "variant_kind": manifest.get("variant_kind"),
             "analysis_variant_id": manifest.get("analysis_variant_id"),
             "files_sha256": copied,
-            "query_started_at": analysis.query_started_at,
+            "query_started_at": moment_iso,
             "query_started_at_source": origin,
             "exit": 0,
             "seconds": round(time.perf_counter() - started, 3),
@@ -270,7 +317,9 @@ def _export(options: Options, analysis: Analysis) -> None:
         "export",
         ["export", "--k6-summary", str(options.k6_summary), "--out", str(staging)]
         + options.export_args,
-        ok_codes=(0, 1),  # 1: một modality lỗi, ghi trong manifest; quality gate quyết định tiếp
+        # Mã 1: một nguồn lỗi, ghi `error` trong manifest export; quality gate quyết định tiếp.
+        # Exception (cửa sổ sai, quá retention) vẫn là lỗi của bước.
+        ok_codes=(0, 1),
     )
     exported = staging / analysis.run_id
     if not (exported / "manifest.json").is_file():
@@ -381,9 +430,37 @@ def _results(analysis: Analysis, variant: str) -> dict[str, dict[str, Any]]:
     }
 
 
+def _check_pinned_configs() -> dict[str, str]:
+    """Config ghim trong hai bản ghi freeze (`lineage.pinned_configs` của `rca-e2-v1.json` và
+    `rca-engine-v1.json`: detector, incident, baseline z, graph, owner-map, baseline RCA, tập ứng
+    viên) phải trùng sha256: `config_ref` của RCA không phủ detector hay incident config."""
+    checked: dict[str, str] = {}
+    for record in (ENGINE_RECORD, BASELINES_RECORD):
+        lineage = _read_json(_config(record)).get("lineage") or {}
+        pins = dict(lineage.get("pinned_configs") or {})
+        if lineage.get("rca_candidates"):
+            pins[lineage["rca_candidates"]["path"]] = lineage["rca_candidates"]
+        for rel, pin in pins.items():
+            path = _config(rel)
+            digest = _sha256(path) if path.is_file() else None
+            if digest != pin["sha256"]:
+                raise StepError("input", f"{rel} khác sha256 ghim trong {record} (config đã đổi)")
+            checked[rel] = digest
+    return checked
+
+
 def _check_config_refs(analysis: Analysis, expected: dict[str, str]) -> None:
+    """Mỗi phương pháp có đúng một kết quả cho mỗi incident của record (không rơi incident nào,
+    protocol mục 18.5) và `config_ref` khớp bản ghi freeze."""
+    incidents = {item["incident_id"] for item in _read_json(_incidents(analysis))["incidents"]}
     for variant, ref in expected.items():
-        for incident, result in _results(analysis, variant).items():
+        results = _results(analysis, variant)
+        if set(results) != incidents:
+            raise StepError(
+                "report",
+                f"{variant}: kết quả {sorted(results)} khác incident {sorted(incidents)}",
+            )
+        for incident, result in results.items():
             if result["model"]["config_ref"] != ref:
                 raise StepError(
                     "report",
@@ -435,6 +512,13 @@ def summarize(analysis: Analysis, variants: list[str]) -> dict[str, Any]:
 
 def summary_markdown(summary: dict[str, Any]) -> str:
     lines = [f"# Kết quả phân tích `{summary['run_id']}`", ""]
+    if "quality_status" in summary:
+        missing = summary.get("unavailable_modalities") or []
+        lines += [
+            f"Quality gate: `{summary['quality_status']}`; modality không dùng được: "
+            + (", ".join(f"`{m}`" for m in missing) if missing else "không có"),
+            "",
+        ]
     if not summary["incidents"]:
         lines.append("Không có incident nào (detector `fused` không vượt ngưỡng đủ lâu).")
     for item in summary["incidents"]:
@@ -479,13 +563,18 @@ def _code() -> dict[str, Any]:
 
 
 def _write_manifest(analysis: Analysis, options: Options, status: str, code: int, extra: dict):
+    """Ghi `pipeline-manifest.json`; không tự gây lỗi mới (đọc bản ghi freeze có bảo vệ)."""
+    try:
+        engine = _read_json(_config(ENGINE_RECORD))["engine"]["config"]["path"]
+    except (OSError, KeyError, json.JSONDecodeError):
+        engine = None
     files = {
         analysis.rel(path): _sha256(path)
         for path in sorted(analysis.root.rglob("*"))
         if path.is_file() and path.name != "pipeline-manifest.json"
     }
     configs = [DETECTOR_CONFIG, INCIDENT_CONFIG, BASELINE_FILE, ENGINE_RECORD, BASELINES_RECORD]
-    engine = _read_json(_config(ENGINE_RECORD))["engine"]["config"]["path"]
+    configs += [engine] if engine else []
     manifest = {
         "pipeline_version": PIPELINE_VERSION,
         "analysis_id": analysis.analysis_id,
@@ -501,8 +590,7 @@ def _write_manifest(analysis: Analysis, options: Options, status: str, code: int
         "code": _code(),
         # Config vắng mặt (lỗi của chính lần chạy) ghi null, để manifest vẫn được ghi.
         "configs": {
-            rel: _sha256(_config(rel)) if _config(rel).is_file() else None
-            for rel in [*configs, engine]
+            rel: _sha256(_config(rel)) if _config(rel).is_file() else None for rel in configs
         },
         "steps": analysis.steps,
         **extra,
@@ -513,35 +601,59 @@ def _write_manifest(analysis: Analysis, options: Options, status: str, code: int
     return manifest
 
 
-def analyze(options: Options) -> tuple[int, Analysis | None, dict[str, Any] | None]:
-    """Chạy cả pipeline; trả (mã thoát, thư mục phân tích, tóm tắt). Mọi lỗi của bước thành
-    `StepError` có mã riêng; manifest được ghi cả khi dừng."""
-    analysis: Analysis | None = None
+def analyze(options: Options) -> tuple[int, Analysis, dict[str, Any]]:
+    """Chạy cả pipeline; trả (mã thoát, thư mục phân tích, tóm tắt). Mọi lỗi thành `StepError` có
+    mã của bước đang chạy (exception gốc giữ làm `__cause__`, traceback ghi vào manifest); manifest
+    được ghi cả khi dừng ở bất kỳ bước nào sau khi đã tạo thư mục."""
+    analysis = _open(options)
     extra: dict[str, Any] = {}
+    step = "input"
     try:
-        analysis = _prepare(options)
-        if options.k6_summary is not None:
+        extra["pinned_configs"] = _check_pinned_configs()
+        if options.telemetry is not None:
+            _copy_artifact(options.telemetry, analysis)
+        else:
+            step = "export"
             _export(options, analysis)
+        step = "quality"
         extra["quality_status"] = _quality(options, analysis)
+        extra["unavailable_modalities"] = unavailable_modalities(analysis.telemetry)
+        step = "features"
         _features(analysis)
+        step = "detect"
         _detect(analysis)
+        step = "engine"
         expected = _engine(analysis)
         variants: list[str] = []
         if options.with_baselines:
+            step = "baselines"
             baseline_refs = _baselines(analysis)
             expected.update(baseline_refs)
             variants = list(baseline_refs)
+        step = "report"
         _check_config_refs(analysis, expected)
         extra["config_refs"] = expected
         summary = summarize(analysis, variants)
+        summary["quality_status"] = extra["quality_status"]
+        summary["unavailable_modalities"] = extra["unavailable_modalities"]
         (analysis.root / "summary.md").write_text(summary_markdown(summary), encoding="utf-8")
         (analysis.root / "summary.json").write_text(
             json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         _write_manifest(analysis, options, "completed", 0, extra)
         return 0, analysis, summary
-    except StepError as error:
+    except Exception as exc:  # noqa: BLE001 - mọi lỗi thành mã của bước, ghi manifest rồi ném lại
+        error = exc if isinstance(exc, StepError) else StepError(step, _describe(exc))
         extra["error"] = {"step": error.step, "message": str(error)}
-        if analysis is not None:
-            _write_manifest(analysis, options, "failed", error.code, extra)
-        raise
+        if not isinstance(exc, StepError):
+            extra["error"]["traceback"] = "".join(
+                traceback.format_exception(type(exc), exc, exc.__traceback__)
+            )
+        _write_manifest(analysis, options, "failed", error.code, extra)
+        if error is exc:
+            raise
+        raise error from exc
+
+
+def _describe(exc: BaseException) -> str:
+    return "".join(traceback.format_exception_only(type(exc), exc)).strip()

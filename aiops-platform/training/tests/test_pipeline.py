@@ -5,14 +5,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import timedelta
 from pathlib import Path
 
 import pyarrow.parquet as pq
 import pytest
-from test_degradation import source  # noqa: F401 - fixture artifact đầy đủ dựng tay
+from test_degradation import START, source  # noqa: F401 - fixture artifact đầy đủ dựng tay
+from test_graph import T0
+from test_rca_baselines import row, write_anomalies
 
 from aiops_training.cli import main
-from aiops_training.pipeline.analyze import EXIT_CODES, flags
+from aiops_training.pipeline import analyze as module
+from aiops_training.pipeline.analyze import ALLOWED_COMMANDS, EXIT_CODES, flags
 from aiops_training.telemetry.degradation import degrade, load_degradation_config
 
 
@@ -75,15 +79,42 @@ def test_quality_fail_stops_unless_continue(source, tmp_path, capsys):  # noqa: 
     capsys.readouterr()
 
 
-def test_input_error_keeps_original_message(source, tmp_path, capsys):  # noqa: F811
+def test_input_error_keeps_original_message_and_writes_manifest(source, tmp_path, capsys):  # noqa: F811
     (source / "spans.parquet").unlink()
-    assert _analyze(source, tmp_path / "out") == EXIT_CODES["input"]
+    assert _analyze(source, tmp_path / "out", "--analysis-id", "x") == EXIT_CODES["input"]
     assert "spans.parquet" in capsys.readouterr().err
+    manifest = json.loads((tmp_path / "out" / "r" / "x" / "pipeline-manifest.json").read_text())
+    assert manifest["status"] == "failed" and manifest["error"]["step"] == "input"
+
+
+def test_command_exception_is_step_error_with_traceback(source, tmp_path, capsys):  # noqa: F811
+    """Lệnh ném exception (parquet hỏng dù sha256 khớp manifest) ở bước nhận mã 1 là bình thường
+    (quality): vẫn là lỗi của bước, giữ exception gốc, manifest có traceback."""
+    path = source / "metrics.parquet"
+    path.write_bytes(b"khong phai parquet")
+    manifest = json.loads((source / "manifest.json").read_text())
+    manifest["files"]["metrics"]["sha256"] = _sha(path)
+    (source / "manifest.json").write_text(json.dumps(manifest))
+    assert _analyze(source, tmp_path / "out", "--analysis-id", "q") == EXIT_CODES["quality"]
+    assert "quality thoát mã 1" in capsys.readouterr().err
+    written = json.loads((tmp_path / "out" / "r" / "q" / "pipeline-manifest.json").read_text())
+    step = written["steps"][-1]
+    assert step["step"] == "quality" and "Traceback" in step["traceback"]
+
+
+def test_unsafe_analysis_id_is_refused(source, tmp_path, capsys):  # noqa: F811
+    assert _analyze(source, tmp_path / "out", "--analysis-id", "../x") == EXIT_CODES["input"]
+    assert "không hợp lệ" in capsys.readouterr().err
+    assert not (tmp_path / "out" / "x").exists()
+
+
+def test_only_allowed_commands():
+    with pytest.raises(module.StepError, match="không thuộc pipeline"):
+        module._cli(module.Analysis(Path("/tmp"), "r", "a"), "report", ["evaluate-rca"])
+    assert "evaluate-rca" not in ALLOWED_COMMANDS and "ground-truth" not in ALLOWED_COMMANDS
 
 
 def test_step_error_keeps_command_stderr(source, tmp_path, capsys, monkeypatch):  # noqa: F811
-    from aiops_training.pipeline import analyze as module
-
     monkeypatch.setattr(module, "BASELINE_FILE", "baselines/khong-co.json")
     assert _analyze(source, tmp_path / "out", "--analysis-id", "b") == EXIT_CODES["apply_baseline"]
     err = capsys.readouterr().err
@@ -151,14 +182,113 @@ def test_flags_match_selection_runner_format():
     assert flags(frozen["overrides"]) == frozen["cli_flags"]
 
 
-def test_with_baselines_runs_frozen_methods(source, tmp_path, capsys):  # noqa: F811
+# --- Có incident: chạy engine và baseline thật -------------------------------------------------
+
+DETECTED = START + timedelta(seconds=250)
+
+
+def _fake_detect(analysis) -> None:
+    """Thay bước detect/incidents bằng anomalies và incident dựng tay của run `r` (fixture 5 phút
+    không đủ để detector fused mở incident); các bước còn lại chạy thật."""
+    shift = START - T0
+    rows = [
+        row("course", 200, 3.0, key="service.latency_p95@course"),
+        row("media", 210, 2.0, key="service.error_rate@media"),
+        row("gateway", 220, 6.0, key="edge.error_ratio@gateway|gateway-course"),
+    ]
+    for item in rows:
+        item.update(
+            run_id="r",
+            window_start=item["window_start"] + shift,
+            window_end=item["window_end"] + shift,
+        )
+    folder = analysis.anomalies_dir
+    fused = write_anomalies(folder / "anomalies-fused.parquet", rows)
+    write_anomalies(
+        folder / "anomalies-static.parquet", [{**r, "detector": "static"} for r in rows]
+    )
+    record = {
+        "schema": "incident-record.v1",
+        "run_id": "r",
+        "detector": "fused",
+        "generated_at": "2026-11-30T12:00:00Z",
+        "lineage": {"anomalies_sha256": _sha(fused)},
+        "incidents": [
+            {
+                "incident_id": "inc-1",
+                "detected_at": DETECTED.isoformat().replace("+00:00", "Z"),
+                "estimated_start_time": (DETECTED - timedelta(seconds=40))
+                .isoformat()
+                .replace("+00:00", "Z"),
+                "first_symptom": {
+                    "service": "gateway",
+                    "signal": "edge.error_ratio",
+                    "window_start": (START + timedelta(seconds=220))
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                },
+            }
+        ],
+    }
+    (folder / "incidents-fused.json").write_text(json.dumps(record), encoding="utf-8")
+
+
+def _result(root: Path, variant: str) -> dict:
+    return json.loads((root / "results" / variant / "r" / "inc-1.json").read_text("utf-8"))
+
+
+def test_with_incident_engine_and_frozen_baselines(source, tmp_path, capsys, monkeypatch):  # noqa: F811
     pytest.importorskip("RCAEval")
+    monkeypatch.setattr(module, "_detect", _fake_detect)
     assert _analyze(source, tmp_path / "out", "--analysis-id", "b", "--with-baselines") == 0
-    capsys.readouterr()
-    manifest = json.loads((tmp_path / "out" / "r" / "b" / "pipeline-manifest.json").read_text())
+    out = capsys.readouterr().out
+    assert "inc-1" in out and "RCA engine" in out
+    root = tmp_path / "out" / "r" / "b"
     frozen = json.loads(
         (Path(__file__).parents[1] / "configs" / "rca-e2-v1.json").read_text("utf-8")
     )["baselines"]
-    assert {k: v for k, v in manifest["config_refs"].items() if k != "rca-engine"} == {
-        name: entry["config_ref"] for name, entry in frozen.items()
-    }
+    engine = json.loads(
+        (Path(__file__).parents[1] / "configs" / "rca-engine-v1.json").read_text("utf-8")
+    )["engine"]
+    # config_ref đọc từ chính file kết quả (không phải từ bản ghi freeze mà pipeline đã chép).
+    refs = {name: _result(root, name)["model"]["config_ref"] for name in frozen}
+    assert refs == {name: entry["config_ref"] for name, entry in frozen.items()}
+    assert _result(root, "rca-engine")["model"]["config_ref"] == engine["config_ref"]
+    summary = json.loads((root / "summary.json").read_text("utf-8"))
+    assert set(summary["incidents"][0]["top1_by_method"]) == {"rca-engine", *frozen}
+
+    # Cùng đầu vào, chạy `rca-engine` riêng lẻ: kết quả trùng.
+    single = tmp_path / "single"
+    anomalies = root / "telemetry" / "features-w30" / "anomalies"
+    args = ["rca-engine", "--incidents", str(anomalies / "incidents-fused.json")]
+    args += ["--anomalies", str(anomalies / "anomalies-fused.parquet")]
+    args += ["--telemetry", str(root / "telemetry"), "--out-root", str(single)]
+    args += ["--features", str(root / "telemetry" / "features-w30"), *engine["cli_flags"]]
+    assert main(args) == 0
+    capsys.readouterr()
+    alone = json.loads((single / "rca-engine" / "r" / "inc-1.json").read_text("utf-8"))
+    assert alone == _result(root, "rca-engine")
+
+
+def test_with_incident_on_degraded_and_failed_quality(source, tmp_path, capsys, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(module, "_detect", _fake_detect)
+    config = load_degradation_config()
+    derived = tmp_path / "telemetry-rq4-drop-t"
+    degrade(source, derived, config.variants["rq4-drop-t"], config)
+    assert _analyze(derived, tmp_path / "out", "--analysis-id", "t") == 0
+    result = _result(tmp_path / "out" / "r" / "t", "rca-engine")
+    assert result["model"]["inputs"]["telemetry"]["unavailable_modalities"] == ["traces"]
+    assert result["model"]["graph_ref"] is None
+    # Log khai `error` và file log vắng mặt, gate fail: chạy tiếp thì engine trả insufficient.
+    (source / "logs.parquet").unlink()
+    manifest = json.loads((source / "manifest.json").read_text())
+    manifest["modality_availability"]["logs"] = "error"
+    del manifest["files"]["logs"]
+    (source / "manifest.json").write_text(json.dumps(manifest))
+    assert _analyze(source, tmp_path / "out", "--analysis-id", "f") == EXIT_CODES["quality_gate"]
+    assert (
+        _analyze(source, tmp_path / "out", "--analysis-id", "g", "--continue-on-quality-fail") == 0
+    )
+    capsys.readouterr()
+    failed = _result(tmp_path / "out" / "r" / "g", "rca-engine")
+    assert failed["verdict"] == "insufficient_evidence" and failed["ranking"] == []

@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 from ..graph.build import GraphError
-from ..telemetry.availability import UNAVAILABLE, availability
+from ..telemetry.availability import availability, is_unavailable
 from .baro import (
     DEFAULT_BARO_CONFIG,
     export_matrix,
@@ -116,7 +116,7 @@ def _run_manual(args: argparse.Namespace) -> int:
     # File vắng mặt chỉ chấp nhận khi manifest khai modality đó không dùng được (artifact suy giảm).
     declared = availability(args.telemetry)
     for modality, name in (("traces", "spans.parquet"), ("metrics", "metrics.parquet")):
-        if not (args.telemetry / name).is_file() and declared.get(modality) not in UNAVAILABLE:
+        if not (args.telemetry / name).is_file() and not is_unavailable(declared.get(modality)):
             raise BaselineError(f"Thiếu {args.telemetry / name}")
     telemetry, time_start = telemetry_lineage(args.telemetry, record.run_id)
     root = args.out_root / args.variant
@@ -189,7 +189,7 @@ def _run_baro(args: argparse.Namespace) -> int:
     created_at = args.created_at or record.generated_at
     if not created_at:
         raise BaselineError("Incident record không có generated_at: truyền --created-at")
-    metrics_unavailable = availability(args.telemetry).get("metrics") in UNAVAILABLE
+    metrics_unavailable = is_unavailable(availability(args.telemetry).get("metrics"))
     if not (args.telemetry / "metrics.parquet").is_file() and not metrics_unavailable:
         raise BaselineError(f"Thiếu {args.telemetry / 'metrics.parquet'}")
     telemetry, time_start = telemetry_lineage(args.telemetry, record.run_id)
