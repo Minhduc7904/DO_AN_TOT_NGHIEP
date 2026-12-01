@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_declare-rca-candidates-v2` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -54,22 +54,26 @@
 
 ## Definition of Done
 
-- [ ] Mọi tham số của engine có không gian chọn hoặc luật cố định có lý do; test kiểm khớp config thật và ghim sha256.
-- [ ] Lý do của từng ứng viên trích từ tài liệu hoặc số đo train/pilot, không từ validation; phần công bố ghi rõ điều đã biết.
-- [ ] Bảng truy nguồn phủ mọi luật của task-01 đến task-03 và ghi sai lệch về ngưỡng `insufficient_evidence`.
-- [ ] Phần baseline của v1 không đổi (test kiểm tổ hợp baseline và `config_ref` như v1).
+- [x] Mọi tham số của engine có không gian chọn hoặc luật cố định có lý do; test kiểm khớp config thật và ghim sha256.
+- [x] Lý do của từng ứng viên trích từ tài liệu hoặc số đo train/pilot, không từ validation; phần công bố ghi rõ điều đã biết.
+- [x] Bảng truy nguồn phủ mọi luật của task-01 đến task-03 và ghi sai lệch về ngưỡng `insufficient_evidence`.
+- [x] Phần baseline của v1 không đổi (test kiểm tổ hợp baseline và `config_ref` như v1).
 - [ ] PR merge vào `main` trước lần chấm engine đầu tiên của task-05 (đối chiếu bằng ledger và timeline PR).
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#128](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/128).
+- Kết quả review: Chờ review. Đã review bằng agent riêng; must-fix (lý do `max_path_length` = 3 chép từ Graph-aware simple) và 7 should-fix đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — lập card.
+- Cập nhật gần nhất: 01/12/2026 — khai báo xong `rca-candidates.v2` (`aiops-platform/training/configs/rca-candidates-v2.json`, protocol mục 6.1.5):
+  - Bằng chứng DoD: 8 test trong `tests/test_rca_candidates_v2.py` (phần baseline giống v1, mọi tham số engine được khai báo và khớp config, tổ hợp áp như cờ CLI, pin, bảng truy nguồn khớp protocol); chưa chạy engine trên validation.
+  - Không gian engine: trọng số (tham chiếu, bằng nhau) × `max_path_length` {2, 3}, 4 tổ hợp.
 - Ghi chú/tồn đọng:
+  - Lệch card: card đặt `edge_type_prior` trong không gian chọn; tập này cố định prior (deterministic baseline, mục 9.2) vì 4 case MVP không phân biệt được, ghi sai lệch ở protocol mục 6.1.5 và blueprint mục 17.5.
+  - DoD cuối ("PR merge trước lần chấm engine đầu tiên") kiểm ở task-05 bằng ledger.
