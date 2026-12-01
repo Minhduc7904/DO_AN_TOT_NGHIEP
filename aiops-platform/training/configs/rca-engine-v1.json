@@ -1,0 +1,119 @@
+{
+  "rca_config_version": "rca-engine.v1",
+  "candidate_set_version": "rca-candidates.v2",
+  "status": "Đã freeze sau khi chọn trên validation (task-05 tuần 18); dùng cho E2 ở test cạnh baseline của rca-e2.v1. Chạy lệnh rca-engine với config dev dưới đây và đúng cờ cli_flags; config_ref của kết quả phải bằng config_ref ghi ở đây",
+  "engine": {
+    "config": {
+      "path": "configs/rca-engine-dev-v1.json",
+      "version": "rca-engine-dev.v1",
+      "sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc"
+    },
+    "combination_id": "rca-engine-weightsreference-max_path_length2",
+    "tie_rank": 1,
+    "overrides": {
+      "weights": {
+        "A": 0.3,
+        "T": 0.2,
+        "P": 0.2,
+        "E": 0.2,
+        "V": 0.1
+      },
+      "max_path_length": 2
+    },
+    "cli_flags": [
+      "--weights=A=0.3,T=0.2,P=0.2,E=0.2,V=0.1",
+      "--max-path-length=2"
+    ],
+    "config_ref": "rca-engine-dev.v1#rca-engine:511102e3c526",
+    "analyst_kind": "rca_engine",
+    "evaluation_artifact": {
+      "file": "evaluations/rca-engine-validation-v1/scores/rca-engine-r1.json",
+      "sha256": "32770affe169570749e0475da95e3b88f2f374f43db949d5aa3c8ad36c5748d4"
+    },
+    "selection": {
+      "file": "evaluations/rca-engine-validation-v1/selections/rca-engine.json",
+      "sha256": "340b78e61619ed28f0ad297b6de88887295e84f0b21fce819e02118b96fab9a3"
+    }
+  },
+  "lineage": {
+    "rca_candidates": {
+      "path": "configs/rca-candidates-v2.json",
+      "sha256": "8bd012d255102cc67d7653f15fe6c0367a444dba7d06c2ab0da4a2a9e9764ec3",
+      "version": "rca-candidates.v2"
+    },
+    "pinned_configs": {
+      "configs/rca-baselines-v1.json": {
+        "version": "rca-baselines.v1",
+        "sha256": "e3e47128b00fd0d2f4a4f3fd85c0b08df037a871e57f4f5dce4b4861928c7d82"
+      },
+      "configs/base-manual-auto-v1.json": {
+        "version": "base-manual-auto.v1",
+        "sha256": "9ab0f69048999d06063b2eeb5672dffb59ac894779fc84143f9a226ce25da570"
+      },
+      "configs/simplerca-v1.json": {
+        "version": "simplerca.v1",
+        "sha256": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50"
+      },
+      "configs/baro-v1.json": {
+        "version": "baro.v1",
+        "sha256": "c4a41b8d5e60c047d6e099d8067dbfcecb9ab922a365414a735acf6bc5a603cb"
+      },
+      "configs/service-candidates-v1.json": {
+        "version": "service-candidates.v1",
+        "sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b"
+      },
+      "configs/owner-map-v1.json": {
+        "version": "owner-map.v1",
+        "sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93"
+      },
+      "configs/graph-v1.json": {
+        "version": "graph.v1",
+        "sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3"
+      },
+      "configs/detector-e1-v1.json": {
+        "version": "detection-candidates.v2",
+        "sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c"
+      },
+      "configs/incident-e1-v1.json": {
+        "version": "detection-candidates.v2",
+        "sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a"
+      },
+      "configs/rca-evaluation-v1.json": {
+        "version": "rca-evaluation.v1",
+        "sha256": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e"
+      },
+      "configs/rca-engine-dev-v1.json": {
+        "version": "rca-engine-dev.v1",
+        "sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc"
+      },
+      "configs/rca-candidates-v1.json": {
+        "version": "rca-candidates.v1",
+        "sha256": "2bd52f82cafe26ee5c3bdabb95d1828ef1840a5329358d1f244538f34bfb1149"
+      },
+      "baselines/dataset-v0-w30.json": {
+        "version": "feature-baseline.v2 dataset-v0 w30",
+        "sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b"
+      }
+    },
+    "detection_artifact": {
+      "path": "evaluations/validation-v1/step2b-fused/fused-equal-q0.999.json",
+      "sha256": "99425c5d4c53bbcf37a871475822ce1965a5456cd106ce1ba4e60ad8fb7fa64d"
+    },
+    "evaluation_config": {
+      "path": "configs/rca-evaluation-v1.json",
+      "sha256": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e",
+      "version": "rca-evaluation.v1"
+    },
+    "dataset_manifest": {
+      "dataset_id": "dataset-v0",
+      "path": "<repo>/aiops-platform/experiments/datasets/dataset-v0.json",
+      "sha256": "e42e093703ea5c7da1cfecced04901fca6bce2cb02834d3e17231e59af45efb2"
+    },
+    "ledger": {
+      "file": "evaluations/rca-engine-validation-v1/ledger.jsonl",
+      "sha256": "ca033d9112973bdddb710c106f1ff76ebab7403566eab971789abf3bc4ee86a9"
+    },
+    "code_commit": "2459c5c8d7d8a88527ae8ae02996cf4497f8c9ee",
+    "engine_frozen_at": "000a67d130faea4c1972a35a1f8826d7ec3422a0"
+  }
+}

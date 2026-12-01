@@ -1,0 +1,807 @@
+{
+  "created_at": "2026-11-25T08:24:23.247605Z",
+  "diagnostics": {
+    "notes": {
+      "components": {},
+      "evidence": []
+    },
+    "order": [
+      {
+        "components": {
+          "A": 1.0,
+          "E": 1.0,
+          "P": 0.8,
+          "T": 1.0,
+          "V": 0.6
+        },
+        "missing_modalities": [],
+        "score": 0.92,
+        "service": "media"
+      },
+      {
+        "components": {
+          "A": 0.419575,
+          "E": 0.0,
+          "P": 0.8,
+          "T": 1.0,
+          "V": 0.0
+        },
+        "missing_modalities": [
+          "logs"
+        ],
+        "score": 0.485872496,
+        "service": "media-worker"
+      },
+      {
+        "components": {
+          "A": 0.000272,
+          "E": 0.000978,
+          "P": 0.0,
+          "T": 0.0,
+          "V": 0.0
+        },
+        "missing_modalities": [],
+        "score": 0.000277197,
+        "service": "identity"
+      },
+      {
+        "components": {
+          "A": 0.000489,
+          "E": 0.000489,
+          "P": 0.0,
+          "T": 0.0,
+          "V": 0.0
+        },
+        "missing_modalities": [],
+        "score": 0.000244579,
+        "service": "course"
+      },
+      {
+        "components": {
+          "A": 0.0,
+          "E": 0.0,
+          "P": 0.0,
+          "T": 0.0,
+          "V": 0.0
+        },
+        "missing_modalities": [],
+        "score": 0.0,
+        "service": "notification"
+      },
+      {
+        "components": {
+          "A": 0.0,
+          "E": 0.0,
+          "P": 0.0,
+          "T": 0.0,
+          "V": 0.0
+        },
+        "missing_modalities": [
+          "logs"
+        ],
+        "score": 0.0,
+        "service": "notification-worker"
+      },
+      {
+        "components": {
+          "A": 0.0,
+          "E": 0.0,
+          "P": 0.0,
+          "T": 0.0,
+          "V": 0.0
+        },
+        "missing_modalities": [],
+        "score": 0.0,
+        "service": "scheduler"
+      },
+      {
+        "components": {
+          "A": 0.0,
+          "E": 0.0,
+          "P": 0.0,
+          "T": 0.0,
+          "V": 0.0
+        },
+        "missing_modalities": [
+          "logs"
+        ],
+        "score": 0.0,
+        "service": "scheduler-worker"
+      },
+      {
+        "components": {
+          "A": 0.0,
+          "E": 0.0,
+          "P": 0.0,
+          "T": 0.0,
+          "V": 0.0
+        },
+        "missing_modalities": [],
+        "score": 0.0,
+        "service": "ai"
+      },
+      {
+        "components": {
+          "A": 0.0,
+          "E": 0.0,
+          "P": 0.0,
+          "T": 0.0,
+          "V": 0.0
+        },
+        "missing_modalities": [
+          "logs"
+        ],
+        "score": 0.0,
+        "service": "ai-worker"
+      }
+    ],
+    "verdict_reason": null
+  },
+  "incident_id": "inc-e6d99b048e4c9611",
+  "model": {
+    "config_ref": "rca-engine-dev.v1#rca-engine:f1a6eed3ab9c",
+    "detector": "fused",
+    "graph_ref": "graph.v1/validation-c4-normal-mixed-s2001-20261123t203506z/2026-11-23T20:45:40.000Z_2026-11-23T20:55:40.000Z@sha256:5b5d44371c406126ebb2e1b1868385c1d7cabe6846bf55acdef1db9d05904b9d",
+    "inputs": {
+      "anomalies": "anomalies-fused.parquet",
+      "anomalies_sha256": "e52797ad6ea2a9d6e4159f8ed1185808fe643a2405a351ba41d564c202c90d31",
+      "baseline": {
+        "path": "dataset-v0-w30.json",
+        "sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b"
+      },
+      "features": {
+        "baseline_apply_sha256": "439888864ff1cc9f997a3f846c7dc0e55051399a67e8a4c9035802c16d4f0dfd",
+        "features_manifest_sha256": "ab427bd1fd26d1c97d16bbc87fcccc472e1e5353d89cc482846aa0c0d38a64d0",
+        "z_tables_sha256": {
+          "edge_windows_z.parquet": "70c01fc3145fdb466175183b377da2166fc058cff065d954a1c729e4c3e29017",
+          "queue_windows_z.parquet": "cff548580766eb59b2e455f2a79d01b7d1285079115c6620e2961a7e173a0050",
+          "service_windows_z.parquet": "c8b19cceade7a90c3013edee50aa4cb48df9f8bedd49ab56cc0864fa850b1da7"
+        }
+      },
+      "incident_record_sha256": "3f05a615b16516bb9377ee8002e16b505828eeca6cad5b8f68986ad3b4f38a80",
+      "telemetry": {
+        "files_sha256": {
+          "logs": "eda74f7ea0ae3ab6ed1f88ae5592af6e6c586a56b6d1728e8d75e6c97d65cee5",
+          "metrics": "be6102933c47f580c03dde2283e66aaca53bc018909a9dd7f8bce6789d93499e",
+          "traces": "09d18385d313557ebf78df4d9109beeb832b5ccdaa985b77ea7167fc1b5ce8f6"
+        },
+        "manifest_sha256": "dee3242b358a820af19c0493aca6232e994bccef423349839cc8f30615265c95",
+        "run_id": "validation-c4-normal-mixed-s2001-20261123t203506z"
+      }
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "engine_config_sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc",
+      "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+      "graph_config_version": "graph.v1",
+      "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+      "owner_map_version": "owner-map.v1",
+      "rca_config_version": "rca-engine-dev.v1"
+    },
+    "name": "rca-engine",
+    "parameters": {
+      "components": {
+        "ablation": {
+          "graph": true,
+          "temporal": true
+        },
+        "edge_signals": [
+          "edge.error_ratio",
+          "edge.timeout_ratio",
+          "edge.duration_p95"
+        ],
+        "edge_type_prior": {
+          "async": 0.8,
+          "auth": 1.0,
+          "shared-resource": 0.3,
+          "sync": 1.0
+        },
+        "edge_z_floor": 3.0,
+        "graph_window_seconds": 600.0,
+        "lookback_seconds": 60.0,
+        "max_path_length": 3,
+        "mismatch_factor": 0.5,
+        "no_evidence_factor": 0.0,
+        "path_tolerance_seconds": {
+          "async": 15.0,
+          "auth": 90.0,
+          "shared-resource": 15.0,
+          "sync": 15.0
+        },
+        "temporal_tolerance_seconds": 15.0
+      },
+      "evidence": {
+        "log_saturation": 5,
+        "modalities": [
+          "metrics",
+          "traces",
+          "logs"
+        ],
+        "per_candidate": 5,
+        "slow_expected_fraction": 0.05,
+        "summary_max_chars": 200,
+        "trace_saturation": 5,
+        "z_saturation": 10.0
+      },
+      "ranker": {
+        "fail_quality_status": [
+          "fail"
+        ],
+        "min_gap_top1_top2": 0.0,
+        "min_score": 0.0,
+        "require_supporting_evidence": true,
+        "weights": {
+          "A": 0.3,
+          "E": 0.2,
+          "P": 0.2,
+          "T": 0.2,
+          "V": 0.1
+        }
+      }
+    },
+    "version": "1"
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": "media-minio",
+        "dependency_identity": "media-minio",
+        "service": "media"
+      },
+      "components": {
+        "A": 1.0,
+        "E": 1.0,
+        "P": 0.8,
+        "T": 1.0,
+        "V": 0.6
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.022124999999999995,
+            "scale": 0.01,
+            "scale_basis": "unit_floor>mad"
+          },
+          "change_ratio": 102.824859,
+          "delta": 2.252875,
+          "first_observed_at": "2026-11-23T20:54:15Z",
+          "kind": "metric",
+          "labels": {
+            "service_name": "media"
+          },
+          "metric": "service.latency_p95",
+          "service": "media",
+          "stance": "supports",
+          "statistical_score": 225.2875,
+          "summary": "service.latency_p95 tại media: 2.275 (z 225), bắt đầu 2026-11-23T20:54:15Z",
+          "value": 2.2749999999999995,
+          "window": {
+            "end": "2026-11-23T20:54:45Z",
+            "start": "2026-11-23T20:54:15Z"
+          }
+        },
+        {
+          "kind": "trace",
+          "labels": {
+            "dependency_identity": "gateway-media",
+            "duration_ms": 1871.155662,
+            "operation_count": 1,
+            "operations": [
+              "POST"
+            ],
+            "span_count": 4,
+            "span_kind": "client",
+            "status": "unset",
+            "threshold_ms": 52.9375,
+            "trace_count": 4
+          },
+          "service": "gateway",
+          "span_id": "c8153bc28fded100",
+          "stance": "supports",
+          "summary": "4 span CLIENT chậm của gateway (gateway-media) trong 4 trace; chậm nhất 1871 ms",
+          "trace_id": "70a9754c7652b857eee16dd0c7e47cbe",
+          "window": {
+            "end": "2026-11-23T20:55:27.315155Z",
+            "start": "2026-11-23T20:54:28.498128Z"
+          }
+        },
+        {
+          "baseline": {
+            "median": 0.0229375,
+            "scale": 0.01,
+            "scale_basis": "unit_floor>mad"
+          },
+          "change_ratio": 99.182561,
+          "delta": 2.252062,
+          "first_observed_at": "2026-11-23T20:54:15Z",
+          "kind": "metric",
+          "labels": {
+            "caller_service": "gateway",
+            "dependency_identity": "gateway-media"
+          },
+          "metric": "edge.duration_p95",
+          "service": "gateway",
+          "stance": "supports",
+          "statistical_score": 225.20625,
+          "summary": "edge.duration_p95 tại gateway|gateway-media: 2.275 (z 225), bắt đầu 2026-11-23T20:54:15Z",
+          "value": 2.2749999999999995,
+          "window": {
+            "end": "2026-11-23T20:54:45Z",
+            "start": "2026-11-23T20:54:15Z"
+          }
+        },
+        {
+          "kind": "trace",
+          "labels": {
+            "dependency_identity": "media-minio",
+            "duration_ms": 646.157691,
+            "operation_count": 5,
+            "operations": [
+              "copy-object",
+              "get-object",
+              "hash-object"
+            ],
+            "span_count": 20,
+            "span_kind": "client",
+            "status": "unset",
+            "threshold_ms": 34.74999999999999,
+            "trace_count": 4
+          },
+          "service": "media",
+          "span_id": "3f5a83e3aa523d84",
+          "stance": "supports",
+          "summary": "20 span CLIENT chậm của media (media-minio) trong 4 trace; chậm nhất 646 ms",
+          "trace_id": "17c5cd34a6c70f43f022b082eec0e170",
+          "window": {
+            "end": "2026-11-23T20:55:27.314577Z",
+            "start": "2026-11-23T20:54:26.989259Z"
+          }
+        },
+        {
+          "baseline": {
+            "median": 0.00475,
+            "scale": 0.01,
+            "scale_basis": "unit_floor>meanad"
+          },
+          "change_ratio": 200.0,
+          "delta": 0.94525,
+          "first_observed_at": "2026-11-23T20:54:15Z",
+          "kind": "metric",
+          "labels": {
+            "caller_service": "media-worker",
+            "dependency_identity": "media-minio"
+          },
+          "metric": "edge.duration_p95",
+          "service": "media-worker",
+          "stance": "supports",
+          "statistical_score": 94.525,
+          "summary": "edge.duration_p95 tại media-worker|media-minio: 0.95 (z 94.5), bắt đầu 2026-11-23T20:54:15Z",
+          "value": 0.95,
+          "window": {
+            "end": "2026-11-23T20:54:45Z",
+            "start": "2026-11-23T20:54:15Z"
+          }
+        }
+      ],
+      "mechanism": "dependency_latency",
+      "propagation_path": [
+        "media",
+        "media-worker"
+      ],
+      "rank": 1,
+      "score": 0.92
+    },
+    {
+      "candidate": {
+        "component": "media-worker",
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "components": {
+        "A": 0.419575,
+        "E": 0.0,
+        "P": 0.8,
+        "T": 1.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.0,
+            "scale": 0.05,
+            "scale_basis": "unit_floor"
+          },
+          "delta": 0.0,
+          "first_observed_at": "2026-11-23T20:53:30Z",
+          "kind": "metric",
+          "labels": {
+            "service_name": "media-worker"
+          },
+          "metric": "service.log_error_rate",
+          "service": "media-worker",
+          "stance": "refutes",
+          "statistical_score": 0.0,
+          "summary": "Tín hiệu của media-worker trong cửa sổ đều dưới ngưỡng; lớn nhất service.log_error_rate tại media-worker (z 0)",
+          "value": 0.0,
+          "window": {
+            "end": "2026-11-23T20:54:00Z",
+            "start": "2026-11-23T20:53:30Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [
+        "media-worker",
+        "media"
+      ],
+      "rank": 2,
+      "score": 0.485872496
+    },
+    {
+      "candidate": {
+        "component": "identity",
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "components": {
+        "A": 0.000272,
+        "E": 0.000978,
+        "P": 0.0,
+        "T": 0.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.0475,
+            "scale": 0.01,
+            "scale_basis": "unit_floor>mad"
+          },
+          "change_ratio": 1.046366,
+          "delta": 0.002202,
+          "first_observed_at": "2026-11-23T20:53:30Z",
+          "kind": "metric",
+          "labels": {
+            "caller_service": "gateway",
+            "dependency_identity": "gateway-identity"
+          },
+          "metric": "edge.duration_p95",
+          "service": "gateway",
+          "stance": "refutes",
+          "statistical_score": 0.220238,
+          "summary": "Tín hiệu của identity trong cửa sổ đều dưới ngưỡng; lớn nhất edge.duration_p95 tại gateway|gateway-identity (z 0.22)",
+          "value": 0.049702380952380956,
+          "window": {
+            "end": "2026-11-23T20:54:00Z",
+            "start": "2026-11-23T20:53:30Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": 0.000277197
+    },
+    {
+      "candidate": {
+        "component": "course",
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "components": {
+        "A": 0.000489,
+        "E": 0.000489,
+        "P": 0.0,
+        "T": 0.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.006745370370370363,
+            "scale": 0.01,
+            "scale_basis": "unit_floor>mad"
+          },
+          "change_ratio": 1.163349,
+          "delta": 0.001102,
+          "first_observed_at": "2026-11-23T20:54:00Z",
+          "kind": "metric",
+          "labels": {
+            "caller_service": "course",
+            "dependency_identity": "course-postgres"
+          },
+          "metric": "edge.duration_p95",
+          "service": "course",
+          "stance": "refutes",
+          "statistical_score": 0.110185,
+          "summary": "Tín hiệu của course trong cửa sổ đều dưới ngưỡng; lớn nhất edge.duration_p95 tại course|course-postgres (z 0.11)",
+          "value": 0.007847222222222222,
+          "window": {
+            "end": "2026-11-23T20:54:30Z",
+            "start": "2026-11-23T20:54:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": 0.000244579
+    },
+    {
+      "candidate": {
+        "component": "notification",
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "components": {
+        "A": 0.0,
+        "E": 0.0,
+        "P": 0.0,
+        "T": 0.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.0,
+            "scale": 0.01,
+            "scale_basis": "unit_floor"
+          },
+          "delta": 0.0,
+          "first_observed_at": "2026-11-23T20:53:30Z",
+          "kind": "metric",
+          "labels": {
+            "service_name": "notification"
+          },
+          "metric": "service.error_rate",
+          "service": "notification",
+          "stance": "refutes",
+          "statistical_score": 0.0,
+          "summary": "Tín hiệu của notification trong cửa sổ đều dưới ngưỡng; lớn nhất service.error_rate tại notification (z 0)",
+          "value": 0.0,
+          "window": {
+            "end": "2026-11-23T20:54:00Z",
+            "start": "2026-11-23T20:53:30Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": "notification-worker",
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "components": {
+        "A": 0.0,
+        "E": 0.0,
+        "P": 0.0,
+        "T": 0.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.0,
+            "scale": 0.05,
+            "scale_basis": "unit_floor"
+          },
+          "delta": 0.0,
+          "first_observed_at": "2026-11-23T20:53:30Z",
+          "kind": "metric",
+          "labels": {
+            "service_name": "notification-worker"
+          },
+          "metric": "service.log_error_rate",
+          "service": "notification-worker",
+          "stance": "refutes",
+          "statistical_score": 0.0,
+          "summary": "Tín hiệu của notification-worker trong cửa sổ đều dưới ngưỡng; lớn nhất service.log_error_rate tại notification-worker (z 0)",
+          "value": 0.0,
+          "window": {
+            "end": "2026-11-23T20:54:00Z",
+            "start": "2026-11-23T20:53:30Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": "scheduler",
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "components": {
+        "A": 0.0,
+        "E": 0.0,
+        "P": 0.0,
+        "T": 0.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.0,
+            "scale": 0.05,
+            "scale_basis": "unit_floor"
+          },
+          "delta": 0.0,
+          "first_observed_at": "2026-11-23T20:53:30Z",
+          "kind": "metric",
+          "labels": {
+            "service_name": "scheduler"
+          },
+          "metric": "service.log_error_rate",
+          "service": "scheduler",
+          "stance": "refutes",
+          "statistical_score": 0.0,
+          "summary": "Tín hiệu của scheduler trong cửa sổ đều dưới ngưỡng; lớn nhất service.log_error_rate tại scheduler (z 0)",
+          "value": 0.0,
+          "window": {
+            "end": "2026-11-23T20:54:00Z",
+            "start": "2026-11-23T20:53:30Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": "scheduler-worker",
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "components": {
+        "A": 0.0,
+        "E": 0.0,
+        "P": 0.0,
+        "T": 0.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.0,
+            "scale": 0.05,
+            "scale_basis": "unit_floor"
+          },
+          "delta": 0.0,
+          "first_observed_at": "2026-11-23T20:53:30Z",
+          "kind": "metric",
+          "labels": {
+            "service_name": "scheduler-worker"
+          },
+          "metric": "service.log_error_rate",
+          "service": "scheduler-worker",
+          "stance": "refutes",
+          "statistical_score": 0.0,
+          "summary": "Tín hiệu của scheduler-worker trong cửa sổ đều dưới ngưỡng; lớn nhất service.log_error_rate tại scheduler-worker (z 0)",
+          "value": 0.0,
+          "window": {
+            "end": "2026-11-23T20:54:00Z",
+            "start": "2026-11-23T20:53:30Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": "ai",
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "components": {
+        "A": 0.0,
+        "E": 0.0,
+        "P": 0.0,
+        "T": 0.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.0,
+            "scale": 0.05,
+            "scale_basis": "unit_floor"
+          },
+          "delta": 0.0,
+          "first_observed_at": "2026-11-23T20:53:30Z",
+          "kind": "metric",
+          "labels": {
+            "service_name": "ai"
+          },
+          "metric": "service.log_error_rate",
+          "service": "ai",
+          "stance": "refutes",
+          "statistical_score": 0.0,
+          "summary": "Tín hiệu của ai trong cửa sổ đều dưới ngưỡng; lớn nhất service.log_error_rate tại ai (z 0)",
+          "value": 0.0,
+          "window": {
+            "end": "2026-11-23T20:54:00Z",
+            "start": "2026-11-23T20:53:30Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": "ai-worker",
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "components": {
+        "A": 0.0,
+        "E": 0.0,
+        "P": 0.0,
+        "T": 0.0,
+        "V": 0.0
+      },
+      "evidence": [
+        {
+          "baseline": {
+            "median": 0.0,
+            "scale": 0.05,
+            "scale_basis": "unit_floor"
+          },
+          "delta": 0.0,
+          "first_observed_at": "2026-11-23T20:53:30Z",
+          "kind": "metric",
+          "labels": {
+            "service_name": "ai-worker"
+          },
+          "metric": "service.log_error_rate",
+          "service": "ai-worker",
+          "stance": "refutes",
+          "statistical_score": 0.0,
+          "summary": "Tín hiệu của ai-worker trong cửa sổ đều dưới ngưỡng; lớn nhất service.log_error_rate tại ai-worker (z 0)",
+          "value": 0.0,
+          "window": {
+            "end": "2026-11-23T20:54:00Z",
+            "start": "2026-11-23T20:53:30Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": 0.0
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "validation-c4-normal-mixed-s2001-20261123t203506z",
+  "symptom": {
+    "first_seen": "2026-11-23T20:54:30Z",
+    "service": "gateway",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": {
+    "report": "quality-report.json",
+    "sha256": "c3c977c179f60053473fe9d408776279846e8e942e5d5e8a746a8c0a1ca3ecb7",
+    "status": "partial"
+  },
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-11-23T20:55:40Z",
+    "start": "2026-11-23T20:53:30Z"
+  }
+}

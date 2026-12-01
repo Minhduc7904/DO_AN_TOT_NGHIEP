@@ -1,0 +1,89 @@
+{
+  "baseline": "rca-engine",
+  "candidate_set_version": "rca-candidates.v2",
+  "rule": [
+    "end_to_end.top1 lớn hơn (so số run trúng, số nguyên)",
+    "end_to_end.mrr lớn hơn (so tổng reciprocal rank làm tròn 9 chữ số, tránh nhiễu dấu phẩy động)",
+    "tie_rank nhỏ hơn"
+  ],
+  "selected": "rca-engine-weightsreference-max_path_length2",
+  "selected_variant": "rca-engine-r1",
+  "table": [
+    {
+      "order": 1,
+      "combination_id": "rca-engine-weightsreference-max_path_length2",
+      "variant": "rca-engine-r1",
+      "tie_rank": 1,
+      "overrides": {
+        "weights": {
+          "A": 0.3,
+          "T": 0.2,
+          "P": 0.2,
+          "E": 0.2,
+          "V": 0.1
+        },
+        "max_path_length": 2
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 2,
+      "combination_id": "rca-engine-weightsreference-max_path_length3",
+      "variant": "rca-engine-r2",
+      "tie_rank": 2,
+      "overrides": {
+        "weights": {
+          "A": 0.3,
+          "T": 0.2,
+          "P": 0.2,
+          "E": 0.2,
+          "V": 0.1
+        },
+        "max_path_length": 3
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 3,
+      "combination_id": "rca-engine-weightsequal-max_path_length2",
+      "variant": "rca-engine-r3",
+      "tie_rank": 3,
+      "overrides": {
+        "weights": {
+          "A": 0.2,
+          "T": 0.2,
+          "P": 0.2,
+          "E": 0.2,
+          "V": 0.2
+        },
+        "max_path_length": 2
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    },
+    {
+      "order": 4,
+      "combination_id": "rca-engine-weightsequal-max_path_length3",
+      "variant": "rca-engine-r4",
+      "tie_rank": 4,
+      "overrides": {
+        "weights": {
+          "A": 0.2,
+          "T": 0.2,
+          "P": 0.2,
+          "E": 0.2,
+          "V": 0.2
+        },
+        "max_path_length": 3
+      },
+      "n": 4,
+      "top1_hits": 4,
+      "mrr": 1.0
+    }
+  ]
+}

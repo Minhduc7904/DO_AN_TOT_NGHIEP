@@ -1,0 +1,2673 @@
+{
+  "schema": "dependency-graph.v1",
+  "graph_config_version": "graph.v1",
+  "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+  "owner_map_version": "owner-map.v1",
+  "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+  "run_id": "validation-c2-normal-mixed-s2001-20261123t182901z",
+  "window": {
+    "start": "2026-11-23T18:41:40.000Z",
+    "end": "2026-11-23T18:51:40.000Z",
+    "seconds": 600.0,
+    "whole_run": false
+  },
+  "inputs": {
+    "manifest.json": "a4a1c9dd2dc055da029804eb7040b78456eea0eb0e0f0fb719ad30b5dfd1999e",
+    "spans.parquet": "027db83d3a059d664dd757126d7f2d5e29a967d10c0c5b1823ee09e5e85f0b9a",
+    "metrics.parquet": "f25b029b95814fb4f58bc8b94ad999b1810668e336d1635617580347894161ad"
+  },
+  "trace_export": {
+    "modality": "truncated",
+    "selected": 12868,
+    "dropped_by_budget": 0,
+    "search_limit_hit": 16
+  },
+  "observed_edge_types": [
+    "sync",
+    "async",
+    "dependency",
+    "auth"
+  ],
+  "nodes": [
+    {
+      "id": "ai",
+      "kind": "service",
+      "candidate": true,
+      "owner": "ai"
+    },
+    {
+      "id": "ai-worker",
+      "kind": "service",
+      "candidate": true,
+      "owner": "ai-worker"
+    },
+    {
+      "id": "course",
+      "kind": "service",
+      "candidate": true,
+      "owner": "course"
+    },
+    {
+      "id": "course-postgres",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "course"
+    },
+    {
+      "id": "course-rabbitmq",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "course"
+    },
+    {
+      "id": "gateway",
+      "kind": "service",
+      "candidate": false,
+      "owner": null
+    },
+    {
+      "id": "identity",
+      "kind": "service",
+      "candidate": true,
+      "owner": "identity"
+    },
+    {
+      "id": "identity-postgres",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "identity"
+    },
+    {
+      "id": "media",
+      "kind": "service",
+      "candidate": true,
+      "owner": "media"
+    },
+    {
+      "id": "media-minio",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "media"
+    },
+    {
+      "id": "media-postgres",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "media"
+    },
+    {
+      "id": "media-rabbitmq",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "media"
+    },
+    {
+      "id": "media-worker",
+      "kind": "service",
+      "candidate": true,
+      "owner": "media-worker"
+    },
+    {
+      "id": "media-worker-rabbitmq",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "media-worker"
+    },
+    {
+      "id": "notification",
+      "kind": "service",
+      "candidate": true,
+      "owner": "notification"
+    },
+    {
+      "id": "notification-postgres",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "notification"
+    },
+    {
+      "id": "notification-rabbitmq",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "notification"
+    },
+    {
+      "id": "notification-smtp",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "notification-worker"
+    },
+    {
+      "id": "notification-worker",
+      "kind": "service",
+      "candidate": true,
+      "owner": "notification-worker"
+    },
+    {
+      "id": "notification-worker-rabbitmq",
+      "kind": "infrastructure",
+      "candidate": false,
+      "owner": "notification-worker"
+    },
+    {
+      "id": "scheduler",
+      "kind": "service",
+      "candidate": true,
+      "owner": "scheduler"
+    },
+    {
+      "id": "scheduler-worker",
+      "kind": "service",
+      "candidate": true,
+      "owner": "scheduler-worker"
+    }
+  ],
+  "edges": [
+    {
+      "source": "gateway",
+      "target": "course",
+      "type": "sync",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e04"
+      ],
+      "call_count": 1631.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.608582,
+      "trace_calls": 1650,
+      "trace_errors": 0,
+      "metric_calls": 1631.0,
+      "metric_errors": 0.0,
+      "server_matched": 1650,
+      "evidence_by_identity": {
+        "gateway-course": {
+          "trace_calls": 1650,
+          "metric_calls": 1631.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "course": 1650
+      }
+    },
+    {
+      "source": "gateway",
+      "target": "identity",
+      "type": "sync",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e02"
+      ],
+      "call_count": 653.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.243657,
+      "trace_calls": 656,
+      "trace_errors": 0,
+      "metric_calls": 653.0,
+      "metric_errors": 0.0,
+      "server_matched": 656,
+      "evidence_by_identity": {
+        "gateway-identity": {
+          "trace_calls": 656,
+          "metric_calls": 653.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "identity": 656
+      }
+    },
+    {
+      "source": "gateway",
+      "target": "media",
+      "type": "sync",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e05"
+      ],
+      "call_count": 70.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.026119,
+      "trace_calls": 73,
+      "trace_errors": 0,
+      "metric_calls": 70.0,
+      "metric_errors": 0.0,
+      "server_matched": 73,
+      "evidence_by_identity": {
+        "gateway-media": {
+          "trace_calls": 73,
+          "metric_calls": 70.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "media": 73
+      }
+    },
+    {
+      "source": "gateway",
+      "target": "notification",
+      "type": "sync",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e06"
+      ],
+      "call_count": 326.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.121642,
+      "trace_calls": 328,
+      "trace_errors": 0,
+      "metric_calls": 326.0,
+      "metric_errors": 0.0,
+      "server_matched": 328,
+      "evidence_by_identity": {
+        "gateway-notification": {
+          "trace_calls": 328,
+          "metric_calls": 326.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 328
+      }
+    },
+    {
+      "source": "notification-worker",
+      "target": "identity",
+      "type": "sync",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e13"
+      ],
+      "call_count": 11.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 11,
+      "trace_errors": 0,
+      "metric_calls": 11.0,
+      "metric_errors": 0.0,
+      "server_matched": 11,
+      "evidence_by_identity": {
+        "notification-worker-identity": {
+          "trace_calls": 11,
+          "metric_calls": 11.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 11
+      }
+    },
+    {
+      "source": "course",
+      "target": "media-worker",
+      "type": "async",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e15"
+      ],
+      "call_count": 24.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 24,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media.markdown-usage.synchronize": {
+          "trace_calls": 24,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {
+        "media.markdown-usage.synchronize": 24
+      },
+      "entry_services": {
+        "course": 24
+      }
+    },
+    {
+      "source": "media",
+      "target": "media-worker",
+      "type": "async",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e16"
+      ],
+      "call_count": 13.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 13,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media.thumbnail.generate": {
+          "trace_calls": 13,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {
+        "media.thumbnail.generate": 13
+      },
+      "entry_services": {
+        "media": 13
+      }
+    },
+    {
+      "source": "notification",
+      "target": "notification-worker",
+      "type": "async",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e18"
+      ],
+      "call_count": 1.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 1,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification.batch.snapshot": {
+          "trace_calls": 1,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {
+        "notification.batch.snapshot": 1
+      },
+      "entry_services": {
+        "notification": 1
+      }
+    },
+    {
+      "source": "notification-worker",
+      "target": "notification-worker",
+      "type": "async",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e19"
+      ],
+      "call_count": 11.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 11,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification.batch.dispatch": {
+          "trace_calls": 11,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {
+        "notification.batch.dispatch": 11
+      },
+      "entry_services": {
+        "notification": 11
+      }
+    },
+    {
+      "source": "course",
+      "target": "course-postgres",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e23"
+      ],
+      "call_count": 3773.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 3819,
+      "trace_errors": 0,
+      "metric_calls": 3773.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "course-postgres": {
+          "trace_calls": 3819,
+          "metric_calls": 3773.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "course": 3819
+      }
+    },
+    {
+      "source": "course",
+      "target": "course-rabbitmq",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e24"
+      ],
+      "call_count": 24.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 24,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "course-rabbitmq": {
+          "trace_calls": 24,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "course": 24
+      }
+    },
+    {
+      "source": "identity",
+      "target": "identity-postgres",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e23"
+      ],
+      "call_count": 1066.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 1064,
+      "trace_errors": 0,
+      "metric_calls": 1066.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "identity-postgres": {
+          "trace_calls": 1064,
+          "metric_calls": 1066.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "identity": 1005,
+        "notification": 30,
+        "course": 20,
+        "media": 9
+      }
+    },
+    {
+      "source": "media",
+      "target": "media-minio",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e21"
+      ],
+      "call_count": 96.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.463768,
+      "trace_calls": 96,
+      "trace_errors": 0,
+      "metric_calls": 96.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media-minio": {
+          "trace_calls": 96,
+          "metric_calls": 96.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "media": 96
+      }
+    },
+    {
+      "source": "media",
+      "target": "media-postgres",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e23"
+      ],
+      "call_count": 111.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.536232,
+      "trace_calls": 116,
+      "trace_errors": 0,
+      "metric_calls": 111.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media-postgres": {
+          "trace_calls": 116,
+          "metric_calls": 111.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "media": 116
+      }
+    },
+    {
+      "source": "media",
+      "target": "media-rabbitmq",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e24"
+      ],
+      "call_count": 13.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 13,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media-rabbitmq": {
+          "trace_calls": 13,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "media": 13
+      }
+    },
+    {
+      "source": "media-worker",
+      "target": "media-minio",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e21"
+      ],
+      "call_count": 26.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.103175,
+      "trace_calls": 26,
+      "trace_errors": 0,
+      "metric_calls": 26.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media-minio": {
+          "trace_calls": 26,
+          "metric_calls": 26.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "media": 26
+      }
+    },
+    {
+      "source": "media-worker",
+      "target": "media-postgres",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e23"
+      ],
+      "call_count": 226.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.896825,
+      "trace_calls": 226,
+      "trace_errors": 0,
+      "metric_calls": 226.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media-postgres": {
+          "trace_calls": 226,
+          "metric_calls": 226.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "course": 122,
+        "media": 104
+      }
+    },
+    {
+      "source": "media-worker",
+      "target": "media-worker-rabbitmq",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e24"
+      ],
+      "call_count": 37.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 37,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media-worker-rabbitmq": {
+          "trace_calls": 37,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "course": 24,
+        "media": 13
+      }
+    },
+    {
+      "source": "notification",
+      "target": "notification-postgres",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e23"
+      ],
+      "call_count": 330.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 331,
+      "trace_errors": 0,
+      "metric_calls": 330.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification-postgres": {
+          "trace_calls": 331,
+          "metric_calls": 330.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 331
+      }
+    },
+    {
+      "source": "notification",
+      "target": "notification-rabbitmq",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e24"
+      ],
+      "call_count": 7.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 7,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification-rabbitmq": {
+          "trace_calls": 7,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 7
+      }
+    },
+    {
+      "source": "notification-worker",
+      "target": "notification-postgres",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e23"
+      ],
+      "call_count": 2064.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.673409,
+      "trace_calls": 2064,
+      "trace_errors": 0,
+      "metric_calls": 2064.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification-postgres": {
+          "trace_calls": 2064,
+          "metric_calls": 2064.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 2064
+      }
+    },
+    {
+      "source": "notification-worker",
+      "target": "notification-smtp",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e20"
+      ],
+      "call_count": 1001.0,
+      "count_source": "metric",
+      "normalized_call_count": 0.326591,
+      "trace_calls": 1001,
+      "trace_errors": 0,
+      "metric_calls": 1001.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification-smtp": {
+          "trace_calls": 1001,
+          "metric_calls": 1001.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 1001
+      }
+    },
+    {
+      "source": "notification-worker",
+      "target": "notification-worker-rabbitmq",
+      "type": "dependency",
+      "observed": true,
+      "design": false,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e24"
+      ],
+      "call_count": 17.0,
+      "count_source": "trace",
+      "normalized_call_count": 1.0,
+      "trace_calls": 17,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification-worker-rabbitmq": {
+          "trace_calls": 17,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 17
+      }
+    },
+    {
+      "source": "ai",
+      "target": "identity",
+      "type": "auth",
+      "observed": false,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e25"
+      ],
+      "call_count": 0.0,
+      "count_source": null,
+      "normalized_call_count": null,
+      "trace_calls": 0,
+      "trace_errors": 0,
+      "metric_calls": 0.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "ai-identity-jwks": {
+          "trace_calls": 0,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {}
+    },
+    {
+      "source": "ai-worker",
+      "target": "identity",
+      "type": "auth",
+      "observed": false,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e26"
+      ],
+      "call_count": 0.0,
+      "count_source": null,
+      "normalized_call_count": null,
+      "trace_calls": 0,
+      "trace_errors": 0,
+      "metric_calls": 0.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "ai-worker-identity-token": {
+          "trace_calls": 0,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {}
+    },
+    {
+      "source": "course",
+      "target": "identity",
+      "type": "auth",
+      "observed": true,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e25",
+        "e26"
+      ],
+      "call_count": 2.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 2,
+      "trace_errors": 0,
+      "metric_calls": 2.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "course-identity-jwks": {
+          "trace_calls": 2,
+          "metric_calls": 2.0
+        },
+        "course-identity-token": {
+          "trace_calls": 0,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "course": 2
+      }
+    },
+    {
+      "source": "gateway",
+      "target": "identity",
+      "type": "auth",
+      "observed": true,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e25",
+        "e26"
+      ],
+      "call_count": 68.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 68,
+      "trace_errors": 0,
+      "metric_calls": 68.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "gateway-identity-jwks": {
+          "trace_calls": 2,
+          "metric_calls": 2.0
+        },
+        "gateway-identity-token": {
+          "trace_calls": 66,
+          "metric_calls": 66.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "course": 21,
+        "identity": 20,
+        "notification": 18,
+        "media": 9
+      }
+    },
+    {
+      "source": "media",
+      "target": "identity",
+      "type": "auth",
+      "observed": true,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e25",
+        "e26"
+      ],
+      "call_count": 2.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 2,
+      "trace_errors": 0,
+      "metric_calls": 2.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "media-identity-jwks": {
+          "trace_calls": 2,
+          "metric_calls": 2.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "media": 2
+      }
+    },
+    {
+      "source": "notification",
+      "target": "identity",
+      "type": "auth",
+      "observed": true,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e25"
+      ],
+      "call_count": 2.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 2,
+      "trace_errors": 0,
+      "metric_calls": 2.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification-identity-jwks": {
+          "trace_calls": 2,
+          "metric_calls": 2.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 2
+      }
+    },
+    {
+      "source": "notification-worker",
+      "target": "identity",
+      "type": "auth",
+      "observed": true,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e26"
+      ],
+      "call_count": 1.0,
+      "count_source": "metric",
+      "normalized_call_count": 1.0,
+      "trace_calls": 1,
+      "trace_errors": 0,
+      "metric_calls": 1.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "notification-worker-identity-token": {
+          "trace_calls": 1,
+          "metric_calls": 1.0
+        }
+      },
+      "commands": {},
+      "entry_services": {
+        "notification": 1
+      }
+    },
+    {
+      "source": "scheduler",
+      "target": "identity",
+      "type": "auth",
+      "observed": false,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e25"
+      ],
+      "call_count": 0.0,
+      "count_source": null,
+      "normalized_call_count": null,
+      "trace_calls": 0,
+      "trace_errors": 0,
+      "metric_calls": 0.0,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {
+        "scheduler-identity-jwks": {
+          "trace_calls": 0,
+          "metric_calls": 0.0
+        }
+      },
+      "commands": {},
+      "entry_services": {}
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "identity",
+      "type": "auth",
+      "observed": false,
+      "design": true,
+      "design_only": false,
+      "in_catalogue": true,
+      "catalogue_edges": [
+        "e26"
+      ],
+      "call_count": 0.0,
+      "count_source": null,
+      "normalized_call_count": null,
+      "trace_calls": 0,
+      "trace_errors": 0,
+      "metric_calls": null,
+      "metric_errors": 0.0,
+      "server_matched": null,
+      "evidence_by_identity": {},
+      "commands": {},
+      "entry_services": {}
+    },
+    {
+      "source": "ai",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "ai-worker",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "course",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "identity",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "media-worker",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "rabbitmq-broker"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "notification-worker",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler",
+      "target": "scheduler-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance",
+        "scheduler_db"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "ai",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "ai-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "course",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "identity",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "media",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "media-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "notification",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "notification-worker",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    },
+    {
+      "source": "scheduler-worker",
+      "target": "scheduler",
+      "type": "shared-resource",
+      "observed": false,
+      "design": true,
+      "design_only": true,
+      "in_catalogue": false,
+      "catalogue_edges": [],
+      "resources": [
+        "postgres-instance"
+      ],
+      "call_count": null,
+      "count_source": null,
+      "normalized_call_count": null
+    }
+  ],
+  "diagnostics": {
+    "client_without_identity": [],
+    "unknown_identities": [],
+    "identity_caller_mismatch": [],
+    "server_mismatch": [],
+    "async_pairs": 49,
+    "unpaired_consumers": [],
+    "unpaired_producers": [],
+    "unknown_commands": [],
+    "owner_unresolved": [],
+    "owner_mismatch": [],
+    "consumer_mismatch": [],
+    "relay_not_owner": [
+      {
+        "command": "notification.batch.dispatch",
+        "relay": "notification",
+        "owner": "notification-worker",
+        "count": 6
+      }
+    ],
+    "gateway_root_requests_trace": 2707,
+    "gateway_requests_metric": 2680.0,
+    "spans_total": 75547,
+    "spans_in_window": 17134,
+    "services_with_spans": [
+      "course",
+      "gateway",
+      "identity",
+      "media",
+      "media-worker",
+      "notification",
+      "notification-worker"
+    ],
+    "noise": {
+      "noise_filter_version": "noise.v1",
+      "metric_polling_filter": "polling.v1: bỏ series thành công (status ok) của thao tác thăm dò DB của scheduler-worker (scheduler-postgres run.claim-next, run.fail-exhausted, job.lock-due-cron; cùng thao tác export đã bỏ khỏi trace, evaluation-protocol-v1 mục 8.5); giữ series lỗi. Áp thêm sau noise.v1.",
+      "spans_dropped": 0,
+      "edges_from_noise": [],
+      "residual_probe_spans": 0,
+      "metric_probe_calls_dropped": 1539.0,
+      "metric_polling_calls_dropped": 2512.0
+    }
+  },
+  "code": {
+    "commit": "2459c5c8d7d8a88527ae8ae02996cf4497f8c9ee",
+    "dirty": false
+  },
+  "sha256": "dc369f5f6b704ead95ecf4050749a3c616ad8b1a49beb4614985df04b388e482",
+  "graph_ref": "graph.v1/validation-c2-normal-mixed-s2001-20261123t182901z/2026-11-23T18:41:40.000Z_2026-11-23T18:51:40.000Z@sha256:dc369f5f6b704ead95ecf4050749a3c616ad8b1a49beb4614985df04b388e482"
+}
