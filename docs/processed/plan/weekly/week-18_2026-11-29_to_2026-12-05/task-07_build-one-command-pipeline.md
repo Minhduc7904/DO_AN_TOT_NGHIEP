@@ -71,3 +71,4 @@ Theo [plan v0.4](../../plan-v0.4-24-weeks.md) tuần 18 (phần Integration/Plat
 
 - Cập nhật gần nhất: 01/12/2026 — lập card.
 - Ghi chú/tồn đọng:
+  - Từ review task-06 (01/12/2026): consumer chưa chịu được artifact suy giảm thiếu một modality (`modality_availability` = `filtered_by_degradation`, file vắng mặt). `rca-engine` và Graph-aware simple dừng vì `graph/build.py` cần `metrics.parquet` và `spans.parquet`. `base-manual-auto` (`rca/manual.py`) và BARO (`load_metric_index`) dừng khi thiếu file. SimpleRCA dừng khi thiếu trace, không ghi `rca_coverage` khi thiếu metric, và cảnh báo log có thể mang `trace_id` của trace đã bỏ. Sửa trong phạm vi "xử lý thiếu telemetry" trước freeze tuần 19: chỉ sửa đường xử lý file vắng mặt, không đổi hành vi trên artifact đầy đủ. Kiểm bằng artifact `rq4-drop-m`/`-t`/`-l` của pilot (`aiops-training degrade`).

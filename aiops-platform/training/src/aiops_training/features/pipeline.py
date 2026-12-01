@@ -59,6 +59,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from ..telemetry.identity import IDENTITY_ALIASES, PROBE_OPERATIONS, PROBE_ROUTES, RUNTIMES
+from ..telemetry.validation.quality import FILTERED
 from ..telemetry.window import parse_utc
 
 FEATURE_VERSION = "feature.v1"
@@ -424,12 +425,19 @@ def build_features(
     start = _ts(parse_utc(manifest["time_start"]))
     time_end = _ts(parse_utc(manifest["time_end"]))
     end = min(time_end, _ts(queried_at) - MAX_DELAY_S)
-    index = load_metric_index(artifact_dir, start, noise=noise)
+    availability = manifest.get("modality_availability", {})
+    # Modality bị phép biến đổi E3 bỏ cả khối (`filtered_by_degradation`, telemetry/degradation.py):
+    # không có file, feature của nó rỗng như modality thiếu, không phải 0 (protocol mục 13.2).
+    unavailable = ("missing", FILTERED)
+    index: Index = (
+        defaultdict(lambda: defaultdict(list))
+        if availability.get("metrics") == FILTERED
+        else load_metric_index(artifact_dir, start, noise=noise)
+    )
     spans = _span_index(artifact_dir)
     logs = _log_index(artifact_dir)
-    availability = manifest.get("modality_availability", {})
-    span_available = availability.get("traces") != "missing"
-    log_available = availability.get("logs") != "missing"
+    span_available = availability.get("traces") not in unavailable
+    log_available = availability.get("logs") not in unavailable
     traces_truncated = availability.get("traces") == "truncated"
     warmup_end = start + config.warmup_s
 
@@ -596,6 +604,18 @@ def build_features(
         "input_manifest_version": manifest.get("manifest_version"),
         "input_files": manifest.get("files"),
         "modality_availability": availability,
+        # Artifact suy giảm E3: lineage về biến thể (protocol mục 13.3, 21.1); artifact đầy đủ không
+        # có các khóa này để manifest feature của nó giữ nguyên.
+        **(
+            {
+                "input_artifact": {
+                    key: manifest.get(key)
+                    for key in ("artifact_id", "source_artifact_id", "analysis_variant_id")
+                }
+            }
+            if manifest.get("variant_kind") == "degraded"
+            else {}
+        ),
         "trace_stats": {
             key: trace_stats.get(key)
             for key in ("candidates", "selected", "dropped_by_budget", "search_limit_hit")

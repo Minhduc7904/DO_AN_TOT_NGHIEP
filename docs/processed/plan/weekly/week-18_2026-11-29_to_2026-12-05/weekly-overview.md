@@ -7,7 +7,7 @@
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 18](../../plan-v0.4-24-weeks.md#tuần-18--proposed-ranker-evidence-và-pipeline-một-lệnh) |
 | Mục tiêu tuần | RCA engine "Hướng 1": năm thành phần điểm A/T/P/E/V trên graph v2, evidence aggregation, `verdict` `insufficient_evidence`, xuất `RcaIncidentResult`; khai báo tập ứng viên của engine trước validation rồi chọn và freeze trọng số/ngưỡng trên validation; phép biến đổi quan sát suy giảm E3 để kiểm khả thi trước freeze tuần 19; CLI một lệnh `run_id` → telemetry → incident → Top-3 + evidence, kèm các baseline đã freeze (định nghĩa M4, plan v0.4 mục mốc); demo end-to-end 4 case và pilot report (Gate M4) |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 01/12/2026 (PR #124), sau khi tuần 17 xong phần task (PR #115–#122, hậu kiểm PR #123); task-01 hoàn thành (PR #125, `361974a`); task-02 hoàn thành (PR #126, `902bfe0`); task-03 hoàn thành (PR #127, `e32e1ea`); task-04 hoàn thành (PR #128, `000a67d`); task-05 chờ review (PR #129) |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 01/12/2026 (PR #124), sau khi tuần 17 xong phần task (PR #115–#122, hậu kiểm PR #123); task-01 hoàn thành (PR #125, `361974a`); task-02 hoàn thành (PR #126, `902bfe0`); task-03 hoàn thành (PR #127, `e32e1ea`); task-04 hoàn thành (PR #128, `000a67d`); task-05 hoàn thành (PR #129, `a453b9d`); task-06 chờ review (PR #130) |
 
 > Tuần canonical là 29/11/2026–05/12/2026. Bảng được lập ngày 01/12/2026; hạn task bên dưới là mốc bù tiến độ. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -21,8 +21,8 @@
 | [task-02_build-evidence-aggregation](task-02_build-evidence-aggregation.md) | Evidence extraction metric/trace/log, chuẩn hóa theo modality, chống trùng, truy ngược được; thành phần V có chiết khấu khi thiếu telemetry; `mechanism` và `propagation_path` | Bách | Không có | Cao | Hoàn thành |
 | [task-03_build-linear-ranker](task-03_build-linear-ranker.md) | Ranker "Hướng 1" R(s) = Σ wᵢ·thành phần, tie-break, `verdict` `insufficient_evidence`, xuất `RcaIncidentResult`; lệnh `rca-engine`; công tắc thành phần và modality cho ablation tuần 20 | Bách | Không có | Cao | Hoàn thành |
 | [task-04_declare-rca-candidates-v2](task-04_declare-rca-candidates-v2.md) | Khai báo trước validation: trọng số, `max_path_length`, `edge_type_prior`, ngưỡng `insufficient_evidence` của engine, luật chọn và luật hòa (`rca-candidates.v2`) | Bách | Không có | Cao | Hoàn thành |
-| [task-05_select-rca-engine-on-validation](task-05_select-rca-engine-on-validation.md) | Chấm engine trên validation theo task-04, freeze config engine, đặt cạnh baseline đã freeze, error analysis | Bách | Không có | Cao | Chờ review |
-| [task-06_build-degradation-transforms](task-06_build-degradation-transforms.md) | `degradation.v1` của E3: giữ 50%/10% trace theo cả trace, log mất `trace_id`, mất một modality; artifact dẫn xuất có lineage và báo cáo chất lượng mới; kiểm khả thi trên pilot, rồi trên validation sau khi task-04 đã merge | Bách | Không có | Cao | Đã giao |
+| [task-05_select-rca-engine-on-validation](task-05_select-rca-engine-on-validation.md) | Chấm engine trên validation theo task-04, freeze config engine, đặt cạnh baseline đã freeze, error analysis | Bách | Không có | Cao | Hoàn thành |
+| [task-06_build-degradation-transforms](task-06_build-degradation-transforms.md) | `degradation.v1` của E3: giữ 50%/10% trace theo cả trace, log mất `trace_id`, mất một modality; artifact dẫn xuất có lineage và báo cáo chất lượng mới; kiểm khả thi trên pilot, rồi trên validation sau khi task-04 đã merge | Bách | Không có | Cao | Chờ review |
 | [task-07_build-one-command-pipeline](task-07_build-one-command-pipeline.md) | CLI một lệnh từ `run_id` (tự export từ stack, hoặc đọc artifact đã export) → quality → feature → detector → incident → graph → engine và các baseline đã freeze → Top-3 + evidence; manifest cấp lần chạy; xử lý thiếu telemetry | Bách | Không có | Cao | Đã giao |
 | [task-08_run-m4-demo-and-pilot-report](task-08_run-m4-demo-and-pilot-report.md) | Demo end-to-end 4 case trên run demo mới chạy từ môi trường sạch theo checklist, engine đặt cạnh baseline; pilot report ghi cả case thành công lẫn thất bại; bằng chứng Gate M4 | Bách | Không có | Cao | Đã giao |
 
@@ -63,6 +63,12 @@
     - run demo nằm ngoài dữ liệu phát triển (pilot) và ngoài validation của engine.
 
     Khoảng 5 giờ máy, chạy tuần tự.
+  - **Chi tiết cài `degradation.v1` (task-06):**
+    - Một seed cố định 20261201 (ngày khai báo) cho mọi run và biến thể; giữ trace khi `u = sha256("<seed>:<trace_id>")/2^64 < keep_ratio`, nên tập giữ 10% là tập con của tập giữ 50%.
+    - `transformation_type` dùng đúng tên `degradation_type` của protocol mục 13.1 (`trace_keep`, `log_trace_context_drop`, `modality_drop`) thay cho tên đề xuất ở schema mục 6.1, để chỉ có một bộ tên.
+    - Log trỏ tới trace đã bỏ được đánh dấu bằng cờ `trace_dropped_by_degradation` trong `quality_flags` (cột có sẵn cho cờ theo bản ghi); mọi cột khác giữ nguyên.
+    - `telemetry_quality_version` giữ `telemetry-quality.v1`: phần thêm (khối `degradation`, trạng thái `filtered_by_degradation`, `sampled_or_dropped`) chỉ xuất hiện ở report của artifact suy giảm; report của artifact đầy đủ giữ nguyên từng byte trừ `generated_at` (đã đối chiếu code cũ và mới), nên config đã chọn trên validation không bị ảnh hưởng.
+    - Consumer chưa chịu được modality vắng mặt (review task-06): `rca-engine` và Graph-aware simple dừng vì dựng graph cần `metrics.parquet`/`spans.parquet`; `base-manual-auto` và BARO dừng khi thiếu file; SimpleRCA dừng khi thiếu trace và có thể gắn `trace_id` của trace đã bỏ vào cảnh báo log. Giao cho task-07 (phạm vi "xử lý thiếu telemetry"), phải xong trước freeze tuần 19; chỉ sửa đường xử lý file vắng mặt, không đổi hành vi trên artifact đầy đủ, ghi là sai lệch có lý do.
   - **Không bắt đầu E6 (Target) trong tuần 18:** điều kiện "chỉ khi M4 đúng hạn" dự kiến không đạt (task-08 hạn 06/12/2026, sau ngày kết thúc tuần canonical 05/12/2026). Bước 1 của E6 (BARO trên 90 case RE2-TT) đã làm ở task-06 tuần 17; adapter engine cho RCAEval để lại tuần 21 nếu còn thời gian.
   - **Hướng 2 (ranker học) không làm** (Stretch, ADR-006).
   - Giai đoạn tự bắt kịp: mọi task do Bách phụ trách, không collaborator; review bằng agent riêng, merge theo ngoại lệ Bách xác nhận (plan v0.4 mục 0.1, dòng "Nhân sự").

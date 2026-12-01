@@ -42,6 +42,11 @@ HEARTBEAT_METRIC = "process_cpu_time_seconds_total"
 #: Log thuộc ngữ cảnh request/dependency, nơi kỳ vọng có `trace_id`
 #: (schema v1 mục 7.2 `logs_quality`).
 CONTEXT_LOG_EVENTS = frozenset({"http.server.request", "http.server.error", "dependency.failure"})
+#: Modality bị bỏ bởi phép biến đổi E3 (`telemetry/degradation.py`, contract của task-06 tuần 18):
+#: thiếu có chủ đích, không phải lỗi nguồn (evaluation-protocol-v1 mục 8.3, 13.2).
+FILTERED = "filtered_by_degradation"
+#: Runtime có span ở nguồn nhưng mọi trace chứa span đó bị `trace_keep` bỏ (schema v1 mục 7.1).
+SAMPLED = "sampled_or_dropped"
 
 
 @dataclass(frozen=True)
@@ -98,6 +103,9 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
     exclude_probe_logs = manifest.get("export_config", {}).get("exclude_probe_logs", True)
     reasons: list[str] = []
     fatal = False
+    degraded = manifest.get("variant_kind") == "degraded"
+    transformation = manifest.get("transformation_type") if degraded else None
+    filtered = {m for m, state in availability.items() if degraded and state == FILTERED}
 
     metrics = _read(
         artifact_dir / "metrics.parquet",
@@ -147,7 +155,9 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
 
     for modality, rows in (("metrics", metrics), ("traces", spans), ("logs", logs)):
         state = availability.get(modality, "missing")
-        if state == "error" or rows is None:
+        if modality in filtered:
+            reasons.append(f"{FILTERED}:{modality}")
+        elif state == "error" or rows is None:
             fatal = True
             reasons.append(f"missing_modality:{modality}")
         elif state in ("truncated", "partial"):
@@ -177,6 +187,8 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
             if not row["service_instance_id"]:
                 identity["missing_service_instance_id_count"] += 1
     identity["unknown_service_names"] = sorted(unknown)
+    if transformation == "trace_keep":
+        reasons.append(f"{FILTERED}:trace_keep")
     if identity["missing_service_name_count"] or unknown:
         fatal = True
         reasons.append("unknown_or_missing_service_name")
@@ -204,6 +216,12 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
 
     heartbeat = _alive_times(heartbeat_series)
     span_counts: Counter[str] = Counter(row["service_name"] for row in spans or [])
+    source_spans = {
+        runtime: counts.get("source", 0)
+        for runtime, counts in (
+            ((manifest.get("degradation") or {}).get("traces") or {}).get("spans_by_runtime") or {}
+        ).items()
+    }
     log_counts: Counter[str] = Counter(row["service_name"] for row in logs or [])
 
     runtimes: dict[str, Any] = {}
@@ -214,7 +232,8 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
         beats = heartbeat.get(runtime, [])
         silent: list[dict[str, Any]] = []
         max_gap = 0.0
-        for lo, hi in _gaps(beats, start, end):
+        # Metric bị bỏ cả khối: không có nhịp tim nên không suy ra im lặng hay khoảng trống.
+        for lo, hi in [] if "metrics" in filtered else _gaps(beats, start, end):
             length = hi - lo
             if length > config.expected_scrape_interval_s * 1.5:
                 gap_count += 1
@@ -229,8 +248,17 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
         expected_points = max(1, int((end - start) // config.expected_scrape_interval_s))
         coverage = min(1.0, len(set(int(t) for t in beats)) / expected_points)
 
-        traces_state = "observed" if span_counts[runtime] else "no_traffic"
-        if log_counts[runtime]:
+        if "traces" in filtered:
+            traces_state = FILTERED
+        elif span_counts[runtime]:
+            traces_state = "observed"
+        elif source_spans.get(runtime):
+            traces_state = SAMPLED
+        else:
+            traces_state = "no_traffic"
+        if "logs" in filtered:
+            logs_state = FILTERED
+        elif log_counts[runtime]:
             logs_state = "observed"
         elif exclude_probe_logs and runtime in WORKERS_WITHOUT_COMMAND_LOGS:
             logs_state = "not_instrumented"
@@ -239,7 +267,7 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
         flags = []
         if not metric_counts[runtime]:
             flags.append("missing_metrics")
-            fatal = True
+            fatal = fatal or "metrics" not in filtered
         if silent:
             flags.append("telemetry_silent")
             silent_runtimes.append(runtime)
@@ -261,7 +289,7 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
     if silent_runtimes:
         reasons.append("telemetry_silent:" + ",".join(silent_runtimes))
     missing_metrics = [name for name, info in runtimes.items() if not info["metrics_records"]]
-    if missing_metrics:
+    if missing_metrics and "metrics" not in filtered:
         reasons.append("missing_metrics:" + ",".join(missing_metrics))
 
     # ---- traces --------------------------------------------------------------------------------
@@ -302,6 +330,16 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
         if key in seen_log:
             duplicate_logs += 1
         seen_log.add(key)
+    # Log đã mất trace_id (phép biến đổi 1:1): khóa trùng không còn phân biệt được log của hai
+    # trace, tỉ lệ tương quan luôn 0. Lấy số trùng và tỉ lệ của nguồn (tính trước khi xóa, ghi ở
+    # manifest) để không sinh lý do giả và không che thiếu hụt của nguồn.
+    source_logs = (
+        ((manifest.get("degradation") or {}).get("logs") or {}).get("source")
+        if transformation == "log_trace_context_drop"
+        else None
+    )
+    if source_logs is not None:
+        duplicate_logs = source_logs["duplicate_log_record_count"]
     logs_quality = {
         "log_count": len(logs or []),
         "request_or_message_context_log_count": len(context_logs),
@@ -310,7 +348,13 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
         "invalid_timestamp_count": sum(1 for row in logs or [] if row["timestamp"] is None),
         "probe_logs_excluded": manifest.get("stats", {}).get("logs", {}).get("probe_logs_excluded"),
     }
-    if ratio is not None and ratio < config.min_log_correlation_ratio:
+    if source_logs is not None:
+        # Log mất trace_id do phép biến đổi là thiếu có chủ đích; nguồn đã thấp thì vẫn ghi.
+        reasons.append(f"{FILTERED}:log_trace_context")
+        source_ratio = source_logs["log_correlation_ratio"]
+        if source_ratio is not None and source_ratio < config.min_log_correlation_ratio:
+            reasons.append("low_log_trace_correlation")
+    elif ratio is not None and ratio < config.min_log_correlation_ratio:
         reasons.append("low_log_trace_correlation")
 
     duplicate_quality = {
@@ -331,6 +375,20 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
 
     status = "fail" if fatal else ("partial" if reasons else "pass")
     generated_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    extra: dict[str, Any] = {}
+    if degraded:
+        stats = manifest.get("degradation") or {}
+        extra["degradation"] = {
+            "analysis_variant_id": manifest.get("analysis_variant_id"),
+            "transformation_type": transformation,
+            "transformation_config_version": manifest.get("transformation_config_version"),
+            "source_artifact_id": manifest.get("source_artifact_id"),
+            "expected_reasons": [r for r in reasons if r.startswith(f"{FILTERED}:")],
+            "other_reasons": [r for r in reasons if not r.startswith(f"{FILTERED}:")],
+            "logs_referencing_dropped_trace": (stats.get("logs") or {}).get(
+                "logs_referencing_dropped_trace"
+            ),
+        }
     return {
         "telemetry_quality_version": QUALITY_VERSION,
         "quality_report_id": f"{manifest['artifact_id']}--quality",
@@ -352,6 +410,7 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
         "traces_quality": traces_quality,
         "logs_quality": logs_quality,
         "duplicate_quality": duplicate_quality,
+        **extra,
     }
 
 

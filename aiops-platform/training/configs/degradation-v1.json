@@ -1,0 +1,45 @@
+{
+  "degradation_config_version": "degradation.v1",
+  "protocol": "evaluation-protocol-v1 mục 13.1–13.4 (E3, ADR-007 mục 3)",
+  "declared_at": "2026-12-01",
+  "seed": 20261201,
+  "seed_rule": "Một seed cố định cho mọi run và mọi biến thể (ngày khai báo); không chọn seed theo kết quả. Đổi seed là config mới.",
+  "trace_selection": {
+    "granularity": "whole_trace",
+    "rule": "giữ trace khi u(trace_id) < keep_ratio, với u = (8 byte đầu của sha256(\"<seed>:<trace_id>\") đọc big-endian) / 2^64",
+    "nested": "cùng seed thì tập giữ 10% là tập con của tập giữ 50% (cùng u, ngưỡng nhỏ hơn)"
+  },
+  "dropped_trace_log_flag": "trace_dropped_by_degradation",
+  "variants": {
+    "rq4-trace-keep50": {
+      "degradation_type": "trace_keep",
+      "parameters": {"keep_ratio": 0.5, "granularity": "whole_trace"}
+    },
+    "rq4-trace-keep10": {
+      "degradation_type": "trace_keep",
+      "parameters": {"keep_ratio": 0.1, "granularity": "whole_trace"}
+    },
+    "rq4-log-no-trace-id": {
+      "degradation_type": "log_trace_context_drop",
+      "parameters": {"fields": ["trace_id", "span_id"]}
+    },
+    "rq4-drop-m": {
+      "degradation_type": "modality_drop",
+      "parameters": {"modality": "M"}
+    },
+    "rq4-drop-t": {
+      "degradation_type": "modality_drop",
+      "parameters": {"modality": "T"}
+    },
+    "rq4-drop-l": {
+      "degradation_type": "modality_drop",
+      "parameters": {"modality": "L"}
+    }
+  },
+  "notes": [
+    "Tỉ lệ 0,50 và 0,10 chốt theo thiết kế (protocol mục 13.1), không tune theo detection/RCA.",
+    "trace_keep: metrics.parquet chép nguyên byte; logs.parquet giữ mọi cột, chỉ thêm cờ trace_dropped_by_degradation vào quality_flags của log có trace_id thuộc trace đã bỏ (protocol mục 13.2: ghi nhận log tham chiếu trace không còn).",
+    "log_trace_context_drop: đặt trace_id, span_id của mọi log thành null; nội dung, thời điểm, service_name và các cột khác giữ nguyên; metrics, traces chép nguyên byte. Cột attributes của log không chứa trace_id/span_id (kiểm trên pilot 01/12/2026: chỉ có flags, observed_timestamp, scope_name, severity_number).",
+    "modality_drop: không ghi file của modality bị bỏ; manifest ghi modality_availability = filtered_by_degradation, không điền 0."
+  ]
+}

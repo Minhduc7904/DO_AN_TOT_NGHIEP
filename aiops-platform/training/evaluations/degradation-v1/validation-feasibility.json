@@ -1,0 +1,3935 @@
+{
+  "report": "degradation-feasibility",
+  "degradation_config_version": "degradation.v1",
+  "degradation_config_sha256": "da39be5b83d453de7a22bb463dc41a81690a19c594c4ecae126f0b7d9c4806fc",
+  "seed": 20261201,
+  "started_at": "2026-12-01T07:14:50.858806Z",
+  "after_commit": {
+    "commit": "000a67d130faea4c1972a35a1f8826d7ec3422a0",
+    "committed_at": "2026-12-01T11:45:29+07:00"
+  },
+  "code": {
+    "commit": "655aaa5aa6c6caaea28cc62aa9a70f61f71c2766",
+    "dirty": false,
+    "pyarrow": "21.0.0"
+  },
+  "split": "validation",
+  "feature_window_s": 30,
+  "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+  "detector_config_sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+  "detector": "fused",
+  "scope": "khả thi: sinh biến thể, quality gate, feature, detector; không dựng incident, không đọc ground truth, không chấm",
+  "runs": {
+    "validation-c2-normal-mixed-s2001-20261123t182901z": {
+      "variants": {
+        "rq4-full": {
+          "artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z",
+          "source_artifact_id": null,
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "f25b029b95814fb4f58bc8b94ad999b1810668e336d1635617580347894161ad",
+              "record_count": 1690064,
+              "transformed": null
+            },
+            "traces": {
+              "sha256": "027db83d3a059d664dd757126d7f2d5e29a967d10c0c5b1823ee09e5e85f0b9a",
+              "record_count": 75547,
+              "transformed": null
+            },
+            "logs": {
+              "sha256": "67a6893de2ea194a3a7e921caace6ec96654055cc1cf28d8ee846cfe39561aa6",
+              "record_count": 26199,
+              "transformed": null
+            }
+          },
+          "degradation": null,
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": null,
+            "other_reasons": null,
+            "trace_count": 12868,
+            "span_count": 75547,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          }
+        },
+        "rq4-trace-keep50": {
+          "artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z--rq4-trace-keep50",
+          "source_artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "f25b029b95814fb4f58bc8b94ad999b1810668e336d1635617580347894161ad",
+              "record_count": 1690064,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "40ad429de08c7083b0205f06fec1c26be9b09e3a10765ed9e6964d3c122b1f1a",
+              "record_count": 38347,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "d42a0f19cd81bd9e4fcfa11bd8cf9c73d2808c2f7abf1ef6615e5bb47b58320d",
+              "record_count": 26199,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 12868,
+              "kept_traces": 6529,
+              "dropped_traces": 6339,
+              "source_spans": 75547,
+              "kept_spans": 38347,
+              "kept_trace_ratio": 0.5074,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 153,
+                  "kept": 80
+                },
+                "ai-worker": {
+                  "source": 220,
+                  "kept": 134
+                },
+                "course": {
+                  "source": 29763,
+                  "kept": 15091
+                },
+                "gateway": {
+                  "source": 25947,
+                  "kept": 13160
+                },
+                "identity": {
+                  "source": 7137,
+                  "kept": 3616
+                },
+                "media": {
+                  "source": 1865,
+                  "kept": 970
+                },
+                "media-worker": {
+                  "source": 1664,
+                  "kept": 863
+                },
+                "notification": {
+                  "source": 2539,
+                  "kept": 1307
+                },
+                "notification-worker": {
+                  "source": 6259,
+                  "kept": 3126
+                }
+              }
+            },
+            "logs": {
+              "logs": 26199,
+              "logs_referencing_dropped_trace": 12881
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 6529,
+            "span_count": 38347,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-trace-keep10": {
+          "artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z--rq4-trace-keep10",
+          "source_artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "f25b029b95814fb4f58bc8b94ad999b1810668e336d1635617580347894161ad",
+              "record_count": 1690064,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "8be76a90028546f6bba3dad7c33140a3778f0f6765108bc674d0b21edef6d03c",
+              "record_count": 7039,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "cfb4aaa031a908d0b274f60316d3e413cab4244d34eb2c0918ad0def2ee82786",
+              "record_count": 26199,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 12868,
+              "kept_traces": 1310,
+              "dropped_traces": 11558,
+              "source_spans": 75547,
+              "kept_spans": 7039,
+              "kept_trace_ratio": 0.1018,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 153,
+                  "kept": 9
+                },
+                "ai-worker": {
+                  "source": 220,
+                  "kept": 7
+                },
+                "course": {
+                  "source": 29763,
+                  "kept": 3020
+                },
+                "gateway": {
+                  "source": 25947,
+                  "kept": 2637
+                },
+                "identity": {
+                  "source": 7137,
+                  "kept": 782
+                },
+                "media": {
+                  "source": 1865,
+                  "kept": 199
+                },
+                "media-worker": {
+                  "source": 1664,
+                  "kept": 141
+                },
+                "notification": {
+                  "source": 2539,
+                  "kept": 232
+                },
+                "notification-worker": {
+                  "source": 6259,
+                  "kept": 12
+                }
+              }
+            },
+            "logs": {
+              "logs": 26199,
+              "logs_referencing_dropped_trace": 23499
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 1310,
+            "span_count": 7039,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-log-no-trace-id": {
+          "artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z--rq4-log-no-trace-id",
+          "source_artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "f25b029b95814fb4f58bc8b94ad999b1810668e336d1635617580347894161ad",
+              "record_count": 1690064,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "027db83d3a059d664dd757126d7f2d5e29a967d10c0c5b1823ee09e5e85f0b9a",
+              "record_count": 75547,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "76054cd0d6d7f7aaca3aff16ee8ace26f6c3b918c8310eec035cbd226dd48649",
+              "record_count": 26199,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "logs": {
+              "logs": 26199,
+              "cleared": {
+                "trace_id": 26199,
+                "span_id": 26199
+              },
+              "logs_with_message_id": 0,
+              "source": {
+                "duplicate_log_record_count": 0,
+                "context_logs": 26199,
+                "trace_correlated_context_logs": 26199,
+                "log_correlation_ratio": 1.0
+              }
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12868,
+            "span_count": 75547,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 0.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-m": {
+          "artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z--rq4-drop-m",
+          "source_artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z",
+          "modality_availability": {
+            "metrics": "filtered_by_degradation",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "traces": {
+              "sha256": "027db83d3a059d664dd757126d7f2d5e29a967d10c0c5b1823ee09e5e85f0b9a",
+              "record_count": 75547,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "67a6893de2ea194a3a7e921caace6ec96654055cc1cf28d8ee846cfe39561aa6",
+              "record_count": 26199,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "metrics": {
+              "dropped_records": 1690064
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:metrics",
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:metrics"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12868,
+            "span_count": 75547,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 0,
+              "queue_rows": 0
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-t": {
+          "artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z--rq4-drop-t",
+          "source_artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "filtered_by_degradation",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "f25b029b95814fb4f58bc8b94ad999b1810668e336d1635617580347894161ad",
+              "record_count": 1690064,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "67a6893de2ea194a3a7e921caace6ec96654055cc1cf28d8ee846cfe39561aa6",
+              "record_count": 26199,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "traces": {
+              "dropped_records": 75547
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "other_reasons": [],
+            "trace_count": 0,
+            "span_count": 0,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-l": {
+          "artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z--rq4-drop-l",
+          "source_artifact_id": "validation-c2-normal-mixed-s2001-20261123t182901z--raw--2026-11-23T19:29:55.087474Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "filtered_by_degradation"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "f25b029b95814fb4f58bc8b94ad999b1810668e336d1635617580347894161ad",
+              "record_count": 1690064,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "027db83d3a059d664dd757126d7f2d5e29a967d10c0c5b1823ee09e5e85f0b9a",
+              "record_count": 75547,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "logs": {
+              "dropped_records": 26199
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:logs"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:logs"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12868,
+            "span_count": 75547,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": null,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 511,
+              "telemetry_silent": 0
+            }
+          }
+        }
+      },
+      "async_fallback": {
+        "checked": true,
+        "producer": {
+          "spans": 273,
+          "with_message_id": 0
+        },
+        "consumer": {
+          "spans": 273,
+          "with_message_id": 273
+        },
+        "logs_with_message_id": 0,
+        "feasible": false
+      }
+    },
+    "validation-c3-normal-mixed-s2001-20261123t193231z": {
+      "variants": {
+        "rq4-full": {
+          "artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z",
+          "source_artifact_id": null,
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "40313c696af46d1b8e4de0032b0b2bb19719b14f6ddb00f8c20cbd9ad1e3a42e",
+              "record_count": 1791179,
+              "transformed": null
+            },
+            "traces": {
+              "sha256": "4972e474e8a480c394db3ca1cab455d6723d2f219755b6f1bf567bd097012b52",
+              "record_count": 75687,
+              "transformed": null
+            },
+            "logs": {
+              "sha256": "c47053dd162cfee5d7ec7eec0c4bbd4d044f77b6e32be3b44409fb5b92f56ff8",
+              "record_count": 26271,
+              "transformed": null
+            }
+          },
+          "degradation": null,
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": null,
+            "other_reasons": null,
+            "trace_count": 12902,
+            "span_count": 75687,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          }
+        },
+        "rq4-trace-keep50": {
+          "artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z--rq4-trace-keep50",
+          "source_artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "40313c696af46d1b8e4de0032b0b2bb19719b14f6ddb00f8c20cbd9ad1e3a42e",
+              "record_count": 1791179,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "cabbc886552c9839632173c4ff1c907c1b579000ad644aed5f68b82d0a250f46",
+              "record_count": 41101,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "e53e704a884c6364a9d4bd05ddaae3fe9e8e63e3f85d0a0b3a06e85a53fbe085",
+              "record_count": 26271,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 12902,
+              "kept_traces": 6496,
+              "dropped_traces": 6406,
+              "source_spans": 75687,
+              "kept_spans": 41101,
+              "kept_trace_ratio": 0.5035,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 181,
+                  "kept": 72
+                },
+                "ai-worker": {
+                  "source": 171,
+                  "kept": 61
+                },
+                "course": {
+                  "source": 29836,
+                  "kept": 15046
+                },
+                "gateway": {
+                  "source": 26012,
+                  "kept": 13077
+                },
+                "identity": {
+                  "source": 7165,
+                  "kept": 3503
+                },
+                "media": {
+                  "source": 1857,
+                  "kept": 932
+                },
+                "media-worker": {
+                  "source": 1652,
+                  "kept": 886
+                },
+                "notification": {
+                  "source": 2539,
+                  "kept": 1286
+                },
+                "notification-worker": {
+                  "source": 6261,
+                  "kept": 6231
+                },
+                "scheduler": {
+                  "source": 9,
+                  "kept": 3
+                },
+                "scheduler-worker": {
+                  "source": 4,
+                  "kept": 4
+                }
+              }
+            },
+            "logs": {
+              "logs": 26271,
+              "logs_referencing_dropped_trace": 13052
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 6496,
+            "span_count": 41101,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-trace-keep10": {
+          "artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z--rq4-trace-keep10",
+          "source_artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "40313c696af46d1b8e4de0032b0b2bb19719b14f6ddb00f8c20cbd9ad1e3a42e",
+              "record_count": 1791179,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "59ccff9ef95c3986dc6e6d6bd10864fc49a0ff95e81bfe1bd27ffd353d5fd352",
+              "record_count": 6877,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "a18543418e881e7a704dc379322c61f4720ad02e4245fb82f7b7dbdd0db7478b",
+              "record_count": 26271,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 12902,
+              "kept_traces": 1287,
+              "dropped_traces": 11615,
+              "source_spans": 75687,
+              "kept_spans": 6877,
+              "kept_trace_ratio": 0.0998,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 181,
+                  "kept": 10
+                },
+                "ai-worker": {
+                  "source": 171,
+                  "kept": 0
+                },
+                "course": {
+                  "source": 29836,
+                  "kept": 3120
+                },
+                "gateway": {
+                  "source": 26012,
+                  "kept": 2590
+                },
+                "identity": {
+                  "source": 7165,
+                  "kept": 637
+                },
+                "media": {
+                  "source": 1857,
+                  "kept": 125
+                },
+                "media-worker": {
+                  "source": 1652,
+                  "kept": 156
+                },
+                "notification": {
+                  "source": 2539,
+                  "kept": 236
+                },
+                "notification-worker": {
+                  "source": 6261,
+                  "kept": 0
+                },
+                "scheduler": {
+                  "source": 9,
+                  "kept": 3
+                },
+                "scheduler-worker": {
+                  "source": 4,
+                  "kept": 0
+                }
+              }
+            },
+            "logs": {
+              "logs": 26271,
+              "logs_referencing_dropped_trace": 23634
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 1287,
+            "span_count": 6877,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "ai-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-log-no-trace-id": {
+          "artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z--rq4-log-no-trace-id",
+          "source_artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "40313c696af46d1b8e4de0032b0b2bb19719b14f6ddb00f8c20cbd9ad1e3a42e",
+              "record_count": 1791179,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "4972e474e8a480c394db3ca1cab455d6723d2f219755b6f1bf567bd097012b52",
+              "record_count": 75687,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "3b50bdf7c8ec12002e60100e32e2b0319a14ef4a3132a5c441df7ff09dae86ea",
+              "record_count": 26271,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "logs": {
+              "logs": 26271,
+              "cleared": {
+                "trace_id": 26271,
+                "span_id": 26271
+              },
+              "logs_with_message_id": 0,
+              "source": {
+                "duplicate_log_record_count": 0,
+                "context_logs": 26271,
+                "trace_correlated_context_logs": 26271,
+                "log_correlation_ratio": 1.0
+              }
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12902,
+            "span_count": 75687,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 0.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-m": {
+          "artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z--rq4-drop-m",
+          "source_artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z",
+          "modality_availability": {
+            "metrics": "filtered_by_degradation",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "traces": {
+              "sha256": "4972e474e8a480c394db3ca1cab455d6723d2f219755b6f1bf567bd097012b52",
+              "record_count": 75687,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "c47053dd162cfee5d7ec7eec0c4bbd4d044f77b6e32be3b44409fb5b92f56ff8",
+              "record_count": 26271,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "metrics": {
+              "dropped_records": 1791179
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:metrics",
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:metrics"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12902,
+            "span_count": 75687,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 0,
+              "queue_rows": 0
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-t": {
+          "artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z--rq4-drop-t",
+          "source_artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "filtered_by_degradation",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "40313c696af46d1b8e4de0032b0b2bb19719b14f6ddb00f8c20cbd9ad1e3a42e",
+              "record_count": 1791179,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "c47053dd162cfee5d7ec7eec0c4bbd4d044f77b6e32be3b44409fb5b92f56ff8",
+              "record_count": 26271,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "traces": {
+              "dropped_records": 75687
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "other_reasons": [],
+            "trace_count": 0,
+            "span_count": 0,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-l": {
+          "artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z--rq4-drop-l",
+          "source_artifact_id": "validation-c3-normal-mixed-s2001-20261123t193231z--raw--2026-11-23T20:32:21.200587Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "filtered_by_degradation"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "40313c696af46d1b8e4de0032b0b2bb19719b14f6ddb00f8c20cbd9ad1e3a42e",
+              "record_count": 1791179,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "4972e474e8a480c394db3ca1cab455d6723d2f219755b6f1bf567bd097012b52",
+              "record_count": 75687,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "logs": {
+              "dropped_records": 26271
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:logs"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:logs"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12902,
+            "span_count": 75687,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": null,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 485,
+              "telemetry_silent": 0
+            }
+          }
+        }
+      },
+      "async_fallback": {
+        "checked": true,
+        "producer": {
+          "spans": 267,
+          "with_message_id": 0
+        },
+        "consumer": {
+          "spans": 267,
+          "with_message_id": 267
+        },
+        "logs_with_message_id": 0,
+        "feasible": false
+      }
+    },
+    "validation-c4-normal-mixed-s2001-20261123t203506z": {
+      "variants": {
+        "rq4-full": {
+          "artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z",
+          "source_artifact_id": null,
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "be6102933c47f580c03dde2283e66aaca53bc018909a9dd7f8bce6789d93499e",
+              "record_count": 1792094,
+              "transformed": null
+            },
+            "traces": {
+              "sha256": "09d18385d313557ebf78df4d9109beeb832b5ccdaa985b77ea7167fc1b5ce8f6",
+              "record_count": 75288,
+              "transformed": null
+            },
+            "logs": {
+              "sha256": "eda74f7ea0ae3ab6ed1f88ae5592af6e6c586a56b6d1728e8d75e6c97d65cee5",
+              "record_count": 26135,
+              "transformed": null
+            }
+          },
+          "degradation": null,
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": null,
+            "other_reasons": null,
+            "trace_count": 12845,
+            "span_count": 75288,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          }
+        },
+        "rq4-trace-keep50": {
+          "artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z--rq4-trace-keep50",
+          "source_artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "be6102933c47f580c03dde2283e66aaca53bc018909a9dd7f8bce6789d93499e",
+              "record_count": 1792094,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "35c4251688b922aa3fcd517e76e96670119887107348532cb9b280ed0d26eac8",
+              "record_count": 37443,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "a9152305688d46bf31b495a056f0ce6de6652999a8ea8be590cd55371413508d",
+              "record_count": 26135,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 12845,
+              "kept_traces": 6408,
+              "dropped_traces": 6437,
+              "source_spans": 75288,
+              "kept_spans": 37443,
+              "kept_trace_ratio": 0.4989,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 141,
+                  "kept": 43
+                },
+                "ai-worker": {
+                  "source": 195,
+                  "kept": 61
+                },
+                "course": {
+                  "source": 29748,
+                  "kept": 14781
+                },
+                "gateway": {
+                  "source": 25898,
+                  "kept": 12903
+                },
+                "identity": {
+                  "source": 7153,
+                  "kept": 3525
+                },
+                "media": {
+                  "source": 1750,
+                  "kept": 872
+                },
+                "media-worker": {
+                  "source": 1590,
+                  "kept": 816
+                },
+                "notification": {
+                  "source": 2542,
+                  "kept": 1283
+                },
+                "notification-worker": {
+                  "source": 6258,
+                  "kept": 3153
+                },
+                "scheduler": {
+                  "source": 9,
+                  "kept": 3
+                },
+                "scheduler-worker": {
+                  "source": 4,
+                  "kept": 3
+                }
+              }
+            },
+            "logs": {
+              "logs": 26135,
+              "logs_referencing_dropped_trace": 13107
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 6408,
+            "span_count": 37443,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-trace-keep10": {
+          "artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z--rq4-trace-keep10",
+          "source_artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "be6102933c47f580c03dde2283e66aaca53bc018909a9dd7f8bce6789d93499e",
+              "record_count": 1792094,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "12432693b7eec0705695b1f12f5504494c7c05138abdb13edabde17806eeb7e7",
+              "record_count": 10002,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "514341987330f6c70d1438fb860796ecc9d5ddd8a4c9122cafa0835ea7f8e53a",
+              "record_count": 26135,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 12845,
+              "kept_traces": 1277,
+              "dropped_traces": 11568,
+              "source_spans": 75288,
+              "kept_spans": 10002,
+              "kept_trace_ratio": 0.0994,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 141,
+                  "kept": 10
+                },
+                "ai-worker": {
+                  "source": 195,
+                  "kept": 14
+                },
+                "course": {
+                  "source": 29748,
+                  "kept": 2882
+                },
+                "gateway": {
+                  "source": 25898,
+                  "kept": 2563
+                },
+                "identity": {
+                  "source": 7153,
+                  "kept": 785
+                },
+                "media": {
+                  "source": 1750,
+                  "kept": 210
+                },
+                "media-worker": {
+                  "source": 1590,
+                  "kept": 176
+                },
+                "notification": {
+                  "source": 2542,
+                  "kept": 251
+                },
+                "notification-worker": {
+                  "source": 6258,
+                  "kept": 3110
+                },
+                "scheduler": {
+                  "source": 9,
+                  "kept": 0
+                },
+                "scheduler-worker": {
+                  "source": 4,
+                  "kept": 1
+                }
+              }
+            },
+            "logs": {
+              "logs": 26135,
+              "logs_referencing_dropped_trace": 23499
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 1277,
+            "span_count": 10002,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-log-no-trace-id": {
+          "artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z--rq4-log-no-trace-id",
+          "source_artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "be6102933c47f580c03dde2283e66aaca53bc018909a9dd7f8bce6789d93499e",
+              "record_count": 1792094,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "09d18385d313557ebf78df4d9109beeb832b5ccdaa985b77ea7167fc1b5ce8f6",
+              "record_count": 75288,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "11a3af9e002ad2eca9945c0850048de63df62bd54ed407a5fc257c02dd5bc384",
+              "record_count": 26135,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "logs": {
+              "logs": 26135,
+              "cleared": {
+                "trace_id": 26135,
+                "span_id": 26135
+              },
+              "logs_with_message_id": 0,
+              "source": {
+                "duplicate_log_record_count": 0,
+                "context_logs": 26135,
+                "trace_correlated_context_logs": 26135,
+                "log_correlation_ratio": 1.0
+              }
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12845,
+            "span_count": 75288,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 0.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-m": {
+          "artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z--rq4-drop-m",
+          "source_artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z",
+          "modality_availability": {
+            "metrics": "filtered_by_degradation",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "traces": {
+              "sha256": "09d18385d313557ebf78df4d9109beeb832b5ccdaa985b77ea7167fc1b5ce8f6",
+              "record_count": 75288,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "eda74f7ea0ae3ab6ed1f88ae5592af6e6c586a56b6d1728e8d75e6c97d65cee5",
+              "record_count": 26135,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "metrics": {
+              "dropped_records": 1792094
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:metrics",
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:metrics"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12845,
+            "span_count": 75288,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 0,
+              "queue_rows": 0
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-t": {
+          "artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z--rq4-drop-t",
+          "source_artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "filtered_by_degradation",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "be6102933c47f580c03dde2283e66aaca53bc018909a9dd7f8bce6789d93499e",
+              "record_count": 1792094,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "eda74f7ea0ae3ab6ed1f88ae5592af6e6c586a56b6d1728e8d75e6c97d65cee5",
+              "record_count": 26135,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "traces": {
+              "dropped_records": 75288
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "other_reasons": [],
+            "trace_count": 0,
+            "span_count": 0,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-l": {
+          "artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z--rq4-drop-l",
+          "source_artifact_id": "validation-c4-normal-mixed-s2001-20261123t203506z--raw--2026-11-23T21:35:13.966412Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "filtered_by_degradation"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "be6102933c47f580c03dde2283e66aaca53bc018909a9dd7f8bce6789d93499e",
+              "record_count": 1792094,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "09d18385d313557ebf78df4d9109beeb832b5ccdaa985b77ea7167fc1b5ce8f6",
+              "record_count": 75288,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "logs": {
+              "dropped_records": 26135
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:logs"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:logs"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12845,
+            "span_count": 75288,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": null,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 490,
+              "telemetry_silent": 0
+            }
+          }
+        }
+      },
+      "async_fallback": {
+        "checked": true,
+        "producer": {
+          "spans": 263,
+          "with_message_id": 0
+        },
+        "consumer": {
+          "spans": 263,
+          "with_message_id": 263
+        },
+        "logs_with_message_id": 0,
+        "feasible": false
+      }
+    },
+    "validation-c6-normal-mixed-s2001-20261123t213759z": {
+      "variants": {
+        "rq4-full": {
+          "artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z",
+          "source_artifact_id": null,
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "6d76b9877f581825b682990f298c8751d4aef1efc1d2b12b0a410634079a9409",
+              "record_count": 1825065,
+              "transformed": null
+            },
+            "traces": {
+              "sha256": "286937b3477b25085c57cbac1040b3ae15fbfb03fb3a3a2d448b68b0183c9940",
+              "record_count": 64201,
+              "transformed": null
+            },
+            "logs": {
+              "sha256": "f8da6f7b0e76331efabb2d90aef1c0c442b779974017c301574880201fe88b55",
+              "record_count": 23158,
+              "transformed": null
+            }
+          },
+          "degradation": null,
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "telemetry_silent:identity"
+            ],
+            "expected_reasons": null,
+            "other_reasons": null,
+            "trace_count": 11349,
+            "span_count": 64201,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          }
+        },
+        "rq4-trace-keep50": {
+          "artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z--rq4-trace-keep50",
+          "source_artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "6d76b9877f581825b682990f298c8751d4aef1efc1d2b12b0a410634079a9409",
+              "record_count": 1825065,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "c85822a2e6421bd4875c4ae52e3ac08db7aee20a9484b4e82ac2d03a43f7fdcb",
+              "record_count": 28814,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "5c942f2ee7d755c58c26365bafb30800987de1a3bc519acb18115606be237aa1",
+              "record_count": 23158,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 11349,
+              "kept_traces": 5625,
+              "dropped_traces": 5724,
+              "source_spans": 64201,
+              "kept_spans": 28814,
+              "kept_trace_ratio": 0.4956,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 117,
+                  "kept": 49
+                },
+                "ai-worker": {
+                  "source": 162,
+                  "kept": 82
+                },
+                "course": {
+                  "source": 24007,
+                  "kept": 11927
+                },
+                "gateway": {
+                  "source": 22751,
+                  "kept": 11270
+                },
+                "identity": {
+                  "source": 6132,
+                  "kept": 3041
+                },
+                "media": {
+                  "source": 1407,
+                  "kept": 716
+                },
+                "media-worker": {
+                  "source": 1267,
+                  "kept": 678
+                },
+                "notification": {
+                  "source": 2096,
+                  "kept": 1024
+                },
+                "notification-worker": {
+                  "source": 6249,
+                  "kept": 23
+                },
+                "scheduler": {
+                  "source": 9,
+                  "kept": 3
+                },
+                "scheduler-worker": {
+                  "source": 4,
+                  "kept": 1
+                }
+              }
+            },
+            "logs": {
+              "logs": 23158,
+              "logs_referencing_dropped_trace": 11688
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep",
+              "telemetry_silent:identity"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces",
+              "telemetry_silent:identity"
+            ],
+            "trace_count": 5625,
+            "span_count": 28814,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 18
+            }
+          }
+        },
+        "rq4-trace-keep10": {
+          "artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z--rq4-trace-keep10",
+          "source_artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "6d76b9877f581825b682990f298c8751d4aef1efc1d2b12b0a410634079a9409",
+              "record_count": 1825065,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "55572c880c841a654af625316ff1445817a71b3ae4a11126c9930a6d4abeb681",
+              "record_count": 5980,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "9072003d0b5f6c047d71f896603b9f1b5503f242a1d980b5f2ec6ff35d59b0f6",
+              "record_count": 23158,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 11349,
+              "kept_traces": 1159,
+              "dropped_traces": 10190,
+              "source_spans": 64201,
+              "kept_spans": 5980,
+              "kept_trace_ratio": 0.1021,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 117,
+                  "kept": 4
+                },
+                "ai-worker": {
+                  "source": 162,
+                  "kept": 0
+                },
+                "course": {
+                  "source": 24007,
+                  "kept": 2502
+                },
+                "gateway": {
+                  "source": 22751,
+                  "kept": 2318
+                },
+                "identity": {
+                  "source": 6132,
+                  "kept": 627
+                },
+                "media": {
+                  "source": 1407,
+                  "kept": 124
+                },
+                "media-worker": {
+                  "source": 1267,
+                  "kept": 175
+                },
+                "notification": {
+                  "source": 2096,
+                  "kept": 221
+                },
+                "notification-worker": {
+                  "source": 6249,
+                  "kept": 6
+                },
+                "scheduler": {
+                  "source": 9,
+                  "kept": 3
+                },
+                "scheduler-worker": {
+                  "source": 4,
+                  "kept": 0
+                }
+              }
+            },
+            "logs": {
+              "logs": 23158,
+              "logs_referencing_dropped_trace": 20774
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep",
+              "telemetry_silent:identity"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces",
+              "telemetry_silent:identity"
+            ],
+            "trace_count": 1159,
+            "span_count": 5980,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "ai-worker",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 18
+            }
+          }
+        },
+        "rq4-log-no-trace-id": {
+          "artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z--rq4-log-no-trace-id",
+          "source_artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "6d76b9877f581825b682990f298c8751d4aef1efc1d2b12b0a410634079a9409",
+              "record_count": 1825065,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "286937b3477b25085c57cbac1040b3ae15fbfb03fb3a3a2d448b68b0183c9940",
+              "record_count": 64201,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "bda335007ef7b2209fe9feec9f021d3c49e787b3ffe5427fcbfde84127059520",
+              "record_count": 23158,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "logs": {
+              "logs": 23158,
+              "cleared": {
+                "trace_id": 23158,
+                "span_id": 23158
+              },
+              "logs_with_message_id": 0,
+              "source": {
+                "duplicate_log_record_count": 0,
+                "context_logs": 23158,
+                "trace_correlated_context_logs": 23158,
+                "log_correlation_ratio": 1.0
+              }
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "telemetry_silent:identity",
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces",
+              "telemetry_silent:identity"
+            ],
+            "trace_count": 11349,
+            "span_count": 64201,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 0.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 18
+            }
+          }
+        },
+        "rq4-drop-m": {
+          "artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z--rq4-drop-m",
+          "source_artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z",
+          "modality_availability": {
+            "metrics": "filtered_by_degradation",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "traces": {
+              "sha256": "286937b3477b25085c57cbac1040b3ae15fbfb03fb3a3a2d448b68b0183c9940",
+              "record_count": 64201,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "f8da6f7b0e76331efabb2d90aef1c0c442b779974017c301574880201fe88b55",
+              "record_count": 23158,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "metrics": {
+              "dropped_records": 1825065
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:metrics",
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:metrics"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 11349,
+            "span_count": 64201,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 0,
+              "queue_rows": 0
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-t": {
+          "artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z--rq4-drop-t",
+          "source_artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "filtered_by_degradation",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "6d76b9877f581825b682990f298c8751d4aef1efc1d2b12b0a410634079a9409",
+              "record_count": 1825065,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "f8da6f7b0e76331efabb2d90aef1c0c442b779974017c301574880201fe88b55",
+              "record_count": 23158,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "traces": {
+              "dropped_records": 64201
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:traces",
+              "telemetry_silent:identity"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "other_reasons": [
+              "telemetry_silent:identity"
+            ],
+            "trace_count": 0,
+            "span_count": 0,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 18
+            }
+          }
+        },
+        "rq4-drop-l": {
+          "artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z--rq4-drop-l",
+          "source_artifact_id": "validation-c6-normal-mixed-s2001-20261123t213759z--raw--2026-11-23T22:39:41.713083Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "filtered_by_degradation"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "6d76b9877f581825b682990f298c8751d4aef1efc1d2b12b0a410634079a9409",
+              "record_count": 1825065,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "286937b3477b25085c57cbac1040b3ae15fbfb03fb3a3a2d448b68b0183c9940",
+              "record_count": 64201,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "logs": {
+              "dropped_records": 23158
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:logs",
+              "telemetry_silent:identity"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:logs"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces",
+              "telemetry_silent:identity"
+            ],
+            "trace_count": 11349,
+            "span_count": 64201,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": null,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 552,
+              "telemetry_silent": 18
+            }
+          }
+        }
+      },
+      "async_fallback": {
+        "checked": true,
+        "producer": {
+          "spans": 215,
+          "with_message_id": 0
+        },
+        "consumer": {
+          "spans": 215,
+          "with_message_id": 215
+        },
+        "logs_with_message_id": 0,
+        "feasible": false
+      }
+    },
+    "validation-healthy-healthy-spike-s2003-20261123t123352z": {
+      "variants": {
+        "rq4-full": {
+          "artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z",
+          "source_artifact_id": null,
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "b7ba8bf3f2fbb2498c9c8aa4569bfb1a3410a74f9cd87d563856f577efc82568",
+              "record_count": 1797462,
+              "transformed": null
+            },
+            "traces": {
+              "sha256": "1a50acdcf418e7db78c58aad3704302fbf8a566b2594b34ae2d74ec198f871dc",
+              "record_count": 108815,
+              "transformed": null
+            },
+            "logs": {
+              "sha256": "e0346e85aa4126267a924779c32c1c1d9bf2dd653ce7ce8cfac1802d32e2fdf7",
+              "record_count": 76874,
+              "transformed": null
+            }
+          },
+          "degradation": null,
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": null,
+            "other_reasons": null,
+            "trace_count": 20000,
+            "span_count": 108815,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          }
+        },
+        "rq4-trace-keep50": {
+          "artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z--rq4-trace-keep50",
+          "source_artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "b7ba8bf3f2fbb2498c9c8aa4569bfb1a3410a74f9cd87d563856f577efc82568",
+              "record_count": 1797462,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "107df9010bdea18edb578b182f249b51c27755ba1d9aa0dedb33a7ebe4becc97",
+              "record_count": 56741,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "fc7c1cfa02bfcc36986653d504671f9d639b73ec137d2366a40669c0f72011cc",
+              "record_count": 76874,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 20000,
+              "kept_traces": 10157,
+              "dropped_traces": 9843,
+              "source_spans": 108815,
+              "kept_spans": 56741,
+              "kept_trace_ratio": 0.5079,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 157,
+                  "kept": 96
+                },
+                "ai-worker": {
+                  "source": 253,
+                  "kept": 141
+                },
+                "course": {
+                  "source": 49114,
+                  "kept": 24894
+                },
+                "gateway": {
+                  "source": 40127,
+                  "kept": 20374
+                },
+                "identity": {
+                  "source": 9801,
+                  "kept": 5033
+                },
+                "media": {
+                  "source": 1121,
+                  "kept": 546
+                },
+                "media-worker": {
+                  "source": 1005,
+                  "kept": 454
+                },
+                "notification": {
+                  "source": 4092,
+                  "kept": 2077
+                },
+                "notification-worker": {
+                  "source": 3140,
+                  "kept": 3121
+                },
+                "scheduler": {
+                  "source": 3,
+                  "kept": 3
+                },
+                "scheduler-worker": {
+                  "source": 2,
+                  "kept": 2
+                }
+              }
+            },
+            "logs": {
+              "logs": 76874,
+              "logs_referencing_dropped_trace": 19833
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 10157,
+            "span_count": 56741,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-trace-keep10": {
+          "artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z--rq4-trace-keep10",
+          "source_artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "b7ba8bf3f2fbb2498c9c8aa4569bfb1a3410a74f9cd87d563856f577efc82568",
+              "record_count": 1797462,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "6fe54b0f2281f5d7378c68fab63e08b2fda8cb34bf07448c979abbae9a682dfe",
+              "record_count": 10982,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "3d596b3a5c13970b709bd1913bd1c1a8abf9b19dc97b5a773a87dbd815395603",
+              "record_count": 76874,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 20000,
+              "kept_traces": 2072,
+              "dropped_traces": 17928,
+              "source_spans": 108815,
+              "kept_spans": 10982,
+              "kept_trace_ratio": 0.1036,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 157,
+                  "kept": 26
+                },
+                "ai-worker": {
+                  "source": 253,
+                  "kept": 34
+                },
+                "course": {
+                  "source": 49114,
+                  "kept": 5163
+                },
+                "gateway": {
+                  "source": 40127,
+                  "kept": 4158
+                },
+                "identity": {
+                  "source": 9801,
+                  "kept": 1030
+                },
+                "media": {
+                  "source": 1121,
+                  "kept": 88
+                },
+                "media-worker": {
+                  "source": 1005,
+                  "kept": 77
+                },
+                "notification": {
+                  "source": 4092,
+                  "kept": 401
+                },
+                "notification-worker": {
+                  "source": 3140,
+                  "kept": 5
+                },
+                "scheduler": {
+                  "source": 3,
+                  "kept": 0
+                },
+                "scheduler-worker": {
+                  "source": 2,
+                  "kept": 0
+                }
+              }
+            },
+            "logs": {
+              "logs": 76874,
+              "logs_referencing_dropped_trace": 36143
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 2072,
+            "span_count": 10982,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-log-no-trace-id": {
+          "artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z--rq4-log-no-trace-id",
+          "source_artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "b7ba8bf3f2fbb2498c9c8aa4569bfb1a3410a74f9cd87d563856f577efc82568",
+              "record_count": 1797462,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "1a50acdcf418e7db78c58aad3704302fbf8a566b2594b34ae2d74ec198f871dc",
+              "record_count": 108815,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "f3b1a1dc36e9357ceeae3e07189962b5b65f6f2a8705f8921f35a9ac72b09aba",
+              "record_count": 76874,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "logs": {
+              "logs": 76874,
+              "cleared": {
+                "trace_id": 76874,
+                "span_id": 76874
+              },
+              "logs_with_message_id": 0,
+              "source": {
+                "duplicate_log_record_count": 0,
+                "context_logs": 76874,
+                "trace_correlated_context_logs": 76874,
+                "log_correlation_ratio": 1.0
+              }
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 20000,
+            "span_count": 108815,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 0.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-m": {
+          "artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z--rq4-drop-m",
+          "source_artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z",
+          "modality_availability": {
+            "metrics": "filtered_by_degradation",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "traces": {
+              "sha256": "1a50acdcf418e7db78c58aad3704302fbf8a566b2594b34ae2d74ec198f871dc",
+              "record_count": 108815,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "e0346e85aa4126267a924779c32c1c1d9bf2dd653ce7ce8cfac1802d32e2fdf7",
+              "record_count": 76874,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "metrics": {
+              "dropped_records": 1797462
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:metrics",
+              "truncated_modality:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:metrics"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 20000,
+            "span_count": 108815,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 0,
+              "queue_rows": 0
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-t": {
+          "artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z--rq4-drop-t",
+          "source_artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "filtered_by_degradation",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "b7ba8bf3f2fbb2498c9c8aa4569bfb1a3410a74f9cd87d563856f577efc82568",
+              "record_count": 1797462,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "e0346e85aa4126267a924779c32c1c1d9bf2dd653ce7ce8cfac1802d32e2fdf7",
+              "record_count": 76874,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "traces": {
+              "dropped_records": 108815
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "other_reasons": [],
+            "trace_count": 0,
+            "span_count": 0,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-l": {
+          "artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z--rq4-drop-l",
+          "source_artifact_id": "validation-healthy-healthy-spike-s2003-20261123t123352z--raw--2026-11-23T13:46:39.231853Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "filtered_by_degradation"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "b7ba8bf3f2fbb2498c9c8aa4569bfb1a3410a74f9cd87d563856f577efc82568",
+              "record_count": 1797462,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "1a50acdcf418e7db78c58aad3704302fbf8a566b2594b34ae2d74ec198f871dc",
+              "record_count": 108815,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "logs": {
+              "dropped_records": 76874
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:logs"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:logs"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 20000,
+            "span_count": 108815,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": null,
+            "runtimes_not_observed": {
+              "traces": [],
+              "logs": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 7334,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 428,
+              "telemetry_silent": 0
+            }
+          }
+        }
+      },
+      "async_fallback": {
+        "checked": true,
+        "producer": {
+          "spans": 179,
+          "with_message_id": 0
+        },
+        "consumer": {
+          "spans": 179,
+          "with_message_id": 179
+        },
+        "logs_with_message_id": 0,
+        "feasible": false
+      }
+    },
+    "validation-healthy-normal-mixed-s2002-20261123t091816z": {
+      "variants": {
+        "rq4-full": {
+          "artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z",
+          "source_artifact_id": null,
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "77e1336dd4b324206ff668b8e998ec185abaf0c03c6be0677c2b348912007e07",
+              "record_count": 1758029,
+              "transformed": null
+            },
+            "traces": {
+              "sha256": "87528ea9622b61394fe8a854717c3f4fc9f53afa97568d87b7549c55e3d27a7b",
+              "record_count": 76110,
+              "transformed": null
+            },
+            "logs": {
+              "sha256": "79943f9125c7a59ab5a0f660a37a4dc55d63c49a3598727b993c36ba84b4823b",
+              "record_count": 26297,
+              "transformed": null
+            }
+          },
+          "degradation": null,
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "duplicates"
+            ],
+            "expected_reasons": null,
+            "other_reasons": null,
+            "trace_count": 12852,
+            "span_count": 76110,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          }
+        },
+        "rq4-trace-keep50": {
+          "artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z--rq4-trace-keep50",
+          "source_artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "77e1336dd4b324206ff668b8e998ec185abaf0c03c6be0677c2b348912007e07",
+              "record_count": 1758029,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "07411fca58fe1deda748b5614df05f0ec24cd448524f8e55442a8a439eabfe78",
+              "record_count": 38336,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "784b8d15f2596fae03abb2089c03094ecf739f1fad6a2fcbc316244cb53343df",
+              "record_count": 26297,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 12852,
+              "kept_traces": 6428,
+              "dropped_traces": 6424,
+              "source_spans": 76110,
+              "kept_spans": 38336,
+              "kept_trace_ratio": 0.5002,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 317,
+                  "kept": 154
+                },
+                "ai-worker": {
+                  "source": 447,
+                  "kept": 275
+                },
+                "course": {
+                  "source": 30209,
+                  "kept": 15244
+                },
+                "gateway": {
+                  "source": 25904,
+                  "kept": 12953
+                },
+                "identity": {
+                  "source": 7234,
+                  "kept": 3559
+                },
+                "media": {
+                  "source": 1602,
+                  "kept": 875
+                },
+                "media-worker": {
+                  "source": 1556,
+                  "kept": 852
+                },
+                "notification": {
+                  "source": 2563,
+                  "kept": 1271
+                },
+                "notification-worker": {
+                  "source": 6278,
+                  "kept": 3153
+                }
+              }
+            },
+            "logs": {
+              "logs": 26297,
+              "logs_referencing_dropped_trace": 13124
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep",
+              "duplicates"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces",
+              "duplicates"
+            ],
+            "trace_count": 6428,
+            "span_count": 38336,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-trace-keep10": {
+          "artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z--rq4-trace-keep10",
+          "source_artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "77e1336dd4b324206ff668b8e998ec185abaf0c03c6be0677c2b348912007e07",
+              "record_count": 1758029,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "0ad6ef78865224634f06d3f0ebeeb28264906a6855c3bbaa6cdbb13f59bd4c6f",
+              "record_count": 10168,
+              "transformed": true
+            },
+            "logs": {
+              "sha256": "417c05e9614ba19478ab94801a01c298e48d07553de64446f69c93e6d1270c66",
+              "record_count": 26297,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "traces": {
+              "source_traces": 12852,
+              "kept_traces": 1280,
+              "dropped_traces": 11572,
+              "source_spans": 76110,
+              "kept_spans": 10168,
+              "kept_trace_ratio": 0.0996,
+              "spans_by_runtime": {
+                "ai": {
+                  "source": 317,
+                  "kept": 26
+                },
+                "ai-worker": {
+                  "source": 447,
+                  "kept": 41
+                },
+                "course": {
+                  "source": 30209,
+                  "kept": 2981
+                },
+                "gateway": {
+                  "source": 25904,
+                  "kept": 2575
+                },
+                "identity": {
+                  "source": 7234,
+                  "kept": 782
+                },
+                "media": {
+                  "source": 1602,
+                  "kept": 184
+                },
+                "media-worker": {
+                  "source": 1556,
+                  "kept": 191
+                },
+                "notification": {
+                  "source": 2563,
+                  "kept": 270
+                },
+                "notification-worker": {
+                  "source": 6278,
+                  "kept": 3118
+                }
+              }
+            },
+            "logs": {
+              "logs": 26297,
+              "logs_referencing_dropped_trace": 23650
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:trace_keep",
+              "duplicates"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:trace_keep"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces",
+              "duplicates"
+            ],
+            "trace_count": 1280,
+            "span_count": 10168,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-log-no-trace-id": {
+          "artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z--rq4-log-no-trace-id",
+          "source_artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "77e1336dd4b324206ff668b8e998ec185abaf0c03c6be0677c2b348912007e07",
+              "record_count": 1758029,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "87528ea9622b61394fe8a854717c3f4fc9f53afa97568d87b7549c55e3d27a7b",
+              "record_count": 76110,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "4fb82ce576ccf562ae484413fd14847d708e126ca97776baf4529d62d28bdc7a",
+              "record_count": 26297,
+              "transformed": true
+            }
+          },
+          "degradation": {
+            "logs": {
+              "logs": 26297,
+              "cleared": {
+                "trace_id": 26297,
+                "span_id": 26297
+              },
+              "logs_with_message_id": 0,
+              "source": {
+                "duplicate_log_record_count": 1,
+                "context_logs": 26297,
+                "trace_correlated_context_logs": 26297,
+                "log_correlation_ratio": 1.0
+              }
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:log_trace_context",
+              "duplicates"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:log_trace_context"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces",
+              "duplicates"
+            ],
+            "trace_count": 12852,
+            "span_count": 76110,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 0.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-m": {
+          "artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z--rq4-drop-m",
+          "source_artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z",
+          "modality_availability": {
+            "metrics": "filtered_by_degradation",
+            "traces": "truncated",
+            "logs": "available"
+          },
+          "files": {
+            "traces": {
+              "sha256": "87528ea9622b61394fe8a854717c3f4fc9f53afa97568d87b7549c55e3d27a7b",
+              "record_count": 76110,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "79943f9125c7a59ab5a0f660a37a4dc55d63c49a3598727b993c36ba84b4823b",
+              "record_count": 26297,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "metrics": {
+              "dropped_records": 1758029
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:metrics",
+              "truncated_modality:traces",
+              "duplicates"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:metrics"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces",
+              "duplicates"
+            ],
+            "trace_count": 12852,
+            "span_count": 76110,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 0,
+              "queue_rows": 0
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-t": {
+          "artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z--rq4-drop-t",
+          "source_artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "filtered_by_degradation",
+            "logs": "available"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "77e1336dd4b324206ff668b8e998ec185abaf0c03c6be0677c2b348912007e07",
+              "record_count": 1758029,
+              "transformed": false
+            },
+            "logs": {
+              "sha256": "79943f9125c7a59ab5a0f660a37a4dc55d63c49a3598727b993c36ba84b4823b",
+              "record_count": 26297,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "traces": {
+              "dropped_records": 76110
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "filtered_by_degradation:traces",
+              "duplicates"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:traces"
+            ],
+            "other_reasons": [
+              "duplicates"
+            ],
+            "trace_count": 0,
+            "span_count": 0,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": 1.0,
+            "runtimes_not_observed": {
+              "traces": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai-worker",
+                "media-worker",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 0,
+              "telemetry_silent": 0
+            }
+          }
+        },
+        "rq4-drop-l": {
+          "artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z--rq4-drop-l",
+          "source_artifact_id": "validation-healthy-normal-mixed-s2002-20261123t091816z--raw--2026-11-23T10:21:29.897346Z",
+          "modality_availability": {
+            "metrics": "available",
+            "traces": "truncated",
+            "logs": "filtered_by_degradation"
+          },
+          "files": {
+            "metrics": {
+              "sha256": "77e1336dd4b324206ff668b8e998ec185abaf0c03c6be0677c2b348912007e07",
+              "record_count": 1758029,
+              "transformed": false
+            },
+            "traces": {
+              "sha256": "87528ea9622b61394fe8a854717c3f4fc9f53afa97568d87b7549c55e3d27a7b",
+              "record_count": 76110,
+              "transformed": false
+            }
+          },
+          "degradation": {
+            "logs": {
+              "dropped_records": 26297
+            }
+          },
+          "quality": {
+            "overall_status": "partial",
+            "reasons": [
+              "truncated_modality:traces",
+              "filtered_by_degradation:logs"
+            ],
+            "expected_reasons": [
+              "filtered_by_degradation:logs"
+            ],
+            "other_reasons": [
+              "truncated_modality:traces"
+            ],
+            "trace_count": 12852,
+            "span_count": 76110,
+            "missing_parent_relation_count": 0,
+            "log_correlation_ratio": null,
+            "runtimes_not_observed": {
+              "traces": [
+                "scheduler",
+                "scheduler-worker"
+              ],
+              "logs": [
+                "ai",
+                "ai-worker",
+                "course",
+                "gateway",
+                "identity",
+                "media",
+                "media-worker",
+                "notification",
+                "notification-worker",
+                "scheduler",
+                "scheduler-worker"
+              ]
+            }
+          },
+          "pipeline": {
+            "features": {
+              "ok": true,
+              "windows": 193,
+              "service_rows": 2123,
+              "edge_rows": 6948,
+              "queue_rows": 4632
+            },
+            "apply_baseline": {
+              "ok": true
+            },
+            "detector": {
+              "ok": true,
+              "detector": "fused",
+              "service_windows": 2123,
+              "no_data": 488,
+              "telemetry_silent": 0
+            }
+          }
+        }
+      },
+      "async_fallback": {
+        "checked": true,
+        "producer": {
+          "spans": 302,
+          "with_message_id": 0
+        },
+        "consumer": {
+          "spans": 302,
+          "with_message_id": 302
+        },
+        "logs_with_message_id": 0,
+        "feasible": false
+      }
+    }
+  },
+  "finished_at": "2026-12-01T08:20:46.683257Z"
+}
