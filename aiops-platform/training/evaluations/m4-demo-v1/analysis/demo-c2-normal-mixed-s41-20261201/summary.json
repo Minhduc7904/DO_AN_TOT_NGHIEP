@@ -1,0 +1,53 @@
+{
+  "run_id": "demo-c2-normal-mixed-s41-20261201",
+  "incidents": [
+    {
+      "incident_id": "inc-55ea9908815df57d",
+      "detected_at": "2026-12-01T12:00:10Z",
+      "symptom_service": "course",
+      "verdict": "ranked",
+      "top3": [
+        {
+          "rank": 1,
+          "service": "course",
+          "score": 0.766666667,
+          "mechanism": "dependency_latency",
+          "evidence": [
+            "service.latency_p95 tại course: 2.299 (z 228), bắt đầu 2026-12-01T11:58:45Z",
+            "800 span CLIENT chậm của course (course-postgres) trong 345 trace; chậm nhất 2451 ms"
+          ]
+        },
+        {
+          "rank": 2,
+          "service": "identity",
+          "score": 0.002816688,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của identity trong cửa sổ đều dưới ngưỡng; lớn nhất edge.duration_p95 tại gateway|gateway-identity (z 1.75)"
+          ]
+        },
+        {
+          "rank": 3,
+          "service": "media",
+          "score": 0.00126184,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của media trong cửa sổ đều dưới ngưỡng; lớn nhất edge.duration_p95 tại media|media-postgres (z 0.575)"
+          ]
+        }
+      ],
+      "top1_by_method": {
+        "rca-engine": "course",
+        "max-anomaly": "course",
+        "earliest-anomaly": "course",
+        "static-threshold": "course",
+        "graph-aware-simple": "course",
+        "base-manual-auto": "course",
+        "simplerca": "course",
+        "baro": "course"
+      }
+    }
+  ],
+  "quality_status": "pass",
+  "unavailable_modalities": []
+}

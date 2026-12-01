@@ -80,6 +80,25 @@ setsid nohup aiops-platform/experiments/specs/m4-demo/run-demo.sh > m4-demo.log 
 - Kết quả pipeline (`pipeline-manifest.json`, `summary.*`, `RcaIncidentResult`; không chép Parquet) vào `aiops-platform/training/evaluations/m4-demo-v1/`.
 - Đối chiếu số trace/series/log giữa export của pipeline và của runner; đối chiếu offline với `RunGroundTruth` bằng lệnh của gói `evaluation`.
 
-## 9. Kết quả thực hiện
+## 9. Kết quả thực hiện (01/12/2026)
 
-Ghi sau khi chạy: thời điểm từng bước, phiên bản, image ID, lỗi gặp phải và cách xử lý.
+Checklist commit `46b4ff2` lúc 11:24:32 UTC (18:24 giờ Việt Nam), trước run demo đầu tiên (11:40:09 UTC). Agent thực hiện theo ủy quyền của Bách; Bách cho phép dừng service không thuộc đồ án.
+
+| Bước | Thời điểm (UTC) | Kết quả |
+| --- | --- | --- |
+| 1. Chuẩn bị máy | trước 11:24 | Cổng 3000 bị dev server Next.js của dự án khác chiếm (k6 luôn gọi `127.0.0.1:3000`); dừng nó, một service Node khác ở cổng 3092 và hai container Postgres/Redis của dự án khác. RAM khả dụng 7,1 GB → 8,6 GB, swap 3,2 GB → 1,5 GB. Docker 29.10.1, Compose v5.3.0, Node v22.22.0, pnpm 11.19.0 (Corepack trong `lms/`), uv 0.12.5 |
+| 2. Clone sạch | 11:24:43 | `~/DATN/m4-clean-20261201`, commit `46b4ff2`, `git status` rỗng; `.env` chép từ `.env.example`, không sửa |
+| 3. Dữ liệu không commit | 11:24:48 | Kế hoạch `moodle-normal-mixed-k4-v1.json`, sha256 `471ef74a…` khớp |
+| 4. Dependency | 11:24:52–11:24:54 | `pnpm install --frozen-lockfile`, `uv sync --frozen --group baro` đạt |
+| 5. Image | 11:25:01–11:39:50 | 7 image service build `--no-cache` (60–77 s mỗi image). Sau đó thấy image 4 worker (ngày 19/11) và 5 image observability (ngày 23/10) chưa được build lại vì vòng lặp của README chỉ có 7 service; build thêm cả 9 `--no-cache`. Cả 16 image tự build mang ngày 01/12/2026; image bên thứ ba ghim theo tag |
+| 6. Config đã freeze | 11:39:55 | `tests/test_pipeline.py`, `tests/test_rca_candidates_v2.py` đạt; `analyze` kiểm thêm sha256 config ghim ở mỗi run |
+| 7. Chạy | 11:40:09–16:52:17 | 4 run tuần tự, mỗi run `completed`, gate thực thi `pass`, ground truth `valid`, `verify-raw-ground-truth` đạt, `analyze` thoát 0 (chi tiết ở [pilot report](../architecture/rca-mvp-pilot-report-v1.md)) |
+| 8. Sau khi chạy | 16:52– | 8 dòng ledger chép vào repo; kết quả ở `aiops-platform/training/evaluations/m4-demo-v1/` |
+
+Lỗi gặp phải và cách xử lý:
+
+- **Cổng 3000 bị chiếm** (bước 1): dừng service không thuộc đồ án theo cho phép của Bách; không đổi code runner.
+- **Vòng build của README bỏ sót 9 image** (bước 5): build thêm; lần sau build mọi service có `build` trong `compose.full.yaml` + `compose.faults.yaml`.
+- **`code_dirty = true` trong ledger cả 4 run:** log `m4-demo.log` của bước 7 ghi ở gốc clone nên `git status` không rỗng. `diff_sha256` = null ở cả 4 run (không file được theo dõi nào khác commit); code đúng `46b4ff2`. Lần sau ghi log ra ngoài clone.
+- **Đối chiếu offline lần đầu không thấy prediction:** `evaluate-demo.sh` (viết sau checklist) xóa `manifest.json` của result store khi gom prediction, harness báo `prediction_not_in_manifest`; sửa script, chạy lại. Không ảnh hưởng run hay pipeline.
+- Trước khi chạy: `analyze` dùng timeout 15 s mặc định của export (runner dùng 60 s), đã thêm `--export-timeout-seconds` (mặc định 60) trong chính commit `46b4ff2`.

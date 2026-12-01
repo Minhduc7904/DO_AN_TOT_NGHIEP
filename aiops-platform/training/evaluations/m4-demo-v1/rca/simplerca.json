@@ -1,0 +1,1301 @@
+{
+  "schema": "rca-evaluation-artifact.v1",
+  "evaluation_artifact_id": "rca-eval-f458f5d00485d0b3",
+  "protocol_version": "evaluation-protocol-v1",
+  "evaluation_config_version": "rca-evaluation.v1",
+  "rca_result_schema_version": "0",
+  "candidate_set_version": "service-candidates.v1",
+  "generated_at": "2026-12-01T16:52:54.610137Z",
+  "dataset_id": null,
+  "split": null,
+  "final_test": false,
+  "analysis_variant_id": "simplerca",
+  "analyst_kind": "simplerca_baseline",
+  "model": {
+    "name": "simplerca",
+    "version": "1",
+    "config_ref": "simplerca.v1#simplerca:4415fbb61ad9"
+  },
+  "detector": "fused",
+  "summary": {
+    "coverage": {
+      "eligible_fault_runs": 4,
+      "matched_detected_runs": 4,
+      "rca_output_runs": 4,
+      "insufficient_evidence_runs": 0,
+      "rca_output_missing_runs": 0,
+      "diagnostic_only_runs": 0,
+      "rca_evaluable_runs": 4,
+      "rca_coverage": 1.0
+    },
+    "conditional": {
+      "n": 4,
+      "top1": 0.5,
+      "top3": 0.75,
+      "mrr": 0.675,
+      "average_rank": 2.25,
+      "top1_hits": 2,
+      "top3_hits": 3
+    },
+    "end_to_end": {
+      "n": 4,
+      "top1": 0.5,
+      "top3": 0.75,
+      "mrr": 0.675,
+      "top1_hits": 2,
+      "top3_hits": 3,
+      "average_rank": null,
+      "average_rank_note": "Chỉ có conditional (mục 18.6)"
+    },
+    "owner_level": {
+      "n": 4,
+      "top1": 0.5,
+      "top3": 1.0,
+      "mrr": 0.7083333333333334,
+      "average_rank": 1.75,
+      "top1_hits": 2,
+      "top3_hits": 4,
+      "role": "diagnostic"
+    },
+    "mechanism_match": {
+      "n": 0,
+      "matches": 0,
+      "role": "diagnostic"
+    },
+    "per_case": {
+      "C2": {
+        "coverage": {
+          "eligible_fault_runs": 1,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "average_rank": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1
+        },
+        "end_to_end": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "average_rank": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 1,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          0
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C3": {
+        "coverage": {
+          "eligible_fault_runs": 1,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.2,
+          "average_rank": 5.0,
+          "top1_hits": 0,
+          "top3_hits": 0
+        },
+        "end_to_end": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.2,
+          "top1_hits": 0,
+          "top3_hits": 0,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.3333333333333333,
+          "average_rank": 3.0,
+          "top1_hits": 0,
+          "top3_hits": 1,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 1,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          0
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C4": {
+        "coverage": {
+          "eligible_fault_runs": 1,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "average_rank": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1
+        },
+        "end_to_end": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "average_rank": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 1,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          0
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C6": {
+        "coverage": {
+          "eligible_fault_runs": 1,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.5,
+          "average_rank": 2.0,
+          "top1_hits": 0,
+          "top3_hits": 1
+        },
+        "end_to_end": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.5,
+          "top1_hits": 0,
+          "top3_hits": 1,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.5,
+          "average_rank": 2.0,
+          "top1_hits": 0,
+          "top3_hits": 1,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 1,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          0
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      }
+    },
+    "n_runs": 4,
+    "n_fault_runs": 4,
+    "n_healthy_runs": 0,
+    "excluded_count": 0,
+    "diagnostic_only_count": 0,
+    "excluded_by_reason": {},
+    "diagnostic_only_by_reason": {},
+    "cases": [
+      "C2",
+      "C3",
+      "C4",
+      "C6"
+    ],
+    "diagnosis_cost": {}
+  },
+  "references": {
+    "constant_ranking_reference": {
+      "ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "coverage": {
+        "eligible_fault_runs": 4,
+        "matched_detected_runs": 4,
+        "rca_output_runs": 4,
+        "insufficient_evidence_runs": 0,
+        "rca_output_missing_runs": 0,
+        "diagnostic_only_runs": 0,
+        "rca_evaluable_runs": 4,
+        "rca_coverage": 1.0
+      },
+      "conditional": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.75,
+        "mrr": 0.4861111111111111,
+        "average_rank": 3.75,
+        "top1_hits": 1,
+        "top3_hits": 3
+      },
+      "end_to_end": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.75,
+        "mrr": 0.4861111111111111,
+        "top1_hits": 1,
+        "top3_hits": 3,
+        "average_rank": null,
+        "average_rank_note": "Chỉ có conditional (mục 18.6)"
+      },
+      "owner_level": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.75,
+        "mrr": 0.5,
+        "average_rank": 3.0,
+        "top1_hits": 1,
+        "top3_hits": 3,
+        "role": "diagnostic"
+      },
+      "mechanism_match": {
+        "n": 0,
+        "matches": 0,
+        "role": "diagnostic"
+      },
+      "per_case": {
+        "C2": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "average_rank": 2.0,
+            "top1_hits": 0,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "average_rank": 2.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C3": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111,
+            "average_rank": 9.0,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666,
+            "average_rank": 6.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C4": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "average_rank": 3.0,
+            "top1_hits": 0,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "average_rank": 3.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C6": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "average_rank": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "average_rank": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        }
+      }
+    },
+    "random_ranking_reference": {
+      "seed": 20261130,
+      "coverage": {
+        "eligible_fault_runs": 4,
+        "matched_detected_runs": 4,
+        "rca_output_runs": 4,
+        "insufficient_evidence_runs": 0,
+        "rca_output_missing_runs": 0,
+        "diagnostic_only_runs": 0,
+        "rca_evaluable_runs": 4,
+        "rca_coverage": 1.0
+      },
+      "conditional": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.5,
+        "mrr": 0.4,
+        "average_rank": 5.0,
+        "top1_hits": 1,
+        "top3_hits": 2
+      },
+      "end_to_end": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.5,
+        "mrr": 0.4,
+        "top1_hits": 1,
+        "top3_hits": 2,
+        "average_rank": null,
+        "average_rank_note": "Chỉ có conditional (mục 18.6)"
+      },
+      "owner_level": {
+        "n": 4,
+        "top1": 0.25,
+        "top3": 0.75,
+        "mrr": 0.4583333333333333,
+        "average_rank": 3.25,
+        "top1_hits": 1,
+        "top3_hits": 3,
+        "role": "diagnostic"
+      },
+      "mechanism_match": {
+        "n": 0,
+        "matches": 0,
+        "role": "diagnostic"
+      },
+      "per_case": {
+        "C2": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1,
+            "average_rank": 10.0,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666,
+            "average_rank": 6.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C3": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "average_rank": 3.0,
+            "top1_hits": 0,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "average_rank": 3.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C4": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666,
+            "average_rank": 6.0,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333,
+            "average_rank": 3.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C6": {
+          "coverage": {
+            "eligible_fault_runs": 1,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "average_rank": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "average_rank": 1.0,
+            "top1_hits": 1,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        }
+      },
+      "expectation": {
+        "top1": 0.1,
+        "top3": 0.3,
+        "mrr": 0.2928968253968254,
+        "average_rank": 5.5
+      }
+    }
+  },
+  "statistics": {
+    "status": "not_computed",
+    "reason": "CI chỉ tính trên split test (final_test); validation chỉ báo số đếm"
+  },
+  "runs": [
+    {
+      "run_id": "demo-c2-normal-mixed-s41-20261201",
+      "slot_id": null,
+      "split": "pilot",
+      "scenario_id": "C2",
+      "case_id": "C2",
+      "case_verification_status": "succeeded",
+      "repeat_index": 0,
+      "analysis_variant_id": "simplerca",
+      "analyst_kind": "simplerca_baseline",
+      "matched_incident_id": "inc-55ea9908815df57d",
+      "detected": true,
+      "ground_truth_service": "course",
+      "ground_truth_owner": "course",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "simplerca.v1#simplerca:4415fbb61ad9",
+        "graph_ref": null,
+        "inputs": {
+          "features_manifest_sha256": "6f0b82e9632878c3c8ff826600d4bde4cebbf04a2ff3e40e4af085efc186143e",
+          "features_sha256": {
+            "edge_windows": "831da4700d6e05c3f35b128f7019746d2bd5c150fab3cae4bd0d5d8d772fea4e",
+            "queue_windows": "90d2d188d036fb47d08e06766bda89bf5afe39c3364f1d53cec854d158865a89",
+            "service_windows": "1f3254431610f27c74167bb414cf91c38bb9eafb1510e74fa73dc47283495a60"
+          },
+          "incident_record_sha256": "7e7e7c864e8453084ec2eb80d8bf38bcdf85e2d484c5516928070883ac0fd95e",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "d9989a85759d1d7d95d75e5e0f98fd04895eb18c667ed1a3b9e623e829685925",
+              "metrics": "bce4631d4b42e6691785925e3e7ffc00be648ea4911299c12d89bc88c079bb8e",
+              "traces": "43a4c4723a0ff3d002f4309332a40f956a16db3ff9553dc4fbb4cfece470360a"
+            },
+            "manifest_sha256": "fdbad0cf5cc400fd2031ff86470d923e86b6b2152355720e43b661382bbb9d0a",
+            "run_id": "demo-c2-normal-mixed-s41-20261201"
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "rca_config_sha256": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50"
+        },
+        "name": "simplerca",
+        "parameters": {
+          "feature_window_s": 30,
+          "k_sigma": 2.0,
+          "log_keywords": [
+            "error",
+            "exception",
+            "fail",
+            "timeout"
+          ],
+          "log_threshold": 1,
+          "lookback_seconds": 60.0,
+          "m": 3.0,
+          "metric_rule": "either",
+          "min_reference_seconds": 60.0,
+          "min_trace_spans": 5,
+          "noise_filter_version": "noise.v1",
+          "reference_seconds": 600.0
+        },
+        "reference": {
+          "end": "2026-12-01T11:58:00Z",
+          "seconds": 600.0,
+          "start": "2026-12-01T11:48:00Z",
+          "truncated": false
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-01T11:58:00Z",
+        "end": "2026-12-01T12:00:10Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "course",
+        "media",
+        "media-worker",
+        "identity",
+        "notification",
+        "notification-worker",
+        "ai-worker",
+        "ai",
+        "scheduler",
+        "scheduler-worker"
+      ],
+      "evidence_count": 25,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 1,
+      "rca_evaluable": true,
+      "conditional_top1_hit": true,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 1.0,
+      "end_to_end_top1_hit": true,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 1.0,
+      "owner_level_top1_hit": true,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "../experiments/runs/demo-c2-normal-mixed-s41-20261201/run-manifest.json",
+          "sha256": "e98c2226774d02c1188bec97ec7462b7ab5eaec2775811a3d40a5dfc041ad8e9"
+        },
+        "run_ground_truth_ref": {
+          "path": "../experiments/runs/demo-c2-normal-mixed-s41-20261201/ground-truth.json",
+          "sha256": "d1577e8161554a7221cb0405183078163f00e902e689f20eed4bb3cb09ddf99b"
+        },
+        "incident_artifact_ref": {
+          "path": "results/pipeline/demo-c2-normal-mixed-s41-20261201/m4-demo/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "7e7e7c864e8453084ec2eb80d8bf38bcdf85e2d484c5516928070883ac0fd95e"
+        },
+        "prediction_artifact_ref": {
+          "path": "evaluations/m4-demo-v1/predictions/simplerca/demo-c2-normal-mixed-s41-20261201/inc-55ea9908815df57d.json",
+          "sha256": "d543925370e3dc732f7e9cc93ef0cf15ea7d27dd84f84ef0db220e4f64d97452"
+        }
+      }
+    },
+    {
+      "run_id": "demo-c3-normal-mixed-s41-20261201",
+      "slot_id": null,
+      "split": "pilot",
+      "scenario_id": "C3",
+      "case_id": "C3",
+      "case_verification_status": "succeeded",
+      "repeat_index": 0,
+      "analysis_variant_id": "simplerca",
+      "analyst_kind": "simplerca_baseline",
+      "matched_incident_id": "inc-bc58d2ba47d5394f",
+      "detected": true,
+      "ground_truth_service": "ai",
+      "ground_truth_owner": "ai",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "simplerca.v1#simplerca:4415fbb61ad9",
+        "graph_ref": null,
+        "inputs": {
+          "features_manifest_sha256": "b6142b48563b6dc500ff7dcf6474c3388bdb8872fb413ce2144ee0d58b2c1c0f",
+          "features_sha256": {
+            "edge_windows": "55f150917330c70b0457796368c081372fa01c879a06cfbfdea7aa0bb4169c8e",
+            "queue_windows": "82e1255698c396be8ba8780a5c6978fb584391a77bfe2557ff5d09aedfc98b1a",
+            "service_windows": "f499912bcf668c3035c3770ed6b5a97f42ac77510e88c57e448d9fcf170d1ab1"
+          },
+          "incident_record_sha256": "a47f87517425535d4c884d9dd7f71821a50af8c6e012464d7a327ff5afa03e1e",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "658aa39c117deaaa4020d83f2fb8f6c6ee80f9b4e842fa3e77d6385b61da47ed",
+              "metrics": "33114442da0296403cd35c8c1d726f66a650c5cb6b4f7e7cc218efd72919f405",
+              "traces": "75fa2ffbe0a33857565b0c257595d260da1fa80d68b20d5ce37a5f8bfd02c4ae"
+            },
+            "manifest_sha256": "bc22f2e6d5533c6da30866267d342b540e44c5b5154c107fe5347c16ab4487f7",
+            "run_id": "demo-c3-normal-mixed-s41-20261201"
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "rca_config_sha256": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50"
+        },
+        "name": "simplerca",
+        "parameters": {
+          "feature_window_s": 30,
+          "k_sigma": 2.0,
+          "log_keywords": [
+            "error",
+            "exception",
+            "fail",
+            "timeout"
+          ],
+          "log_threshold": 1,
+          "lookback_seconds": 60.0,
+          "m": 3.0,
+          "metric_rule": "either",
+          "min_reference_seconds": 60.0,
+          "min_trace_spans": 5,
+          "noise_filter_version": "noise.v1",
+          "reference_seconds": 600.0
+        },
+        "reference": {
+          "end": "2026-12-01T13:21:45Z",
+          "seconds": 600.0,
+          "start": "2026-12-01T13:11:45Z",
+          "truncated": false
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-01T13:21:45Z",
+        "end": "2026-12-01T13:24:10Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "media",
+        "course",
+        "media-worker",
+        "ai-worker",
+        "ai",
+        "notification-worker",
+        "scheduler-worker",
+        "identity",
+        "scheduler",
+        "notification"
+      ],
+      "evidence_count": 23,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 5,
+      "rca_evaluable": true,
+      "conditional_top1_hit": false,
+      "conditional_top3_hit": false,
+      "conditional_reciprocal_rank": 0.2,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.2,
+      "owner_level_top1_hit": false,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "../experiments/runs/demo-c3-normal-mixed-s41-20261201/run-manifest.json",
+          "sha256": "7385265415a49368cac28e8153d4b31976530724e114ba86dcbd8363b51b7279"
+        },
+        "run_ground_truth_ref": {
+          "path": "../experiments/runs/demo-c3-normal-mixed-s41-20261201/ground-truth.json",
+          "sha256": "b9b9eb208fba64a56c5b40c00f09bf4e57ef15bdb7cff79cd20e2af107e29fa8"
+        },
+        "incident_artifact_ref": {
+          "path": "results/pipeline/demo-c3-normal-mixed-s41-20261201/m4-demo/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "a47f87517425535d4c884d9dd7f71821a50af8c6e012464d7a327ff5afa03e1e"
+        },
+        "prediction_artifact_ref": {
+          "path": "evaluations/m4-demo-v1/predictions/simplerca/demo-c3-normal-mixed-s41-20261201/inc-bc58d2ba47d5394f.json",
+          "sha256": "31a8889b35093c471efda02c76462f03014d092d39b1c26c17609769463397e9"
+        }
+      }
+    },
+    {
+      "run_id": "demo-c4-normal-mixed-s41-20261201",
+      "slot_id": null,
+      "split": "pilot",
+      "scenario_id": "C4",
+      "case_id": "C4",
+      "case_verification_status": "succeeded",
+      "repeat_index": 0,
+      "analysis_variant_id": "simplerca",
+      "analyst_kind": "simplerca_baseline",
+      "matched_incident_id": "inc-d80fed24ddcd16d3",
+      "detected": true,
+      "ground_truth_service": "media",
+      "ground_truth_owner": "media",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "simplerca.v1#simplerca:4415fbb61ad9",
+        "graph_ref": null,
+        "inputs": {
+          "features_manifest_sha256": "9341cf2d2435b16ef2488a81abb7e6e576c3d8ea69c4b068976ec559a376f471",
+          "features_sha256": {
+            "edge_windows": "e3b148d0eaf0a26bebcead82e9d6d3a881d286594dd5a5e823d70fccb3befb80",
+            "queue_windows": "0349f91647ca888e41c7e979cded382e50121655581975eb3c576944ded07e9f",
+            "service_windows": "1e3e5e5de2858d0f04d08b333b0da6b803da762c29a7b9d31243085ddfabbe59"
+          },
+          "incident_record_sha256": "fcc6b9c7b0c677f70d25f17a3ba1b55a6be563eb34ee8861486fb752acc8fb79",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "097a1b6ed1ee274ab558bb18729bbe2c4735e93287bb3b81fc91a4fcdbec2506",
+              "metrics": "3b597b653913c63f336759981f8d7c7fa2900726ab1ebfec25dacf3b86c25c72",
+              "traces": "341f57f4e31241b4871cd8dd20814dba1343b38e63fd5def6425ec5f9f29cd6d"
+            },
+            "manifest_sha256": "0cf2d4f83413345ddf3b10756cb68027c8fca2109e46276c2c131599a8f79e02",
+            "run_id": "demo-c4-normal-mixed-s41-20261201"
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "rca_config_sha256": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50"
+        },
+        "name": "simplerca",
+        "parameters": {
+          "feature_window_s": 30,
+          "k_sigma": 2.0,
+          "log_keywords": [
+            "error",
+            "exception",
+            "fail",
+            "timeout"
+          ],
+          "log_threshold": 1,
+          "lookback_seconds": 60.0,
+          "m": 3.0,
+          "metric_rule": "either",
+          "min_reference_seconds": 60.0,
+          "min_trace_spans": 5,
+          "noise_filter_version": "noise.v1",
+          "reference_seconds": 600.0
+        },
+        "reference": {
+          "end": "2026-12-01T14:36:00Z",
+          "seconds": 600.0,
+          "start": "2026-12-01T14:26:00Z",
+          "truncated": false
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-01T14:36:00Z",
+        "end": "2026-12-01T14:38:10Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "media",
+        "media-worker",
+        "ai-worker",
+        "identity",
+        "course",
+        "notification",
+        "notification-worker",
+        "ai",
+        "scheduler-worker",
+        "scheduler"
+      ],
+      "evidence_count": 24,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 1,
+      "rca_evaluable": true,
+      "conditional_top1_hit": true,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 1.0,
+      "end_to_end_top1_hit": true,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 1.0,
+      "owner_level_top1_hit": true,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "../experiments/runs/demo-c4-normal-mixed-s41-20261201/run-manifest.json",
+          "sha256": "6a3d5da9e80ef370ede790c516a3c2a1e9b1d501a5ff733c75eda3492630daff"
+        },
+        "run_ground_truth_ref": {
+          "path": "../experiments/runs/demo-c4-normal-mixed-s41-20261201/ground-truth.json",
+          "sha256": "472f24b4771fc76ffdfc885692b97c472089a242cc5829f869054ae4aacc001a"
+        },
+        "incident_artifact_ref": {
+          "path": "results/pipeline/demo-c4-normal-mixed-s41-20261201/m4-demo/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "fcc6b9c7b0c677f70d25f17a3ba1b55a6be563eb34ee8861486fb752acc8fb79"
+        },
+        "prediction_artifact_ref": {
+          "path": "evaluations/m4-demo-v1/predictions/simplerca/demo-c4-normal-mixed-s41-20261201/inc-d80fed24ddcd16d3.json",
+          "sha256": "2587495b768d995fb6f340f3e924d9083da4efda257088624670978ecb58e5f4"
+        }
+      }
+    },
+    {
+      "run_id": "demo-c6-normal-mixed-s41-20261201",
+      "slot_id": null,
+      "split": "pilot",
+      "scenario_id": "C6",
+      "case_id": "C6",
+      "case_verification_status": "succeeded",
+      "repeat_index": 0,
+      "analysis_variant_id": "simplerca",
+      "analyst_kind": "simplerca_baseline",
+      "matched_incident_id": "inc-599dabcce096f8ca",
+      "detected": true,
+      "ground_truth_service": "identity",
+      "ground_truth_owner": "identity",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "simplerca.v1#simplerca:4415fbb61ad9",
+        "graph_ref": null,
+        "inputs": {
+          "features_manifest_sha256": "baebe94d5089a7785a42b84df4c114e58d4f5894c37f775af234c8fc757a4ca0",
+          "features_sha256": {
+            "edge_windows": "d7f69f35884445e4fe7463d9b66ea00beeaba747c3ee9015e8908cc7feabdac7",
+            "queue_windows": "9641961a1e8a4ee3d841434dfddaeed9aa142b88c7067bef802e5c91aa3aa26c",
+            "service_windows": "3484f006d6f119e684924cbb1536915ddcb6aed12f2b460e63216e7c15f2b867"
+          },
+          "incident_record_sha256": "e1cc45c7936f90917ab69f0d6437b43b461d45f8f77309e1478a4455371790dc",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "2ec20889275101dde0606f48b2a3a5a878edf1d07b1321fc2937122b27b6fd12",
+              "metrics": "e35395fc87473dedccbef26ce3d8a46b07955eb2453e9d4d1f1939fc7b053b2f",
+              "traces": "6feb6ce7b850974b1f9e8d40593cf77494946db31db8be4700f8df6c098860bd"
+            },
+            "manifest_sha256": "77f174924618ff40b2a829c5fd049a802f12e07abff187833e5f4527ff0a3efd",
+            "run_id": "demo-c6-normal-mixed-s41-20261201"
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "rca_config_sha256": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50"
+        },
+        "name": "simplerca",
+        "parameters": {
+          "feature_window_s": 30,
+          "k_sigma": 2.0,
+          "log_keywords": [
+            "error",
+            "exception",
+            "fail",
+            "timeout"
+          ],
+          "log_threshold": 1,
+          "lookback_seconds": 60.0,
+          "m": 3.0,
+          "metric_rule": "either",
+          "min_reference_seconds": 60.0,
+          "min_trace_spans": 5,
+          "noise_filter_version": "noise.v1",
+          "reference_seconds": 600.0
+        },
+        "reference": {
+          "end": "2026-12-01T15:53:15Z",
+          "seconds": 600.0,
+          "start": "2026-12-01T15:43:15Z",
+          "truncated": false
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-01T15:53:15Z",
+        "end": "2026-12-01T15:55:25Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "media",
+        "identity",
+        "media-worker",
+        "course",
+        "notification",
+        "ai",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai-worker"
+      ],
+      "evidence_count": 21,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 2,
+      "rca_evaluable": true,
+      "conditional_top1_hit": false,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 0.5,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 0.5,
+      "owner_level_top1_hit": false,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "../experiments/runs/demo-c6-normal-mixed-s41-20261201/run-manifest.json",
+          "sha256": "441bac56c9f40e789ee7f669c1a8c009abb212f58d65b8b1717c0da0c2d3ddbc"
+        },
+        "run_ground_truth_ref": {
+          "path": "../experiments/runs/demo-c6-normal-mixed-s41-20261201/ground-truth.json",
+          "sha256": "bd06fb49a9be7c17a58835dff2127d66a4c6d694f3052d2dd93c4a04fc04069e"
+        },
+        "incident_artifact_ref": {
+          "path": "results/pipeline/demo-c6-normal-mixed-s41-20261201/m4-demo/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "e1cc45c7936f90917ab69f0d6437b43b461d45f8f77309e1478a4455371790dc"
+        },
+        "prediction_artifact_ref": {
+          "path": "evaluations/m4-demo-v1/predictions/simplerca/demo-c6-normal-mixed-s41-20261201/inc-599dabcce096f8ca.json",
+          "sha256": "ca18c6615b7d3b16e5cde26e0f434f781c2d342ab336885ae3ec2ad0305639f7"
+        }
+      }
+    }
+  ],
+  "lineage": {
+    "detection_artifact": {
+      "path": "evaluations/m4-demo-v1/detection.json",
+      "sha256": "6468699c743416c9295ff38e3b3195f7ea1f83c0e08bfe544090c50e9a3e4576",
+      "evaluation_artifact_id": "det-eval-f398204c38fcae34",
+      "detector": "fused",
+      "detector_config_version": "detector-e1.v1",
+      "incident_config_version": "incident-e1.v1"
+    },
+    "evaluation_config": {
+      "path": "/home/maikhoabach/DATN/m4-clean-20261201/aiops-platform/training/configs/rca-evaluation-v1.json",
+      "sha256": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e",
+      "evaluation_config_version": "rca-evaluation.v1"
+    },
+    "candidates_config": {
+      "path": "/home/maikhoabach/DATN/m4-clean-20261201/aiops-platform/training/configs/service-candidates-v1.json",
+      "sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "candidate_set_version": "service-candidates.v1"
+    },
+    "predictions_root": "evaluations/m4-demo-v1/predictions/simplerca",
+    "analysis_code_commit": "46b4ff22bdc7423525ba9555ca10d624553a84a3",
+    "analysis_code_dirty": false,
+    "allow_dirty": false
+  }
+}

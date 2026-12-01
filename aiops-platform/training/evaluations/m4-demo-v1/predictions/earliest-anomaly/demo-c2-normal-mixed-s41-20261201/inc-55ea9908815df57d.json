@@ -1,0 +1,216 @@
+{
+  "created_at": "2026-12-01T12:55:05.897267Z",
+  "incident_id": "inc-55ea9908815df57d",
+  "model": {
+    "config_ref": "rca-baselines.v1#earliest-anomaly:8c76d8eb2699",
+    "detector": "fused",
+    "graph_ref": null,
+    "inputs": {
+      "anomalies": "anomalies-fused.parquet",
+      "anomalies_sha256": "e763cec2f6866949b10439176199d045b434a8b9211b8ec00faf36fc0f7fd1c2",
+      "incident_record_sha256": "7e7e7c864e8453084ec2eb80d8bf38bcdf85e2d484c5516928070883ac0fd95e"
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+      "graph_config_version": "graph.v1",
+      "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+      "owner_map_version": "owner-map.v1",
+      "rca_config_sha256": "e3e47128b00fd0d2f4a4f3fd85c0b08df037a871e57f4f5dce4b4861928c7d82"
+    },
+    "name": "earliest-anomaly",
+    "parameters": {
+      "lookback_seconds": 60.0
+    },
+    "version": "1"
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": "course",
+            "modality": "metrics"
+          },
+          "metric": "service.latency_p95",
+          "service": "course",
+          "summary": "service.latency_p95 tại course: điểm 68.54",
+          "window": {
+            "end": "2026-12-01T11:59:15Z",
+            "start": "2026-12-01T11:58:45Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": "gateway|gateway-course",
+            "modality": "metrics"
+          },
+          "metric": "edge.duration_p95",
+          "service": "gateway",
+          "summary": "edge.duration_p95 tại gateway|gateway-course: điểm 68.75",
+          "window": {
+            "end": "2026-12-01T11:59:15Z",
+            "start": "2026-12-01T11:58:45Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": "course",
+            "modality": "metrics"
+          },
+          "metric": "service.latency_p95",
+          "service": "course",
+          "summary": "service.latency_p95 tại course: điểm 74.62",
+          "window": {
+            "end": "2026-12-01T11:59:30Z",
+            "start": "2026-12-01T11:59:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 85.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": null
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "demo-c2-normal-mixed-s41-20261201",
+  "symptom": {
+    "first_seen": "2026-12-01T11:59:00Z",
+    "service": "course",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": {
+    "report": "quality-report.json",
+    "sha256": "c13d0689241b3998b9dd5031111d1917da5a31619308c047a5b1afdf5d00e37c",
+    "status": "pass"
+  },
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-12-01T12:00:10Z",
+    "start": "2026-12-01T11:58:00Z"
+  }
+}

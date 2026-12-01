@@ -1,0 +1,222 @@
+{
+  "created_at": "2026-12-01T16:51:57.152504Z",
+  "incident_id": "inc-599dabcce096f8ca",
+  "model": {
+    "config_ref": "rca-baselines.v1#graph-aware-simple:fee3b836b734",
+    "detector": "fused",
+    "graph_ref": "graph.v1/demo-c6-normal-mixed-s41-20261201/2026-12-01T15:45:25.000Z_2026-12-01T15:55:25.000Z@sha256:6504bab7ea0385519b5a06d1fb8e5e4eff430926ea364981098f6032f25d9dcc",
+    "inputs": {
+      "anomalies": "anomalies-fused.parquet",
+      "anomalies_sha256": "2b095f643577e3a15695dfa2eb59c06f37a08096b61631bd7e0ca4c28b4cfc51",
+      "incident_record_sha256": "e1cc45c7936f90917ab69f0d6437b43b461d45f8f77309e1478a4455371790dc"
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+      "graph_config_version": "graph.v1",
+      "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+      "owner_map_version": "owner-map.v1",
+      "rca_config_sha256": "e3e47128b00fd0d2f4a4f3fd85c0b08df037a871e57f4f5dce4b4861928c7d82"
+    },
+    "name": "graph-aware-simple",
+    "parameters": {
+      "edge_types": [
+        "sync"
+      ],
+      "graph_window_seconds": 600.0,
+      "lookback_seconds": 60.0,
+      "max_path_length": 2,
+      "propagation_weight": 0.5
+    },
+    "version": "1"
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": null,
+            "modality": "metrics"
+          },
+          "metric": "telemetry_silent",
+          "service": "identity",
+          "summary": "telemetry_silent tại identity: điểm im lặng",
+          "window": {
+            "end": "2026-12-01T15:55:00Z",
+            "start": "2026-12-01T15:54:30Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": null,
+            "modality": "metrics"
+          },
+          "metric": "telemetry_silent",
+          "service": "identity",
+          "summary": "telemetry_silent tại identity: điểm im lặng",
+          "window": {
+            "end": "2026-12-01T15:55:15Z",
+            "start": "2026-12-01T15:54:45Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "artifact": "anomalies-fused.parquet",
+            "detector": "fused",
+            "entity": "gateway|gateway-identity",
+            "modality": "metrics"
+          },
+          "metric": "edge.duration_p95",
+          "service": "gateway",
+          "summary": "edge.duration_p95 tại gateway|gateway-identity: điểm 397",
+          "window": {
+            "end": "2026-12-01T15:55:15Z",
+            "start": "2026-12-01T15:54:45Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 1.110148637
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": 0.110148637
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": 0.090604708
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": 0.0625
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": 0.0
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "demo-c6-normal-mixed-s41-20261201",
+  "symptom": {
+    "first_seen": "2026-12-01T15:54:15Z",
+    "service": "gateway",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": {
+    "report": "quality-report.json",
+    "sha256": "ce42483c31fd0ecb0a08089dd7ac69864c41633e31af52bbf572414947dbff19",
+    "status": "partial"
+  },
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-12-01T15:55:25Z",
+    "start": "2026-12-01T15:53:15Z"
+  }
+}

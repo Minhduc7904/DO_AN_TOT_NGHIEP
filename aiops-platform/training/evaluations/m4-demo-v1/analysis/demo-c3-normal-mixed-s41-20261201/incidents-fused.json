@@ -1,0 +1,222 @@
+{
+  "schema": "incident-record.v1",
+  "run_id": "demo-c3-normal-mixed-s41-20261201",
+  "detector": "fused",
+  "detector_config_version": "detector-e1.v1",
+  "incident_config_version": "incident-e1.v1",
+  "window_seconds": 30,
+  "persistence_windows": 4,
+  "step_seconds": 15,
+  "threshold": 1.769109848484799,
+  "available_after_s": 10.0,
+  "incident_config": {
+    "incident_config_version": "incident-e1.v1",
+    "persistence_windows": 4,
+    "recovery_windows": 3,
+    "merge_gap_seconds": 300.0,
+    "correlation_window_seconds": 300.0,
+    "max_chain_gap_seconds": 120.0
+  },
+  "lineage": {
+    "anomalies_sha256": "9eb958dc26689412338cb8a31800c97ec5d35bfe8e312bde9a4428afa6def0c0",
+    "anomalies_manifest_sha256": "6c2a058d12448bdfce7a4cc899f8c93f6f7c7842248e0d12b524bc78d9848957",
+    "incident_config_file_sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "incident_config_sha256": "94f522cd34980ca21af3a003b26a5d4acb9e48c8db96ca9229334d213d61731c",
+    "detector_config_sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "model_sha256": null,
+    "threshold": 1.769109848484799,
+    "features_manifest_sha256": "b6142b48563b6dc500ff7dcf6474c3388bdb8872fb413ce2144ee0d58b2c1c0f",
+    "feature_config_version": "feature.v1",
+    "noise_filter_version": "noise.v1",
+    "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "baseline_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "model_fit_runs": null
+  },
+  "counts": {
+    "incidents": 1,
+    "episodes": 2,
+    "windows": 2145
+  },
+  "incidents": [
+    {
+      "incident_id": "inc-bc58d2ba47d5394f",
+      "detected_at": "2026-12-01T13:24:10Z",
+      "estimated_start_time": "2026-12-01T13:22:45Z",
+      "resolved_at": "2026-12-01T13:31:10Z",
+      "open_at_run_end": false,
+      "duration_s": 420.0,
+      "affected_services": [
+        "ai-worker"
+      ],
+      "first_symptom": {
+        "service": "ai-worker",
+        "signal": "edge.duration_p95",
+        "entity": "ai-worker|ai-llm-provider",
+        "evidence_key": "edge.duration_p95@ai-worker|ai-llm-provider",
+        "window_start": "2026-12-01T13:22:30Z",
+        "window_end": "2026-12-01T13:23:00Z",
+        "score": 499.76249999999993,
+        "reason": "threshold"
+      },
+      "trigger_reason": "4 cửa sổ vượt liên tiếp ở ai-worker (threshold: edge.duration_p95@ai-worker|ai-llm-provider)",
+      "peak_score": 499.76249999999993,
+      "peak_score_infinite": false,
+      "episodes": [
+        {
+          "service": "ai-worker",
+          "evidence_key": "edge.duration_p95@ai-worker|ai-llm-provider",
+          "opened_at": "2026-12-01T13:24:10Z",
+          "estimated_start_time": "2026-12-01T13:22:45Z",
+          "resolved_at": "2026-12-01T13:24:55Z"
+        },
+        {
+          "service": "ai-worker",
+          "evidence_key": "edge.duration_p95@ai-worker|ai-llm-provider",
+          "opened_at": "2026-12-01T13:26:55Z",
+          "estimated_start_time": "2026-12-01T13:25:00Z",
+          "resolved_at": "2026-12-01T13:31:10Z"
+        }
+      ],
+      "timeline": [
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-llm-provider",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:23:10Z",
+          "window_start": "2026-12-01T13:22:30Z",
+          "window_end": "2026-12-01T13:23:00Z",
+          "score": 499.76249999999993
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-llm-provider",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:24:10Z",
+          "window_start": "2026-12-01T13:23:30Z",
+          "window_end": "2026-12-01T13:24:00Z",
+          "score": 499.76249999999993
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.log_error_rate",
+          "entity": "ai-worker",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:24:25Z",
+          "window_start": "2026-12-01T13:23:45Z",
+          "window_end": "2026-12-01T13:24:15Z",
+          "score": 0.0
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "queue.messages_unacked",
+          "entity": "ai-worker|ai-worker--run-ai-job-v1",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:24:55Z",
+          "window_start": "2026-12-01T13:24:15Z",
+          "window_end": "2026-12-01T13:24:45Z",
+          "score": 0.3333333333333333
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-llm-provider",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:25:25Z",
+          "window_start": "2026-12-01T13:24:45Z",
+          "window_end": "2026-12-01T13:25:15Z",
+          "score": 333.17499999999995
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-llm-provider",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:26:55Z",
+          "window_start": "2026-12-01T13:26:15Z",
+          "window_end": "2026-12-01T13:26:45Z",
+          "score": 333.17499999999995
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "queue.messages_unacked",
+          "entity": "ai-worker|ai-worker--run-ai-job-v1",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:27:10Z",
+          "window_start": "2026-12-01T13:26:30Z",
+          "window_end": "2026-12-01T13:27:00Z",
+          "score": 0.6666666666666666
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-llm-provider",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:27:25Z",
+          "window_start": "2026-12-01T13:26:45Z",
+          "window_end": "2026-12-01T13:27:15Z",
+          "score": 333.17499999999995
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "queue.messages_unacked",
+          "entity": "ai-worker|ai-worker--run-ai-job-v1",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:29:55Z",
+          "window_start": "2026-12-01T13:29:15Z",
+          "window_end": "2026-12-01T13:29:45Z",
+          "score": 0.3333333333333333
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-llm-provider",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:30:10Z",
+          "window_start": "2026-12-01T13:29:30Z",
+          "window_end": "2026-12-01T13:30:00Z",
+          "score": 333.17499999999995
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.log_error_rate",
+          "entity": "ai-worker",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:30:40Z",
+          "window_start": "2026-12-01T13:30:00Z",
+          "window_end": "2026-12-01T13:30:30Z",
+          "score": 0.0
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.log_error_rate",
+          "entity": "ai-worker",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-01T13:31:10Z",
+          "window_start": "2026-12-01T13:30:30Z",
+          "window_end": "2026-12-01T13:31:00Z",
+          "score": 0.0
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-12-01T14:17:35.138788Z"
+}

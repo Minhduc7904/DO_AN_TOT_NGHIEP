@@ -1,0 +1,237 @@
+{
+  "created_at": "2026-12-01T12:55:05.897267Z",
+  "incident_id": "inc-55ea9908815df57d",
+  "model": {
+    "config_ref": "base-manual-auto.v1#base-manual-auto:1e28c5650586",
+    "graph_ref": null,
+    "inputs": {
+      "incident_record_sha256": "7e7e7c864e8453084ec2eb80d8bf38bcdf85e2d484c5516928070883ac0fd95e",
+      "telemetry": {
+        "files_sha256": {
+          "logs": "d9989a85759d1d7d95d75e5e0f98fd04895eb18c667ed1a3b9e623e829685925",
+          "metrics": "bce4631d4b42e6691785925e3e7ffc00be648ea4911299c12d89bc88c079bb8e",
+          "traces": "43a4c4723a0ff3d002f4309332a40f956a16db3ff9553dc4fbb4cfece470360a"
+        },
+        "manifest_sha256": "fdbad0cf5cc400fd2031ff86470d923e86b6b2152355720e43b661382bbb9d0a",
+        "run_id": "demo-c2-normal-mixed-s41-20261201"
+      }
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+      "owner_map_version": "owner-map.v1",
+      "rca_config_sha256": "9ab0f69048999d06063b2eeb5672dffb59ac894779fc84143f9a226ce25da570"
+    },
+    "name": "base-manual-auto",
+    "parameters": {
+      "artifact_counting": "manual-artifacts.v1",
+      "confirm_votes": 3,
+      "dominant_fraction": 0.5,
+      "lookback_seconds": 60.0,
+      "max_traces": 10,
+      "slow_threshold_ms": 1000.0
+    },
+    "version": "1"
+  },
+  "operation_log": {
+    "N_log_query": 0,
+    "N_metric_query": 2,
+    "N_trace": 3,
+    "artifact_counting": "manual-artifacts.v1",
+    "fallback_dashboard": false,
+    "fallback_metric": null,
+    "steps": [
+      {
+        "index": 1,
+        "kind": "metric_query",
+        "leader_after": null,
+        "ref": "red:error_ratio_by_service"
+      },
+      {
+        "index": 2,
+        "kind": "metric_query",
+        "leader_after": null,
+        "ref": "red:latency_p95_by_service"
+      },
+      {
+        "index": 3,
+        "kind": "trace",
+        "leader_after": "course",
+        "ref": "7444983068f57088711372db54ab7e9a"
+      },
+      {
+        "index": 4,
+        "kind": "trace",
+        "leader_after": "course",
+        "ref": "75ddff26f1417f1a026fed0dca305272"
+      },
+      {
+        "index": 5,
+        "kind": "trace",
+        "leader_after": "course",
+        "ref": "6bb8a26812c8bfbd779a281d45db8441"
+      }
+    ],
+    "votes": {
+      "course": 3
+    }
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [
+        {
+          "kind": "trace",
+          "service": "course",
+          "span_id": "a7f8ef9f12718a81",
+          "summary": "course-postgres quiz.create: unset, 2451 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "7444983068f57088711372db54ab7e9a"
+        },
+        {
+          "kind": "trace",
+          "service": "course",
+          "span_id": "e282d688938231b1",
+          "summary": "course-postgres quiz.update: unset, 1212 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "75ddff26f1417f1a026fed0dca305272"
+        },
+        {
+          "kind": "trace",
+          "service": "gateway",
+          "span_id": "7d3af69e59f27ec2",
+          "summary": "gateway-course PUT: unset, 1872 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "6bb8a26812c8bfbd779a281d45db8441"
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 3.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": 0.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": null
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "demo-c2-normal-mixed-s41-20261201",
+  "symptom": {
+    "first_seen": "2026-12-01T11:59:00Z",
+    "service": "course",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": null,
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-12-01T12:00:10Z",
+    "start": "2026-12-01T11:58:00Z"
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "created_at": "2026-12-01T15:35:07.905030Z",
+  "incident_id": "inc-d80fed24ddcd16d3",
+  "model": {
+    "analysis_rows": 12,
+    "config_ref": "baro.v1#baro:3b0945ed1045",
+    "graph_ref": null,
+    "inputs": {
+      "incident_record_sha256": "fcc6b9c7b0c677f70d25f17a3ba1b55a6be563eb34ee8861486fb752acc8fb79",
+      "telemetry": {
+        "files_sha256": {
+          "logs": "097a1b6ed1ee274ab558bb18729bbe2c4735e93287bb3b81fc91a4fcdbec2506",
+          "metrics": "3b597b653913c63f336759981f8d7c7fa2900726ab1ebfec25dacf3b86c25c72",
+          "traces": "341f57f4e31241b4871cd8dd20814dba1343b38e63fd5def6425ec5f9f29cd6d"
+        },
+        "manifest_sha256": "0cf2d4f83413345ddf3b10756cb68027c8fca2109e46276c2c131599a8f79e02",
+        "run_id": "demo-c4-normal-mixed-s41-20261201"
+      }
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "rca_config_sha256": "c4a41b8d5e60c047d6e099d8067dbfcecb9ab922a365414a735acf6bc5a603cb"
+    },
+    "name": "baro",
+    "parameters": {
+      "dk_select_useful": false,
+      "exclude_prior_incidents": true,
+      "min_pre_seconds": 60.0,
+      "noise_filter_version": "noise.v1",
+      "post_seconds": 600.0,
+      "pre_seconds": 600.0,
+      "rcaeval_version": "1.12.3",
+      "step_seconds": 5.0,
+      "warmup_seconds": 360
+    },
+    "reference": {
+      "end": "2026-12-01T14:37:00Z",
+      "excluded": [],
+      "rows": 120,
+      "start": "2026-12-01T14:27:00Z",
+      "truncated": false
+    },
+    "version": "1"
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "media-worker_cpu",
+            "entity": "media-worker"
+          },
+          "metric": "cpu",
+          "service": "media-worker",
+          "summary": "BARO: z = 55.07 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "media-worker_mem",
+            "entity": "media-worker"
+          },
+          "metric": "mem",
+          "service": "media-worker",
+          "summary": "BARO: z = 4.31 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "media-worker_dep-workload@media-postgres",
+            "entity": "media-postgres"
+          },
+          "metric": "dep-workload",
+          "service": "media-worker",
+          "summary": "BARO: z = 3.80 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 55.07219375873538
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "ai_cpu",
+            "entity": "ai"
+          },
+          "metric": "cpu",
+          "service": "ai",
+          "summary": "BARO: z = 35.78 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "ai_mem",
+            "entity": "ai"
+          },
+          "metric": "mem",
+          "service": "ai",
+          "summary": "BARO: z = 8.38 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": 35.77645895152949
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "ai-worker_cpu",
+            "entity": "ai-worker"
+          },
+          "metric": "cpu",
+          "service": "ai-worker",
+          "summary": "BARO: z = 18.92 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "ai-worker_mem",
+            "entity": "ai-worker"
+          },
+          "metric": "mem",
+          "service": "ai-worker",
+          "summary": "BARO: z = 4.25 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "ai-worker_dep-latency-90@ai-worker-media",
+            "entity": "ai-worker-media"
+          },
+          "metric": "dep-latency-90",
+          "service": "ai-worker",
+          "summary": "BARO: z = 0.95 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": 18.923541247487687
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "scheduler_cpu",
+            "entity": "scheduler"
+          },
+          "metric": "cpu",
+          "service": "scheduler",
+          "summary": "BARO: z = 13.33 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "scheduler_mem",
+            "entity": "scheduler"
+          },
+          "metric": "mem",
+          "service": "scheduler",
+          "summary": "BARO: z = 0.00 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": 13.330980392153053
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "course_mem",
+            "entity": "course"
+          },
+          "metric": "mem",
+          "service": "course",
+          "summary": "BARO: z = 10.93 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "course_workload",
+            "entity": "course"
+          },
+          "metric": "workload",
+          "service": "course",
+          "summary": "BARO: z = 3.27 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "course_dep-workload@course-postgres",
+            "entity": "course-postgres"
+          },
+          "metric": "dep-workload",
+          "service": "course",
+          "summary": "BARO: z = 3.05 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": 10.926040061633335
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "scheduler-worker_cpu",
+            "entity": "scheduler-worker"
+          },
+          "metric": "cpu",
+          "service": "scheduler-worker",
+          "summary": "BARO: z = 9.11 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "scheduler-worker_mem",
+            "entity": "scheduler-worker"
+          },
+          "metric": "mem",
+          "service": "scheduler-worker",
+          "summary": "BARO: z = 0.02 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": 9.112143166757965
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "identity_mem",
+            "entity": "identity"
+          },
+          "metric": "mem",
+          "service": "identity",
+          "summary": "BARO: z = 7.71 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "identity_dep-latency-90@identity-postgres",
+            "entity": "identity-postgres"
+          },
+          "metric": "dep-latency-90",
+          "service": "identity",
+          "summary": "BARO: z = 4.25 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "identity_dep-workload@identity-postgres",
+            "entity": "identity-postgres"
+          },
+          "metric": "dep-workload",
+          "service": "identity",
+          "summary": "BARO: z = 2.50 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": 7.712918660287061
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "media_cpu",
+            "entity": "media"
+          },
+          "metric": "cpu",
+          "service": "media",
+          "summary": "BARO: z = 7.50 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "media_latency",
+            "entity": "media"
+          },
+          "metric": "latency",
+          "service": "media",
+          "summary": "BARO: z = 2.33 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "media_mem",
+            "entity": "media"
+          },
+          "metric": "mem",
+          "service": "media",
+          "summary": "BARO: z = 2.16 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": 7.4982601491291305
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "notification-worker_cpu",
+            "entity": "notification-worker"
+          },
+          "metric": "cpu",
+          "service": "notification-worker",
+          "summary": "BARO: z = 4.90 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "notification-worker_mem",
+            "entity": "notification-worker"
+          },
+          "metric": "mem",
+          "service": "notification-worker",
+          "summary": "BARO: z = 4.02 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "notification-worker_dep-workload@notification-postgres",
+            "entity": "notification-postgres"
+          },
+          "metric": "dep-workload",
+          "service": "notification-worker",
+          "summary": "BARO: z = 0.40 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": 4.901821578701468
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "notification_mem",
+            "entity": "notification"
+          },
+          "metric": "mem",
+          "service": "notification",
+          "summary": "BARO: z = 4.51 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "notification_workload",
+            "entity": "notification"
+          },
+          "metric": "workload",
+          "service": "notification",
+          "summary": "BARO: z = 3.00 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        },
+        {
+          "kind": "metric",
+          "labels": {
+            "column": "notification_dep-workload@notification-postgres",
+            "entity": "notification-postgres"
+          },
+          "metric": "dep-workload",
+          "service": "notification",
+          "summary": "BARO: z = 3.00 (median/IQR của đoạn trước inject_time)",
+          "window": {
+            "end": "2026-12-01T14:38:00Z",
+            "start": "2026-12-01T14:37:00Z"
+          }
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": 4.508143322475533
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "demo-c4-normal-mixed-s41-20261201",
+  "symptom": {
+    "first_seen": "2026-12-01T14:37:00Z",
+    "service": "gateway",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": null,
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-12-01T14:38:10Z",
+    "start": "2026-12-01T14:37:00Z"
+  }
+}
