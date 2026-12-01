@@ -690,17 +690,19 @@ def collect_evidence(
     traces, trace_counts = _traces(inputs, config, start, end)
     logs = _logs(inputs, config, start, end)
     result: dict[str, CandidateEvidence] = {}
+    enabled = set(params.modalities)
     for candidate in config.candidates.order:
-        usable = {m: inputs.usable(m, candidate) for m in MODALITIES}
+        # Modality ngoài tập ablation (RQ1) coi như không dùng được cho mọi candidate.
+        usable = {m: m in enabled and inputs.usable(m, candidate) for m in MODALITIES}
         # Tín hiệu lấy từ modality không dùng được (ví dụ service.log_error_rate khi log bị bỏ)
         # không thành evidence, không quyết định mechanism.
         own = {
             key: metric
             for key, metric in metrics.get(candidate, {}).items()
-            if inputs.available(metric.modality)
+            if metric.modality in enabled and inputs.available(metric.modality)
         }
-        trace_groups = list(traces.get(candidate, {}).values())
-        log_groups = list(logs.get(candidate, {}).values())
+        trace_groups = list(traces.get(candidate, {}).values()) if "traces" in enabled else []
+        log_groups = list(logs.get(candidate, {}).values()) if "logs" in enabled else []
         metric_items = [
             (
                 _z_support(m.z, config),
@@ -782,7 +784,7 @@ def collect_evidence(
         else None
     )
     notes = list(inputs.notes)
-    missing_run = [m for m in MODALITIES if not inputs.available(m)]
+    missing_run = [m for m in MODALITIES if not inputs.available(m) or m not in enabled]
     if missing_run:
         notes.append("modality không dùng được (V chiết khấu): " + ", ".join(missing_run))
     return EvidenceResult(result, dict(inputs.availability), notes, baseline)

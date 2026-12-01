@@ -21,6 +21,8 @@ DEFAULT_ENGINE_CONFIG = TRAINING_ROOT / "configs" / "rca-engine-dev-v1.json"
 SYNC, ASYNC, AUTH, SHARED = "sync", "async", "auth", "shared-resource"
 EXPLAINING_EDGE_TYPES = (SYNC, ASYNC, AUTH, SHARED)
 EDGE_SIGNALS = ("edge.error_ratio", "edge.timeout_ratio", "edge.duration_p95")
+COMPONENT_KEYS = ("A", "T", "P", "E", "V")
+EVIDENCE_MODALITIES = ("metrics", "traces", "logs")
 
 
 class EngineConfigError(ValueError):
@@ -66,13 +68,16 @@ class EvidenceParams:
     slow_expected_fraction: float
     trace_saturation: int
     log_saturation: int
+    #: Modality evidence được dùng (ablation RQ1).
+    modalities: tuple[str, ...] = EVIDENCE_MODALITIES
 
     def to_json(self) -> dict[str, Any]:
-        return dict(self.__dict__)
+        return {**self.__dict__, "modalities": list(self.modalities)}
 
 
 def _evidence(data: dict[str, Any]) -> EvidenceParams:
     section = data["evidence"]
+    modalities = tuple((data.get("ablation") or {}).get("modalities", EVIDENCE_MODALITIES))
     params = EvidenceParams(
         per_candidate=int(section["per_candidate"]),
         summary_max_chars=int(section["summary_max_chars"]),
@@ -80,6 +85,7 @@ def _evidence(data: dict[str, Any]) -> EvidenceParams:
         slow_expected_fraction=float(section["slow_expected_fraction"]),
         trace_saturation=int(section["trace_saturation"]),
         log_saturation=int(section["log_saturation"]),
+        modalities=modalities,
     )
     errors = []
     if params.per_candidate < 1 or params.summary_max_chars < 20:
@@ -90,9 +96,54 @@ def _evidence(data: dict[str, Any]) -> EvidenceParams:
         errors.append("0 <= slow_expected_fraction < 1")
     if params.trace_saturation < 1 or params.log_saturation < 1:
         errors.append("trace_saturation, log_saturation >= 1")
+    if not params.modalities or set(params.modalities) - set(EVIDENCE_MODALITIES):
+        errors.append(f"ablation.modalities phải là tập con khác rỗng của {EVIDENCE_MODALITIES}")
     if errors:
         raise EngineConfigError("evidence: " + "; ".join(errors))
     return params
+
+
+@dataclass(frozen=True)
+class RankerParams:
+    weights: dict[str, float]
+    fail_quality_status: tuple[str, ...]
+    require_supporting_evidence: bool
+    min_score: float
+    min_gap_top1_top2: float
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "weights": {key: self.weights[key] for key in COMPONENT_KEYS},
+            "fail_quality_status": list(self.fail_quality_status),
+            "require_supporting_evidence": self.require_supporting_evidence,
+            "min_score": self.min_score,
+            "min_gap_top1_top2": self.min_gap_top1_top2,
+        }
+
+
+def _ranker(data: dict[str, Any]) -> RankerParams:
+    verdict = data["verdict"]
+    params = RankerParams(
+        weights={str(k): float(v) for k, v in data["ranker"]["weights"].items()},
+        fail_quality_status=tuple(verdict["fail_quality_status"]),
+        require_supporting_evidence=bool(verdict["require_supporting_evidence"]),
+        min_score=float(verdict["min_score"]),
+        min_gap_top1_top2=float(verdict["min_gap_top1_top2"]),
+    )
+    validate_ranker(params)
+    return params
+
+
+def validate_ranker(params: RankerParams) -> None:
+    errors = []
+    if set(params.weights) != set(COMPONENT_KEYS):
+        errors.append(f"weights phải có đúng {list(COMPONENT_KEYS)}")
+    elif any(value < 0 for value in params.weights.values()) or not any(params.weights.values()):
+        errors.append("weights phải >= 0 và có ít nhất một trọng số > 0")
+    if params.min_score < 0 or params.min_gap_top1_top2 < 0:
+        errors.append("min_score, min_gap_top1_top2 phải >= 0")
+    if errors:
+        raise EngineConfigError("ranker/verdict: " + "; ".join(errors))
 
 
 @dataclass(frozen=True)
@@ -106,8 +157,25 @@ class EngineConfig:
     graph_config: GraphConfig
     components: ComponentParams
     evidence: EvidenceParams
+    ranker: RankerParams
     #: Cạnh bàn giao qua DB của graph config (`handoff_edges`), dùng ngữ nghĩa async trong P.
     handoff_pairs: frozenset[tuple[str, str]] = frozenset()
+
+    def parameters(self) -> dict[str, Any]:
+        """Tham số hiệu lực (vào `model.parameters` và băm vào `config_ref`)."""
+        return {
+            "components": self.components.to_json(),
+            "evidence": self.evidence.to_json(),
+            "ranker": self.ranker.to_json(),
+        }
+
+    def config_ref(self) -> str:
+        """`<rca_config_version>#rca-engine:<sha12>`; sha băm tham số hiệu lực và lineage, nên đổi
+        tham số hay file config liên quan mà không bump version vẫn ra config_ref khác."""
+        encoded = json.dumps(
+            {"parameters": self.parameters(), "lineage": self.lineage()}, sort_keys=True
+        ).encode()
+        return f"{self.version}#rca-engine:{hashlib.sha256(encoded).hexdigest()[:12]}"
 
     def lineage(self) -> dict[str, str]:
         return {
@@ -191,6 +259,7 @@ def load_engine_config(path: Path = DEFAULT_ENGINE_CONFIG) -> EngineConfig:
         graph_config=load_graph_config(graph_path),
         components=_components(data),
         evidence=_evidence(data),
+        ranker=_ranker(data),
         handoff_pairs=frozenset(
             pair
             for entry in handoff

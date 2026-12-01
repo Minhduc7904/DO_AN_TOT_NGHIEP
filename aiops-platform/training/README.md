@@ -333,6 +333,25 @@ uv run aiops-training select-rca-baselines compare --against <thư mục lượt
 
 Kết quả ở `evaluations/rca-validation-v1/` (ledger, evaluation artifact, prediction, lựa chọn, graph validation, `tables.md`, `reproduction.json`); báo cáo [rca-baseline-validation-report-v1](../../docs/processed/architecture/rca-baseline-validation-report-v1.md). Một lượt khoảng 4 phút.
 
+## RCA engine "Hướng 1" (`rca/engine/`, `rca-engine`)
+
+```bash
+T=../experiments/runs/<run_id>/telemetry
+uv run aiops-training rca-engine --incidents $T/features-w30/anomalies/incidents-fused.json \
+  --anomalies $T/features-w30/anomalies/anomalies-fused.parquet --telemetry $T --out-root results
+uv run aiops-training evaluate-rca ... --predictions results/rca-engine --analyst-kind rca_engine ...
+```
+
+Engine của blueprint mục 12–14 (tuần 18), config dev [`configs/rca-engine-dev-v1.json`](configs/rca-engine-dev-v1.json) (`rca-engine-dev.v1`; luật từng phần ghi trong file). Cùng cửa sổ incident, candidate set và tie-break với các baseline; chỉ đọc incident record, anomalies fused, bảng z của feature, baseline đã fit và artifact export; không đọc ground truth (test kiểm import quét cả gói con).
+
+- **Thành phần A, T, P, E** (`components.py`, `paths.py`): A là điểm Max anomaly chuẩn hóa (chỉ còn A thì ranking trùng Max anomaly); T theo onset sớm (kể cả cạnh thuộc candidate vượt `z_floor`); P là phần triệu chứng của service khác mà candidate giải thích được qua graph v2, mỗi loại cạnh một ngữ nghĩa (sync, auth với dung sai TTL token, async và bàn giao qua DB hai chiều, shared-resource chỉ khi không có đường trực tiếp), node trung gian phải là triệu chứng, candidate không có bằng chứng của chính nó không được cộng; E là z cạnh quy về chủ sở hữu theo owner-map (kể cả khi worker cùng owner gọi).
+- **Evidence và V** (`evidence.py`): item metric/trace/log thuộc candidate, truy ngược được (bảng z, `trace_id`/`span_id` còn trong artifact), summary dựng từ trường có cấu trúc và bị cắt; độ mạnh theo modality (trace trừ mức nền), modality không dùng được (artifact `missing`/`filtered_by_degradation`/`error`, quality report theo runtime) ghi null và làm V giảm; `mechanism`, `component`, `dependency_identity` từ item căn cứ (im lặng, rồi cạnh hạ tầng, xác thực, HTTP vào).
+- **Ranker và verdict** (`ranker.py`): R(s) = Σ w × thành phần với trọng số tham chiếu 0,30/0,20/0,20/0,20/0,10; `insufficient_evidence` (ranking rỗng) khi telemetry `fail`, hạng 1 không có evidence ủng hộ nào, hoặc dưới `min_score`/`min_gap_top1_top2` (mặc định tắt). Điểm, thành phần và lý do của mọi candidate ghi ở `diagnostics`.
+- **Công tắc ablation** (mục `ablation`): `graph` (RQ2), `temporal` (RQ3), `modalities` của evidence (RQ1); chỉ đổi engine, không đổi detector/incident/graph.
+- Kết quả ghi bằng `write_result` (bất biến, `manifest.json`), graph của từng incident ở `<out-root>/<variant>/graphs/<run_id>/`.
+
+Trọng số và ngưỡng là mặc định để chạy code; không gian chọn khai báo ở `rca-candidates.v2` (task-04), chọn trên validation ở task-05. Chạy thử trên bản sao 4 run fault pilot (chỉ kiểm code, pilot là dữ liệu phát triển): hạng 1 là `course` (C2), `ai` (C3), `media` (C4), `identity` (C6), khoảng 2 s mỗi incident gồm dựng graph.
+
 ## RCA evaluation harness (`evaluation/rca/`)
 
 ```bash
