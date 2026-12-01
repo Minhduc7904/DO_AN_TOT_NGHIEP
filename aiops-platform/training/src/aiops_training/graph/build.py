@@ -53,6 +53,7 @@ import pyarrow.parquet as pq
 
 from ..features.pipeline import NoiseFilter, increase
 from ..telemetry.identity import CANDIDATE_SET, NOISE_TRACE_ROOT_NAMES, PROBE_ROUTES, RUNTIMES
+from ..telemetry.validation.quality import FILTERED
 from ..telemetry.window import parse_utc
 from .config import (
     ASYNC,
@@ -520,8 +521,11 @@ def build_graph(
     start_ns, end_ns, time_start_ns = _ns(start), _ns(end), _ns(time_start)
     spans_path = artifact_dir / "spans.parquet"
     metrics_path = artifact_dir / "metrics.parquet"
+    # Metric bị bỏ có chủ đích (artifact suy giảm E3, `filtered_by_degradation`): graph chỉ dựng từ
+    # span, không có cạnh chỉ thấy ở metric. Thiếu file vì lý do khác vẫn là lỗi.
+    metrics_filtered = (manifest.get("modality_availability") or {}).get("metrics") == FILTERED
     for path in (spans_path, metrics_path):
-        if not path.is_file():
+        if not path.is_file() and not (path == metrics_path and metrics_filtered):
             raise GraphError(f"Không có {path}")
 
     builder = _Builder(config, owner_map)
@@ -539,13 +543,17 @@ def build_graph(
     span_count = len(spans)
     del spans
 
-    counts = _metric_counts(
-        metrics_path,
-        (DEPENDENCY_COUNT_METRIC, HTTP_COUNT_METRIC),
-        start_ns,
-        end_ns,
-        time_start_ns,
-        NoiseFilter(),
+    counts = (
+        MetricCounts(totals={})
+        if metrics_filtered
+        else _metric_counts(
+            metrics_path,
+            (DEPENDENCY_COUNT_METRIC, HTTP_COUNT_METRIC),
+            start_ns,
+            end_ns,
+            time_start_ns,
+            NoiseFilter(),
+        )
     )
     dependency_counts = counts.get(DEPENDENCY_COUNT_METRIC)
     for service, identity in sorted(
@@ -554,13 +562,17 @@ def build_graph(
         if service and identity:
             calls, errors = dependency_counts[(service, identity)]
             builder.add_metric(service, identity, calls, errors)
-    builder.diagnostics.gateway_requests_metric = round(
-        sum(
-            value[0]
-            for (service, _), value in counts.get(HTTP_COUNT_METRIC).items()
-            if service == "gateway"
-        ),
-        6,
+    builder.diagnostics.gateway_requests_metric = (
+        None
+        if metrics_filtered
+        else round(
+            sum(
+                value[0]
+                for (service, _), value in counts.get(HTTP_COUNT_METRIC).items()
+                if service == "gateway"
+            ),
+            6,
+        )
     )
 
     edges = _edges(builder, config)
@@ -589,7 +601,7 @@ def build_graph(
         "inputs": {
             "manifest.json": _sha256_file(manifest_path),
             "spans.parquet": _sha256_file(spans_path),
-            "metrics.parquet": _sha256_file(metrics_path),
+            "metrics.parquet": None if metrics_filtered else _sha256_file(metrics_path),
         },
         "trace_export": {
             "modality": (manifest.get("modality_availability") or {}).get("traces"),

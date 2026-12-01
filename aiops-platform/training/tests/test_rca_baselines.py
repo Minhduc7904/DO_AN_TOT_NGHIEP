@@ -418,8 +418,11 @@ def test_cli_runs_all_baselines_and_is_idempotent(tmp_path, capsys):
     assert "--static-anomalies" in capsys.readouterr().err
 
 
-def test_rca_package_never_reads_ground_truth_or_evaluation():
-    root = Path(__file__).parents[1] / "src" / "aiops_training" / "rca"
+@pytest.mark.parametrize("package", ["rca", "pipeline"])
+def test_rca_package_never_reads_ground_truth_or_evaluation(package):
+    """Gói `rca` và pipeline một lệnh (task-07 tuần 18) không đọc ground truth."""
+    root = Path(__file__).parents[1] / "src" / "aiops_training" / package
+    assert root.is_dir()
     for path in sorted(root.rglob("*.py")):
         text = path.read_text(encoding="utf-8")
         tree = ast.parse(text)

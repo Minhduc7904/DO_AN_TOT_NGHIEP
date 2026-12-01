@@ -38,6 +38,7 @@ import pyarrow.parquet as pq
 from ..features.pipeline import histogram_quantile, increase
 from ..graph.config import TRAINING_ROOT
 from ..graph.ownership import OwnerMap, load_owner_map
+from ..telemetry.availability import unavailable_modalities
 from ..telemetry.identity import PROBE_ROUTES
 from .baselines import BaselineError, Incident, IncidentRecord, _iso, coerce_overrides
 from .candidates import load_candidate_set
@@ -392,6 +393,8 @@ class ManualRun:
     evidence: dict[str, list[dict[str, Any]]] = field(default_factory=lambda: defaultdict(list))
     dashboard: dict[str, dict[str, float | None]] = field(default_factory=dict)
     fallback: bool = False
+    #: Modality không dùng được của artifact (suy giảm E3): luật của nó không chạy.
+    unavailable: list[str] = field(default_factory=list)
 
     def leader(self, candidates: CandidateSet) -> str | None:
         if not self.votes:
@@ -417,12 +420,18 @@ def run_manual(
 ) -> ManualRun:
     start = incident.estimated_start_time - timedelta(seconds=config.lookback_seconds)
     end = incident.detected_at
-    run = ManualRun(incident=incident, window_start=start)
+    run = ManualRun(
+        incident=incident, window_start=start, unavailable=unavailable_modalities(telemetry_dir)
+    )
     candidates = config.candidates
-    run.dashboard = red_dashboard(telemetry_dir / "metrics.parquet", start, end, time_start)
+    # Panel vẫn được mở (đếm như người làm), nhưng không có dữ liệu khi metric không dùng được.
+    if "metrics" not in run.unavailable:
+        run.dashboard = red_dashboard(telemetry_dir / "metrics.parquet", start, end, time_start)
     run.record(METRIC_QUERY, "red:error_ratio_by_service", candidates)
     run.record(METRIC_QUERY, "red:latency_p95_by_service", candidates)
-    traces = _spans(telemetry_dir / "spans.parquet", start, end)
+    traces = (
+        {} if "traces" in run.unavailable else _spans(telemetry_dir / "spans.parquet", start, end)
+    )
     for trace_id in trace_order(traces, incident.symptom.get("service"), config):
         leader = run.leader(candidates)
         if leader is not None and run.votes[leader] >= config.confirm_votes:
@@ -452,7 +461,11 @@ def run_manual(
             run.record(TRACE, trace_id, candidates)
             continue
         run.record(TRACE, trace_id, candidates)
-        logs = _error_logs(telemetry_dir / "logs.parquet", trace_id, end)
+        logs = (
+            []
+            if "logs" in run.unavailable
+            else _error_logs(telemetry_dir / "logs.parquet", trace_id, end)
+        )
         for log in logs:
             resolution = config.owner_map.resolve(log["dependency_identity"], log["service_name"])
             conclusion = (
@@ -530,6 +543,11 @@ def to_result(
 ) -> dict[str, Any]:
     counts = Counter(step["kind"] for step in run.steps)
     ranked = ranking(run, config)
+    # Không phiếu nào và dashboard không có dữ liệu (metric không dùng được): không có căn cứ xếp
+    # hạng; thứ tự còn lại chỉ là tie-break, nên trả insufficient_evidence (mục 18.1, 18.5).
+    insufficient = run.fallback and all(score is None for _, score in ranked)
+    if insufficient:
+        ranked = []
     return {
         "rca_result_schema_version": SCHEMA_VERSION,
         "incident_id": run.incident.incident_id,
@@ -537,7 +555,7 @@ def to_result(
         "created_at": created_at,
         "window": {"start": _iso(run.window_start), "end": _iso(run.incident.detected_at)},
         "telemetry_quality": None,
-        "verdict": "ranked",
+        "verdict": "insufficient_evidence" if insufficient else "ranked",
         "model": {
             "name": NAME,
             "version": "1",
@@ -591,11 +609,14 @@ def telemetry_lineage(telemetry_dir: Path, run_id: str) -> tuple[dict[str, Any],
         if isinstance(entry, dict)
     }
     time_start = manifest.get("time_start")
+    unavailable = unavailable_modalities(telemetry_dir)
     return (
         {
             "run_id": run_id,
             "manifest_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "files_sha256": files,
+            # rca_coverage (protocol mục 8.2): chỉ có khi thiếu modality, artifact đầy đủ không đổi.
+            **({"unavailable_modalities": unavailable} if unavailable else {}),
         },
         datetime.fromisoformat(time_start.replace("Z", "+00:00")) if time_start else None,
     )

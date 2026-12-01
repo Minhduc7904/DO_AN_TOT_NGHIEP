@@ -27,6 +27,7 @@ import pyarrow.parquet as pq
 
 from ...anomaly.signals import Z_FILES
 from ...graph.build import build_graph, write_graph
+from ...telemetry.availability import unavailable_modalities
 from ..baselines import (
     Anomalies,
     AnomalyRow,
@@ -385,6 +386,9 @@ def compute_components(
         config.components.graph_enabled
         and "traces" in config.evidence.modalities
         and telemetry_dir is not None
+        # Trace không dùng được (artifact suy giảm, thiếu file): không dựng graph, P không tính
+        # được (nhánh "không có graph" của `score_components`), như biến thể modality không trace.
+        and "traces" not in unavailable_modalities(telemetry_dir)
     ):
         graph = build_incident_graph(incident, config, telemetry_dir, graph_out)
     return score_components(

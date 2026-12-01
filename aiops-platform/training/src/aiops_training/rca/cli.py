@@ -12,12 +12,14 @@ import time
 from pathlib import Path
 
 from ..graph.build import GraphError
+from ..telemetry.availability import UNAVAILABLE, availability
 from .baro import (
     DEFAULT_BARO_CONFIG,
     export_matrix,
     load_baro_config,
     require_rcaeval,
     run_incident,
+    unavailable_run,
 )
 from .baro import NAME as BARO_NAME
 from .baro import to_result as baro_result
@@ -111,8 +113,10 @@ def _run_manual(args: argparse.Namespace) -> int:
     created_at = args.created_at or record.generated_at
     if not created_at:
         raise BaselineError("Incident record không có generated_at: truyền --created-at")
-    for name in ("spans.parquet", "metrics.parquet"):
-        if not (args.telemetry / name).is_file():
+    # File vắng mặt chỉ chấp nhận khi manifest khai modality đó không dùng được (artifact suy giảm).
+    declared = availability(args.telemetry)
+    for modality, name in (("traces", "spans.parquet"), ("metrics", "metrics.parquet")):
+        if not (args.telemetry / name).is_file() and declared.get(modality) not in UNAVAILABLE:
             raise BaselineError(f"Thiếu {args.telemetry / name}")
     telemetry, time_start = telemetry_lineage(args.telemetry, record.run_id)
     root = args.out_root / args.variant
@@ -185,20 +189,31 @@ def _run_baro(args: argparse.Namespace) -> int:
     created_at = args.created_at or record.generated_at
     if not created_at:
         raise BaselineError("Incident record không có generated_at: truyền --created-at")
-    if not (args.telemetry / "metrics.parquet").is_file():
+    metrics_unavailable = availability(args.telemetry).get("metrics") in UNAVAILABLE
+    if not (args.telemetry / "metrics.parquet").is_file() and not metrics_unavailable:
         raise BaselineError(f"Thiếu {args.telemetry / 'metrics.parquet'}")
     telemetry, time_start = telemetry_lineage(args.telemetry, record.run_id)
     if time_start is None:
         raise BaselineError(f"{args.telemetry / 'manifest.json'} không có time_start")
     started = time.perf_counter()
-    matrix = export_matrix(args.telemetry, config.candidates, config.step_seconds)
+    # BARO chỉ dùng metric: metric không dùng được (artifact suy giảm) thì mọi incident là
+    # insufficient_evidence, vẫn nằm trong mẫu số (protocol mục 13.1, 13.5).
+    matrix = (
+        None
+        if metrics_unavailable
+        else export_matrix(args.telemetry, config.candidates, config.step_seconds)
+    )
     matrix_seconds = time.perf_counter() - started
     root = args.out_root / args.variant
     timings = []
     summary = []
     for incident in record.incidents:
         started = time.perf_counter()
-        run = run_incident(incident, matrix, config, time_start, record.incidents)
+        run = (
+            unavailable_run(incident, "metric không dùng được (modality_availability)")
+            if matrix is None
+            else run_incident(incident, matrix, config, time_start, record.incidents)
+        )
         seconds = time.perf_counter() - started
         result = baro_result(run, record, config, created_at, {"telemetry": telemetry})
         write_result(result, root)
@@ -222,7 +237,7 @@ def _run_baro(args: argparse.Namespace) -> int:
         json.dumps(
             {
                 "run_id": record.run_id,
-                "columns": len(matrix.columns),
+                "columns": len(matrix.columns) if matrix is not None else 0,
                 "matrix_seconds": round(matrix_seconds, 2),
                 "max_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
                 "incidents": summary,

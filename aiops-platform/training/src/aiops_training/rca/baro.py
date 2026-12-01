@@ -473,6 +473,13 @@ def ranking(
     return [(s, best[s]) for s in known] + [(s, None) for s in rest]
 
 
+def unavailable_run(incident: Incident, reason: str) -> BaroRun:
+    """Incident không chạy được BARO vì metric không dùng được: insufficient_evidence, đoạn trước và
+    sau rỗng tại `estimated_start_time`."""
+    inject = incident.estimated_start_time.timestamp()
+    return BaroRun(incident, FrameWindow(inject, inject, inject, 0, 0, False), {}, True, reason)
+
+
 def run_incident(
     incident: Incident,
     matrix: MetricMatrix,
