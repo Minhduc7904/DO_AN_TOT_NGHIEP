@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_select-rca-engine-on-validation` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -64,13 +64,13 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#129](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/129).
-- Kết quả review: Chờ review. Review runner bằng agent riêng trước khi chấm (2 must-fix sửa trước `setup`); soát số liệu báo cáo sau khi chấm (2 must-fix về cách giải thích C3, C6 đã sửa) (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Review runner bằng agent riêng trước khi chấm (2 must-fix sửa trước `setup`); soát số liệu báo cáo sau khi chấm (2 must-fix về cách giải thích C3, C6 đã sửa) (xem mô tả PR). CI GitHub đạt trước khi merge. PR #129 được Bách (người phụ trách) merge ngày 01/12/2026 (merge commit `a453b9d`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-06.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — chấm và chọn xong ([rca-engine-validation-report-v1](../../../architecture/rca-engine-validation-report-v1.md)):
+- Cập nhật gần nhất: 01/12/2026 — đã merge PR #129 (`a453b9d`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — chấm và chọn xong ([rca-engine-validation-report-v1](../../../architecture/rca-engine-validation-report-v1.md)):
   - Bằng chứng DoD: ledger `evaluations/rca-engine-validation-v1/ledger.jsonl` 12 dòng, `setup` 04:55:31 UTC trên `2459c5c` (sau merge `000a67d` của PR #128), mỗi tổ hợp một lần chấm; bản ghi freeze `configs/rca-engine-v1.json` (test tái lập `config_ref` qua cờ CLI); `tables.md`; `reproduction.json` (prediction giống hệt 4/4 tổ hợp).
   - Kết quả: cả 4 tổ hợp Top-1 4/4, MRR 1, không `insufficient_evidence`; luật hòa chọn config dev. Engine ngang `base-manual-auto`; ở C3 cả hai đúng nhờ luật quy về chủ sở hữu (không có bằng chứng độc lập từ `ai`).
 - Ghi chú/tồn đọng:
