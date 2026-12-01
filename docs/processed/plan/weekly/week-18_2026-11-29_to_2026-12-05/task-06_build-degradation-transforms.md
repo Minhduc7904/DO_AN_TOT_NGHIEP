@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_build-degradation-transforms` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -65,13 +65,13 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#130](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/130).
-- Kết quả review: Chờ review. Đã review bằng agent riêng; must-fix (`duplicates` giả ở biến thể mất `trace_id`) và 4 should-fix đã sửa trong `655aaa5`, trước bước kiểm trên validation (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review bằng agent riêng; must-fix (`duplicates` giả ở biến thể mất `trace_id`) và 4 should-fix đã sửa trong `655aaa5`, trước bước kiểm trên validation (xem mô tả PR). CI GitHub đạt trước khi merge. PR #130 được Bách (người phụ trách) merge ngày 01/12/2026 (merge commit `e2b04b5`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-07.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — cài `degradation.v1`, kiểm khả thi xong:
+- Cập nhật gần nhất: 01/12/2026 — đã merge PR #130 (`e2b04b5`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài `degradation.v1`, kiểm khả thi xong:
   - Bằng chứng DoD: `tests/test_degradation.py` (22 test); `evaluations/degradation-v1/pilot-feasibility.md` (pilot C3, trước khi sửa lỗi review); `evaluations/degradation-v1/validation-feasibility.{json,md}` (6 run validation, bắt đầu 07:14:50 UTC sau merge `000a67d` lúc 04:45:29 UTC, code `655aaa5`).
   - Kết quả: 36/36 biến thể chạy được feature, z và detector `fused`; gate đều `partial`, lý do ngoài suy giảm chỉ là lý do đã có ở artifact đầy đủ; tỉ lệ giữ 0,496–0,508 và 0,099–0,104, không span mồ côi; không đổi tỉ lệ, không bump config.
   - Fallback async (mục 13.4) không khả thi: span PRODUCER không có `message_id` ở cả 7 run; ghi là giới hạn của E3 ở protocol.
