@@ -7,7 +7,7 @@
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 17](../../plan-v0.4-24-weeks.md#tuần-17--dependency-graph-và-rca-baselines) |
 | Mục tiêu tuần | Dynamic dependency graph từ trace (cạnh sync, async, xác thực, hạ tầng) kèm graph validation với catalogue v2; RCA harness Top-1/Top-3/MRR có mốc constant/random; baseline nội bộ Max anomaly, Earliest anomaly, Graph-aware simple và baseline ngưỡng tĩnh; `base-manual-auto` có nhật ký thao tác cho E4; SimpleRCA và BARO; khai báo tập ứng viên RCA trước validation; kết quả RCA baseline trên validation |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 25/11/2026; bắt đầu ngày 30/11/2026; task-01 hoàn thành (PR #115, `476c7f6`), task-02 hoàn thành (PR #116, `26e5d27`), task-03 hoàn thành (PR #117, `8ef3df3`), task-04 hoàn thành (PR #118, `7b15e2f`), task-05 hoàn thành (PR #119, `c5a661b`), task-06 hoàn thành (PR #120, `cafa5fc`), task-07 hoàn thành (PR #121, `6229cd6`), task-08 chờ review. Hạn task-06 đến task-08 (02–05/12/2026) chồng lên tuần 18 canonical |
+| Trạng thái tuần | Hoàn thành phần task (01/12/2026) — bảng task lập ngày 25/11/2026; bắt đầu ngày 30/11/2026; task-01 hoàn thành (PR #115, `476c7f6`), task-02 hoàn thành (PR #116, `26e5d27`), task-03 hoàn thành (PR #117, `8ef3df3`), task-04 hoàn thành (PR #118, `7b15e2f`), task-05 hoàn thành (PR #119, `c5a661b`), task-06 hoàn thành (PR #120, `cafa5fc`), task-07 hoàn thành (PR #121, `6229cd6`), task-08 hoàn thành (PR #122, `051fc01`); Gate R điều kiện 5 vẫn mở. Hạn task-06 đến task-08 (02–05/12/2026) chồng lên tuần 18 canonical |
 
 > Tuần canonical là 22/11/2026–28/11/2026. Bảng được lập ngày 25/11/2026, ngay sau khi tuần 16 xong phần task; hạn task bên dưới là mốc bù tiến độ. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -24,7 +24,7 @@
 | [task-05_build-simplerca-baseline](task-05_build-simplerca-baseline.md) | SimpleRCA (Fang et al. 2025) theo protocol mục 15.2.1, ghi chỗ khác bài gốc | Bách | Không có | Cao | Hoàn thành |
 | [task-06_build-baro-baseline](task-06_build-baro-baseline.md) | BARO qua RCAEval (MIT): adapter `metrics.parquet`, kiểm adapter trên một phần RE2 trước khi dùng trên testbed | Bách | Không có | Cao | Hoàn thành |
 | [task-07_declare-rca-candidates-v1](task-07_declare-rca-candidates-v1.md) | Khai báo trước validation: detector nuôi RCA, không gian tham số của các baseline, luật chọn và luật hòa, policy điểm thiếu | Bách | Không có | Cao | Hoàn thành |
-| [task-08_select-rca-baselines-on-validation](task-08_select-rca-baselines-on-validation.md) | Chạy mọi RCA baseline và mốc tham chiếu trên validation theo luật của task-07, freeze `rca_config_version`, báo cáo kết quả và error analysis | Bách | Không có | Cao | Chờ review |
+| [task-08_select-rca-baselines-on-validation](task-08_select-rca-baselines-on-validation.md) | Chạy mọi RCA baseline và mốc tham chiếu trên validation theo luật của task-07, freeze `rca_config_version`, báo cáo kết quả và error analysis | Bách | Không có | Cao | Hoàn thành |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
@@ -92,8 +92,11 @@
 
 ## Tiêu chí kết thúc tuần
 
-- [ ] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
-- [ ] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
-- [ ] Mọi lần chấm RCA trên validation chạy trên commit đã có tập ứng viên RCA của task-07 và được ghi trong ledger chấm validation.
+- [x] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
+- [x] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
+- [x] Mọi lần chấm RCA trên validation chạy trên commit đã có tập ứng viên RCA của task-07 và được ghi trong ledger chấm validation. Ledger `evaluations/rca-validation-v1/ledger.jsonl`; lần chấm đầu tiên 11:32 UTC ngày 30/11/2026, sau merge commit `6229cd6` của PR #121 (task-08).
 - [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ của tuần 13–17).
-- [ ] Tồn đọng và việc chuyển sang tuần 18 đã được ghi rõ.
+- [x] Tồn đọng và việc chuyển sang tuần 18 đã được ghi rõ:
+  - Proposed ranker "Hướng 1", evidence aggregation và pipeline một lệnh (plan tuần 18). Đầu vào từ task-08: baseline mạnh trên validation (`base-manual-auto` 4/4 ở cả 8 tổ hợp); bốn baseline dựa trên điểm bất thường trượt C3 vì `ai-worker` đứng trên `ai`. Ranker nhắm vào phân biệt owner, telemetry suy giảm (RQ4/E3), chất lượng evidence và lời giải thích; báo cáo nguyên trạng nếu baseline ngang engine.
+  - Config baseline RCA đã freeze `configs/rca-e2-v1.json` dùng nguyên cho bảng E2 trên test (tuần 20); không chọn lại.
+  - Mang tiếp từ tuần 15–16: export chờ tới `time_end` + 10 s; C2 ở cao điểm `healthy-spike` làm cạn pool `course`; bộ ngưỡng tĩnh `loose` biên hẹp ở C2/C4; chạy thử trên Windows (tuần 18); Gate R điều kiện 5.

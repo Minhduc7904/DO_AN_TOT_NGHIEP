@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-08_select-rca-baselines-on-validation` |
 | Tuần | `week-17_2026-11-22_to_2026-11-28` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -70,13 +70,13 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#122](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/122).
-- Kết quả review: Chờ review. Đã review bằng agent riêng; không có lỗi làm sai số đã chấm, must-fix và should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review bằng agent riêng; không có lỗi làm sai số đã chấm, must-fix và should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #122 được Bách (người phụ trách) merge ngày 01/12/2026 (merge commit `051fc01`) trước khi finalization; card chuyển `Hoàn thành` bằng PR ghi nhận hậu kiểm trên `main`.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/11/2026 — chấm và chọn xong (báo cáo [rca-baseline-validation-report-v1](../../../architecture/rca-baseline-validation-report-v1.md)):
+- Cập nhật gần nhất: 01/12/2026 — đã merge PR #122 (`051fc01`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó, 30/11/2026 — chấm và chọn xong (báo cáo [rca-baseline-validation-report-v1](../../../architecture/rca-baseline-validation-report-v1.md)):
   - Lệnh `select-rca-baselines` (`aiops-platform/training/src/aiops_training/evaluation/rca_selection/`), ledger 69 dòng ở `evaluations/rca-validation-v1/` (dòng 69 là bước graph chạy lại trên commit sạch); lần chấm đầu tiên 11:32 UTC, sau merge commit `6229cd6` của PR #121.
   - 27 tổ hợp và hai mốc, mỗi tổ hợp một lần trên incident fused của `detector-e1.v1`; anomalies sinh lại trùng sha256 incident record tuần 16.
   - Chọn mặc định ở 6/7 baseline; SimpleRCA chọn `k_sigma` 2. Freeze `configs/rca-e2-v1.json` (`rca-e2.v1`).
