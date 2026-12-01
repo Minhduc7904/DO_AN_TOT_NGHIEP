@@ -58,8 +58,8 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from ..telemetry.availability import is_unavailable
 from ..telemetry.identity import IDENTITY_ALIASES, PROBE_OPERATIONS, PROBE_ROUTES, RUNTIMES
-from ..telemetry.validation.quality import FILTERED
 from ..telemetry.window import parse_utc
 
 FEATURE_VERSION = "feature.v1"
@@ -426,18 +426,18 @@ def build_features(
     time_end = _ts(parse_utc(manifest["time_end"]))
     end = min(time_end, _ts(queried_at) - MAX_DELAY_S)
     availability = manifest.get("modality_availability", {})
-    # Modality bị phép biến đổi E3 bỏ cả khối (`filtered_by_degradation`, telemetry/degradation.py):
-    # không có file, feature của nó rỗng như modality thiếu, không phải 0 (protocol mục 13.2).
-    unavailable = ("missing", FILTERED)
+    # Modality manifest khai không dùng được (`missing`, `error`, `filtered_by_degradation` của phép
+    # biến đổi E3; luật chung ở telemetry/availability.py): feature của nó rỗng, không phải 0
+    # (protocol mục 13.2). Artifact đầy đủ khai `available`/`truncated` nên không đổi.
     index: Index = (
         defaultdict(lambda: defaultdict(list))
-        if availability.get("metrics") == FILTERED
+        if is_unavailable(availability.get("metrics"))
         else load_metric_index(artifact_dir, start, noise=noise)
     )
     spans = _span_index(artifact_dir)
     logs = _log_index(artifact_dir)
-    span_available = availability.get("traces") not in unavailable
-    log_available = availability.get("logs") not in unavailable
+    span_available = not is_unavailable(availability.get("traces"))
+    log_available = not is_unavailable(availability.get("logs"))
     traces_truncated = availability.get("traces") == "truncated"
     warmup_end = start + config.warmup_s
 

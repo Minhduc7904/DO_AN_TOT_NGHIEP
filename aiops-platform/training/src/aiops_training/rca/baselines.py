@@ -34,6 +34,7 @@ from ..anomaly.signals import SIGNALS
 from ..graph.build import build_graph, write_graph
 from ..graph.config import TRAINING_ROOT, GraphConfig, load_graph_config
 from ..graph.ownership import OwnerMap, load_owner_map
+from ..telemetry.availability import unavailable_modalities
 from ..telemetry.window import parse_utc
 from .candidates import load_candidate_set
 from .schema import SCHEMA_VERSION, CandidateSet
@@ -626,6 +627,8 @@ class BaselineRun:
     rows: list[AnomalyRow]
     graph_ref: str | None = None
     paths: dict[str, list[str]] = field(default_factory=dict)
+    #: Modality thiếu làm baseline bỏ luật của nó (Graph-aware simple không có trace để dựng graph).
+    unavailable_modalities: list[str] = field(default_factory=list)
 
 
 def run_baseline(
@@ -643,6 +646,7 @@ def run_baseline(
     targets = config.candidates.order
     graph_ref = None
     paths: dict[str, list[str]] = {}
+    missing: list[str] = []
     if name == MAX_ANOMALY:
         scores = max_anomaly_scores(rows, config)
     elif name == EARLIEST_ANOMALY:
@@ -657,6 +661,18 @@ def run_baseline(
             return BaselineRun(name, incident, start, rank(base, config.candidates), rows)
         if telemetry_dir is None:
             raise BaselineError("Graph-aware simple cần thư mục telemetry để dựng graph")
+        missing = unavailable_modalities(telemetry_dir)
+        if "traces" in missing:
+            # Không có trace thì không dựng được graph (như engine): graph rỗng, không lan truyền,
+            # ranking trùng Max anomaly; modality thiếu ghi ở `model.inputs.telemetry`.
+            return BaselineRun(
+                name,
+                incident,
+                start,
+                rank(base, config.candidates),
+                rows,
+                unavailable_modalities=missing,
+            )
         graph = build_graph(
             telemetry_dir,
             config.graph_config,
@@ -686,6 +702,8 @@ def run_baseline(
         rows=rows,
         graph_ref=graph_ref,
         paths=paths,
+        # Graph dựng thiếu một modality (ví dụ không có cạnh metric khi metric bị lọc).
+        unavailable_modalities=missing,
     )
 
 
@@ -719,6 +737,12 @@ def to_result(
                 "incident_record_sha256": record.sha256,
                 "anomalies": artifact,
                 "anomalies_sha256": anomalies.sha256,
+                # rca_coverage: cùng vị trí với engine và baseline khác (model.inputs.telemetry).
+                **(
+                    {"telemetry": {"unavailable_modalities": run.unavailable_modalities}}
+                    if run.unavailable_modalities
+                    else {}
+                ),
             },
         },
         "symptom": dict(run.incident.symptom),

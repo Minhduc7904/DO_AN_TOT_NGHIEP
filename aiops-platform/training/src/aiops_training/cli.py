@@ -36,6 +36,7 @@ from .ground_truth.build import build_ground_truth, read_jsonl
 from .ground_truth.symptoms import SymptomConfig, measure_from_ground_truth, measure_symptoms
 from .ground_truth.validate import apply_verification, verify
 from .incident import cli as incident_cli
+from .pipeline import cli as pipeline_cli
 from .rca import cli as rca_baselines_cli
 from .rca.engine import cli as rca_engine_cli
 from .telemetry import degradation_cli
@@ -491,6 +492,7 @@ def build_parser() -> argparse.ArgumentParser:
     rca_baselines_cli.register(sub)
     rca_engine_cli.register(sub)
     degradation_cli.register(sub)
+    pipeline_cli.register(sub)
     return parser
 
 
@@ -517,6 +519,8 @@ def main(argv: list[str] | None = None) -> int:
         return rca_engine_cli.dispatch(args)
     if args.command in degradation_cli.COMMANDS:
         return degradation_cli.dispatch(args)
+    if args.command in pipeline_cli.COMMANDS:
+        return pipeline_cli.dispatch(args)
     if args.command == "symptoms":
         return _run_symptoms(args)
     if args.command == "fit-baseline":

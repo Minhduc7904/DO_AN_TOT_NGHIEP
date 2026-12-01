@@ -26,6 +26,7 @@ from typing import Any
 
 import pyarrow.parquet as pq
 
+from ..availability import FILTERED as AVAILABILITY_FILTERED
 from ..identity import RUNTIMES
 from ..window import parse_utc
 
@@ -44,7 +45,7 @@ HEARTBEAT_METRIC = "process_cpu_time_seconds_total"
 CONTEXT_LOG_EVENTS = frozenset({"http.server.request", "http.server.error", "dependency.failure"})
 #: Modality bị bỏ bởi phép biến đổi E3 (`telemetry/degradation.py`, contract của task-06 tuần 18):
 #: thiếu có chủ đích, không phải lỗi nguồn (evaluation-protocol-v1 mục 8.3, 13.2).
-FILTERED = "filtered_by_degradation"
+FILTERED = AVAILABILITY_FILTERED
 #: Runtime có span ở nguồn nhưng mọi trace chứa span đó bị `trace_keep` bỏ (schema v1 mục 7.1).
 SAMPLED = "sampled_or_dropped"
 

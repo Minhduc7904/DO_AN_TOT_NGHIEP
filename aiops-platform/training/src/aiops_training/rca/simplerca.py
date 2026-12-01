@@ -32,6 +32,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from ..graph.config import TRAINING_ROOT
+from ..telemetry.availability import DROPPED_TRACE_FLAG, unavailable_modalities
 from .baselines import BaselineError, Incident, IncidentRecord, _iso, coerce_overrides
 from .candidates import load_candidate_set
 from .schema import SCHEMA_VERSION, CandidateSet
@@ -343,7 +344,16 @@ def _log_hits(
     timestamp = pa.timestamp("ns", tz="UTC")
     rows = pq.read_table(
         logs_path,
-        columns=["service_name", "timestamp", "level", "event", "message", "trace_id", "span_id"],
+        columns=[
+            "service_name",
+            "timestamp",
+            "level",
+            "event",
+            "message",
+            "trace_id",
+            "span_id",
+            "quality_flags",
+        ],
         filters=[
             ("timestamp", ">=", pa.scalar(start, timestamp)),
             ("timestamp", "<", pa.scalar(end, timestamp)),
@@ -409,7 +419,12 @@ def run_simplerca(
                     "value": value,
                 }
             )
-    rows = _entry_spans(telemetry_dir / "spans.parquet", span.reference_start, span.end)
+    unavailable = unavailable_modalities(telemetry_dir)
+    rows = (
+        []
+        if "traces" in unavailable
+        else _entry_spans(telemetry_dir / "spans.parquet", span.reference_start, span.end)
+    )
     reference = _p95_by_service(
         rows,
         config.min_trace_spans,
@@ -439,14 +454,19 @@ def run_simplerca(
     for service, logs in sorted(hits.items()):
         if service in candidates and len(logs) >= config.log_threshold:
             first = logs[0]
+            # Trace của log đã bị bỏ (suy giảm E3) hoặc trace không dùng được: không giữ tham chiếu
+            # mở tới trace không còn (protocol mục 13.2).
+            linked = "traces" not in unavailable and DROPPED_TRACE_FLAG not in (
+                first.get("quality_flags") or []
+            )
             run.alerts[service].append(
                 {
                     "modality": "logs",
                     "signal": "error_keyword_count",
                     "entity": service,
                     "value": len(logs),
-                    "trace_id": first["trace_id"],
-                    "span_id": first["span_id"],
+                    "trace_id": first["trace_id"] if linked else None,
+                    "span_id": first["span_id"] if linked else None,
                 }
             )
     return run

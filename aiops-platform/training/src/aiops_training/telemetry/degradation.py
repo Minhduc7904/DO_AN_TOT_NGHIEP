@@ -53,12 +53,11 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from ..graph.config import TRAINING_ROOT
-from .validation.quality import CONTEXT_LOG_EVENTS, FILTERED, QualityConfig, evaluate
+from .availability import DROPPED_TRACE_FLAG, FILTERED
+from .validation.quality import CONTEXT_LOG_EVENTS, QualityConfig, evaluate
 
 CONFIG_VERSION = "degradation.v1"
 DEFAULT_DEGRADATION_CONFIG = TRAINING_ROOT / "configs" / "degradation-v1.json"
-#: Cờ trong `quality_flags` của log có `trace_id` thuộc trace đã bỏ bởi `trace_keep`.
-DROPPED_TRACE_FLAG = "trace_dropped_by_degradation"
 MODALITY_FILES = {"metrics": "metrics.parquet", "traces": "spans.parquet", "logs": "logs.parquet"}
 MODALITY_CODES = {"M": "metrics", "T": "traces", "L": "logs"}
 TYPES = ("trace_keep", "log_trace_context_drop", "modality_drop")

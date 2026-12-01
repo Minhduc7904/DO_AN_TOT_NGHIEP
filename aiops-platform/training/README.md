@@ -356,6 +356,23 @@ Engine của blueprint mục 12–14 (tuần 18), config dev [`configs/rca-engin
 
 Trọng số và ngưỡng là mặc định để chạy code; không gian chọn khai báo ở `rca-candidates.v2` (task-04), chọn trên validation ở task-05. Chạy thử trên bản sao 4 run fault pilot (chỉ kiểm code, pilot là dữ liệu phát triển): hạng 1 là `course` (C2), `ai` (C3), `media` (C4), `identity` (C6), khoảng 2 s mỗi incident gồm dựng graph.
 
+## Pipeline một lệnh (`pipeline/`, `analyze`)
+
+```bash
+uv run aiops-training analyze --telemetry ../experiments/runs/<run_id>/telemetry --with-baselines
+uv run aiops-training analyze --k6-summary ../experiments/runs/<run_id>/k6-summary.json   # export mới
+scripts/demo_analyze.sh ../experiments/runs/<run_id>            # demo: kèm baseline, in thời gian
+```
+
+Định nghĩa M4 (plan v0.4 tuần 18): từ một run ra incident, Top-3 và evidence của RCA engine, kèm các baseline đã freeze. Mỗi bước gọi đúng lệnh đã có trong cùng tiến trình (`quality` → `features --window-s 30` → `apply-baseline` (`baselines/dataset-v0-w30.json`) → `detect` `fused` và `static` (`detector-e1.v1`) → `incidents` (`incident-e1.v1`) → `rca-engine` (config dev và cờ của bản ghi freeze `rca-engine-v1.json`; graph dựng trong engine) → với `--with-baselines`: baseline nội bộ, `base-manual-auto`, SimpleRCA, BARO theo `rca-e2-v1.json`). Kết quả trùng với chạy từng lệnh riêng lẻ: trên pilot C3, feature, bảng z, anomalies, incident và ranking/evidence của 8 phương pháp giống hệt (chỉ khác sha256 của file có thời điểm sinh).
+
+- **Bất biến:** mỗi lần chạy một thư mục `results/pipeline/<run_id>/<analysis_id>/`: `telemetry/` (artifact nguồn chép nguyên, kiểm sha256; hoặc export mới), quality report, `features-w30/` và `anomalies/`, `results/<phương pháp>/` (bố cục `write_result`), `summary.md`/`summary.json`, `pipeline-manifest.json` (từng bước: lệnh, tham số tương đối, mã thoát, thời gian; sha256 mọi file và config; commit). Không ghi vào run nguồn; `config_ref` của mọi kết quả được kiểm khớp bản ghi freeze.
+- **Mã thoát theo bước:** 10 đầu vào, 11 export, 12 quality, 13 quality gate `fail`, 14 feature, 15 robust z, 16 detector/incident (17), 18 engine, 19 baseline, 20 tổng hợp; thông báo giữ stderr hoặc exception gốc của lệnh; manifest ghi cả khi dừng.
+- **Config đã ghim:** trước khi chạy, sha256 của mọi config ghim trong `lineage.pinned_configs` của hai bản ghi freeze (detector, incident, baseline z, graph, owner-map, baseline RCA, tập ứng viên) phải khớp, khác thì dừng (10); mỗi phương pháp phải có đúng một kết quả cho mỗi incident. Pipeline chỉ gọi các lệnh trong `ALLOWED_COMMANDS` (không có lệnh chấm điểm hay ground truth).
+- **Thiếu telemetry:** gate `fail` thì dừng (13), `--continue-on-quality-fail` chạy tiếp và engine trả `insufficient_evidence` theo luật đã freeze. Modality manifest khai không dùng được (`missing`, `error`, `filtered_by_degradation`; luật chung ở `telemetry/availability.py`, dùng cho cả feature và graph) thì chạy với modality còn lại; file vắng mặt mà manifest không khai vẫn là lỗi như trước: engine và Graph-aware simple không dựng graph khi thiếu trace (Graph-aware simple trùng Max anomaly), graph bỏ cạnh chỉ thấy ở metric khi thiếu metric, `base-manual-auto` bỏ panel/trace/log thiếu và trả `insufficient_evidence` khi không còn căn cứ, SimpleRCA bỏ luật trace và không gắn `trace_id` của trace đã bỏ, BARO trả `insufficient_evidence` khi thiếu metric; modality thiếu ghi ở `model.inputs.telemetry.unavailable_modalities` (mọi phương pháp, kể cả Graph-aware simple). Artifact đầy đủ cho kết quả như trước: chạy lại 8 tổ hợp đã freeze trên 6 run validation bằng code này cho prediction trùng từng byte với bản đã commit.
+- **Mốc truy vấn của export:** lấy từ `query_started_at` của manifest; artifact cũ không có trường này thì đọc `steps.export.started_at` của `run-manifest.json` cạnh `telemetry/` (như lệnh `features`), không chép file đó vào thư mục phân tích. Anomalies sinh trong pipeline ghi `detector_config_version` = `detector-e1.v1` (bản của runner chọn ghi phiên bản tổ hợp), chỉ khác metadata.
+- **Không đọc ground truth** (test quét import của gói). Đối chiếu offline với `RunGroundTruth`: `evaluate-detection` trên incident của lần chạy rồi `evaluate-rca --predictions <thư mục phân tích>/results/<phương pháp>`.
+
 ## Quan sát suy giảm E3 (`telemetry/degradation.py`, `degrade`)
 
 ```bash

@@ -30,14 +30,12 @@ import pyarrow.parquet as pq
 from ...anomaly.signals import ENTITY, NOT_FOR_DEAD_LETTER, SIGNALS, Z_FILES, Signal
 from ...graph.config import TRAINING_ROOT
 from ...graph.ownership import AUTH, HTTP, INFRASTRUCTURE
+from ...telemetry.availability import UNAVAILABLE
 from ..baselines import _iso
 from .components import ComponentScores
 from .config import EngineConfig
 
 MODALITIES = ("metrics", "traces", "logs")
-#: `modality_availability` của artifact làm modality không dùng được (task-06 ghi
-#: `filtered_by_degradation` cho modality bị bỏ do suy giảm; `error` như `quality.py`).
-UNAVAILABLE = frozenset({"missing", "filtered_by_degradation", "error"})
 SUPPORTS, REFUTES = "supports", "refutes"
 SILENT_SIGNAL = "telemetry_silent"
 #: Tín hiệu service đo phía gọi (độ trễ của downstream), không thuộc chính service.
