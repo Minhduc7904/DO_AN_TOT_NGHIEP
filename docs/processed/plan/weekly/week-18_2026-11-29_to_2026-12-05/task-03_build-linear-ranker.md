@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_build-linear-ranker` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -66,13 +66,13 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#127](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/127).
-- Kết quả review: Chờ review. Đã review bằng agent riêng; 2 must-fix (feature sai/thiếu vẫn ghi kết quả bất biến; công tắc RQ1 không tắt trace trong graph) và 6 should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review bằng agent riêng; 2 must-fix (feature sai/thiếu vẫn ghi kết quả bất biến; công tắc RQ1 không tắt trace trong graph) và 6 should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #127 được Bách (người phụ trách) merge ngày 01/12/2026 (merge commit `e32e1ea`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-04.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — cài xong `rca/engine/ranker.py`, lệnh `rca-engine` (`rca/engine/cli.py`), mục `ranker`, `verdict`, `ablation.modalities` của config `rca-engine-dev.v1`, README mục "RCA engine":
+- Cập nhật gần nhất: 01/12/2026 — đã merge PR #127 (`e32e1ea`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — cài xong `rca/engine/ranker.py`, lệnh `rca-engine` (`rca/engine/cli.py`), mục `ranker`, `verdict`, `ablation.modalities` của config `rca-engine-dev.v1`, README mục "RCA engine":
   - Bằng chứng DoD: 16 ca test trong `tests/test_rca_engine_ranker.py`; chạy `rca-engine` trên 4 run fault pilot (hạng 1 là `course`, `ai`, `media`, `identity`; kết quả hợp lệ theo `schema_errors`, `ranking_violations`).
   - Cờ ghi đè (`--weights`, `--max-path-length`, `--edge-type-prior`, `--min-score`, `--min-gap`, `--require-supporting-evidence`) để task-05 chạy tổ hợp như baseline.
 - Ghi chú/tồn đọng (chuyển task-04 và tuần 20):
