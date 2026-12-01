@@ -7,7 +7,7 @@
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 18](../../plan-v0.4-24-weeks.md#tuần-18--proposed-ranker-evidence-và-pipeline-một-lệnh) |
 | Mục tiêu tuần | RCA engine "Hướng 1": năm thành phần điểm A/T/P/E/V trên graph v2, evidence aggregation, `verdict` `insufficient_evidence`, xuất `RcaIncidentResult`; khai báo tập ứng viên của engine trước validation rồi chọn và freeze trọng số/ngưỡng trên validation; phép biến đổi quan sát suy giảm E3 để kiểm khả thi trước freeze tuần 19; CLI một lệnh `run_id` → telemetry → incident → Top-3 + evidence, kèm các baseline đã freeze (định nghĩa M4, plan v0.4 mục mốc); demo end-to-end 4 case và pilot report (Gate M4) |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 01/12/2026 (PR #124), sau khi tuần 17 xong phần task (PR #115–#122, hậu kiểm PR #123); task-01 chờ review (PR #125) |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 01/12/2026 (PR #124), sau khi tuần 17 xong phần task (PR #115–#122, hậu kiểm PR #123); task-01 hoàn thành (PR #125, `361974a`) |
 
 > Tuần canonical là 29/11/2026–05/12/2026. Bảng được lập ngày 01/12/2026; hạn task bên dưới là mốc bù tiến độ. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -17,7 +17,7 @@
 
 | Mã task | Task | Người phụ trách | Collaborator | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| [task-01_build-rca-score-components](task-01_build-rca-score-components.md) | Thành phần điểm A, T, P, E của engine trên graph v2: lan truyền theo từng loại cạnh (sync, async, auth, shared-resource), quy về owner, có vòng; phát triển và kiểm chỉ trên run pilot | Bách | Không có | Cao | Chờ review |
+| [task-01_build-rca-score-components](task-01_build-rca-score-components.md) | Thành phần điểm A, T, P, E của engine trên graph v2: lan truyền theo từng loại cạnh (sync, async, auth, shared-resource), quy về owner, có vòng; phát triển và kiểm chỉ trên run pilot | Bách | Không có | Cao | Hoàn thành |
 | [task-02_build-evidence-aggregation](task-02_build-evidence-aggregation.md) | Evidence extraction metric/trace/log, chuẩn hóa theo modality, chống trùng, truy ngược được; thành phần V có chiết khấu khi thiếu telemetry; `mechanism` và `propagation_path` | Bách | Không có | Cao | Đã giao |
 | [task-03_build-linear-ranker](task-03_build-linear-ranker.md) | Ranker "Hướng 1" R(s) = Σ wᵢ·thành phần, tie-break, `verdict` `insufficient_evidence`, xuất `RcaIncidentResult`; lệnh `rca-engine`; công tắc thành phần và modality cho ablation tuần 20 | Bách | Không có | Cao | Đã giao |
 | [task-04_declare-rca-candidates-v2](task-04_declare-rca-candidates-v2.md) | Khai báo trước validation: trọng số, `max_path_length`, `edge_type_prior`, ngưỡng `insufficient_evidence` của engine, luật chọn và luật hòa (`rca-candidates.v2`) | Bách | Không có | Cao | Đã giao |
