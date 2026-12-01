@@ -1,7 +1,7 @@
 """Config của RCA engine (`rca-engine-dev.v1`): tham số thành phần điểm, cửa sổ, công tắc ablation.
 
-Config là nguồn duy nhất của tham số; `parameters()` trả tham số hiệu lực để ghi vào
-`model.parameters` và băm vào `config_ref` (task-03).
+Config là nguồn duy nhất của tham số; `ComponentParams.to_json()` trả tham số hiệu lực của thành
+phần (task-03 ghi vào `model.parameters` và băm vào `config_ref`).
 """
 
 from __future__ import annotations
@@ -68,12 +68,18 @@ class EngineConfig:
     owner_map: OwnerMap
     graph_config: GraphConfig
     components: ComponentParams
+    #: Cạnh bàn giao qua DB của graph config (`handoff_edges`), dùng ngữ nghĩa async trong P.
+    handoff_pairs: frozenset[tuple[str, str]] = frozenset()
 
     def lineage(self) -> dict[str, str]:
         return {
+            "rca_config_version": self.version,
             "engine_config_sha256": self.sha256,
+            "candidate_set_version": self.candidates.version,
             "candidates_sha256": self.candidates_sha256,
+            "owner_map_version": self.owner_map.version,
             "owner_map_sha256": self.owner_map.sha256,
+            "graph_config_version": self.graph_config.version,
             "graph_config_sha256": self.graph_config.sha256,
         }
 
@@ -135,6 +141,8 @@ def load_engine_config(path: Path = DEFAULT_ENGINE_CONFIG) -> EngineConfig:
     raw = path.read_bytes()
     data = json.loads(raw)
     candidates, candidates_sha = load_candidate_set(TRAINING_ROOT / data["candidates_config"])
+    graph_path = TRAINING_ROOT / data["graph_config"]
+    handoff = json.loads(graph_path.read_text(encoding="utf-8")).get("handoff_edges", [])
     return EngineConfig(
         version=data["rca_config_version"],
         sha256=hashlib.sha256(raw).hexdigest(),
@@ -142,6 +150,11 @@ def load_engine_config(path: Path = DEFAULT_ENGINE_CONFIG) -> EngineConfig:
         candidates=candidates,
         candidates_sha256=candidates_sha,
         owner_map=load_owner_map(TRAINING_ROOT / data["owner_map"]),
-        graph_config=load_graph_config(TRAINING_ROOT / data["graph_config"]),
+        graph_config=load_graph_config(graph_path),
         components=_components(data),
+        handoff_pairs=frozenset(
+            pair
+            for entry in handoff
+            for pair in ((entry["source"], entry["target"]), (entry["target"], entry["source"]))
+        ),
     )

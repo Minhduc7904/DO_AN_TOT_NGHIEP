@@ -23,14 +23,20 @@ class Arc:
     prior: float
 
 
-def explaining_arcs(graph: dict[str, Any], params: ComponentParams) -> list[Arc]:
+def explaining_arcs(
+    graph: dict[str, Any],
+    params: ComponentParams,
+    handoff_pairs: frozenset[tuple[str, str]] = frozenset(),
+) -> list[Arc]:
     """Mũi tên giải thích từ các cạnh của graph (`build_graph`, graph.v1).
 
     - sync `u → v` (đã quan sát): `v → u`;
     - auth `u → identity` (cạnh thiết kế, có cả khi chưa quan sát): `identity → u`;
     - async `p → c` (đã quan sát): `p → c` và `c → p`;
-    - shared-resource (cạnh thiết kế): hai chiều;
-    - dependency tới hạ tầng: bỏ (thành phần E xử lý).
+    - bàn giao qua DB (`handoff_edges` của graph config, graph gộp vào loại shared-resource): ngữ
+      nghĩa async (blueprint mục 11.5: cạnh thiết kế, không cùng trace), hai chiều;
+    - shared-resource còn lại (cạnh thiết kế): hai chiều;
+    - dependency tới hạ tầng: bỏ (thành phần E xử lý). Mũi tên có prior 0 bị bỏ.
     """
     prior = params.edge_type_prior
     arcs: set[Arc] = set()
@@ -46,9 +52,10 @@ def explaining_arcs(graph: dict[str, Any], params: ComponentParams) -> list[Arc]
             arcs.add(Arc(source, target, ASYNC, prior[ASYNC]))
             arcs.add(Arc(target, source, ASYNC, prior[ASYNC]))
         elif kind == SHARED and edge.get("design"):
-            arcs.add(Arc(source, target, SHARED, prior[SHARED]))
-            arcs.add(Arc(target, source, SHARED, prior[SHARED]))
-    return sorted(arcs)
+            semantics = ASYNC if (source, target) in handoff_pairs else SHARED
+            arcs.add(Arc(source, target, semantics, prior[semantics]))
+            arcs.add(Arc(target, source, semantics, prior[semantics]))
+    return sorted(arc for arc in arcs if arc.prior > 0)
 
 
 @dataclass(frozen=True)

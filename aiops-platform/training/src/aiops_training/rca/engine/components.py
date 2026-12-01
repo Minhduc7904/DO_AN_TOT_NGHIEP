@@ -2,12 +2,13 @@
 [0, 1]. Luật chi tiết ở `configs/rca-engine-dev-v1.json` (mục `components`).
 
 - **A(s)** anomaly severity: điểm Max anomaly của candidate chia cho điểm lớn nhất; đơn điệu theo
-  điểm của baseline Max anomaly (cùng cửa sổ, cùng luật quy gateway), nên ranker chỉ còn A cho đúng
-  ranking của Max anomaly (so sánh severity-only, protocol mục 11).
+  điểm của baseline Max anomaly (cùng cửa sổ, cùng luật quy gateway), nên ranker chỉ còn A cho
+  ranking của Max anomaly (so sánh severity-only, protocol mục 11), trừ khi hai điểm chỉ khác nhau
+  ở chữ số thứ 9 sau khi chia (làm tròn của `rank`).
 - **T(s)** temporal precedence: onset sớm so với onset sớm nhất của incident. Onset của candidate là
   cửa sổ vượt sớm nhất đã quy về nó hoặc cửa sổ sớm nhất có cạnh thuộc nó với z >= `z_floor`.
-- **P(s)** propagation compatibility: phần triệu chứng mà candidate giải thích được qua đường trên
-  graph v2 (theo loại cạnh), có `temporal_consistency`.
+- **P(s)** propagation compatibility: phần triệu chứng **của service khác** mà candidate giải thích
+  được qua đường trên graph v2 (theo loại cạnh), có `temporal_consistency`.
 - **E(s)** edge degradation: z lớn nhất của tín hiệu cạnh có `dependency_identity` thuộc candidate
   theo owner-map, kể cả khi worker cùng owner gọi (blueprint mục 11.3, 12.3).
 
@@ -30,6 +31,7 @@ from ..baselines import (
     Anomalies,
     AnomalyRow,
     Incident,
+    attribute,
     earliest_anomaly_scores,
     max_anomaly_scores,
     node_scores,
@@ -52,6 +54,7 @@ _EDGE_COLUMNS = (
     "timeout_ratio_z",
     "duration_p95_z",
     "baseline_missing",
+    "caller_silent",
 )
 
 
@@ -148,6 +151,8 @@ def _symptoms(rows: list[AnomalyRow], config: EngineConfig) -> dict[str, dict[st
     scores, affected = node_scores(rows, config)  # type: ignore[arg-type]
     onset: dict[str, datetime] = {}
     for row in rows:
+        if row.service == "gateway" and attribute(row, config) is not None:  # type: ignore[arg-type]
+            continue  # đã nằm trong điểm của candidate phía sau, như `node_scores`
         if (
             row.service in affected
             and row.flagged
@@ -207,7 +212,7 @@ def _edge_degradation(
         ),
     )
     for row in ordered:
-        if row["warmup"] or row["baseline_missing"]:
+        if row["warmup"] or row["baseline_missing"] or row.get("caller_silent"):
             continue
         if row["window_start"] < start or row["window_end"] > detected_at:
             continue
@@ -281,15 +286,17 @@ def score_components(
         p_values = dict.fromkeys(order, None)
         notes["P"] = "không có graph (thiếu telemetry để dựng graph)"
     else:
-        arcs = explaining_arcs(graph, params)
-        mass = sum(item["a"] for item in symptoms.values())
+        arcs = explaining_arcs(graph, params, config.handoff_pairs)
+        total = sum(item["a"] for item in symptoms.values())
 
         def consistency(candidate: str, symptom: str, used: tuple[Arc, ...]) -> float:
-            if not params.temporal_enabled:
-                return 1.0
             onset = onsets.get(candidate)
             if onset is None:
+                # Chốt bằng chứng độc lập với ablation temporal: tắt temporal không được làm
+                # identity/service chung tài nguyên giải thích mọi triệu chứng qua cạnh thiết kế.
                 return params.no_evidence_factor
+            if not params.temporal_enabled:
+                return 1.0
             observed = symptoms[symptom]["onset"]
             if observed is None:
                 return 1.0
@@ -303,8 +310,11 @@ def score_components(
             found = explain(candidate, arcs, symptoms, params.max_path_length, consistency)
             explanations[candidate] = found
             explained = sum(item.value * symptoms[item.symptom]["a"] for item in found.values())
-            p_values[candidate] = explained / mass if mass > 0 else 0.0
-        if mass <= 0:
+            # Mẫu số chỉ gồm triệu chứng của service khác: triệu chứng của chính s thuộc về A, và
+            # nếu tính vào mẫu số thì service có triệu chứng lớn nhất bị chặn trên P.
+            mass = total - symptoms.get(candidate, {}).get("a", 0.0)
+            p_values[candidate] = explained / mass if mass > 1e-12 else 0.0
+        if total <= 0:
             notes["P"] = "không có triệu chứng có điểm > 0 trong cửa sổ phân tích"
 
     values = {
@@ -316,8 +326,9 @@ def score_components(
         }
         for candidate in order
     }
-    if not max_scores:
-        notes["A"] = "không candidate nào có cửa sổ có điểm trong cửa sổ phân tích"
+    missing = [candidate for candidate in order if candidate not in a_values]
+    if missing:
+        notes["A"] = "không có cửa sổ có điểm trong cửa sổ phân tích: " + ", ".join(missing)
     return ComponentScores(
         incident_id=incident.incident_id,
         window_start=start,

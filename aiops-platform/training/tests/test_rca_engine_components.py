@@ -34,14 +34,11 @@ from aiops_training.rca.engine.components import (
     score_components,
 )
 from aiops_training.rca.engine.config import (
-    DEFAULT_ENGINE_CONFIG,
     EngineConfigError,
     load_engine_config,
     validate,
 )
 from aiops_training.rca.engine.paths import Arc, explain, explaining_arcs
-
-DETECTED = T0 + timedelta(seconds=500)
 
 
 @pytest.fixture(scope="module")
@@ -78,6 +75,7 @@ def edge_row(
     error: float | None = None,
     warmup: bool = False,
     missing: bool = False,
+    silent: bool = False,
 ) -> dict:
     start = T0 + timedelta(seconds=offset)
     return {
@@ -90,6 +88,7 @@ def edge_row(
         "timeout_ratio_z": None,
         "duration_p95_z": duration,
         "baseline_missing": missing,
+        "caller_silent": silent,
     }
 
 
@@ -211,16 +210,105 @@ def test_propagation_explains_symptoms_with_temporal_consistency(tmp_path, confi
     graph = _graph(_edge("gateway", "course", "sync"), _edge("gateway", "media", "sync"))
     scores = score_components(incident, anomalies, config, edge_rows=[], graph=graph)
     a = {u: item["a"] for u, item in scores.symptoms.items()}
-    assert set(a) == {"course", "gateway", "media"}
-    mass = sum(a.values())
-    # course (onset 440) giải thích gateway (onset 445): khớp thời gian.
-    assert scores.values["course"]["P"] == pytest.approx(a["gateway"] / mass)
+    assert a == pytest.approx({"course": 0.5, "gateway": 1.0, "media": 0.25})
+    # Mẫu số chỉ gồm triệu chứng của service khác. course (onset 440) giải thích gateway (445).
+    assert scores.values["course"]["P"] == pytest.approx(1.0 / (1.0 + 0.25))
     assert scores.best_path("course") == ["course", "gateway"]
     # media (onset 465) muộn hơn gateway (445) quá 15 s: nhân mismatch_factor.
     factor = config.components.mismatch_factor
-    assert scores.values["media"]["P"] == pytest.approx(factor * a["gateway"] / mass)
+    assert scores.values["media"]["P"] == pytest.approx(factor * 1.0 / (0.5 + 1.0))
     # identity không có bằng chứng: không được cộng điểm lan truyền.
     assert scores.values["identity"]["P"] == 0.0
+
+
+def test_root_with_largest_symptom_is_not_capped(tmp_path, config):
+    """Review task-01: service có triệu chứng lớn nhất vẫn đạt P = 1 khi giải thích hết triệu chứng
+    của service khác; service đứng xem chỉ nối qua shared-resource không vượt được nó."""
+    rows = [
+        row("course", 440, 10.0, key="service.latency_p95@course"),
+        row("gateway", 450, 2.0, key="service.error_rate@gateway"),
+        row("media", 450, 1.5, key="service.error_rate@media"),
+    ]
+    incident, anomalies = _incident(tmp_path, rows)
+    graph = _graph(
+        _edge("gateway", "course", "sync"),
+        _edge("media", "course", "sync"),
+        _edge("course", "media", "shared-resource", observed=False, design=True),
+    )
+    scores = score_components(incident, anomalies, config, edge_rows=[], graph=graph)
+    assert scores.values["course"]["P"] == pytest.approx(1.0)
+    assert scores.values["media"]["P"] < scores.values["course"]["P"]
+
+
+def test_gateway_rows_attributed_to_a_candidate_do_not_set_gateway_onset(tmp_path, config):
+    rows = [
+        row("gateway", 440, 9.0, key="edge.error_ratio@gateway|gateway-notification"),
+        row("course", 460, 3.0, key="service.latency_p95@course"),
+        row("gateway", 470, 4.0, key="service.error_rate@gateway"),
+    ]
+    incident, anomalies = _incident(tmp_path, rows)
+    graph = _graph(_edge("gateway", "course", "sync"))
+    scores = score_components(incident, anomalies, config, edge_rows=[], graph=graph)
+    assert scores.symptoms["gateway"]["onset"] == T0 + timedelta(seconds=470)
+    # course (460) trước gateway (470): khớp thời gian, không bị nhân mismatch_factor.
+    assert scores.explanations["course"]["gateway"].value == pytest.approx(1.0)
+
+
+def test_silent_candidate_has_onset_and_explains_auth_symptoms(tmp_path, config):
+    rows = [
+        row("identity", 440, None, silent=True),
+        row("course", 450, 3.0, key="service.error_rate@course"),
+    ]
+    incident, anomalies = _incident(tmp_path, rows)
+    graph = _graph(_edge("course", "identity", "auth", observed=False, design=True))
+    scores = score_components(incident, anomalies, config, edge_rows=[], graph=graph)
+    assert scores.values["identity"]["A"] == 1.0 and scores.values["identity"]["T"] == 1.0
+    assert scores.values["identity"]["P"] == pytest.approx(
+        config.components.edge_type_prior["auth"]
+    )
+
+
+def test_async_and_db_handoff_explain_worker_symptoms(tmp_path, config):
+    rows = [
+        row("ai-worker", 440, 5.0, key="edge.duration_p95@ai-worker|ai-llm-provider"),
+        row("scheduler-worker", 450, 3.0, key="service.error_rate@scheduler-worker"),
+    ]
+    incident, anomalies = _incident(tmp_path, rows)
+    edges = [
+        edge_row("ai-worker", "ai-llm-provider", 440, duration=20.0),
+        edge_row("scheduler-worker", "scheduler-postgres", 445, duration=8.0),
+    ]
+    # Graph thật của graph config: cạnh async ai → ai-worker, bàn giao scheduler → scheduler-worker
+    # (graph gộp vào shared-resource) và lưới shared-resource đầy đủ.
+    design = [
+        _edge(e.source, e.target, "shared-resource", observed=False, design=True)
+        for e in config.graph_config.design_edges
+    ]
+    graph = _graph(_edge("ai", "ai-worker", "async"), *design)
+    scores = score_components(incident, anomalies, config, edge_rows=edges, graph=graph)
+    prior = config.components.edge_type_prior
+    mass = scores.symptoms["ai-worker"]["a"] + scores.symptoms["scheduler-worker"]["a"]
+    explained_ai = scores.explanations["ai"]["ai-worker"]
+    assert explained_ai.edge_types == ("async",) and explained_ai.value == pytest.approx(
+        prior["async"]
+    )
+    handoff = scores.explanations["scheduler"]["scheduler-worker"]
+    assert handoff.edge_types == ("async",) and handoff.value == pytest.approx(prior["async"])
+    # ai (có bằng chứng ở provider) còn nối tới scheduler-worker qua shared-resource (postgres).
+    a = {u: item["a"] for u, item in scores.symptoms.items()}
+    assert scores.explanations["ai"]["scheduler-worker"].edge_types == ("shared-resource",)
+    assert scores.values["ai"]["P"] == pytest.approx(
+        (prior["async"] * a["ai-worker"] + prior["shared-resource"] * a["scheduler-worker"]) / mass
+    )
+    # Candidate không có bằng chứng (ví dụ notification) không ăn điểm qua lưới shared-resource.
+    assert scores.values["notification"]["P"] == 0.0
+
+
+def test_empty_window(tmp_path, config):
+    incident, anomalies = _incident(tmp_path, [row("course", 300, 3.0, key="service.x@course")])
+    scores = score_components(incident, anomalies, config, edge_rows=[], graph=_graph())
+    assert all(v == {"A": None, "T": 0.0, "P": 0.0, "E": 0.0} for v in scores.values.values())
+    assert "course" in scores.notes["A"] and "triệu chứng" in scores.notes["P"]
 
 
 def test_auth_tolerance_and_edge_evidence_give_onset(tmp_path, config):
@@ -237,15 +325,24 @@ def test_auth_tolerance_and_edge_evidence_give_onset(tmp_path, config):
     )
     edges = [edge_row("course", "course-identity-token", 470, error=12.0)]
     auth = _graph(_edge("course", "identity", "auth", observed=False, design=True))
-    scores = score_components(incident, anomalies, config, edge_rows=edges, graph=auth)
+    params = config.components
+    custom = replace(
+        config,
+        components=replace(params, edge_type_prior={**params.edge_type_prior, "auth": 0.7}),
+    )
+    scores = score_components(incident, anomalies, custom, edge_rows=edges, graph=auth)
     assert scores.onsets["identity"] == T0 + timedelta(seconds=470)
     assert scores.values["identity"]["E"] == 1.0
-    assert scores.values["identity"]["P"] == pytest.approx(
-        1.0 * config.components.edge_type_prior["auth"]
-    )
+    assert scores.values["identity"]["P"] == pytest.approx(0.7)
     sync = _graph(_edge("course", "identity", "sync"))
     scores = score_components(incident, anomalies, config, edge_rows=edges, graph=sync)
-    assert scores.values["identity"]["P"] == pytest.approx(config.components.mismatch_factor)
+    assert scores.values["identity"]["P"] == pytest.approx(params.mismatch_factor)
+    # Tắt temporal: hết phạt thời gian, nhưng identity không có bằng chứng vẫn không được cộng.
+    no_time = replace(config, components=replace(params, temporal_enabled=False))
+    scores = score_components(incident, anomalies, no_time, edge_rows=edges, graph=sync)
+    assert scores.values["identity"]["P"] == pytest.approx(1.0)
+    scores = score_components(incident, anomalies, no_time, edge_rows=[], graph=auth)
+    assert scores.values["identity"]["P"] == 0.0
 
 
 # --- E -----------------------------------------------------------------------------------------
@@ -259,18 +356,21 @@ def test_edge_degradation_follows_owner_map_and_window(tmp_path, config):
         # HTTP về callee; token về identity.
         edge_row("gateway", "gateway-course", 450, duration=6.0),
         edge_row("gateway", "gateway-identity-token", 450, error=1.5),
+        # Worker cùng owner gọi DB của media: thuộc media.
+        edge_row("media-worker", "media-postgres", 445, error=3.0),
         # Bỏ: warmup, thiếu baseline, ngoài cửa sổ phân tích, sau detected_at.
         edge_row("course", "course-postgres", 440, duration=99.0, warmup=True),
         edge_row("course", "course-postgres", 445, duration=99.0, missing=True),
         edge_row("media", "media-minio", 300, duration=99.0),
         edge_row("media", "media-minio", 480, duration=99.0),
+        edge_row("course", "course-postgres", 450, duration=99.0, silent=True),
     ]
     scores = score_components(incident, anomalies, config, edge_rows=edges, graph=_graph())
     e = {c: v["E"] for c, v in scores.values.items()}
     assert e["ai"] == 1.0 and e["ai-worker"] == 0.0
     assert e["course"] == pytest.approx(6.0 / 30.0)
     assert e["identity"] == pytest.approx(1.5 / 30.0)
-    assert e["media"] == 0.0
+    assert e["media"] == pytest.approx(3.0 / 30.0) and e["media-worker"] == 0.0
     peak = scores.edge_peaks["ai"]
     assert (peak.caller, peak.identity, peak.signal) == (
         "ai-worker",
@@ -305,10 +405,9 @@ def test_ablation_switches(tmp_path, config):
     no_time = replace(config, components=replace(params, temporal_enabled=False))
     scores = score_components(incident, anomalies, no_time, edge_rows=[], graph=graph)
     assert all(v["T"] == 0.0 for v in scores.values.values())
-    # temporal_consistency = 1: media không còn bị phạt vì muộn hơn gateway.
-    mass = sum(item["a"] for item in scores.symptoms.values())
-    assert scores.values["media"]["P"] == pytest.approx(scores.symptoms["gateway"]["a"] / mass)
-    assert set(scores.notes) == {"T"}
+    # So thời gian tắt: media không còn bị phạt vì muộn hơn gateway.
+    assert scores.values["media"]["P"] == pytest.approx(1.0 / (0.5 + 1.0))
+    assert "T" in scores.notes and "P" not in scores.notes
 
 
 def test_order_of_inputs_does_not_change_scores(tmp_path, config):
@@ -356,14 +455,13 @@ def test_config_validation(config):
     ):
         with pytest.raises(EngineConfigError):
             validate(bad)
-    data = json.loads(DEFAULT_ENGINE_CONFIG.read_text(encoding="utf-8"))
-    assert data["rca_config_version"] == config.version
-    assert set(config.lineage()) == {
-        "engine_config_sha256",
-        "candidates_sha256",
-        "owner_map_sha256",
-        "graph_config_sha256",
-    }
+    lineage = config.lineage()
+    assert lineage["graph_config_version"] == "graph.v1"
+    assert lineage["owner_map_version"] == "owner-map.v1"
+    assert ("scheduler", "scheduler-worker") in config.handoff_pairs
+    # Prior 0 bỏ mũi tên: shared không bị chặn bởi đường trực tiếp giá trị 0.
+    zero = replace(params, edge_type_prior={**params.edge_type_prior, "sync": 0.0})
+    assert explaining_arcs(_graph(_edge("gateway", "course", "sync")), zero) == []
 
 
 def test_compute_components_builds_real_graph_and_reads_edge_z(tmp_path, config):
@@ -406,4 +504,24 @@ def test_compute_components_builds_real_graph_and_reads_edge_z(tmp_path, config)
         incident, anomalies, config, features_dir=empty, telemetry_dir=telemetry
     )
     assert scores.values["course"]["E"] is None
-    assert incident.detected_at == DETECTED
+
+
+def test_a_is_monotone_in_max_anomaly_on_random_scores(tmp_path, config):
+    rng = random.Random(11)
+    baseline = load_baseline_config()
+    services = list(config.candidates.order)
+    for trial in range(10):
+        rows = []
+        for service in rng.sample(services, 6):
+            kind = rng.random()
+            if kind < 0.15:
+                rows.append(row(service, 440, None, silent=True))
+            else:
+                score = 0.0 if kind < 0.3 else round(rng.uniform(0.1, 9.0), 3)
+                rows.append(row(service, 440, score, key=f"service.error_rate@{service}"))
+        incident, anomalies = _incident(tmp_path / str(trial), rows)
+        _, window = window_rows(anomalies, incident, baseline.lookback_seconds)
+        expected = rank(max_anomaly_scores(window, baseline), baseline.candidates)
+        scores = score_components(incident, anomalies, config, edge_rows=[], graph=_graph())
+        a_only = {c: v["A"] for c, v in scores.values.items() if v["A"] is not None}
+        assert [s for s, _ in rank(a_only, config.candidates)] == [s for s, _ in expected]
