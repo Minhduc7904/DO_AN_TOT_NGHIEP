@@ -29,6 +29,7 @@ from .degradation import (
     FULL_VARIANT,
     DegradationError,
     async_fallback_check,
+    code_provenance,
     degrade,
     derived_dir,
     load_degradation_config,
@@ -82,7 +83,14 @@ def dispatch(args: argparse.Namespace) -> int:
         if args.command == "degrade":
             return _degrade(args)
         return _feasibility(args)
-    except (DegradationError, FeatureError, BaselineError, OSError, KeyError) as error:
+    except (
+        DegradationError,
+        FeatureError,
+        BaselineError,
+        OSError,
+        KeyError,
+        subprocess.CalledProcessError,
+    ) as error:
         print(f"Lỗi: {error}", file=sys.stderr)
         return 2
 
@@ -123,15 +131,20 @@ def _degrade(args: argparse.Namespace) -> int:
     return 0
 
 
-def _commit_time(commit: str) -> str:
-    out = subprocess.run(
-        ["git", "show", "-s", "--format=%cI", commit],
-        cwd=TRAINING_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return out.stdout.strip()
+def _git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=TRAINING_ROOT, capture_output=True, text=True)
+
+
+def _after_commit(commit: str) -> dict[str, str]:
+    """Commit phải là tổ tiên của HEAD (đã merge vào nhánh đang chạy), ví dụ merge của task-04."""
+    resolved = _git("rev-parse", "--verify", f"{commit}^{{commit}}")
+    if resolved.returncode != 0:
+        raise DegradationError(f"Không có commit {commit}")
+    full = resolved.stdout.strip()
+    if _git("merge-base", "--is-ancestor", full, "HEAD").returncode != 0:
+        raise DegradationError(f"{commit} chưa nằm trong lịch sử của HEAD: chưa merge")
+    when = _git("show", "-s", "--format=%cI", full).stdout.strip()
+    return {"commit": full, "committed_at": when}
 
 
 def _quality_row(telemetry: Path) -> dict[str, Any]:
@@ -229,11 +242,8 @@ def _feasibility(args: argparse.Namespace) -> int:
         "degradation_config_sha256": config.sha256,
         "seed": config.seed,
         "started_at": started_at,
-        "after_commit": (
-            {"commit": args.after_commit, "committed_at": _commit_time(args.after_commit)}
-            if args.after_commit
-            else None
-        ),
+        "after_commit": (_after_commit(args.after_commit) if args.after_commit else None),
+        "code": code_provenance(),
         "split": args.split,
         "feature_window_s": FEATURE_WINDOW_S,
         "baseline_sha256": baseline_sha,
@@ -248,7 +258,13 @@ def _feasibility(args: argparse.Namespace) -> int:
         rows = {FULL_VARIANT: _quality_row(source)}
         for variant in config.variants.values():
             target = args.work_dir / run_id / f"telemetry-{variant.analysis_variant_id}"
-            degrade(source, target, variant, config)
+            try:
+                degrade(source, target, variant, config)
+            except DegradationError as error:
+                # Một biến thể không sinh được không chặn các biến thể khác; ghi lý do vào báo cáo.
+                rows[variant.analysis_variant_id] = {"error": str(error)}
+                print(json.dumps({"run_id": run_id, "error": str(error)}, ensure_ascii=False))
+                continue
             row = _quality_row(target)
             row["pipeline"] = _pipeline(target, baseline, baseline_sha, args.detector_config)
             rows[variant.analysis_variant_id] = row

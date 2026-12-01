@@ -150,9 +150,6 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
             "event",
             "message",
             "quality_flags",
-            # Log đã mất trace_id: khóa trùng thay trace_id bằng attributes (có observed_timestamp),
-            # nếu không mọi access log cùng mili giây, cùng nội dung bị đếm là trùng.
-            *(["attributes"] if transformation == "log_trace_context_drop" else []),
         ],
     )
 
@@ -329,15 +326,20 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
     seen_log: set[tuple[Any, ...]] = set()
     duplicate_logs = 0
     for row in logs or []:
-        key = (
-            row["timestamp"],
-            row["service_name"],
-            row["message"],
-            row.get("attributes", row["trace_id"]),
-        )
+        key = (row["timestamp"], row["service_name"], row["message"], row["trace_id"])
         if key in seen_log:
             duplicate_logs += 1
         seen_log.add(key)
+    # Log đã mất trace_id (phép biến đổi 1:1): khóa trùng không còn phân biệt được log của hai
+    # trace, tỉ lệ tương quan luôn 0. Lấy số trùng và tỉ lệ của nguồn (tính trước khi xóa, ghi ở
+    # manifest) để không sinh lý do giả và không che thiếu hụt của nguồn.
+    source_logs = (
+        ((manifest.get("degradation") or {}).get("logs") or {}).get("source")
+        if transformation == "log_trace_context_drop"
+        else None
+    )
+    if source_logs is not None:
+        duplicate_logs = source_logs["duplicate_log_record_count"]
     logs_quality = {
         "log_count": len(logs or []),
         "request_or_message_context_log_count": len(context_logs),
@@ -346,13 +348,14 @@ def evaluate(artifact_dir: Path, config: QualityConfig | None = None) -> dict[st
         "invalid_timestamp_count": sum(1 for row in logs or [] if row["timestamp"] is None),
         "probe_logs_excluded": manifest.get("stats", {}).get("logs", {}).get("probe_logs_excluded"),
     }
-    if ratio is not None and ratio < config.min_log_correlation_ratio:
-        # Log mất trace_id do phép biến đổi là thiếu có chủ đích, không phải lỗi tương quan.
-        reasons.append(
-            f"{FILTERED}:log_trace_context"
-            if transformation == "log_trace_context_drop"
-            else "low_log_trace_correlation"
-        )
+    if source_logs is not None:
+        # Log mất trace_id do phép biến đổi là thiếu có chủ đích; nguồn đã thấp thì vẫn ghi.
+        reasons.append(f"{FILTERED}:log_trace_context")
+        source_ratio = source_logs["log_correlation_ratio"]
+        if source_ratio is not None and source_ratio < config.min_log_correlation_ratio:
+            reasons.append("low_log_trace_correlation")
+    elif ratio is not None and ratio < config.min_log_correlation_ratio:
+        reasons.append("low_log_trace_correlation")
 
     duplicate_quality = {
         "duplicate_metric_record_count": duplicate_metrics,

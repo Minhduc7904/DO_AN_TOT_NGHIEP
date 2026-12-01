@@ -36,7 +36,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 import shutil
+import subprocess
 import tempfile
 from collections import Counter
 from dataclasses import dataclass
@@ -50,7 +53,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from ..graph.config import TRAINING_ROOT
-from .validation.quality import FILTERED, QualityConfig, evaluate
+from .validation.quality import CONTEXT_LOG_EVENTS, FILTERED, QualityConfig, evaluate
 
 CONFIG_VERSION = "degradation.v1"
 DEFAULT_DEGRADATION_CONFIG = TRAINING_ROOT / "configs" / "degradation-v1.json"
@@ -60,6 +63,8 @@ MODALITY_FILES = {"metrics": "metrics.parquet", "traces": "spans.parquet", "logs
 MODALITY_CODES = {"M": "metrics", "T": "traces", "L": "logs"}
 TYPES = ("trace_keep", "log_trace_context_drop", "modality_drop")
 LOG_TRACE_FIELDS = ("trace_id", "span_id")
+#: Khóa trong `attributes` của log có thể nối log sang trace (traceId, otel.trace_id, traceparent…).
+TRACE_LINK_KEY = re.compile(r"trace|span", re.IGNORECASE)
 #: Mốc `rq4-full` của protocol mục 13.1: artifact đầy đủ, không biến đổi.
 FULL_VARIANT = "rq4-full"
 
@@ -156,7 +161,7 @@ def _write(table: pa.Table, path: Path) -> None:
     pq.write_table(table, path, compression="zstd")
 
 
-def _resolve_query_start(source_dir: Path, manifest: dict[str, Any]) -> str | None:
+def _resolve_query_start(source_dir: Path, manifest: dict[str, Any]) -> str:
     """Mốc export bắt đầu truy vấn backend của nguồn (feature pipeline cần nó để cắt cửa sổ theo độ
     trễ thu thập). Ghi thẳng vào manifest dẫn xuất để artifact dẫn xuất không phụ thuộc vị trí
     `run-manifest.json`. Import trễ: feature pipeline import ngược `telemetry`."""
@@ -164,8 +169,9 @@ def _resolve_query_start(source_dir: Path, manifest: dict[str, Any]) -> str | No
 
     try:
         value, _source = resolve_query_start(source_dir, manifest)
-    except FeatureError:
-        return None
+    except FeatureError as error:
+        # Không có mốc thì feature pipeline sẽ từ chối artifact dẫn xuất; báo ngay tại đây.
+        raise DegradationError(f"Không tạo được artifact dẫn xuất: {error}") from error
     return value.isoformat().replace("+00:00", "Z")
 
 
@@ -233,20 +239,65 @@ def _trace_keep(
         }
 
 
+def _source_log_quality(logs: pa.Table) -> dict[str, Any]:
+    """Số log trùng (khóa như `quality.evaluate`, còn `trace_id`) và tương quan log–trace của nguồn,
+    tính trước khi xóa `trace_id`: sau khi xóa, hai log khác trace có thể trùng khóa, và tỉ lệ
+    tương quan luôn 0. Quality report của biến thể dùng số này để không sinh lý do giả và không
+    che thiếu hụt của nguồn."""
+    seen: set[tuple[Any, ...]] = set()
+    duplicates = 0
+    columns = ("timestamp", "service_name", "message", "trace_id")
+    for row in logs.select(list(columns)).to_pylist():
+        key = tuple(row[c] for c in columns)
+        duplicates += key in seen
+        seen.add(key)
+    context = logs.filter(
+        pc.fill_null(pc.is_in(logs["event"], value_set=pa.array(sorted(CONTEXT_LOG_EVENTS))), False)
+    )
+    correlated = context.num_rows - context["trace_id"].null_count
+    return {
+        "duplicate_log_record_count": duplicates,
+        "context_logs": context.num_rows,
+        "trace_correlated_context_logs": correlated,
+        "log_correlation_ratio": round(correlated / context.num_rows, 4)
+        if context.num_rows
+        else None,
+    }
+
+
+def _check_attributes(logs: pa.Table) -> None:
+    """`attributes` không được mang liên kết trace (nếu có, phép biến đổi mất ý nghĩa)."""
+    for text in pc.unique(logs["attributes"]).to_pylist():
+        if not text:
+            continue
+        try:
+            keys = json.loads(text)
+        except json.JSONDecodeError as error:
+            raise DegradationError(f"attributes của log không phải JSON: {text[:80]}") from error
+        leaked = (
+            sorted(k for k in keys if TRACE_LINK_KEY.search(k)) if isinstance(keys, dict) else []
+        )
+        if leaked:
+            raise DegradationError(f"attributes của log chứa {leaked}: cần bỏ cả ở đó")
+
+
 def _log_trace_context_drop(source_dir: Path, target: Path, stats: dict[str, Any]) -> None:
     logs = pq.read_table(source_dir / MODALITY_FILES["logs"])
-    # `attributes` không được mang liên kết trace, nếu có thì phép biến đổi không còn đúng nghĩa.
-    for name in LOG_TRACE_FIELDS:
-        leaked = pc.fill_null(pc.match_substring(logs["attributes"], f'"{name}"'), False)
-        if pc.any(leaked).as_py():
-            raise DegradationError(f"attributes của log chứa {name}: cần bỏ cả ở đó")
+    _check_attributes(logs)
+    source_quality = _source_log_quality(logs)
     before = {name: logs.num_rows - logs[name].null_count for name in LOG_TRACE_FIELDS}
     for name in LOG_TRACE_FIELDS:
         index = logs.schema.get_field_index(name)
         field = logs.schema.field(index)
         logs = logs.set_column(index, field, pa.nulls(logs.num_rows, field.type))
     _write(logs, target / MODALITY_FILES["logs"])
-    stats["logs"] = {"logs": logs.num_rows, "cleared": before}
+    stats["logs"] = {
+        "logs": logs.num_rows,
+        "cleared": before,
+        # Log còn `message_id` vẫn nối được sang span CONSUMER; protocol chỉ bỏ trace_id/span_id.
+        "logs_with_message_id": logs.num_rows - logs["message_id"].null_count,
+        "source": source_quality,
+    }
 
 
 def degrade(
@@ -324,6 +375,7 @@ def degrade(
             "transformation_config_sha256": config.sha256,
             "transformation_seed": config.seed,
             "transformation_parameters": dict(variant.parameters),
+            "transformation_code": code_provenance(),
             "degradation": stats,
             "quality_report_id": None,
         }
@@ -332,11 +384,35 @@ def degrade(
         _dump(work / "quality-report.json", report)
         manifest["quality_report_id"] = report["quality_report_id"]
         _dump(work / "manifest.json", manifest)
+        # mkdtemp tạo 0700; artifact dẫn xuất mang quyền như thư mục thường (theo umask).
+        umask = os.umask(0)
+        os.umask(umask)
+        work.chmod(0o777 & ~umask)
         work.rename(out_dir)
     except BaseException:
         shutil.rmtree(work, ignore_errors=True)
         raise
     return manifest
+
+
+def code_provenance() -> dict[str, Any]:
+    """Commit của code biến đổi và phiên bản pyarrow (sha256 của parquet phụ thuộc writer)."""
+
+    def git(*args: str) -> str | None:
+        try:
+            out = subprocess.run(
+                ["git", *args], cwd=TRAINING_ROOT, capture_output=True, text=True, check=True
+            )
+        except (OSError, subprocess.CalledProcessError):
+            return None
+        return out.stdout.strip()
+
+    status = git("status", "--porcelain", "--", "src", "configs")
+    return {
+        "commit": git("rev-parse", "HEAD"),
+        "dirty": bool(status) if status is not None else None,
+        "pyarrow": pa.__version__,
+    }
 
 
 def _dump(path: Path, data: dict[str, Any]) -> None:

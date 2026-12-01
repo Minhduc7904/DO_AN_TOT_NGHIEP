@@ -130,8 +130,8 @@ def _logs():
             }
         )
     # Hai access log cùng mili giây, cùng nội dung, khác trace: không phải bản ghi trùng.
-    rows.append({**rows[1], "trace_id": _trace_id(2), "attributes": '{"observed_timestamp": "2"}'})
-    rows[1]["attributes"] = '{"observed_timestamp": "1"}'
+    # Cả attributes cũng trùng: chỉ trace_id phân biệt hai log.
+    rows.append({**rows[1], "trace_id": _trace_id(2)})
     # Log trỏ tới trace chưa từng có trong export (không do suy giảm): không gắn cờ.
     rows.append({**rows[0], "trace_id": "e" * 32, "message": "trace ngoài export"})
     return rows
@@ -270,9 +270,9 @@ def test_trace_keep_leaves_metrics_and_marks_logs_of_dropped_traces(source, conf
     report = _json(out / "quality-report.json")
     assert report["degradation"]["logs_referencing_dropped_trace"] == marked
     # Runtime có span ở nguồn nhưng trace duy nhất bị bỏ: sampled_or_dropped, không phải no_traffic.
-    lonely = "f" * 32
-    if lonely not in kept:
-        assert report["runtimes"][LONELY]["traces_state"] == "sampled_or_dropped"
+    # Tiền điều kiện: với seed của config, trace duy nhất của LONELY bị bỏ ở keep10.
+    assert "f" * 32 not in kept
+    assert report["runtimes"][LONELY]["traces_state"] == "sampled_or_dropped"
 
 
 def test_log_trace_context_drop_clears_only_trace_fields(source, config):
@@ -383,3 +383,80 @@ def test_async_fallback_check(source):
     assert result["producer"] == {"spans": N_TRACES, "with_message_id": 0}
     assert result["consumer"] == {"spans": 1, "with_message_id": 1}
     assert result["feasible"] is False
+
+
+def test_log_drop_keeps_low_correlation_of_source(source, config):
+    """Thiếu hụt của nguồn (log không có trace_id dưới ngưỡng) không bị che bởi phép biến đổi."""
+    path = source / "logs.parquet"
+    rows = _logs()
+    for row in rows[: len(rows) // 5]:
+        row["trace_id"] = None
+    pq.write_table(to_table(rows, LOG_SCHEMA), path, compression="zstd")
+    manifest = _json(source / "manifest.json")
+    manifest["files"]["logs"]["sha256"] = _sha(path)
+    (source / "manifest.json").write_text(json.dumps(manifest))
+    assert "low_log_trace_correlation" in evaluate(source)["reasons"]
+    report = _json(_run(source, config, "rq4-log-no-trace-id") / "quality-report.json")
+    assert "low_log_trace_correlation" in report["degradation"]["other_reasons"]
+    assert f"{FILTERED}:log_trace_context" in report["degradation"]["expected_reasons"]
+
+
+@pytest.mark.parametrize("key", ["traceId", "otel.span_id", "traceparent"])
+def test_log_drop_refuses_other_trace_link_keys(source, config, key):
+    path = source / "logs.parquet"
+    rows = _logs()
+    rows[3]["attributes"] = json.dumps({key: "x"})
+    pq.write_table(to_table(rows, LOG_SCHEMA), path, compression="zstd")
+    manifest = _json(source / "manifest.json")
+    manifest["files"]["logs"]["sha256"] = _sha(path)
+    (source / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(DegradationError, match=key):
+        _run(source, config, "rq4-log-no-trace-id")
+
+
+def test_features_manifest_records_variant_lineage(source, config):
+    out = _run(source, config, "rq4-drop-t")
+    meta = build_features(out, FeatureConfig(window_s=30)).meta
+    assert meta["input_artifact"] == {
+        "artifact_id": "r--raw--x--rq4-drop-t",
+        "source_artifact_id": "r--raw--x",
+        "analysis_variant_id": "rq4-drop-t",
+    }
+    assert "input_artifact" not in build_features(source, FeatureConfig(window_s=30)).meta
+
+
+def test_degrade_cli_and_feasibility(source, tmp_path, capsys):
+    from aiops_training.cli import main
+
+    assert main(["degrade", str(source), "--variant", "rq4-drop-l"]) == 0
+    assert (source.parent / "telemetry-rq4-drop-l" / "quality-report.json").is_file()
+    assert main(["degrade", str(source), "--variant", "khong-co"]) == 2
+    runs = source.parent.parent
+    (runs / "r").mkdir()
+    (runs / "r" / "telemetry").symlink_to(source)
+    out = tmp_path / "report.json"
+    code = main(
+        ["degradation-feasibility", "--runs-dir", str(runs), "--run", "r"]
+        + ["--work-dir", str(tmp_path / "work"), "--out", str(out), "--after-commit", "HEAD"]
+    )
+    assert code == 0
+    report = _json(out)
+    variants = report["runs"]["r"]["variants"]
+    assert set(variants) == {"rq4-full", *load_degradation_config().variants}
+    for name, row in variants.items():
+        if name == "rq4-full":
+            continue
+        assert row["quality"]["overall_status"] == "partial", name
+        assert all(step["ok"] for step in row["pipeline"].values()), (name, row["pipeline"])
+        # Không ghi số cửa sổ bị cờ của detector (không đọc kết quả phát hiện).
+        assert "flagged" not in json.dumps(row["pipeline"])
+    assert report["after_commit"]["commit"] and report["code"]["pyarrow"]
+    assert report["runs"]["r"]["async_fallback"]["feasible"] is False
+    # Commit không có trong lịch sử thì từ chối.
+    assert (
+        main(
+            ["degradation-feasibility", "--runs-dir", str(runs), "--run", "r"]
+            + ["--work-dir", str(tmp_path / "w2"), "--out", str(out), "--after-commit", "0" * 40]
+        )
+        == 2
+    )

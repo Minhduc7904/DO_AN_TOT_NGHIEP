@@ -604,6 +604,18 @@ def build_features(
         "input_manifest_version": manifest.get("manifest_version"),
         "input_files": manifest.get("files"),
         "modality_availability": availability,
+        # Artifact suy giảm E3: lineage về biến thể (protocol mục 13.3, 21.1); artifact đầy đủ không
+        # có các khóa này để manifest feature của nó giữ nguyên.
+        **(
+            {
+                "input_artifact": {
+                    key: manifest.get(key)
+                    for key in ("artifact_id", "source_artifact_id", "analysis_variant_id")
+                }
+            }
+            if manifest.get("variant_kind") == "degraded"
+            else {}
+        ),
         "trace_stats": {
             key: trace_stats.get(key)
             for key in ("candidates", "selected", "dropped_by_budget", "search_limit_hit")
