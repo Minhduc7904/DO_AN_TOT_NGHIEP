@@ -599,16 +599,16 @@ Tổng 4 cặp (window, persistence) × 3 ngưỡng = 12 tổ hợp. `late_toler
 
 Lưu ý khi đọc kết quả (không đổi pipeline): với recall chỉ có 5 mức (0/4 tới 4/4) và báo động giả đo trên khoảng 2 giờ, chênh lệch giữa các tổ hợp gần nhau không có ý nghĩa thống kê; validation chỉ dùng để chọn, kết luận lấy ở test (mục 6.3).
 
-**Còn lại cho validation, khai báo trong versioned config trước khi dùng.** Phần thuộc phát hiện (Isolation Forest, điểm hợp nhất, tham số incident, ngưỡng tĩnh của E1) đã khai báo ở mục 6.1.3 (`detection-candidates.v2`). Các giá trị dưới đây vẫn do validation chọn (mục 6.2, 9.2) nhưng chưa có tập ứng viên, vì RCA engine chưa cài (phần phát hiện đã cài ở tuần 16). Không gian ứng viên của từng giá trị phải được commit trong versioned config **trước** lần chạy validation đầu tiên dùng nó (tuần 16–18 của [plan-v0.4](../plan/plan-v0.4-24-weeks.md)):
+**Còn lại cho validation, khai báo trong versioned config trước khi dùng.** Phần thuộc phát hiện (Isolation Forest, điểm hợp nhất, tham số incident, ngưỡng tĩnh của E1) đã khai báo ở mục 6.1.3 (`detection-candidates.v2`). Các giá trị dưới đây do validation chọn (mục 6.2, 9.2) hoặc theo deterministic baseline đã khai báo trước; đến 01/12/2026 mọi mục đã có tập ứng viên (baseline ở mục 6.1.4, RCA engine ở mục 6.1.5; `edge_type_prior` và ngưỡng `insufficient_evidence` của engine cố định có lý do, ghi sai lệch ở mục 6.1.5). Không gian ứng viên của từng giá trị phải được commit trong versioned config **trước** lần chạy validation đầu tiên dùng nó (tuần 16–18 của [plan-v0.4](../plan/plan-v0.4-24-weeks.md)):
 
 - ngưỡng và hyperparameter của Isolation Forest; ngưỡng của điểm hợp nhất (fused) *(đã khai báo ở 6.1.3)*;
-- fusion weight (hoặc equal weight làm baseline) *(đã khai báo ở 6.1.3)*; RCA weight *(còn mở, tuần 18)*;
+- fusion weight (hoặc equal weight làm baseline) *(đã khai báo ở 6.1.3)*; RCA weight *(đã khai báo ở 6.1.5)*;
 - merge gap, recovery rule, `correlation_window_seconds` của incident (analysis blueprint mục 17.4) *(đã khai báo ở 6.1.3)*;
 - ngưỡng cố định của baseline ngưỡng tĩnh cho E1 (mục 17.8) *(đã khai báo ở 6.1.3)*;
 - luật `base-manual-auto` và cách đếm artifact (mục 15.2, 15.4) *(đã khai báo ở 6.1.4)*;
 - tham số SimpleRCA và BARO trong không gian đã khai báo ở mục 15.2.1 (`k_sigma` ∈ {2, 3}, `m` ∈ {2, 3}, đoạn tham chiếu ∈ {5, 10} phút; BARO ∈ {5, 10} phút). Đoạn 10 phút vừa trong pre-fault 720 s của lịch mặc định và 900 s của slot validation C2 *(đã khai báo ở 6.1.4)*;
 - tie/fallback rule *(phần phát hiện đã khai báo ở 6.1.3; phần baseline RCA ở 6.1.4)*;
-- RCA weight của proposed ranker, `max_path_length` và `edge_type_prior` của graph engine (blueprint mục 17.5, khác `max_path_length` của baseline Graph-aware simple), ngưỡng `insufficient_evidence` của engine *(còn mở: tuần 18, phiên bản sau của `rca-candidates`)*.
+- RCA weight của proposed ranker, `max_path_length` và `edge_type_prior` của graph engine (blueprint mục 17.5, khác `max_path_length` của baseline Graph-aware simple), ngưỡng `insufficient_evidence` của engine *(đã khai báo ở 6.1.5, `rca-candidates.v2`; `edge_type_prior` và ngưỡng `insufficient_evidence` cố định có lý do, không chọn)*.
 
 Ngưỡng data-quality và luật lọc nhiễu đã chốt ở mục 6.1.1. Validation chỉ xác nhận chúng khả thi (mục 6.2), không chọn lại.
 
@@ -726,6 +726,55 @@ Tổng 27 tổ hợp, mỗi tổ hợp một lần chấm.
 **Thực thi.** PR khai báo tập này vào `main` trước lần chấm RCA đầu tiên trên validation (task-08). Mỗi tổ hợp chạy vào thư mục variant `<baseline>-r<tie_rank>`; mỗi lần chấm một dòng ở `evaluations/rca-validation-v1/ledger.jsonl` (baseline, `combination_id`, `tie_rank`, `config_ref`, sha256 tập ứng viên, detection artifact và evaluation artifact, commit). Tập này ghim sha256 của mười file config liên quan (config baseline, candidate set, owner-map, graph, detector, incident, evaluation) và sáu incident record fused của validation; test kiểm khớp file. Đổi bất kỳ giá trị khai báo hay file đã ghim sau khi tập này vào `main` phải ra `rca-candidates.v2`. Trọng số và ngưỡng của proposed ranker khai báo ở phiên bản sau (tuần 18).
 
 **Kết quả (30/11/2026, task-08 tuần 17).** 27 tổ hợp và hai mốc chấm đúng một lần mỗi tổ hợp, ghi ở ledger [`evaluations/rca-validation-v1/ledger.jsonl`](../../../aiops-platform/training/evaluations/rca-validation-v1/ledger.jsonl); lần chấm đầu tiên sau merge commit `6229cd6` của tập ứng viên. Chọn mặc định ở 6/7 baseline; SimpleRCA chọn `k_sigma` 2 (`m` 3, tham chiếu 600 s). Config đã freeze `rca-e2.v1` ([`rca-e2-v1.json`](../../../aiops-platform/training/configs/rca-e2-v1.json)). Top-1 end-to-end trên 4 fault run: `base-manual-auto` 4/4; Max anomaly, Graph-aware simple, Earliest anomaly, ngưỡng tĩnh, SimpleRCA 3/4; BARO 2/4; mốc hằng 1/4. Chi tiết và error analysis ở [rca-baseline-validation-report-v1](rca-baseline-validation-report-v1.md); lượt tái lập cho prediction giống hệt.
+
+### 6.1.5. Tập ứng viên của RCA engine (01/12/2026)
+
+Khai báo ngày 01/12/2026, **trước mọi lần chạy RCA engine trên validation**. Phiên bản `rca-candidates.v2`, file [`rca-candidates-v2.json`](../../../aiops-platform/training/configs/rca-candidates-v2.json); file là nguồn đầy đủ, mục này tóm tắt. v2 chép nguyên phần baseline của v1 (mục 6.1.4; test kiểm tổ hợp và `config_ref` giống v1), không chọn lại baseline: lựa chọn đã freeze ở `rca-e2.v1`. v2 chỉ thêm RCA engine "Hướng 1" (`rca-engine`, config dev [`rca-engine-dev-v1.json`](../../../aiops-platform/training/configs/rca-engine-dev-v1.json), task-01 đến task-03 tuần 18).
+
+**Công bố.**
+
+- Kết quả baseline trên 4 fault run validation ([rca-baseline-validation-report-v1](rca-baseline-validation-report-v1.md)) đã công bố từ 30/11/2026 (commit báo cáo 18:36), trước khi engine được cài (task-01 đến task-03, mọi commit code engine ngày 01/12/2026), gồm lỗi chung ở C3 (bốn baseline dựa trên điểm bất thường xếp `ai-worker` trên `ai`). Thiết kế gốc của engine có từ blueprint ngày 29/10/2026.
+- Engine phát triển và chạy thử chỉ trên bản sao 5 run pilot (4 fault run, 1 run khỏe). Pilot cùng bốn case với validation, nên là dữ liệu phát triển, không ngoài mẫu. Trên pilot engine xếp đúng hạng 1 cả bốn case; con số này không phải kết quả đánh giá.
+- Chưa lần nào chạy engine trên run validation khi khai báo.
+
+**Truy nguồn luật** (đầy đủ ở `provenance` của file): mọi luật của engine có nguồn ở blueprint mục 11–14, 17.5–17.6 (viết ngày 29/10/2026, commit `276d844`) hoặc owner-map và graph của tuần 17, trừ các luật đặt hoặc đổi sau khi chạy thử trên pilot (kể cả do review). Các luật này đều đặt sau khi kết quả baseline trên validation đã công bố, trong đó có luật sinh từ chạy thử pilot C3, đúng case mà baseline dựa trên điểm bất thường sai:
+
+| Luật | Đặt sau khi |
+| --- | --- |
+| Node trung gian của đường lan truyền phải là triệu chứng | Chạy thử pilot C3 (đường qua `course` không bất thường) |
+| Candidate không có bằng chứng của chính nó không được cộng điểm lan truyền (`no_evidence_factor` 0) | Chạy thử pilot C2 (`identity` khỏe nhận P = 1 qua cạnh auth thiết kế) |
+| Mẫu số của P chỉ gồm triệu chứng của service khác | Review task-01 |
+| Độ mạnh trace trừ mức nền (`slow_expected_fraction` 0,05) | Review task-02 trên run pilot khỏe |
+| Item căn cứ ưu tiên im lặng | Chạy thử pilot C6 |
+| Từ chối khi không candidate nào có evidence ủng hộ (xét mọi candidate, không chỉ hạng 1) | Review task-03 (pilot C3 khi tắt graph) |
+| Bàn giao qua DB dùng ngữ nghĩa async | Review task-01 (nguồn blueprint mục 11.5) |
+| E và evidence metric bỏ dòng `caller_silent` | Review task-01 |
+| Độ mạnh trace đếm trace phân biệt, trừ tỉ lệ lỗi median của baseline | Review task-02 trên run pilot khỏe |
+| Modality không dùng được theo quality report của runtime có độ mạnh null | Review task-02 |
+| `component`, `mechanism` từ item căn cứ (chỉ đổi trường trình bày, không đổi điểm) | Review task-02 trên pilot C2, C4 |
+
+Luật E(s) quy bằng chứng của dependency về chủ sở hữu, kể cả khi worker cùng owner gọi (lý do engine có thể xếp `ai` trên `ai-worker`), có từ blueprint mục 11.3, 12.3 (29/10/2026) và `owner-map.v1`. Ngoài owner-map và ngữ nghĩa loại cạnh (auth trỏ về `identity`), không luật nào gọi tên case hay service.
+
+**Không gian chọn** (giá trị đầu là mặc định, `tie_rank` 1 là config dev):
+
+| Tham số | Ứng viên | Lý do | Tổ hợp |
+| --- | --- | --- | --- |
+| Trọng số (A, T, P, E, V) | tham chiếu (0,30; 0,20; 0,20; 0,20; 0,10), bằng nhau (0,20 mỗi thành phần) | Tham chiếu là của blueprint mục 12.4, 17.6; bằng nhau là baseline không thông tin (như điểm hợp nhất, blueprint mục 9.7). Không thêm bộ khác: 4 fault run không đủ chọn năm trọng số, bộ đặt tay theo pilot sẽ khớp dữ liệu phát triển | 2 |
+| `max_path_length` | {2, 3} | 2 như Graph-aware simple; 3 thêm một bước trung gian. Engine đi cả sync, async hai chiều, auth và bàn giao nên catalogue có đường dài hơn nhiều; không dùng mức dài hơn vì đường dài yếu dần theo tích prior, đòi mọi node trung gian là triệu chứng, và 4 fault run không phân biệt được | 2 |
+
+Tổng 4 tổ hợp engine; cùng 27 tổ hợp baseline chép từ v1, file khai báo 31 tổ hợp.
+
+**Luật cố định** (mỗi tham số trong `model.parameters` của engine nằm ở không gian chọn hoặc `fixed_parameters.rca-engine` kèm lý do; test kiểm khớp config): lookback 60 s và cửa sổ graph 600 s như baseline; `edge_type_prior` (sync 1, auth 1, async 0,8, shared-resource 0,3) theo blueprint mục 12.5, cố định vì 4 case MVP không có shared-resource và chỉ hai case có async; dung sai thời gian 15 s (auth 90 s theo TTL token); `mismatch_factor` 0,5; `no_evidence_factor` 0; `z_floor` 3; tham số evidence; ablation tắt hết (đầy đủ).
+
+**`edge_type_prior` cố định: sai lệch đã ghi.** Blueprint mục 17.5 và dòng tương ứng ở mục 6.1.2 ghi prior chọn trên validation. Prior cố định theo thứ tự thiết kế của blueprint mục 12.5 (deterministic baseline, mục 9.2), vì 4 case MVP không có shared-resource và chỉ C3, C4 có async nên validation không phân biệt được prior.
+
+**Ngưỡng `insufficient_evidence`: deterministic baseline, không chọn trên validation.** Mục 9.2 cho phép chọn "trên validation hoặc theo deterministic baseline đã predeclare". Mọi run validation có incident đều là fault run (run khỏe không có incident fused, detection-validation-report-v1 mục 7), nên ngưỡng nào làm engine từ chối chỉ có thể giảm Top-1; train gần như không có incident fused (mục 6.1.3), nên căn cứ duy nhất là pilot. Luật cố định: từ chối khi quality report `fail` hoặc khi không candidate nào có evidence ủng hộ; `min_score`, `min_gap_top1_top2` tắt. **Sai lệch:** blueprint mục 12.8, 17.6 và dòng tương ứng ở mục 6.1.2 ghi ngưỡng chọn trên validation; mục này thay bằng luật cố định. Báo cáo tỷ lệ `insufficient_evidence` và độ đúng khi `ranked` cạnh Top-1.
+
+**Luật chọn** như mục 6.1.4, engine chọn độc lập: số run trúng Top-1 end-to-end, rồi tổng reciprocal rank (làm tròn 9 chữ số), rồi `tie_rank`. Kết quả `insufficient_evidence` của một incident là miss.
+
+**Thực thi.** PR khai báo tập này vào `main` trước lần chấm engine đầu tiên trên validation (task-05 tuần 18). Mỗi tổ hợp chạy lệnh `rca-engine` với `--weights` và `--max-path-length` vào thư mục variant `rca-engine-r<tie_rank>`; `config_ref` phải bằng của tổ hợp; mỗi lần chấm một dòng ở `evaluations/rca-engine-validation-v1/ledger.jsonl`. Tập ghim sha256 của các file v1 đã ghim cùng `rca-engine-dev-v1.json`, `rca-candidates-v1.json` và baseline feature `dataset-v0-w30.json`. Đổi bất kỳ giá trị nào hay file đã ghim sau khi tập này vào `main` phải ra `rca-candidates.v3`. Code chấm điểm của engine (`rca/engine/`, hàm baseline mà engine gọi, pipeline feature và graph) đóng băng ở merge commit của tập này: mọi tổ hợp chấm trên cùng `code_tree` (task-05 kiểm từ ledger); sửa code đổi kết quả thì ra v3, trừ sửa lỗi cài đặt rõ ràng được ghi lại và chấm lại toàn bộ. Tổ hợp được chọn ghi thành config mới (ví dụ `configs/rca-engine-v1.json`), không sửa `rca-e2-v1.json`.
+
+**Rủi ro biết trước** (đầy đủ ở `known_risks`): engine phát triển trên pilot cùng bốn case với validation; prior theo loại cạnh và ngưỡng evidence chưa kiểm chứng; luật từ chối cố định có thể làm engine từ chối case khó.
 
 ### 6.2. Validation
 

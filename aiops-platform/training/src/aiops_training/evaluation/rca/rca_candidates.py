@@ -1,6 +1,7 @@
-"""Tập ứng viên RCA cho validation `rca-candidates.v1` (evaluation-protocol-v1 mục 6.1.4).
+"""Tập ứng viên RCA cho validation: `rca-candidates.v1` (baseline, evaluation-protocol-v1 mục 6.1.4)
+và `rca-candidates.v2` (v1 cộng RCA engine, mục 6.1.5).
 
-Đọc `configs/rca-candidates-v1.json`, sinh tổ hợp của từng baseline và áp luật chọn:
+Đọc file tập ứng viên, sinh tổ hợp của từng phương pháp và áp luật chọn:
 
 - `tie_rank`: số tham số lệch mặc định (ít trước), rồi thứ tự tích Descartes theo thứ tự khóa và giá
   trị khai báo; tổ hợp `tie_rank` 1 là mặc định;
@@ -10,6 +11,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import itertools
 import json
@@ -21,6 +23,8 @@ from typing import Any
 from ...graph.config import TRAINING_ROOT
 
 DEFAULT_RCA_CANDIDATES = TRAINING_ROOT / "configs" / "rca-candidates-v1.json"
+DEFAULT_RCA_CANDIDATES_V2 = TRAINING_ROOT / "configs" / "rca-candidates-v2.json"
+ENGINE = "rca-engine"
 BASELINES = (
     "max-anomaly",
     "earliest-anomaly",
@@ -58,10 +62,16 @@ class RcaCandidates:
     sha256: str
     data: dict[str, Any]
 
+    @property
+    def methods(self) -> tuple[str, ...]:
+        """Bảy baseline, cộng `rca-engine` khi tập có khai báo engine (v2)."""
+        return BASELINES + ((ENGINE,) if ENGINE in self.data["spaces"] else ())
+
     def combinations(self, baseline: str) -> list[Combination]:
-        if baseline not in BASELINES:
-            raise RcaCandidatesError(f"Baseline không có trong {self.version}: {baseline}")
+        if baseline not in self.methods:
+            raise RcaCandidatesError(f"Phương pháp không có trong {self.version}: {baseline}")
         space = self.data["spaces"][baseline]
+        presets = space.get("presets", {})
         keys = list(space["parameters"])
         default = space.get("default", {})
         coupled = space.get("coupled", {})
@@ -75,10 +85,16 @@ class RcaCandidates:
         )
         result = []
         for rank, (_, values) in enumerate(ordered, start=1):
-            overrides = dict(zip(keys, values, strict=True))
+            named = dict(zip(keys, values, strict=True))
+            # Giá trị dạng tên (preset, ví dụ bộ trọng số) dùng trong combination_id; overrides
+            # mang giá trị thật để áp vào config.
+            overrides = {
+                key: copy.deepcopy(presets[key][value]) if key in presets else value
+                for key, value in named.items()
+            }
             for name, source in coupled.items():
                 overrides[name] = overrides[source]
-            suffix = "-".join(f"{key}{overrides[key]}" for key in keys)
+            suffix = "-".join(f"{key}{named[key]}" for key in keys)
             result.append(
                 Combination(
                     baseline=baseline,
@@ -90,7 +106,7 @@ class RcaCandidates:
         return result
 
     def all_combinations(self) -> list[Combination]:
-        return [combo for name in BASELINES for combo in self.combinations(name)]
+        return [combo for name in self.methods for combo in self.combinations(name)]
 
 
 def load_rca_candidates(path: Path = DEFAULT_RCA_CANDIDATES) -> RcaCandidates:
@@ -99,19 +115,23 @@ def load_rca_candidates(path: Path = DEFAULT_RCA_CANDIDATES) -> RcaCandidates:
     candidates = RcaCandidates(
         version=data["candidate_set_version"], sha256=hashlib.sha256(raw).hexdigest(), data=data
     )
-    if set(data["spaces"]) != set(BASELINES):
-        raise RcaCandidatesError(f"{path}: spaces phải gồm đúng {BASELINES}")
+    if set(data["spaces"]) not in (set(BASELINES), {*BASELINES, ENGINE}):
+        raise RcaCandidatesError(f"{path}: spaces phải gồm đúng {BASELINES} (v2: thêm {ENGINE})")
     declared = data["combinations"]
-    for name in BASELINES:
+    for name in candidates.methods:
         space = data["spaces"][name]
         if space["parameters"]:
             first = {key: values[0] for key, values in space["parameters"].items()}
             if first != space.get("default"):
                 raise RcaCandidatesError(f"{path}: giá trị đầu của {name} phải là mặc định")
+        for key, names in space.get("presets", {}).items():
+            unknown = set(space["parameters"].get(key, [])) - set(names)
+            if unknown:
+                raise RcaCandidatesError(f"{path}: {name}.{key} thiếu preset {sorted(unknown)}")
         count = len(candidates.combinations(name))
         if declared.get(name) != count:
             raise RcaCandidatesError(f"{path}: {name} khai báo {declared.get(name)}, sinh {count}")
-    if declared.get("total") != sum(declared[name] for name in BASELINES):
+    if declared.get("total") != sum(declared[name] for name in candidates.methods):
         raise RcaCandidatesError(f"{path}: combinations.total không bằng tổng")
     return candidates
 
@@ -124,6 +144,13 @@ def apply(combination: Combination) -> tuple[Any, str]:
     from ...rca.simplerca import load_simplerca_config
 
     overrides = dict(combination.overrides)
+    if combination.baseline == ENGINE:
+        from ...rca.engine.config import load_engine_config
+
+        config = load_engine_config().with_overrides(
+            weights=dict(overrides["weights"]), max_path_length=int(overrides["max_path_length"])
+        )
+        return config, config.config_ref()
     if combination.baseline in INTERNAL:
         config = load_baseline_config().with_overrides(**overrides)
         return config, config.config_ref(combination.baseline)

@@ -1230,6 +1230,8 @@ Bước kết luận không cần người can thiệp, nên engine phải tự 
 
 Ngưỡng cụ thể chưa có; chốt trên validation. Đánh giá phải đo tỷ lệ `insufficient_evidence` và độ đúng khi `verdict = "ranked"`, để engine không "tránh" case khó bằng cách từ chối.
 
+> **Sai lệch đã ghi (01/12/2026):** ngưỡng `insufficient_evidence` của engine không chọn trên validation mà là luật cố định khai báo trước (deterministic baseline, evaluation-protocol-v1 mục 9.2): từ chối khi quality report `fail` hoặc khi không candidate nào có evidence ủng hộ. Lý do và luật ở [evaluation-protocol-v1](evaluation-protocol-v1.md) mục 6.1.5.
+
 ## 13. Evidence extraction
 
 ### 13.1. Mục tiêu
@@ -1464,6 +1466,8 @@ edge_type_prior:
 max_path_length: <validation-selected>
 ```
 
+> **Sai lệch đã ghi (01/12/2026):** RCA engine cố định `edge_type_prior` (sync 1, auth 1, async 0,8, shared-resource 0,3) theo mục 12.5 thay vì chọn trên validation, vì 4 case MVP không phân biệt được prior; `max_path_length` của engine chọn trong {2, 3}. Lý do ở [evaluation-protocol-v1](evaluation-protocol-v1.md) mục 6.1.5.
+
 ### 17.6. RCA config
 
 ```yaml
@@ -1482,6 +1486,8 @@ verdict:
   min_score: <validation-selected>
   min_gap_top1_top2: <validation-selected>
 ```
+
+> **Đã cài (01/12/2026, tuần 18):** config dev `rca-engine-dev.v1` (`aiops-platform/training/configs/rca-engine-dev-v1.json`). Trọng số và `max_path_length` chọn trên validation trong không gian `rca-candidates.v2`; `edge_type_prior`, `min_score`, `min_gap_top1_top2` là luật cố định (evaluation-protocol-v1 mục 6.1.5).
 
 Trọng số là giá trị tham khảo kế thừa từ bản trước, chưa được tune trên v2. `candidate_set` khớp `service-candidates.v1` của evaluation-protocol-v1 mục 4.1 (khác `service-candidates.v0` của v1 cũ).
 
