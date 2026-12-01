@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_build-linear-ranker` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -56,21 +56,25 @@ Theo [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-
 
 ## Definition of Done
 
-- [ ] Kết quả hợp lệ theo harness (`schema_errors`, `ranking_violations` rỗng) ở cả `ranked` và `insufficient_evidence`.
-- [ ] Test: tie-break, determinism, `insufficient_evidence` cho ranking rỗng, từng công tắc ablation tắt đúng phần đã định nghĩa, chỉ còn A cho ranking trùng Max anomaly.
-- [ ] Test kiểm import của gói `rca` (không đọc ground truth) phủ cả mô-đun engine.
-- [ ] Chạy end-to-end trên run pilot cho 4 case; test, lint đạt.
+- [x] Kết quả hợp lệ theo harness (`schema_errors`, `ranking_violations` rỗng) ở cả `ranked` và `insufficient_evidence`.
+- [x] Test: tie-break, determinism, `insufficient_evidence` cho ranking rỗng, từng công tắc ablation tắt đúng phần đã định nghĩa, chỉ còn A cho ranking trùng Max anomaly.
+- [x] Test kiểm import của gói `rca` (không đọc ground truth) phủ cả mô-đun engine.
+- [x] Chạy end-to-end trên run pilot cho 4 case; test, lint đạt.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#127](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/127).
+- Kết quả review: Chờ review. Đã review bằng agent riêng; 2 must-fix (feature sai/thiếu vẫn ghi kết quả bất biến; công tắc RQ1 không tắt trace trong graph) và 6 should-fix đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — lập card.
-- Ghi chú/tồn đọng:
+- Cập nhật gần nhất: 01/12/2026 — cài xong `rca/engine/ranker.py`, lệnh `rca-engine` (`rca/engine/cli.py`), mục `ranker`, `verdict`, `ablation.modalities` của config `rca-engine-dev.v1`, README mục "RCA engine":
+  - Bằng chứng DoD: 16 ca test trong `tests/test_rca_engine_ranker.py`; chạy `rca-engine` trên 4 run fault pilot (hạng 1 là `course`, `ai`, `media`, `identity`; kết quả hợp lệ theo `schema_errors`, `ranking_violations`).
+  - Cờ ghi đè (`--weights`, `--max-path-length`, `--edge-type-prior`, `--min-score`, `--min-gap`, `--require-supporting-evidence`) để task-05 chạy tổ hợp như baseline.
+- Ghi chú/tồn đọng (chuyển task-04 và tuần 20):
+  - Luật từ chối xét evidence của mọi candidate (đổi sau review: luật theo hạng 1 làm biến thể tắt graph ở pilot C3 bị từ chối); bảng ablation báo số `insufficient_evidence` theo biến thể.
+  - Công tắc `modalities` chỉ hợp lệ khi đi cùng anomalies của detector chạy trên cùng tập modality (tuần 20).
