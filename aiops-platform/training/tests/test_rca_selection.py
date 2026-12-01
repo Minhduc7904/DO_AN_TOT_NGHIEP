@@ -214,3 +214,102 @@ def test_frozen_config_reproduces_selected_config_refs(ctx):
         )
         assert dict(combo.overrides) == entry["overrides"]
         assert apply(combo)[1] == entry["config_ref"], baseline
+
+
+# --- Chọn RCA engine (task-05 tuần 18) ---------------------------------------------------------
+
+
+@pytest.fixture()
+def engine_ctx(tmp_path):
+    return runner.EngineContext(
+        runs_dir=tmp_path, out_dir=tmp_path / "out", work_dir=tmp_path / "work"
+    )
+
+
+def test_engine_context_uses_v2_and_only_engine(engine_ctx):
+    from aiops_training.evaluation.rca.rca_candidates import ENGINE
+
+    assert engine_ctx.candidates.version == "rca-candidates.v2"
+    assert engine_ctx.methods == (ENGINE,) and engine_ctx.references == ()
+    assert engine_ctx.required_commit == runner.RCA_CANDIDATES_V2_MERGE_COMMIT
+    assert runner._analyst_kind(engine_ctx, ENGINE) == "rca_engine"
+
+
+def test_engine_flags_reproduce_config_ref(engine_ctx):
+    from aiops_training.cli import build_parser
+    from aiops_training.rca.engine.cli import configure
+
+    parser = build_parser()
+    for combo in engine_ctx.candidates.combinations("rca-engine"):
+        args = parser.parse_args(
+            ["rca-engine", "--incidents", "x", "--anomalies", "y", "--telemetry", "t"]
+            + ["--out-root", "o", *runner._flags(combo)]
+        )
+        assert configure(args).config_ref() == apply(combo)[1], combo.combination_id
+
+
+def test_engine_code_must_match_frozen_commit(engine_ctx, monkeypatch):
+    import subprocess
+
+    monkeypatch.setattr(
+        runner.Context, "code", lambda self: {"commit": "c", "code_tree": "t", "dirty": False}
+    )
+    real = subprocess.run
+
+    def fake(args, **kwargs):
+        if "diff" in args:
+            return subprocess.CompletedProcess(args, 0, "src/aiops_training/rca/engine/x.py\n", "")
+        return real(args, **kwargs)
+
+    monkeypatch.setattr(runner.subprocess, "run", fake)
+    with pytest.raises(runner.LedgerError, match="đóng băng|rca-candidates.v3"):
+        engine_ctx.code()
+    monkeypatch.setattr(
+        runner.subprocess, "run", lambda args, **kw: subprocess.CompletedProcess(args, 0, "", "")
+    )
+    assert engine_ctx.code()["engine_frozen_at"] == runner.RCA_CANDIDATES_V2_MERGE_COMMIT
+
+
+def test_engine_select_and_freeze_reproduce_combination(engine_ctx, monkeypatch):
+    from aiops_training.evaluation.rca.rca_candidates import ENGINE
+    from aiops_training.rca.engine.config import load_engine_config
+
+    code = {"commit": "c", "code_tree": "tree", "dirty": False}
+    monkeypatch.setattr(runner.EngineContext, "code", lambda self: code)
+    engine_ctx.ledger.append("setup", code=code, **runner.input_hashes(engine_ctx))
+    hits = {1: (3, 0.8), 2: (3, 0.8), 3: (4, 1.0), 4: (4, 1.0)}  # hòa ở 3 và 4: chọn tie_rank 3
+    for combo in engine_ctx.candidates.combinations(ENGINE):
+        artifact = engine_ctx.out_dir / "scores" / f"{combo.variant}.json"
+        sha = runner._write_json(
+            artifact,
+            {
+                "lineage": {
+                    "detection_artifact": {"sha256": "d"},
+                    "evaluation_config": {"sha256": "e"},
+                },
+                "runs": [{"run_id": "r1"}],
+            },
+        )
+        engine_ctx.ledger.append("score_started", combination_id=combo.combination_id)
+        top1, mrr = hits[combo.tie_rank]
+        engine_ctx.ledger.append(
+            "score",
+            combination_id=combo.combination_id,
+            artifact=engine_ctx.rel(artifact),
+            artifact_sha256=sha,
+            n=4,
+            top1_hits=top1,
+            mrr=mrr,
+        )
+    selections = runner.select_all(engine_ctx)
+    chosen = selections[ENGINE]["selected"]
+    combo = next(
+        c for c in engine_ctx.candidates.combinations(ENGINE) if c.combination_id == chosen
+    )
+    assert combo.tie_rank == 3
+    entry = runner.freeze(engine_ctx)
+    frozen = engine_ctx.path(entry["file"])
+    assert frozen.parent == engine_ctx.out_dir / "frozen"
+    config = load_engine_config(frozen)
+    assert config.parameters() == apply(combo)[0].parameters()
+    assert json.loads(frozen.read_text("utf-8"))["selected"]["config_ref"] == apply(combo)[1]

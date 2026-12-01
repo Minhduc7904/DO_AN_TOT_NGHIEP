@@ -28,6 +28,7 @@ import contextlib
 import io
 import json
 import shutil
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -44,6 +45,7 @@ from ..rca.config import DEFAULT_RCA_EVALUATION_CONFIG, TRAINING_ROOT, load_rca_
 from ..rca.harness import evaluate_rca
 from ..rca.rca_candidates import (
     BASELINES,
+    ENGINE,
     INTERNAL,
     Combination,
     Scored,
@@ -55,6 +57,18 @@ from ..rca.references import CONSTANT, RANDOM, constant_ranking, random_ranking
 
 #: Merge commit của PR #121 (task-07 tuần 17, `rca-candidates.v1`) trên `main`.
 RCA_CANDIDATES_MERGE_COMMIT = "6229cd66bf57878824034827d0c1f4fd04f48f60"
+#: Merge commit của PR #128 (task-04 tuần 18, `rca-candidates.v2`) trên `main`.
+RCA_CANDIDATES_V2_MERGE_COMMIT = "000a67d130faea4c1972a35a1f8826d7ec3422a0"
+#: Code chấm điểm của engine đóng băng ở merge commit của v2 (`execution.change_rule`).
+ENGINE_FROZEN_PATHS = (
+    "src/aiops_training/rca",
+    "src/aiops_training/features",
+    "src/aiops_training/graph",
+    "src/aiops_training/anomaly",
+    "src/aiops_training/telemetry",
+    "configs",
+    "baselines",
+)
 DETECTORS = ("fused", "static")
 REFERENCES = {"constant-reference": CONSTANT, "random-reference": RANDOM}
 
@@ -65,12 +79,20 @@ class SelectionError(RuntimeError):
 
 @dataclass
 class Context:
+    """Lượt chọn baseline (`rca-candidates.v1`, task-08 tuần 17)."""
+
     runs_dir: Path
     training_root: Path = TRAINING_ROOT
     dataset_path: Path | None = None
     out_dir: Path | None = None
     work_dir: Path | None = None
     required_commit: str = RCA_CANDIDATES_MERGE_COMMIT
+    #: Thư mục kết quả mặc định, file tập ứng viên, nhãn của lượt.
+    name: str = "rca-validation-v1"
+    candidates_file: str = "rca-candidates-v1.json"
+    label: str = "rca-candidates.v1"
+    methods: tuple[str, ...] = BASELINES
+    references: tuple[str, ...] = tuple(REFERENCES)
 
     def __post_init__(self) -> None:
         root = self.training_root
@@ -79,9 +101,9 @@ class Context:
         )
         # Lượt chính ghi config đã freeze vào `configs/`; lượt tái lập ghi vào thư mục của nó.
         self.freeze_dir = root / "configs" if self.out_dir is None else self.out_dir / "frozen"
-        self.out_dir = self.out_dir or root / "evaluations" / "rca-validation-v1"
-        self.work_dir = self.work_dir or root / "artifacts" / "rca-validation-v1"
-        self.candidates_path = root / "configs" / "rca-candidates-v1.json"
+        self.out_dir = self.out_dir or root / "evaluations" / self.name
+        self.work_dir = self.work_dir or root / "artifacts" / self.name
+        self.candidates_path = root / "configs" / self.candidates_file
         self.candidates = load_rca_candidates(self.candidates_path)
         self.dataset = json.loads(self.dataset_path.read_text("utf-8"))
         self.evaluation_config_path = DEFAULT_RCA_EVALUATION_CONFIG
@@ -92,7 +114,7 @@ class Context:
         self.ledger = Ledger(self.out_dir / "ledger.jsonl")
 
     def code(self) -> dict[str, Any]:
-        return scoring_code(self.training_root, self.required_commit, "rca-candidates.v1")
+        return scoring_code(self.training_root, self.required_commit, self.label)
 
     def validation_runs(self) -> list[str]:
         return [s.run_id for s in slots_from_dataset(self.dataset, "validation") if s.run_id]
@@ -133,6 +155,44 @@ class Context:
         if rel.startswith("<repo>/"):
             return self.training_root.parents[1] / rel.removeprefix("<repo>/")
         return self.training_root / rel
+
+
+@dataclass
+class EngineContext(Context):
+    """Lượt chọn RCA engine (`rca-candidates.v2`, task-05 tuần 18): chỉ tổ hợp của engine, không
+    chấm lại baseline hay mốc tham chiếu (đã có ở `rca-validation-v1`)."""
+
+    required_commit: str = RCA_CANDIDATES_V2_MERGE_COMMIT
+    name: str = "rca-engine-validation-v1"
+    candidates_file: str = "rca-candidates-v2.json"
+    label: str = "rca-candidates.v2"
+    methods: tuple[str, ...] = (ENGINE,)
+    references: tuple[str, ...] = ()
+
+    def code(self) -> dict[str, Any]:
+        code = super().code()
+        changed = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.training_root),
+                "diff",
+                "--name-only",
+                self.required_commit,
+                "HEAD",
+                "--",
+                *ENGINE_FROZEN_PATHS,
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if changed.returncode != 0 or changed.stdout.strip():
+            raise LedgerError(
+                "Code chấm điểm của engine khác merge commit của rca-candidates.v2 "
+                f"({self.required_commit[:7]}): {changed.stdout.split()[:5] or changed.stderr}; "
+                "đổi code thì ra rca-candidates.v3"
+            )
+        return {**code, "engine_frozen_at": self.required_commit}
 
 
 def _write_json(path: Path, data: Any) -> str:
@@ -282,10 +342,18 @@ def prepare(ctx: Context) -> dict[str, Any]:
 
 
 def _flags(combo: Combination) -> list[str]:
-    return [f"--{key.replace('_', '-')}={value}" for key, value in combo.overrides.items()]
+    """Cờ CLI của tổ hợp; tham số dạng dict (trọng số của engine) thành `K=v,K=v`."""
+    flags = []
+    for key, value in combo.overrides.items():
+        if isinstance(value, dict):
+            value = ",".join(f"{k}={v}" for k, v in value.items())
+        flags.append(f"--{key.replace('_', '-')}={value}")
+    return flags
 
 
 def _analyst_kind(ctx: Context, baseline: str) -> str:
+    if baseline == ENGINE:
+        return "rca_engine"
     if baseline in INTERNAL:
         data = _read_json(ctx.path("configs/rca-baselines-v1.json"))
         return data["baselines"][baseline]["analyst_kind"]
@@ -311,7 +379,23 @@ def _run_combination(ctx: Context, combo: Combination, results: Path) -> None:
     for run in ctx.validation_runs():
         telemetry = ctx.telemetry(run)
         incidents = str(ctx.incident_record("fused", run))
-        if combo.baseline in INTERNAL:
+        if combo.baseline == ENGINE:
+            args = [
+                ENGINE,
+                "--incidents",
+                incidents,
+                "--anomalies",
+                str(ctx.anomalies("fused", run)),
+                "--telemetry",
+                str(telemetry),
+                "--features",
+                str(telemetry / "features-w30"),
+                "--out-root",
+                str(results),
+                "--variant",
+                combo.variant,
+            ]
+        elif combo.baseline in INTERNAL:
             args = [
                 "rca-baselines",
                 "--incidents",
@@ -566,8 +650,10 @@ def score_reference(ctx: Context, variant: str) -> dict[str, Any]:
 
 
 def score_all(ctx: Context) -> list[dict[str, Any]]:
-    entries = [score(ctx, combo) for combo in ctx.candidates.all_combinations()]
-    entries += [score_reference(ctx, variant) for variant in REFERENCES]
+    entries = [
+        score(ctx, combo) for method in ctx.methods for combo in ctx.candidates.combinations(method)
+    ]
+    entries += [score_reference(ctx, variant) for variant in ctx.references]
     return entries
 
 
@@ -577,7 +663,7 @@ def score_all(ctx: Context) -> list[dict[str, Any]]:
 def select_all(ctx: Context) -> dict[str, Any]:
     _require_setup(ctx)
     selections = {}
-    for baseline in BASELINES:
+    for baseline in ctx.methods:
         scored = []
         for combo in ctx.candidates.combinations(baseline):
             entries = ctx.ledger.find("score", combination_id=combo.combination_id)
@@ -647,6 +733,8 @@ def freeze(ctx: Context) -> dict[str, Any]:
     if done:
         _verified(ctx, done[-1]["file"], done[-1]["sha256"], "freeze")
         return done[-1]
+    if isinstance(ctx, EngineContext):
+        return freeze_engine(ctx)
     setup_entry = _require_setup(ctx)
     code = ctx.code()
     _require_same_code(ctx, code)
@@ -696,6 +784,61 @@ def freeze(ctx: Context) -> dict[str, Any]:
     return ctx.ledger.append("freeze", file=ctx.rel(path), sha256=sha, code_commit=code["commit"])
 
 
+def freeze_engine(ctx: EngineContext) -> dict[str, Any]:
+    """Ghi `rca-engine-v1.json` (file mới, không sửa `rca-e2-v1.json`): config dev của engine với
+    tổ hợp đã chọn, `config_ref` phải tái lập được bằng `apply`."""
+    setup_entry = _require_setup(ctx)
+    code = ctx.code()
+    _require_same_code(ctx, code)
+    entry = ctx.ledger.find("select", baseline=ENGINE)
+    if not entry:
+        raise SelectionError(f"{ENGINE} chưa chọn")
+    selection = _read_json(_verified(ctx, entry[-1]["file"], entry[-1]["sha256"], ENGINE))
+    combo = next(
+        c for c in ctx.candidates.combinations(ENGINE) if c.combination_id == selection["selected"]
+    )
+    config, config_ref = apply(combo)
+    score_entry = ctx.ledger.find("score", combination_id=combo.combination_id)[-1]
+    dev = _read_json(ctx.path("configs/rca-engine-dev-v1.json"))
+    doc = json.loads(json.dumps(dev))
+    doc["rca_config_version"] = "rca-engine-dev.v1"
+    doc["ranker"]["weights"] = dict(combo.overrides["weights"])
+    doc["components"]["propagation"]["max_path_length"] = int(combo.overrides["max_path_length"])
+    doc["selected"] = {
+        "status": "Đã freeze sau khi chọn trên validation (task-05 tuần 18); dùng cho E2 ở test "
+        "cạnh baseline của rca-e2.v1. Chạy: rca-engine --config configs/rca-engine-v1.json, hoặc "
+        "config dev với cờ --weights/--max-path-length của tổ hợp dưới đây (cùng config_ref).",
+        "candidate_set_version": ctx.candidates.version,
+        "combination_id": combo.combination_id,
+        "tie_rank": combo.tie_rank,
+        "overrides": json.loads(json.dumps(dict(combo.overrides))),
+        "config_ref": config_ref,
+        "evaluation_artifact": {
+            "file": score_entry["artifact"],
+            "sha256": score_entry["artifact_sha256"],
+        },
+        "selection": {"file": entry[-1]["file"], "sha256": entry[-1]["sha256"]},
+        "lineage": {
+            "rca_candidates": setup_entry["rca_candidates"],
+            "detection_artifact": setup_entry["detection_artifact"],
+            "evaluation_config": setup_entry["evaluation_config"],
+            "dataset_manifest": setup_entry["dataset_manifest"],
+            "ledger": {"file": ctx.rel(ctx.ledger.path), "sha256": sha256_file(ctx.ledger.path)},
+            "code_commit": code["commit"],
+            "engine_frozen_at": ctx.required_commit,
+        },
+    }
+    path = ctx.freeze_dir / "rca-engine-v1.json"
+    sha = _write_json(path, doc)
+    # Config đã freeze phải cho cùng tham số hiệu lực với tổ hợp (config_ref băm cả sha256 của file
+    # config nên khác; so tham số).
+    from ...rca.engine.config import load_engine_config
+
+    if load_engine_config(path).parameters() != config.parameters():
+        raise SelectionError("rca-engine-v1.json không tái lập tham số của tổ hợp đã chọn")
+    return ctx.ledger.append("freeze", file=ctx.rel(path), sha256=sha, code_commit=code["commit"])
+
+
 # --- graph của run validation -------------------------------------------------------------------
 
 
@@ -741,7 +884,7 @@ def compare(ctx: Context, other: Path) -> dict[str, Any]:
         != (theirs[key]["top1_hits"], theirs[key]["mrr"])
     )
     selections = {}
-    for baseline in BASELINES:
+    for baseline in ctx.methods:
         a = _read_json(ctx.out_dir / "selections" / f"{baseline}.json")
         b = _read_json(other / "selections" / f"{baseline}.json")
         selections[baseline] = a == b
