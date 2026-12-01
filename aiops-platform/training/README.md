@@ -356,6 +356,20 @@ Engine của blueprint mục 12–14 (tuần 18), config dev [`configs/rca-engin
 
 Trọng số và ngưỡng là mặc định để chạy code; không gian chọn khai báo ở `rca-candidates.v2` (task-04), chọn trên validation ở task-05. Chạy thử trên bản sao 4 run fault pilot (chỉ kiểm code, pilot là dữ liệu phát triển): hạng 1 là `course` (C2), `ai` (C3), `media` (C4), `identity` (C6), khoảng 2 s mỗi incident gồm dựng graph.
 
+## Quan sát suy giảm E3 (`telemetry/degradation.py`, `degrade`)
+
+```bash
+uv run aiops-training degrade ../experiments/runs/<run_id>/telemetry            # cả 6 biến thể
+uv run aiops-training degrade <telemetry> --variant rq4-trace-keep10 --out-root <thư mục>
+uv run aiops-training degradation-feasibility --runs-dir ../experiments/runs --split validation \
+  --work-dir <thư mục ngoài Git> --out evaluations/degradation-v1/validation-feasibility.json \
+  --after-commit 000a67d
+```
+
+Config [`configs/degradation-v1.json`](configs/degradation-v1.json) (`degradation.v1`, protocol mục 13.1–13.4): `rq4-trace-keep50`/`rq4-trace-keep10` (giữ cả trace khi `u(seed, trace_id) < keep_ratio`, tập 10% là tập con của tập 50%), `rq4-log-no-trace-id` (`trace_id`, `span_id` của log thành null), `rq4-drop-m`/`-t`/`-l` (không ghi file của modality, `modality_availability` = `filtered_by_degradation`). Mỗi biến thể là artifact dẫn xuất `telemetry-<analysis_variant_id>/` cạnh `telemetry/`: `artifact_id` mới `<nguồn>--<biến thể>`, `source_artifact_id`, `transformation_*`, file không đổi chép nguyên byte (cùng sha256), `quality-report.json` mới. Không ghi đè thư mục đã có; nguồn phải là artifact đầy đủ khớp sha256 manifest.
+
+Contract `filtered_by_degradation` (chi tiết ở docstring của `degradation.py`): quality report của artifact dẫn xuất tách lý do do suy giảm (`degradation.expected_reasons`, tiền tố `filtered_by_degradation:`) khỏi lý do khác (`other_reasons`, ví dụ trace `truncated` của nguồn); trạng thái runtime `filtered_by_degradation` (bỏ cả modality) hoặc `sampled_or_dropped` (mọi trace của runtime bị bỏ); log trỏ tới trace đã bỏ mang cờ `trace_dropped_by_degradation` trong `quality_flags`. Feature pipeline để rỗng (không phải 0) feature của modality bị bỏ. `degradation-feasibility` chạy feature 30 s, `apply-baseline`, detector `fused` trên từng biến thể và kiểm fallback async (span PRODUCER có `message_id` không); không dựng incident, không đọc ground truth.
+
 ## Chọn RCA engine trên validation (`select-rca-engine`)
 
 ```bash

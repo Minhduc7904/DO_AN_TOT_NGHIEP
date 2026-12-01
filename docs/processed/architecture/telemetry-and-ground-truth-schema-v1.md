@@ -598,7 +598,14 @@ controlled trace dropping/sampling simulation
 missing-modality transform
 ```
 
-Theo [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md) mục 3, bộ biến thể bắt buộc của MVP là **E3** (thay định nghĩa RQ4 cũ chỉ "bỏ 50% trace"): giữ 50% và giữ 10% trace (`transformation_type=trace-drop`, lấy mẫu theo cả trace), log mất `trace_id` (`transformation_type=log-trace-id-drop`, tên đề xuất), mất một modality (`transformation_type=missing-modality`). Tên `transformation_type` mới là đề xuất, chốt khi cài.
+Theo [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md) mục 3, bộ biến thể bắt buộc của MVP là **E3** (thay định nghĩa RQ4 cũ chỉ "bỏ 50% trace"): giữ 50% và giữ 10% trace (`transformation_type=trace-drop`, lấy mẫu theo cả trace), log mất `trace_id` (`transformation_type=log-trace-id-drop`, tên đề xuất), mất một modality (`transformation_type=missing-modality`).
+
+**Chốt khi cài (task-06 tuần 18, `degradation.v1`, `aiops-platform/training/src/aiops_training/telemetry/degradation.py`).** `transformation_type` dùng đúng tên `degradation_type` của [evaluation-protocol-v1](evaluation-protocol-v1.md) mục 13.1 (`trace_keep`, `log_trace_context_drop`, `modality_drop`) thay cho các tên đề xuất ở trên, để chỉ có một bộ tên. Manifest dẫn xuất có thêm `analysis_variant_id` (`rq4-trace-keep50`, …), `source_manifest_sha256`, `transformation_config_sha256` và khối `degradation` (số bản ghi, trace giữ/bỏ, span theo runtime của nguồn); `artifact_kind = derived`, `artifact_id = <source_artifact_id>--<analysis_variant_id>`. Contract `filtered_by_degradation`:
+
+- modality bị bỏ cả khối: không có file, `modality_availability.<modality> = filtered_by_degradation`;
+- `TelemetryQualityReport` của artifact dẫn xuất: lý do do suy giảm có tiền tố `filtered_by_degradation:` (`:metrics`/`:traces`/`:logs`, `:trace_keep`, `:log_trace_context`), tách ở `degradation.expected_reasons`; lý do còn lại (kể cả thiếu hụt đã có ở nguồn) ở `degradation.other_reasons`; `overall_status = partial` là expected khi `other_reasons` không có blocker mới (mục 8.3 của protocol);
+- trạng thái theo runtime (`traces_state`, `logs_state`): `filtered_by_degradation` khi cả modality bị bỏ; `sampled_or_dropped` khi runtime có span ở nguồn nhưng mọi trace chứa span đó bị `trace_keep` bỏ;
+- `trace_keep` giữ mọi cột của log, chỉ thêm cờ `trace_dropped_by_degradation` vào `quality_flags` của log trỏ tới trace đã bỏ; feature của modality bị bỏ để rỗng, không phải 0.
 
 Không overwrite baseline artifact. Full/degraded pair phải giữ lineage để RQ4 làm strict paired comparison; mỗi artifact có `artifact_id`, `run_id` và `TelemetryQualityReport` riêng.
 

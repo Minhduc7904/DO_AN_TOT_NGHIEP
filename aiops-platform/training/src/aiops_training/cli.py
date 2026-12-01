@@ -38,6 +38,7 @@ from .ground_truth.validate import apply_verification, verify
 from .incident import cli as incident_cli
 from .rca import cli as rca_baselines_cli
 from .rca.engine import cli as rca_engine_cli
+from .telemetry import degradation_cli
 from .telemetry.adapters.loki import LokiAdapter
 from .telemetry.adapters.prometheus import PrometheusAdapter
 from .telemetry.adapters.tempo import TempoAdapter, TempoExportOptions
@@ -489,6 +490,7 @@ def build_parser() -> argparse.ArgumentParser:
     rca_cli.register(sub)
     rca_baselines_cli.register(sub)
     rca_engine_cli.register(sub)
+    degradation_cli.register(sub)
     return parser
 
 
@@ -513,6 +515,8 @@ def main(argv: list[str] | None = None) -> int:
         return rca_baselines_cli.dispatch(args)
     if args.command in rca_engine_cli.COMMANDS:
         return rca_engine_cli.dispatch(args)
+    if args.command in degradation_cli.COMMANDS:
+        return degradation_cli.dispatch(args)
     if args.command == "symptoms":
         return _run_symptoms(args)
     if args.command == "fit-baseline":
