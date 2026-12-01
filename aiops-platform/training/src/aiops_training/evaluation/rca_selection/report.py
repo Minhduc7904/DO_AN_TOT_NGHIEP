@@ -34,7 +34,8 @@ def fmt(value: Any, digits: int = 3) -> str:
     if isinstance(value, float):
         if value.is_integer():
             return str(int(value))
-        return f"{value:.{digits}f}".rstrip("0").replace(".", ",")
+        text = f"{value:.{digits}f}".rstrip("0").rstrip(".")
+        return ("0" if text in ("", "-0") else text).replace(".", ",")
     return str(value)
 
 

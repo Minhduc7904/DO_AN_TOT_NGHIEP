@@ -214,3 +214,168 @@ def test_frozen_config_reproduces_selected_config_refs(ctx):
         )
         assert dict(combo.overrides) == entry["overrides"]
         assert apply(combo)[1] == entry["config_ref"], baseline
+
+
+# --- Chọn RCA engine (task-05 tuần 18) ---------------------------------------------------------
+
+
+@pytest.fixture()
+def engine_ctx(tmp_path):
+    return runner.EngineContext(
+        runs_dir=tmp_path, out_dir=tmp_path / "out", work_dir=tmp_path / "work"
+    )
+
+
+def test_engine_context_uses_v2_and_only_engine(engine_ctx):
+    from aiops_training.evaluation.rca.rca_candidates import ENGINE
+
+    assert engine_ctx.candidates.version == "rca-candidates.v2"
+    assert engine_ctx.methods == (ENGINE,) and engine_ctx.references == ()
+    assert engine_ctx.required_commit == runner.RCA_CANDIDATES_V2_MERGE_COMMIT
+    assert runner._analyst_kind(engine_ctx, ENGINE) == "rca_engine"
+
+
+def test_engine_flags_reproduce_config_ref(engine_ctx):
+    from aiops_training.cli import build_parser
+    from aiops_training.rca.engine.cli import configure
+
+    parser = build_parser()
+    for combo in engine_ctx.candidates.combinations("rca-engine"):
+        args = parser.parse_args(
+            ["rca-engine", "--incidents", "x", "--anomalies", "y", "--telemetry", "t"]
+            + ["--out-root", "o", *runner._flags(combo)]
+        )
+        assert configure(args).config_ref() == apply(combo)[1], combo.combination_id
+
+
+def test_engine_code_must_match_frozen_commit(engine_ctx, monkeypatch):
+    import subprocess
+
+    monkeypatch.setattr(
+        runner.Context, "code", lambda self: {"commit": "c", "code_tree": "t", "dirty": False}
+    )
+    real = subprocess.run
+
+    def fake(args, **kwargs):
+        if "diff" in args:
+            return subprocess.CompletedProcess(args, 0, "src/aiops_training/rca/engine/x.py\n", "")
+        return real(args, **kwargs)
+
+    monkeypatch.setattr(runner.subprocess, "run", fake)
+    with pytest.raises(runner.LedgerError, match="đóng băng|rca-candidates.v3"):
+        engine_ctx.code()
+    monkeypatch.setattr(
+        runner.subprocess, "run", lambda args, **kw: subprocess.CompletedProcess(args, 0, "", "")
+    )
+    assert engine_ctx.code()["engine_frozen_at"] == runner.RCA_CANDIDATES_V2_MERGE_COMMIT
+
+
+def test_engine_select_and_freeze_reproduce_combination(engine_ctx, monkeypatch):
+    from aiops_training.evaluation.rca.rca_candidates import ENGINE
+    from aiops_training.rca.engine.config import load_engine_config
+
+    code = {"commit": "c", "code_tree": "tree", "dirty": False}
+    monkeypatch.setattr(runner.EngineContext, "code", lambda self: code)
+    engine_ctx.ledger.append("setup", code=code, **runner.input_hashes(engine_ctx))
+    hits = {1: (3, 0.8), 2: (3, 0.8), 3: (4, 1.0), 4: (4, 1.0)}  # hòa ở 3 và 4: chọn tie_rank 3
+    for combo in engine_ctx.candidates.combinations(ENGINE):
+        artifact = engine_ctx.out_dir / "scores" / f"{combo.variant}.json"
+        sha = runner._write_json(
+            artifact,
+            {
+                "lineage": {
+                    "detection_artifact": {"sha256": "d"},
+                    "evaluation_config": {"sha256": "e"},
+                },
+                "runs": [{"run_id": "r1"}],
+            },
+        )
+        engine_ctx.ledger.append("score_started", combination_id=combo.combination_id)
+        top1, mrr = hits[combo.tie_rank]
+        engine_ctx.ledger.append(
+            "score",
+            combination_id=combo.combination_id,
+            artifact=engine_ctx.rel(artifact),
+            artifact_sha256=sha,
+            n=4,
+            top1_hits=top1,
+            mrr=mrr,
+        )
+    selections = runner.select_all(engine_ctx)
+    chosen = selections[ENGINE]["selected"]
+    combo = next(
+        c for c in engine_ctx.candidates.combinations(ENGINE) if c.combination_id == chosen
+    )
+    assert combo.tie_rank == 3
+    entry = runner.freeze(engine_ctx)
+    frozen = engine_ctx.path(entry["file"])
+    assert frozen.parent == engine_ctx.out_dir / "frozen"
+    doc = json.loads(frozen.read_text("utf-8"))["engine"]
+    assert doc["combination_id"] == combo.combination_id
+    # Chạy lại theo bản ghi (config dev + cờ CLI) cho đúng config_ref lúc chọn.
+    from aiops_training.cli import build_parser
+    from aiops_training.rca.engine.cli import configure
+
+    args = build_parser().parse_args(
+        ["rca-engine", "--incidents", "x", "--anomalies", "y", "--telemetry", "t"]
+        + ["--out-root", "o", "--config", str(engine_ctx.path(doc["config"]["path"]))]
+        + doc["cli_flags"]
+    )
+    assert configure(args).config_ref() == doc["config_ref"] == apply(combo)[1]
+    assert load_engine_config().sha256 == doc["config"]["sha256"]
+
+
+def _git(*args):
+    import subprocess
+
+    return subprocess.run(
+        ["git", "-C", str(runner.TRAINING_ROOT), *args], capture_output=True, text=True
+    )
+
+
+def test_engine_frozen_pathspec_on_real_history():
+    """Pathspec đóng băng: bắt thay đổi code engine, bỏ qua runner chọn và file freeze."""
+    if _git("cat-file", "-e", runner.RCA_CANDIDATES_MERGE_COMMIT).returncode != 0:
+        pytest.skip("Lịch sử git không đủ sâu")
+    since_v1 = _git(
+        "diff",
+        "--name-only",
+        runner.RCA_CANDIDATES_MERGE_COMMIT,
+        "HEAD",
+        "--",
+        *runner.ENGINE_FROZEN_PATHS,
+    ).stdout.split()
+    assert any("rca/engine/" in path for path in since_v1)
+    assert not any("rca_selection" in path or "rca-engine-v1.json" in path for path in since_v1)
+
+
+def test_committed_engine_freeze_reproduces_config_ref():
+    """`configs/rca-engine-v1.json` đã commit: config dev + cờ CLI cho đúng `config_ref` đã ghi."""
+    from aiops_training.cli import build_parser
+    from aiops_training.evaluation.detection.harness import sha256_file
+    from aiops_training.rca.engine.cli import configure
+
+    doc = json.loads((runner.TRAINING_ROOT / "configs" / "rca-engine-v1.json").read_text("utf-8"))
+    engine = doc["engine"]
+    config_path = runner.TRAINING_ROOT / engine["config"]["path"]
+    assert sha256_file(config_path) == engine["config"]["sha256"]
+    args = build_parser().parse_args(
+        ["rca-engine", "--incidents", "x", "--anomalies", "y", "--telemetry", "t"]
+        + ["--out-root", "o", "--config", str(config_path), *engine["cli_flags"]]
+    )
+    assert configure(args).config_ref() == engine["config_ref"]
+
+
+def test_fmt_edge_cases():
+    from aiops_training.evaluation.rca_selection.report import fmt
+
+    assert [fmt(v) for v in (0.0002, -0.0002, 1.9996, 0.5, 0.8333, 2.0, None, True)] == [
+        "0",
+        "0",
+        "2",
+        "0,5",
+        "0,833",
+        "2",
+        "—",
+        "có",
+    ]
