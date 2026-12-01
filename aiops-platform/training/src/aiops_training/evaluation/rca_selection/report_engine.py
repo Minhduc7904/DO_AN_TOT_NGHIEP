@@ -11,7 +11,16 @@ from typing import Any
 
 from ..rca.rca_candidates import BASELINES, ENGINE
 from .report import CASES, NAMES, _artifact, _fault_rows, _read, _table, fmt
-from .runner import REFERENCES, Context, EngineContext
+from .runner import REFERENCES, Context, EngineContext, SelectionError
+
+
+def _lineage_key(artifact: dict[str, Any]) -> tuple:
+    lineage = artifact["lineage"]
+    return (
+        lineage["detection_artifact"]["sha256"],
+        lineage["evaluation_config"]["sha256"],
+        tuple(sorted(row["run_id"] for row in artifact["runs"])),
+    )
 
 
 def _engine_selection(ctx: EngineContext) -> dict[str, Any]:
@@ -61,11 +70,19 @@ def comparison_table(ctx: EngineContext, baseline_ctx: Context) -> list[str]:
         variants.append((NAMES[baseline], baseline_ctx, chosen))
     variants += [(NAMES[name], baseline_ctx, name) for name in REFERENCES]
     rows, tops = [], []
+    reference_key = None
     for label, source, combination_id in variants:
         _, artifact = _artifact(source, combination_id)
+        # Chỉ đặt cạnh nhau khi cùng detection artifact, evaluation config và tập run.
+        key = _lineage_key(artifact)
+        if reference_key is None:
+            reference_key = key
+        elif key != reference_key:
+            raise SelectionError(f"{label}: lineage khác engine, không so cùng bảng")
         summary = artifact["summary"]
-        e2e, owner = summary["end_to_end"], summary["owner_level"]
+        e2e, owner, coverage = summary["end_to_end"], summary["owner_level"], summary["coverage"]
         ranks = _fault_rows(artifact)
+        insufficient = coverage["insufficient_evidence_runs"]
         rows.append(
             [
                 label,
@@ -74,7 +91,8 @@ def comparison_table(ctx: EngineContext, baseline_ctx: Context) -> list[str]:
                 e2e["mrr"],
                 summary["conditional"]["average_rank"],
                 f"{owner['top1_hits']}/{owner['n']}",
-                summary["coverage"]["insufficient_evidence_runs"],
+                coverage["rca_coverage"],
+                f"{insufficient}/{coverage['eligible_fault_runs']}",
                 *[ranks[c]["predicted_rank"] if c in ranks else None for c in CASES],
             ]
         )
@@ -90,7 +108,7 @@ def comparison_table(ctx: EngineContext, baseline_ctx: Context) -> list[str]:
             ]
         )
     header = ["Phương pháp", "Top-1", "Top-3", "MRR", "Hạng TB (cond.)", "Top-1 owner"]
-    header += ["insufficient", *[f"Hạng {c}" for c in CASES]]
+    header += ["Coverage", "insufficient / run", *[f"Hạng {c}" for c in CASES]]
     return [
         "## Engine đã chọn cạnh baseline đã freeze (end-to-end, 4 fault run)",
         "",
@@ -104,7 +122,8 @@ def comparison_table(ctx: EngineContext, baseline_ctx: Context) -> list[str]:
 
 
 def component_table(ctx: EngineContext) -> list[str]:
-    """Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần (chỉ mô tả)."""
+    """Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần; root cause của case (theo
+    evaluation artifact) thêm một dòng nếu nằm ngoài ba hạng đầu (error analysis, chỉ mô tả)."""
     selection = _engine_selection(ctx)
     entry, artifact = _artifact(ctx, selection["selected"])
     rows = []
@@ -114,13 +133,22 @@ def component_table(ctx: EngineContext) -> list[str]:
             continue
         path = ctx.out_dir / "predictions" / entry["variant"] / run["run_id"] / f"{incident}.json"
         result = json.loads(Path(path).read_text("utf-8"))
-        for position, item in enumerate(result["diagnostics"]["order"][:3], start=1):
+        order = result["diagnostics"]["order"]
+        truth = run.get("ground_truth_service")
+        shown = [(position, item) for position, item in enumerate(order, start=1) if position <= 3]
+        shown += [
+            (position, item)
+            for position, item in enumerate(order, start=1)
+            if position > 3 and item["service"] == truth
+        ]
+        for index, (position, item) in enumerate(shown):
             values = item["components"]
+            mark = " (root cause)" if item["service"] == truth else ""
             rows.append(
                 [
-                    case if position == 1 else "",
+                    case if index == 0 else "",
                     position,
-                    f"`{item['service']}`",
+                    f"`{item['service']}`{mark}",
                     item["score"],
                     *[values[k] for k in ("A", "T", "P", "E", "V")],
                 ]

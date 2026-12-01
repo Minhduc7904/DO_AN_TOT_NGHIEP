@@ -310,6 +310,40 @@ def test_engine_select_and_freeze_reproduce_combination(engine_ctx, monkeypatch)
     entry = runner.freeze(engine_ctx)
     frozen = engine_ctx.path(entry["file"])
     assert frozen.parent == engine_ctx.out_dir / "frozen"
-    config = load_engine_config(frozen)
-    assert config.parameters() == apply(combo)[0].parameters()
-    assert json.loads(frozen.read_text("utf-8"))["selected"]["config_ref"] == apply(combo)[1]
+    doc = json.loads(frozen.read_text("utf-8"))["engine"]
+    assert doc["combination_id"] == combo.combination_id
+    # Chạy lại theo bản ghi (config dev + cờ CLI) cho đúng config_ref lúc chọn.
+    from aiops_training.cli import build_parser
+    from aiops_training.rca.engine.cli import configure
+
+    args = build_parser().parse_args(
+        ["rca-engine", "--incidents", "x", "--anomalies", "y", "--telemetry", "t"]
+        + ["--out-root", "o", "--config", str(engine_ctx.path(doc["config"]["path"]))]
+        + doc["cli_flags"]
+    )
+    assert configure(args).config_ref() == doc["config_ref"] == apply(combo)[1]
+    assert load_engine_config().sha256 == doc["config"]["sha256"]
+
+
+def _git(*args):
+    import subprocess
+
+    return subprocess.run(
+        ["git", "-C", str(runner.TRAINING_ROOT), *args], capture_output=True, text=True
+    )
+
+
+def test_engine_frozen_pathspec_on_real_history():
+    """Pathspec đóng băng: bắt thay đổi code engine, bỏ qua runner chọn và file freeze."""
+    if _git("cat-file", "-e", runner.RCA_CANDIDATES_MERGE_COMMIT).returncode != 0:
+        pytest.skip("Lịch sử git không đủ sâu")
+    since_v1 = _git(
+        "diff",
+        "--name-only",
+        runner.RCA_CANDIDATES_MERGE_COMMIT,
+        "HEAD",
+        "--",
+        *runner.ENGINE_FROZEN_PATHS,
+    ).stdout.split()
+    assert any("rca/engine/" in path for path in since_v1)
+    assert not any("rca_selection" in path or "rca-engine-v1.json" in path for path in since_v1)
