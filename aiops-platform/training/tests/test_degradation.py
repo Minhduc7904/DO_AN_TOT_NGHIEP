@@ -452,6 +452,9 @@ def test_degrade_cli_and_feasibility(source, tmp_path, capsys):
         assert "flagged" not in json.dumps(row["pipeline"])
     assert report["after_commit"]["commit"] and report["code"]["pyarrow"]
     assert report["runs"]["r"]["async_fallback"]["feasible"] is False
+    assert main(["degradation-report", str(out)]) == 0
+    tables = out.with_suffix(".md").read_text(encoding="utf-8")
+    assert tables.count("| `r` |") == 1 + 6 + 1  # rq4-full, 6 biến thể, dòng fallback async
     # Commit không có trong lịch sử thì từ chối.
     assert (
         main(

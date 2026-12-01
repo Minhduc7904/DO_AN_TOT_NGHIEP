@@ -1155,6 +1155,15 @@ log_trace_context_drop: fields = [trace_id, span_id]
 modality_drop: modality ∈ {M, T, L}
 ```
 
+**Cài đặt và kiểm khả thi (task-06 tuần 18, 01/12/2026).** `degradation.v1` cài ở `aiops-training degrade` (config `aiops-platform/training/configs/degradation-v1.json`, seed cố định 20261201; contract `filtered_by_degradation` ở [schema mục 6.1](telemetry-and-ground-truth-schema-v1.md)). Kiểm hai bước, chỉ implementation, không chấm (lệnh `degradation-feasibility`: sinh biến thể, quality gate, feature 30 s, z theo baseline đã fit, detector `fused` của `detector-e1.v1`; không dựng incident, không đọc ground truth):
+
+1. Pilot C3 (bản sao, dữ liệu phát triển): đủ 6 biến thể chạy được; tìm ra lỗi quality report gắn `duplicates` giả cho `rq4-log-no-trace-id`, đã sửa trước bước 2 (`evaluations/degradation-v1/pilot-feasibility.md`, sinh bằng code trước khi sửa).
+2. 6 run validation, bắt đầu 07:14:50 UTC, sau merge `000a67d` của `rca-candidates.v2` lúc 04:45:29 UTC (`evaluations/degradation-v1/validation-feasibility.md`):
+   - 36/36 biến thể chạy được feature, z và detector; quality gate đều `partial`, lý do ngoài suy giảm chỉ là lý do đã có ở artifact đầy đủ (trace `truncated` vì ngân sách export ở mọi run, `telemetry_silent:identity` ở C6, `duplicates` ở `healthy-normal-mixed`); không có blocker mới.
+   - Tỉ lệ trace giữ 0,496–0,508 (`keep50`) và 0,099–0,104 (`keep10`); không span nào mất cha. Run `healthy-spike` có trace là mẫu theo ngân sách export (20.000 trace), nên `keep10` ở run này còn khoảng 5% trace gốc.
+   - `rq4-drop-m` làm mất `telemetry_silent:identity` của C6: không có metric thì không suy ra được runtime im lặng. Đây là hệ quả đúng của điều kiện, phải ghi khi diễn giải E3 ở C6.
+   - Không phải thay đổi tỉ lệ hay bump config.
+
 ### 13.2. Transformation semantics
 
 - Source phải là full/baseline telemetry artifact của cùng `run_id`.
@@ -1186,6 +1195,8 @@ Degradation metadata/seed là khác biệt được phép.
 ### 13.4. Async fallback
 
 Ở v0 fallback áp dụng cho F4. Ở v2, trace của luồng async nằm cùng trace của request (nối bằng `traceparent`), nên dropping whole-trace bỏ **cả** phía request và phía worker của cùng luồng (W2, W4, W5, W6). Khi trace bị drop, edge async được phép dùng `message_id` + temporal relation theo [catalogue mục 8](service-catalogue-and-topology-v2.md). Theo mã, consumer ghi thuộc tính `messaging.message.id`; span PRODUCER có `message_id` hay không **chưa kiểm chứng**, nên khả năng nối bằng `message_id` phải được xác nhận ở pilot trước khi coi fallback là khả thi. Confidence/edge evidence phải phản ánh missing trace; không synthesize trace link giả.
+
+**Kết quả kiểm (task-06 tuần 18):** span PRODUCER **không** có `message_id` (0/302 ở pilot C3; 0/179–0/302 ở 6 run validation), span CONSUMER thì có (100%); log không có `message_id`. Fallback nối async bằng `message_id` vì vậy **không khả thi** với telemetry v2 hiện tại. Khi trace bị bỏ, cạnh async chỉ còn theo graph thiết kế (blueprint mục 12.5) và metric hàng đợi; RCA không tổng hợp liên kết thay thế. Thêm `messaging.message.id` cho span PRODUCER là thay đổi instrumentation, không làm trước campaign tuần 19 (sẽ đổi telemetry giữa dữ liệu đã thu); ghi là giới hạn của E3.
 
 ### 13.5. Metrics
 

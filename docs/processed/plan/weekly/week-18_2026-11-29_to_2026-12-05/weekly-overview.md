@@ -63,6 +63,12 @@
     - run demo nằm ngoài dữ liệu phát triển (pilot) và ngoài validation của engine.
 
     Khoảng 5 giờ máy, chạy tuần tự.
+  - **Chi tiết cài `degradation.v1` (task-06):**
+    - Một seed cố định 20261201 (ngày khai báo) cho mọi run và biến thể; giữ trace khi `u = sha256("<seed>:<trace_id>")/2^64 < keep_ratio`, nên tập giữ 10% là tập con của tập giữ 50%.
+    - `transformation_type` dùng đúng tên `degradation_type` của protocol mục 13.1 (`trace_keep`, `log_trace_context_drop`, `modality_drop`) thay cho tên đề xuất ở schema mục 6.1, để chỉ có một bộ tên.
+    - Log trỏ tới trace đã bỏ được đánh dấu bằng cờ `trace_dropped_by_degradation` trong `quality_flags` (cột có sẵn cho cờ theo bản ghi); mọi cột khác giữ nguyên.
+    - `telemetry_quality_version` giữ `telemetry-quality.v1`: phần thêm (khối `degradation`, trạng thái `filtered_by_degradation`, `sampled_or_dropped`) chỉ xuất hiện ở report của artifact suy giảm; report của artifact đầy đủ giữ nguyên từng byte trừ `generated_at` (đã đối chiếu code cũ và mới), nên config đã chọn trên validation không bị ảnh hưởng.
+    - Consumer chưa chịu được modality vắng mặt (review task-06): `rca-engine` và Graph-aware simple dừng vì dựng graph cần `metrics.parquet`/`spans.parquet`; `base-manual-auto` và BARO dừng khi thiếu file; SimpleRCA dừng khi thiếu trace và có thể gắn `trace_id` của trace đã bỏ vào cảnh báo log. Giao cho task-07 (phạm vi "xử lý thiếu telemetry"), phải xong trước freeze tuần 19; chỉ sửa đường xử lý file vắng mặt, không đổi hành vi trên artifact đầy đủ, ghi là sai lệch có lý do.
   - **Không bắt đầu E6 (Target) trong tuần 18:** điều kiện "chỉ khi M4 đúng hạn" dự kiến không đạt (task-08 hạn 06/12/2026, sau ngày kết thúc tuần canonical 05/12/2026). Bước 1 của E6 (BARO trên 90 case RE2-TT) đã làm ở task-06 tuần 17; adapter engine cho RCAEval để lại tuần 21 nếu còn thời gian.
   - **Hướng 2 (ranker học) không làm** (Stretch, ADR-006).
   - Giai đoạn tự bắt kịp: mọi task do Bách phụ trách, không collaborator; review bằng agent riêng, merge theo ngoại lệ Bách xác nhận (plan v0.4 mục 0.1, dòng "Nhân sự").

@@ -35,7 +35,7 @@ from .degradation import (
     load_degradation_config,
 )
 
-COMMANDS = ("degrade", "degradation-feasibility")
+COMMANDS = ("degrade", "degradation-feasibility", "degradation-report")
 FEATURE_WINDOW_S = 30
 DEFAULT_BASELINE = TRAINING_ROOT / "baselines" / "dataset-v0-w30.json"
 DEFAULT_DETECTOR_CONFIG = TRAINING_ROOT / "configs" / "detector-e1-v1.json"
@@ -71,6 +71,11 @@ def register(sub: argparse._SubParsersAction) -> None:
     check.add_argument("--config", type=Path, default=DEFAULT_DEGRADATION_CONFIG)
     check.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
     check.add_argument("--detector-config", type=Path, default=DEFAULT_DETECTOR_CONFIG)
+    render = sub.add_parser(
+        "degradation-report", help="Sinh bảng Markdown từ báo cáo degradation-feasibility"
+    )
+    render.add_argument("report", type=Path, help="File JSON của degradation-feasibility")
+    render.add_argument("--out", type=Path, help="Mặc định <report>.md")
     check.add_argument(
         "--after-commit",
         help="Commit phải đã merge trước lần chạy (ví dụ merge của task-04); ghi thời điểm để đối "
@@ -82,6 +87,12 @@ def dispatch(args: argparse.Namespace) -> int:
     try:
         if args.command == "degrade":
             return _degrade(args)
+        if args.command == "degradation-report":
+            path = args.out or args.report.with_suffix(".md")
+            report = json.loads(args.report.read_text("utf-8"))
+            path.write_text(feasibility_tables(report), encoding="utf-8")
+            print(path)
+            return 0
         return _feasibility(args)
     except (
         DegradationError,
@@ -288,3 +299,90 @@ def _feasibility(args: argparse.Namespace) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0
+
+
+def _cell(values: list[str] | None) -> str:
+    return ", ".join(f"`{v}`" for v in values) if values else "—"
+
+
+def feasibility_tables(report: dict[str, Any]) -> str:
+    """Bảng khả thi: mỗi (run, biến thể) một dòng: trace giữ/tổng, log trỏ trace đã bỏ,
+    availability, runtime không quan sát được, quality gate (lý do do suy giảm và lý do khác),
+    pipeline chạy được; cuối là kiểm fallback async."""
+    lines = [
+        f"# Kiểm khả thi `{report['degradation_config_version']}` (sinh tự động)",
+        "",
+        f"Sinh bằng `aiops-training degradation-report` từ báo cáo JSON cùng tên. Seed "
+        f"{report['seed']}; split `{report.get('split') or '—'}`; bắt đầu {report['started_at']}"
+        + (
+            f", sau commit `{report['after_commit']['commit'][:7]}` "
+            f"({report['after_commit']['committed_at']})"
+            if report.get("after_commit")
+            else ""
+        )
+        + ". Không dựng incident, không đọc ground truth, không chấm.",
+        "",
+        "| Run | Biến thể | Trace giữ / nguồn | Log trỏ trace đã bỏ | Availability M/T/L "
+        "| Trace không quan sát | Log không quan sát | Gate | Lý do do suy giảm | Lý do khác "
+        "| Feature / z / detector | Cửa sổ không dữ liệu |",
+        "| --- | --- | ---: | ---: | --- | ---: | ---: | --- | --- | --- | --- | ---: |",
+    ]
+    for run_id, run in report["runs"].items():
+        full_traces = run["variants"]["rq4-full"]["quality"]["trace_count"]
+        for name, row in run["variants"].items():
+            if "error" in row:
+                lines.append(f"| `{run_id}` | `{name}` | lỗi: {row['error']} |" + " |" * 9)
+                continue
+            quality = row["quality"]
+            stats = row.get("degradation") or {}
+            availability = row["modality_availability"]
+            pipeline = row.get("pipeline") or {}
+            steps = (
+                "/".join("ok" if pipeline[s]["ok"] else "lỗi" for s in pipeline)
+                if pipeline
+                else "—"
+            )
+            detector = pipeline.get("detector") or {}
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        f"`{run_id}`",
+                        f"`{name}`",
+                        f"{quality['trace_count']} / {full_traces}",
+                        str((stats.get("logs") or {}).get("logs_referencing_dropped_trace", "—")),
+                        "/".join(availability.get(m, "—") for m in ("metrics", "traces", "logs")),
+                        str(len(quality["runtimes_not_observed"]["traces"])),
+                        str(len(quality["runtimes_not_observed"]["logs"])),
+                        quality["overall_status"],
+                        _cell(quality.get("expected_reasons")),
+                        _cell(
+                            quality.get("other_reasons")
+                            if name != "rq4-full"
+                            else quality.get("reasons")
+                        ),
+                        steps,
+                        str(detector.get("no_data", "—")),
+                    ]
+                )
+                + " |"
+            )
+    lines += [
+        "",
+        "## Fallback async (protocol mục 13.4)",
+        "",
+        "| Run | Span PRODUCER (có `message_id`) | Span CONSUMER (có `message_id`) "
+        "| Log có `message_id` | Khả thi |",
+        "| --- | ---: | ---: | ---: | --- |",
+    ]
+    for run_id, run in report["runs"].items():
+        check = run["async_fallback"]
+        if not check.get("checked"):
+            lines.append(f"| `{run_id}` | — | — | — | không kiểm được |")
+            continue
+        lines.append(
+            f"| `{run_id}` | {check['producer']['spans']} ({check['producer']['with_message_id']})"
+            f" | {check['consumer']['spans']} ({check['consumer']['with_message_id']}) | "
+            f"{check.get('logs_with_message_id', '—')} | {'có' if check['feasible'] else 'không'} |"
+        )
+    return "\n".join(lines) + "\n"
