@@ -347,3 +347,35 @@ def test_engine_frozen_pathspec_on_real_history():
     ).stdout.split()
     assert any("rca/engine/" in path for path in since_v1)
     assert not any("rca_selection" in path or "rca-engine-v1.json" in path for path in since_v1)
+
+
+def test_committed_engine_freeze_reproduces_config_ref():
+    """`configs/rca-engine-v1.json` đã commit: config dev + cờ CLI cho đúng `config_ref` đã ghi."""
+    from aiops_training.cli import build_parser
+    from aiops_training.evaluation.detection.harness import sha256_file
+    from aiops_training.rca.engine.cli import configure
+
+    doc = json.loads((runner.TRAINING_ROOT / "configs" / "rca-engine-v1.json").read_text("utf-8"))
+    engine = doc["engine"]
+    config_path = runner.TRAINING_ROOT / engine["config"]["path"]
+    assert sha256_file(config_path) == engine["config"]["sha256"]
+    args = build_parser().parse_args(
+        ["rca-engine", "--incidents", "x", "--anomalies", "y", "--telemetry", "t"]
+        + ["--out-root", "o", "--config", str(config_path), *engine["cli_flags"]]
+    )
+    assert configure(args).config_ref() == engine["config_ref"]
+
+
+def test_fmt_edge_cases():
+    from aiops_training.evaluation.rca_selection.report import fmt
+
+    assert [fmt(v) for v in (0.0002, -0.0002, 1.9996, 0.5, 0.8333, 2.0, None, True)] == [
+        "0",
+        "0",
+        "2",
+        "0,5",
+        "0,833",
+        "2",
+        "—",
+        "có",
+    ]

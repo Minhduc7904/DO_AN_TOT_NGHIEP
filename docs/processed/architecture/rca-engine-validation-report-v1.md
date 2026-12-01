@@ -23,13 +23,14 @@
   - Không tham số nào được "học" từ validation.
 - **Engine cạnh baseline đã freeze**, cùng 4 run và cùng incident fused:
   - Engine đạt Top-1 4/4, ngang `base-manual-auto`.
-  - Max anomaly và Graph-aware simple đạt 3/4. Earliest anomaly, ngưỡng tĩnh và SimpleRCA cũng 3/4. BARO 2/4.
+  - Năm baseline đạt 3/4 (Max anomaly, Graph-aware simple, Earliest anomaly, ngưỡng tĩnh, SimpleRCA); BARO 2/4.
   - Khác biệt duy nhất so với bốn baseline dựa trên điểm bất thường nằm ở C3: engine xếp `ai` đầu, còn bốn baseline xếp `ai-worker`.
   - Với 4 run, chênh lệch một run không có ý nghĩa thống kê.
-- **C3 thắng với biên hẹp:** `ai` 0,60, `ai-worker` 0,50.
-  - `ai` thắng nhờ E (cạnh `ai-llm-provider` thuộc `ai` theo owner-map) và P (giải thích triệu chứng ở `ai-worker` qua cạnh async).
-  - Bản thân `ai` gần như không có điểm bất thường (A 0,001).
-  - Đây đúng là điểm yếu đã biết của baseline. Luật E có từ blueprint ngày 29/10/2026, nhưng engine được cài sau khi đã biết kết quả baseline; xem mục 5.
+- **C3: `ai` xếp trên `ai-worker` với biên hẹp** (0,60 so với 0,50).
+  - Không có bằng chứng độc lập nào từ `ai` (A 0,001). Mọi bằng chứng của `ai` là một tín hiệu duy nhất do `ai-worker` quan sát: độ trễ của cạnh `ai-worker → ai-llm-provider` (metric và span CLIENT của `ai-worker`). Chính tín hiệu này cũng tạo ra A và T của `ai-worker`.
+  - Owner-map (blueprint mục 11.3) quy `ai-llm-provider` về `ai`, nên E = 1 và T = 1 của `ai` đến từ cạnh đó; P = 0,8 đúng bằng prior async của cạnh `ai → ai-worker`.
+  - `base-manual-auto` cũng đúng C3 nhờ cùng luật quy đổi (span `ai-worker → ai-llm-provider` quy về `ai`). Vì vậy C3 không phải bằng chứng năng lực riêng của engine: nó cho thấy luật quy về chủ sở hữu, mà bốn baseline dựa trên điểm bất thường không dùng.
+  - Luật này có từ blueprint ngày 29/10/2026, nhưng engine được cài sau khi đã biết kết quả baseline; xem mục 5.
 - **Chi phí:** khoảng 1,7–1,9 s mỗi incident, gồm dựng graph.
 - **Tái lập:** một lượt tái lập vào thư mục riêng cho prediction giống hệt ở cả 4 tổ hợp, lựa chọn cũng trùng.
 
@@ -38,7 +39,7 @@
 - Lệnh `select-rca-engine`, chạy bằng `EngineContext` của runner chọn baseline (`evaluation/rca_selection/`). Lượt này chỉ chấm 4 tổ hợp engine; baseline và hai mốc tham chiếu không chấm lại, lấy từ `evaluations/rca-validation-v1/`.
 - Ledger [`evaluations/rca-engine-validation-v1/ledger.jsonl`](../../../aiops-platform/training/evaluations/rca-engine-validation-v1/ledger.jsonl), 12 dòng:
   - `setup` lúc 04:55:31 UTC ngày 01/12/2026 trên commit `2459c5c`. Commit này chứa merge commit `000a67d` của PR #128 (khai báo `rca-candidates.v2`, merge lúc 04:45:29 UTC).
-  - `prepare` sinh lại anomalies của `detector-e1.v1`; sha256 trùng với incident record đã commit.
+  - `prepare` sinh lại anomalies của `detector-e1.v1`; sha256 trùng `lineage.anomalies_sha256` ghi trong incident record đã commit.
   - 4 cặp `score_started`/`score`, không có `score_failed`.
   - `select`, rồi `freeze`.
 - Mọi bước kiểm hai điều kiện:
@@ -95,10 +96,11 @@ Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần
 - **C2, C4, C6:** root cause dẫn đầu ở hầu hết thành phần, cách hạng 2 xa (0,77 so với 0,001; 0,92 so với 0,49; 1 so với 0,30). Đây là những case mà baseline dựa trên điểm bất thường cũng đúng.
 - **C3, case duy nhất engine khác baseline:**
   - `ai-worker` có A = 1 và T = 1, vì triệu chứng `edge.duration_p95@ai-worker|ai-llm-provider` được detector quy về bên gọi.
-  - `ai` không tự lộ (A 0,001). Nhưng cạnh `ai-llm-provider` thuộc `ai` theo owner-map nên E = 1 và có onset (T = 1). `ai` cũng giải thích được triệu chứng của `ai-worker` qua cạnh async, nên P = 0,8.
-  - Biên là 0,10 điểm. Ở trọng số bằng nhau, engine vẫn xếp đúng (4/4 ở cả 4 tổ hợp).
-  - Trên pilot, khi tắt graph (P = 0), `ai-worker` vượt lên đầu (task-03). Vì vậy kết quả C3 phụ thuộc vào cả E lẫn P.
-- **C6:** `notification` hạng 2 có A 0,99. Điểm này đến từ cửa sổ của `gateway` có tín hiệu đầu là cạnh `gateway-notification`, quy về callee theo luật của Max anomaly. Tín hiệu của chính `notification` đều dưới ngưỡng (item phản bác, E 0,002). Engine giữ `identity` ở đầu nhờ im lặng, cạnh của gateway tới `identity` (E) và đường auth (P).
+  - `ai` không tự lộ (A 0,001). Cạnh `ai-llm-provider` do `ai-worker` gọi nhưng thuộc `ai` theo owner-map, nên E = 1 và onset của `ai` là onset của cạnh đó (T = 1). P = 0,8 là prior async của cạnh `ai → ai-worker`; tính nhất quán thời gian đúng hiển nhiên vì cùng một onset.
+  - Không có bằng chứng độc lập từ `ai`: mọi item evidence của `ai` (metric `edge.duration_p95@ai-worker|ai-llm-provider`, span CLIENT của `ai-worker`) là cùng tín hiệu tạo ra A và T của `ai-worker`.
+  - Biên là 0,10 điểm ở trọng số tham chiếu. Tính lại từ thành phần: bỏ P thì `ai` còn 0,44, bỏ E thì còn 0,40, đều dưới 0,50 của `ai-worker`. Nên kết quả C3 phụ thuộc cả E lẫn P. Ở trọng số bằng nhau biên rộng hơn (0,64 so với 0,40).
+  - Trên pilot, khi tắt graph (P = 0), `ai-worker` cũng vượt lên đầu (task-03).
+- **C6:** `notification` hạng 2 có A 0,99 là do chuẩn hóa. `identity` im lặng nên A = 1; khi có candidate im lặng, điểm hữu hạn lớn nhất được đặt thành 0,99, và ở đây điểm đó là một cửa sổ dưới ngưỡng của chính `notification` (điểm fused 0,93, không vượt ngưỡng). Tín hiệu của `notification` đều dưới ngưỡng (item phản bác, E 0,002). Đây là điểm yếu của A khi root cause im lặng: candidate có điểm hữu hạn lớn nhất, dù rất nhỏ, vẫn nhận A gần 1 (mục 5). Engine giữ `identity` ở đầu nhờ im lặng, cạnh của gateway tới `identity` (E) và cạnh sync/auth `gateway → identity` (P).
 - **`insufficient_evidence`:** 0/4. Luật từ chối cố định không kích hoạt trên validation.
 
 ## 5. Giới hạn
@@ -108,7 +110,8 @@ Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần
   - Engine phát triển trên pilot cùng bốn case. Một số luật được đặt sau khi chạy thử pilot; bảng truy nguồn ở protocol mục 6.1.5 liệt kê đủ, trong đó có luật sinh từ pilot C3.
   - Vì vậy 4/4 trên validation không phải bằng chứng ngoài mẫu. Chỉ test (tuần 20) là ngoài mẫu.
 - **Validation quá nhỏ để chọn.** Cả 4 tổ hợp hòa, nên lựa chọn hoàn toàn do luật hòa.
-- **Engine ngang `base-manual-auto` trên quan sát đầy đủ** (đúng như rủi ro "baseline mạnh" đã ghi ở tuần 17). Giá trị cần chứng minh của engine nằm ở E3 (quan sát suy giảm), E4 (chi phí) và tính tự động, không ở Top-1 trên quan sát đầy đủ.
+- **Engine ngang `base-manual-auto` trên quan sát đầy đủ** (đúng như rủi ro "baseline mạnh" đã ghi ở tuần 17). Ở C3 cả hai đúng nhờ cùng luật quy về chủ sở hữu. Giá trị cần chứng minh của engine nằm ở E3 (quan sát suy giảm) và E4 (chi phí so với điều tra thủ công thật), không ở Top-1 trên quan sát đầy đủ.
+- **Điểm yếu của A khi root cause im lặng:** candidate im lặng có A = 1, điểm hữu hạn lớn nhất được đặt thành 0,99 dù rất nhỏ (C6: `notification` A 0,99 từ một cửa sổ dưới ngưỡng). Trên validation không đổi thứ hạng, nhưng một candidate có A gần 1 không nhất thiết bất thường.
 - **Phần chưa kiểm chứng:** công thức cạnh async, auth và shared-resource (blueprint mục 12.5); 4 case MVP không có shared-resource.
 - **Coverage bằng 1** vì detection fused khớp cả 4 run. Ảnh hưởng của lỗi phát hiện lên RCA chưa thấy được ở validation.
 
@@ -120,7 +123,7 @@ Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần
 - `config_ref` (`rca-engine-dev.v1#rca-engine:511102e3c526`);
 - evaluation artifact, file lựa chọn và lineage (tập ứng viên, pin, detection artifact, ledger, commit).
 
-Ở test, engine chạy bằng config dev cùng đúng các cờ trên, và `config_ref` của kết quả phải bằng giá trị đã ghi. Không sửa `rca-e2-v1.json`; tuần 19 đăng ký trước cả hai file.
+Ở test, engine chạy bằng config dev cùng đúng các cờ trên, và `config_ref` của kết quả phải bằng giá trị đã ghi. `lineage.ledger.sha256` là sha256 của ledger trước dòng `freeze` (11 dòng đầu), nên không bằng sha256 của file ledger hiện tại. Không sửa `rca-e2-v1.json`; tuần 19 đăng ký trước cả hai file.
 
 ## 7. Tái lập
 
