@@ -1,0 +1,15 @@
+{
+  "schema": "run-spec.v1",
+  "run_id": "demo-c3-normal-mixed-s41-20261201",
+  "split": "pilot",
+  "repeat_index": 0,
+  "workload": {
+    "profile": "normal-mixed",
+    "seed": 41
+  },
+  "fault": {
+    "case": "C3",
+    "align_peak": false
+  },
+  "notes": "Demo Gate M4 tuần 18 (task-08): C3, lịch mặc định của fault-manifest-v2, kế hoạch phiên pilot mặc định (moodle-normal-mixed-k4-v1). Không thuộc dataset, không dùng để chọn hay báo cáo E1–E8."
+}

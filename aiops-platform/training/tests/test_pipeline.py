@@ -292,3 +292,19 @@ def test_with_incident_on_degraded_and_failed_quality(source, tmp_path, capsys, 
     capsys.readouterr()
     failed = _result(tmp_path / "out" / "r" / "g", "rca-engine")
     assert failed["verdict"] == "insufficient_evidence" and failed["ranking"] == []
+
+
+def test_export_gets_runner_timeout(monkeypatch, tmp_path):
+    """`--k6-summary`: export nhận timeout 60 s như runner (15 s mặc định của export quá ngắn)."""
+    seen = {}
+
+    def fake_analyze(options):
+        seen["args"] = options.export_args
+        raise module.StepError("export", "dừng thử")
+
+    monkeypatch.setattr("aiops_training.pipeline.cli.analyze", fake_analyze)
+    summary = tmp_path / "k6-summary.json"
+    summary.write_text("{}")
+    code = main(["analyze", "--k6-summary", str(summary), "--out-root", str(tmp_path)])
+    assert code == EXIT_CODES["export"]
+    assert seen["args"][-2:] == ["--timeout-seconds", "60.0"]
