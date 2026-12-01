@@ -356,6 +356,16 @@ Engine của blueprint mục 12–14 (tuần 18), config dev [`configs/rca-engin
 
 Trọng số và ngưỡng là mặc định để chạy code; không gian chọn khai báo ở `rca-candidates.v2` (task-04), chọn trên validation ở task-05. Chạy thử trên bản sao 4 run fault pilot (chỉ kiểm code, pilot là dữ liệu phát triển): hạng 1 là `course` (C2), `ai` (C3), `media` (C4), `identity` (C6), khoảng 2 s mỗi incident gồm dựng graph.
 
+## Chọn RCA engine trên validation (`select-rca-engine`)
+
+```bash
+uv run aiops-training select-rca-engine all --runs-dir ../experiments/runs
+uv run aiops-training select-rca-engine report   # sinh lại tables.md từ file đã commit
+uv run aiops-training select-rca-engine compare --against <thư mục lượt tái lập>
+```
+
+`EngineContext` của `evaluation/rca_selection/` (protocol mục 6.1.5, task-05 tuần 18): cùng cơ chế ledger với `select-rca-baselines` nhưng chỉ chấm 4 tổ hợp engine của `rca-candidates.v2` (không chấm lại baseline), chặn chấm khi commit không chứa merge `000a67d` của v2 hoặc code chấm điểm (src, configs, baselines, pyproject, uv.lock, trừ runner chọn và file freeze) khác merge commit đó. Mỗi tổ hợp chạy `rca-engine` với `--weights`/`--max-path-length`; freeze ghi bản ghi lựa chọn `configs/rca-engine-v1.json` (config dev + sha256, cờ CLI, `config_ref`); `report` đặt engine cạnh baseline đã freeze (kiểm cùng lineage). Kết quả ở `evaluations/rca-engine-validation-v1/`; báo cáo [rca-engine-validation-report-v1](../../docs/processed/architecture/rca-engine-validation-report-v1.md).
+
 ## RCA evaluation harness (`evaluation/rca/`)
 
 ```bash

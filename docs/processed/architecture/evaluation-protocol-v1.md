@@ -776,6 +776,8 @@ Tổng 4 tổ hợp engine; cùng 27 tổ hợp baseline chép từ v1, file kha
 
 **Rủi ro biết trước** (đầy đủ ở `known_risks`): engine phát triển trên pilot cùng bốn case với validation; prior theo loại cạnh và ngưỡng evidence chưa kiểm chứng; luật từ chối cố định có thể làm engine từ chối case khó.
 
+**Kết quả (01/12/2026, task-05 tuần 18).** 4 tổ hợp chấm đúng một lần mỗi tổ hợp, ghi ở ledger [`evaluations/rca-engine-validation-v1/ledger.jsonl`](../../../aiops-platform/training/evaluations/rca-engine-validation-v1/ledger.jsonl); `setup` lúc 04:55:31 UTC trên commit chứa merge commit `000a67d` của tập này, code chấm điểm của engine giống hệt merge commit. Cả 4 tổ hợp đạt Top-1 end-to-end 4/4, MRR 1, không `insufficient_evidence`; luật hòa chọn `tie_rank` 1 (trọng số tham chiếu, `max_path_length` 2, tức config dev). Bản ghi lựa chọn đã freeze `rca-engine.v1` ([`rca-engine-v1.json`](../../../aiops-platform/training/configs/rca-engine-v1.json)). Trên cùng 4 run, engine ngang `base-manual-auto` (4/4) và khác bốn baseline dựa trên điểm bất thường ở C3; số để chọn, không phải kết luận, và không ngoài mẫu (xem phần công bố). Chi tiết ở [rca-engine-validation-report-v1](rca-engine-validation-report-v1.md); lượt tái lập cho prediction giống hệt.
+
 ### 6.2. Validation
 
 Validation được phép dùng để:

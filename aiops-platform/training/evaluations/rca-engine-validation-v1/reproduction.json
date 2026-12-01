@@ -1,0 +1,13 @@
+{
+  "command": "aiops-training select-rca-engine all --runs-dir <runs> --out-dir artifacts/rca-engine-validation-v1-repro --work-dir artifacts/rca-engine-validation-v1-repro-work; aiops-training select-rca-engine compare --against artifacts/rca-engine-validation-v1-repro",
+  "main_code_commit": "2459c5c8d7d8a88527ae8ae02996cf4497f8c9ee",
+  "reproduction_code_commit": "1eb5d4ff09f0bd6e8901b47d73a7c686baf7884a",
+  "note": "Lượt tái lập chạy sau khi commit kết quả lượt chính (configs/rca-engine-v1.json thêm vào configs/ và sửa fmt của bảng nên code_tree khác; pathspec đóng băng loại trừ hai chỗ này, code engine giống nhau). So sánh: sha256 của mọi prediction <run_id>/<incident_id>.json, Top-1 và MRR của mọi tổ hợp, file lựa chọn. Thời gian (T_base) và graph không so. Bản ghi freeze của lượt tái lập có cùng combination_id, cờ CLI và config_ref; chỉ đường dẫn/sha256 của evaluation artifact và file lựa chọn khác (thư mục khác).",
+  "combinations": 4,
+  "predictions_identical": true,
+  "different": [],
+  "selections_identical": true,
+  "selections": {
+    "rca-engine": true
+  }
+}

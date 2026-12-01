@@ -1,0 +1,139 @@
+# Báo cáo chọn RCA engine trên validation v1
+
+> **Task:** `task-05_select-rca-engine-on-validation` (tuần 18).
+>
+> **Trạng thái:** chọn và freeze xong ngày 01/12/2026. Mọi số trong báo cáo là **số để chọn trên validation, không phải kết luận**:
+> - validation chỉ có 4 fault run (một mỗi case C2, C3, C4, C6) và 2 run khỏe; Top-1 trên 4 run chỉ có 5 mức;
+> - kết quả baseline trên cùng 4 run đã được công bố trước khi engine được cài (evaluation-protocol-v1 mục 6.1.5).
+>
+> Kết luận của E2 lấy ở test (mục 6.3).
+>
+> **Tài liệu liên quan:**
+> - [evaluation-protocol-v1](evaluation-protocol-v1.md) mục 6.1.5, 9.2, 18;
+> - tập ứng viên [`rca-candidates-v2.json`](../../../aiops-platform/training/configs/rca-candidates-v2.json);
+> - bản ghi lựa chọn đã freeze [`rca-engine-v1.json`](../../../aiops-platform/training/configs/rca-engine-v1.json);
+> - báo cáo baseline [rca-baseline-validation-report-v1](rca-baseline-validation-report-v1.md).
+>
+> **Bảng sinh tự động:** [`evaluations/rca-engine-validation-v1/tables.md`](../../../aiops-platform/training/evaluations/rca-engine-validation-v1/tables.md), lệnh `uv run aiops-training select-rca-engine report`. Các bảng dưới chép từ đó.
+
+## 0. Đọc nhanh
+
+- **Kết quả chọn:** cả 4 tổ hợp của engine (2 bộ trọng số × `max_path_length` {2, 3}) đều đạt Top-1 4/4, MRR 1 và không có `insufficient_evidence`.
+  - Validation không phân biệt được tổ hợp nào. Luật hòa chọn `tie_rank` 1: trọng số tham chiếu của blueprint (0,30 / 0,20 / 0,20 / 0,20 / 0,10), `max_path_length` 2, tức đúng config dev.
+  - Không tham số nào được "học" từ validation.
+- **Engine cạnh baseline đã freeze**, cùng 4 run và cùng incident fused:
+  - Engine đạt Top-1 4/4, ngang `base-manual-auto`.
+  - Max anomaly và Graph-aware simple đạt 3/4. Earliest anomaly, ngưỡng tĩnh và SimpleRCA cũng 3/4. BARO 2/4.
+  - Khác biệt duy nhất so với bốn baseline dựa trên điểm bất thường nằm ở C3: engine xếp `ai` đầu, còn bốn baseline xếp `ai-worker`.
+  - Với 4 run, chênh lệch một run không có ý nghĩa thống kê.
+- **C3 thắng với biên hẹp:** `ai` 0,60, `ai-worker` 0,50.
+  - `ai` thắng nhờ E (cạnh `ai-llm-provider` thuộc `ai` theo owner-map) và P (giải thích triệu chứng ở `ai-worker` qua cạnh async).
+  - Bản thân `ai` gần như không có điểm bất thường (A 0,001).
+  - Đây đúng là điểm yếu đã biết của baseline. Luật E có từ blueprint ngày 29/10/2026, nhưng engine được cài sau khi đã biết kết quả baseline; xem mục 5.
+- **Chi phí:** khoảng 1,7–1,9 s mỗi incident, gồm dựng graph.
+- **Tái lập:** một lượt tái lập vào thư mục riêng cho prediction giống hệt ở cả 4 tổ hợp, lựa chọn cũng trùng.
+
+## 1. Thực thi và chống rò rỉ
+
+- Lệnh `select-rca-engine`, chạy bằng `EngineContext` của runner chọn baseline (`evaluation/rca_selection/`). Lượt này chỉ chấm 4 tổ hợp engine; baseline và hai mốc tham chiếu không chấm lại, lấy từ `evaluations/rca-validation-v1/`.
+- Ledger [`evaluations/rca-engine-validation-v1/ledger.jsonl`](../../../aiops-platform/training/evaluations/rca-engine-validation-v1/ledger.jsonl), 12 dòng:
+  - `setup` lúc 04:55:31 UTC ngày 01/12/2026 trên commit `2459c5c`. Commit này chứa merge commit `000a67d` của PR #128 (khai báo `rca-candidates.v2`, merge lúc 04:45:29 UTC).
+  - `prepare` sinh lại anomalies của `detector-e1.v1`; sha256 trùng với incident record đã commit.
+  - 4 cặp `score_started`/`score`, không có `score_failed`.
+  - `select`, rồi `freeze`.
+- Mọi bước kiểm hai điều kiện:
+  - code training sạch và cùng `code_tree` với lúc `setup`;
+  - code chấm điểm của engine giống hệt merge commit của v2 (`git diff` rỗng trên `src`, `configs`, `baselines`, `pyproject.toml`, `uv.lock`, trừ runner chọn và file freeze).
+  
+  Lần review trước khi chấm đã sửa hai lỗi của runner (pathspec đóng băng làm kẹt lượt tái lập; bản ghi freeze không tái lập được `config_ref`). Cả hai được sửa trước `setup`, nên không có lần chấm nào bị bỏ.
+- Mỗi tổ hợp chạy lệnh `rca-engine` với cờ `--weights`, `--max-path-length` của tổ hợp. `config_ref` của mọi prediction phải bằng `config_ref` của tổ hợp, tính bằng `rca_candidates.apply`.
+- Không chạm split test. Engine không đọc ground truth (test kiểm import). Ground truth chỉ do harness đọc khi chấm.
+
+## 2. Engine đã chọn cạnh baseline đã freeze (end-to-end, 4 fault run)
+
+| Phương pháp | Top-1 | Top-3 | MRR | Hạng TB (cond.) | Top-1 owner | Coverage | insufficient / run | Hạng C2 | Hạng C3 | Hạng C4 | Hạng C6 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| RCA engine | 4/4 | 4/4 | 1 | 1 | 4/4 | 1 | 0/4 | 1 | 1 | 1 | 1 |
+| Max anomaly | 3/4 | 4/4 | 0,833 | 1,5 | 4/4 | 1 | 0/4 | 1 | 3 | 1 | 1 |
+| Earliest anomaly | 3/4 | 3/4 | 0,775 | 3,25 | 4/4 | 1 | 0/4 | 1 | 10 | 1 | 1 |
+| Ngưỡng tĩnh | 3/4 | 3/4 | 0,775 | 3,25 | 4/4 | 1 | 0/4 | 1 | 10 | 1 | 1 |
+| Graph-aware simple | 3/4 | 4/4 | 0,833 | 1,5 | 4/4 | 1 | 0/4 | 1 | 3 | 1 | 1 |
+| base-manual-auto | 4/4 | 4/4 | 1 | 1 | 4/4 | 1 | 0/4 | 1 | 1 | 1 | 1 |
+| SimpleRCA | 3/4 | 3/4 | 0,786 | 2,5 | 3/4 | 1 | 0/4 | 1 | 7 | 1 | 1 |
+| BARO | 2/4 | 2/4 | 0,625 | 2,5 | 2/4 | 1 | 0/4 | 1 | 4 | 1 | 4 |
+| Mốc hằng | 1/4 | 3/4 | 0,486 | 3,75 | 1/4 | 1 | 0/4 | 2 | 9 | 3 | 1 |
+| Mốc ngẫu nhiên | 0/4 | 1/4 | 0,243 | 6 | 0/4 | 1 | 0/4 | 2 | 9 | 9 | 4 |
+
+Báo cáo chỉ đặt artifact cạnh nhau khi chúng cùng sha256 detection artifact, cùng evaluation config và cùng tập run; bảng sinh tự động kiểm điều này. Coverage RCA là 1 ở mọi phương pháp, vì detection fused khớp đủ 4 fault run.
+
+## 3. Lựa chọn trong 4 tổ hợp
+
+| Thứ tự | Variant | Trọng số A/T/P/E/V | `max_path_length` | Top-1 | MRR | insufficient | tie_rank |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `rca-engine-r1` | 0,3/0,2/0,2/0,2/0,1 | 2 | 4/4 | 1 | 0 | 1 |
+| 2 | `rca-engine-r2` | 0,3/0,2/0,2/0,2/0,1 | 3 | 4/4 | 1 | 0 | 2 |
+| 3 | `rca-engine-r3` | 0,2/0,2/0,2/0,2/0,2 | 2 | 4/4 | 1 | 0 | 3 |
+| 4 | `rca-engine-r4` | 0,2/0,2/0,2/0,2/0,2 | 3 | 4/4 | 1 | 0 | 4 |
+
+Cả 4 tổ hợp hòa ở Top-1 và MRR, nên luật hòa quyết định: chọn `rca-engine-r1`, tức config dev. Validation không cho thông tin để chọn trọng số hay độ dài đường.
+
+## 4. Error analysis (chỉ mô tả, không chọn lại)
+
+Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần:
+
+| Case | Hạng | Candidate | Điểm | A | T | P | E | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C2 | 1 | `course` (root cause) | 0,767 | 1 | 1 | 0 | 1 | 0,667 |
+|  | 2 | `notification` | 0,001 | 0,003 | 0 | 0 | 0,003 | 0 |
+| C3 | 1 | `ai` (root cause) | 0,6 | 0,001 | 1 | 0,8 | 1 | 0,4 |
+|  | 2 | `ai-worker` | 0,5 | 1 | 1 | 0 | 0 | 0 |
+| C4 | 1 | `media` (root cause) | 0,92 | 1 | 1 | 0,8 | 1 | 0,6 |
+|  | 2 | `media-worker` | 0,486 | 0,42 | 1 | 0,8 | 0 | 0 |
+| C6 | 1 | `identity` (root cause) | 1 | 1 | 1 | 1 | 1 | 1 |
+|  | 2 | `notification` | 0,297 | 0,99 | 0 | 0 | 0,002 | 0 |
+
+- **C2, C4, C6:** root cause dẫn đầu ở hầu hết thành phần, cách hạng 2 xa (0,77 so với 0,001; 0,92 so với 0,49; 1 so với 0,30). Đây là những case mà baseline dựa trên điểm bất thường cũng đúng.
+- **C3, case duy nhất engine khác baseline:**
+  - `ai-worker` có A = 1 và T = 1, vì triệu chứng `edge.duration_p95@ai-worker|ai-llm-provider` được detector quy về bên gọi.
+  - `ai` không tự lộ (A 0,001). Nhưng cạnh `ai-llm-provider` thuộc `ai` theo owner-map nên E = 1 và có onset (T = 1). `ai` cũng giải thích được triệu chứng của `ai-worker` qua cạnh async, nên P = 0,8.
+  - Biên là 0,10 điểm. Ở trọng số bằng nhau, engine vẫn xếp đúng (4/4 ở cả 4 tổ hợp).
+  - Trên pilot, khi tắt graph (P = 0), `ai-worker` vượt lên đầu (task-03). Vì vậy kết quả C3 phụ thuộc vào cả E lẫn P.
+- **C6:** `notification` hạng 2 có A 0,99. Điểm này đến từ cửa sổ của `gateway` có tín hiệu đầu là cạnh `gateway-notification`, quy về callee theo luật của Max anomaly. Tín hiệu của chính `notification` đều dưới ngưỡng (item phản bác, E 0,002). Engine giữ `identity` ở đầu nhờ im lặng, cạnh của gateway tới `identity` (E) và đường auth (P).
+- **`insufficient_evidence`:** 0/4. Luật từ chối cố định không kích hoạt trên validation.
+
+## 5. Giới hạn
+
+- **Không ngoài mẫu.**
+  - Kết quả baseline trên validation, gồm lỗi C3, đã biết trước khi engine được cài.
+  - Engine phát triển trên pilot cùng bốn case. Một số luật được đặt sau khi chạy thử pilot; bảng truy nguồn ở protocol mục 6.1.5 liệt kê đủ, trong đó có luật sinh từ pilot C3.
+  - Vì vậy 4/4 trên validation không phải bằng chứng ngoài mẫu. Chỉ test (tuần 20) là ngoài mẫu.
+- **Validation quá nhỏ để chọn.** Cả 4 tổ hợp hòa, nên lựa chọn hoàn toàn do luật hòa.
+- **Engine ngang `base-manual-auto` trên quan sát đầy đủ** (đúng như rủi ro "baseline mạnh" đã ghi ở tuần 17). Giá trị cần chứng minh của engine nằm ở E3 (quan sát suy giảm), E4 (chi phí) và tính tự động, không ở Top-1 trên quan sát đầy đủ.
+- **Phần chưa kiểm chứng:** công thức cạnh async, auth và shared-resource (blueprint mục 12.5); 4 case MVP không có shared-resource.
+- **Coverage bằng 1** vì detection fused khớp cả 4 run. Ảnh hưởng của lỗi phát hiện lên RCA chưa thấy được ở validation.
+
+## 6. Bản ghi freeze
+
+[`configs/rca-engine-v1.json`](../../../aiops-platform/training/configs/rca-engine-v1.json) (`rca-engine.v1`) là bản ghi lựa chọn giống `rca-e2-v1.json`. File ghi:
+- config dev `rca-engine-dev-v1.json` (đường dẫn và sha256);
+- tổ hợp đã chọn, `cli_flags` (`--weights=A=0.3,T=0.2,P=0.2,E=0.2,V=0.1`, `--max-path-length=2`);
+- `config_ref` (`rca-engine-dev.v1#rca-engine:511102e3c526`);
+- evaluation artifact, file lựa chọn và lineage (tập ứng viên, pin, detection artifact, ledger, commit).
+
+Ở test, engine chạy bằng config dev cùng đúng các cờ trên, và `config_ref` của kết quả phải bằng giá trị đã ghi. Không sửa `rca-e2-v1.json`; tuần 19 đăng ký trước cả hai file.
+
+## 7. Tái lập
+
+```bash
+cd aiops-platform/training
+uv run aiops-training select-rca-engine all --runs-dir <runs> \
+  --out-dir artifacts/rca-engine-validation-v1-repro --work-dir artifacts/rca-engine-validation-v1-repro-work
+uv run aiops-training select-rca-engine compare --against artifacts/rca-engine-validation-v1-repro
+uv run aiops-training select-rca-engine report   # sinh lại tables.md từ file đã commit
+```
+
+Kết quả ([`reproduction.json`](../../../aiops-platform/training/evaluations/rca-engine-validation-v1/reproduction.json)):
+- prediction của cả 4 tổ hợp giống hệt (sha256 từng file `<run_id>/<incident_id>.json`);
+- Top-1, MRR và lựa chọn giống hệt.
+
+Lượt tái lập chạy sau khi commit kết quả lượt chính. Một lượt mất khoảng 1 phút.
