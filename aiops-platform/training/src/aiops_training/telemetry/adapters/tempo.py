@@ -28,6 +28,11 @@ from ..schema import SCHEMA_VERSION
 from ..window import ExportWindow
 
 SEARCH_QUERY = "{ }"
+#: Version của cách export trace, ghi ở `export_config.tempo.export_version` của manifest.
+#: v1 (không ghi trường này): lát nhỏ nhất vẫn chạm `search_limit` thì giữ kết quả bị cắt.
+#: v2 (task-03 tuần 19): gọi lại đúng lát đó với `max_search_limit`. Lát không chạm giới hạn
+#: thì v2 gửi đúng truy vấn của v1 và nhận cùng kết quả.
+TRACE_EXPORT_VERSION = "tempo-export.v2"
 MAX_ERROR_SAMPLES = 10
 _HEX = set("0123456789abcdef")
 
@@ -76,7 +81,10 @@ class TraceExport:
     noise_excluded: int = 0
     selected: int = 0
     dropped_by_budget: int = 0
+    #: Số lát nhỏ nhất vẫn bị cắt sau khi đã gọi lại với `max_search_limit`.
     search_limit_hit: int = 0
+    #: Số lát nhỏ nhất chạm `search_limit` nên được gọi lại với `max_search_limit` (v2).
+    search_limit_retries: int = 0
     fetched: int = 0
     not_found: int = 0
     fetch_errors: int = 0
@@ -103,6 +111,12 @@ class TempoExportOptions:
     slice_seconds: int = 30
     min_slice_seconds: int = 2
     search_limit: int = 1_000
+    #: Tempo trả mọi trace *chồng* lên lát, không chỉ trace bắt đầu trong lát: ở cao điểm
+    #: healthy-spike (pilot task-03 tuần 19) một lát 2 s có 4.238 trace chồng lên nhưng chỉ 111
+    #: trace bắt đầu trong lát, nên `search_limit` cắt mất trace bất kỳ. Chia nhỏ hơn không giúp;
+    #: gọi lại lát đó với giới hạn này.
+    max_search_limit: int = 20_000
+    export_version: str = TRACE_EXPORT_VERSION
     include_noise: bool = False
     max_consecutive_errors: int = 5
     retries: int = 2
@@ -142,7 +156,8 @@ class TempoAdapter:
     def list_traces(
         self, window: ExportWindow, options: TempoExportOptions, stats: TraceExport
     ) -> list[TraceRef]:
-        """Liệt kê trace trong cửa sổ, chia đôi lát thời gian khi kết quả chạm `search_limit`."""
+        """Liệt kê trace trong cửa sổ, chia đôi lát thời gian khi kết quả chạm `search_limit`; lát
+        nhỏ nhất vẫn chạm thì gọi lại với `max_search_limit` (`TRACE_EXPORT_VERSION`)."""
         found: dict[str, TraceRef] = {}
         start_s = int(window.start.timestamp())
         end_s = int(window.end.timestamp()) + 1
@@ -159,7 +174,14 @@ class TempoAdapter:
                     mid = (lo + hi) // 2
                     pending[0:0] = [(lo, mid), (mid, hi)]
                     continue
-                stats.search_limit_hit += 1
+                if options.max_search_limit > options.search_limit:
+                    stats.search_limit_retries += 1
+                    refs = self.search(lo, hi, options.max_search_limit)
+                    stats.search_queries += 1
+                    if len(refs) >= options.max_search_limit:
+                        stats.search_limit_hit += 1
+                else:
+                    stats.search_limit_hit += 1
             for ref in refs:
                 found.setdefault(ref.trace_id, ref)
         return sorted(found.values(), key=lambda ref: (ref.start_ns, ref.trace_id))

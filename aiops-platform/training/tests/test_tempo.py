@@ -4,6 +4,7 @@ from conftest import b64_id, make_client
 from aiops_training.telemetry.adapters.tempo import (
     TempoAdapter,
     TempoExportOptions,
+    TraceExport,
     parse_trace,
 )
 
@@ -131,10 +132,63 @@ def test_search_bisects_when_limit_hit_and_filters_noise(window):
 
     assert stats.search_limit_hit == 0
     assert stats.search_queries > 4, "phải chia đôi lát thời gian"
+    # Lát nhỏ nhất không chạm giới hạn: v2 gửi đúng các truy vấn của v1 (không gọi lại).
+    limits = {r.url.params["limit"] for r in calls if r.url.path == "/api/search"}
+    assert limits == {"5"} and stats.search_limit_retries == 0
     assert stats.noise_excluded > 0
     assert stats.selected == stats.candidates - stats.noise_excluded
     fetched_ids = [r.url.path.rsplit("/", 1)[1] for r in calls if "/api/v2/traces/" in r.url.path]
     assert all(len(trace_id) == 32 for trace_id in fetched_ids), "traceID phải đủ 32 hex"
+
+
+def _overlapping_search(total: int):
+    """Tempo trả mọi trace chồng lên lát: lát nhỏ nhất vẫn có `total` trace, cắt theo `limit`."""
+
+    def search(request: httpx.Request):
+        start = int(request.url.params["start"])
+        limit = int(request.url.params["limit"])
+        items = [_search_item(start * 100_000 + i) for i in range(total)]
+        return httpx.Response(200, json={"traces": items[:limit]})
+
+    return search
+
+
+def test_min_slice_at_limit_is_retried_with_max_search_limit(window):
+    calls = []
+    client = make_client({"/api/search": _overlapping_search(12)}, calls)
+    options = TempoExportOptions(
+        slice_seconds=120, min_slice_seconds=60, search_limit=5, max_search_limit=50
+    )
+    refs = TempoAdapter(client, "http://tempo").list_traces(window, options, stats := TraceExport())
+
+    # Cửa sổ 120 s cộng 1 s đuôi (`end + 1`): ba lát nhỏ nhất (60 s, 60 s, 1 s).
+    assert stats.search_limit_retries == 3 and stats.search_limit_hit == 0
+    assert len(refs) == 36, "đủ 12 trace của mỗi lát sau khi gọi lại"
+    limits = [r.url.params["limit"] for r in calls]
+    assert limits == ["5", "5", "50", "5", "50", "5", "50"], "chia đôi trước, lát nhỏ nhất gọi lại"
+
+
+def test_min_slice_still_at_max_limit_counts_search_limit_hit(window):
+    client = make_client({"/api/search": _overlapping_search(80)})
+    options = TempoExportOptions(
+        slice_seconds=120, min_slice_seconds=60, search_limit=5, max_search_limit=50
+    )
+    stats = TraceExport()
+    refs = TempoAdapter(client, "http://tempo").list_traces(window, options, stats)
+    assert stats.search_limit_retries == 3 and stats.search_limit_hit == 3
+    assert len(refs) == 150
+
+
+def test_max_search_limit_not_above_search_limit_keeps_v1_behaviour(window):
+    calls = []
+    client = make_client({"/api/search": _overlapping_search(12)}, calls)
+    options = TempoExportOptions(
+        slice_seconds=120, min_slice_seconds=60, search_limit=5, max_search_limit=5
+    )
+    stats = TraceExport()
+    refs = TempoAdapter(client, "http://tempo").list_traces(window, options, stats)
+    assert stats.search_limit_retries == 0 and stats.search_limit_hit == 3
+    assert len(refs) == 15 and len(calls) == 4
 
 
 def test_budget_selects_evenly_and_reports_dropped(window):
