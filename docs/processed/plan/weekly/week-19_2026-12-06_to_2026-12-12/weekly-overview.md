@@ -7,7 +7,7 @@
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 19](../../plan-v0.4-24-weeks.md#tuần-19--freeze-protocol-và-campaign-chính) |
 | Mục tiêu tuần | Hoàn tất phần còn thiếu của code phân tích trước freeze (harness đánh giá, soát lỗi engine ở C6); manifest test phiên bản mới (22 run, slot cao điểm `healthy-spike`, 3 run khỏe mỗi profile); freeze protocol và **đăng ký trước** giả thuyết E1–E5, cấu hình detector/RCA/baseline/E3, cách tính CI và kiểm định, commit trước run test đầu tiên; chạy campaign test; chạy pipeline trên toàn bộ run test và sanity check ground truth, chất lượng dữ liệu, leakage |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 02/12/2026 (PR #134), sau khi tuần 18 xong phần task (PR #125–#132, hậu kiểm PR #133); task-01 hoàn thành (PR #135, `baa7284`); task-02 hoàn thành (PR #136, `c16a947`); task-03 hoàn thành (PR #137, `1842ea8`); task-07 (thêm ngày 02/12/2026) đang thực hiện |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 02/12/2026 (PR #134), sau khi tuần 18 xong phần task (PR #125–#132, hậu kiểm PR #133); task-01 hoàn thành (PR #135, `baa7284`); task-02 hoàn thành (PR #136, `c16a947`); task-03 hoàn thành (PR #137, `1842ea8`); task-07 (thêm ngày 02/12/2026) chờ review |
 
 > Tuần canonical là 06/12/2026–12/12/2026. Bảng được lập ngày 02/12/2026; task-01 đến task-03 được bắt đầu sớm. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -23,7 +23,7 @@
 | [task-04_freeze-protocol-and-preregister](task-04_freeze-protocol-and-preregister.md) | Final-test freeze manifest (protocol mục 6.3) và bản đăng ký trước: giả thuyết E1–E5, config đã freeze kèm sha256, CI và kiểm định, commit phân tích; `frozen_at` trước run test đầu tiên | Bách | Không có | Cao | Đã giao |
 | [task-05_run-test-campaign](task-05_run-test-campaign.md) | Chạy 22 run test theo manifest đã freeze, tuần tự; ledger; run hỏng chỉ thay theo protocol mục 8.6 | Bách | Không có | Cao | Đã giao |
 | [task-06_analyze-test-runs-and-sanity-check](task-06_analyze-test-runs-and-sanity-check.md) | Chạy pipeline đã freeze (engine và mọi baseline) trên toàn bộ run test, sinh evaluation artifact phát hiện và RCA trên artifact đầy đủ; sanity check ground truth, chất lượng, leakage | Bách | Không có | Cao | Đã giao |
-| [task-07_add-runner-trace-export-recheck](task-07_add-runner-trace-export-recheck.md) | Runner tự kiểm trace ngay sau export, export lại một lần khi lỗi export có hệ thống, chọn bản theo luật khai báo trước; thêm ngày 02/12/2026, làm trước task-04 | Bách | Không có | Cao | Đang thực hiện |
+| [task-07_add-runner-trace-export-recheck](task-07_add-runner-trace-export-recheck.md) | Runner tự kiểm trace ngay sau export, export lại một lần khi lỗi export có hệ thống, chọn bản theo luật khai báo trước; thêm ngày 02/12/2026, làm trước task-04 | Bách | Không có | Cao | Chờ review |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
