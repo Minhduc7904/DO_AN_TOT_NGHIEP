@@ -119,43 +119,54 @@ export function primaryEligibility({ caseId, groundTruth, quality, telemetryMani
 }
 
 /**
- * Vấn đề của trace có thể do lỗi export có hệ thống, nên export lại (sau một khoảng chờ, trước khi
- * stack bị reset) có thể khắc phục: modality trace `error`/`partial`/`empty`, `aborted`, lỗi tải, còn lát
- * tìm kiếm bị cắt, độ phủ ứng viên < `MIN_CANDIDATE_COVERAGE`. Không gồm `dropped_by_budget` (ngân
- * sách cố định, export lại cho cùng kết quả). Dùng ở bước `trace-recheck` của runner (task-07 tuần 19).
- * Trả `{ issues, coverage }`; chỉ đọc thống kê export, không đọc kết quả phát hiện hay RCA.
+ * Vấn đề của một bản export mà export lại (sau một khoảng chờ, trước khi stack bị reset) có thể khắc
+ * phục, dùng ở bước `trace-recheck` của runner (task-07 tuần 19). Chỉ đọc thống kê export và
+ * `http_reqs` của k6, không đọc kết quả phát hiện hay RCA. Trả `{ issues, coverage, rank }`, `rank`
+ * theo hậu quả với luật nhận run (`primaryEligibility`):
+ * - 3: metric hoặc log `error`/`empty`, hoặc không có manifest (run không được nhận);
+ * - 2: trace không dùng được: modality trace `error`/`partial`/`empty`, `aborted`, `fetch_errors`/
+ *   `not_found`/`parse_errors` > 0, độ phủ ứng viên < `MIN_CANDIDATE_COVERAGE` (loại variant có trace);
+ * - 1: chỉ còn lát tìm kiếm bị cắt (`search_limit_hit` > 0; luật nhận run vẫn nhận nếu độ phủ đạt);
+ * - 0: không có vấn đề.
+ * Bỏ trace vì ngân sách (`dropped_by_budget`) không tính: ngân sách cố định, export lại cho cùng kết quả.
  */
 export function traceExportIssues({ telemetryManifest, workloadManifest }) {
-  if (!telemetryManifest) return { issues: ['không có manifest export'], coverage: null };
-  const issues = [];
-  const state = telemetryManifest.modality_availability?.traces;
-  if (['error', 'partial', 'empty'].includes(state)) issues.push(`trace ${state}`);
+  if (!telemetryManifest) return { issues: ['không có manifest export'], coverage: null, rank: 3 };
+  const broken = [];
+  const hard = [];
+  const soft = [];
+  const availability = telemetryManifest.modality_availability ?? {};
+  for (const modality of ['metrics', 'logs']) {
+    if (['error', 'empty'].includes(availability[modality])) broken.push(`${modality} ${availability[modality]}`);
+  }
+  if (['error', 'partial', 'empty'].includes(availability.traces)) hard.push(`trace ${availability.traces}`);
   const traces = telemetryManifest.stats?.traces;
   let coverage = null;
   if (traces) {
-    if (traces.aborted) issues.push('export trace aborted');
-    for (const field of ['fetch_errors', 'not_found', 'parse_errors', 'search_limit_hit']) {
-      if ((traces[field] ?? 0) !== 0) issues.push(`stats.traces.${field} = ${traces[field]}`);
+    if (traces.aborted) hard.push('export trace aborted');
+    for (const field of ['fetch_errors', 'not_found', 'parse_errors']) {
+      if ((traces[field] ?? 0) !== 0) hard.push(`stats.traces.${field} = ${traces[field]}`);
     }
     const requests = workloadManifest?.http_reqs ?? null;
     if (requests) {
       coverage = ((traces.candidates ?? 0) - (traces.noise_excluded ?? 0)) / requests;
       if (coverage < MIN_CANDIDATE_COVERAGE) {
-        issues.push(`độ phủ ứng viên ${coverage.toFixed(3)} < ${MIN_CANDIDATE_COVERAGE}`);
+        hard.push(`độ phủ ứng viên ${coverage.toFixed(3)} < ${MIN_CANDIDATE_COVERAGE}`);
       }
     }
+    if ((traces.search_limit_hit ?? 0) !== 0) soft.push(`stats.traces.search_limit_hit = ${traces.search_limit_hit}`);
   }
-  return { issues, coverage };
+  const rank = broken.length > 0 ? 3 : hard.length > 0 ? 2 : soft.length > 0 ? 1 : 0;
+  return { issues: [...broken, ...hard, ...soft], coverage, rank };
 }
 
 /**
- * Luật chọn bản export sau khi export lại (khai báo trước campaign test, task-07 tuần 19): giữ bản
- * không có vấn đề trace; cả hai cùng có (hoặc cùng không có) vấn đề thì giữ bản có độ phủ ứng viên cao
- * hơn; bằng nhau hoặc không tính được thì giữ bản đầu. Trả `'first'` hoặc `'second'`.
+ * Luật chọn bản export sau khi export lại (khai báo trước campaign test, task-07 tuần 19): bản có
+ * `rank` thấp hơn thắng; cùng `rank` thì bản có độ phủ ứng viên cao hơn; hòa hoặc không tính được thì
+ * giữ bản đầu. Bản export lại không có manifest thì giữ bản đầu. Trả `'first'` hoặc `'second'`.
  */
 export function chooseTraceExport(first, second) {
   if (!second) return 'first';
-  const clean = (item) => item.issues.length === 0;
-  if (clean(first) !== clean(second)) return clean(second) ? 'second' : 'first';
+  if (first.rank !== second.rank) return second.rank < first.rank ? 'second' : 'first';
   return (second.coverage ?? -1) > (first.coverage ?? -1) ? 'second' : 'first';
 }

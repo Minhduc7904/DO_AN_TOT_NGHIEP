@@ -12,7 +12,7 @@ Thay đổi so với v0 (task-05 tuần 15, sau khi chạy trên run 48 phút c�
   tính theo lúc bắt đầu. **Độ trễ thu thập** (`AVAILABLE_AFTER_S`): chỉ giữ cửa sổ có
   `window_end` ≤ min(`time_end`, mốc bắt đầu truy vấn backend − độ trễ lớn nhất). Export của
   runner bắt đầu trước `time_end` (grace 30 s sau k6), nên cửa sổ cuối sau k6 bị cắt. Mốc lấy theo
-  `query_start` (tham số CLI, `query_started_at` của manifest export, hoặc
+  `query_start` (tham số CLI; không thì mốc sớm nhất giữa `query_started_at` của manifest export và
   `steps.export.started_at` của `run-manifest.json` cạnh `telemetry/`); không có thì từ chối chạy.
   Mốc, nguồn mốc và số cửa sổ bị cắt ghi ở `causality` của `features-manifest.json`.
 - **Trace không đầy đủ:** cột `traces_truncated` khi export chạm giới hạn tìm kiếm hoặc ngân sách
@@ -370,18 +370,16 @@ class FeatureError(ValueError):
 
 def query_start_sources(artifact_dir: Path, manifest: dict[str, Any]) -> dict[str, datetime]:
     """Mốc bắt đầu truy vấn backend ghi trong file: `export_manifest` (`query_started_at`, export
-    từ task-05 tuần 15) và `run_manifest` (`artifacts.telemetry_export_started_at` của runner: mốc
-    của lần export tạo ra artifact, có từ task-07 tuần 19 khi runner có thể export lại; run cũ không
-    có thì `steps.export.started_at`). `run-manifest.json` của run khác bị bỏ qua."""
+    từ task-05 tuần 15) và `run_manifest` (`steps.export.started_at` của runner: lúc runner gọi lần
+    export đầu, trước `query_started_at` của chính export đó; runner export lại thì vẫn là lần đầu).
+    `run-manifest.json` của run khác bị bỏ qua."""
     found: dict[str, datetime] = {}
     if manifest.get("query_started_at"):
         found["export_manifest"] = parse_utc(manifest["query_started_at"])
     path = artifact_dir.parent / RUN_MANIFEST
     if path.exists():
         run = json.loads(path.read_text(encoding="utf-8"))
-        started = (run.get("artifacts") or {}).get("telemetry_export_started_at") or (
-            (run.get("steps") or {}).get("export") or {}
-        ).get("started_at")
+        started = ((run.get("steps") or {}).get("export") or {}).get("started_at")
         if started and run.get("run_id") == manifest.get("run_id"):
             found["run_manifest"] = parse_utc(started)
     return found
@@ -390,13 +388,17 @@ def query_start_sources(artifact_dir: Path, manifest: dict[str, Any]) -> dict[st
 def resolve_query_start(
     artifact_dir: Path, manifest: dict[str, Any], override: datetime | None = None
 ) -> tuple[datetime, str]:
-    """Mốc và nguồn mốc: tham số (`cli`) ghi đè, rồi `export_manifest`, rồi `run_manifest`."""
+    """Mốc và nguồn mốc: tham số (`cli`) ghi đè; không thì mốc **sớm nhất** trong các nguồn ghi
+    trong file (hòa thì `export_manifest`). Sớm nhất là bảo thủ, khớp mốc cắt của `check-leakage`,
+    và làm mọi run của runner (kể cả run có bản export lại, task-07 tuần 19) cắt đuôi theo cùng một
+    mốc: lúc runner gọi lần export đầu."""
     if override is not None:
         return override, "cli"
     found = query_start_sources(artifact_dir, manifest)
-    for source in ("export_manifest", "run_manifest"):
-        if source in found:
-            return found[source], source
+    order = ("export_manifest", "run_manifest")
+    if found:
+        source = min(found, key=lambda name: (found[name], order.index(name)))
+        return found[source], source
     raise FeatureError(
         f"Không biết lúc export bắt đầu truy vấn backend của {manifest.get('run_id')}: manifest "
         f"export không có query_started_at, không có {artifact_dir.parent / RUN_MANIFEST} của cùng "

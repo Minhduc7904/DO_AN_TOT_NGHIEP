@@ -150,37 +150,52 @@ test('lý do khác và thiếu artifact: không nhận', () => {
   assert.equal(missing.eligible, false);
 });
 
-test('traceExportIssues: chỉ lỗi export có hệ thống, không gồm bỏ trace vì ngân sách', () => {
-  const manifest = (stats, state = 'available') => ({ modality_availability: { traces: state }, stats: { traces: traces(stats) } });
-  const clean = traceExportIssues({ telemetryManifest: manifest({ search_limit_hit: 0 }), workloadManifest: { http_reqs: 15_100 } });
-  assert.deepEqual(clean.issues, []);
+test('traceExportIssues: bậc theo hậu quả với luật nhận run, không gồm bỏ trace vì ngân sách', () => {
+  const manifest = (stats, availability = {}) => ({
+    modality_availability: { metrics: 'available', traces: 'available', logs: 'available', ...availability },
+    stats: { traces: traces(stats) },
+  });
+  const http = { http_reqs: 15_100 };
+  const clean = traceExportIssues({ telemetryManifest: manifest({ search_limit_hit: 0 }), workloadManifest: http });
+  assert.deepEqual([clean.issues, clean.rank], [[], 0]);
   assert.ok(Math.abs(clean.coverage - 15_000 / 15_100) < 1e-12);
   const budget = traceExportIssues({
-    telemetryManifest: manifest({ search_limit_hit: 0, dropped_by_budget: 9_000 }, 'truncated'),
-    workloadManifest: { http_reqs: 15_100 },
+    telemetryManifest: manifest({ search_limit_hit: 0, dropped_by_budget: 9_000 }, { traces: 'truncated' }),
+    workloadManifest: http,
   });
-  assert.deepEqual(budget.issues, []);
+  assert.deepEqual([budget.issues, budget.rank], [[], 0]);
+  // Chỉ còn lát bị cắt, độ phủ đạt: primaryEligibility vẫn nhận trace (bậc 1).
+  const soft = traceExportIssues({ telemetryManifest: manifest({}, { traces: 'truncated' }), workloadManifest: http });
+  assert.deepEqual([soft.issues, soft.rank], [['stats.traces.search_limit_hit = 16'], 1]);
+  const run = { caseId: 'C2', groundTruth: null, workloadManifest: http };
+  const quality = { overall_status: 'partial', reasons: ['truncated_modality:traces'] };
+  assert.equal(primaryEligibility({ ...run, quality, telemetryManifest: manifest({}, { traces: 'truncated' }) }).trace_variants, 'full');
   const broken = traceExportIssues({
-    telemetryManifest: manifest({ aborted: true, fetch_errors: 5, candidates: 20_000 }, 'partial'),
-    workloadManifest: { http_reqs: 15_100 },
+    telemetryManifest: manifest({ aborted: true, fetch_errors: 5, candidates: 20_000 }, { traces: 'partial' }),
+    workloadManifest: http,
   });
+  assert.equal(broken.rank, 2);
   assert.deepEqual(broken.issues, [
     'trace partial',
     'export trace aborted',
     'stats.traces.fetch_errors = 5',
-    'stats.traces.search_limit_hit = 16',
     'độ phủ ứng viên 0.331 < 0.98',
+    'stats.traces.search_limit_hit = 16',
   ]);
-  assert.deepEqual(traceExportIssues({ telemetryManifest: { modality_availability: { traces: 'error' } } }).issues, ['trace error']);
-  assert.deepEqual(traceExportIssues({ telemetryManifest: null }).issues, ['không có manifest export']);
+  const logs = traceExportIssues({ telemetryManifest: manifest({ search_limit_hit: 0 }, { logs: 'empty' }), workloadManifest: http });
+  assert.deepEqual([logs.issues, logs.rank], [['logs empty'], 3]);
+  assert.equal(traceExportIssues({ telemetryManifest: { modality_availability: { traces: 'error' } } }).rank, 2);
+  assert.deepEqual(traceExportIssues({ telemetryManifest: null }), { issues: ['không có manifest export'], coverage: null, rank: 3 });
 });
 
-test('chooseTraceExport: bản sạch thắng; cùng loại thì độ phủ cao hơn; hòa giữ bản đầu', () => {
-  const item = (issues, coverage) => ({ issues, coverage });
-  assert.equal(chooseTraceExport(item(['x'], 0.7), item([], 0.97)), 'second');
-  assert.equal(chooseTraceExport(item([], 0.99), item(['x'], 0.999)), 'first');
-  assert.equal(chooseTraceExport(item(['x'], 0.7), item(['y'], 0.9)), 'second');
-  assert.equal(chooseTraceExport(item(['x'], 0.7), item(['y'], 0.7)), 'first');
-  assert.equal(chooseTraceExport(item(['x'], null), item(['y'], null)), 'first');
-  assert.equal(chooseTraceExport(item(['x'], 0.7), null), 'first');
+test('chooseTraceExport: bậc thấp hơn thắng; cùng bậc thì độ phủ cao hơn; hòa giữ bản đầu', () => {
+  const item = (rank, coverage) => ({ issues: rank ? ['x'] : [], rank, coverage });
+  assert.equal(chooseTraceExport(item(2, 0.7), item(0, 0.97)), 'second');
+  assert.equal(chooseTraceExport(item(1, 0.985), item(2, 0.995)), 'first', 'lỗi tải tệ hơn lát bị cắt');
+  assert.equal(chooseTraceExport(item(2, 0.7), item(3, 0.999)), 'first', 'log hỏng tệ hơn trace hỏng');
+  assert.equal(chooseTraceExport(item(0, 0.99), item(0, 0.995)), 'second');
+  assert.equal(chooseTraceExport(item(2, 0.7), item(2, 0.9)), 'second');
+  assert.equal(chooseTraceExport(item(2, 0.7), item(2, 0.7)), 'first');
+  assert.equal(chooseTraceExport(item(2, null), item(2, null)), 'first');
+  assert.equal(chooseTraceExport(item(2, 0.7), null), 'first');
 });

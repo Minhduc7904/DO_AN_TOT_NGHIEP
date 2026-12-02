@@ -12,11 +12,18 @@ Chạy trọn một run thí nghiệm bằng một lệnh, từ một **run spec
 | Lịch fault (fault run) | [`faults/fault-schedule.mjs run`](../faults/README.md), bật theo mốc `workload_start` mà `profile.js` in ra khi setup xong | `faults.jsonl` |
 | Gỡ fault (luôn chạy) | `fault-control.mjs clear`, `llm reset`, `container unpause identity` nếu cần | |
 | Export, chất lượng | `aiops-training export`, `quality` ([training/README](../training/README.md)) | `telemetry/` (Parquet, `manifest.json`, `quality-report.json`) |
-| Kiểm trace, export lại (`trace-recheck`) | `traceExportIssues`, `chooseTraceExport` ([`lib/eligibility.mjs`](lib/eligibility.mjs)); chỉ chạy khi export đầu có vấn đề trace do lỗi export có hệ thống | Bản được chọn ở `telemetry/`, bản kia ở `telemetry-unused/`; `steps.trace-recheck` ghi vấn đề, độ phủ ứng viên, sha256 của cả hai bản và bản được chọn |
+| Kiểm export, export lại (`trace-recheck`) | `traceExportIssues`, `chooseTraceExport` ([`lib/eligibility.mjs`](lib/eligibility.mjs)); export lại một lần khi export đầu có vấn đề do lỗi export có hệ thống | Bản được chọn ở `telemetry/`, bản kia ở `unused-export/`; `artifacts.trace_check` và `steps.trace-recheck` ghi bậc, vấn đề, độ phủ ứng viên, sha256 của cả hai bản và bản được chọn |
 | Ground truth | `aiops-training ground-truth` (có `verification_checks` trên artifact) | `ground-truth.json` |
 | Feature | `aiops-training features` | `telemetry/features/` |
 
-**Kiểm trace sau export (task-07 tuần 19).** Export trace hỏng vì lỗi có hệ thống chỉ sửa được trước khi run sau reset stack, nên runner tự kiểm ngay sau bước `quality`. Vấn đề được tính (`traceExportIssues`, chỉ đọc thống kê export, không đọc kết quả phát hiện hay RCA): modality trace `error`/`partial`/`empty`, `aborted`, `fetch_errors`/`not_found`/`parse_errors` > 0, còn lát tìm kiếm bị cắt (`search_limit_hit` > 0), độ phủ ứng viên < 0,98. Bỏ trace vì ngân sách (`dropped_by_budget`) không tính, vì export lại cho cùng kết quả. Có vấn đề thì chờ `--trace-recheck-delay-s`, export lại một lần (cùng cửa sổ, toàn bộ modality), rồi chọn bản theo luật khai báo trước (`chooseTraceExport`): bản không có vấn đề trace thắng; cùng có hoặc cùng không thì bản có độ phủ ứng viên cao hơn; hòa hoặc không tính được thì giữ bản đầu. Giữ bản sau thì chạy lại `quality` trên bản đó và gate chất lượng theo bản đó. `artifacts.telemetry_export_started_at` ghi mốc của lần export tạo ra `telemetry/`; feature và `check-leakage` dùng mốc này (run cũ không có thì `steps.export.started_at`). Export lại ở cao điểm tốn thêm khoảng 10 phút chờ cộng 50–75 phút export.
+**Kiểm trace sau export (task-07 tuần 19).** Export hỏng vì lỗi có hệ thống chỉ sửa được trước khi run sau reset stack, nên runner tự kiểm ngay sau bước `quality` (`traceExportIssues`, chỉ đọc thống kê export và `http_reqs` của k6, không đọc kết quả phát hiện hay RCA). Mỗi bản export được xếp bậc theo hậu quả với luật nhận run (`primaryEligibility`):
+
+- bậc 3: metric hoặc log `error`/`empty` (run không được nhận);
+- bậc 2: trace không dùng được: modality trace `error`/`partial`/`empty`, `aborted`, `fetch_errors`/`not_found`/`parse_errors` > 0, độ phủ ứng viên < 0,98 (loại variant có trace);
+- bậc 1: chỉ còn lát tìm kiếm bị cắt (`search_limit_hit` > 0);
+- bậc 0: không có vấn đề. Bỏ trace vì ngân sách (`dropped_by_budget`) không tính, vì export lại cho cùng kết quả.
+
+Bậc > 0 thì chờ `--trace-recheck-delay-s`, export lại một lần (cùng cửa sổ, toàn bộ modality) và chọn bản theo luật khai báo trước (`chooseTraceExport`): bậc thấp hơn thắng; cùng bậc thì độ phủ ứng viên cao hơn; hòa, không tính được, hoặc bản export lại không có manifest (hay manifest hỏng) thì giữ bản đầu. Giữ bản sau thì chạy lại `quality` trên bản đó (`quality_recheck` của step) và gate chất lượng theo bản đó; bản không dùng ở `unused-export/`. Lỗi trong lần export lại không làm hỏng run (giữ bản đầu, ghi `error` của step). `artifacts.trace_check` luôn ghi kết quả kiểm (bật hay tắt, bậc, vấn đề, độ phủ, có export lại không, bản được chọn); dòng ledger `run.finished` có `trace_recheck` (`first`, `second` hoặc null khi không export lại). Mốc cắt cửa sổ của feature là mốc sớm nhất giữa `query_started_at` của export và `steps.export.started_at` (lần export đầu), nên run có bản export lại bị cắt đuôi như mọi run khác. Export đầu không ghi được manifest (tiến trình export chết) thì bước `export` lỗi và run `failed`, như trước; thay run theo mục 8.6. Ngắt (SIGINT) khi đang chờ thì dừng ngay; khi đang export lại thì runner chờ lệnh export hiện tại xong rồi mới dừng. Export lại ở cao điểm tốn thêm khoảng 10 phút chờ cộng 60–80 phút export.
 
 Mỗi run còn có `run-spec.json` (spec đã chuẩn hóa), `run-manifest.json` (commit, cấu hình, thời điểm từng bước, gate) và `runner.log` (đầu ra của mọi lệnh). Thư mục `runs/` không commit; ledger `ledger.jsonl` thì commit.
 
@@ -99,7 +106,7 @@ node aiops-platform/experiments/run-experiment.mjs aiops-platform/experiments/sp
 | `--setup-timeout-s` | 600 | Chờ mốc `workload_start` trong log k6 |
 | `--fault-grace-s` | 300 | Chờ lịch fault kết thúc sau khi k6 xong |
 | `--export-timeout-s` | 60 | Timeout mỗi lời gọi HTTP của bước export (Prometheus, Tempo, Loki); mặc định của `aiops-training export` là 15 s, quá ngắn cho truy vấn log cả run khi máy thiếu RAM. Timeout áp cho từng lần tải trace nên khi Tempo treo, export chờ lâu hơn trước khi bỏ (vẫn trong giới hạn 3 giờ của bước) |
-| `--trace-recheck-delay-s` | 600 | Chờ trước khi export lại khi export đầu có vấn đề trace |
+| `--trace-recheck-delay-s` | 600 | Chờ trước khi export lại khi export đầu có vấn đề |
 | `--no-trace-recheck` | tắt | Không export lại (chỉ để thử; campaign test để mặc định) |
 | `--runs-dir`, `--ledger` | `aiops-platform/experiments/runs`, `ledger.jsonl` | Đổi nơi ghi |
 

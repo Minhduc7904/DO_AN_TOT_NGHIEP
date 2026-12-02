@@ -21,9 +21,9 @@
 
 Task-03 cho thấy export trace ở cao điểm `healthy-spike` có thể hỏng vì lỗi export có hệ thống. Export v2 đã sửa, nhưng bằng chứng của v2 lấy từ export chạy 1,5 giờ sau run, còn campaign export ngay sau run ([dataset-v1](../../../architecture/dataset-v1.md) mục 4). Luật "export lại trong 24 giờ" không dùng được khi campaign chạy liền 22 run: run sau reset stack, xóa dữ liệu Tempo. Cần:
 
-- Runner tự kiểm trace của export ngay sau bước `quality`, chỉ dựa trên thống kê export (không đọc kết quả phát hiện hay RCA). Vấn đề được tính: modality trace `error`/`partial`/`empty`, `aborted`, lỗi tải, còn lát tìm kiếm bị cắt, độ phủ ứng viên < 0,98. Bỏ trace vì ngân sách không tính.
-- Có vấn đề thì chờ một khoảng, export lại một lần trước khi run sau reset stack. Chọn bản theo luật khai báo trước: bản không có vấn đề trace thắng; cùng loại thì độ phủ cao hơn; hòa thì bản đầu. Ghi cả hai bản (sha256, vấn đề, độ phủ) vào run manifest và giữ bản không dùng.
-- Feature và `check-leakage` dùng mốc truy vấn của đúng lần export tạo ra `telemetry/`.
+- Runner tự kiểm export ngay sau bước `quality`, chỉ dựa trên thống kê export (không đọc kết quả phát hiện hay RCA), xếp bậc theo hậu quả với luật nhận run: metric/log `error`/`empty` (3); trace không dùng được: `error`/`partial`/`empty`, `aborted`, lỗi tải, độ phủ ứng viên < 0,98 (2); chỉ còn lát tìm kiếm bị cắt (1); sạch (0). Bỏ trace vì ngân sách không tính.
+- Có vấn đề thì chờ một khoảng, export lại một lần trước khi run sau reset stack. Chọn bản theo luật khai báo trước: bậc thấp hơn thắng; cùng bậc thì độ phủ cao hơn; hòa hoặc bản export lại hỏng thì bản đầu. Ghi kết quả kiểm cho mọi run, ghi cả hai bản (sha256, bậc, vấn đề, độ phủ) khi export lại, giữ bản không dùng; lỗi của lần export lại không làm hỏng run.
+- Feature và `check-leakage` không báo sai khi run có hai nguồn mốc truy vấn (runner gọi export trước khi export ghi `query_started_at`), và run có bản export lại cắt đuôi như mọi run khác: feature lấy mốc sớm nhất.
 - Tài liệu: experiments README, dataset-v1 mục 4, protocol mục 6.1.1 bảng F.
 
 ### Không thực hiện
@@ -46,8 +46,8 @@ Task-03 cho thấy export trace ở cao điểm `healthy-spike` có thể hỏng
 
 ## Definition of Done
 
-- [ ] Runner export lại một lần khi export đầu có vấn đề trace do lỗi export có hệ thống, chọn bản theo luật khai báo trước; có test cho bản sau thắng, bản đầu thắng, export lại hỏng, không có vấn đề, chỉ bỏ vì ngân sách, tắt bằng cờ.
-- [ ] Feature và `check-leakage` nhận artifact export lại (mốc truy vấn của bản giữ); run cũ không đổi hành vi; có test.
+- [ ] Runner export lại một lần khi export đầu có vấn đề do lỗi export có hệ thống, chọn bản theo bậc khai báo trước; có test cho bản sau thắng, bản đầu thắng (bậc cao hơn, độ phủ thấp hơn), export lại hỏng hoặc không có manifest, không có vấn đề, chỉ bỏ vì ngân sách, tắt bằng cờ, thiếu `workload-manifest.json`, bị ngắt.
+- [ ] Feature lấy mốc truy vấn sớm nhất; `check-leakage` đạt với run có hai nguồn mốc; run chỉ có một nguồn (train/validation) không đổi hành vi; có test.
 - [ ] Test của `aiops-platform` (Node) và gói training đạt.
 
 ## Liên kết hồ sơ thực hiện

@@ -512,9 +512,7 @@ export async function runExperiment(rawSpec, options, ctx) {
           return { exit, overall_status: readJson(join(dir, 'quality-report.json'))?.overall_status ?? 'missing' };
         };
         await step('export', async () => {
-          const { exit, startedAt } = await exportTo('export', telemetryDir);
-          // Mốc trước khi lần export tạo ra `telemetry/` truy vấn backend (feature và check-leakage đọc).
-          manifest.artifacts.telemetry_export_started_at = startedAt;
+          const { exit } = await exportTo('export', telemetryDir);
           manifest.artifacts.telemetry_manifest_sha256 = sha256File(join(telemetryDir, 'manifest.json'));
           if (!existsSync(join(telemetryDir, 'manifest.json'))) throw new Error(`export thoát ${exit}, không có manifest`);
           return { exit, modality_errors: exit !== 0 };
@@ -524,41 +522,59 @@ export async function runExperiment(rawSpec, options, ctx) {
           manifest.gates.data_quality = result.overall_status;
           return result;
         });
-        // Export trace hỏng vì lỗi có hệ thống (Tempo khựng hoặc OOM, còn lát tìm kiếm bị cắt, độ phủ ứng
-        // viên thấp) chỉ sửa được trước khi run sau reset stack: chờ rồi export lại một lần, chọn bản theo
-        // `chooseTraceExport` (chỉ dựa trên thống kê export). Bản không được chọn giữ ở `telemetry-unused/`.
+        // Export hỏng vì lỗi có hệ thống (Tempo khựng hoặc OOM, lát tìm kiếm còn bị cắt, độ phủ ứng viên
+        // thấp, Loki/Prometheus lỗi) chỉ sửa được trước khi run sau reset stack: chờ rồi export lại một
+        // lần, chọn bản theo `chooseTraceExport` (chỉ dựa trên thống kê export). Bản không được chọn giữ ở
+        // `unused-export/`. Mốc cắt cửa sổ của feature vẫn theo lần export đầu (`steps.export.started_at`,
+        // mốc sớm nhất), nên run có bản export lại bị cắt đuôi như mọi run khác.
         const workloadManifest = readJsonSafe(join(workloadDir, 'workload-manifest.json')).value;
         const first = traceExportIssues({ telemetryManifest: readJson(join(telemetryDir, 'manifest.json')), workloadManifest });
-        if (options.traceRecheck !== false && first.issues.length > 0) {
+        const recheckEnabled = options.traceRecheck !== false;
+        const delayS = options.traceRecheckDelayS ?? 600;
+        manifest.artifacts.trace_check = { enabled: recheckEnabled, delay_s: delayS, ...first, rechecked: false, chosen: 'first' };
+        save();
+        if (recheckEnabled && first.issues.length > 0 && !aborted) {
           await step('trace-recheck', async () => {
-            const delayS = options.traceRecheckDelayS ?? 600;
             await ctx.sleep(delayS * 1000, options.signal);
             checkAbort();
-            const secondDir = join(runDir, 'telemetry-recheck');
-            const { exit, startedAt } = await exportTo('export-recheck', secondDir);
-            const secondManifest = readJson(join(secondDir, 'manifest.json'));
-            const second = secondManifest ? traceExportIssues({ telemetryManifest: secondManifest, workloadManifest }) : null;
-            const chosen = chooseTraceExport(first, second);
-            const unused = join(runDir, 'telemetry-unused');
-            if (chosen === 'second') {
-              renameSync(telemetryDir, unused);
-              renameSync(secondDir, telemetryDir);
-              manifest.artifacts.telemetry_export_started_at = startedAt;
+            const secondDir = join(runDir, '.recheck-export');
+            const unused = join(runDir, 'unused-export');
+            const record = { delay_s: delayS, first: { ...first, manifest_sha256: sha256File(join(telemetryDir, 'manifest.json')) } };
+            let chosen = 'first';
+            try {
+              const { exit, startedAt } = await exportTo('export-recheck', secondDir);
+              checkAbort();
+              const read = readJsonSafe(join(secondDir, 'manifest.json'));
+              const second = read.value ? traceExportIssues({ telemetryManifest: read.value, workloadManifest }) : null;
+              record.second = second
+                ? { ...second, exit, started_at: startedAt, manifest_sha256: sha256File(join(secondDir, 'manifest.json')) }
+                : { exit, started_at: startedAt, issues: [read.error ?? 'export lại không có manifest'], coverage: null, rank: 3 };
+              chosen = chooseTraceExport(first, second);
+              if (chosen === 'second') {
+                renameSync(telemetryDir, unused);
+                renameSync(secondDir, telemetryDir);
+                manifest.artifacts.telemetry_manifest_sha256 = sha256File(join(telemetryDir, 'manifest.json'));
+                record.quality_recheck = await quality('quality-recheck', telemetryDir);
+                manifest.gates.data_quality = record.quality_recheck.overall_status;
+              }
+            } catch (error) {
+              if (error instanceof Aborted) throw error;
+              // Lỗi của lần export lại không làm hỏng run: giữ bản đầu (khôi phục nếu đã đổi chỗ).
+              if (!existsSync(join(telemetryDir, 'manifest.json')) && existsSync(join(unused, 'manifest.json'))) {
+                rmSync(telemetryDir, { recursive: true, force: true });
+                renameSync(unused, telemetryDir);
+              }
               manifest.artifacts.telemetry_manifest_sha256 = sha256File(join(telemetryDir, 'manifest.json'));
-              const result = await quality('quality-recheck', telemetryDir);
-              manifest.gates.data_quality = result.overall_status;
-            } else if (existsSync(secondDir)) {
-              renameSync(secondDir, unused);
+              chosen = 'first';
+              record.error = error.message ?? String(error);
+            } finally {
+              if (existsSync(secondDir)) {
+                if (existsSync(unused)) rmSync(secondDir, { recursive: true, force: true });
+                else renameSync(secondDir, unused);
+              }
             }
-            return {
-              delay_s: delayS,
-              first: { ...first, manifest_sha256: sha256File(join(chosen === 'second' ? unused : telemetryDir, 'manifest.json')) },
-              second: second
-                ? { ...second, exit, started_at: startedAt, manifest_sha256: sha256File(join(chosen === 'second' ? telemetryDir : unused, 'manifest.json')) }
-                : { exit, issues: ['export lại không có manifest'], coverage: null },
-              chosen,
-              unused_dir: existsSync(unused) ? 'telemetry-unused' : null,
-            };
+            Object.assign(manifest.artifacts.trace_check, { rechecked: true, chosen });
+            return { ...record, chosen, unused_dir: existsSync(unused) ? 'unused-export' : null };
           });
         }
       }
@@ -620,6 +636,7 @@ export async function runExperiment(rawSpec, options, ctx) {
         workload_end: manifest.workload?.workload_end ?? null,
         plan_sha256: manifest.workload?.plan_sha256 ?? null,
         run_manifest_sha256: sha256File(join(runDir, 'run-manifest.json')),
+        trace_recheck: manifest.artifacts?.trace_check?.rechecked ? manifest.artifacts.trace_check.chosen : null,
         error: manifest.error ?? null,
       });
       if (existsSync(runDir)) appendFileSync(logFile, `[runner] ${runId} ${manifest.status}\n`);
@@ -775,11 +792,16 @@ export function realContext(paths) {
     },
     sleep: (ms, signal) =>
       new Promise((resolvePromise) => {
-        const timer = setTimeout(resolvePromise, ms);
-        signal?.addEventListener('abort', () => {
+        if (signal?.aborted) return resolvePromise();
+        const onAbort = () => {
           clearTimeout(timer);
           resolvePromise();
-        }, { once: true });
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener('abort', onAbort);
+          resolvePromise();
+        }, ms);
+        signal?.addEventListener('abort', onAbort, { once: true });
       }),
     exec: (name, cmd, args, opts) => spawnLogged(cmd, args, opts).promise,
     start: (name, cmd, args, opts) => spawnLogged(cmd, args, opts),

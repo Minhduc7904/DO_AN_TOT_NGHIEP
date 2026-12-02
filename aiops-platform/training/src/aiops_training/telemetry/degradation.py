@@ -367,8 +367,9 @@ def degrade(
             "files": new_files,
             "record_count": sum(entry["record_count"] for entry in new_files.values()),
             "generated_at": _iso_now(),
-            "query_started_at": source.get("query_started_at")
-            or _resolve_query_start(source_dir, source),
+            # Cùng mốc mà feature pipeline dùng cho artifact nguồn (mốc sớm nhất), để cặp (full,
+            # biến thể) của E3 cắt cửa sổ như nhau dù artifact dẫn xuất nằm ở đâu.
+            "query_started_at": _resolve_query_start(source_dir, source),
             "transformation_type": variant.degradation_type,
             "transformation_config_version": config.version,
             "transformation_config_sha256": config.sha256,

@@ -22,7 +22,7 @@
      run đang kiểm, `time_end` của feature trùng `time_end` của export;
    - manifest feature ghi mốc bắt đầu truy vấn (`causality.query_started_at`) và nguồn mốc; mốc
      không muộn hơn mốc nào ghi trong file (`query_started_at` của export, `steps.export.started_at`
-     của `run-manifest.json`), nguồn file đã khai thì phải còn;
+     của `run-manifest.json`; feature pipeline lấy mốc sớm nhất), nguồn file đã khai thì phải còn;
    - mọi `window_end` ≤ min(`time_end`, mốc sớm nhất trong các nguồn trên − độ trễ lớn nhất);
    - manifest export được ghi (`generated_at`) không sớm hơn `time_end` + độ trễ lớn nhất.
 """
