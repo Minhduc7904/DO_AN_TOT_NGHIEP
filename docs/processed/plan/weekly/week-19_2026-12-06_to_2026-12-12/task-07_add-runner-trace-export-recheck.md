@@ -54,7 +54,7 @@ Task-03 cho thấy export trace ở cao điểm `healthy-spike` có thể hỏng
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
+- Pull request: [#138](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/138).
 - Kết quả review: Chờ review. Đã review hai lượt bằng agent riêng: lượt đầu 2 must-fix, 9 should-fix và các nit (`81bdeda`); lượt hai xác nhận must-fix đã hết, 2 should-fix và nit đã sửa (`fc465e1`).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
