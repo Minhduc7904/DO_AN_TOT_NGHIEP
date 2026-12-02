@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from .config import portable_path
 from .matching import PeakSegment
 
 
@@ -107,7 +108,7 @@ def load_plan_peak(
         ) from error
     reference = {
         "plan_id": plan.get("plan_id"),
-        "path": str(plan_path),
+        "path": portable_path(plan_path),
         "sha256": digest,
         "start_offset_seconds": peak.start_s,
         "end_offset_seconds": peak.end_s,

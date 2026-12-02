@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,17 @@ from typing import Any
 #: Thư mục `aiops-platform/training`, gốc của đường dẫn tương đối trong config.
 TRAINING_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_EVALUATION_CONFIG = TRAINING_ROOT / "configs" / "detection-evaluation-v1.json"
+#: Gốc repo; đường dẫn trong repo được ghi tương đối để artifact tái lập được trên máy khác.
+REPO_ROOT = TRAINING_ROOT.parents[1]
+
+
+def portable_path(path: Path) -> str:
+    """Đường dẫn ghi vào evaluation artifact: tương đối với `aiops-platform/training` khi file nằm
+    trong repo (ví dụ `configs/…`, `../experiments/runs/…`); ngoài repo thì giữ nguyên."""
+    resolved = Path(path).resolve()
+    if not resolved.is_relative_to(REPO_ROOT):
+        return str(path)
+    return os.path.relpath(resolved, TRAINING_ROOT)
 
 
 class EvaluationConfigError(ValueError):

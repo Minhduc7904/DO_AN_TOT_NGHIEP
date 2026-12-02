@@ -396,6 +396,12 @@ def _evaluate_detection_parser(sub: argparse._SubParsersAction) -> None:
         required=True,
         help="Mẫu đường dẫn incident record, có {run_id}, ví dụ runs/{run_id}/incidents.json",
     )
+    parser.add_argument(
+        "--quality-reports",
+        help="Mẫu đường dẫn quality-report.json của artifact được phân tích, có {run_id}. Bắt buộc "
+        "khi incident không dựng từ export của runner (export của pipeline, artifact suy giảm E3): "
+        "trạng thái chất lượng lấy từ đó thay cho gate của run manifest (mục 8.2)",
+    )
     parser.add_argument("--evaluation-config", type=Path, default=DEFAULT_EVALUATION_CONFIG)
     parser.add_argument(
         "--load-dir",
@@ -441,6 +447,7 @@ def _run_evaluate_detection(args: argparse.Namespace) -> int:
         slots,
         runs_dir=args.runs_dir,
         incidents_template=args.incidents,
+        quality_reports_template=args.quality_reports,
         config=config,
         config_path=args.evaluation_config,
         load_dir=args.load_dir,

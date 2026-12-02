@@ -27,6 +27,7 @@ from typing import Any
 from ...rca.results import StoredResult, load_result
 from ...rca.schema import ranking_violations, schema_errors, window_of
 from ...telemetry.window import parse_utc
+from ..detection.config import portable_path
 from ..detection.harness import (
     GROUND_TRUTH_FILE,
     RUN_MANIFEST_FILE,
@@ -64,7 +65,7 @@ def _iso(moment: datetime) -> str:
 
 
 def _ref(path: Path) -> dict[str, str]:
-    return {"path": str(path), "sha256": sha256_file(path)}
+    return {"path": portable_path(path), "sha256": sha256_file(path)}
 
 
 def _guard_test(run_id: str | None, split: str | None, final_test: bool) -> None:
@@ -130,7 +131,8 @@ def _check_prediction(stored, config: RcaEvaluationConfig) -> tuple[_Prediction 
     violations = ranking_violations(stored.data, config.candidates)
     if violations:
         return None, [f"ranking:{violation}" for violation in violations]
-    return _Prediction(stored.data, {"path": str(stored.path), "sha256": stored.sha256}), []
+    ref = {"path": portable_path(stored.path), "sha256": stored.sha256}
+    return _Prediction(stored.data, ref), []
 
 
 def _outcome_fields(outcome: RcaOutcome) -> dict[str, Any]:
@@ -367,6 +369,8 @@ def evaluate_rca(
             "analyst_kind": analyst_kind,
             "matched_incident_id": row.get("matched_incident_id"),
             "detected": row.get("detected"),
+            "telemetry_quality_status": row.get("telemetry_quality_status"),
+            "telemetry_quality_source": row.get("telemetry_quality_source"),
         }
         lineage = {
             name: ref
@@ -395,7 +399,7 @@ def evaluate_rca(
             if stored is not None and stored.sha256:
                 # Lineage của mọi prediction đọc được, kể cả prediction làm run diagnostic_only.
                 lineage["prediction_artifact_ref"] = {
-                    "path": str(stored.path),
+                    "path": portable_path(stored.path),
                     "sha256": stored.sha256,
                 }
             model = _model_of(stored.data if stored is not None else None)
@@ -506,7 +510,7 @@ def evaluate_rca(
             **_ref(config.candidates_path),
             "candidate_set_version": config.candidates.version,
         },
-        "predictions_root": str(predictions_root),
+        "predictions_root": portable_path(predictions_root),
         "analysis_code_commit": code.get("commit"),
         "analysis_code_dirty": code.get("dirty"),
         "allow_dirty": allow_dirty,
@@ -681,12 +685,69 @@ COMPARISON_KINDS = frozenset(
 )
 
 
-def _paired_rows(artifact: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def eligible_fault_rows(artifact: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {
         row["run_id"]: row
         for row in artifact["runs"]
         if row["case_id"] is not None and row["inclusion_status"] in (ELIGIBLE, DIAGNOSTIC_ONLY)
     }
+
+
+def paired_methods(
+    primary: dict[str, Any],
+    other: dict[str, Any],
+    config: RcaEvaluationConfig,
+    label: str,
+) -> dict[str, Any]:
+    """So ghép cặp hai phương pháp trên cùng run (mục 20.7), chưa hiệu chỉnh Holm.
+
+    Hai artifact phải cùng detection artifact, evaluation config, candidate set, cờ `final_test` và
+    cùng tập eligible fault run. Trả số cặp bất đồng Top-1 end-to-end; khi `final_test` thêm
+    McNemar exact hai phía và bootstrap ghép cặp của chênh lệch reciprocal rank (primary − other).
+    """
+    if (
+        other["lineage"]["detection_artifact"]["sha256"]
+        != (primary["lineage"]["detection_artifact"]["sha256"])
+    ):
+        raise RcaEvaluationError(f"{label}: khác detection artifact, không ghép cặp được")
+    for key in ("evaluation_config", "candidates_config"):
+        if other["lineage"][key]["sha256"] != primary["lineage"][key]["sha256"]:
+            raise RcaEvaluationError(f"{label}: khác {key} của phương pháp chính")
+    final_test = bool(primary["final_test"])
+    if bool(other["final_test"]) != final_test:
+        raise RcaEvaluationError(f"{label}: khác final_test với phương pháp chính")
+    base_rows, other_rows = eligible_fault_rows(primary), eligible_fault_rows(other)
+    if set(other_rows) != set(base_rows):
+        raise RcaEvaluationError(f"{label}: tập eligible fault run khác phương pháp chính")
+    b = c = 0
+    pairs = []
+    for run_id, row in sorted(base_rows.items()):
+        mine, theirs = row["end_to_end_top1_hit"], other_rows[run_id]["end_to_end_top1_hit"]
+        b += int(mine and not theirs)
+        c += int(theirs and not mine)
+        pairs.append(
+            (
+                row["case_id"],
+                run_id,
+                row["end_to_end_reciprocal_rank"],
+                other_rows[run_id]["end_to_end_reciprocal_rank"],
+            )
+        )
+    entry: dict[str, Any] = {
+        "analyst_kind": other["analyst_kind"],
+        "n_pairs": len(pairs),
+        "primary_only_top1": b,
+        "other_only_top1": c,
+    }
+    if final_test:
+        entry["mcnemar_p"] = mcnemar_exact(b, c)
+        entry["mrr_difference"] = paired_difference_ci(
+            pairs,
+            resamples=config.bootstrap_resamples,
+            seed=config.bootstrap_seed,
+            confidence=config.bootstrap_confidence,
+        )
+    return entry
 
 
 def compare_rca(
@@ -702,9 +763,6 @@ def compare_rca(
     """
     if primary["analyst_kind"] != PRIMARY_KIND:
         raise RcaEvaluationError(f"Phương pháp chính phải có analyst_kind {PRIMARY_KIND}")
-    detection_sha = primary["lineage"]["detection_artifact"]["sha256"]
-    shared = ("evaluation_config", "candidates_config")
-    base_rows = _paired_rows(primary)
     final_test = bool(primary["final_test"])
     comparisons: dict[str, dict[str, Any]] = {}
     for other in others:
@@ -716,45 +774,7 @@ def compare_rca(
                 f"{name}: analyst_kind {other['analyst_kind']} không thuộc họ so sánh "
                 f"{sorted(COMPARISON_KINDS)} (mốc constant/random đã có trong artifact)"
             )
-        if other["lineage"]["detection_artifact"]["sha256"] != detection_sha:
-            raise RcaEvaluationError(f"{name}: khác detection artifact, không ghép cặp được")
-        for key in shared:
-            if other["lineage"][key]["sha256"] != primary["lineage"][key]["sha256"]:
-                raise RcaEvaluationError(f"{name}: khác {key} của phương pháp chính")
-        if bool(other["final_test"]) != final_test:
-            raise RcaEvaluationError(f"{name}: khác final_test với phương pháp chính")
-        other_rows = _paired_rows(other)
-        if set(other_rows) != set(base_rows):
-            raise RcaEvaluationError(f"{name}: tập eligible fault run khác phương pháp chính")
-        b = c = 0
-        pairs = []
-        for run_id, row in sorted(base_rows.items()):
-            mine, theirs = row["end_to_end_top1_hit"], other_rows[run_id]["end_to_end_top1_hit"]
-            b += int(mine and not theirs)
-            c += int(theirs and not mine)
-            pairs.append(
-                (
-                    row["case_id"],
-                    run_id,
-                    row["end_to_end_reciprocal_rank"],
-                    other_rows[run_id]["end_to_end_reciprocal_rank"],
-                )
-            )
-        entry: dict[str, Any] = {
-            "analyst_kind": other["analyst_kind"],
-            "n_pairs": len(pairs),
-            "primary_only_top1": b,
-            "other_only_top1": c,
-        }
-        if final_test:
-            entry["mcnemar_p"] = mcnemar_exact(b, c)
-            entry["mrr_difference"] = paired_difference_ci(
-                pairs,
-                resamples=config.bootstrap_resamples,
-                seed=config.bootstrap_seed,
-                confidence=config.bootstrap_confidence,
-            )
-        comparisons[name] = entry
+        comparisons[name] = paired_methods(primary, other, config, name)
     if final_test and comparisons:
         adjusted = holm({name: entry["mcnemar_p"] for name, entry in comparisons.items()})
         for name, value in adjusted.items():
