@@ -257,25 +257,29 @@ def test_gateway_rows_attributed_to_a_candidate_do_not_set_gateway_onset(tmp_pat
 def test_c6_p_depends_on_unattributed_gateway_windows(tmp_path, config):
     """Task-02 tuần 19: P(identity) = 0 ở run demo C6 nhưng 1 ở validation C6 là đúng thiết kế.
 
-    Cửa sổ `gateway` có `top_key` là cạnh tới `identity` được quy về `identity` (nằm trong A của
-    nó) và không thành triệu chứng để lan truyền, tránh đếm một triệu chứng hai lần (blueprint mục
-    12.5, `node_scores`). Demo: cả 4 cửa sổ gateway đều quy về identity nên không còn triệu chứng
-    nào ngoài identity, P = 0. Validation: một cửa sổ gateway có `top_key` của chính gateway nên
-    gateway là triệu chứng, identity giải thích qua cạnh sync, P = 1.
+    Cả cửa sổ `gateway` được quy theo `top_key`: cạnh tới `identity` thì cửa sổ thuộc `identity` và
+    không thành triệu chứng để lan truyền (luật P của `rca-engine-dev-v1.json`, `node_scores`).
+    Demo: cả 4 cửa sổ gateway đều quy về identity nên không còn triệu chứng nào ngoài identity, mẫu
+    số bằng 0, P = 0. Validation: một cửa sổ gateway có `top_key` của chính gateway, sớm hơn onset
+    của identity đúng 15 s (biên dung sai sync), nên gateway là triệu chứng và P = 1.
     """
     edge_key = "edge.duration_p95@gateway|gateway-identity"
     demo = [
-        row("identity", 440, None, silent=True),
-        *(row("gateway", 440 + 15 * i, 4.0, key=edge_key) for i in range(4)),
+        row("identity", 455, None, silent=True),
+        *(row("gateway", 455 + 15 * i, 4.0, key=edge_key) for i in range(4)),
     ]
-    graph = _graph(_edge("gateway", "identity", "sync"))
+    graph = _graph(
+        _edge("gateway", "identity", "sync"),
+        _edge("gateway", "identity", "auth", observed=False, design=True),
+    )
     incident, anomalies = _incident(tmp_path / "demo", demo)
     scores = score_components(incident, anomalies, config, edge_rows=[], graph=graph)
     assert set(scores.symptoms) == {"identity"}
     assert scores.values["identity"]["P"] == 0.0
     assert scores.best_path("identity") == []
 
-    validation = [*demo, row("gateway", 460, 3.0, key="service.log_error_rate@gateway")]
+    # Onset của identity là 455 (im lặng); cửa sổ gateway ở 440 sớm hơn đúng 15 s.
+    validation = [*demo, row("gateway", 440, 3.0, key="service.log_error_rate@gateway")]
     incident, anomalies = _incident(tmp_path / "validation", validation)
     scores = score_components(incident, anomalies, config, edge_rows=[], graph=graph)
     assert set(scores.symptoms) == {"gateway", "identity"}
