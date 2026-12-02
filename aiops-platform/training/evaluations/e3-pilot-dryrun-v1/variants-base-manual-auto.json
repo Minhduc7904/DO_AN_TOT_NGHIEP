@@ -2,7 +2,7 @@
   "schema": "rca-variant-comparison.v1",
   "comparison_config": {
     "path": "configs/rca-comparison-v1.json",
-    "sha256": "965348280c9a5f364fb46551f76b99cf2f762c9efdb17fa5fca96bf2eadabb61",
+    "sha256": "c4786a619f38700b0e6cfb09692a3a9bab5c9508923fb2c858270d4b27000f7b",
     "rca_comparison_config_version": "rca-comparison.v1"
   },
   "method": {
@@ -12,15 +12,26 @@
     "config_ref": "base-manual-auto.v1#base-manual-auto:1e28c5650586"
   },
   "reference_condition": "rq4-full",
-  "reference_artifact_id": "rca-eval-3f1531522bf8a123",
+  "reference_artifact_id": "rca-eval-6d72316bd4b626c8",
   "final_test": false,
   "statistics": "counts_only",
+  "holm_family": {
+    "name": "e3-telemetry",
+    "size": 6,
+    "conditions": [
+      "rq4-drop-l",
+      "rq4-drop-m",
+      "rq4-drop-t",
+      "rq4-log-no-trace-id",
+      "rq4-trace-keep10",
+      "rq4-trace-keep50"
+    ]
+  },
   "delta_direction": "variant − reference; Top-1/Top-3/MRR: âm là giảm khi suy giảm",
   "conditions": {
     "rq4-drop-l": {
       "factor": "telemetry",
       "method_verified": true,
-      "variant_artifact_id": "rca-eval-53429a78056a7590",
       "n_pairs": 1,
       "reference": {
         "top1": 1.0,
@@ -32,10 +43,46 @@
         "top3": 1.0,
         "mrr": 1.0
       },
+      "reference_side": {
+        "artifact_id": "rca-eval-6d72316bd4b626c8",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-17f1dc8510053ae6",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
       "reference_only_top1": 0,
       "variant_only_top1": 0,
-      "variant_not_eligible": {},
+      "variant_status_counts": {
+        "ranked": 1
+      },
       "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "pilot-c2-normal-mixed-s23-20261120t075709z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 0,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
       "delta": {
         "top1": 0.0,
         "top3": 0.0,
@@ -52,7 +99,6 @@
     "rq4-drop-m": {
       "factor": "telemetry",
       "method_verified": false,
-      "variant_artifact_id": "rca-eval-5ece37751c624681",
       "n_pairs": 1,
       "reference": {
         "top1": 1.0,
@@ -64,10 +110,46 @@
         "top3": 0.0,
         "mrr": 0.0
       },
+      "reference_side": {
+        "artifact_id": "rca-eval-6d72316bd4b626c8",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-d17ba2c36304e8fe",
+        "rca_coverage": 0.0,
+        "conditional_average_rank": null
+      },
       "reference_only_top1": 1,
       "variant_only_top1": 0,
-      "variant_not_eligible": {},
+      "variant_status_counts": {
+        "no_matched_incident": 1
+      },
       "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "pilot-c2-normal-mixed-s23-20261120t075709z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 0,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        }
+      ],
       "delta": {
         "top1": -1.0,
         "top3": -1.0,
@@ -84,7 +166,6 @@
     "rq4-drop-t": {
       "factor": "telemetry",
       "method_verified": true,
-      "variant_artifact_id": "rca-eval-12f860b4452056be",
       "n_pairs": 1,
       "reference": {
         "top1": 1.0,
@@ -96,10 +177,46 @@
         "top3": 1.0,
         "mrr": 1.0
       },
+      "reference_side": {
+        "artifact_id": "rca-eval-6d72316bd4b626c8",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-d41501e1c25273bd",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
       "reference_only_top1": 0,
       "variant_only_top1": 0,
-      "variant_not_eligible": {},
+      "variant_status_counts": {
+        "ranked": 1
+      },
       "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "pilot-c2-normal-mixed-s23-20261120t075709z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 0,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
       "delta": {
         "top1": 0.0,
         "top3": 0.0,
@@ -116,7 +233,6 @@
     "rq4-log-no-trace-id": {
       "factor": "telemetry",
       "method_verified": true,
-      "variant_artifact_id": "rca-eval-535163211a1eb022",
       "n_pairs": 1,
       "reference": {
         "top1": 1.0,
@@ -128,10 +244,46 @@
         "top3": 1.0,
         "mrr": 1.0
       },
+      "reference_side": {
+        "artifact_id": "rca-eval-6d72316bd4b626c8",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-0c77fe538521a5bb",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
       "reference_only_top1": 0,
       "variant_only_top1": 0,
-      "variant_not_eligible": {},
+      "variant_status_counts": {
+        "ranked": 1
+      },
       "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "pilot-c2-normal-mixed-s23-20261120t075709z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 0,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
       "delta": {
         "top1": 0.0,
         "top3": 0.0,
@@ -148,7 +300,6 @@
     "rq4-trace-keep10": {
       "factor": "telemetry",
       "method_verified": true,
-      "variant_artifact_id": "rca-eval-ee4583179ce6e58c",
       "n_pairs": 1,
       "reference": {
         "top1": 1.0,
@@ -160,10 +311,46 @@
         "top3": 1.0,
         "mrr": 1.0
       },
+      "reference_side": {
+        "artifact_id": "rca-eval-6d72316bd4b626c8",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-8517992ee101bc2e",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
       "reference_only_top1": 0,
       "variant_only_top1": 0,
-      "variant_not_eligible": {},
+      "variant_status_counts": {
+        "ranked": 1
+      },
       "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "pilot-c2-normal-mixed-s23-20261120t075709z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 0,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
       "delta": {
         "top1": 0.0,
         "top3": 0.0,
@@ -180,7 +367,6 @@
     "rq4-trace-keep50": {
       "factor": "telemetry",
       "method_verified": true,
-      "variant_artifact_id": "rca-eval-22afc0d265b1b643",
       "n_pairs": 1,
       "reference": {
         "top1": 1.0,
@@ -192,10 +378,46 @@
         "top3": 1.0,
         "mrr": 1.0
       },
+      "reference_side": {
+        "artifact_id": "rca-eval-6d72316bd4b626c8",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-dd8b9cbdf3f485f6",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 1.0
+      },
       "reference_only_top1": 0,
       "variant_only_top1": 0,
-      "variant_not_eligible": {},
+      "variant_status_counts": {
+        "ranked": 1
+      },
       "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "pilot-c2-normal-mixed-s23-20261120t075709z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 0,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
       "delta": {
         "top1": 0.0,
         "top3": 0.0,

@@ -3,7 +3,7 @@
   "family": "e3-engine-vs-manual",
   "comparison_config": {
     "path": "configs/rca-comparison-v1.json",
-    "sha256": "965348280c9a5f364fb46551f76b99cf2f762c9efdb17fa5fca96bf2eadabb61",
+    "sha256": "c4786a619f38700b0e6cfb09692a3a9bab5c9508923fb2c858270d4b27000f7b",
     "rca_comparison_config_version": "rca-comparison.v1"
   },
   "final_test": false,
@@ -15,8 +15,8 @@
       "condition": "rq4-trace-keep10",
       "primary": "rca-engine",
       "other": "base-manual-auto",
-      "primary_artifact_id": "rca-eval-25c711a1787c361f",
-      "other_artifact_id": "rca-eval-ee4583179ce6e58c",
+      "primary_artifact_id": "rca-eval-99044eef79fa138a",
+      "other_artifact_id": "rca-eval-8517992ee101bc2e",
       "method_verified": {
         "primary": true,
         "other": true
@@ -30,8 +30,8 @@
       "condition": "rq4-drop-t",
       "primary": "rca-engine",
       "other": "base-manual-auto",
-      "primary_artifact_id": "rca-eval-f9af56bd246b7078",
-      "other_artifact_id": "rca-eval-12f860b4452056be",
+      "primary_artifact_id": "rca-eval-af576860aa5929bd",
+      "other_artifact_id": "rca-eval-d41501e1c25273bd",
       "method_verified": {
         "primary": true,
         "other": true
