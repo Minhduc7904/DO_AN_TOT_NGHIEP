@@ -371,6 +371,7 @@ def evaluate_rca(
             "detected": row.get("detected"),
             "telemetry_quality_status": row.get("telemetry_quality_status"),
             "telemetry_quality_source": row.get("telemetry_quality_source"),
+            "telemetry_artifact": row.get("telemetry_artifact"),
         }
         lineage = {
             name: ref
@@ -504,6 +505,10 @@ def evaluate_rca(
             "detector": detection.get("detector"),
             "detector_config_version": detection.get("detector_config_version"),
             "incident_config_version": detection.get("incident_config_version"),
+            "evaluation_config_version": detection.get("evaluation_config_version"),
+            "window_seconds": detection.get("window_seconds"),
+            "step_seconds": detection.get("step_seconds"),
+            "persistence_windows": detection.get("persistence_windows"),
         },
         "evaluation_config": {**_ref(config.path), "evaluation_config_version": config.version},
         "candidates_config": {

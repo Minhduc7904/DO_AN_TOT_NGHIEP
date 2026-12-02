@@ -20,7 +20,7 @@ def portable_path(path: Path) -> str:
     trong repo (ví dụ `configs/…`, `../experiments/runs/…`); ngoài repo thì giữ nguyên."""
     resolved = Path(path).resolve()
     if not resolved.is_relative_to(REPO_ROOT):
-        return str(path)
+        return str(resolved)
     return os.path.relpath(resolved, TRAINING_ROOT)
 
 

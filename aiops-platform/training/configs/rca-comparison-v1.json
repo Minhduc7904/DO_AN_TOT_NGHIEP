@@ -69,9 +69,29 @@
     "detector": "Chỉ detector khác: cùng model.config_ref và incident config, detector hoặc detector config khác"
   },
   "pairing": {
-    "unit": "Eligible fault run của artifact mốc (rq4-full); ground truth từng run phải cùng sha256",
-    "end_to_end": "Run của biến thể không eligible, không matched, không output hoặc insufficient_evidence là miss Top-1/Top-3 và reciprocal rank 0; vẫn trong mẫu số (mục 13.5)",
-    "delta": "variant − reference cho Top-1, Top-3, MRR end-to-end"
+    "unit": "Eligible fault run của artifact mốc (rq4-full); run đó phải có trong artifact biến thể với cùng ground truth (sha256); cùng split, dataset_id, evaluation config (sha256 khớp --config), candidate set, detection evaluation config, window và step",
+    "end_to_end": "Phía biến thể là miss Top-1/Top-3 và reciprocal rank 0 khi không có incident matched, không có output, insufficient_evidence, diagnostic_only, hoặc (chỉ điều kiện telemetry) bị loại vì telemetry_quality_fail mà lý do ngoài suy giảm (degradation.other_reasons) đều đã có ở artifact đầy đủ (mục 13.5, 8.3)",
+    "errors": "Run vắng, bị loại vì lý do khác, có incident matched mà không prediction nào, nhãn điều kiện khác analysis_variant_id của artifact, artifact suy giảm không dẫn xuất từ artifact của mốc: dừng, không ghép cặp (mục 18.6)",
+    "telemetry_identity": "Điều kiện telemetry: detection của cả mốc lẫn biến thể chấm với evaluate-detection --quality-reports; danh tính artifact (artifact_id, analysis_variant_id, source_artifact_id) đọc từ quality report",
+    "delta": "variant − reference cho Top-1, Top-3, MRR end-to-end; kèm từng cặp (mục 20.5), rca_coverage và Average Rank conditional của từng bên",
+    "holm": "Họ Holm của compare-variants là đúng một họ trong variant_families; tập --variant phải khớp họ đó"
+  },
+  "variant_families": {
+    "e3-telemetry": [
+      "rq4-trace-keep50",
+      "rq4-trace-keep10",
+      "rq4-log-no-trace-id",
+      "rq4-drop-m",
+      "rq4-drop-t",
+      "rq4-drop-l"
+    ],
+    "e5-ablation": [
+      "e5-evidence-m",
+      "e5-evidence-mt",
+      "e5-no-graph",
+      "e5-no-temporal",
+      "e5-detector-robust-z"
+    ]
   },
   "families": {
     "e3-engine-vs-manual": {
@@ -98,5 +118,6 @@
         }
       ]
     }
-  }
+  },
+  "detection_delta": "Delta phát hiện (P/R/F1/Delay, mục 13.5) đọc từ summary của detection artifact từng điều kiện; không có kiểm định ghép cặp cho phát hiện ở rca-comparison.v1"
 }

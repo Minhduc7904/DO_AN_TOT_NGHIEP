@@ -420,7 +420,7 @@ uv run aiops-training compare-family --family e3-engine-vs-manual \
   --artifact rq4-drop-t=<engine.json> --artifact rq4-drop-t=<manual.json> --out evaluations/<family>.json
 ```
 
-Điều kiện E3/E5, yếu tố được phép khác của từng điều kiện và họ giả thuyết nằm trong [`configs/rca-comparison-v1.json`](configs/rca-comparison-v1.json) (`rca-comparison.v1`, ghim vào freeze manifest tuần 19). `compare-variants` kiểm luật ghép cặp của protocol mục 13.3 (cùng ground truth, config, phương pháp; chỉ đúng một yếu tố khác) và từ chối biến thể telemetry có detection chấm bằng gate của runner thay vì `--quality-reports`.
+Điều kiện E3/E5, yếu tố được phép khác của từng điều kiện và họ giả thuyết nằm trong [`configs/rca-comparison-v1.json`](configs/rca-comparison-v1.json) (`rca-comparison.v1`, ghim vào freeze manifest tuần 19). `compare-variants` nhận đúng một họ biến thể đã khai báo (`variant_families`: `e3-telemetry`, `e5-ablation`), là họ Holm. Lệnh kiểm luật ghép cặp của protocol mục 13.3 (chi tiết ở protocol mục 13.5): cùng run, ground truth, config, phương pháp, chỉ đúng một yếu tố khác; với điều kiện telemetry, detection của cả mốc lẫn biến thể phải chấm với `--quality-reports` và nhãn điều kiện phải khớp `analysis_variant_id` của artifact. Run vắng, run bị loại vì lý do ngoài suy giảm, hay có incident matched mà không có prediction nào làm lệnh dừng thay vì tính là miss.
 
 Theo evaluation-protocol-v1 mục 16, 18, 20.3, 20.6, 20.7 và catalogue case mục 5.2–5.3. Luật nằm trong [`configs/rca-evaluation-v1.json`](configs/rca-evaluation-v1.json) (`rca-evaluation.v1`); candidate set và thứ tự tie-break trong [`configs/service-candidates-v1.json`](configs/service-candidates-v1.json) (`service-candidates.v1`).
 

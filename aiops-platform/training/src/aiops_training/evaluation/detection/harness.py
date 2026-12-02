@@ -172,6 +172,7 @@ def _run_row(
     lineage: dict[str, Any],
     truth: RunTruth | None,
     peak: dict[str, Any] | None = None,
+    telemetry_artifact: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     row: dict[str, Any] = {
         "run_id": slot.run_id,
@@ -190,6 +191,7 @@ def _run_row(
         "telemetry_quality_status": gates.get("data_quality"),
         "telemetry_quality_source": gates.get("data_quality_source"),
         "runner_telemetry_quality_status": gates.get("runner_data_quality"),
+        "telemetry_artifact": telemetry_artifact,
         "ground_truth_run_status": gates.get("ground_truth"),
     }
     if detection is not None:
@@ -306,12 +308,22 @@ def _prepare(
         report_path = Path(quality_reports_template.format(run_id=slot.run_id))
         report = _read_json(report_path)
         if report is not None:
-            if report.get("run_id") != slot.run_id:
+            if not isinstance(report, dict) or report.get("run_id") != slot.run_id:
                 raise EvaluationError(
-                    f"{report_path}: run_id {report.get('run_id')!r} khác run {slot.run_id!r}"
+                    f"{report_path}: không phải quality report của run {slot.run_id!r}"
                 )
             lineage["quality_report_ref"] = _file_ref(report_path)
             gates["data_quality"] = report.get("overall_status")
+            degradation = report.get("degradation") or {}
+            # Danh tính artifact được phân tích: để so biến thể kiểm đúng điều kiện và đúng nguồn.
+            entry["telemetry_artifact"] = {
+                "artifact_id": report.get("artifact_id"),
+                "variant_kind": report.get("variant_kind"),
+                "analysis_variant_id": degradation.get("analysis_variant_id"),
+                "source_artifact_id": degradation.get("source_artifact_id"),
+                "quality_reasons": list(report.get("reasons") or []),
+                "other_reasons": degradation.get("other_reasons"),
+            }
     if gates["execution"] != "pass":
         reasons.append("execution_gate_failed")
     if gates["data_quality"] not in config.accepted_quality_statuses:
@@ -484,6 +496,7 @@ def evaluate_detection(
                 lineage=entry["lineage"],
                 truth=truth,
                 peak=peak_status,
+                telemetry_artifact=entry.get("telemetry_artifact"),
             )
         )
 
@@ -541,6 +554,7 @@ def evaluate_detection(
             "dataset": lineage["dataset_manifest"]["sha256"] if dataset_path else None,
             "code": code.get("commit"),
             "final_test": final_test,
+            "quality_source": summary["telemetry_quality_source"],
             "runs": [
                 {
                     "run_id": row["run_id"],

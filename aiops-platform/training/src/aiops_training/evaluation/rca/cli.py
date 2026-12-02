@@ -166,8 +166,20 @@ def _pairs(values: list[str]) -> list[tuple[str, dict]]:
         condition, sep, path = value.partition("=")
         if not sep or not condition or not path:
             raise RcaEvaluationError(f"{value!r}: cần dạng CONDITION=PATH")
-        result.append((condition, json.loads(Path(path).read_text(encoding="utf-8"))))
+        result.append((condition, _read_artifact(Path(path))))
     return result
+
+
+def _read_artifact(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RcaEvaluationError(
+            f"{path}: không đọc được RCA evaluation artifact ({error})"
+        ) from error
+    if not isinstance(data, dict) or data.get("schema") != "rca-evaluation-artifact.v1":
+        raise RcaEvaluationError(f"{path}: không phải rca-evaluation-artifact.v1")
+    return data
 
 
 def dispatch(args: argparse.Namespace) -> int:
@@ -208,7 +220,7 @@ def dispatch(args: argparse.Namespace) -> int:
             return 0
         if args.command == "compare-variants":
             comparison = load_comparison_config(args.comparison_config)
-            reference = json.loads(args.reference.read_text(encoding="utf-8"))
+            reference = _read_artifact(args.reference)
             given = _pairs(args.variant)
             conditions = [condition for condition, _ in given]
             if len(set(conditions)) != len(conditions):

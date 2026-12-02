@@ -827,8 +827,17 @@ def test_unknown_split_is_refused_without_final_test(campaign):
 # --- Trạng thái chất lượng của artifact được phân tích, đường dẫn tương đối (task-01 tuần 19) ---
 
 
-def _quality_report(path: Path, run_id: str, status: str) -> None:
-    write_json(path, {"run_id": run_id, "overall_status": status, "reasons": []})
+def _quality_report(path: Path, run_id: str, status: str, degradation: dict | None = None) -> None:
+    report = {
+        "run_id": run_id,
+        "artifact_id": f"{run_id}--raw",
+        "variant_kind": "degraded" if degradation else "full",
+        "overall_status": status,
+        "reasons": ["truncated_modality:traces"],
+    }
+    if degradation:
+        report["degradation"] = degradation
+    write_json(path, report)
 
 
 def test_quality_status_from_analyzed_artifact_report(campaign, tmp_path):
@@ -852,6 +861,14 @@ def test_quality_status_from_analyzed_artifact_report(campaign, tmp_path):
         c2["lineage"]["quality_report_ref"]["sha256"]
         == hashlib.sha256(report_path.read_bytes()).hexdigest()
     )
+    assert c2["telemetry_artifact"] == {
+        "artifact_id": "v-c2--raw",
+        "variant_kind": "full",
+        "analysis_variant_id": None,
+        "source_artifact_id": None,
+        "quality_reasons": ["truncated_modality:traces"],
+        "other_reasons": None,
+    }
     # Gate của runner fail nhưng artifact được phân tích pass: chấm theo artifact.
     assert rows["v-quality-fail"]["inclusion_status"] == "eligible"
     assert rows["v-healthy-nm"]["exclusion_reasons"] == ["telemetry_quality_fail"]
@@ -866,10 +883,27 @@ def test_quality_status_from_analyzed_artifact_report(campaign, tmp_path):
         "run_manifest",
     )
     assert "quality_report_ref" not in row["lineage"]
+    assert row["telemetry_artifact"] is None
     assert default["summary"]["telemetry_quality_source"] == "run_manifest"
+    # Cùng đầu vào nhưng khác nguồn trạng thái chất lượng thì khác id (inclusion có thể khác).
+    empty = run_harness(campaign, quality_reports_template=str(tmp_path / "none" / "{run_id}.json"))
+    assert empty["evaluation_artifact_id"] != default["evaluation_artifact_id"]
+
+    degradation = {
+        "analysis_variant_id": "rq4-trace-keep10",
+        "source_artifact_id": "v-c2--raw",
+        "other_reasons": ["truncated_modality:traces"],
+    }
+    _quality_report(report_path, "v-c2", "partial", degradation)
+    degraded = run_harness(campaign, quality_reports_template=template)
+    identity = next(r for r in degraded["runs"] if r["run_id"] == "v-c2")["telemetry_artifact"]
+    assert (identity["analysis_variant_id"], identity["source_artifact_id"]) == (
+        "rq4-trace-keep10",
+        "v-c2--raw",
+    )
 
     _quality_report(reports / "v-c2" / "quality-report.json", "other-run", "pass")
-    with pytest.raises(EvaluationError, match="khác run"):
+    with pytest.raises(EvaluationError, match="không phải quality report"):
         run_harness(campaign, quality_reports_template=template)
     with pytest.raises(EvaluationError, match="quality report"):
         run_harness(campaign, quality_reports_template=str(reports / "quality.json"))
