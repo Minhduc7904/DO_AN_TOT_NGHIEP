@@ -37,9 +37,18 @@ function spec(overrides = {}) {
  * ground-truth được mô phỏng bằng cách ghi đúng các file mà công cụ thật ghi; k6 lỗi ở setup vẫn ghi
  * k6-summary.json nhưng không có cửa sổ workload (như đã thấy ở run thật).
  */
-function fakeContext({ k6Exit = 0, k6WritesPhase = true, faultExit = 0, ttl = 60, k6Manual = false, faultManual = false } = {}) {
+function fakeContext({
+  k6Exit = 0,
+  k6WritesPhase = true,
+  faultExit = 0,
+  ttl = 60,
+  k6Manual = false,
+  faultManual = false,
+  exportManifests = {},
+  httpReqs = null,
+} = {}) {
   const calls = [];
-  const state = { stopCalls: 0, faultKilled: null, paused: false, completeK6: null, exitOverrides: {} };
+  const state = { stopCalls: 0, faultKilled: null, paused: false, completeK6: null, exitOverrides: {}, sleeps: [] };
   let clock = T0.getTime();
   return {
     calls,
@@ -60,13 +69,19 @@ function fakeContext({ k6Exit = 0, k6WritesPhase = true, faultExit = 0, ttl = 60
     exec: async (name, cmd, args, opts) => {
       calls.push({ kind: 'exec', name, cmd, args, env: opts.env ?? {} });
       if (name in state.exitOverrides) return { code: state.exitOverrides[name] };
-      if (name === 'export') {
+      if (name === 'export' || name === 'export-recheck') {
+        // `exportManifests[name]`: manifest export giả (null = lệnh export không ghi gì).
+        const body = name in exportManifests ? exportManifests[name] : {};
+        if (body === null) return { code: 1 };
         const out = args[args.indexOf('--out') + 1];
         const runId = JSON.parse(readFileSync(args[args.indexOf('--k6-summary') + 1], 'utf8')).run_id;
         mkdirSync(join(out, runId), { recursive: true });
-        writeFileSync(join(out, runId, 'manifest.json'), '{}');
+        writeFileSync(join(out, runId, 'manifest.json'), JSON.stringify({ ...body, export_name: name }));
       }
-      if (name === 'quality') writeFileSync(join(args[3], 'quality-report.json'), '{"overall_status":"partial"}');
+      if (name === 'quality' || name === 'quality-recheck') {
+        const status = name === 'quality' ? 'partial' : 'pass';
+        writeFileSync(join(args[3], 'quality-report.json'), JSON.stringify({ overall_status: status }));
+      }
       if (name === 'ground-truth') writeFileSync(args[args.indexOf('--out') + 1], '{"run_status":"invalid"}');
       return { code: 0 };
     },
@@ -78,6 +93,7 @@ function fakeContext({ k6Exit = 0, k6WritesPhase = true, faultExit = 0, ttl = 60
         const dir = join(opts.env.RESULTS_HOST_DIR, opts.env.RUN_ID);
         mkdirSync(dir, { recursive: true });
         if (k6WritesPhase) writeFileSync(join(dir, 'k6-log.jsonl'), `${JSON.stringify({ level: 'info', msg: PHASE })}\n`);
+        if (httpReqs !== null) writeFileSync(join(dir, 'workload-manifest.json'), JSON.stringify({ http_reqs: httpReqs }));
         let completed = false;
         const complete = () => {
           if (completed) return;
@@ -121,6 +137,9 @@ function fakeContext({ k6Exit = 0, k6WritesPhase = true, faultExit = 0, ttl = 60
       return null;
     },
     raceTimeout: (promise, ms) => raceTimeout(promise, Math.min(ms, 20)),
+    sleep: async (ms) => {
+      state.sleeps.push(ms);
+    },
   };
 }
 
@@ -435,4 +454,78 @@ test('waitForLine thật: đọc dòng mới ghi sau, bỏ dòng chưa xong, d�
 test('raceTimeout thật: true khi promise xong trước, false khi hết giờ', async () => {
   assert.equal(await raceTimeout(Promise.resolve(), 50), true);
   assert.equal(await raceTimeout(new Promise(() => {}), 5), false);
+});
+
+/** Manifest export giả với thống kê trace (độ phủ = (candidates − noise) / http_reqs 1.000). */
+const exported = (traces, availability = 'available') => ({
+  modality_availability: { metrics: 'available', traces: availability, logs: 'available' },
+  stats: { traces: { candidates: 1_000, noise_excluded: 0, search_limit_hit: 0, fetch_errors: 0, aborted: false, ...traces } },
+});
+
+test('trace-recheck: export trace hỏng vì giới hạn tìm kiếm thì chờ, export lại, giữ bản sạch', async () => {
+  const dir = tmp();
+  const ctx = fakeContext({
+    httpReqs: 1_000,
+    exportManifests: {
+      export: exported({ candidates: 700, search_limit_hit: 290 }, 'truncated'),
+      'export-recheck': exported({ candidates: 998 }),
+    },
+  });
+  const manifest = await runExperiment(spec(), options(dir, { traceRecheckDelayS: 120 }), ctx);
+  assert.equal(manifest.status, 'completed');
+  assert.deepEqual(names(ctx).slice(-6), ['export', 'quality', 'export-recheck', 'quality-recheck', 'ground-truth', 'features']);
+  assert.deepEqual(ctx.state.sleeps, [120_000]);
+  const recheck = manifest.steps['trace-recheck'];
+  assert.equal(recheck.chosen, 'second');
+  assert.match(recheck.first.issues.join(), /search_limit_hit = 290/u);
+  assert.match(recheck.first.issues.join(), /độ phủ ứng viên 0\.700 < 0\.98/u);
+  assert.deepEqual(recheck.second.issues, []);
+  const runDir = join(dir, 'runs', 'pilot-c2-test-001');
+  const kept = JSON.parse(readFileSync(join(runDir, 'telemetry', 'manifest.json'), 'utf8'));
+  const unused = JSON.parse(readFileSync(join(runDir, 'telemetry-unused', 'manifest.json'), 'utf8'));
+  assert.equal(kept.export_name, 'export-recheck');
+  assert.equal(unused.export_name, 'export');
+  assert.equal(manifest.artifacts.telemetry_manifest_sha256, recheck.second.manifest_sha256);
+  assert.equal(manifest.artifacts.telemetry_export_started_at, recheck.second.started_at);
+  assert.ok(recheck.second.started_at > manifest.steps.export.started_at);
+  assert.equal(manifest.gates.data_quality, 'pass', 'gate chất lượng theo bản được giữ');
+  const truth = ctx.calls.find((call) => call.name === 'ground-truth');
+  assert.equal(truth.args[truth.args.indexOf('--artifact') + 1], join(runDir, 'telemetry'));
+});
+
+test('trace-recheck: bản export lại kém hơn hoặc hỏng thì giữ bản đầu', async () => {
+  for (const second of [exported({ candidates: 600, search_limit_hit: 300 }, 'truncated'), null]) {
+    const dir = tmp();
+    const ctx = fakeContext({
+      httpReqs: 1_000,
+      exportManifests: { export: exported({ candidates: 700, search_limit_hit: 290 }, 'truncated'), 'export-recheck': second },
+    });
+    const manifest = await runExperiment(spec(), options(dir), ctx);
+    assert.equal(manifest.status, 'completed');
+    assert.equal(manifest.steps['trace-recheck'].chosen, 'first');
+    assert.deepEqual(ctx.state.sleeps, [600_000], 'mặc định chờ 600 s');
+    const runDir = join(dir, 'runs', 'pilot-c2-test-001');
+    const kept = JSON.parse(readFileSync(join(runDir, 'telemetry', 'manifest.json'), 'utf8'));
+    assert.equal(kept.export_name, 'export');
+    assert.equal(existsSync(join(runDir, 'telemetry-unused')), second !== null);
+    assert.ok(!names(ctx).includes('quality-recheck'));
+    assert.equal(manifest.gates.data_quality, 'partial');
+    assert.ok(manifest.artifacts.telemetry_export_started_at <= manifest.steps['trace-recheck'].started_at);
+  }
+});
+
+test('trace-recheck: export sạch, chỉ bỏ trace vì ngân sách, hoặc tắt bằng cờ thì không export lại', async () => {
+  const cases = [
+    [exported({ candidates: 995 }), {}],
+    [exported({ candidates: 995, dropped_by_budget: 5_000 }, 'truncated'), {}],
+    [exported({ candidates: 700, search_limit_hit: 290 }, 'truncated'), { traceRecheck: false }],
+  ];
+  for (const [first, extra] of cases) {
+    const ctx = fakeContext({ httpReqs: 1_000, exportManifests: { export: first } });
+    const manifest = await runExperiment(spec(), options(tmp(), extra), ctx);
+    assert.equal(manifest.status, 'completed');
+    assert.ok(!('trace-recheck' in manifest.steps));
+    assert.ok(!names(ctx).includes('export-recheck'));
+    assert.deepEqual(ctx.state.sleeps, []);
+  }
 });

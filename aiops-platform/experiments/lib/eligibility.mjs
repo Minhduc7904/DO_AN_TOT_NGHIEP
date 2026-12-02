@@ -117,3 +117,45 @@ export function primaryEligibility({ caseId, groundTruth, quality, telemetryMani
     violations,
   };
 }
+
+/**
+ * Vấn đề của trace có thể do lỗi export có hệ thống, nên export lại (sau một khoảng chờ, trước khi
+ * stack bị reset) có thể khắc phục: modality trace `error`/`partial`/`empty`, `aborted`, lỗi tải, còn lát
+ * tìm kiếm bị cắt, độ phủ ứng viên < `MIN_CANDIDATE_COVERAGE`. Không gồm `dropped_by_budget` (ngân
+ * sách cố định, export lại cho cùng kết quả). Dùng ở bước `trace-recheck` của runner (task-07 tuần 19).
+ * Trả `{ issues, coverage }`; chỉ đọc thống kê export, không đọc kết quả phát hiện hay RCA.
+ */
+export function traceExportIssues({ telemetryManifest, workloadManifest }) {
+  if (!telemetryManifest) return { issues: ['không có manifest export'], coverage: null };
+  const issues = [];
+  const state = telemetryManifest.modality_availability?.traces;
+  if (['error', 'partial', 'empty'].includes(state)) issues.push(`trace ${state}`);
+  const traces = telemetryManifest.stats?.traces;
+  let coverage = null;
+  if (traces) {
+    if (traces.aborted) issues.push('export trace aborted');
+    for (const field of ['fetch_errors', 'not_found', 'parse_errors', 'search_limit_hit']) {
+      if ((traces[field] ?? 0) !== 0) issues.push(`stats.traces.${field} = ${traces[field]}`);
+    }
+    const requests = workloadManifest?.http_reqs ?? null;
+    if (requests) {
+      coverage = ((traces.candidates ?? 0) - (traces.noise_excluded ?? 0)) / requests;
+      if (coverage < MIN_CANDIDATE_COVERAGE) {
+        issues.push(`độ phủ ứng viên ${coverage.toFixed(3)} < ${MIN_CANDIDATE_COVERAGE}`);
+      }
+    }
+  }
+  return { issues, coverage };
+}
+
+/**
+ * Luật chọn bản export sau khi export lại (khai báo trước campaign test, task-07 tuần 19): giữ bản
+ * không có vấn đề trace; cả hai cùng có (hoặc cùng không có) vấn đề thì giữ bản có độ phủ ứng viên cao
+ * hơn; bằng nhau hoặc không tính được thì giữ bản đầu. Trả `'first'` hoặc `'second'`.
+ */
+export function chooseTraceExport(first, second) {
+  if (!second) return 'first';
+  const clean = (item) => item.issues.length === 0;
+  if (clean(first) !== clean(second)) return clean(second) ? 'second' : 'first';
+  return (second.coverage ?? -1) > (first.coverage ?? -1) ? 'second' : 'first';
+}

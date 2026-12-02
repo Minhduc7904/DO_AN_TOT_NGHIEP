@@ -370,15 +370,18 @@ class FeatureError(ValueError):
 
 def query_start_sources(artifact_dir: Path, manifest: dict[str, Any]) -> dict[str, datetime]:
     """Mốc bắt đầu truy vấn backend ghi trong file: `export_manifest` (`query_started_at`, export
-    từ task-05 tuần 15) và `run_manifest` (`steps.export.started_at` của runner, cho artifact cũ).
-    `run-manifest.json` của run khác bị bỏ qua."""
+    từ task-05 tuần 15) và `run_manifest` (`artifacts.telemetry_export_started_at` của runner: mốc
+    của lần export tạo ra artifact, có từ task-07 tuần 19 khi runner có thể export lại; run cũ không
+    có thì `steps.export.started_at`). `run-manifest.json` của run khác bị bỏ qua."""
     found: dict[str, datetime] = {}
     if manifest.get("query_started_at"):
         found["export_manifest"] = parse_utc(manifest["query_started_at"])
     path = artifact_dir.parent / RUN_MANIFEST
     if path.exists():
         run = json.loads(path.read_text(encoding="utf-8"))
-        started = ((run.get("steps") or {}).get("export") or {}).get("started_at")
+        started = (run.get("artifacts") or {}).get("telemetry_export_started_at") or (
+            (run.get("steps") or {}).get("export") or {}
+        ).get("started_at")
         if started and run.get("run_id") == manifest.get("run_id"):
             found["run_manifest"] = parse_utc(started)
     return found

@@ -410,3 +410,26 @@ def test_cli_check_leakage_reads_superseded_manifest(tmp_path, capsys):
     args = ["check-leakage", "--dataset", str(tmp_path / "new.json")]
     args += ["--baseline", str(tmp_path / "baseline.json"), "--runs-dir", str(runs)]
     assert main(args) == 0, capsys.readouterr().out
+
+
+def test_check_leakage_accepts_reexported_telemetry_of_runner(tmp_path):
+    """Runner export lại (trace-recheck, task-07 tuần 19): `telemetry/` là bản export sau, mốc của
+    bản đó ghi ở `artifacts.telemetry_export_started_at`; mốc của lần export đầu không được dùng."""
+    dirs = {name: _run(tmp_path, name) for name in ("t1", "v1")}
+    manifest = _manifest(train=["t1"], validation=["v1"])
+    declared = json.loads((dirs["v1"] / "features-manifest.json").read_text("utf-8"))["causality"][
+        "query_started_at"
+    ]
+    first = declared.replace(":10:", ":05:")
+    assert first < declared
+    run_manifest = dirs["v1"].parent.parent / "run-manifest.json"
+    steps = {"export": {"started_at": first}}
+    run_manifest.write_text(json.dumps({"run_id": "v1", "steps": steps}), encoding="utf-8")
+    errors = check_leakage(manifest, None, dirs)
+    assert any(e.startswith(f"v1: mốc truy vấn {declared} muộn hơn run_manifest") for e in errors)
+
+    artifacts = {"telemetry_export_started_at": declared}
+    run_manifest.write_text(
+        json.dumps({"run_id": "v1", "steps": steps, "artifacts": artifacts}), encoding="utf-8"
+    )
+    assert check_leakage(manifest, None, dirs) == []

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { primaryEligibility } from './lib/eligibility.mjs';
+import { chooseTraceExport, primaryEligibility, traceExportIssues } from './lib/eligibility.mjs';
 
 const traces = (extra = {}) => ({
   candidates: 30_000,
@@ -148,4 +148,39 @@ test('lý do khác và thiếu artifact: không nhận', () => {
     workloadManifest: null,
   });
   assert.equal(missing.eligible, false);
+});
+
+test('traceExportIssues: chỉ lỗi export có hệ thống, không gồm bỏ trace vì ngân sách', () => {
+  const manifest = (stats, state = 'available') => ({ modality_availability: { traces: state }, stats: { traces: traces(stats) } });
+  const clean = traceExportIssues({ telemetryManifest: manifest({ search_limit_hit: 0 }), workloadManifest: { http_reqs: 15_100 } });
+  assert.deepEqual(clean.issues, []);
+  assert.ok(Math.abs(clean.coverage - 15_000 / 15_100) < 1e-12);
+  const budget = traceExportIssues({
+    telemetryManifest: manifest({ search_limit_hit: 0, dropped_by_budget: 9_000 }, 'truncated'),
+    workloadManifest: { http_reqs: 15_100 },
+  });
+  assert.deepEqual(budget.issues, []);
+  const broken = traceExportIssues({
+    telemetryManifest: manifest({ aborted: true, fetch_errors: 5, candidates: 20_000 }, 'partial'),
+    workloadManifest: { http_reqs: 15_100 },
+  });
+  assert.deepEqual(broken.issues, [
+    'trace partial',
+    'export trace aborted',
+    'stats.traces.fetch_errors = 5',
+    'stats.traces.search_limit_hit = 16',
+    'độ phủ ứng viên 0.331 < 0.98',
+  ]);
+  assert.deepEqual(traceExportIssues({ telemetryManifest: { modality_availability: { traces: 'error' } } }).issues, ['trace error']);
+  assert.deepEqual(traceExportIssues({ telemetryManifest: null }).issues, ['không có manifest export']);
+});
+
+test('chooseTraceExport: bản sạch thắng; cùng loại thì độ phủ cao hơn; hòa giữ bản đầu', () => {
+  const item = (issues, coverage) => ({ issues, coverage });
+  assert.equal(chooseTraceExport(item(['x'], 0.7), item([], 0.97)), 'second');
+  assert.equal(chooseTraceExport(item([], 0.99), item(['x'], 0.999)), 'first');
+  assert.equal(chooseTraceExport(item(['x'], 0.7), item(['y'], 0.9)), 'second');
+  assert.equal(chooseTraceExport(item(['x'], 0.7), item(['y'], 0.7)), 'first');
+  assert.equal(chooseTraceExport(item(['x'], null), item(['y'], null)), 'first');
+  assert.equal(chooseTraceExport(item(['x'], 0.7), null), 'first');
 });

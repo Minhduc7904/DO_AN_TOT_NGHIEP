@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_build-test-campaign-manifest` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -69,13 +69,13 @@ Theo quyết định ngày 25/11/2026 ở [plan v0.4](../../plan-v0.4-24-weeks.m
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#137](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/137).
-- Kết quả review: Chờ review. Đã review bằng agent riêng: 1 must-fix, 5 should-fix và các nit đã sửa (`824f380`, xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review bằng agent riêng: 1 must-fix, 5 should-fix và các nit đã sửa (`824f380`, xem mô tả PR). CI GitHub đạt trước khi merge. PR #137 được Bách (người phụ trách) merge ngày 02/12/2026 (merge commit `1842ea8`); card chuyển `Hoàn thành` trên nhánh task-07.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — cài xong, chờ review:
+- Cập nhật gần nhất: 02/12/2026 — đã merge PR #137 (`1842ea8`), chuyển Hoàn thành. Trước đó cùng ngày — cài xong, chờ review:
   - Manifest `dataset-v1` (`dataset-manifest.v1`, [dataset-v1](../../../architecture/dataset-v1.md)): train/validation chép nguyên từ `dataset-v0` (kiểm sha256 qua `supersedes`), 22 slot test với `fault_schedule` của từng slot fault; sinh bằng `build-dataset-v1.mjs` (`--check` so bản sinh lại); 22 spec ở `specs/dataset-v1/`. `check-dataset.mjs` hỗ trợ v1: không lỗi, không cảnh báo, `pending` chỉ có "test chưa chạy: 22/22 slot".
   - Hai kế hoạch `normal-mixed` mới: `build-replay-plan.mjs --group 2|3` (nhóm 1 sinh lại đúng kế hoạch test cũ); nhóm 2 ngày 58, 4, 23, 21; nhóm 3 ngày 55, 3, 34, 53 (đỉnh 1,98 phiên/s, vượt 1,96 1%, ghi ngoại lệ có điều kiện). Độ thực v2 mức kế hoạch (`validate-realism.mjs --plan`) đạt cả ba.
   - Pre-fault sau warm-up của slot cao điểm: 1.170 s (C2, C4, C6), 840 s (C3); slot mặc định 720 s; cửa sổ C3 cao điểm 2.354 phiên.

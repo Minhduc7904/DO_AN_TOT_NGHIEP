@@ -21,7 +21,7 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 - **Freeze manifest máy đọc** (JSON) có mọi mục của danh sách mục 6.3, mỗi config kèm version và sha256: protocol, manifest test (task-03), case và R, slot cao điểm, workload và seed, file phiên Moodle (sha256), fault manifest, feature/window, `detector-e1.v1`, `incident-e1.v1`, `rca-engine.v1` (hoặc bản sau task-02), `rca-e2.v1` (`base-manual-auto` và cách đếm artifact E4, SimpleRCA, BARO, ngưỡng tĩnh), `degradation.v1`, gate chất lượng (bản sau task-03 nếu đổi luật trace), `detection-evaluation.v1`, `rca-evaluation.v1` hoặc config so ghép cặp E3/E5 của task-01 (họ phép so, luật ghép cặp, seed bootstrap), version export trace (nếu task-03 sửa), `rca_result_schema_version`, `analysis_code_commit`, E7 "không áp dụng". Mọi đường dẫn tương đối theo gốc repo; `lineage.dataset_manifest.path` tuyệt đối trong `detector-e1-v1.json` (config đã freeze) ghi là đã biết, không sửa file đó.
 - **Commit được ghim:**
-  - `analysis_code_commit` = HEAD của `main` ngay sau khi task-01, task-02, task-03 đã merge;
+  - `analysis_code_commit` = HEAD của `main` ngay sau khi task-01, task-02, task-03 và task-07 (runner tự kiểm trace sau export, thêm ngày 02/12/2026) đã merge;
   - `frozen_at` = thời điểm merge commit của PR freeze lên `main` (không phải commit trên branch);
   - `git diff <analysis_code_commit> <merge commit freeze>` chỉ chạm freeze manifest, tài liệu và script kiểm sha256.
 - **Bản đăng ký trước** (tài liệu): giả thuyết E1–E5 với hướng kỳ vọng, chỉ số chính, phép kiểm và họ hiệu chỉnh Holm:
@@ -42,7 +42,7 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Đầu vào và phụ thuộc
 
-- Tài liệu/task cần có trước: task-01, task-02, task-03 đã merge; báo cáo chọn trên validation (detection-validation-report-v1, rca-baseline-validation-report-v1, rca-engine-validation-report-v1); kết quả độ thực v2.
+- Tài liệu/task cần có trước: task-01, task-02, task-03, task-07 đã merge; báo cáo chọn trên validation (detection-validation-report-v1, rca-baseline-validation-report-v1, rca-engine-validation-report-v1); kết quả độ thực v2.
 - Người hoặc phần việc cần phối hợp: task-05 chỉ bắt đầu sau khi task này merge.
 - Rủi ro/giả định: phép kiểm với 16 fault run có lực thấp; bản đăng ký ghi trước rằng không đạt ý nghĩa thì báo mô tả, không tuyên bố.
 

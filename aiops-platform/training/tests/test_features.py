@@ -370,6 +370,11 @@ def test_query_start_falls_back_to_run_manifest_then_refuses(tmp_path):
     assert tables.meta["causality"]["query_started_at_source"] == "run_manifest"
     assert _last_end(tables.service_rows) == T0 + timedelta(seconds=585)
     assert tables.meta["causality"]["windows_cut"] == 1
+    # Runner đã export lại (trace-recheck): mốc của bản giữ lại thay mốc của lần export đầu.
+    reexported = {"run_id": "run-1", "steps": {"export": {"started_at": _iso(400)}}}
+    reexported["artifacts"] = {"telemetry_export_started_at": _iso(595)}
+    run_manifest.write_text(json.dumps(reexported), encoding="utf-8")
+    assert _last_end(build_features(artifact).service_rows) == T0 + timedelta(seconds=585)
 
 
 def test_cli_query_started_at_overrides_recorded_value(tmp_path, capsys):
