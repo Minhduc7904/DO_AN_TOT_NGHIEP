@@ -1,0 +1,45 @@
+{
+  "schema": "rca-comparison-family.v1",
+  "family": "e3-engine-vs-manual",
+  "comparison_config": {
+    "path": "configs/rca-comparison-v1.json",
+    "sha256": "965348280c9a5f364fb46551f76b99cf2f762c9efdb17fa5fca96bf2eadabb61",
+    "rca_comparison_config_version": "rca-comparison.v1"
+  },
+  "final_test": false,
+  "statistics": "counts_only",
+  "holm_family_size": 2,
+  "difference_direction": "primary − other (reciprocal rank end-to-end)",
+  "hypotheses": {
+    "e3-trace-keep10": {
+      "condition": "rq4-trace-keep10",
+      "primary": "rca-engine",
+      "other": "base-manual-auto",
+      "primary_artifact_id": "rca-eval-25c711a1787c361f",
+      "other_artifact_id": "rca-eval-ee4583179ce6e58c",
+      "method_verified": {
+        "primary": true,
+        "other": true
+      },
+      "analyst_kind": "manual_baseline_auto",
+      "n_pairs": 1,
+      "primary_only_top1": 0,
+      "other_only_top1": 0
+    },
+    "e3-drop-t": {
+      "condition": "rq4-drop-t",
+      "primary": "rca-engine",
+      "other": "base-manual-auto",
+      "primary_artifact_id": "rca-eval-f9af56bd246b7078",
+      "other_artifact_id": "rca-eval-12f860b4452056be",
+      "method_verified": {
+        "primary": true,
+        "other": true
+      },
+      "analyst_kind": "manual_baseline_auto",
+      "n_pairs": 1,
+      "primary_only_top1": 0,
+      "other_only_top1": 0
+    }
+  }
+}

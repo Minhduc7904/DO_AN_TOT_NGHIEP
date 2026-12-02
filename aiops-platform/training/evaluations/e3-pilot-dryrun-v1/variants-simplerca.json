@@ -1,0 +1,213 @@
+{
+  "schema": "rca-variant-comparison.v1",
+  "comparison_config": {
+    "path": "configs/rca-comparison-v1.json",
+    "sha256": "965348280c9a5f364fb46551f76b99cf2f762c9efdb17fa5fca96bf2eadabb61",
+    "rca_comparison_config_version": "rca-comparison.v1"
+  },
+  "method": {
+    "analyst_kind": "simplerca_baseline",
+    "name": "simplerca",
+    "version": "1",
+    "config_ref": "simplerca.v1#simplerca:4415fbb61ad9"
+  },
+  "reference_condition": "rq4-full",
+  "reference_artifact_id": "rca-eval-c9137bd549e4a8ea",
+  "final_test": false,
+  "statistics": "counts_only",
+  "delta_direction": "variant − reference; Top-1/Top-3/MRR: âm là giảm khi suy giảm",
+  "conditions": {
+    "rq4-drop-l": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "variant_artifact_id": "rca-eval-6e8e0a570a9cc056",
+      "n_pairs": 1,
+      "reference": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "variant": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "reference_only_top1": 0,
+      "variant_only_top1": 0,
+      "variant_not_eligible": {},
+      "variant_only_runs": [],
+      "delta": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.0
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 1,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      }
+    },
+    "rq4-drop-m": {
+      "factor": "telemetry",
+      "method_verified": false,
+      "variant_artifact_id": "rca-eval-30ee96c143135b6a",
+      "n_pairs": 1,
+      "reference": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "variant": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.0
+      },
+      "reference_only_top1": 1,
+      "variant_only_top1": 0,
+      "variant_not_eligible": {},
+      "variant_only_runs": [],
+      "delta": {
+        "top1": -1.0,
+        "top3": -1.0,
+        "mrr": -1.0
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 1,
+          "delta_top1": -1.0,
+          "delta_mrr": -1.0
+        }
+      }
+    },
+    "rq4-drop-t": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "variant_artifact_id": "rca-eval-cbd27c1a865fcd0f",
+      "n_pairs": 1,
+      "reference": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "variant": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "reference_only_top1": 0,
+      "variant_only_top1": 0,
+      "variant_not_eligible": {},
+      "variant_only_runs": [],
+      "delta": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.0
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 1,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      }
+    },
+    "rq4-log-no-trace-id": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "variant_artifact_id": "rca-eval-6fc6a99e3282386e",
+      "n_pairs": 1,
+      "reference": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "variant": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "reference_only_top1": 0,
+      "variant_only_top1": 0,
+      "variant_not_eligible": {},
+      "variant_only_runs": [],
+      "delta": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.0
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 1,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      }
+    },
+    "rq4-trace-keep10": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "variant_artifact_id": "rca-eval-b8f0a346b861184c",
+      "n_pairs": 1,
+      "reference": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "variant": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "reference_only_top1": 0,
+      "variant_only_top1": 0,
+      "variant_not_eligible": {},
+      "variant_only_runs": [],
+      "delta": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.0
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 1,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      }
+    },
+    "rq4-trace-keep50": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "variant_artifact_id": "rca-eval-e2bfbaeb5c65a4fc",
+      "n_pairs": 1,
+      "reference": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "variant": {
+        "top1": 1.0,
+        "top3": 1.0,
+        "mrr": 1.0
+      },
+      "reference_only_top1": 0,
+      "variant_only_top1": 0,
+      "variant_not_eligible": {},
+      "variant_only_runs": [],
+      "delta": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.0
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 1,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      }
+    }
+  }
+}

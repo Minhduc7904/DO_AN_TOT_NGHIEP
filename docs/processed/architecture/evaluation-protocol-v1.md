@@ -1220,6 +1220,8 @@ Với Detection Delay/Average Rank/runtime khi `lower is better`, vẫn giữ c�
 
 Không tạo robustness composite score.
 
+**Cài đặt ghép cặp (task-01 tuần 19).** Lệnh `compare-variants` (mục 20.7) kiểm luật ghép cặp mục 13.3 trên RCA evaluation artifact: cùng ground truth từng run (sha256), cùng evaluation config và candidate set, cùng phương pháp và `model.config_ref`, cùng detector và incident config, detection artifact khác mốc. Detection của artifact suy giảm phải chấm bằng `evaluate-detection --quality-reports <…/quality-report.json>` để trạng thái chất lượng là của chính artifact suy giảm (mục 8.2), không phải gate của export đầy đủ; lệnh từ chối biến thể chấm bằng gate của runner. Run của biến thể bị loại hoặc không có kết quả vẫn ở mẫu số như miss và được liệt kê ở `variant_not_eligible`.
+
 ---
 
 ## 14. RQ5 — Engineering trade-off protocol
@@ -1827,6 +1829,12 @@ Mẫu nhỏ (16 incident test ở sàn `4 × 4`) nên mọi chỉ số chính đ
 | E7 (n ≥ 6; E7 đã ra khỏi kế hoạch, mục 15.3) | Wilcoxon signed-rank ghép cặp theo người cho thời gian và số artifact giữa A và B, kèm effect size (rank-biserial) và bootstrap CI 95%; n < 6 chỉ mô tả |
 
 Random và xếp hạng hằng luôn được báo cạnh kết quả (mục 18.4). Với 16 cặp, McNemar exact chỉ phát hiện được khác biệt lớn; điều này được nêu như giới hạn của mẫu, không phải lý do để bỏ kiểm định.
+
+> **Cài đặt (task-01 tuần 19, trước freeze).** Mọi phép tính ở bảng trên nằm trong `aiops_training.evaluation.rca` (`stats.py`), chỉ chạy khi `final_test`; ngoài split test lệnh chỉ báo số đếm.
+> - `compare-rca`: engine so với từng baseline trên cùng detection artifact (E2), Holm trong một lần gọi.
+> - `compare-variants` (config `configs/rca-comparison-v1.json`, `rca-comparison.v1`): một phương pháp, artifact đầy đủ so với từng biến thể E3/E5 đã khai báo; delta = biến thể − mốc cho Top-1, Top-3, MRR end-to-end; cặp bất đồng, McNemar exact, bootstrap ghép cặp CI 95% của delta, Holm xuyên các điều kiện được so.
+> - `compare-family`: họ giả thuyết khai báo trong config (hiện có `e3-engine-vs-manual`: engine so với `base-manual-auto` ở `rq4-trace-keep10` và `rq4-drop-t`), mỗi giả thuyết so hai phương pháp trên cùng detection artifact của điều kiện, Holm xuyên cả họ.
+> - McNemar exact là hai phía. Với Holm m = 2, cần ít nhất 7 cặp bất đồng cùng chiều mới có p hiệu chỉnh < 0,05 (6 cặp: p thô 0,031 > 0,025); kiểm bằng test `test_minimum_detectable_effect_of_e3_family`.
 
 ---
 

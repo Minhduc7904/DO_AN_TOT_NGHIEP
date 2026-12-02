@@ -74,5 +74,14 @@ Freeze manifest ghim commit phân tích ([evaluation-protocol-v1](../../../archi
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 02/12/2026 — cài xong, chờ review:
+  - Đường dẫn tương đối: `portable_path` (đường dẫn trong repo ghi tương đối với `aiops-platform/training`, ngoài repo giữ nguyên), áp cho mọi ref của detection và RCA artifact.
+  - `evaluate-detection --quality-reports`: trạng thái chất lượng lấy từ quality report của artifact được phân tích; thiếu report thì `telemetry_quality_missing`; gate của runner ghi ở `runner_telemetry_quality_status`. Mặc định giữ hành vi cũ.
+  - `compare-variants`, `compare-family` (module `evaluation/rca/variants.py`, config `configs/rca-comparison-v1.json` `rca-comparison.v1`); `paired_methods` tách từ `compare-rca` để dùng chung.
+  - Bằng chứng DoD:
+    - hồi quy: chấm lại validation (`fused-equal-q0.999`, engine `r1`, `r2`) cho `summary` và `runs` phát hiện, `summary`, `references`, `statistics`, `runs` RCA trùng bản đã commit (bỏ qua trường đường dẫn và trường mới);
+    - chạy thử E3 trên `pilot-c2-normal-mixed-s23-20261120t075709z`: 4 phương pháp × 6 biến thể, 48/48 bước thoát 0 trên commit sạch `6a65a1e` ([kết quả](../../../../../aiops-platform/training/evaluations/e3-pilot-dryrun-v1/README.md)); lần chạy đầu bắt được lỗi `compare-variants` dừng khi biến thể không có prediction nào (`rq4-drop-m`), đã sửa (`0cbe6c5`);
+    - test: `tests/test_rca_variants.py` (nhánh thống kê với `final_test`, luật ghép cặp, ba loại yếu tố, miss end-to-end, `insufficient_evidence`, họ Holm, mức tối thiểu 7 cặp bất đồng), test mới ở `tests/test_detection_harness.py`; toàn bộ test gói training đạt.
+- Ghi chú/tồn đọng:
+  - Quan sát trên pilot C2 cho task-04 công bố: `rq4-drop-m` làm detector không ra incident (mọi phương pháp miss); `base-manual-auto` vẫn đúng ở `rq4-trace-keep10` và `rq4-drop-t` (lùi về dashboard p95).
+  - Artifact đã chấm trước task này vẫn giữ đường dẫn tuyệt đối; không chấm lại (sha256 không đổi). `lineage.dataset_manifest.path` trong `detector-e1-v1.json` (config đã freeze) không sửa, task-04 ghi.
