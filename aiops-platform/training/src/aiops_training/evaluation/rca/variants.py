@@ -36,10 +36,15 @@ _METRICS = (("top1", "top1"), ("top3", "top3"), ("mrr", "rr"))
 
 @dataclass(frozen=True)
 class Hypothesis:
+    """`primary`/`other` là `model.name`; `*_analyst_kind` dùng khi artifact của điều kiện không có
+    prediction nào (không có `model`, mọi run là miss)."""
+
     id: str
     condition: str
     primary: str
     other: str
+    primary_analyst_kind: str
+    other_analyst_kind: str
 
 
 @dataclass(frozen=True)
@@ -116,11 +121,29 @@ def _check_common(
         raise RcaEvaluationError(f"{label}: khác analyst_kind với artifact mốc")
 
 
+def _without_predictions(artifact: dict[str, Any], label: str) -> bool:
+    """Artifact không có `model` vì không đọc được prediction nào (ví dụ biến thể làm detector
+    không ra incident matched): hợp lệ, mọi run là miss. Có prediction mà không có `model` thì
+    không xác định được phương pháp, từ chối."""
+    if isinstance(artifact.get("model"), dict):
+        return False
+    for row in artifact["runs"]:
+        if row["case_id"] is not None and "prediction_artifact_ref" in (row.get("lineage") or {}):
+            raise RcaEvaluationError(
+                f"{label}: {row['run_id']} có prediction nhưng artifact không có model"
+            )
+    return True
+
+
 def _check_factor(
     reference: dict[str, Any], variant: dict[str, Any], factor: str, label: str
-) -> None:
-    """Chỉ đúng yếu tố đã khai báo được khác (mục 13.3 cho telemetry)."""
-    ref_model, var_model = _model(reference, label), _model(variant, label)
+) -> bool:
+    """Chỉ đúng yếu tố đã khai báo được khác (mục 13.3 cho telemetry). Trả False khi biến thể
+    không có prediction nào nên không kiểm được `model` (phương pháp chỉ khớp theo
+    `analyst_kind`)."""
+    ref_model = _model(reference, label)
+    unverified = _without_predictions(variant, label)
+    var_model = ref_model if unverified else _model(variant, label)
     if ref_model["name"] != var_model["name"]:
         raise RcaEvaluationError(
             f"{label}: khác phương pháp ({ref_model['name']} / {var_model['name']})"
@@ -154,7 +177,7 @@ def _check_factor(
     elif factor == "rca_config":
         if not same_detection:
             raise RcaEvaluationError(f"{label}: ablation RCA phải cùng detection artifact với mốc")
-        if same_config:
+        if same_config and not unverified:
             raise RcaEvaluationError(f"{label}: model.config_ref trùng mốc, không có gì bị tắt")
     elif factor == "detector":
         if not (same_config and same_incident):
@@ -163,6 +186,7 @@ def _check_factor(
             )
         if same_detector:
             raise RcaEvaluationError(f"{label}: cùng detector với mốc, không phải biến thể")
+    return not unverified
 
 
 def _rate(values: list[float]) -> float | None:
@@ -270,9 +294,10 @@ def compare_variants(
             )
         label = f"{condition}"
         _check_common(reference, variant, comparison, label)
-        _check_factor(reference, variant, comparison.conditions[condition], label)
+        verified = _check_factor(reference, variant, comparison.conditions[condition], label)
         results[condition] = {
             "factor": comparison.conditions[condition],
+            "method_verified": verified,
             **_pair_condition(reference, variant, evaluation, label),
         }
     if final_test:
@@ -309,23 +334,28 @@ def compare_family(
         raise RcaEvaluationError(f"Họ {family} chưa khai báo trong {comparison.version}")
     hypotheses = comparison.families[family]
 
-    def pick(condition: str, name: str, label: str) -> dict[str, Any]:
-        found = [
-            artifact
-            for artifact in artifacts.get(condition, [])
-            if (artifact.get("model") or {}).get("name") == name
-        ]
+    def pick(condition: str, name: str, kind: str, label: str) -> tuple[dict[str, Any], bool]:
+        given = artifacts.get(condition, [])
+        found = [a for a in given if (a.get("model") or {}).get("name") == name]
+        verified = True
+        if not found:
+            found = [
+                a for a in given if a["analyst_kind"] == kind and _without_predictions(a, label)
+            ]
+            verified = False
         if len(found) != 1:
             raise RcaEvaluationError(
                 f"{label}: cần đúng một artifact {name} ở điều kiện {condition}, có {len(found)}"
             )
-        return found[0]
+        return found[0], verified
 
     results: dict[str, dict[str, Any]] = {}
     finals = set()
     for item in hypotheses:
-        primary = pick(item.condition, item.primary, item.id)
-        other = pick(item.condition, item.other, item.id)
+        primary, primary_verified = pick(
+            item.condition, item.primary, item.primary_analyst_kind, item.id
+        )
+        other, other_verified = pick(item.condition, item.other, item.other_analyst_kind, item.id)
         for artifact in (primary, other):
             if artifact["evaluation_config_version"] != comparison.evaluation_config_version:
                 raise RcaEvaluationError(
@@ -338,6 +368,7 @@ def compare_family(
             "other": item.other,
             "primary_artifact_id": primary["evaluation_artifact_id"],
             "other_artifact_id": other["evaluation_artifact_id"],
+            "method_verified": {"primary": primary_verified, "other": other_verified},
             **paired_methods(primary, other, evaluation, item.id),
         }
     if len(finals) != 1:

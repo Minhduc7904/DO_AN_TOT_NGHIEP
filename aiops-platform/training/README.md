@@ -165,7 +165,11 @@ uv run aiops-training evaluate-detection --dataset ../experiments/datasets/datas
   --split validation --runs-dir ../experiments/runs \
   --incidents '../experiments/runs/{run_id}/incidents.json' --out evaluations/<tên>.json
 # Run ngoài dataset (pilot): thay --dataset/--split bằng --run-id lặp lại
+# Incident dựng từ artifact khác export của runner (pipeline, artifact suy giảm E3): thêm
+#   --quality-reports '<thư mục phân tích>/{run_id}/<id>/telemetry/quality-report.json'
 ```
+
+Trạng thái chất lượng của run (`telemetry_quality_status`) mặc định lấy từ gate của run manifest (export của runner). Với `--quality-reports`, nó lấy từ quality report của chính artifact được phân tích (mục 8.2); thiếu report thì run bị loại `telemetry_quality_missing`, gate của runner vẫn ghi ở `runner_telemetry_quality_status`. Đường dẫn trong artifact ghi tương đối với `aiops-platform/training` khi file nằm trong repo.
 
 Module `src/aiops_training/evaluation/detection/`. Trong đường chấm, chỉ harness đọc `ground-truth.json`; ngoài gói `evaluation` chỉ gói `ground_truth` và lệnh `ground-truth`, `symptoms` của `cli.py` chạm tới file này (evaluation-protocol-v1 mục 3.3, có test kiểm). Mọi luật nằm trong [`configs/detection-evaluation-v1.json`](configs/detection-evaluation-v1.json) (`detection-evaluation.v1`):
 
@@ -407,7 +411,16 @@ uv run aiops-training evaluate-rca --detection-artifact evaluations/<detection>.
   --analyst-kind rca_engine --variant <analysis_variant_id> --out evaluations/<rca>.json
 # So sánh ghép cặp phương pháp chính với các phương pháp khác (cùng detection artifact, cùng run)
 uv run aiops-training compare-rca --primary evaluations/<engine>.json --others evaluations/<baseline>.json ... --out evaluations/<compare>.json
+# E3/E5: một phương pháp, artifact đầy đủ so với các biến thể (delta = biến thể − mốc)
+uv run aiops-training compare-variants --reference evaluations/<full>/<method>.json \
+  --variant rq4-trace-keep10=evaluations/<keep10>/<method>.json ... --out evaluations/<variants>.json
+# Họ giả thuyết khai báo trước (Holm xuyên họ), ví dụ E3 engine so với base-manual-auto
+uv run aiops-training compare-family --family e3-engine-vs-manual \
+  --artifact rq4-trace-keep10=<engine.json> --artifact rq4-trace-keep10=<manual.json> \
+  --artifact rq4-drop-t=<engine.json> --artifact rq4-drop-t=<manual.json> --out evaluations/<family>.json
 ```
+
+Điều kiện E3/E5, yếu tố được phép khác của từng điều kiện và họ giả thuyết nằm trong [`configs/rca-comparison-v1.json`](configs/rca-comparison-v1.json) (`rca-comparison.v1`, ghim vào freeze manifest tuần 19). `compare-variants` kiểm luật ghép cặp của protocol mục 13.3 (cùng ground truth, config, phương pháp; chỉ đúng một yếu tố khác) và từ chối biến thể telemetry có detection chấm bằng gate của runner thay vì `--quality-reports`.
 
 Theo evaluation-protocol-v1 mục 16, 18, 20.3, 20.6, 20.7 và catalogue case mục 5.2–5.3. Luật nằm trong [`configs/rca-evaluation-v1.json`](configs/rca-evaluation-v1.json) (`rca-evaluation.v1`); candidate set và thứ tự tie-break trong [`configs/service-candidates-v1.json`](configs/service-candidates-v1.json) (`service-candidates.v1`).
 

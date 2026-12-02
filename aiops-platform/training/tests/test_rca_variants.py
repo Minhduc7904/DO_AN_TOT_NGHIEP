@@ -417,3 +417,63 @@ def test_cli_compare_variants_and_family(tmp_path, capsys):
         == 2
     )
     assert "cần đúng một artifact" in capsys.readouterr().err
+
+
+def test_variant_without_any_prediction_is_all_miss(tmp_path, config, comparison):
+    """rq4-drop-m trên pilot C2: detector không ra incident nào, nên không phương pháp nào có
+    prediction và artifact không có `model`. Đó là kết quả hợp lệ (mọi run miss)."""
+    camp, full, _, _ = _setup(tmp_path)
+    none_matched = {run_id: None for run_id, _ in RUNS}
+    silent = camp.rca(
+        camp.detection("drop-m", matched=none_matched, source="artifact_quality_report"),
+        "drop-m",
+        {},
+    )
+    assert silent["model"] is None
+    entry = compare_variants(full, {"rq4-drop-m": silent}, config, comparison)["conditions"][
+        "rq4-drop-m"
+    ]
+    assert entry["method_verified"] is False
+    assert entry["delta"] == {"top1": -1.0, "top3": -1.0, "mrr": -1.0}
+    assert (entry["reference_only_top1"], entry["variant_only_top1"]) == (4, 0)
+    # Có prediction mà không có model: không xác định được phương pháp.
+    broken = copy.deepcopy(silent)
+    broken["runs"][0]["lineage"]["prediction_artifact_ref"] = {"sha256": "x"}
+    with pytest.raises(RcaEvaluationError, match="không có model"):
+        compare_variants(full, {"rq4-drop-m": broken}, config, comparison)
+
+    # Họ giả thuyết: điều kiện không có prediction khớp phương pháp theo analyst_kind.
+    detection = camp.detection("t-none", matched=none_matched, source="artifact_quality_report")
+    artifacts = {
+        "rq4-drop-t": [
+            camp.rca(detection, "e", {}),
+            camp.rca(
+                detection,
+                "m",
+                {},
+                model="base-manual-auto",
+                config_ref="base-manual-auto.v1#x",
+                kind="manual_baseline_auto",
+            ),
+        ]
+    }
+    keep10 = camp.detection("k-ok", source="artifact_quality_report")
+    artifacts["rq4-trace-keep10"] = [
+        camp.rca(keep10, "e2", {}),
+        camp.rca(
+            keep10,
+            "m2",
+            {},
+            model="base-manual-auto",
+            config_ref="base-manual-auto.v1#x",
+            kind="manual_baseline_auto",
+        ),
+    ]
+    result = compare_family("e3-engine-vs-manual", artifacts, config, comparison)
+    drop_t = result["hypotheses"]["e3-drop-t"]
+    assert drop_t["method_verified"] == {"primary": False, "other": False}
+    assert (drop_t["n_pairs"], drop_t["primary_only_top1"], drop_t["other_only_top1"]) == (4, 0, 0)
+    assert result["hypotheses"]["e3-trace-keep10"]["method_verified"] == {
+        "primary": True,
+        "other": True,
+    }

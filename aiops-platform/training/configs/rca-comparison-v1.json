@@ -78,18 +78,23 @@
       "description": "Giả thuyết E3 (overview tuần 19, quyết định 02/12/2026): khi quan sát thiếu, Top-1 end-to-end của RCA engine cao hơn base-manual-auto",
       "test": "McNemar exact hai phía trên Top-1 end-to-end cùng run, Holm trong họ; kèm bootstrap ghép cặp CI 95% của chênh lệch reciprocal rank (engine − base-manual-auto)",
       "alpha": 0.05,
+      "missing_predictions": "Artifact của một điều kiện không có prediction nào (detector không ra incident matched): khớp phương pháp theo analyst_kind, ghi method_verified = false; mọi run là miss",
       "hypotheses": [
         {
           "id": "e3-trace-keep10",
           "condition": "rq4-trace-keep10",
           "primary": "rca-engine",
-          "other": "base-manual-auto"
+          "other": "base-manual-auto",
+          "primary_analyst_kind": "rca_engine",
+          "other_analyst_kind": "manual_baseline_auto"
         },
         {
           "id": "e3-drop-t",
           "condition": "rq4-drop-t",
           "primary": "rca-engine",
-          "other": "base-manual-auto"
+          "other": "base-manual-auto",
+          "primary_analyst_kind": "rca_engine",
+          "other_analyst_kind": "manual_baseline_auto"
         }
       ]
     }
