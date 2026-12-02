@@ -3,7 +3,7 @@
 # Chỉ gọi lệnh `aiops-training` của analysis_code_commit với config đã freeze; không chọn gì trên test.
 #
 #   final-analysis.sh prepare  <runs-dir> <work> <run_id>... [--no-freeze-check]
-#   final-analysis.sh rca-runs <check-dataset.json>
+#   final-analysis.sh rca-runs <check-dataset.json> <dataset-v1.json>
 #   final-analysis.sh evaluate <work> <out> --rca-runs <file> (--e1-dataset <dataset.json> | --e1-runs <file>)
 #                              [--final-test] [--load-dir <dir>] [--no-freeze-check]
 #
@@ -29,9 +29,9 @@
 #     `evaluate-detection --run-id` từng điều kiện, `evaluate-rca` từng phương pháp, `compare-rca` (E2),
 #     `compare-variants` (E3 theo phương pháp, E5), `compare-family` (E3), chi phí E4.
 #   rca-runs: đọc output của `node aiops-platform/experiments/check-dataset.mjs
-#     aiops-platform/experiments/datasets/dataset-v1.json --runs-dir <runs>` (JSON), dừng khi có `errors`
-#     hoặc fault slot test có run mà không có dòng eligibility; in tập run ra stdout, slot bị loại kèm lý
-#     do ra stderr.
+#     aiops-platform/experiments/datasets/dataset-v1.json --runs-dir <runs>` (JSON) và chính dataset đó;
+#     dừng khi có `errors`, khi fault slot test có run mà không có artifact, hoặc khi tập rỗng; in tập run
+#     ra stdout, slot bị loại hoặc chưa có run kèm lý do ra stderr.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 training=$(cd "$here/../../training" && pwd)
@@ -105,11 +105,14 @@ prepare_run() {
   [[ $fault == True ]] || return 0
   local engine_inputs=(--telemetry "$full" --features "$features" --out-root "$work/e5")
   for c in "${e5_configs[@]}"; do
-    [[ -d "$work/e5/$c/$run" ]] && continue
+    # manifest.json ghi sau cùng: thiếu nghĩa là lần trước bị ngắt giữa chừng, chạy lại từ đầu.
+    [[ -f "$work/e5/$c/$run/manifest.json" ]] && continue
+    rm -rf "$work/e5/$c/$run"
     at rca-engine --incidents "$anomalies/incidents-fused.json" --anomalies "$anomalies/anomalies-fused.parquet" \
       "${engine_inputs[@]}" --config "$here/e5/rca-engine-$c-v1.json" "${engine_flags[@]}" --variant "$c" >/dev/null
   done
-  [[ -d "$work/e5/e5-detector-robust-z/$run" ]] && return 0
+  [[ -f "$work/e5/e5-detector-robust-z/$run/manifest.json" ]] && return 0
+  rm -rf "$work/e5/e5-detector-robust-z/$run"
   at rca-engine --incidents "$anomalies/incidents-robust_z.json" --anomalies "$anomalies/anomalies-robust_z.parquet" \
     "${engine_inputs[@]}" --config "$training/configs/rca-engine-dev-v1.json" "${engine_flags[@]}" \
     --variant e5-detector-robust-z >/dev/null
@@ -135,23 +138,30 @@ case "${1:-}" in
     for run in "$@"; do prepare_run "$runs" "$work" "$run"; log "prepare $run xong"; done
     ;;
   rca-runs)
-    python3 - "$2" <<'EOF'
+    python3 - "$2" "${3:?Cần dataset-v1.json}" <<'EOF'
 import json, sys
-report = json.load(open(sys.argv[1]))
+report, dataset = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
 if report.get("errors"):
     sys.exit("check-dataset có lỗi: " + "; ".join(report["errors"]))
-rows = {row["slot_id"]: row for row in report["eligibility"]}
-for row in report["eligibility"]:
-    if not row["slot_id"].startswith("test-c"):
-        continue
-    if row["eligible"] and row["trace_variants"] == "full":
-        print(row["run_id"])
-    else:
-        print(f"loại {row['slot_id']} ({row['run_id']}): eligible {row['eligible']}, trace {row['trace_variants']}, "
-              f"{row.get('violations') or row.get('trace_exclusions')}", file=sys.stderr)
 missing = [w for w in report.get("warnings", []) if "không có artifact" in w]
 if missing:
     sys.exit("run có trong manifest nhưng không có artifact trong --runs-dir: " + "; ".join(missing))
+rows = {row["slot_id"]: row for row in report["eligibility"]}
+selected = []
+for slot in dataset["slots"]:
+    if slot["split"] != "test" or slot.get("case") is None:
+        continue
+    row = rows.get(slot["slot_id"])
+    if not slot.get("run_id") or row is None:
+        print(f"slot thiếu {slot['slot_id']}: chưa có run đạt gate (bản đăng ký mục 5)", file=sys.stderr)
+    elif row["eligible"] and row["trace_variants"] == "full":
+        selected.append(row["run_id"])
+    else:
+        print(f"loại {row['slot_id']} ({row['run_id']}): eligible {row['eligible']}, trace {row['trace_variants']}, "
+              f"{row.get('violations') or row.get('trace_exclusions')}", file=sys.stderr)
+if not selected:
+    sys.exit("tập run RCA rỗng: kiểm dataset-v1.json và ledger của campaign đã có trong checkout chưa")
+print("\n".join(selected))
 EOF
     ;;
   evaluate)

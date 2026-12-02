@@ -31,4 +31,8 @@ node aiops-platform/experiments/freeze/freeze.mjs check --allow-test-runs --ledg
 - **sha256:** file ngoài Git vắng là cảnh báo, `--require-external` thì là lỗi.
 - **Ledger:** run `split: test` chỉ được có khi `--allow-test-runs`; khi đó mỗi run phải có `code_dirty` = false và `code_commit` = commit freeze.
 
+**Giới hạn:** `check` tin chính `freeze.mjs` đang chạy. Kiểm sau campaign bằng bản tại commit freeze để bản bị sửa không che lỗi: `git show <frozen>:aiops-platform/experiments/freeze/freeze.mjs > /tmp/freeze-frozen.mjs && node /tmp/freeze-frozen.mjs check --repo . --allow-test-runs --load-dir … --models-dir …` (chạy ở gốc repo). Output so sánh (`compare/*.json`) và `e4-engine.json` không ghi commit; kiểm lại bằng cách chạy lại các lệnh `compare-*` của `final-analysis.sh` tại commit freeze trên các artifact `rca/*.json` (có `lineage.analysis_code_commit`).
+
+**Phân tích (task-06):** checkout merge commit freeze, chép `dataset-v1.json` và `ledger.jsonl` của campaign (bản trên `main` sau task-05) vào working tree, rồi chạy `final-analysis.sh` theo bản đăng ký trước mục 1.3.
+
 Sau `frozen_at` không sửa file trong manifest; thay đổi bắt buộc thành phiên bản mới kèm lý do (protocol mục 6.3, 6.4).

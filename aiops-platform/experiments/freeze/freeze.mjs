@@ -432,7 +432,15 @@ export function checkFreeze({ manifest, io, rev = 'HEAD', requireExternal = fals
   if (added) {
     const [hashes, time] = added.split('|');
     const [commit, ...parents] = hashes.split(' ');
-    if (parents.length >= 2) frozen = { commit, time };
+    if (parents.length >= 2) {
+      frozen = { commit, time };
+      try {
+        io.git(['merge-base', '--is-ancestor', commit, 'HEAD']);
+      } catch {
+        errors.push(`commit freeze ${commit.slice(0, 7)} (từ --rev ${rev}) không phải tổ tiên của HEAD`);
+        return { errors, warnings, frozen_at: frozen, test_runs: 0 };
+      }
+    }
     else warnings.push(`manifest vào ${commit.slice(0, 7)} không qua merge commit: chưa có frozen_at (PR freeze phải merge bằng merge commit)`);
   }
   if (frozen) {
@@ -572,15 +580,22 @@ function main(argv) {
     args: argv,
     allowPositionals: true,
     options: {
-      'load-dir': { type: 'string', default: join(REPO_ROOT, 'aiops-platform/load') },
-      'models-dir': { type: 'string', default: join(REPO_ROOT, 'aiops-platform/training/models') },
+      'load-dir': { type: 'string' },
+      'models-dir': { type: 'string' },
       'require-external': { type: 'boolean', default: false },
       'allow-test-runs': { type: 'boolean', default: false },
       rev: { type: 'string', default: 'HEAD' },
-      ledger: { type: 'string', default: join(REPO_ROOT, `${E}ledger.jsonl`) },
+      ledger: { type: 'string' },
+      repo: { type: 'string', default: REPO_ROOT },
     },
   });
-  const io = repoIo({ loadDir: resolve(values['load-dir']), modelsDir: resolve(values['models-dir']) });
+  // `--repo`: repo được kiểm (mặc định repo chứa script); dùng khi chạy bản freeze.mjs lấy từ commit freeze.
+  const root = resolve(values.repo);
+  const io = repoIo({
+    root,
+    loadDir: resolve(values['load-dir'] ?? join(root, 'aiops-platform/load')),
+    modelsDir: resolve(values['models-dir'] ?? join(root, 'aiops-platform/training/models')),
+  });
   const command = positionals[0];
   if (command === 'build') {
     const manifest = buildFreeze({ io });
@@ -590,7 +605,7 @@ function main(argv) {
   }
   if (command === 'check') {
     const manifest = JSON.parse(io.read(MANIFEST_PATH).toString('utf8'));
-    const ledgerPath = resolve(values.ledger);
+    const ledgerPath = values.ledger ? resolve(values.ledger) : join(root, `${E}ledger.jsonl`);
     const ledger = existsSync(ledgerPath)
       ? readFileSync(ledgerPath, 'utf8')
           .split('\n')
