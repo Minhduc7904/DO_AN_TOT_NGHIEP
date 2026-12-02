@@ -822,3 +822,134 @@ def test_unknown_split_is_refused_without_final_test(campaign):
         _api(campaign, [_slot(campaign, "pilot-x")])
     artifact = _api(campaign, [_slot(campaign, "pilot-x")], final_test=True)
     assert artifact["summary"]["eligible_run_ids"] == ["pilot-x"]
+
+
+# --- Trạng thái chất lượng của artifact được phân tích, đường dẫn tương đối (task-01 tuần 19) ---
+
+
+def _quality_report(path: Path, run_id: str, status: str, degradation: dict | None = None) -> None:
+    report = {
+        "run_id": run_id,
+        "artifact_id": f"{run_id}--raw",
+        "variant_kind": "degraded" if degradation else "full",
+        "overall_status": status,
+        "reasons": ["truncated_modality:traces"],
+    }
+    if degradation:
+        report["degradation"] = degradation
+    write_json(path, report)
+
+
+def test_quality_status_from_analyzed_artifact_report(campaign, tmp_path):
+    reports = tmp_path / "reports"
+    template = str(reports / "{run_id}" / "quality-report.json")
+    # Runner ghi partial cho v-c2, fail cho v-quality-fail; artifact được phân tích nói khác.
+    _quality_report(reports / "v-c2" / "quality-report.json", "v-c2", "pass")
+    _quality_report(reports / "v-quality-fail" / "quality-report.json", "v-quality-fail", "pass")
+    _quality_report(reports / "v-healthy-nm" / "quality-report.json", "v-healthy-nm", "fail")
+    _quality_report(reports / "v-healthy-spike" / "quality-report.json", "v-healthy-spike", "pass")
+    artifact = run_harness(campaign, quality_reports_template=template)
+    rows = {row["run_id"]: row for row in artifact["runs"]}
+    c2 = rows["v-c2"]
+    assert (
+        c2["telemetry_quality_status"],
+        c2["telemetry_quality_source"],
+        c2["runner_telemetry_quality_status"],
+    ) == ("pass", "artifact_quality_report", "partial")
+    report_path = reports / "v-c2" / "quality-report.json"
+    assert (
+        c2["lineage"]["quality_report_ref"]["sha256"]
+        == hashlib.sha256(report_path.read_bytes()).hexdigest()
+    )
+    assert c2["telemetry_artifact"] == {
+        "artifact_id": "v-c2--raw",
+        "variant_kind": "full",
+        "analysis_variant_id": None,
+        "source_artifact_id": None,
+        "quality_reasons": ["truncated_modality:traces"],
+        "other_reasons": None,
+    }
+    # Gate của runner fail nhưng artifact được phân tích pass: chấm theo artifact.
+    assert rows["v-quality-fail"]["inclusion_status"] == "eligible"
+    assert rows["v-healthy-nm"]["exclusion_reasons"] == ["telemetry_quality_fail"]
+    # Không có quality report của artifact: không lùi về gate của runner.
+    assert rows["v-c3"]["exclusion_reasons"] == ["telemetry_quality_missing"]
+    assert artifact["summary"]["telemetry_quality_source"] == "artifact_quality_report"
+
+    default = run_harness(campaign)
+    row = next(row for row in default["runs"] if row["run_id"] == "v-c2")
+    assert (row["telemetry_quality_status"], row["telemetry_quality_source"]) == (
+        "partial",
+        "run_manifest",
+    )
+    assert "quality_report_ref" not in row["lineage"]
+    assert row["telemetry_artifact"] is None
+    assert default["summary"]["telemetry_quality_source"] == "run_manifest"
+    # Cùng đầu vào nhưng khác nguồn trạng thái chất lượng thì khác id (inclusion có thể khác).
+    empty = run_harness(campaign, quality_reports_template=str(tmp_path / "none" / "{run_id}.json"))
+    assert empty["evaluation_artifact_id"] != default["evaluation_artifact_id"]
+
+    degradation = {
+        "analysis_variant_id": "rq4-trace-keep10",
+        "source_artifact_id": "v-c2--raw",
+        "other_reasons": ["truncated_modality:traces"],
+    }
+    _quality_report(report_path, "v-c2", "partial", degradation)
+    degraded = run_harness(campaign, quality_reports_template=template)
+    identity = next(r for r in degraded["runs"] if r["run_id"] == "v-c2")["telemetry_artifact"]
+    assert (identity["analysis_variant_id"], identity["source_artifact_id"]) == (
+        "rq4-trace-keep10",
+        "v-c2--raw",
+    )
+
+    _quality_report(reports / "v-c2" / "quality-report.json", "other-run", "pass")
+    with pytest.raises(EvaluationError, match="không phải quality report"):
+        run_harness(campaign, quality_reports_template=template)
+    with pytest.raises(EvaluationError, match="quality report"):
+        run_harness(campaign, quality_reports_template=str(reports / "quality.json"))
+
+
+def test_cli_quality_reports_flag(campaign, tmp_path):
+    reports = tmp_path / "reports"
+    for run_id in ("v-c2", "v-c3", "v-healthy-nm", "v-healthy-spike", "v-quality-fail"):
+        _quality_report(reports / run_id / "quality-report.json", run_id, "pass")
+    out = tmp_path / "artifact.json"
+    code = main(
+        [
+            "evaluate-detection",
+            "--dataset",
+            str(campaign["dataset_path"]),
+            "--split",
+            "validation",
+            "--runs-dir",
+            str(campaign["runs"]),
+            "--incidents",
+            str(campaign["runs"] / "{run_id}" / "incidents.json"),
+            "--quality-reports",
+            str(reports / "{run_id}" / "quality-report.json"),
+            "--load-dir",
+            str(campaign["load"]),
+            "--out",
+            str(out),
+            "--no-bootstrap",
+            "--allow-dirty",
+            "--allow-missing-peak",
+        ]
+    )
+    assert code == 0
+    artifact = json.loads(out.read_text(encoding="utf-8"))
+    assert artifact["summary"]["telemetry_quality_source"] == "artifact_quality_report"
+
+
+def test_artifact_paths_are_relative_inside_repo(campaign):
+    from aiops_training.evaluation.detection.config import REPO_ROOT, portable_path
+
+    artifact = run_harness(campaign)
+    lineage = artifact["lineage"]
+    assert lineage["evaluation_config"]["path"] == "configs/detection-evaluation-v1.json"
+    assert not Path(lineage["candidates_config"]["path"]).is_absolute()
+    assert portable_path(REPO_ROOT / "aiops-platform" / "experiments" / "runs" / "r1") == (
+        "../experiments/runs/r1"
+    )
+    # Ngoài repo (thư mục tạm của test) thì giữ nguyên.
+    assert Path(lineage["dataset_manifest"]["path"]).is_absolute()

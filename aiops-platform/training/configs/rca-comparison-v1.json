@@ -1,0 +1,123 @@
+{
+  "rca_comparison_config_version": "rca-comparison.v1",
+  "declared_at": "2026-12-02",
+  "status": "Khai báo ở task-01 tuần 19, trước freeze; task-04 ghim vào freeze manifest (sửa trước frozen_at thì bump version). Không chọn gì trên test",
+  "source": "docs/processed/architecture/evaluation-protocol-v1.md mục 10–13, 20.7",
+  "evaluation_config_version": "rca-evaluation.v1",
+  "statistics": "Dùng bootstrap (percentile, resamples, seed, confidence, phân tầng theo case) và McNemar exact hai phía của rca-evaluation.v1; CI và p chỉ tính khi final_test, ngoài split test chỉ báo số đếm",
+  "reference_condition": "rq4-full",
+  "conditions": {
+    "rq4-trace-keep50": {
+      "factor": "telemetry",
+      "protocol": "mục 13.1",
+      "meaning": "degradation.v1 trace_keep, keep_ratio 0.50"
+    },
+    "rq4-trace-keep10": {
+      "factor": "telemetry",
+      "protocol": "mục 13.1",
+      "meaning": "degradation.v1 trace_keep, keep_ratio 0.10"
+    },
+    "rq4-log-no-trace-id": {
+      "factor": "telemetry",
+      "protocol": "mục 13.1",
+      "meaning": "degradation.v1 log_trace_context_drop"
+    },
+    "rq4-drop-m": {
+      "factor": "telemetry",
+      "protocol": "mục 13.1",
+      "meaning": "degradation.v1 modality_drop M"
+    },
+    "rq4-drop-t": {
+      "factor": "telemetry",
+      "protocol": "mục 13.1",
+      "meaning": "degradation.v1 modality_drop T"
+    },
+    "rq4-drop-l": {
+      "factor": "telemetry",
+      "protocol": "mục 13.1",
+      "meaning": "degradation.v1 modality_drop L"
+    },
+    "e5-evidence-m": {
+      "factor": "rca_config",
+      "protocol": "mục 10.1",
+      "meaning": "Engine chỉ dùng evidence metric (ablation.modalities = metrics) trên artifact đầy đủ"
+    },
+    "e5-evidence-mt": {
+      "factor": "rca_config",
+      "protocol": "mục 10.1",
+      "meaning": "Engine bỏ evidence log (ablation.modalities = metrics, traces)"
+    },
+    "e5-no-graph": {
+      "factor": "rca_config",
+      "protocol": "mục 11",
+      "meaning": "Engine tắt graph (ablation.graph = false)"
+    },
+    "e5-no-temporal": {
+      "factor": "rca_config",
+      "protocol": "mục 12",
+      "meaning": "Engine tắt temporal (ablation.temporal = false)"
+    },
+    "e5-detector-robust-z": {
+      "factor": "detector",
+      "protocol": "mục 10.1 (E5)",
+      "meaning": "Thay detector fused bằng robust_z của detector-e1.v1; cùng feature, cùng incident rule"
+    }
+  },
+  "factors": {
+    "telemetry": "Chỉ artifact telemetry khác (mục 13.3): cùng model.config_ref, cùng detector và incident config; detection của biến thể phải chấm với quality report của chính artifact suy giảm (evaluate-detection --quality-reports)",
+    "rca_config": "Chỉ cấu hình RCA khác: cùng detection artifact, cùng model.name, model.config_ref phải khác",
+    "detector": "Chỉ detector khác: cùng model.config_ref và incident config, detector hoặc detector config khác"
+  },
+  "pairing": {
+    "unit": "Eligible fault run của artifact mốc (rq4-full); run đó phải có trong artifact biến thể với cùng ground truth (sha256); cùng split, dataset_id, evaluation config (sha256 khớp --config), candidate set, detection evaluation config, window và step",
+    "end_to_end": "Phía biến thể là miss Top-1/Top-3 và reciprocal rank 0 khi không có incident matched, không có output, insufficient_evidence, diagnostic_only, hoặc (chỉ điều kiện telemetry) bị loại vì telemetry_quality_fail mà lý do ngoài suy giảm (degradation.other_reasons) đều đã có ở artifact đầy đủ (mục 13.5, 8.3)",
+    "errors": "Run vắng, bị loại vì lý do khác, có incident matched mà không prediction nào, nhãn điều kiện khác analysis_variant_id của artifact, artifact suy giảm không dẫn xuất từ artifact của mốc: dừng, không ghép cặp (mục 18.6)",
+    "telemetry_identity": "Điều kiện telemetry: detection của cả mốc lẫn biến thể chấm với evaluate-detection --quality-reports; danh tính artifact (artifact_id, analysis_variant_id, source_artifact_id) đọc từ quality report",
+    "delta": "variant − reference cho Top-1, Top-3, MRR end-to-end; kèm từng cặp (mục 20.5), rca_coverage và Average Rank conditional của từng bên",
+    "holm": "Họ Holm của compare-variants là đúng một họ trong variant_families; tập --variant phải khớp họ đó"
+  },
+  "variant_families": {
+    "e3-telemetry": [
+      "rq4-trace-keep50",
+      "rq4-trace-keep10",
+      "rq4-log-no-trace-id",
+      "rq4-drop-m",
+      "rq4-drop-t",
+      "rq4-drop-l"
+    ],
+    "e5-ablation": [
+      "e5-evidence-m",
+      "e5-evidence-mt",
+      "e5-no-graph",
+      "e5-no-temporal",
+      "e5-detector-robust-z"
+    ]
+  },
+  "families": {
+    "e3-engine-vs-manual": {
+      "description": "Giả thuyết E3 (overview tuần 19, quyết định 02/12/2026): khi quan sát thiếu, Top-1 end-to-end của RCA engine cao hơn base-manual-auto",
+      "test": "McNemar exact hai phía trên Top-1 end-to-end cùng run, Holm trong họ; kèm bootstrap ghép cặp CI 95% của chênh lệch reciprocal rank (engine − base-manual-auto)",
+      "alpha": 0.05,
+      "missing_predictions": "Artifact của một điều kiện không có prediction nào (detector không ra incident matched): khớp phương pháp theo analyst_kind, ghi method_verified = false; mọi run là miss",
+      "hypotheses": [
+        {
+          "id": "e3-trace-keep10",
+          "condition": "rq4-trace-keep10",
+          "primary": "rca-engine",
+          "other": "base-manual-auto",
+          "primary_analyst_kind": "rca_engine",
+          "other_analyst_kind": "manual_baseline_auto"
+        },
+        {
+          "id": "e3-drop-t",
+          "condition": "rq4-drop-t",
+          "primary": "rca-engine",
+          "other": "base-manual-auto",
+          "primary_analyst_kind": "rca_engine",
+          "other_analyst_kind": "manual_baseline_auto"
+        }
+      ]
+    }
+  },
+  "detection_delta": "Delta phát hiện (P/R/F1/Delay, mục 13.5) đọc từ summary của detection artifact từng điều kiện; không có kiểm định ghép cặp cho phát hiện ở rca-comparison.v1"
+}

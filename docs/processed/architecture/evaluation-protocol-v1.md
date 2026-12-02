@@ -1220,6 +1220,12 @@ Với Detection Delay/Average Rank/runtime khi `lower is better`, vẫn giữ c�
 
 Không tạo robustness composite score.
 
+**Cài đặt ghép cặp (task-01 tuần 19).** Lệnh `compare-variants` (mục 20.7) kiểm luật ghép cặp mục 13.3 trên RCA evaluation artifact:
+- cùng split, `dataset_id`, ground truth từng run (sha256), evaluation config (sha256, phải trùng `--config` để seed bootstrap đúng), candidate set, detection evaluation config, window và step; cùng phương pháp, `model.config_ref`, detector và incident config; detection artifact khác mốc và khác nhau giữa các điều kiện;
+- detection của **cả mốc lẫn biến thể** chấm bằng `evaluate-detection --quality-reports <…/quality-report.json>`, để trạng thái chất lượng là của chính artifact được phân tích (mục 8.2); danh tính artifact đọc từ quality report: `analysis_variant_id` của biến thể phải bằng tên điều kiện và `source_artifact_id` phải là artifact của mốc;
+- phía biến thể là miss (vẫn ở mẫu số) khi không có incident matched, không có output, `insufficient_evidence`, `diagnostic_only`, hoặc bị loại vì `telemetry_quality_fail` mà lý do ngoài suy giảm (`degradation.other_reasons`) đều đã có ở bản đầy đủ; trạng thái từng cặp ghi ở `pairs[].variant_status`;
+- dừng, không ghép cặp, khi run của mốc vắng ở biến thể, run bị loại vì lý do khác (mục 8.3, 18.6), hoặc có incident matched mà không có prediction nào (ví dụ sai thư mục kết quả). Artifact không có `model` chỉ được nhận khi không run nào có incident matched (mọi phương pháp miss như nhau), ghi `method_verified` = false.
+
 ---
 
 ## 14. RQ5 — Engineering trade-off protocol
@@ -1827,6 +1833,13 @@ Mẫu nhỏ (16 incident test ở sàn `4 × 4`) nên mọi chỉ số chính đ
 | E7 (n ≥ 6; E7 đã ra khỏi kế hoạch, mục 15.3) | Wilcoxon signed-rank ghép cặp theo người cho thời gian và số artifact giữa A và B, kèm effect size (rank-biserial) và bootstrap CI 95%; n < 6 chỉ mô tả |
 
 Random và xếp hạng hằng luôn được báo cạnh kết quả (mục 18.4). Với 16 cặp, McNemar exact chỉ phát hiện được khác biệt lớn; điều này được nêu như giới hạn của mẫu, không phải lý do để bỏ kiểm định.
+
+> **Cài đặt (task-01 tuần 19, trước freeze).** Mọi phép tính ở bảng trên nằm trong `aiops_training.evaluation.rca` (`stats.py`), chỉ chạy khi `final_test`; ngoài split test lệnh chỉ báo số đếm.
+> - `compare-rca`: engine so với từng baseline trên cùng detection artifact (E2), Holm trong một lần gọi.
+> - `compare-variants` (config `configs/rca-comparison-v1.json`, `rca-comparison.v1`): một phương pháp, artifact đầy đủ so với **đúng một họ biến thể khai báo trước** (`e3-telemetry`: 6 điều kiện mục 13.1; `e5-ablation`: 5 điều kiện); delta = biến thể − mốc cho Top-1, Top-3, MRR end-to-end, kèm từng cặp (mục 20.5), `rca_coverage` và Average Rank conditional của từng bên; cặp bất đồng, McNemar exact, bootstrap ghép cặp CI 95% của delta, Holm xuyên cả họ (không phải tập điều kiện chọn khi chạy).
+> - `compare-family`: họ giả thuyết khai báo trong config (hiện có `e3-engine-vs-manual`: engine so với `base-manual-auto` ở `rq4-trace-keep10` và `rq4-drop-t`), mỗi giả thuyết so hai phương pháp trên cùng detection artifact của điều kiện, Holm xuyên cả họ.
+> - McNemar exact là hai phía. Với Holm m = 2, giả thuyết có p nhỏ nhất phải có p thô < 0,025: khi mọi cặp bất đồng cùng chiều cần ít nhất 7 cặp (6 cặp cho p = 0,031); có cặp ngược chiều thì cần nhiều hơn (ví dụ 8 và 1 cho p ≈ 0,039). Giả thuyết còn lại so với 0,05 khi giả thuyết đầu đã đạt. Kiểm bằng test `test_minimum_detectable_effect_of_e3_family`.
+> - Delta phát hiện (P/R/F1/Delay, mục 13.5) đọc từ summary của detection artifact từng điều kiện; `rca-comparison.v1` không có kiểm định ghép cặp cho phát hiện.
 
 ---
 

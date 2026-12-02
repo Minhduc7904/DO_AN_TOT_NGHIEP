@@ -20,7 +20,13 @@ from pathlib import Path
 from typing import Any
 
 from .bootstrap import bootstrap_ci
-from .config import TRAINING_ROOT, EvaluationConfig, late_tolerance_seconds, load_candidates
+from .config import (
+    TRAINING_ROOT,
+    EvaluationConfig,
+    late_tolerance_seconds,
+    load_candidates,
+    portable_path,
+)
 from .matching import OUTSIDE_INTERVAL, Interval, RunDetection, evaluate_run
 from .metrics import RunUnit, summarize
 from .peak import PeakPlanError, load_plan_peak
@@ -30,6 +36,10 @@ ARTIFACT_SCHEMA = "detection-evaluation-artifact.v1"
 GROUND_TRUTH_FILE = "ground-truth.json"
 RUN_MANIFEST_FILE = "run-manifest.json"
 TEST_SPLIT = "test"
+#: Nguồn của `telemetry_quality_status`: gate của run manifest (bản export của runner) hoặc
+#: quality report của chính artifact được phân tích (mục 8.2, variant-aware gate).
+QUALITY_FROM_RUN_MANIFEST = "run_manifest"
+QUALITY_FROM_ARTIFACT = "artifact_quality_report"
 #: Đường dẫn (tương đối với `aiops-platform/training`) quyết định kết quả chấm; có thay đổi chưa
 #: commit ở đây thì commit ghi trong artifact không mô tả đúng code đã chạy.
 CODE_PATHSPEC = ("src", "configs", "pyproject.toml", "uv.lock")
@@ -119,7 +129,7 @@ def _read_json(path: Path) -> dict[str, Any] | None:
 
 
 def _file_ref(path: Path) -> dict[str, str]:
-    return {"path": str(path), "sha256": sha256_file(path)}
+    return {"path": portable_path(path), "sha256": sha256_file(path)}
 
 
 _COMBINATION_KEYS = (
@@ -162,6 +172,7 @@ def _run_row(
     lineage: dict[str, Any],
     truth: RunTruth | None,
     peak: dict[str, Any] | None = None,
+    telemetry_artifact: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     row: dict[str, Any] = {
         "run_id": slot.run_id,
@@ -178,6 +189,9 @@ def _run_row(
         "exclusion_reasons": reasons,
         "execution_status": gates.get("execution"),
         "telemetry_quality_status": gates.get("data_quality"),
+        "telemetry_quality_source": gates.get("data_quality_source"),
+        "runner_telemetry_quality_status": gates.get("runner_data_quality"),
+        "telemetry_artifact": telemetry_artifact,
         "ground_truth_run_status": gates.get("ground_truth"),
     }
     if detection is not None:
@@ -254,8 +268,14 @@ def _prepare(
     config: EvaluationConfig,
     split: str | None,
     final_test: bool,
+    quality_reports_template: str | None = None,
 ) -> dict[str, Any]:
-    """Đọc run manifest, ground truth, incident record của một slot và ghi lý do loại."""
+    """Đọc run manifest, ground truth, incident record của một slot và ghi lý do loại.
+
+    `quality_reports_template` (có `{run_id}`): trạng thái chất lượng lấy từ quality report của
+    artifact được phân tích (export của pipeline, artifact suy giảm) thay cho gate của run manifest;
+    gate của runner vẫn ghi lại ở `runner_telemetry_quality_status`.
+    """
     reasons: list[str] = []
     entry: dict[str, Any] = {"slot": slot, "reasons": reasons, "gates": {}, "lineage": {}}
     gates, lineage = entry["gates"], entry["lineage"]
@@ -279,7 +299,31 @@ def _prepare(
     entry["run_manifest"] = run_manifest
     manifest_gates = run_manifest.get("gates") or {}
     gates["execution"] = (manifest_gates.get("execution") or {}).get("result")
+    gates["runner_data_quality"] = manifest_gates.get("data_quality")
     gates["data_quality"] = manifest_gates.get("data_quality")
+    gates["data_quality_source"] = QUALITY_FROM_RUN_MANIFEST
+    if quality_reports_template is not None:
+        gates["data_quality_source"] = QUALITY_FROM_ARTIFACT
+        gates["data_quality"] = None
+        report_path = Path(quality_reports_template.format(run_id=slot.run_id))
+        report = _read_json(report_path)
+        if report is not None:
+            if not isinstance(report, dict) or report.get("run_id") != slot.run_id:
+                raise EvaluationError(
+                    f"{report_path}: không phải quality report của run {slot.run_id!r}"
+                )
+            lineage["quality_report_ref"] = _file_ref(report_path)
+            gates["data_quality"] = report.get("overall_status")
+            degradation = report.get("degradation") or {}
+            # Danh tính artifact được phân tích: để so biến thể kiểm đúng điều kiện và đúng nguồn.
+            entry["telemetry_artifact"] = {
+                "artifact_id": report.get("artifact_id"),
+                "variant_kind": report.get("variant_kind"),
+                "analysis_variant_id": degradation.get("analysis_variant_id"),
+                "source_artifact_id": degradation.get("source_artifact_id"),
+                "quality_reasons": list(report.get("reasons") or []),
+                "other_reasons": degradation.get("other_reasons"),
+            }
     if gates["execution"] != "pass":
         reasons.append("execution_gate_failed")
     if gates["data_quality"] not in config.accepted_quality_statuses:
@@ -351,6 +395,7 @@ def evaluate_detection(
     config: EvaluationConfig,
     config_path: Path,
     load_dir: Path,
+    quality_reports_template: str | None = None,
     dataset: dict[str, Any] | None = None,
     dataset_path: Path | None = None,
     split: str | None = None,
@@ -362,6 +407,8 @@ def evaluate_detection(
 ) -> dict[str, Any]:
     if "{run_id}" not in incidents_template:
         raise EvaluationError("Mẫu đường dẫn incident record phải chứa {run_id}")
+    if quality_reports_template is not None and "{run_id}" not in quality_reports_template:
+        raise EvaluationError("Mẫu đường dẫn quality report phải chứa {run_id}")
     _guard_test_split(None, split, final_test)
     code = code if code is not None else code_provenance()
     # dirty None (không gọi được git) coi như dirty: không chứng minh được code đã commit.
@@ -381,6 +428,7 @@ def evaluate_detection(
             config=config,
             split=split,
             final_test=final_test,
+            quality_reports_template=quality_reports_template,
         )
         for slot in slots
     ]
@@ -448,6 +496,7 @@ def evaluate_detection(
                 lineage=entry["lineage"],
                 truth=truth,
                 peak=peak_status,
+                telemetry_artifact=entry.get("telemetry_artifact"),
             )
         )
 
@@ -467,6 +516,9 @@ def evaluate_detection(
     summary["eligible_run_ids"] = sorted(row["run_id"] for row in eligible)
     summary["included_by_quality"] = dict(
         sorted(Counter(str(row["telemetry_quality_status"]) for row in eligible).items())
+    )
+    summary["telemetry_quality_source"] = (
+        QUALITY_FROM_ARTIFACT if quality_reports_template is not None else QUALITY_FROM_RUN_MANIFEST
     )
     summary["excluded_count"] = sum(1 for row in rows if row["exclusion_reasons"])
     summary["excluded_by_reason"] = {k: sorted(v) for k, v in sorted(excluded.items())}
@@ -502,6 +554,7 @@ def evaluate_detection(
             "dataset": lineage["dataset_manifest"]["sha256"] if dataset_path else None,
             "code": code.get("commit"),
             "final_test": final_test,
+            "quality_source": summary["telemetry_quality_source"],
             "runs": [
                 {
                     "run_id": row["run_id"],

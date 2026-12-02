@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_finish-evaluation-harness-before-freeze` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -67,12 +67,22 @@ Freeze manifest ghim commit phân tích ([evaluation-protocol-v1](../../../archi
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#135](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/135).
+- Kết quả review: Chờ review. Đã review bằng agent riêng; 3 must-fix, 7 should-fix và các nit đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 02/12/2026 — cài xong, chờ review:
+  - Đường dẫn tương đối: `portable_path` (đường dẫn trong repo ghi tương đối với `aiops-platform/training`, ngoài repo giữ nguyên), áp cho mọi ref của detection và RCA artifact.
+  - `evaluate-detection --quality-reports`: trạng thái chất lượng lấy từ quality report của artifact được phân tích; thiếu report thì `telemetry_quality_missing`; gate của runner ghi ở `runner_telemetry_quality_status`. Mặc định giữ hành vi cũ.
+  - `compare-variants`, `compare-family` (module `evaluation/rca/variants.py`, config `configs/rca-comparison-v1.json` `rca-comparison.v1`: điều kiện E3/E5, họ biến thể `e3-telemetry`, `e5-ablation` làm họ Holm, họ giả thuyết `e3-engine-vs-manual`); `paired_methods` tách từ `compare-rca` để dùng chung.
+  - Review bằng agent riêng: 3 must-fix (biến thể có incident matched mà không prediction bị tính miss; run vắng bị tính miss; mọi lý do loại bị tính miss), 7 should-fix (nhãn điều kiện, họ Holm khai báo trước, nguồn quality của mốc, id artifact, dữ liệu từng cặp, kiểm luật 13.3 đủ, test) và các nit đã sửa (`3f67fc3`).
+  - Bằng chứng DoD:
+    - hồi quy: chấm lại validation (`fused-equal-q0.999`, engine `r1`, `r2`) cho `summary` và `runs` phát hiện, `summary`, `references`, `statistics`, `runs` RCA trùng bản đã commit (bỏ qua trường đường dẫn và trường mới);
+    - chạy thử E3 trên `pilot-c2-normal-mixed-s23-20261120t075709z`: 4 phương pháp × 6 biến thể, 48/48 bước thoát 0 trên commit sạch `3f67fc3` (sau review) ([kết quả](../../../../../aiops-platform/training/evaluations/e3-pilot-dryrun-v1/README.md)); lần chạy đầu bắt được lỗi `compare-variants` dừng khi biến thể không có prediction nào (`rq4-drop-m`), đã sửa (`0cbe6c5`);
+    - test: `tests/test_rca_variants.py` (nhánh thống kê với `final_test`, luật ghép cặp, ba loại yếu tố, miss end-to-end, `insufficient_evidence`, họ Holm, mức tối thiểu 7 cặp bất đồng), test mới ở `tests/test_detection_harness.py`; toàn bộ test gói training đạt.
+- Ghi chú/tồn đọng:
+  - Quan sát trên pilot C2 cho task-04 công bố: `rq4-drop-m` làm detector không ra incident (mọi phương pháp miss); `base-manual-auto` vẫn đúng ở `rq4-trace-keep10` và `rq4-drop-t` (lùi về dashboard p95).
+  - Artifact đã chấm trước task này vẫn giữ đường dẫn tuyệt đối; không chấm lại (sha256 không đổi). `lineage.dataset_manifest.path` trong `detector-e1-v1.json` (config đã freeze) không sửa, task-04 ghi.
