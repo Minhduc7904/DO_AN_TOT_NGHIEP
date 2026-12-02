@@ -1,0 +1,66 @@
+# Task tuần: Soát thành phần lan truyền P của engine ở C6
+
+## Thông tin chung
+
+| Trường | Nội dung |
+| --- | --- |
+| Mã task | `task-02_audit-engine-propagation-on-c6` |
+| Tuần | `week-19_2026-12-06_to_2026-12-12` |
+| Trạng thái | Đã giao |
+| Người phụ trách | Bách |
+| Collaborator | Không có |
+| Ưu tiên | Cao |
+| Hạn dự kiến | 05/12/2026 |
+| Nhánh thực hiện | `fix/week-19/task-02-audit-engine-propagation-on-c6` |
+
+## Yêu cầu và phạm vi
+
+### Cần thực hiện
+
+Ở run demo `demo-c6-normal-mixed-s41-20261201`, `identity` có P = 0 và `propagation_path` rỗng, trong khi ở validation C6 P = 1 ([rca-mvp-pilot-report-v1](../../../architecture/rca-mvp-pilot-report-v1.md) mục 4.2). Engine vẫn xếp đúng nhờ A, T, E, V. Freeze manifest ghim code phân tích, nên phải biết đây là lỗi cài đặt hay hành vi đúng thiết kế **trước** `frozen_at`:
+
+- Tái hiện trên artifact của run demo (kết quả ở `evaluations/m4-demo-v1/`; export Parquet nằm ngoài Git, trong clone sạch của task-08 tuần 18 trên máy chạy): dựng graph, in cạnh tới/từ `identity` trong cửa sổ incident, giá trị từng bước của P (cạnh, `edge_type_prior`, `max_path_length`, triệu chứng hạ nguồn, `temporal_consistency`).
+- So với validation C6 và với định nghĩa P ở [analysis-anomaly-rca-blueprint-v1](../../../architecture/analysis-anomaly-rca-blueprint-v1.md) mục 12.5 và code của task-01 tuần 18.
+- Kết luận một trong hai:
+  - **Lỗi cài đặt** (code làm khác blueprint/contract, ví dụ graph bỏ node đang im lặng): sửa, thêm test tái hiện, bump version code/config engine theo luật version, chấm lại validation với **đúng** `rca-candidates.v2` (không mở rộng không gian chọn), ghi vào ledger chấm validation; báo cáo nếu lựa chọn thay đổi.
+  - **Đúng thiết kế** (ví dụ cửa sổ graph không có trace nào tới `identity` vì runtime bị pause): ghi giải thích vào báo cáo chọn engine trên validation và pilot report, không sửa code.
+
+### Không thực hiện
+
+- Nhánh `fix/` đặt theo trường hợp có lỗi; nếu kết luận "đúng thiết kế" thì PR chỉ có tài liệu, giữ tên nhánh.
+- Không đổi công thức, trọng số, `edge_type_prior`, ngưỡng hay luật của engine để cải thiện kết quả; không thêm luật riêng cho C6.
+- Không dùng kết quả demo làm căn cứ chọn config.
+
+## Đầu vào và phụ thuộc
+
+- Tài liệu/task cần có trước: task-01, task-05 tuần 18 (thành phần điểm, engine đã freeze `rca-engine.v1`), artifact run demo (task-08 tuần 18).
+- Người hoặc phần việc cần phối hợp: kết luận của task này vào freeze manifest (task-04).
+- Rủi ro/giả định: nếu sửa lỗi làm lựa chọn trên validation thay đổi, ghi là sai lệch có lý do và cập nhật `rca-engine.v1` thành phiên bản mới trước freeze.
+
+## Sản phẩm kỳ vọng
+
+| Sản phẩm | Loại | Vị trí hoặc link dự kiến |
+| --- | --- | --- |
+| Phân tích nguyên nhân P = 0 | Docs | `docs/processed/architecture/rca-engine-validation-report-v1.md` (mục bổ sung) và pilot report mục 4.2 |
+| Sửa lỗi và test (nếu là lỗi) | Code | `aiops-platform/training/src/aiops_training/rca/engine/`, `tests/` |
+| Chấm lại validation (nếu sửa) | Data | `aiops-platform/training/evaluations/rca-engine-validation-v1/` |
+
+## Definition of Done
+
+- [ ] Có giá trị từng bước của P cho `identity` ở run demo C6 và validation C6, chỉ ra chỗ hai run khác nhau.
+- [ ] Kết luận lỗi cài đặt hay đúng thiết kế, dẫn chiếu blueprint mục 12.5.
+- [ ] Nếu là lỗi: có test tái hiện, đã sửa, đã chấm lại validation theo `rca-candidates.v2` và ghi ledger; nếu không: tài liệu ghi giải thích.
+
+## Liên kết hồ sơ thực hiện
+
+- Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
+- Output workspace: Không tạo.
+- Pull request: Chưa tạo.
+- Kết quả review: Chưa review.
+
+> URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
+
+## Cập nhật tiến độ
+
+- Cập nhật gần nhất: 02/12/2026 — lập card.
+- Ghi chú/tồn đọng: Chưa có.
