@@ -103,6 +103,21 @@ Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần
 - **C6:** `notification` hạng 2 có A 0,99 là do chuẩn hóa. `identity` im lặng nên A = 1; khi có candidate im lặng, điểm hữu hạn lớn nhất được đặt thành 0,99, và ở đây điểm đó là một cửa sổ dưới ngưỡng của chính `notification` (điểm fused 0,93, không vượt ngưỡng). Tín hiệu của `notification` đều dưới ngưỡng (item phản bác, E 0,002). Đây là điểm yếu của A khi root cause im lặng: candidate có điểm hữu hạn lớn nhất, dù rất nhỏ, vẫn nhận A gần 1 (mục 5). Engine giữ `identity` ở đầu nhờ im lặng, cạnh của gateway tới `identity` (E) và cạnh sync/auth `gateway → identity` (P).
 - **`insufficient_evidence`:** 0/4. Luật từ chối cố định không kích hoạt trên validation.
 
+### 4.1. Bổ sung (task-02 tuần 19): P = 0 ở run demo C6
+
+Run demo `demo-c6-normal-mixed-s41-20261201` (task-08 tuần 18) cho `identity` P = 0 và `propagation_path` rỗng, trong khi validation C6 cho P = 1. Engine vẫn xếp `identity` hạng 1 nhờ A, T, E, V. Soát trước freeze để biết đây là lỗi cài đặt hay đúng thiết kế; kết luận: **đúng thiết kế, không sửa code**.
+
+- **Luật:** cửa sổ `gateway` có `top_key` là cạnh tới một candidate (ví dụ `edge.duration_p95@gateway|gateway-identity`) được quy về candidate đó, nằm trong A của nó, và **không** thành triệu chứng để lan truyền, tránh đếm một triệu chứng hai lần (blueprint mục 12.5; docstring `node_scores` của `rca/baselines.py`, dùng chung với Graph-aware simple: luật có ở baseline từ tuần 17 (`b8806ca`), engine dùng lại từ task-01 tuần 18 (`9563b78`), đều trước lần chấm engine trên validation). P(s) chỉ tính trên triệu chứng của service khác s (`components.py`).
+- **Trong cửa sổ phân tích của incident:**
+
+| Run | Cửa sổ `gateway` vượt ngưỡng (`top_key`) | Triệu chứng | P(`identity`) |
+| --- | --- | --- | ---: |
+| Demo C6 | 4 cửa sổ 15:54:00–15:54:45, cả 4 là `edge.duration_p95@gateway\|gateway-identity` → quy về `identity` | chỉ `identity` | 0 |
+| Validation C6 | 21:56:15 `service.log_error_rate@gateway` (không quy được) và 3 cửa sổ cạnh tới `identity` | `gateway`, `identity` | 1 (đường `identity → gateway`, sync) |
+
+- **Code làm đúng luật đã ghi**: graph của cả hai run có đủ cạnh sync và auth `gateway → identity`; khác biệt duy nhất là có hay không một cửa sổ `gateway` mà tín hiệu chính không quy về candidate. Test `test_c6_p_depends_on_unattributed_gateway_windows` cố định hai trường hợp.
+- **Hệ quả cho diễn giải:** khi lỗi của `identity` chỉ lộ ra ở `gateway` qua đúng cạnh tới `identity`, trường hợp "sạch" nhất, graph không góp gì vào điểm; P = 1 ở validation đến từ một tín hiệu phụ (`log_error_rate` của gateway). Đóng góp của graph ở C6 vì vậy không ổn định giữa các run. Ghi để đọc E5 (bỏ graph) và RQ2: ở C6, chênh lệch có/không graph có thể bằng 0 vì lý do này. Không đổi luật trước freeze: đây là thay đổi thiết kế, không phải lỗi cài đặt (task-02, protocol mục 6.4).
+
 ## 5. Giới hạn
 
 - **Không ngoài mẫu.**
@@ -112,6 +127,7 @@ Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần
 - **Validation quá nhỏ để chọn.** Cả 4 tổ hợp hòa, nên lựa chọn hoàn toàn do luật hòa.
 - **Engine ngang `base-manual-auto` trên quan sát đầy đủ** (đúng như rủi ro "baseline mạnh" đã ghi ở tuần 17). Ở C3 cả hai đúng nhờ cùng luật quy về chủ sở hữu. Giá trị cần chứng minh của engine nằm ở E3 (quan sát suy giảm) và E4 (chi phí so với điều tra thủ công thật), không ở Top-1 trên quan sát đầy đủ.
 - **Điểm yếu của A khi root cause im lặng:** candidate im lặng có A = 1, điểm hữu hạn lớn nhất được đặt thành 0,99 dù rất nhỏ (C6: `notification` A 0,99 từ một cửa sổ dưới ngưỡng). Trên validation không đổi thứ hạng, nhưng một candidate có A gần 1 không nhất thiết bất thường.
+- **P của `identity` ở C6 phụ thuộc tín hiệu chính của cửa sổ `gateway`** (soát ở task-02 tuần 19, sau khi run demo C6 cho P = 0; chi tiết mục 4.1 dưới).
 - **Phần chưa kiểm chứng:** công thức cạnh async, auth và shared-resource (blueprint mục 12.5); 4 case MVP không có shared-resource.
 - **Coverage bằng 1** vì detection fused khớp cả 4 run. Ảnh hưởng của lỗi phát hiện lên RCA chưa thấy được ở validation.
 

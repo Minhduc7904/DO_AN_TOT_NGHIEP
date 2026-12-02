@@ -62,5 +62,8 @@
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 02/12/2026 — soát xong, kết luận **đúng thiết kế, không sửa code engine**:
+  - Bằng chứng DoD: dựng lại thành phần của engine (config `rca-engine.v1`, cờ đã freeze) trên artifact của run demo C6 và validation C6. Graph hai run đều có cạnh sync và auth `gateway → identity`. Demo: cả 4 cửa sổ `gateway` vượt ngưỡng có `top_key` `edge.duration_p95@gateway|gateway-identity`, được quy về `identity` (luật tránh đếm hai lần, blueprint mục 12.5, `node_scores`), nên triệu chứng chỉ còn `identity` và P = 0. Validation: thêm cửa sổ `service.log_error_rate@gateway` không quy được, `gateway` là triệu chứng, P = 1.
+  - Ghi ở [rca-engine-validation-report-v1](../../../architecture/rca-engine-validation-report-v1.md) mục 4.1 và [pilot report](../../../architecture/rca-mvp-pilot-report-v1.md) mục 4.2; test `test_c6_p_depends_on_unattributed_gateway_windows` cố định hai trường hợp.
+  - Không chấm lại validation (không có thay đổi code engine); `rca-engine.v1` giữ nguyên cho freeze.
+- Ghi chú/tồn đọng: đóng góp của graph ở C6 không ổn định giữa các run (phụ thuộc tín hiệu chính của cửa sổ gateway); task-04 ghi vào phần diễn giải E5/RQ2 của bản đăng ký trước.
