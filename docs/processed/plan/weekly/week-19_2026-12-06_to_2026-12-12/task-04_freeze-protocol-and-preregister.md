@@ -67,7 +67,7 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
+- Pull request: [#139](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/139).
 - Kết quả review: Chờ review. Đã review ba lượt bằng agent riêng: lượt 1 có 3 must-fix, 10 should-fix (`a2e64e9`); lượt 2 có 2 must-fix, 6 should-fix (`acb80b8`); lượt 3 không còn must-fix, 2 should-fix và nit đã sửa.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
