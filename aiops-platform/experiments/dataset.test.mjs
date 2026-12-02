@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 
-import { checkDataset } from './lib/dataset.mjs';
+import { checkDataset, checkTestRunArtifacts } from './lib/dataset.mjs';
 
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 const SPLIT_DAYS = { train: [0, 3, 4, 7], validation: [1, 5, 8, 10], test: [2, 6, 9, 11] };
@@ -325,4 +325,60 @@ test('v1: run test đã chạy được kiểm với kế hoạch của plan_id;
   assert.deepEqual(ok.pending, ['test chưa chạy: 5/6 slot']);
   const v0 = { ...m, schema: 'dataset-manifest.v0' };
   assert.match(checkDataset(v0, [...ledger, ...right], ioV1).errors.join('\n'), /chỉ khai báo slot test/u);
+});
+
+test('v1: luật cấu trúc của test: đủ lần lặp, cao điểm ở healthy-spike, seed run khỏe riêng', () => {
+  const { m, ledger, ioV1 } = completeV1();
+  m.plans.test['healthy-spike'][0].sha256 = sha(planFile('test', 'healthy-spike', [11]));
+  const variants = {
+    'bỏ một slot fault': (x) => {
+      x.slots = x.slots.filter((s) => !(s.split === 'test' && s.case === 'C3'));
+    },
+    'case thiếu lần lặp': (x) => {
+      x.slots.push(slot('test', 'healthy-spike', 'C2', 3, 3002, { align_peak: true, plan_id: 'test-healthy-spike' }));
+    },
+    'cao điểm trên normal-mixed': (x) => {
+      Object.assign(x.slots.find((s) => s.split === 'test' && s.case === 'C4'), {
+        profile: 'normal-mixed',
+        plan_id: 'test-normal-mixed',
+      });
+    },
+    'run khỏe dùng seed fault': (x) => {
+      x.slots.find((s) => s.split === 'test' && s.case === null).workload_seed = 3001;
+    },
+    'hai run khỏe cùng seed': (x) => {
+      x.slots.push(slot('test', 'healthy-spike', null, 0, 3006, { slot_id: 'dup', plan_id: 'test-healthy-spike' }));
+    },
+  };
+  const expected = {
+    'bỏ một slot fault': /test C3: repeat_index \[\] khác \[2\]/u,
+    'case thiếu lần lặp': /test C3: repeat_index \[2\] khác \[2,3\]/u,
+    'cao điểm trên normal-mixed': /trùng cao điểm phải ở healthy-spike/u,
+    'run khỏe dùng seed fault': /run khỏe dùng seed 3001 của fault run/u,
+    'hai run khỏe cùng seed': /run khỏe dùng lại seed 3006/u,
+  };
+  assert.deepEqual(checkDataset(m, ledger, ioV1).errors, []);
+  for (const [name, change] of Object.entries(variants)) {
+    const broken = structuredClone(m);
+    change(broken);
+    assert.match(checkDataset(broken, ledger, ioV1).errors.join('\n'), expected[name], name);
+  }
+});
+
+test('v1: run test cần export trace v2 và đúng lịch fault của slot', () => {
+  const s = { slot_id: 'test-c2', run_id: 'r', case: 'C2', fault_schedule: { activate_at_s: 1530, deactivate_at_s: 2130 } };
+  const log = (a, d) =>
+    [
+      JSON.stringify({ event: 'fault.precheck', ok: true }),
+      JSON.stringify({ event: 'fault.scheduled', activate_at_s: a, deactivate_at_s: d }),
+    ].join('\n');
+  const v2 = { export_config: { tempo: { export_version: 'tempo-export.v2' } } };
+  assert.deepEqual(checkTestRunArtifacts(s, { telemetryManifest: v2, faultLogText: log(1530, 2130) }), []);
+  const old = checkTestRunArtifacts(s, { telemetryManifest: { export_config: { tempo: {} } }, faultLogText: log(1530, 2130) });
+  assert.match(old.join('\n'), /export trace tempo-export\.v1, run test cần tempo-export\.v2/u);
+  const shifted = checkTestRunArtifacts(s, { telemetryManifest: v2, faultLogText: log(1080, 1680) });
+  assert.match(shifted.join('\n'), /lịch fault của run 1080–1680 s khác slot 1530–2130 s/u);
+  assert.match(checkTestRunArtifacts(s, { telemetryManifest: v2, faultLogText: null }).join('\n'), /không có sự kiện fault.scheduled/u);
+  const healthy = { slot_id: 'test-h', run_id: 'h', case: null };
+  assert.deepEqual(checkTestRunArtifacts(healthy, { telemetryManifest: v2, faultLogText: null }), []);
 });

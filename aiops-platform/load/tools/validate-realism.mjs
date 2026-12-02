@@ -167,7 +167,8 @@ function main() {
     const observed = describe(sessions, runSeconds);
     const result = compare(observed, reference);
     // V2: mốc thời gian theo giây như log Moodle; phân phối tham chiếu theo đúng số phiên của nguồn.
-    // Kế hoạch đã theo giây (nén từ log Moodle), không làm tròn lại.
+    // Kế hoạch không làm tròn lại: `start_s` sau khi nén là số lẻ, nhưng tham chiếu cũng dựng bằng
+    // `buildPlan` nên hai bên cùng cách tính.
     const snapped =
       kind === 'plan'
         ? observed

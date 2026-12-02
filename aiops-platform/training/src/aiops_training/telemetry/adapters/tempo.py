@@ -116,11 +116,17 @@ class TempoExportOptions:
     #: trace bắt đầu trong lát, nên `search_limit` cắt mất trace bất kỳ. Chia nhỏ hơn không giúp;
     #: gọi lại lát đó với giới hạn này.
     max_search_limit: int = 20_000
-    export_version: str = TRACE_EXPORT_VERSION
     include_noise: bool = False
     max_consecutive_errors: int = 5
     retries: int = 2
     deferred_pause_seconds: float = 10.0
+
+    @property
+    def export_version(self) -> str:
+        """Suy từ hành vi: không gọi lại (`max_search_limit` ≤ `search_limit`) là v1."""
+        if self.max_search_limit > self.search_limit:
+            return TRACE_EXPORT_VERSION
+        return "tempo-export.v1"
 
 
 class TempoAdapter:
@@ -175,16 +181,30 @@ class TempoAdapter:
                     pending[0:0] = [(lo, mid), (mid, hi)]
                     continue
                 if options.max_search_limit > options.search_limit:
-                    stats.search_limit_retries += 1
-                    refs = self.search(lo, hi, options.max_search_limit)
-                    stats.search_queries += 1
-                    if len(refs) >= options.max_search_limit:
-                        stats.search_limit_hit += 1
+                    refs += self._retry_search(lo, hi, options, stats)
                 else:
                     stats.search_limit_hit += 1
             for ref in refs:
                 found.setdefault(ref.trace_id, ref)
         return sorted(found.values(), key=lambda ref: (ref.start_ns, ref.trace_id))
+
+    def _retry_search(
+        self, lo: int, hi: int, options: TempoExportOptions, stats: TraceExport
+    ) -> list[TraceRef]:
+        """Gọi lại lát nhỏ nhất với `max_search_limit` (v2). Kết quả được hợp với lần gọi đầu, nên
+        v2 luôn chứa mọi trace v1 tìm được; lời gọi lại lỗi thì giữ kết quả lần đầu (như v1), tính
+        là lát vẫn bị cắt và ghi lỗi gốc vào `error_samples`."""
+        stats.search_limit_retries += 1
+        stats.search_queries += 1
+        try:
+            refs = self.search(lo, hi, options.max_search_limit)
+        except (TempoError, httpx.HTTPError) as error:
+            stats.search_limit_hit += 1
+            stats.record_error(f"search {lo}-{hi}", error)
+            return []
+        if len(refs) >= options.max_search_limit:
+            stats.search_limit_hit += 1
+        return refs
 
     # ---- tải trace ---------------------------------------------------------------------------
 

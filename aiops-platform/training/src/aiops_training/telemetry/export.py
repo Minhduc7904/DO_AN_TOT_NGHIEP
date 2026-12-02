@@ -167,7 +167,7 @@ def export_run(
             "exclude_probe_logs": options.exclude_probe_logs,
             "probe_routes": list(PROBE_ROUTES),
             "noise_trace_root_names": sorted(NOISE_TRACE_ROOT_NAMES),
-            "tempo": asdict(options.tempo),
+            "tempo": {**asdict(options.tempo), "export_version": options.tempo.export_version},
         },
         "queries": queries,
         "stats": stats,

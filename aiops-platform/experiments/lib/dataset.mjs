@@ -24,8 +24,12 @@ export const DATASET_SCHEMA = 'dataset-manifest.v0';
  *   hoạch bằng `plan_id` (bắt buộc khi profile có nhiều kế hoạch);
  * - slot test được chạy (campaign); `align_peak` của mọi slot phải đã chốt (boolean);
  * - `supersedes` trỏ manifest cũ (sha256); slot train/validation phải giống hệt bản cũ;
- * - độ phủ test (khi `requireComplete`): mỗi case đủ lần lặp 2..R, có slot trùng cao điểm, mỗi profile
- *   có run khỏe test; slot test chưa chạy được báo ở `pending`.
+ * - luật cấu trúc của test (lỗi): mỗi case có đúng các lần lặp 2..R với cùng R; slot test trùng cao
+ *   điểm ở `healthy-spike`; mỗi run khỏe một seed riêng, không trùng seed của fault run;
+ * - độ phủ test (khi `requireComplete`): có slot trùng cao điểm cho mỗi case, mỗi profile có run khỏe
+ *   test; slot test chưa chạy được báo ở `pending`;
+ * - artifact của run test (`checkTestRunArtifacts`, khi có `--runs-dir`): export trace
+ *   `TEST_TRACE_EXPORT_VERSION`; lịch fault trong `faults.jsonl` trùng `fault_schedule` của slot.
  */
 export const DATASET_SCHEMA_V1 = 'dataset-manifest.v1';
 const SCHEMAS = Object.freeze([DATASET_SCHEMA, DATASET_SCHEMA_V1]);
@@ -259,6 +263,75 @@ function testCoverage(slots) {
   return pending;
 }
 
+/** Luật cấu trúc của phần test v1 (khai báo trước khi chạy; `build-dataset-v1.mjs`). */
+function checkTestShape(slots, errors) {
+  const faults = slots.filter((s) => s.split === 'test' && s.case !== null);
+  const last = Math.max(1, ...faults.map((s) => s.repeat_index));
+  const expected = Array.from({ length: last - 1 }, (_, i) => i + 2);
+  for (const caseId of CASES) {
+    const repeats = faults
+      .filter((s) => s.case === caseId)
+      .map((s) => s.repeat_index)
+      .sort((a, b) => a - b);
+    if (repeats.join() !== expected.join()) {
+      errors.push(`test ${caseId}: repeat_index [${repeats}] khác [${expected}] (mỗi case đủ lần lặp 2..${last})`);
+    }
+  }
+  for (const slot of faults.filter((s) => s.align_peak === true && s.profile !== 'healthy-spike')) {
+    errors.push(`slot ${slot.slot_id}: slot test trùng cao điểm phải ở healthy-spike`);
+  }
+}
+
+/** v1: mỗi run khỏe một seed riêng (seed_rule), không dùng seed của fault run. */
+function checkHealthySeeds(slots, errors) {
+  const faultSeeds = new Set(slots.filter((s) => s.case !== null).map((s) => s.workload_seed));
+  const owner = new Map();
+  for (const slot of slots.filter((s) => s.case === null)) {
+    const seed = slot.workload_seed;
+    if (owner.has(seed)) errors.push(`slot ${slot.slot_id}: run khỏe dùng lại seed ${seed} của slot ${owner.get(seed)}`);
+    else owner.set(seed, slot.slot_id);
+    if (faultSeeds.has(seed)) errors.push(`slot ${slot.slot_id}: run khỏe dùng seed ${seed} của fault run`);
+  }
+}
+
+/** Version export trace bắt buộc cho run test của dataset-v1 (dataset-v1 mục 4). */
+export const TEST_TRACE_EXPORT_VERSION = 'tempo-export.v2';
+
+/**
+ * Artifact của một run test v1: `telemetryManifest` (manifest export, JSON) và `faultLogText` (nội
+ * dung `faults.jsonl`, null nếu không có). Trả danh sách lỗi.
+ */
+export function checkTestRunArtifacts(slot, { telemetryManifest, faultLogText }) {
+  const where = `slot ${slot.slot_id} (${slot.run_id})`;
+  const errors = [];
+  if (telemetryManifest) {
+    // Manifest export không ghi version là v1 (trước task-03 tuần 19).
+    const version = telemetryManifest.export_config?.tempo?.export_version ?? 'tempo-export.v1';
+    if (version !== TEST_TRACE_EXPORT_VERSION) {
+      errors.push(`${where}: export trace ${version}, run test cần ${TEST_TRACE_EXPORT_VERSION}`);
+    }
+  }
+  const planned = slot.fault_schedule;
+  if (slot.case !== null && planned) {
+    const scheduled = (faultLogText ?? '')
+      .split('\n')
+      .filter((line) => line.trim())
+      .map((line) => JSON.parse(line))
+      .find((event) => event.event === 'fault.scheduled');
+    if (!scheduled) {
+      errors.push(`${where}: không có sự kiện fault.scheduled trong faults.jsonl`);
+    } else if (
+      scheduled.activate_at_s !== planned.activate_at_s ||
+      scheduled.deactivate_at_s !== planned.deactivate_at_s
+    ) {
+      errors.push(
+        `${where}: lịch fault của run ${scheduled.activate_at_s}–${scheduled.deactivate_at_s} s khác slot ${planned.activate_at_s}–${planned.deactivate_at_s} s`,
+      );
+    }
+  }
+  return errors;
+}
+
 function checkSupersedes(manifest, { readJson, sha256Text }, errors, warnings) {
   const previous = manifest.supersedes;
   if (!previous?.path || !/^[0-9a-f]{64}$/u.test(previous.sha256 ?? '')) {
@@ -359,6 +432,10 @@ export function checkDataset(manifest, ledgerEntries, io = {}) {
       claimSeed(checkRun(runId, slot, ledger, manifest.plans ?? {}, role, errors), slot.split, runId);
     }
     checkReplacementChain(slot, ledger, errors);
+  }
+  if (v1) {
+    checkTestShape(slots, errors);
+    checkHealthySeeds(slots, errors);
   }
   const pending = coverage(slots);
   if (v1) pending.push(...testCoverage(slots));

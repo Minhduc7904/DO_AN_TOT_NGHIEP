@@ -19,7 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { checkDataset } from './lib/dataset.mjs';
+import { checkDataset, checkTestRunArtifacts, DATASET_SCHEMA_V1 } from './lib/dataset.mjs';
 import { primaryEligibility } from './lib/eligibility.mjs';
 import { readLedger } from './lib/ledger.mjs';
 
@@ -76,6 +76,15 @@ function main() {
       workloadManifest: readRunJson(slot.run_id, 'workload/workload-manifest.json'),
     });
     eligibility.push({ slot_id: slot.slot_id, run_id: slot.run_id, ...verdict });
+    if (manifest.schema === DATASET_SCHEMA_V1 && slot.split === 'test') {
+      const faultLog = join(values['runs-dir'], slot.run_id, 'faults.jsonl');
+      result.errors.push(
+        ...checkTestRunArtifacts(slot, {
+          telemetryManifest: readRunJson(slot.run_id, 'telemetry/manifest.json'),
+          faultLogText: existsSync(faultLog) ? readFileSync(faultLog, 'utf8') : null,
+        }),
+      );
+    }
     for (const violation of verdict.violations) {
       result.errors.push(`slot ${slot.slot_id} (${slot.run_id}): không nhận cho primary evaluation: ${violation}`);
     }

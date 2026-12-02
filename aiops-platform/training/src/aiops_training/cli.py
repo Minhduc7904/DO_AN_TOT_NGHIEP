@@ -17,6 +17,7 @@ import httpx
 from .anomaly import cli as anomaly_cli
 from .evaluation.detection.config import (
     DEFAULT_EVALUATION_CONFIG,
+    REPO_ROOT,
     TRAINING_ROOT,
     load_evaluation_config,
 )
@@ -324,7 +325,18 @@ def _run_check_leakage(args: argparse.Namespace) -> int:
         for run_id in _manifest_runs(manifest)
         if (path := _features_of(args.runs_dir, run_id, args.features_subdir)).exists()
     }
-    errors = check_leakage(manifest, baseline, dirs, manifest_sha256=sha256_file(args.dataset))
+    superseded = None
+    if (supersedes := manifest.get("supersedes")) and supersedes.get("path"):
+        # Đường dẫn trong manifest tính từ gốc repo (dataset-v1); đường dẫn tuyệt đối giữ nguyên.
+        path = REPO_ROOT / supersedes["path"]
+        superseded = (json.loads(path.read_text(encoding="utf-8")), sha256_file(path))
+    errors = check_leakage(
+        manifest,
+        baseline,
+        dirs,
+        manifest_sha256=sha256_file(args.dataset),
+        superseded=superseded,
+    )
     print(
         json.dumps({"runs_checked": sorted(dirs), "errors": errors}, ensure_ascii=False, indent=2)
     )
