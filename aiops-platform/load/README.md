@@ -156,6 +156,8 @@ Kết quả ngày 20/11/2026 (sha256 ghi trong [dataset manifest](../experiments
 | validation | `healthy-spike` | 46, 41, 19, 44 | 3.400 | 17.666 | 3,53 | ≤ 4,48: đạt |
 | test | `normal-mixed` | 30, 43, 35, 28 | 1.151 | 5.305 | 1,22 | ≤ 1,96: đạt |
 | test | `healthy-spike` | 40, 32, 45, 37 | 3.748 | 21.443 | 4,02 | ≤ 4,48: đạt |
+| test (nhóm 2, `--group 2`) | `normal-mixed` | 58, 4, 23, 21 | 1.283 | 5.489 | 1,35 | ≤ 1,96: đạt |
+| test (nhóm 3, `--group 3`) | `normal-mixed` | 55, 3, 34, 53 | 1.260 | 6.393 | **1,98** | ≤ 1,96: **trượt 1%** |
 
 Đỉnh của validation `normal-mixed` đến từ ngày 6 và ngày 13 (cách nhau đúng 7 ngày): cả hai có một đợt đăng nhập dồn khoảng 12:00 (81 và 49 phiên trong cùng ô 60 s sau nén), có lẽ là buổi học cố định trong tuần. Chồng hai ngày cùng thứ làm hai đợt trùng giờ. Kế hoạch được giữ nguyên, không đổi luật chọn ngày sau khi xem kết quả:
 
