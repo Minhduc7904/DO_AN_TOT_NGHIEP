@@ -1,0 +1,927 @@
+{
+  "schema": "final-test-freeze.v1",
+  "campaign_id": "final-test-v1",
+  "analysis_code_commit": "7bf5194d71a286c50baa10960d12b7149517ed76",
+  "frozen_at_rule": "frozen_at = thời điểm merge commit của PR freeze lên main (commit đầu tiên trên first-parent của main có file này); `freeze.mjs check` in giá trị",
+  "allowed_after_analysis": [
+    "^docs\\/",
+    "^aiops-platform\\/experiments\\/freeze\\/"
+  ],
+  "allowed_after_freeze": [
+    "^docs\\/",
+    "^aiops-platform\\/experiments\\/ledger\\.jsonl$",
+    "^aiops-platform\\/experiments\\/datasets\\/dataset-v1\\.json$",
+    "^aiops-platform\\/training\\/evaluations\\/final-test-v1\\/",
+    "^aiops-platform\\/experiments\\/specs\\/dataset-v1\\/replacements\\/"
+  ],
+  "frozen_docs": [
+    "docs/processed/architecture/evaluation-protocol-v1.md",
+    "docs/processed/architecture/final-test-preregistration-v1.md"
+  ],
+  "results_dir": "aiops-platform/training/evaluations/final-test-v1/",
+  "excluded_files": {
+    "aiops-platform/training/configs/detector-dev-v1.json": "Giá trị phát triển (detector-dev.v1), không dùng cho validation hay test",
+    "aiops-platform/training/configs/incident-dev-v1.json": "Giá trị phát triển (incident-dev.v1), không dùng cho validation hay test",
+    "aiops-platform/training/baselines/dataset-v0.json": "Baseline luật thang đo v1 (tuần 15); detector-e1.v1 dùng dataset-v0-w30.json",
+    "aiops-platform/training/baselines/dataset-v0-w60.json": "Cửa sổ 60 s không được chọn; detector-e1.v1 dùng cửa sổ 30 s",
+    "aiops-platform/faults/manifests/fault-manifest-v1.json": "Đã thay bằng fault-manifest-v2 trước pilot tuần 15"
+  },
+  "items": [
+    {
+      "id": "protocol",
+      "protocol_item": "protocol_version; giả thuyết E1–E5; aggregation/reporting rule; metric definitions",
+      "files": [
+        {
+          "path": "docs/processed/architecture/evaluation-protocol-v1.md",
+          "sha256": "a862141f0e4bd32d422e434cf4e6ba36fc15d41a69dbecbaffad36679e6cef34"
+        },
+        {
+          "path": "docs/processed/architecture/final-test-preregistration-v1.md",
+          "sha256": "a85c61454a16e3d25c4c47cb004d58d1ffce35a2788a3987aed29bfc4cf49f59"
+        }
+      ],
+      "code": [
+        {
+          "path": "aiops-platform/experiments/freeze/final-analysis.sh",
+          "sha256": "9770258de83a2ee8b661bc307611c98224c3c196d87cb19f6ddfbcdc9b67bf57"
+        }
+      ],
+      "values": {
+        "protocol_version": "evaluation-protocol-v1",
+        "preregistration": "docs/processed/architecture/final-test-preregistration-v1.md",
+        "analysis_procedure": "aiops-platform/experiments/freeze/final-analysis.sh (prepare, rca-runs, evaluate)"
+      }
+    },
+    {
+      "id": "campaign",
+      "protocol_item": "campaign_id + campaign_manifest_version; run slot / split assignment",
+      "files": [
+        {
+          "path": "aiops-platform/experiments/datasets/dataset-v1.json",
+          "sha256": "666de8e4ca57a7e3ee8cbc646c0ac1e0e0f20cba3694fb23f64568486cabef8e",
+          "versions": {
+            "schema": "dataset-manifest.v1"
+          },
+          "declaration_sha256": "7af40f5fbe2506a99f199692c1e536f05472f5961e29e5c88872ae6a1facafb3"
+        },
+        {
+          "path": "aiops-platform/experiments/datasets/dataset-v0.json",
+          "sha256": "e42e093703ea5c7da1cfecced04901fca6bce2cb02834d3e17231e59af45efb2",
+          "versions": {
+            "schema": "dataset-manifest.v0"
+          }
+        },
+        {
+          "path": "docs/processed/architecture/dataset-v1.md",
+          "sha256": "bf79c51f2e16c489ba1c008aca7d9fe0f38d7e71a0d2dce888bc38850f2738db"
+        },
+        {
+          "path": "docs/processed/architecture/dataset-v0.md",
+          "sha256": "935c1a753d6759bc0b8ca3bc86f19414c63ca4786e2299ee285558658938d08b"
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c2-healthy-spike-r5.json",
+          "sha256": "8d79c3eee43c9553feca6ba57fda9c290afcfb75a16da475392e117f23ff4882",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c2-normal-mixed-r2.json",
+          "sha256": "a3898f64513d05bde1a95e7c5429056868d56f7d3c3c067a3d298aeae9c16b09",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c2-normal-mixed-r3.json",
+          "sha256": "61f3a556f7ed30285aa477bf9aefc6eb587c332d7173eb80f3d9dfdf7ef6cc3f",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c2-normal-mixed-r4.json",
+          "sha256": "9da4c9407a38d77fb020acc0853023640f0a51dfe43525d87156dfb17853ee99",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c3-healthy-spike-r5.json",
+          "sha256": "4c704f265a04081bf74b9d5ffb224afa422159d7bf606c0dc291619906cc5473",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c3-normal-mixed-r2.json",
+          "sha256": "68bbc758b80af992fde0943049eb346993dbf6fb02b8967c67f6840e67d0b1e0",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c3-normal-mixed-r3.json",
+          "sha256": "2e5a827571420e8e10fd5c10bd449fa9c08da866a6e2413b3643cbbfbf24a78a",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c3-normal-mixed-r4.json",
+          "sha256": "70aa06c93022d9ce92d8eb87b3307bdaa81ba87059c0af13c84464226d65712c",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c4-healthy-spike-r5.json",
+          "sha256": "a1919c2550e42243a2683ed0b5e990a1ead45adba8e9322bc0f3a785a87f4ae1",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c4-normal-mixed-r2.json",
+          "sha256": "50fbcad7ac8599c9a154435178b8a1ade5a28e31b921aef5e6c910c9221563c9",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c4-normal-mixed-r3.json",
+          "sha256": "9131975c40e955cc8dfc8a0ab0906a739868001079d6bea61c18fdf3f1561d1c",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c4-normal-mixed-r4.json",
+          "sha256": "b61c5886a9e7374f61d7d6d6b44f76ca9f0816a64e66d73985380c84f8c58b26",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c6-healthy-spike-r5.json",
+          "sha256": "6b33b76f85fee4d852d1d53fa03e655359053684e218b3f657fd8781a7de8b80",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c6-normal-mixed-r2.json",
+          "sha256": "caca3ad55f4b0389e9c9d75020638b6cf35f249d7f693ee25588e1d907a3cec7",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c6-normal-mixed-r3.json",
+          "sha256": "372dc29d821661122a26efcf4dd055ab86b9aad1e4f7b1ea046907b21f13c6ff",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-c6-normal-mixed-r4.json",
+          "sha256": "5207354fe7619c4716d2f8b35cc6da5ea9bbcc89af2f93016526d9bcc9bcd9ba",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-healthy-healthy-spike-1.json",
+          "sha256": "5e6ee4a37eedc1f197ea717ee71e2ad542a83a62762b3bdf6e17679c48a5b1f4",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-healthy-healthy-spike-2.json",
+          "sha256": "122d2416979bef75a7f0812cb33e7c91a3cef53631790e14b5b1173f39a3f491",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-healthy-healthy-spike-3.json",
+          "sha256": "2af07298923a239a8840ff6dd6922f970ed2fa520f2fd16bae3895bafec428e1",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-healthy-normal-mixed-1.json",
+          "sha256": "cb08d7b3100018055017cbfcc6452cab016336a057d8e239147177afa18a5079",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-healthy-normal-mixed-2.json",
+          "sha256": "6104358b187d25a429e4b0180ece68dc2bc457658b0742c67e3b34a4491f6fb5",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/specs/dataset-v1/test-healthy-normal-mixed-3.json",
+          "sha256": "377bf91c523dc217e2c2e68f89841da8b056a7f2e0a7920cb27cb296e880b4eb",
+          "versions": {
+            "schema": "run-spec.v1"
+          }
+        }
+      ],
+      "values": {
+        "campaign_id": "final-test-v1",
+        "campaign_manifest_version": "dataset-v1",
+        "dataset_id": "dataset-v1"
+      }
+    },
+    {
+      "id": "cases",
+      "protocol_item": "tập case (K) + R + case_verification_status; slot trùng cao điểm; phase duration",
+      "files": [
+        {
+          "path": "docs/processed/architecture/fault-pilot-report-v1.md",
+          "sha256": "868383a4e03728297b8449a756dadec715ffd5bb6b7716ebf58bf804e2db1ae5"
+        }
+      ],
+      "derived": {
+        "K": 4,
+        "cases": [
+          "C2",
+          "C3",
+          "C4",
+          "C6"
+        ],
+        "R": 5,
+        "repeats": {
+          "validation": [
+            1
+          ],
+          "test": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "test_fault_slots": 16,
+        "test_healthy_slots": 6,
+        "test_healthy_seconds_planned": 15120,
+        "peak_slots": [
+          {
+            "slot_id": "test-c2-healthy-spike-r5",
+            "case": "C2",
+            "fault_schedule": {
+              "activate_at_s": 1530,
+              "deactivate_at_s": 2130,
+              "pre_fault_after_warmup_s": 1170,
+              "session_starts_in_window": 1652
+            }
+          },
+          {
+            "slot_id": "test-c3-healthy-spike-r5",
+            "case": "C3",
+            "fault_schedule": {
+              "activate_at_s": 1200,
+              "deactivate_at_s": 2100,
+              "pre_fault_after_warmup_s": 840,
+              "session_starts_in_window": 2354
+            }
+          },
+          {
+            "slot_id": "test-c4-healthy-spike-r5",
+            "case": "C4",
+            "fault_schedule": {
+              "activate_at_s": 1530,
+              "deactivate_at_s": 2130,
+              "pre_fault_after_warmup_s": 1170,
+              "session_starts_in_window": 1652
+            }
+          },
+          {
+            "slot_id": "test-c6-healthy-spike-r5",
+            "case": "C6",
+            "fault_schedule": {
+              "activate_at_s": 1530,
+              "deactivate_at_s": 1830,
+              "pre_fault_after_warmup_s": 1170,
+              "session_starts_in_window": 873
+            }
+          }
+        ]
+      },
+      "values": {
+        "phase": "fault-manifest-v2 `timeline`: run 2.880 s, warm-up 360 s, fault mặc định bắt đầu 1.080 s, recovery ≥ 600 s; thời lượng fault theo case trong manifest",
+        "case_verification_status": {
+          "C2": "run",
+          "C3": "run",
+          "C4": "run",
+          "C6": "run"
+        },
+        "case_verification_source": "evaluation-protocol-v1 mục 26 (pilot 20 và 23/11/2026); gate-m3-checklist tuần 15"
+      }
+    },
+    {
+      "id": "workload",
+      "protocol_item": "workload profile + seed policy + phiên bản dữ liệu seed; nguồn tải từng vai + file phiên Moodle + ánh xạ sự kiện + hệ số nén; kết quả độ thực",
+      "files": [
+        {
+          "path": "aiops-platform/load/params/student-assumed-v1.json",
+          "sha256": "f83e2f2edfd6520758562422a754cf4286e42f877b3ecfcc4348f0df57dbc71a",
+          "versions": {
+            "schema": "student-assumed-params.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/load/params/staff-assumed-v1.json",
+          "sha256": "0a26ad60b45219e60608347557937e426858d6a465a1381df4ac8315898b71b1",
+          "versions": {
+            "schema": "staff-params.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/load/params/reaction-v1.json",
+          "sha256": "c30a6abb074b165d06eb21de0612b8391c6618b68d94816b25da5a96c36890c4",
+          "versions": {
+            "schema": "reaction-params.v1"
+          }
+        },
+        {
+          "path": "docs/processed/architecture/workload-realism-criteria-v2.md",
+          "sha256": "3ce21968f9033db6952287f8fd4a9234fe30c28cb3700c4bdb360f5729f2cd69"
+        },
+        {
+          "path": "docs/processed/architecture/workload-realism-report-v1.md",
+          "sha256": "3c184d85efcecf26356a7e99dc42878c3608d9416ca1f1e90297882088b8def9"
+        }
+      ],
+      "code": [
+        {
+          "path": "aiops-platform/load/scenarios/profile.js",
+          "sha256": "45896324759d8524ff39a9ed800579c175e2e5755fa6ad055208970bf5181dd1"
+        },
+        {
+          "path": "aiops-platform/load/model/student-replay.js",
+          "sha256": "357f974ea796e1c25466df2583bea583d3b8cf5d62e4b90d954f7e8b76e9b743"
+        },
+        {
+          "path": "aiops-platform/load/model/staff.js",
+          "sha256": "d638aed8c2f31666769fe4c34e0df9306756e97fc1cb3645433ef7e344d7f3f5"
+        },
+        {
+          "path": "aiops-platform/load/tools/moodle-to-sessions.mjs",
+          "sha256": "01ced536b711fe3587636ca41e00970d6733154649ae6284f95ed389d267278b"
+        },
+        {
+          "path": "aiops-platform/load/tools/replay-plan.mjs",
+          "sha256": "2be461c6347ec8a94f46781b4dc591ed61a98946effd8ae8addbae4f2c8498cc"
+        },
+        {
+          "path": "aiops-platform/load/tools/build-replay-plan.mjs",
+          "sha256": "841b23d98075ece180075e0b91a00e6d17ba6eddd878faa365279553f5fd18bc"
+        },
+        {
+          "path": "aiops-platform/load/tools/validate-realism.mjs",
+          "sha256": "ec74ec336b9124ae0302e2273c65628d86e8ad10a63c34d5ffd1b2c169200f53"
+        },
+        {
+          "path": "aiops-platform/load/tools/realism.mjs",
+          "sha256": "15ea86b6fb1bdef0ac2738d16bb6a55c06fc1c49308ff5b1099f24f31a0371ec"
+        },
+        {
+          "path": "aiops-platform/load/tools/realism-v2.mjs",
+          "sha256": "f7ed16b300ec0a3be505bd4b87f65ddb5c809ec1296d908dc0d05c8f757cb666"
+        },
+        {
+          "path": "lms/scripts/seed-data.mjs",
+          "sha256": "e84ffcb092c0773bcb41d48dc1a56beb0e70b2487b146401db356b9bb324acb9"
+        }
+      ],
+      "external": [
+        {
+          "ref": "load:data/sessions/moodle-build-v1.json",
+          "sha256": "6d582ed8bc79cb8992aa68071d598d8f4f334fbc0ccb4f3f54b6bd3b81270e4e"
+        },
+        {
+          "ref": "load:data/sessions/moodle-holdout-v1.json",
+          "sha256": "17c6afac6605ca3663394ee186e89472fea1d941c7dcf323bc2cb6da6d3d4b08"
+        },
+        {
+          "ref": "load:data/plans/moodle-normal-mixed-k4-test-v1.json",
+          "sha256": "3fb1e15ad4f6deb7d98731d4f9cf8e30d41e2b9c7248c95e6663af8e52ad4188"
+        },
+        {
+          "ref": "load:data/plans/moodle-normal-mixed-k4-test-g2-v1.json",
+          "sha256": "7324a9c9b8d27d29a235ddaa2de0ccde295b596f11c2d658840487a353ce06ed"
+        },
+        {
+          "ref": "load:data/plans/moodle-normal-mixed-k4-test-g3-v1.json",
+          "sha256": "0cd3381ba248c8f77a518a290051997d5e9f1c06369ceec585a1c39c19a338d2"
+        },
+        {
+          "ref": "load:data/plans/moodle-healthy-spike-k4-test-v1.json",
+          "sha256": "407cf1d763494125877fb8dd307a8df11e546115537564ab57fd29ceaee9eced"
+        }
+      ],
+      "derived": {
+        "seed_rule": "Fault run các case cùng split và repeat_index dùng cùng workload_seed (workload-design-v1 mục 11.4, chốt ở task-04 tuần 15); mỗi run healthy một seed riêng; run thay thế giữ nguyên cấu hình của slot, kể cả workload_seed (evaluation-protocol-v1 mục 8.6; sửa 24/11/2026, bản khai báo trước khi chạy ghi nhầm là seed mới). Test: fault lần lặp r dùng seed 3000 + r − 1 (3001–3004); run khỏe normal-mixed 3005, 3007, 3008; healthy-spike 3006, 3009, 3010.",
+        "plan_rule": "Mỗi split: normal-mixed = k ngày gần trung vị của split nhất, healthy-spike = k ngày đông nhất của split; k = 4 (task-02 tuần 15). Sinh bằng build-replay-plan.mjs --source moodle --k 4 --split <split>. Test thêm hai kế hoạch normal-mixed rời nhau: nhóm 4 ngày thứ 2 và thứ 3 theo khoảng cách tới trung vị của nhóm ngày test, bỏ 4 ngày của kế hoạch healthy-spike test (build-replay-plan.mjs --group 2|3, task-03 tuần 19).",
+        "test_plans": [
+          {
+            "plan_id": "moodle-normal-mixed-k4-test-v1",
+            "path": "load:data/plans/moodle-normal-mixed-k4-test-v1.json",
+            "sha256": "3fb1e15ad4f6deb7d98731d4f9cf8e30d41e2b9c7248c95e6663af8e52ad4188",
+            "days": [
+              30,
+              43,
+              35,
+              28
+            ]
+          },
+          {
+            "plan_id": "moodle-normal-mixed-k4-test-g2-v1",
+            "path": "load:data/plans/moodle-normal-mixed-k4-test-g2-v1.json",
+            "sha256": "7324a9c9b8d27d29a235ddaa2de0ccde295b596f11c2d658840487a353ce06ed",
+            "days": [
+              58,
+              4,
+              23,
+              21
+            ]
+          },
+          {
+            "plan_id": "moodle-normal-mixed-k4-test-g3-v1",
+            "path": "load:data/plans/moodle-normal-mixed-k4-test-g3-v1.json",
+            "sha256": "0cd3381ba248c8f77a518a290051997d5e9f1c06369ceec585a1c39c19a338d2",
+            "days": [
+              55,
+              3,
+              34,
+              53
+            ]
+          },
+          {
+            "plan_id": "moodle-healthy-spike-k4-test-v1",
+            "path": "load:data/plans/moodle-healthy-spike-k4-test-v1.json",
+            "sha256": "407cf1d763494125877fb8dd307a8df11e546115537564ab57fd29ceaee9eced",
+            "days": [
+              40,
+              32,
+              45,
+              37
+            ]
+          }
+        ]
+      },
+      "values": {
+        "profiles": [
+          "normal-mixed@v1",
+          "healthy-spike@v1"
+        ],
+        "data_seed": {
+          "profile": "small",
+          "seed": 42
+        },
+        "source": "moodle-unistudium-2022 (Zenodo DOI 10.5281/zenodo.13763175, CC BY 4.0)",
+        "compression": "kế hoạch phiên ghi `compression` 30 (24 giờ log → 2.880 s run), `think_cap_s` 300; không khuếch đại số phiên (phát lại đúng phiên của ngày log)"
+      }
+    },
+    {
+      "id": "faults",
+      "protocol_item": "fault/scenario config versions",
+      "files": [
+        {
+          "path": "aiops-platform/faults/manifests/fault-manifest-v2.json",
+          "sha256": "2d4ca1d7d5361d222091f5d4bd1c424811fed755549ca54662e364985dca5824",
+          "versions": {
+            "manifest_version": "2.0.0",
+            "schema": "fault-manifest.v1"
+          }
+        }
+      ],
+      "code": [
+        {
+          "path": "aiops-platform/faults/fault-schedule.mjs",
+          "sha256": "d126685ed4a87982045dfeeb7407479455f840e3036484084a27c20c744891d0"
+        },
+        {
+          "path": "aiops-platform/faults/fault-control.mjs",
+          "sha256": "3624c1a06bdf19a65e8503989d163cac9d83cab83ea30fd789f040873c36f63f"
+        }
+      ]
+    },
+    {
+      "id": "candidate-sets",
+      "protocol_item": "candidate_set_version",
+      "files": [
+        {
+          "path": "aiops-platform/training/configs/service-candidates-v1.json",
+          "sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "versions": {
+            "candidate_set_version": "service-candidates.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/detection-candidates-v1.json",
+          "sha256": "be9be484c88fc4c72b6d730d89a5c6434fd5f5ab4b1c3823709cd7e2b7f3ee65",
+          "versions": {
+            "candidate_set_version": "detection-candidates.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/detection-candidates-v2.json",
+          "sha256": "ad5a8414fd7a46ebb1a4487a76ff72c815f660ece3a35c359bd4d9d229024068",
+          "versions": {
+            "candidate_set_version": "detection-candidates.v2"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/rca-candidates-v1.json",
+          "sha256": "2bd52f82cafe26ee5c3bdabb95d1828ef1840a5329358d1f244538f34bfb1149",
+          "versions": {
+            "candidate_set_version": "rca-candidates.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/rca-candidates-v2.json",
+          "sha256": "8bd012d255102cc67d7653f15fe6c0367a444dba7d06c2ab0da4a2a9e9764ec3",
+          "versions": {
+            "candidate_set_version": "rca-candidates.v2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "protocol_item": "feature schema/config; window + step; normalization/imputation; noise_filter_version",
+      "files": [
+        {
+          "path": "aiops-platform/training/baselines/dataset-v0-w30.json",
+          "sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+          "versions": {
+            "feature_config_version": "feature.v1",
+            "noise_filter_version": "noise.v1",
+            "schema": "feature-baseline.v2"
+          }
+        },
+        {
+          "path": "docs/processed/architecture/telemetry-data-dictionary-v2.md",
+          "sha256": "231161b64a693b77c54cee468ab382cb6b2413e449ffe7e835aac75b512b4be9"
+        }
+      ],
+      "code": [
+        {
+          "path": "aiops-platform/training/src/aiops_training/features/pipeline.py",
+          "sha256": "905dd0a6c29ef7983fd0fbce7c66e1ff0837a0cb299da6c77ef6b3377b48f0cd"
+        },
+        {
+          "path": "aiops-platform/training/src/aiops_training/features/baseline.py",
+          "sha256": "5098feca16f3632c86238ac188bf9ce24a930e79842416118d67be06c2cc3f6a"
+        }
+      ],
+      "values": {
+        "feature_config_version": "feature.v1",
+        "noise_filter_version": "noise.v1",
+        "baseline_schema": "feature-baseline.v2"
+      }
+    },
+    {
+      "id": "detection",
+      "protocol_item": "all detector configs + seeds; threshold selection result; incident config + persistence/merge/recovery",
+      "files": [
+        {
+          "path": "aiops-platform/training/configs/detector-e1-v1.json",
+          "sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+          "versions": {
+            "candidate_set_version": "detection-candidates.v2",
+            "detector_config_version": "detector-e1.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/incident-e1-v1.json",
+          "sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+          "versions": {
+            "candidate_set_version": "detection-candidates.v2",
+            "incident_config_version": "incident-e1.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/models/iforest-validation-v1-w30.joblib.json",
+          "sha256": "c3167b8b21ea5165280ce99e53d2b4d9936f1020e0eef3a4b763b31c2882ca47",
+          "versions": {
+            "detector_config_version": "validation-v1.iforest-fit-w30",
+            "signal_set_version": "signals.v1",
+            "schema": "iforest-model.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/selection-step1.json",
+          "sha256": "30188992bb31d69c29cf00116a4526b15400a24548025cdf90e80f1ab14c97c0",
+          "versions": {
+            "evaluation_config_version": "detection-evaluation.v1",
+            "candidate_set_version": "detection-candidates.v2"
+          }
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/selection-step2a.json",
+          "sha256": "dc520a100fe53d5450ef8d37676d1c6d86faefb035e0f11bd6d24185aa1d8087",
+          "versions": {
+            "evaluation_config_version": "detection-evaluation.v1",
+            "candidate_set_version": "detection-candidates.v2"
+          }
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/selection-step2b-fused.json",
+          "sha256": "4a45f1b629412f3a599f10b91e4ad9f18addb358106806004a4485b19b2fec16",
+          "versions": {
+            "evaluation_config_version": "detection-evaluation.v1",
+            "candidate_set_version": "detection-candidates.v2"
+          }
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/selection-step2b-iforest.json",
+          "sha256": "678559d8ca56e4f4e7e91d000e3905025dca47bb1f51ed37f155da7845e10319",
+          "versions": {
+            "evaluation_config_version": "detection-evaluation.v1",
+            "candidate_set_version": "detection-candidates.v2"
+          }
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/selection-step2b-static.json",
+          "sha256": "90a1ed6d9f1a98d8d393fd8f4e903ad3accda1cb3f738ee79ebea36d2d063b54",
+          "versions": {
+            "evaluation_config_version": "detection-evaluation.v1",
+            "candidate_set_version": "detection-candidates.v2"
+          }
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/train-thresholds-w30.json",
+          "sha256": "217333c4d5949fca58c63f82b93615a109388915a07932c42b71c813edf18546"
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/ledger.jsonl",
+          "sha256": "40879380a73b518fc13b9dfdc40cb3f4db30ea399b214af87b52161f9dde1523"
+        }
+      ],
+      "external": [
+        {
+          "ref": "models:iforest-validation-v1-w30.joblib",
+          "sha256": "7df97006fd975fdce85296bb136d0e304d71b4db45e43492f4ee39b8b5fc44be"
+        }
+      ],
+      "derived": {
+        "window_seconds": 30,
+        "persistence_windows": 4,
+        "detectors": [
+          "fused",
+          "iforest",
+          "robust_z",
+          "static"
+        ],
+        "model_sha256": "7df97006fd975fdce85296bb136d0e304d71b4db45e43492f4ee39b8b5fc44be",
+        "incident_config_version": "incident-e1.v1"
+      }
+    },
+    {
+      "id": "rca",
+      "protocol_item": "all RCA configs + tie-break; luật baseline thủ công tự động + cách đếm artifact (E4); SimpleRCA, BARO, ngưỡng tĩnh",
+      "files": [
+        {
+          "path": "aiops-platform/training/configs/rca-engine-v1.json",
+          "sha256": "50f26c535bc713a66c376a6ae915b14bf57feaf1fcb22cee74956cf50fb0d677",
+          "versions": {
+            "rca_config_version": "rca-engine.v1",
+            "candidate_set_version": "rca-candidates.v2"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/rca-engine-dev-v1.json",
+          "sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc",
+          "versions": {
+            "rca_config_version": "rca-engine-dev.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/rca-e2-v1.json",
+          "sha256": "f77d8613edfe1e16fc856c4a8495721af8c0d4aaf9bf58ee4e7131b029c11b2d",
+          "versions": {
+            "rca_config_version": "rca-e2.v1",
+            "candidate_set_version": "rca-candidates.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/rca-baselines-v1.json",
+          "sha256": "e3e47128b00fd0d2f4a4f3fd85c0b08df037a871e57f4f5dce4b4861928c7d82",
+          "versions": {
+            "rca_config_version": "rca-baselines.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/base-manual-auto-v1.json",
+          "sha256": "9ab0f69048999d06063b2eeb5672dffb59ac894779fc84143f9a226ce25da570",
+          "versions": {
+            "rca_config_version": "base-manual-auto.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/simplerca-v1.json",
+          "sha256": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50",
+          "versions": {
+            "rca_config_version": "simplerca.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/baro-v1.json",
+          "sha256": "c4a41b8d5e60c047d6e099d8067dbfcecb9ab922a365414a735acf6bc5a603cb",
+          "versions": {
+            "rca_config_version": "baro.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/graph-v1.json",
+          "sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+          "versions": {
+            "graph_config_version": "graph.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/owner-map-v1.json",
+          "sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+          "versions": {
+            "owner_map_version": "owner-map.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/freeze/e5/rca-engine-e5-evidence-m-v1.json",
+          "sha256": "2494e9023d87a949caddf89cd27f62061c5875d1164f2d986569d48b552bcf6e",
+          "versions": {
+            "rca_config_version": "rca-engine-e5-evidence-m.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/freeze/e5/rca-engine-e5-evidence-mt-v1.json",
+          "sha256": "58647d05bc64775f6790de490b045addfbfddc6029c3e9684bf1d35909de3522",
+          "versions": {
+            "rca_config_version": "rca-engine-e5-evidence-mt.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/freeze/e5/rca-engine-e5-no-graph-v1.json",
+          "sha256": "bc4550c647524cc577f0d354e265bd14a6bc18417b6d0dafcc73906c8c271236",
+          "versions": {
+            "rca_config_version": "rca-engine-e5-no-graph.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/freeze/e5/rca-engine-e5-no-temporal-v1.json",
+          "sha256": "eb15c179e4ab913426a48e2221903fb15940fb0693f10e5e46ecb92828d5ec52",
+          "versions": {
+            "rca_config_version": "rca-engine-e5-no-temporal.v1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "degradation",
+      "protocol_item": "modality variants; E3 degradation types/config/tỉ lệ giữ trace/seed rule",
+      "files": [
+        {
+          "path": "aiops-platform/training/configs/degradation-v1.json",
+          "sha256": "da39be5b83d453de7a22bb463dc41a81690a19c594c4ecae126f0b7d9c4806fc",
+          "versions": {
+            "degradation_config_version": "degradation.v1"
+          }
+        }
+      ],
+      "code": [
+        {
+          "path": "aiops-platform/training/src/aiops_training/telemetry/degradation.py",
+          "sha256": "e266429f7e905672ca4157c2616046389017682d0c735ffa5b11c60371a8f3b9"
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "protocol_item": "data-quality/eligibility gates",
+      "code": [
+        {
+          "path": "aiops-platform/experiments/lib/eligibility.mjs",
+          "sha256": "66a738810b5a738a2b8a2248fcc1e23194065cc9db2f8c183d87045fdecafef4"
+        },
+        {
+          "path": "aiops-platform/experiments/run-experiment.mjs",
+          "sha256": "07096b5bf507e906e890d912f400a207f00d3efd20f9e8caef94c6c4516edafc"
+        },
+        {
+          "path": "aiops-platform/training/src/aiops_training/telemetry/validation/quality.py",
+          "sha256": "236fc32c68bf3a526a153df5b45ca947e77d22b6e86aa0275db06fba0302ea29"
+        },
+        {
+          "path": "aiops-platform/training/src/aiops_training/telemetry/adapters/tempo.py",
+          "sha256": "2131b9252278014fa4203aaf73f2f8b3e784ab185b7ebabfbc013765fad241cc"
+        },
+        {
+          "path": "aiops-platform/training/src/aiops_training/features/leakage.py",
+          "sha256": "ae4bce2baccdadf7b2b4cf18162d7229478d25550ba9bddd876db11a587be7d5"
+        }
+      ],
+      "values": {
+        "eligibility_version": "eligibility.v1",
+        "telemetry_quality_version": "telemetry-quality.v1",
+        "trace_export_version": "tempo-export.v2",
+        "trace_recheck": "run-experiment.mjs `trace-recheck` (task-07 tuần 19), mặc định chờ 600 s"
+      }
+    },
+    {
+      "id": "evaluation",
+      "protocol_item": "metric definitions + tolerance rule; rca_result_schema_version; CI và kiểm định; hiệu chỉnh đa so sánh",
+      "files": [
+        {
+          "path": "aiops-platform/training/configs/detection-evaluation-v1.json",
+          "sha256": "5a674da8aff3c735aafa74825a6c9e9ad0309b98beecda61d9c7c5606b7bc531",
+          "versions": {
+            "evaluation_config_version": "detection-evaluation.v1",
+            "protocol_version": "evaluation-protocol-v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/rca-evaluation-v1.json",
+          "sha256": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e",
+          "versions": {
+            "evaluation_config_version": "rca-evaluation.v1",
+            "protocol_version": "evaluation-protocol-v1",
+            "rca_result_schema_version": "0"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/rca-comparison-v1.json",
+          "sha256": "c4786a619f38700b0e6cfb09692a3a9bab5c9508923fb2c858270d4b27000f7b",
+          "versions": {
+            "rca_comparison_config_version": "rca-comparison.v1",
+            "evaluation_config_version": "rca-evaluation.v1"
+          }
+        }
+      ],
+      "code": [
+        {
+          "path": "aiops-platform/training/src/aiops_training/evaluation/rca/variants.py",
+          "sha256": "27f18fae492ce1d81bacf6405a72955d6eab078896cb35a8299286fc1b77944e"
+        },
+        {
+          "path": "aiops-platform/training/src/aiops_training/evaluation/rca/harness.py",
+          "sha256": "90cb7d91fedb7366d208258679a631395350a9b253f09bdb730bc002e1053c90"
+        }
+      ],
+      "values": {
+        "rca_result_schema_version": "0"
+      }
+    },
+    {
+      "id": "environment",
+      "protocol_item": "analysis code commit (phụ thuộc Python: scikit-learn của model IForest, RCAEval cho BARO)",
+      "files": [
+        {
+          "path": "aiops-platform/training/pyproject.toml",
+          "sha256": "39a07452a928845fd5dd255a30ce24c3872526ba36b07bbb1cc6f8cbeab496e9"
+        },
+        {
+          "path": "aiops-platform/training/uv.lock",
+          "sha256": "fa2c2fd373b82fa98d6b5a6ef4bfaf51c9e4952e957c4ea2ab85ae86c22c2672"
+        }
+      ],
+      "values": {
+        "setup": "uv sync --group baro trong aiops-platform/training (BARO cần nhóm baro)"
+      }
+    },
+    {
+      "id": "human-study",
+      "protocol_item": "protocol thử nghiệm người (mục 15.3)",
+      "values": {
+        "status": "không áp dụng",
+        "reason": "E7 ra khỏi kế hoạch ngày 19/11/2026; xác nhận lại 02/12/2026 (không có người tham gia hợp lệ)"
+      }
+    },
+    {
+      "id": "outputs",
+      "protocol_item": "output artifact schema/version",
+      "values": {
+        "telemetry_artifact": "telemetry-artifact.v1",
+        "telemetry_schema": "telemetry.v2",
+        "ground_truth": "ground-truth.v1",
+        "anomaly_record": "anomaly-record.v2",
+        "incident_record": "incident-record.v1",
+        "rca_incident_result": "0",
+        "detection_evaluation_artifact": "detection-evaluation-artifact.v1",
+        "rca_evaluation_artifact": "rca-evaluation-artifact.v1",
+        "rca_variant_comparison": "rca-variant-comparison.v1",
+        "rca_comparison_family": "rca-comparison-family.v1",
+        "pipeline_run": "pipeline-run.v1"
+      }
+    }
+  ]
+}

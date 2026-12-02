@@ -71,7 +71,7 @@ Request k6 của run: 50.770.
 
 **Sai lệch có lý do:** train và validation (dataset v0) export bằng v1, test export bằng v2. Không export lại train/validation (đã quá retention 24 giờ của Tempo). Ảnh hưởng tới config đã freeze bị giới hạn: độ phủ v1 của các run đó là 0,989–0,996 (dataset-v0 mục 6); detector không dùng số đếm tuyệt đối từ trace (protocol mục 6.1.1 bảng F, luật nhận run `partial`, hệ quả (c)). Task-04 ghi sai lệch này vào bản freeze.
 
-Luật cho task-05: slot cao điểm có độ phủ trace thấp vì lỗi có hệ thống thì không rerun. Runner đã tự export lại một lần trong run (`trace-recheck`); bản được giữ vẫn không đạt thì loại variant có trace theo luật nhận run (protocol mục 6.1.1 bảng F), variant chỉ metric vẫn dùng.
+Luật cho task-05: slot cao điểm có độ phủ trace thấp vì lỗi có hệ thống thì không rerun. Runner đã tự export lại một lần trong run (`trace-recheck`); bản được giữ vẫn không đạt thì loại variant có trace theo luật nhận run (protocol mục 6.1.1 bảng F); cách áp vào phân tích (tập run RCA chung cho E2–E5, E1 vẫn nhận run) ở [bản đăng ký trước](final-test-preregistration-v1.md) mục 1.1.
 
 ## 5. Kiểm tra
 

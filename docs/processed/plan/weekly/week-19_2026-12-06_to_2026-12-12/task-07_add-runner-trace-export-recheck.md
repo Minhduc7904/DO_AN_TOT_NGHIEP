@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-07_add-runner-trace-export-recheck` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -55,13 +55,13 @@ Task-03 cho thấy export trace ở cao điểm `healthy-spike` có thể hỏng
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#138](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/138).
-- Kết quả review: Chờ review. Đã review hai lượt bằng agent riêng: lượt đầu 2 must-fix, 9 should-fix và các nit (`81bdeda`); lượt hai xác nhận must-fix đã hết, 2 should-fix và nit đã sửa (`fc465e1`).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review hai lượt bằng agent riêng: lượt đầu 2 must-fix, 9 should-fix và các nit (`81bdeda`); lượt hai xác nhận must-fix đã hết, 2 should-fix và nit đã sửa (`fc465e1`). CI GitHub đạt trước khi merge. PR #138 được Bách (người phụ trách) merge ngày 02/12/2026 (merge commit `7bf5194`); card chuyển `Hoàn thành` trên nhánh task-04.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — cài xong, chờ review:
+- Cập nhật gần nhất: 02/12/2026 — đã merge PR #138 (`7bf5194`), chuyển Hoàn thành. Trước đó cùng ngày — cài xong, chờ review:
   - Bước `trace-recheck` của runner (`run-experiment.mjs`), `traceExportIssues` và `chooseTraceExport` (`lib/eligibility.mjs`): xếp bậc theo hậu quả với luật nhận run (metric/log hỏng 3; trace không dùng được 2; chỉ còn lát bị cắt 1; bỏ trace vì ngân sách vào bậc nhưng không là lý do export lại), chờ 600 s, export lại một lần, chọn bậc thấp hơn rồi độ phủ cao hơn, hòa giữ bản đầu. Lỗi của lần export lại không làm hỏng run. `artifacts.trace_check` ghi ở mọi run, ledger `run.finished` có `trace_recheck`.
   - Review lượt đầu bắt được lỗi có từ trước: runner ghi `steps.export.started_at` trước khi export ghi `query_started_at`, nên `check-leakage` sẽ báo lỗi ở mọi run test (hai nguồn mốc). Sửa: feature lấy mốc sớm nhất (`resolve_query_start`), artifact suy giảm ghi cùng mốc; run có bản export lại cắt đuôi như mọi run khác. 10 run train/validation chỉ có một nguồn mốc nên không đổi.
   - Bằng chứng DoD: test Node (139) gồm bản sau thắng, bản đầu thắng (bậc, ngân sách), export lại hỏng/không có manifest/manifest hỏng, lỗi sau khi đổi chỗ, sạch, chỉ bỏ vì ngân sách, tắt bằng cờ, thiếu `workload-manifest.json`, ngắt lúc export và lúc chờ, `sleep` thật; test Python cho mốc sớm nhất (`test_features.py`) và `check-leakage` với hai nguồn mốc (`test_baseline_leakage.py`); toàn bộ test gói training đạt, ruff sạch.

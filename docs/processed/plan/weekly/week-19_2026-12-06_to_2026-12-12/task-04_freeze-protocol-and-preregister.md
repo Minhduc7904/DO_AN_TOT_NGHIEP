@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_freeze-protocol-and-preregister` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -57,9 +57,9 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 ## Definition of Done
 
-- [ ] Freeze manifest phủ mọi mục của protocol mục 6.3; script kiểm sha256 khớp với file trên `main`.
-- [ ] Bản đăng ký trước có giả thuyết E1–E5 (hướng, chỉ số chính, phép kiểm, họ Holm), gồm giả thuyết E3 engine so với `base-manual-auto`.
-- [ ] Protocol mục 25 đã rà, mục 27 không còn dòng "Còn mở".
+- [x] Freeze manifest phủ mọi mục của protocol mục 6.3; script kiểm sha256 khớp với file trên `main`.
+- [x] Bản đăng ký trước có giả thuyết E1–E5 (hướng, chỉ số chính, phép kiểm, họ Holm), gồm giả thuyết E3 engine so với `base-manual-auto`.
+- [x] Protocol mục 25 đã rà, mục 27 không còn dòng "Còn mở".
 - [ ] `git diff <analysis_code_commit> <merge commit freeze>` chỉ chạm file freeze, tài liệu, script kiểm.
 - [ ] PR freeze đã merge vào `main`, thời điểm merge commit ghi là `frozen_at`; chưa có run test nào trong ledger.
 
@@ -67,12 +67,20 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#139](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/139).
+- Kết quả review: Chờ review. Đã review ba lượt bằng agent riêng: lượt 1 có 3 must-fix, 10 should-fix (`a2e64e9`); lượt 2 có 2 must-fix, 6 should-fix (`acb80b8`); lượt 3 không còn must-fix, 2 should-fix và nit đã sửa.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 02/12/2026 — làm xong, chờ review:
+  - Freeze manifest [`final-test-freeze-v1.json`](../../../../../aiops-platform/experiments/freeze/final-test-freeze-v1.json) (`final-test-freeze.v1`): `analysis_code_commit` = `7bf5194` (HEAD của `main` sau task-01, 02, 03, 07); mỗi dòng protocol mục 6.3 có sha256 và version của config, tài liệu, file dữ liệu, code chính; giá trị suy từ `dataset-v1` (K 4, R 5, 4 slot cao điểm, seed, kế hoạch, giờ khỏe dự kiến); sha256 của file ngoài Git (2 file phiên Moodle, 4 kế hoạch test, model IForest); danh sách file cố ý không ghim kèm lý do.
+  - `freeze.mjs check`: luật lấy từ manifest tại merge commit freeze; pha A (trước freeze chỉ tài liệu và thư mục freeze), pha B (sau freeze chỉ tài liệu, ledger, `run_id` của dataset, kết quả final test, spec run thay); tài liệu đóng băng (bản đăng ký, protocol); working tree; run test phải chạy từ commit freeze với code sạch; artifact chấm phải ghi commit freeze. 7 test trên repo git tạm, gồm test phủ config.
+  - Thủ tục phân tích [`final-analysis.sh`](../../../../../aiops-platform/experiments/freeze/final-analysis.sh) (prepare, rca-runs, evaluate) và 4 config ablation E5: chạy E1–E5 bằng lệnh có sẵn tại `analysis_code_commit`; đã chạy thử trọn trên 2 fault run và 1 run khỏe pilot (thoát 0; họ E2 4 phép so, E3 m = 2, E5 m = 5). Lần chạy thử bắt được: BARO cần `uv sync --group baro`; `analyze` không sinh anomaly robust z/iforest và incident static; model IForest cần metadata cạnh file.
+  - Bản đăng ký trước [final-test-preregistration-v1](../../../architecture/final-test-preregistration-v1.md): E1 mô tả kèm CI; E2 họ `e2-main` m = 4 (ngưỡng tĩnh, Max anomaly, SimpleRCA, BARO), `base-manual-auto` mô tả; E3 engine so với `base-manual-auto` ở `rq4-trace-keep10`, `rq4-drop-t`, McNemar hai phía, Holm m = 2 (≥ 7 cặp bất đồng cùng chiều); E4 mô tả; E5 họ `e5-ablation` m = 5; tập run RCA máy móc; luật slot thiếu, luật báo cáo; 15 điểm công bố trước; rà checklist mục 25.
+  - Protocol: mục 6.3 trỏ bản freeze; mục 26, 27 cập nhật, mục 27 không còn "Còn mở"; bảng B, H.
+  - Kiểm: `node --test` toàn bộ `aiops-platform` đạt; `freeze.mjs check --require-external` không lỗi trên nhánh (cảnh báo "chưa qua merge commit" đúng thiết kế).
+- Ghi chú/tồn đọng:
+  - DoD 4, 5 kiểm sau khi merge: PR phải merge bằng merge commit; `freeze.mjs check --rev origin/main` in `frozen_at`, task-05 ghi vào card của nó và chạy campaign từ checkout của merge commit.
+  - PR này chuyển card task-07 sang `Hoàn thành` (finalization của task khác).
