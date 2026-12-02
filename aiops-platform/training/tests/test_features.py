@@ -372,6 +372,29 @@ def test_query_start_falls_back_to_run_manifest_then_refuses(tmp_path):
     assert tables.meta["causality"]["windows_cut"] == 1
 
 
+def test_query_start_takes_earliest_recorded_source(tmp_path):
+    """Có cả hai nguồn thì lấy mốc sớm nhất: runner gọi export trước khi export ghi
+    `query_started_at`; runner export lại (task-07 tuần 19) thì `steps.export` vẫn là lần đầu."""
+    run_dir = tmp_path / "run-1"
+    artifact = run_dir / "telemetry"
+    artifact.mkdir(parents=True)
+    _artifact(artifact)
+    run_manifest = run_dir / "run-manifest.json"
+    # Export ghi mốc 600 (bản export lại, muộn); runner gọi lần export đầu ở 595 → cắt sau 585.
+    _rewrite(artifact, [], query_started_at=_iso(600))
+    steps = {"export": {"started_at": _iso(595)}}
+    run_manifest.write_text(json.dumps({"run_id": "run-1", "steps": steps}), encoding="utf-8")
+    tables = build_features(artifact)
+    assert tables.meta["causality"]["query_started_at_source"] == "run_manifest"
+    assert tables.meta["causality"]["query_started_at"] == _iso(595)
+    assert _last_end(tables.service_rows) == T0 + timedelta(seconds=585)
+    # Export sớm hơn (590) thì lấy mốc của export: cắt sau 580.
+    _rewrite(artifact, [], query_started_at=_iso(590))
+    tables = build_features(artifact)
+    assert tables.meta["causality"]["query_started_at_source"] == "export_manifest"
+    assert _last_end(tables.service_rows) == T0 + timedelta(seconds=570)
+
+
 def test_cli_query_started_at_overrides_recorded_value(tmp_path, capsys):
     artifact = _artifact(tmp_path)
     assert main(["features", str(artifact), "--query-started-at", _iso(560)]) == 0

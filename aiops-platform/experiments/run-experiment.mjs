@@ -6,12 +6,14 @@
  *     --compose-env-file docker-compose/.env --confirm-reset aiops-lms
  *     [--project aiops-lms] [--runs-dir aiops-platform/experiments/runs]
  *     [--ledger aiops-platform/experiments/ledger.jsonl] [--no-reset] [--min-available-mb 4000]
+ *     [--trace-recheck-delay-s 600] [--no-trace-recheck]
  *
  * Các bước (mỗi bước ghi vào run-manifest.json, run nào cũng có dòng ledger):
  *   preflight → reset (down --volumes, up --build --wait, health, fingerprint) → nạp dữ liệu seed R-10
  *   (`lms/scripts/seed-data.mjs`, profile và seed theo spec) → kiểm môi trường → workload k6 (profile)
  *   + lịch fault song song, bật theo mốc `workload_start` → gỡ fault (luôn chạy) → export telemetry →
- *   quality report → RunGroundTruth (kể cả run lỗi, nếu có tóm tắt k6) → feature.
+ *   quality report → kiểm trace của export, export lại một lần nếu lỗi export có hệ thống
+ *   (`trace-recheck`) → RunGroundTruth (kể cả run lỗi, nếu có tóm tắt k6) → feature.
  *
  * Runner chỉ ghép công cụ đã có (load/, faults/, training/, lms/scripts/); không chứa logic workload hay
  * fault. Hướng dẫn chạy: README.md cùng thư mục.
@@ -32,6 +34,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { chooseTraceExport, traceExportIssues } from './lib/eligibility.mjs';
 import { appendLedger, latestByRun, readLedger } from './lib/ledger.mjs';
 import { normalizeSpec, planPath } from './lib/spec.mjs';
 
@@ -478,10 +481,12 @@ export async function runExperiment(rawSpec, options, ctx) {
     const hasWindow = Boolean(summary?.started_at && summary?.finished_at);
     try {
       if (!aborted && hasWindow) {
-        await step('export', async () => {
-          const telRoot = join(runDir, '.telemetry');
+        // Export vào `target` (thư mục chưa tồn tại); trả mã thoát của lệnh export.
+        const exportTo = async (name, target) => {
+          const telRoot = join(runDir, `.${name}`);
+          const startedAt = iso();
           const { code: exit } = await exec(
-            'export',
+            name,
             'uv',
             [
               'run',
@@ -496,19 +501,90 @@ export async function runExperiment(rawSpec, options, ctx) {
             ],
             { cwd: paths.trainingDir, timeoutMs: 3 * 60 * 60_000 },
           );
-          if (existsSync(join(telRoot, runId))) renameSync(join(telRoot, runId), telemetryDir);
+          if (existsSync(join(telRoot, runId))) renameSync(join(telRoot, runId), target);
           rmSync(telRoot, { recursive: true, force: true });
+          return { exit, startedAt };
+        };
+        const quality = async (name, dir) => {
+          const { code: exit } = await exec(name, 'uv', ['run', 'aiops-training', 'quality', dir], {
+            cwd: paths.trainingDir,
+          });
+          return { exit, overall_status: readJsonSafe(join(dir, 'quality-report.json')).value?.overall_status ?? 'missing' };
+        };
+        await step('export', async () => {
+          const { exit } = await exportTo('export', telemetryDir);
           manifest.artifacts.telemetry_manifest_sha256 = sha256File(join(telemetryDir, 'manifest.json'));
           if (!existsSync(join(telemetryDir, 'manifest.json'))) throw new Error(`export thoát ${exit}, không có manifest`);
           return { exit, modality_errors: exit !== 0 };
         });
         await step('quality', async () => {
-          const { code: exit } = await exec('quality', 'uv', ['run', 'aiops-training', 'quality', telemetryDir], {
-            cwd: paths.trainingDir,
-          });
-          manifest.gates.data_quality = readJson(join(telemetryDir, 'quality-report.json'))?.overall_status ?? 'missing';
-          return { exit, overall_status: manifest.gates.data_quality };
+          const result = await quality('quality', telemetryDir);
+          manifest.gates.data_quality = result.overall_status;
+          return result;
         });
+        // Export hỏng vì lỗi có hệ thống (Tempo khựng hoặc OOM, lát tìm kiếm còn bị cắt, độ phủ ứng viên
+        // thấp, Loki/Prometheus lỗi) chỉ sửa được trước khi run sau reset stack: chờ rồi export lại một
+        // lần, chọn bản theo `chooseTraceExport` (chỉ dựa trên thống kê export). Bản không được chọn giữ ở
+        // `unused-export/`. Mốc cắt cửa sổ của feature vẫn theo lần export đầu (`steps.export.started_at`,
+        // mốc sớm nhất), nên run có bản export lại bị cắt đuôi như mọi run khác.
+        const workloadManifest = readJsonSafe(join(workloadDir, 'workload-manifest.json')).value;
+        const caseId = spec.fault?.case ?? null;
+        const first = traceExportIssues({ telemetryManifest: readJson(join(telemetryDir, 'manifest.json')), workloadManifest, caseId });
+        const recheckEnabled = options.traceRecheck !== false;
+        const delayS = options.traceRecheckDelayS ?? 600;
+        manifest.artifacts.trace_check = { enabled: recheckEnabled, delay_s: delayS, ...first, rechecked: false, chosen: 'first' };
+        save();
+        if (recheckEnabled && first.issues.length > 0 && !aborted) {
+          await step('trace-recheck', async () => {
+            await ctx.sleep(delayS * 1000, options.signal);
+            checkAbort();
+            const secondDir = join(runDir, '.recheck-export');
+            const unused = join(runDir, 'unused-export');
+            const record = { delay_s: delayS, first: { ...first, manifest_sha256: sha256File(join(telemetryDir, 'manifest.json')) } };
+            let chosen = 'first';
+            let swapped = false;
+            try {
+              const { exit, startedAt } = await exportTo('export-recheck', secondDir);
+              checkAbort();
+              const read = readJsonSafe(join(secondDir, 'manifest.json'));
+              const second = read.value ? traceExportIssues({ telemetryManifest: read.value, workloadManifest, caseId }) : null;
+              record.second = second
+                ? { ...second, exit, started_at: startedAt, manifest_sha256: sha256File(join(secondDir, 'manifest.json')) }
+                : { exit, started_at: startedAt, issues: [read.error ?? 'export lại không có manifest'], coverage: null, rank: 3 };
+              chosen = chooseTraceExport(first, second);
+              if (chosen === 'second') {
+                renameSync(telemetryDir, unused);
+                renameSync(secondDir, telemetryDir);
+                swapped = true;
+                manifest.artifacts.telemetry_manifest_sha256 = sha256File(join(telemetryDir, 'manifest.json'));
+                record.quality_recheck = await quality('quality-recheck', telemetryDir);
+                manifest.gates.data_quality = record.quality_recheck.overall_status;
+              }
+            } catch (error) {
+              if (error instanceof Aborted) throw error;
+              // Lỗi của lần export lại không làm hỏng run: giữ bản đầu (đổi ngược nếu đã đổi chỗ, kể cả
+              // khi chỉ rename thứ nhất xong), gate chất lượng theo bản đầu.
+              if (swapped) renameSync(telemetryDir, secondDir);
+              if (!existsSync(join(telemetryDir, 'manifest.json')) && existsSync(join(unused, 'manifest.json'))) {
+                rmSync(telemetryDir, { recursive: true, force: true });
+                renameSync(unused, telemetryDir);
+              }
+              manifest.artifacts.telemetry_manifest_sha256 = sha256File(join(telemetryDir, 'manifest.json'));
+              manifest.gates.data_quality = readJsonSafe(join(telemetryDir, 'quality-report.json')).value?.overall_status ?? 'missing';
+              delete record.quality_recheck;
+              chosen = 'first';
+              record.error = error.message ?? String(error);
+            } finally {
+              if (existsSync(secondDir)) {
+                if (existsSync(unused)) rmSync(secondDir, { recursive: true, force: true });
+                else renameSync(secondDir, unused);
+              }
+            }
+            const kept = chosen === 'second' ? record.second : first;
+            Object.assign(manifest.artifacts.trace_check, { rechecked: true, chosen, kept_rank: kept.rank, kept_coverage: kept.coverage });
+            return { ...record, chosen, unused_dir: existsSync(unused) ? 'unused-export' : null };
+          });
+        }
       }
     } catch (error) {
       failure ??= error;
@@ -568,6 +644,7 @@ export async function runExperiment(rawSpec, options, ctx) {
         workload_end: manifest.workload?.workload_end ?? null,
         plan_sha256: manifest.workload?.plan_sha256 ?? null,
         run_manifest_sha256: sha256File(join(runDir, 'run-manifest.json')),
+        trace_recheck: manifest.artifacts?.trace_check?.rechecked ? manifest.artifacts.trace_check.chosen : null,
         error: manifest.error ?? null,
       });
       if (existsSync(runDir)) appendFileSync(logFile, `[runner] ${runId} ${manifest.status}\n`);
@@ -721,6 +798,19 @@ export function realContext(paths) {
       const result = await reset.collectFingerprint(resetOptions);
       return { sha256: result.sha256, health, fingerprint: result.fingerprint };
     },
+    sleep: (ms, signal) =>
+      new Promise((resolvePromise) => {
+        if (signal?.aborted) return resolvePromise();
+        const onAbort = () => {
+          clearTimeout(timer);
+          resolvePromise();
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener('abort', onAbort);
+          resolvePromise();
+        }, ms);
+        signal?.addEventListener('abort', onAbort, { once: true });
+      }),
     exec: (name, cmd, args, opts) => spawnLogged(cmd, args, opts).promise,
     start: (name, cmd, args, opts) => spawnLogged(cmd, args, opts),
     waitForLine,
@@ -744,6 +834,8 @@ async function main(argv) {
       'setup-timeout-s': { type: 'string', default: '600' },
       'fault-grace-s': { type: 'string', default: '300' },
       'export-timeout-s': { type: 'string', default: '60' },
+      'trace-recheck-delay-s': { type: 'string', default: '600' },
+      'no-trace-recheck': { type: 'boolean', default: false },
     },
   });
   const positiveNumber = (vals, name) => {
@@ -774,6 +866,8 @@ async function main(argv) {
       setupTimeoutMs: positiveNumber(values, 'setup-timeout-s') * 1000,
       faultGraceMs: positiveNumber(values, 'fault-grace-s') * 1000,
       exportTimeoutS: positiveNumber(values, 'export-timeout-s'),
+      traceRecheck: !values['no-trace-recheck'],
+      traceRecheckDelayS: positiveNumber(values, 'trace-recheck-delay-s'),
       signal: controller.signal,
     },
     realContext(paths),

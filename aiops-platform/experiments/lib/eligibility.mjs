@@ -117,3 +117,60 @@ export function primaryEligibility({ caseId, groundTruth, quality, telemetryMani
     violations,
   };
 }
+
+/**
+ * Vấn đề của một bản export mà export lại (sau một khoảng chờ, trước khi stack bị reset) có thể khắc
+ * phục, dùng ở bước `trace-recheck` của runner (task-07 tuần 19). Chỉ đọc thống kê export và
+ * `http_reqs` của k6, không đọc kết quả phát hiện hay RCA. Trả `{ issues, coverage, rank }`, `rank`
+ * theo hậu quả với luật nhận run (`primaryEligibility`):
+ * - 3: metric hoặc log `error`/`empty`, hoặc không có manifest (run không được nhận);
+ * - 2: trace không dùng được: modality trace `error`/`partial`/`empty`, `aborted`, `fetch_errors`/
+ *   `not_found`/`parse_errors` > 0, độ phủ ứng viên < `MIN_CANDIDATE_COVERAGE` (loại variant có trace);
+ * - 1: chỉ còn lát tìm kiếm bị cắt (`search_limit_hit` > 0; luật nhận run vẫn nhận nếu độ phủ đạt);
+ * - 0: không có vấn đề.
+ * Bỏ trace vì ngân sách (`dropped_by_budget` > 0) không là lý do export lại (ngân sách cố định, export
+ * lại cho cùng kết quả) nên không vào `issues`, nhưng vẫn vào `rank` để so hai bản như luật nhận run:
+ * fault run (`caseId` khác null) bậc 2 (loại variant có trace), run healthy bậc 1 (trace thành mẫu).
+ */
+export function traceExportIssues({ telemetryManifest, workloadManifest, caseId = null }) {
+  if (!telemetryManifest) return { issues: ['không có manifest export'], coverage: null, rank: 3 };
+  const broken = [];
+  const hard = [];
+  const soft = [];
+  const availability = telemetryManifest.modality_availability ?? {};
+  for (const modality of ['metrics', 'logs']) {
+    if (['error', 'empty'].includes(availability[modality])) broken.push(`${modality} ${availability[modality]}`);
+  }
+  if (['error', 'partial', 'empty'].includes(availability.traces)) hard.push(`trace ${availability.traces}`);
+  const traces = telemetryManifest.stats?.traces;
+  let coverage = null;
+  if (traces) {
+    if (traces.aborted) hard.push('export trace aborted');
+    for (const field of ['fetch_errors', 'not_found', 'parse_errors']) {
+      if ((traces[field] ?? 0) !== 0) hard.push(`stats.traces.${field} = ${traces[field]}`);
+    }
+    const requests = workloadManifest?.http_reqs ?? null;
+    if (requests) {
+      coverage = ((traces.candidates ?? 0) - (traces.noise_excluded ?? 0)) / requests;
+      if (coverage < MIN_CANDIDATE_COVERAGE) {
+        hard.push(`độ phủ ứng viên ${coverage.toFixed(3)} < ${MIN_CANDIDATE_COVERAGE}`);
+      }
+    }
+    if ((traces.search_limit_hit ?? 0) !== 0) soft.push(`stats.traces.search_limit_hit = ${traces.search_limit_hit}`);
+  }
+  const dropped = traces?.dropped_by_budget ?? 0;
+  const budgetRank = dropped > 0 ? (caseId === null ? 1 : 2) : 0;
+  const issueRank = broken.length > 0 ? 3 : hard.length > 0 ? 2 : soft.length > 0 ? 1 : 0;
+  return { issues: [...broken, ...hard, ...soft], coverage, rank: Math.max(issueRank, budgetRank) };
+}
+
+/**
+ * Luật chọn bản export sau khi export lại (khai báo trước campaign test, task-07 tuần 19): bản có
+ * `rank` thấp hơn thắng; cùng `rank` thì bản có độ phủ ứng viên cao hơn; hòa hoặc không tính được thì
+ * giữ bản đầu. Bản export lại không có manifest thì giữ bản đầu. Trả `'first'` hoặc `'second'`.
+ */
+export function chooseTraceExport(first, second) {
+  if (!second) return 'first';
+  if (first.rank !== second.rank) return second.rank < first.rank ? 'second' : 'first';
+  return (second.coverage ?? -1) > (first.coverage ?? -1) ? 'second' : 'first';
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pyarrow as pa
@@ -410,3 +411,24 @@ def test_cli_check_leakage_reads_superseded_manifest(tmp_path, capsys):
     args = ["check-leakage", "--dataset", str(tmp_path / "new.json")]
     args += ["--baseline", str(tmp_path / "baseline.json"), "--runs-dir", str(runs)]
     assert main(args) == 0, capsys.readouterr().out
+
+
+def test_check_leakage_accepts_runner_start_earlier_than_export(tmp_path):
+    """Run của runner có hai nguồn mốc: runner gọi export (`steps.export.started_at`) trước khi
+    export ghi `query_started_at`. Feature lấy mốc sớm nhất nên `check-leakage` đạt; feature sinh
+    khi chưa có `run-manifest.json` (chỉ mốc của export, muộn hơn) thì bị báo."""
+    dirs = {name: _run(tmp_path, name) for name in ("t1", "v1")}
+    manifest = _manifest(train=["t1"], validation=["v1"])
+    export = json.loads((dirs["v1"].parent / "manifest.json").read_text(encoding="utf-8"))
+    exported_at = datetime.fromisoformat(export["query_started_at"].replace("Z", "+00:00"))
+    runner_start = (exported_at - timedelta(seconds=2)).isoformat().replace("+00:00", "Z")
+    run_manifest = dirs["v1"].parent.parent / "run-manifest.json"
+    steps = {"export": {"started_at": runner_start}}
+    run_manifest.write_text(json.dumps({"run_id": "v1", "steps": steps}), encoding="utf-8")
+    errors = check_leakage(manifest, None, dirs)
+    assert any(e.startswith("v1: mốc truy vấn") and "muộn hơn run_manifest" in e for e in errors)
+
+    write_features(dirs["v1"].parent)
+    meta = json.loads((dirs["v1"] / "features-manifest.json").read_text(encoding="utf-8"))
+    assert meta["causality"]["query_started_at_source"] == "run_manifest"
+    assert check_leakage(manifest, None, dirs) == []

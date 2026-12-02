@@ -150,7 +150,7 @@ def _features_parser(sub: argparse._SubParsersAction) -> None:
     parser.add_argument(
         "--query-started-at",
         help="ISO-8601 có múi giờ: ghi đè mốc export bắt đầu truy vấn backend (mặc định đọc "
-        "query_started_at của manifest export, rồi run-manifest.json của runner)",
+        "mốc sớm nhất giữa query_started_at của manifest export và run-manifest.json của runner)",
     )
 
 

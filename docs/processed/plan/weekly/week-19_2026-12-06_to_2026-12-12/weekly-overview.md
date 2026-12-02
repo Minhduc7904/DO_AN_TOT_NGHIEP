@@ -7,7 +7,7 @@
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 19](../../plan-v0.4-24-weeks.md#tuần-19--freeze-protocol-và-campaign-chính) |
 | Mục tiêu tuần | Hoàn tất phần còn thiếu của code phân tích trước freeze (harness đánh giá, soát lỗi engine ở C6); manifest test phiên bản mới (22 run, slot cao điểm `healthy-spike`, 3 run khỏe mỗi profile); freeze protocol và **đăng ký trước** giả thuyết E1–E5, cấu hình detector/RCA/baseline/E3, cách tính CI và kiểm định, commit trước run test đầu tiên; chạy campaign test; chạy pipeline trên toàn bộ run test và sanity check ground truth, chất lượng dữ liệu, leakage |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 02/12/2026 (PR #134), sau khi tuần 18 xong phần task (PR #125–#132, hậu kiểm PR #133); task-01 hoàn thành (PR #135, `baa7284`); task-02 hoàn thành (PR #136, `c16a947`); task-03 chờ review |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 02/12/2026 (PR #134), sau khi tuần 18 xong phần task (PR #125–#132, hậu kiểm PR #133); task-01 hoàn thành (PR #135, `baa7284`); task-02 hoàn thành (PR #136, `c16a947`); task-03 hoàn thành (PR #137, `1842ea8`); task-07 (thêm ngày 02/12/2026) chờ review |
 
 > Tuần canonical là 06/12/2026–12/12/2026. Bảng được lập ngày 02/12/2026; task-01 đến task-03 được bắt đầu sớm. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -19,10 +19,11 @@
 | --- | --- | --- | --- | --- | --- |
 | [task-01_finish-evaluation-harness-before-freeze](task-01_finish-evaluation-harness-before-freeze.md) | Sửa tồn đọng harness (đường dẫn config tuyệt đối, nguồn trạng thái quality của `detection.json`); thêm phép so ghép cặp giữa biến thể phân tích (E3, E5) và giữa phương pháp trong cùng điều kiện, để code phân tích đủ trước freeze | Bách | Không có | Cao | Hoàn thành |
 | [task-02_audit-engine-propagation-on-c6](task-02_audit-engine-propagation-on-c6.md) | Soát vì sao thành phần P của engine bằng 0 ở run demo C6 (validation P = 1): lỗi cài đặt thì sửa và chấm lại validation theo đúng `rca-candidates.v2`; đúng thiết kế thì ghi lại | Bách | Không có | Cao | Hoàn thành |
-| [task-03_build-test-campaign-manifest](task-03_build-test-campaign-manifest.md) | Manifest test phiên bản mới: 2 kế hoạch `normal-mixed` thêm, 22 slot (fault lần lặp 2–5, lần lặp 5 trên cao điểm `healthy-spike`; 3 run khỏe mỗi profile), spec, `check-dataset`; chốt xử lý export trace ở cao điểm bằng một run pilot | Bách | Không có | Cao | Chờ review |
+| [task-03_build-test-campaign-manifest](task-03_build-test-campaign-manifest.md) | Manifest test phiên bản mới: 2 kế hoạch `normal-mixed` thêm, 22 slot (fault lần lặp 2–5, lần lặp 5 trên cao điểm `healthy-spike`; 3 run khỏe mỗi profile), spec, `check-dataset`; chốt xử lý export trace ở cao điểm bằng một run pilot | Bách | Không có | Cao | Hoàn thành |
 | [task-04_freeze-protocol-and-preregister](task-04_freeze-protocol-and-preregister.md) | Final-test freeze manifest (protocol mục 6.3) và bản đăng ký trước: giả thuyết E1–E5, config đã freeze kèm sha256, CI và kiểm định, commit phân tích; `frozen_at` trước run test đầu tiên | Bách | Không có | Cao | Đã giao |
 | [task-05_run-test-campaign](task-05_run-test-campaign.md) | Chạy 22 run test theo manifest đã freeze, tuần tự; ledger; run hỏng chỉ thay theo protocol mục 8.6 | Bách | Không có | Cao | Đã giao |
 | [task-06_analyze-test-runs-and-sanity-check](task-06_analyze-test-runs-and-sanity-check.md) | Chạy pipeline đã freeze (engine và mọi baseline) trên toàn bộ run test, sinh evaluation artifact phát hiện và RCA trên artifact đầy đủ; sanity check ground truth, chất lượng, leakage | Bách | Không có | Cao | Đã giao |
+| [task-07_add-runner-trace-export-recheck](task-07_add-runner-trace-export-recheck.md) | Runner tự kiểm trace ngay sau export, export lại một lần khi lỗi export có hệ thống, chọn bản theo luật khai báo trước; thêm ngày 02/12/2026, làm trước task-04 | Bách | Không có | Cao | Chờ review |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
@@ -35,7 +36,7 @@
     - pipeline `aiops-training analyze`, runner thí nghiệm, `dataset-v0.json`, kế hoạch phiên theo split;
     - kết quả kiểm chứng độ thực v2 (workload-realism-report-v1 mục 11–12).
   - Task-01, task-02, task-03 độc lập, làm song song (task-03 có một run pilot khoảng 1,3 giờ máy; không chạy cùng lúc với lệnh nặng khác).
-  - Task-04 cần task-01, task-02, task-03 đã merge: commit phân tích và mọi config phải ở dạng cuối trước `frozen_at`.
+  - Task-04 cần task-01, task-02, task-03, task-07 đã merge: commit phân tích và mọi config phải ở dạng cuối trước `frozen_at`.
   - Task-05 cần task-04 đã merge (`frozen_at` trước run test đầu tiên).
   - Task-06 cần task-05; có thể bắt đầu trên các run đã xong trong lúc campaign chạy, miễn mỗi lúc một lệnh nặng.
 - Rủi ro:
@@ -54,6 +55,7 @@
   - **E7 giữ ngoài kế hoạch.** Bách xác nhận ngày 02/12/2026 chưa tìm được người tham gia hợp lệ (người không biết testbed). Freeze manifest ghi "không áp dụng" như protocol mục 6.3. Muốn khôi phục phải có người hợp lệ và ghi quyết định mới **trước** `frozen_at`; sau freeze thì không thêm.
   - **Code phân tích đủ trước freeze.** Freeze manifest ghim commit phân tích; phép so ghép cặp của E3/E5 (tuần 20) cài ở task-01 và kiểm trên artifact dựng tay và run pilot (không chạy trên biến thể suy giảm của validation trước khi đăng ký), để giả thuyết E3 có công thức cụ thể khi đăng ký và tuần 20 chỉ chạy lệnh, không viết code chấm mới.
   - **Không thêm case hay biến thể case (Target)** trong tuần 19: cần injector, pilot và validation mới trước freeze; giữ 4 case MVP.
+  - **Runner tự kiểm trace sau export (task-07, thêm ngày 02/12/2026).** Task-03 sửa export trace thành v2 nhưng bằng chứng lấy từ export chạy 1,5 giờ sau run; campaign chạy liền 22 run nên run sau reset stack trước khi kịp export lại. Bách chọn sửa runner trước freeze: export đầu có vấn đề trace do lỗi export có hệ thống thì runner chờ, export lại một lần, chọn bản theo luật khai báo trước (chỉ dựa trên thống kê export). Là thay đổi code nên làm trước task-04.
   - **Không chỉnh engine theo kết quả demo hay test.** Điểm yếu đã biết (C3 chỉ có một tín hiệu quy về `ai`; C6 P = 0) báo cáo nguyên trạng; riêng C6 P = 0 được soát xem có phải lỗi cài đặt (task-02).
   - Giai đoạn tự bắt kịp: mọi task do Bách phụ trách, không collaborator; review bằng agent riêng, merge theo ngoại lệ Bách xác nhận (plan v0.4 mục 0.1, dòng "Nhân sự").
   - Tồn đọng mang từ tuần 15–18:
@@ -65,7 +67,7 @@
 ## Thứ tự thực hiện đề xuất
 
 1. Task-01, task-02 song song; task-03 chạy run pilot cao điểm khi RAM rảnh.
-2. Task-04 khi task-01 đến task-03 đã merge: commit bản freeze và đăng ký trước, merge vào `main`.
+2. Task-07 (runner tự kiểm trace sau export) rồi task-04 khi task-01, task-02, task-03, task-07 đã merge: commit bản freeze và đăng ký trước, merge vào `main`.
 3. Task-05: chạy campaign 22 run.
 4. Task-06: chạy pipeline và sanity check trên từng run khi run xong, tổng hợp khi đủ 22 run.
 
