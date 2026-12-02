@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_run-test-campaign` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -62,5 +62,10 @@
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — lập card.
+- Cập nhật gần nhất: 02/12/2026 — chuẩn bị xong, chờ Bách cho chạy (Bách chọn "chuẩn bị, chạy sau"):
+  - `frozen_at` = 2026-12-02T18:12:52+07:00 (merge commit `599f9a08f1ee998ffcf60f830a30b72f5c905fc0`, PR #139).
+  - Worktree sạch của commit freeze: `~/DATN/wt-frozen-final-test-v1` (detached); file ngoài Git (file phiên, kế hoạch, model IForest), `docker-compose/.env` (bằng `.env.example`), `uv sync --frozen --group baro`, `pnpm install --frozen-lockfile` của `lms`; `git status` sạch; `freeze.mjs check --require-external` không lỗi.
+  - Script điều phối ngoài repo `~/DATN/campaign-final-test-v1/run-campaign.sh` (log ở `logs/`): kiểm HEAD = commit freeze và `freeze.mjs check` trước; mỗi slot chạy runner, `verify-raw-ground-truth` ngay sau fault run, ghi `trace_check`, `stats.traces`, image của stack vào `logs/campaign.jsonl`.
+  - Thứ tự: `test-c2-healthy-spike-r5` trước (kiểm export ở cao điểm rồi mới chạy tiếp), 3 slot cao điểm còn lại, 12 slot `normal-mixed`, 6 run khỏe.
+  - Trước khi chạy phải dừng service ngoài đồ án: dev server Next.js của FE-AI-Key-Management đang giữ port 3000.
 - Ghi chú/tồn đọng: Chưa có.
