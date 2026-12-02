@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-08_run-m4-demo-and-pilot-report` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -66,13 +66,13 @@ Theo [plan v0.4](../../plan-v0.4-24-weeks.md) tuần 18 (bàn giao "AI/RCA Integ
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#132](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/132).
-- Kết quả review: Chờ review. Agent riêng soát số liệu báo cáo với dữ liệu gốc; 2 must-fix (nguyên nhân BARO thất bại gán sai, card và overview chưa cập nhật) và các should-fix đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Agent riêng soát số liệu báo cáo với dữ liệu gốc; 2 must-fix (nguyên nhân BARO thất bại gán sai, card và overview chưa cập nhật) và các should-fix đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #132 được Bách (người phụ trách) merge ngày 02/12/2026 (merge commit `f25ceba`) trước khi finalization; card chuyển `Hoàn thành` bằng PR ghi nhận hậu kiểm trên `main`.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — chạy xong demo, pilot report:
+- Cập nhật gần nhất: 02/12/2026 — đã merge PR #132 (`f25ceba`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó, cùng ngày — chạy xong demo, pilot report:
   - Bằng chứng DoD: [checklist môi trường sạch](../../../guides/m4-clean-environment-checklist-v1.md) commit `46b4ff2` lúc 11:24 UTC ngày 01/12/2026, trước run đầu (11:40 UTC), thực hiện trong clone sạch, lỗi gặp phải ở mục 9; 4 run demo `demo-c{2,3,4,6}-normal-mixed-s41-20261201` (ledger 8 dòng), mỗi run `completed`, gate thực thi `pass`, ground truth `valid`; `analyze --k6-summary` tự export từ stack, kết quả và manifest ở `aiops-platform/training/evaluations/m4-demo-v1/`; [pilot report](../../../architecture/rca-mvp-pilot-report-v1.md) có bảng engine cạnh 7 baseline, case thất bại kèm nguyên nhân, thời gian từng bước.
   - Kết quả (không phải số đánh giá): phát hiện 4/4, không báo động giả; engine Top-1 4/4 ngang `base-manual-auto`; Graph-aware simple, Max anomaly, Earliest, ngưỡng tĩnh 3/4 (hỏng C3); SimpleRCA 2/4; BARO 1/4.
 - Ghi chú/tồn đọng:
