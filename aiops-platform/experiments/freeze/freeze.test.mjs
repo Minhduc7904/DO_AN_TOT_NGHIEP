@@ -21,7 +21,7 @@ import {
 const DATASET = 'aiops-platform/experiments/datasets/dataset-v1.json';
 const LEDGER = 'aiops-platform/experiments/ledger.jsonl';
 const ITEMS = [
-  { id: 'campaign', protocol_item: 'slot', files: [DATASET, 'docs/prereg.md'], spec_dir: 'specs', derived: 'cases' },
+  { id: 'campaign', protocol_item: 'slot', files: [DATASET, 'docs/prereg.md', 'docs/results.md'], spec_dir: 'specs', derived: 'cases' },
   { id: 'config', protocol_item: 'config', files: ['configs/a.json'], code: ['src/run.mjs'], external: ['load:data/plan.json'] },
 ];
 const dataset = {
@@ -71,6 +71,7 @@ function repo() {
   git('init', '-q', '-b', 'main');
   write(DATASET, JSON.stringify(dataset));
   write('docs/prereg.md', 'giả thuyết');
+  write('docs/results.md', 'chưa có kết quả');
   write('specs/t-c2-r2.json', '{"a":1}');
   write('configs/a.json', JSON.stringify({ rca_config_version: 'a.v1', x: 1 }));
   write('src/run.mjs', 'export const x = 1;\n');
@@ -89,6 +90,10 @@ function repo() {
       }
     },
     list: () => ['t-c2-r2.json'],
+    listTree: (dir) =>
+      existsSync(join(root, dir))
+        ? readdirSync(join(root, dir), { recursive: true }).map((name) => join(dir, name))
+        : [],
     external: (ref) => {
       const path = join(load, ref.split(':')[1]);
       return existsSync(path) ? readFileSync(path) : null;
@@ -101,7 +106,14 @@ function repo() {
 /** Commit manifest trên nhánh freeze; `merge` thì merge vào main bằng merge commit (như PR). */
 function freeze(r, { merge = true } = {}) {
   r.git('checkout', '-q', '-b', 'freeze');
-  const manifest = buildFreeze({ items: ITEMS, io: r.io, analysisCodeCommit: r.analysis, datasetPath: DATASET });
+  const manifest = buildFreeze({
+    items: ITEMS,
+    io: r.io,
+    analysisCodeCommit: r.analysis,
+    datasetPath: DATASET,
+    frozenDocs: ['docs/prereg.md'],
+    resultsDir: 'results/',
+  });
   r.write(MANIFEST_PATH, JSON.stringify(manifest));
   r.write('docs/prereg.md', 'giả thuyết (bản cuối)');
   manifest.items[0].files[1].sha256 = sha256('giả thuyết (bản cuối)');
@@ -122,7 +134,7 @@ test('build: sha256, version đọc từ file, K/R/slot cao điểm suy từ dat
   const [campaign, config] = manifest.items;
   assert.deepEqual(
     campaign.files.map((file) => file.path),
-    [DATASET, 'docs/prereg.md', 'specs/t-c2-r2.json'],
+    [DATASET, 'docs/prereg.md', 'docs/results.md', 'specs/t-c2-r2.json'],
   );
   assert.equal(campaign.files[0].sha256, sha256(JSON.stringify(dataset)));
   assert.equal(campaign.files[0].declaration_sha256, declarationSha256(JSON.stringify(dataset)));
@@ -184,24 +196,40 @@ test('sau freeze: commit code hoặc sửa manifest là lỗi; ledger, gắn run
   ran.slots[1].run_id = 'test-c2-r2-run';
   r.write(DATASET, JSON.stringify(ran));
   r.write(LEDGER, `${JSON.stringify(run('test-c2-r2-run', { code_commit: merged }))}\n`);
-  r.write('docs/prereg.md', 'giả thuyết (bản cuối) + kết quả');
+  r.write('docs/results.md', 'kết quả campaign');
+  r.write('aiops-platform/experiments/specs/dataset-v1/replacements/t-c2-r2-b.json', '{}');
   r.commit('campaign');
   const ledger = [run('test-c2-r2-run', { code_commit: merged })];
   const ok = checkFreeze({ manifest, io: r.io, allowTestRuns: true, ledger });
   assert.deepEqual(ok.errors, []);
   assert.ok(ok.warnings.some((w) => /đã gắn run/u.test(w)));
+  assert.ok(ok.warnings.some((w) => /docs\/results\.md đã sửa sau freeze/u.test(w)));
+
+  // Tài liệu đóng băng (bản đăng ký) sửa sau freeze là lỗi.
+  r.write('docs/prereg.md', 'giả thuyết m = 1');
+  r.commit('sửa bản đăng ký');
+  assert.ok(checkFreeze({ manifest, io: r.io, allowTestRuns: true, ledger }).errors.some((e) => e.includes('sha256 của docs/prereg.md')));
+  r.write('docs/prereg.md', 'giả thuyết (bản cuối)');
+  r.commit('trả bản đăng ký');
 
   r.write('src/run.mjs', 'export const x = 3;\n');
   r.commit('sửa code sau freeze');
   const late = checkFreeze({ manifest, io: r.io, allowTestRuns: true, ledger });
   assert.ok(late.errors.some((e) => e.startsWith('src/run.mjs đổi ở pha B')));
+  // --rev cũ hơn HEAD chỉ dùng để tìm commit freeze, không giấu được commit sau đó.
+  const old = checkFreeze({ manifest, io: r.io, allowTestRuns: true, ledger, rev: merged });
+  assert.ok(old.errors.some((e) => e.startsWith('src/run.mjs đổi ở pha B')));
 
+  // Nới luật bằng cách sửa manifest: luật vẫn lấy từ bản tại commit freeze.
   const r2 = repo();
   const frozen = freeze(r2);
-  const forged = { ...frozen.manifest, analysis_code_commit: r2.git('rev-parse', 'HEAD').trim() };
+  const forged = { ...frozen.manifest, allowed_after_freeze: ['^'] };
   r2.write(MANIFEST_PATH, JSON.stringify(forged));
-  r2.commit('sửa manifest');
-  assert.ok(checkFreeze({ manifest: forged, io: r2.io }).errors.some((e) => e.startsWith(`${MANIFEST_PATH} đổi ở pha B`)));
+  r2.write('src/run.mjs', 'export const x = 4;\n');
+  r2.commit('sửa manifest và code');
+  const errors = checkFreeze({ manifest: forged, io: r2.io }).errors;
+  assert.ok(errors.some((e) => e.startsWith(`${MANIFEST_PATH} khác bản tại commit freeze`)));
+  assert.ok(errors.some((e) => e.startsWith('src/run.mjs đổi ở pha B')));
 
   ran.slots[1].workload_seed = 9999;
   r.write(DATASET, JSON.stringify(ran));
@@ -220,6 +248,14 @@ test('ledger: run test trước khi cho phép; run test bẩn hoặc không ch�
     'run test b: code_dirty = true',
     `run test c: code_commit ${r.analysis} khác commit freeze ${merged}`,
   ]);
+  // Artifact chấm trong thư mục kết quả phải sinh từ commit freeze, code sạch.
+  r.write('results/e2.json', JSON.stringify({ lineage: { analysis_code_commit: r.analysis, analysis_code_dirty: false } }));
+  r.write('results/ok.json', JSON.stringify({ lineage: { analysis_code_commit: merged, analysis_code_dirty: false } }));
+  r.write('.gitignore', 'ignored/\nresults/\n');
+  r.commit('kết quả');
+  const result = checkFreeze({ manifest, io: r.io, ledger, allowTestRuns: true });
+  assert.ok(result.errors.some((e) => e.startsWith('results/e2.json: chấm từ code')));
+  assert.ok(!result.errors.some((e) => e.startsWith('results/ok.json')));
   const wrong = { ...manifest, analysis_code_commit: '0'.repeat(40) };
   assert.match(checkFreeze({ manifest: wrong, io: r.io }).errors.join(), /không phải tổ tiên/u);
 });

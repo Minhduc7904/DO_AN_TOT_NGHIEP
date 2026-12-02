@@ -11,8 +11,14 @@
     "^docs\\/",
     "^aiops-platform\\/experiments\\/ledger\\.jsonl$",
     "^aiops-platform\\/experiments\\/datasets\\/dataset-v1\\.json$",
-    "^aiops-platform\\/training\\/evaluations\\/final-test-v1\\/"
+    "^aiops-platform\\/training\\/evaluations\\/final-test-v1\\/",
+    "^aiops-platform\\/experiments\\/specs\\/dataset-v1\\/replacements\\/"
   ],
+  "frozen_docs": [
+    "docs/processed/architecture/evaluation-protocol-v1.md",
+    "docs/processed/architecture/final-test-preregistration-v1.md"
+  ],
+  "results_dir": "aiops-platform/training/evaluations/final-test-v1/",
   "excluded_files": {
     "aiops-platform/training/configs/detector-dev-v1.json": "Giá trị phát triển (detector-dev.v1), không dùng cho validation hay test",
     "aiops-platform/training/configs/incident-dev-v1.json": "Giá trị phát triển (incident-dev.v1), không dùng cho validation hay test",
@@ -31,13 +37,13 @@
         },
         {
           "path": "docs/processed/architecture/final-test-preregistration-v1.md",
-          "sha256": "1b23a00bf114e8c615b82503f68db687349abdf5e6e2670e322893dc17a9d95e"
+          "sha256": "e7a52c2086f1059b0bda139e07590668433db4bd77252960f9358b3ba8499e22"
         }
       ],
       "code": [
         {
           "path": "aiops-platform/experiments/freeze/final-analysis.sh",
-          "sha256": "8d944e37f0fcb063e9b06177ad79fe4eacee021a613d060064f29c360cfa3b42"
+          "sha256": "8b12888eb073a72b3fd75ea3b1a2c8fef07fcea66a3ae996b4108956d884779f"
         }
       ],
       "values": {

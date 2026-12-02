@@ -12,17 +12,18 @@
  * IForest) chỉ ghi sha256; `--load-dir`, `--models-dir` trỏ tới bản cục bộ.
  *
  * `check` đối chiếu repo với manifest. Commit freeze (`frozen`) = commit đầu tiên trên first-parent của
- * `--rev` có manifest (merge commit của PR freeze khi PR merge bằng merge commit); `frozen_at` = thời điểm
- * của commit đó. Lỗi khi:
- * - pha A (`analysis_code_commit` → `frozen`, hoặc → `--rev` khi chưa merge): `git diff` chạm đường dẫn
+ * `--rev` có manifest và có hai cha (merge commit của PR freeze); `frozen_at` = thời điểm của commit đó.
+ * Khi đã có `frozen`, luật lấy từ manifest tại `frozen` (bản working tree khác là lỗi). Lỗi khi:
+ * - pha A (`analysis_code_commit` → `frozen`, hoặc → HEAD khi chưa merge): `git diff` chạm đường dẫn
  *   ngoài `ALLOWED_AFTER_ANALYSIS` (tài liệu, thư mục này);
- * - pha B (`frozen` → `--rev`): `git diff` chạm đường dẫn ngoài `ALLOWED_AFTER_FREEZE` (tài liệu, ledger,
- *   `dataset-v1.json` để gắn `run_id`, thư mục kết quả final test); manifest bị sửa cũng là lỗi;
+ * - pha B (`frozen` → HEAD): `git diff` chạm đường dẫn ngoài `ALLOWED_AFTER_FREEZE` (tài liệu, ledger,
+ *   `dataset-v1.json` để gắn `run_id`, kết quả final test, spec run thay);
  * - working tree có file sửa hoặc chưa track ngoài đường dẫn được phép của pha hiện tại;
- * - sha256 của file trong manifest khác: file nằm trong vùng được sửa sau freeze (tài liệu) đọc tại
- *   `frozen`; `dataset-v1.json` so phần khai báo (`declaration_sha256`) khi đã gắn `run_id`; file khác đọc
- *   ở working tree;
+ * - sha256 khác manifest: tài liệu ghi kết quả đọc tại `frozen` (sửa sau freeze chỉ cảnh báo); tài liệu
+ *   đóng băng (`FROZEN_DOCS`: bản đăng ký, protocol) và mọi file khác đọc ở working tree; `dataset-v1.json`
+ *   so phần khai báo (`declaration_sha256`) khi đã gắn `run_id`;
  * - file ngoài Git có mặt nhưng khác sha256 (vắng mặt: cảnh báo, `--require-external`: lỗi);
+ * - artifact JSON trong `RESULTS_DIR` có `lineage.analysis_code_commit` khác `frozen` hoặc code bẩn;
  * - ledger (`--ledger`) có run `split: test` khi chưa cho (`--allow-test-runs`), hoặc run test có
  *   `code_dirty` khác false hay `code_commit` khác `frozen` (campaign chạy từ checkout của merge commit).
  * Mã thoát 0 khi không có lỗi.
@@ -48,7 +49,15 @@ export const ALLOWED_AFTER_FREEZE = Object.freeze([
   /^aiops-platform\/experiments\/ledger\.jsonl$/u,
   /^aiops-platform\/experiments\/datasets\/dataset-v1\.json$/u,
   /^aiops-platform\/training\/evaluations\/final-test-v1\//u,
+  /^aiops-platform\/experiments\/specs\/dataset-v1\/replacements\//u,
 ]);
+/** Tài liệu đóng băng: sau freeze sửa là lỗi (dù `docs/` được sửa ở pha B để ghi kết quả). */
+export const FROZEN_DOCS = Object.freeze([
+  'docs/processed/architecture/evaluation-protocol-v1.md',
+  'docs/processed/architecture/final-test-preregistration-v1.md',
+]);
+/** Kết quả final test (task-06): artifact chấm phải ghi đúng commit freeze, code sạch. */
+export const RESULTS_DIR = 'aiops-platform/training/evaluations/final-test-v1/';
 
 const T = 'aiops-platform/training/';
 const E = 'aiops-platform/experiments/';
@@ -325,7 +334,14 @@ function derive(kind, dataset, timeline = null) {
  * Sinh manifest. `io.read(path)` trả nội dung (Buffer) của file trong repo; `io.external(ref)` trả
  * Buffer của file ngoài Git hoặc null.
  */
-export function buildFreeze({ items = ITEMS, io, analysisCodeCommit = ANALYSIS_CODE_COMMIT, datasetPath = DATASET }) {
+export function buildFreeze({
+  items = ITEMS,
+  io,
+  analysisCodeCommit = ANALYSIS_CODE_COMMIT,
+  datasetPath = DATASET,
+  frozenDocs = FROZEN_DOCS,
+  resultsDir = RESULTS_DIR,
+}) {
   const datasetText = io.read(datasetPath)?.toString('utf8');
   const dataset = datasetText ? JSON.parse(datasetText) : null;
   const faultText = io.read('aiops-platform/faults/manifests/fault-manifest-v2.json')?.toString('utf8');
@@ -369,6 +385,8 @@ export function buildFreeze({ items = ITEMS, io, analysisCodeCommit = ANALYSIS_C
       'frozen_at = thời điểm merge commit của PR freeze lên main (commit đầu tiên trên first-parent của main có file này); `freeze.mjs check` in giá trị',
     allowed_after_analysis: ALLOWED_AFTER_ANALYSIS.map((pattern) => pattern.source),
     allowed_after_freeze: ALLOWED_AFTER_FREEZE.map((pattern) => pattern.source),
+    frozen_docs: frozenDocs,
+    results_dir: resultsDir,
     excluded_files: EXCLUDED_FILES,
     items: out,
   };
@@ -391,24 +409,25 @@ const lines = (text) => text.split('\n').filter(Boolean);
 
 /**
  * Lỗi và cảnh báo khi đối chiếu manifest với repo. `io.read(path)` đọc working tree, `io.readAt(commit,
- * path)` đọc tại commit (null nếu không có), `io.git(args)` trả stdout hoặc ném lỗi.
+ * path)` đọc tại commit (null nếu không có), `io.list(dir)`/`io.listTree(dir)` liệt kê file,
+ * `io.git(args)` trả stdout hoặc ném lỗi. `rev` chỉ dùng để tìm commit freeze (ví dụ `origin/main`);
+ * mọi kiểm diff và working tree tính tới HEAD.
  */
 export function checkFreeze({ manifest, io, rev = 'HEAD', requireExternal = false, allowTestRuns = false, ledger = [] }) {
   const errors = [];
   const warnings = [];
-  if (manifest.schema !== FREEZE_SCHEMA) errors.push(`schema phải là ${FREEZE_SCHEMA}`);
-  const phaseA = (manifest.allowed_after_analysis ?? []).map((source) => new RegExp(source, 'u'));
-  const phaseB = (manifest.allowed_after_freeze ?? []).map((source) => new RegExp(source, 'u'));
-  const analysis = manifest.analysis_code_commit;
-  let frozen = null;
-  try {
-    io.git(['merge-base', '--is-ancestor', analysis, rev]);
-  } catch (error) {
-    errors.push(`analysis_code_commit ${analysis} không phải tổ tiên của ${rev}: ${error.message.split('\n')[0]}`);
-    return { errors, warnings, frozen_at: null, test_runs: 0 };
+  let analysis = manifest.analysis_code_commit;
+  for (const target of new Set([rev, 'HEAD'])) {
+    try {
+      io.git(['merge-base', '--is-ancestor', analysis, target]);
+    } catch (error) {
+      errors.push(`analysis_code_commit ${analysis} không phải tổ tiên của ${target}: ${error.message.split('\n')[0]}`);
+      return { errors, warnings, frozen_at: null, test_runs: 0 };
+    }
   }
   // Commit freeze là merge commit của PR freeze: commit đầu tiên trên first-parent có manifest và có
   // hai cha. Commit thường (nhánh freeze chưa merge) thì chưa có frozen, kiểm theo pha A.
+  let frozen = null;
   const added = lines(io.git(['log', '--first-parent', '--reverse', '--format=%H %P|%cI', rev, '--', MANIFEST_PATH]))[0];
   if (added) {
     const [hashes, time] = added.split('|');
@@ -416,33 +435,63 @@ export function checkFreeze({ manifest, io, rev = 'HEAD', requireExternal = fals
     if (parents.length >= 2) frozen = { commit, time };
     else warnings.push(`manifest vào ${commit.slice(0, 7)} không qua merge commit: chưa có frozen_at (PR freeze phải merge bằng merge commit)`);
   }
+  if (frozen) {
+    // Luật lấy từ manifest tại commit freeze, không từ bản có thể đã bị sửa.
+    const pinnedData = io.readAt(frozen.commit, MANIFEST_PATH);
+    const pinned = pinnedData ? JSON.parse(pinnedData.toString('utf8')) : null;
+    if (!pinned) {
+      errors.push(`không đọc được manifest tại commit freeze ${frozen.commit.slice(0, 7)}`);
+    } else {
+      if (JSON.stringify(pinned) !== JSON.stringify(manifest)) {
+        errors.push(`${MANIFEST_PATH} khác bản tại commit freeze ${frozen.commit.slice(0, 7)}; kiểm theo bản freeze`);
+      }
+      manifest = pinned;
+      analysis = manifest.analysis_code_commit;
+    }
+  }
+  if (manifest.schema !== FREEZE_SCHEMA) errors.push(`schema phải là ${FREEZE_SCHEMA}`);
+  const phaseA = (manifest.allowed_after_analysis ?? []).map((source) => new RegExp(source, 'u'));
+  const phaseB = (manifest.allowed_after_freeze ?? []).map((source) => new RegExp(source, 'u'));
+  const frozenDocs = new Set(manifest.frozen_docs ?? []);
   const diff = (from, to, allowed, phase) => {
     for (const path of lines(io.git(['diff', '--name-only', from, to])).filter((name) => !matches(allowed, name))) {
-      errors.push(`${path} đổi ở ${phase} (${from.slice(0, 7)}..${to.slice(0, 7)}), ngoài đường dẫn được phép`);
+      errors.push(`${path} đổi ở ${phase} (${from.slice(0, 7)}..${to}), ngoài đường dẫn được phép`);
     }
   };
   if (frozen) {
     diff(analysis, frozen.commit, phaseA, 'pha A (trước freeze)');
-    diff(frozen.commit, rev, phaseB, 'pha B (sau freeze)');
+    diff(frozen.commit, 'HEAD', phaseB, 'pha B (sau freeze)');
   } else {
-    diff(analysis, rev, phaseA, 'pha A (trước freeze)');
+    diff(analysis, 'HEAD', phaseA, 'pha A (trước freeze)');
   }
   // Working tree: file sửa hoặc chưa track (file bị ignore như runs/, data/, models/ không tính).
   const allowedNow = frozen ? phaseB : phaseA;
-  for (const line of lines(io.git(['status', '--porcelain', '--untracked-files=all']))) {
-    const path = line.slice(3).split(' -> ').pop();
-    if (!matches(allowedNow, path)) errors.push(`${path} sửa hoặc chưa commit trong working tree, ngoài đường dẫn được phép`);
+  // `-z`: mỗi bản ghi `XY <đường dẫn>`; rename/copy có thêm một bản ghi là đường dẫn gốc.
+  const records = io.git(['status', '--porcelain', '-z', '--untracked-files=all']).split('\0').filter(Boolean);
+  for (let index = 0; index < records.length; index += 1) {
+    const record = records[index];
+    const paths = [record.slice(3)];
+    if (/^[RC]/u.test(record)) paths.push(records[++index]);
+    for (const path of paths.filter((name) => name && !matches(allowedNow, name))) {
+      errors.push(`${path} sửa hoặc chưa commit trong working tree, ngoài đường dẫn được phép`);
+    }
   }
   for (const item of manifest.items ?? []) {
     for (const entry of [...(item.files ?? []), ...(item.code ?? [])]) {
-      // Tài liệu được sửa sau freeze (ghi kết quả): đối chiếu bản tại commit freeze.
-      const atFrozen = frozen && matches(phaseB, entry.path) && !entry.declaration_sha256;
-      const data = atFrozen ? io.readAt(frozen.commit, entry.path) : io.read(entry.path);
+      // Tài liệu ghi kết quả (sửa được sau freeze): đối chiếu bản tại commit freeze, đổi thì cảnh báo.
+      // Tài liệu đóng băng (bản đăng ký, protocol) và mọi file khác: đối chiếu working tree.
+      const resultDoc =
+        frozen && matches(phaseB, entry.path) && !frozenDocs.has(entry.path) && !entry.declaration_sha256;
+      const data = resultDoc ? io.readAt(frozen.commit, entry.path) : io.read(entry.path);
       if (data === null) {
         errors.push(`${item.id}: thiếu ${entry.path}`);
         continue;
       }
       const digest = sha256(data);
+      if (resultDoc) {
+        const now = io.read(entry.path);
+        if (now === null || sha256(now) !== entry.sha256) warnings.push(`${item.id}: ${entry.path} đã sửa sau freeze (tài liệu ghi kết quả)`);
+      }
       if (digest === entry.sha256) continue;
       if (entry.declaration_sha256 && declarationSha256(data.toString('utf8')) === entry.declaration_sha256) {
         warnings.push(`${item.id}: ${entry.path} đã gắn run (phần khai báo trùng bản freeze)`);
@@ -457,6 +506,19 @@ export function checkFreeze({ manifest, io, rev = 'HEAD', requireExternal = fals
       } else if (sha256(data) !== entry.sha256) {
         errors.push(`${item.id}: sha256 của ${entry.ref} khác bản freeze`);
       }
+    }
+  }
+  // Artifact chấm của final test phải sinh từ đúng commit freeze, code sạch.
+  for (const path of manifest.results_dir ? io.listTree(manifest.results_dir).filter((name) => name.endsWith('.json')) : []) {
+    let lineage;
+    try {
+      lineage = JSON.parse(io.read(path).toString('utf8')).lineage;
+    } catch {
+      continue;
+    }
+    if (!lineage || !('analysis_code_commit' in lineage)) continue;
+    if (!frozen || lineage.analysis_code_commit !== frozen.commit || lineage.analysis_code_dirty !== false) {
+      errors.push(`${path}: chấm từ code ${lineage.analysis_code_commit} (dirty ${lineage.analysis_code_dirty}), cần commit freeze, code sạch`);
     }
   }
   const testRuns = ledger.filter((entry) => entry.event === 'run.started' && entry.split === 'test');
@@ -478,6 +540,13 @@ function repoIo({ root = REPO_ROOT, loadDir, modelsDir }) {
   const fromDisk = (path) => (existsSync(path) ? readFileSync(path) : null);
   return {
     read: (path) => fromDisk(join(root, path)),
+    listTree: (dir) => {
+      const base = join(root, dir);
+      if (!existsSync(base)) return [];
+      return readdirSync(base, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(root, join(entry.parentPath ?? entry.path, entry.name)));
+    },
     list: (dir) =>
       readdirSync(join(root, dir))
         .filter((name) => name.endsWith('.json'))

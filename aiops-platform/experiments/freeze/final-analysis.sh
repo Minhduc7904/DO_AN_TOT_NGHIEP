@@ -2,15 +2,24 @@
 # Thủ tục phân tích final test đã đăng ký trước (task-04 tuần 19; final-test-preregistration-v1).
 # Chỉ gọi lệnh `aiops-training` của analysis_code_commit với config đã freeze; không chọn gì trên test.
 #
-#   final-analysis.sh prepare  <runs-dir> <work> <run_id>...
+#   final-analysis.sh prepare  <runs-dir> <work> <run_id>... [--no-freeze-check]
+#   final-analysis.sh rca-runs <check-dataset.json>
 #   final-analysis.sh evaluate <work> <out> --rca-runs <file> (--e1-dataset <dataset.json> | --e1-runs <file>)
-#                              [--final-test] [--load-dir <dir>]
+#                              [--final-test] [--load-dir <dir>] [--no-freeze-check]
+#
+# Trước khi chạy, prepare và evaluate gọi `freeze.mjs check --allow-test-runs --require-external` và đòi
+# HEAD là commit freeze (phân tích chạy từ checkout của merge commit freeze, code sạch). `--no-freeze-check`
+# chỉ để chạy thử trên run pilot. Chạy lại được: điều kiện `analyze` đã `completed` và output đã có
+# (incident, kết quả engine E5) thì bỏ qua; điều kiện `analyze` lỗi thì chạy lại sau khi xóa
+# `<work>/pipeline/<run>/<điều kiện>`.
 #
 # prepare, mỗi run (tuần tự, một lệnh nặng một lúc):
 #   - chép run-manifest.json, ground-truth.json, telemetry/ của run vào <work>/runs (không ghi vào run gốc);
 #   - `analyze --with-baselines` trên artifact đầy đủ (rq4-full): feature, fused + static, incident, engine
 #     rca-engine.v1, 7 baseline rca-e2.v1; thêm anomaly và incident của robust_z, iforest (E1, E5);
-#   - fault run: `degrade` 6 biến thể E3 rồi `analyze` từng biến thể; E5: engine với 4 config ablation của
+#   - fault run: `degrade` 6 biến thể E3 rồi `analyze --continue-on-quality-fail` từng biến thể (biến thể
+#     có quality fail vẫn có incident và kết quả, chấm thành miss theo rca-comparison.v1; rq4-full giữ
+#     mặc định: quality fail thì dừng); E5: engine với 4 config ablation của
 #     freeze/e5/ và engine rca-engine.v1 trên incident robust_z (`e5-detector-robust-z`).
 # evaluate:
 #   - E1: `evaluate-detection` 4 detector trên mọi run của dataset (hoặc --e1-runs), quality report của
@@ -19,7 +28,10 @@
 #     `trace_variants = full` trong output `check-dataset.mjs` (lệnh `rca-runs`, bản đăng ký mục 1.1);
 #     `evaluate-detection --run-id` từng điều kiện, `evaluate-rca` từng phương pháp, `compare-rca` (E2),
 #     `compare-variants` (E3 theo phương pháp, E5), `compare-family` (E3), chi phí E4.
-#   final-analysis.sh rca-runs <check-dataset.json>   # in tập run RCA từ output check-dataset
+#   rca-runs: đọc output của `node aiops-platform/experiments/check-dataset.mjs
+#     aiops-platform/experiments/datasets/dataset-v1.json --runs-dir <runs>` (JSON), dừng khi có `errors`
+#     hoặc fault slot test có run mà không có dòng eligibility; in tập run ra stdout, slot bị loại kèm lý
+#     do ra stderr.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 training=$(cd "$here/../../training" && pwd)
@@ -39,7 +51,15 @@ declare -A kind=(
 )  # analyst_kind theo configs/rca-e2-v1.json, configs/rca-engine-v1.json
 # Cờ của rca-engine.v1 (configs/rca-engine-v1.json `engine.cli_flags`).
 engine_flags=(--weights=A=0.3,T=0.2,P=0.2,E=0.2,V=0.1 --max-path-length=2)
-at() { (cd "$training" && uv run aiops-training "$@"); }
+at() { (cd "$training" && uv run --frozen aiops-training "$@"); }
+freeze_check() {
+  local result
+  result=$(node "$here/freeze.mjs" check --allow-test-runs --require-external) || { echo "$result" >&2; log "freeze.mjs check lỗi"; exit 3; }
+  local frozen head
+  frozen=$(python3 -c "import json,sys;d=json.loads(sys.argv[1]);print((d.get('frozen_at') or {}).get('commit',''))" "$result")
+  head=$(git -C "$here" rev-parse HEAD)
+  [[ -n $frozen && $head == "$frozen" ]] || { log "HEAD $head khác commit freeze '${frozen}'"; exit 3; }
+}
 log() { echo "[final-analysis] $*" >&2; }
 
 anomalies_of() { echo "$1/pipeline/$2/$3/telemetry/features-w30/anomalies"; }
@@ -59,10 +79,15 @@ prepare_run() {
   for c in "${targets[@]}"; do
     local telemetry="$work/runs/$run/telemetry"
     [[ $c == rq4-full ]] || telemetry="$work/degraded/$run/telemetry-$c"
-    # Chạy lại được: điều kiện đã analyze xong (có pipeline-manifest.json) thì bỏ qua.
-    if [[ -f "$work/pipeline/$run/$c/pipeline-manifest.json" ]]; then continue; fi
+    local status=""
+    [[ -f "$work/pipeline/$run/$c/pipeline-manifest.json" ]] && status=$(python3 -c \
+      "import json,sys;print(json.load(open(sys.argv[1])).get('status'))" "$work/pipeline/$run/$c/pipeline-manifest.json")
+    [[ $status == completed ]] && continue
+    [[ -z $status ]] || { log "analyze $run $c đã có trạng thái $status: xóa $work/pipeline/$run/$c rồi chạy lại"; return 1; }
+    local quality=()
+    [[ $c == rq4-full ]] || quality=(--continue-on-quality-fail)
     free -m | sed -n 2p >&2
-    at analyze --telemetry "$telemetry" --with-baselines --out-root "$work/pipeline" --analysis-id "$c" \
+    at analyze --telemetry "$telemetry" --with-baselines "${quality[@]}" --out-root "$work/pipeline" --analysis-id "$c" \
       >"$work/logs/analyze-$run-$c.log" 2>&1 || { log "analyze $run $c lỗi (xem logs/)"; return 1; }
   done
   local full anomalies features
@@ -73,15 +98,18 @@ prepare_run() {
   for d in static robust_z iforest; do
     local extra=()
     [[ $d == iforest ]] && extra=(--model "$work/models/$(basename "$model_file")")
+    [[ -f "$anomalies/incidents-$d.json" ]] && continue
     [[ $d == static ]] || at detect "$features" --detector "$d" --config "$detector_config" "${extra[@]}" --out "$anomalies" >/dev/null
     at incidents "$anomalies/anomalies-$d.parquet" --config "$incident_config" >/dev/null
   done
   [[ $fault == True ]] || return 0
   local engine_inputs=(--telemetry "$full" --features "$features" --out-root "$work/e5")
   for c in "${e5_configs[@]}"; do
+    [[ -d "$work/e5/$c/$run" ]] && continue
     at rca-engine --incidents "$anomalies/incidents-fused.json" --anomalies "$anomalies/anomalies-fused.parquet" \
       "${engine_inputs[@]}" --config "$here/e5/rca-engine-$c-v1.json" "${engine_flags[@]}" --variant "$c" >/dev/null
   done
+  [[ -d "$work/e5/e5-detector-robust-z/$run" ]] && return 0
   at rca-engine --incidents "$anomalies/incidents-robust_z.json" --anomalies "$anomalies/anomalies-robust_z.parquet" \
     "${engine_inputs[@]}" --config "$training/configs/rca-engine-dev-v1.json" "${engine_flags[@]}" \
     --variant e5-detector-robust-z >/dev/null
@@ -97,6 +125,10 @@ detection() { # <out> <incidents template> <quality template> <run-id args...>
 case "${1:-}" in
   prepare)
     runs=$(realpath "$2"); work=$(realpath -m "$3"); shift 3
+    ids=(); check=1
+    for a in "$@"; do [[ $a == --no-freeze-check ]] && check=0 || ids+=("$a"); done
+    set -- "${ids[@]}"
+    [[ $check == 1 ]] && freeze_check
     mkdir -p "$work/logs" "$work/models"
     ln -sfn "$model_file" "$work/models/$(basename "$model_file")"
     ln -sfn "$model_metadata" "$work/models/$(basename "$model_metadata")"
@@ -106,14 +138,25 @@ case "${1:-}" in
     python3 - "$2" <<'EOF'
 import json, sys
 report = json.load(open(sys.argv[1]))
+if report.get("errors"):
+    sys.exit("check-dataset có lỗi: " + "; ".join(report["errors"]))
+rows = {row["slot_id"]: row for row in report["eligibility"]}
 for row in report["eligibility"]:
-    if row["slot_id"].startswith("test-c") and row["eligible"] and row["trace_variants"] == "full":
+    if not row["slot_id"].startswith("test-c"):
+        continue
+    if row["eligible"] and row["trace_variants"] == "full":
         print(row["run_id"])
+    else:
+        print(f"loại {row['slot_id']} ({row['run_id']}): eligible {row['eligible']}, trace {row['trace_variants']}, "
+              f"{row.get('violations') or row.get('trace_exclusions')}", file=sys.stderr)
+missing = [w for w in report.get("warnings", []) if "không có artifact" in w]
+if missing:
+    sys.exit("run có trong manifest nhưng không có artifact trong --runs-dir: " + "; ".join(missing))
 EOF
     ;;
   evaluate)
     work=$(realpath "$2"); out=$(realpath -m "$3"); shift 3
-    final=(); e1=(); rca_file=""; load_dir=$(realpath -m "$here/../../load")
+    final=(); e1=(); rca_file=""; skip_check=0; load_dir=$(realpath -m "$here/../../load")
     while [[ $# -gt 0 ]]; do
       case $1 in
         --final-test) final=(--final-test); shift ;;
@@ -121,13 +164,16 @@ EOF
         --e1-dataset) e1=(--dataset "$(realpath "$2")" --split test); shift 2 ;;
         --e1-runs) mapfile -t ids <"$2"; for id in "${ids[@]}"; do e1+=(--run-id "$id"); done; shift 2 ;;
         --load-dir) load_dir=$(realpath "$2"); shift 2 ;;
+        --no-freeze-check) skip_check=1; shift ;;
         *) echo "Tham số lạ: $1" >&2; exit 2 ;;
       esac
     done
     [[ -n $rca_file && ${#e1[@]} -gt 0 ]] || { echo "Cần --rca-runs và --e1-dataset hoặc --e1-runs" >&2; exit 2; }
+    [[ $skip_check == 1 ]] || freeze_check
     mapfile -t rca_runs <"$rca_file"
     run_args=(); for id in "${rca_runs[@]}"; do run_args+=(--run-id "$id"); done
-    mkdir -p "$out/e1" "$out/rca" "$out/compare" "$out/predictions"
+    # Symlink prediction nằm trong <work> (không đưa vào thư mục kết quả được commit).
+    mkdir -p "$out/e1" "$out/rca" "$out/compare" "$work/predictions"
     full_q="$work/pipeline/{run_id}/rq4-full/telemetry/quality-report.json"
     # E1: 4 detector của detector-e1.v1, cùng incident-e1.v1.
     for d in fused static robust_z iforest; do
@@ -141,7 +187,7 @@ EOF
       detection "$out/rca/$c/detection.json" "$work/pipeline/{run_id}/$c/telemetry/features-w30/anomalies/incidents-fused.json" \
         "$work/pipeline/{run_id}/$c/telemetry/quality-report.json" "${run_args[@]}"
       for m in "${methods[@]}"; do
-        root="$out/predictions/$c/$m"
+        root="$work/predictions/$c/$m"
         mkdir -p "$root"
         for id in "${rca_runs[@]}"; do ln -sfn "$work/pipeline/$id/$c/results/$m/$id" "$root/$id"; done
         at evaluate-rca --detection-artifact "$out/rca/$c/detection.json" --predictions "$root" \
@@ -184,13 +230,16 @@ EOF
     log "so sánh xong"
     # E4: chi phí base-manual-auto (diagnosis_cost trong artifact) và số evidence ranking[0] của engine
     # cho incident matched của từng run trong tập run RCA, cùng T_engine từ timings.jsonl.
-    python3 - "$full_eval/rca-engine.json" "$out/predictions/rq4-full/rca-engine" >"$out/compare/e4-engine.json" <<'EOF'
+    python3 - "$full_eval/rca-engine.json" "$work/predictions/rq4-full/rca-engine" >"$out/compare/e4-engine.json" <<'EOF'
 import json, sys
 from pathlib import Path
 artifact, root = json.load(open(sys.argv[1])), Path(sys.argv[2])
-rows = []
+rows, not_counted = [], []
 for row in artifact["runs"]:
-    if row.get("case_id") is None or row.get("inclusion_status") != "eligible":
+    if row.get("case_id") is None:
+        continue
+    if row.get("inclusion_status") != "eligible":
+        not_counted.append({"run_id": row["run_id"], "inclusion_status": row.get("inclusion_status")})
         continue
     item = {"run_id": row["run_id"], "case_id": row.get("case_id"), "incident_id": row.get("matched_incident_id")}
     if item["incident_id"]:
@@ -200,10 +249,10 @@ for row in artifact["runs"]:
         timings = [json.loads(line) for line in (root / row["run_id"] / "timings.jsonl").read_text().splitlines() if line.strip()]
         item["T_engine_seconds"] = next((t.get("T_base_seconds") for t in timings if t.get("incident_id") == item["incident_id"]), None)
     rows.append(item)
-print(json.dumps({"schema": "e4-engine-cost.v1", "source": sys.argv[1], "runs": rows}, indent=2, ensure_ascii=False))
+print(json.dumps({"schema": "e4-engine-cost.v1", "source": sys.argv[1], "runs": rows, "not_counted": not_counted}, indent=2, ensure_ascii=False))
 EOF
     log "E4 xong; kết quả ở $out"
     ;;
   *)
-    sed -n 2,25p "$0"; exit 2 ;;
+    sed -n "2,/^set -euo/p" "$0" | sed "\$d"; exit 2 ;;
 esac

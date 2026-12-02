@@ -20,7 +20,8 @@
 - Chạy 22 slot của manifest test đã freeze (task-03, task-04) bằng runner thí nghiệm, tuần tự, từ checkout/worktree sạch tại đúng merge commit freeze (không chạy trên HEAD của nhánh task-05, vì nhánh này có commit card và ledger); `code_dirty` = false; log ghi ngoài thư mục repo.
 - Slot cao điểm có độ phủ trace thấp vì lỗi có hệ thống: không rerun. Runner tự export lại một lần trong run (`trace-recheck`, task-07); bản được giữ vẫn không đạt thì loại variant có trace theo luật nhận run. Xếp một slot cao điểm chạy đầu và xem `artifacts.trace_check`, `stats.traces` của run đó trước khi chạy tiếp.
 - Mỗi run: gate thực thi, `RunGroundTruth`, quality, `verify-raw-ground-truth` (đối chiếu ground truth với dữ liệu thô của backend như Gate M3).
-- Ledger: mọi run (kể cả hỏng) giữ trong `aiops-platform/experiments/ledger.jsonl`; run hỏng thay theo protocol mục 8.6, cùng seed, `replacement_for_run_id`, ghi lý do.
+- Ledger: mọi run (kể cả hỏng) giữ trong `aiops-platform/experiments/ledger.jsonl`; run hỏng thay theo protocol mục 8.6, cùng seed, `replacement_for_run_id`, ghi lý do. Spec run thay ghi ngoài Git (`runs/replacement-specs/`) để checkout freeze vẫn sạch, chép vào `specs/dataset-v1/replacements/` sau campaign (bản đăng ký trước mục 5).
+- Trước run đầu tiên và sau campaign: `freeze.mjs check` (README của `aiops-platform/experiments/freeze/`); ghi `frozen_at` (merge commit freeze) vào card này.
 - `check-dataset.mjs --require-complete` trên manifest test sau khi xong.
 - Ghi thời gian, image ID, sự cố vào tài liệu dataset (như dataset-v0 mục 6).
 
