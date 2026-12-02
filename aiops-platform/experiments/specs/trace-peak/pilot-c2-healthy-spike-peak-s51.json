@@ -1,0 +1,16 @@
+{
+  "schema": "run-spec.v1",
+  "split": "pilot",
+  "run_id": "pilot-c2-healthy-spike-peak-s51-trace",
+  "repeat_index": 0,
+  "workload": {
+    "profile": "healthy-spike",
+    "seed": 51
+  },
+  "fault": {
+    "case": "C2",
+    "align_peak": true,
+    "manifest": "aiops-platform/faults/manifests/fault-manifest-v2.json"
+  },
+  "notes": "Task-03 tuần 19: đo export trace ở cao điểm healthy-spike (độ phủ ứng viên, dropped_by_budget, số lần chạm giới hạn tìm kiếm Tempo) với ngân sách 60.000 trước freeze. Kế hoạch spike của pilot (không dùng kế hoạch test), fault-manifest-v2 như campaign test; seed 51 chưa dùng."
+}

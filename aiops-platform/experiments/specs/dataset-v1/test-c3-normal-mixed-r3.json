@@ -1,0 +1,16 @@
+{
+  "schema": "run-spec.v1",
+  "split": "test",
+  "repeat_index": 3,
+  "workload": {
+    "profile": "normal-mixed",
+    "seed": 3002,
+    "plan": "data/plans/moodle-normal-mixed-k4-test-v1.json"
+  },
+  "fault": {
+    "case": "C3",
+    "align_peak": false,
+    "manifest": "aiops-platform/faults/manifests/fault-manifest-v2.json"
+  },
+  "notes": "dataset-v1, slot test-c3-normal-mixed-r3 (task-03 tuần 19); chỉ chạy sau frozen_at (task-04, task-05)."
+}

@@ -44,7 +44,19 @@ function main() {
     return { text, json: JSON.parse(text) };
   };
   const sha256 = (text) => createHash('sha256').update(text).digest('hex');
-  const result = checkDataset(manifest, readLedger(values.ledger), { readPlan, sha256 });
+  // `supersedes.path` tính từ gốc repo (dataset-manifest.v1).
+  const readJson = (path) => {
+    const full = resolve(HERE, '../..', path);
+    if (!existsSync(full)) return null;
+    const text = readFileSync(full, 'utf8');
+    return { text, json: JSON.parse(text) };
+  };
+  const result = checkDataset(manifest, readLedger(values.ledger), {
+    readPlan,
+    sha256,
+    readJson,
+    sha256Text: sha256,
+  });
   const slots = manifest.slots ?? [];
   const readRunJson = (runId, path) => {
     const full = join(values['runs-dir'], runId, path);

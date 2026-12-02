@@ -1,0 +1,12 @@
+{
+  "schema": "run-spec.v1",
+  "split": "test",
+  "repeat_index": 0,
+  "workload": {
+    "profile": "normal-mixed",
+    "seed": 3007,
+    "plan": "data/plans/moodle-normal-mixed-k4-test-g2-v1.json"
+  },
+  "fault": null,
+  "notes": "dataset-v1, slot test-healthy-normal-mixed-2 (task-03 tuần 19); chỉ chạy sau frozen_at (task-04, task-05)."
+}
