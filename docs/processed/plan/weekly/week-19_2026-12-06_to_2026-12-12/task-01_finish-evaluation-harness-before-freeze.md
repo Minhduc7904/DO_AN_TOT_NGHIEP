@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_finish-evaluation-harness-before-freeze` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -67,8 +67,8 @@ Freeze manifest ghim commit phân tích ([evaluation-protocol-v1](../../../archi
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#135](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/135).
+- Kết quả review: Chờ review. Đã review bằng agent riêng; 3 must-fix, 7 should-fix và các nit đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
