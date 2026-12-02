@@ -11,14 +11,20 @@
  * manifest dataset (K, R, slot cao điểm, seed). File ngoài Git (file phiên Moodle, kế hoạch phiên, model
  * IForest) chỉ ghi sha256; `--load-dir`, `--models-dir` trỏ tới bản cục bộ.
  *
- * `check` đối chiếu repo với manifest đã commit:
- * - sha256 của mọi file trong Git trùng manifest (manifest dataset: trùng nguyên file, hoặc trùng phần
- *   khai báo khi slot đã được gắn `run_id` trong campaign);
- * - file ngoài Git: có thì phải trùng; không có là cảnh báo (`--require-external` thì là lỗi);
- * - `analysis_code_commit` là tổ tiên của `--rev` (mặc định HEAD) và `git diff` từ commit đó chỉ chạm
- *   `ALLOWED_AFTER_ANALYSIS` (file freeze và tài liệu);
- * - ledger chưa có run `split: test` (bỏ qua với `--allow-test-runs`, sau khi campaign bắt đầu);
- * - in `frozen_at`: thời điểm commit đầu tiên trên nhánh first-parent của `--rev` có manifest.
+ * `check` đối chiếu repo với manifest. Commit freeze (`frozen`) = commit đầu tiên trên first-parent của
+ * `--rev` có manifest (merge commit của PR freeze khi PR merge bằng merge commit); `frozen_at` = thời điểm
+ * của commit đó. Lỗi khi:
+ * - pha A (`analysis_code_commit` → `frozen`, hoặc → `--rev` khi chưa merge): `git diff` chạm đường dẫn
+ *   ngoài `ALLOWED_AFTER_ANALYSIS` (tài liệu, thư mục này);
+ * - pha B (`frozen` → `--rev`): `git diff` chạm đường dẫn ngoài `ALLOWED_AFTER_FREEZE` (tài liệu, ledger,
+ *   `dataset-v1.json` để gắn `run_id`, thư mục kết quả final test); manifest bị sửa cũng là lỗi;
+ * - working tree có file sửa hoặc chưa track ngoài đường dẫn được phép của pha hiện tại;
+ * - sha256 của file trong manifest khác: file nằm trong vùng được sửa sau freeze (tài liệu) đọc tại
+ *   `frozen`; `dataset-v1.json` so phần khai báo (`declaration_sha256`) khi đã gắn `run_id`; file khác đọc
+ *   ở working tree;
+ * - file ngoài Git có mặt nhưng khác sha256 (vắng mặt: cảnh báo, `--require-external`: lỗi);
+ * - ledger (`--ledger`) có run `split: test` khi chưa cho (`--allow-test-runs`), hoặc run test có
+ *   `code_dirty` khác false hay `code_commit` khác `frozen` (campaign chạy từ checkout của merge commit).
  * Mã thoát 0 khi không có lỗi.
  */
 import { execFileSync } from 'node:child_process';
@@ -36,6 +42,13 @@ export const MANIFEST_PATH = 'aiops-platform/experiments/freeze/final-test-freez
 export const ANALYSIS_CODE_COMMIT = '7bf5194d71a286c50baa10960d12b7149517ed76';
 /** Sau `analysis_code_commit`, bản freeze chỉ được chạm file freeze và tài liệu (card task-04). */
 export const ALLOWED_AFTER_ANALYSIS = Object.freeze([/^docs\//u, /^aiops-platform\/experiments\/freeze\//u]);
+/** Sau `frozen`: tài liệu, ledger, gắn `run_id` vào dataset-v1, kết quả final test (task-05, task-06). */
+export const ALLOWED_AFTER_FREEZE = Object.freeze([
+  /^docs\//u,
+  /^aiops-platform\/experiments\/ledger\.jsonl$/u,
+  /^aiops-platform\/experiments\/datasets\/dataset-v1\.json$/u,
+  /^aiops-platform\/training\/evaluations\/final-test-v1\//u,
+]);
 
 const T = 'aiops-platform/training/';
 const E = 'aiops-platform/experiments/';
@@ -53,14 +66,19 @@ export const ITEMS = Object.freeze([
     id: 'protocol',
     protocol_item: 'protocol_version; giả thuyết E1–E5; aggregation/reporting rule; metric definitions',
     files: [`${A}evaluation-protocol-v1.md`, `${A}final-test-preregistration-v1.md`],
-    values: { protocol_version: 'evaluation-protocol-v1', preregistration: `${A}final-test-preregistration-v1.md` },
+    code: ['aiops-platform/experiments/freeze/final-analysis.sh'],
+    values: {
+      protocol_version: 'evaluation-protocol-v1',
+      preregistration: `${A}final-test-preregistration-v1.md`,
+      analysis_procedure: 'aiops-platform/experiments/freeze/final-analysis.sh (prepare, rca-runs, evaluate)',
+    },
   },
   {
     id: 'campaign',
     protocol_item: 'campaign_id + campaign_manifest_version; run slot / split assignment',
     files: [DATASET, `${E}datasets/dataset-v0.json`, `${A}dataset-v1.md`, `${A}dataset-v0.md`],
     spec_dir: `${E}specs/dataset-v1`,
-    values: { campaign_id: 'final-test-v1', campaign_manifest_version: FREEZE_SCHEMA, dataset_id: 'dataset-v1' },
+    values: { campaign_id: 'final-test-v1', campaign_manifest_version: 'dataset-v1', dataset_id: 'dataset-v1' },
   },
   {
     id: 'cases',
@@ -68,6 +86,7 @@ export const ITEMS = Object.freeze([
     files: [`${A}fault-pilot-report-v1.md`],
     derived: 'cases',
     values: {
+      phase: 'fault-manifest-v2 `timeline`: run 2.880 s, warm-up 360 s, fault mặc định bắt đầu 1.080 s, recovery ≥ 600 s; thời lượng fault theo case trong manifest',
       case_verification_status: { C2: 'run', C3: 'run', C4: 'run', C6: 'run' },
       case_verification_source: 'evaluation-protocol-v1 mục 26 (pilot 20 và 23/11/2026); gate-m3-checklist tuần 15',
     },
@@ -90,6 +109,9 @@ export const ITEMS = Object.freeze([
       `${L}tools/moodle-to-sessions.mjs`,
       `${L}tools/replay-plan.mjs`,
       `${L}tools/build-replay-plan.mjs`,
+      `${L}tools/validate-realism.mjs`,
+      `${L}tools/realism.mjs`,
+      `${L}tools/realism-v2.mjs`,
       'lms/scripts/seed-data.mjs',
     ],
     external: ['load:data/sessions/moodle-build-v1.json', 'load:data/sessions/moodle-holdout-v1.json'],
@@ -98,7 +120,7 @@ export const ITEMS = Object.freeze([
       profiles: ['normal-mixed@v1', 'healthy-spike@v1'],
       data_seed: { profile: 'small', seed: 42 },
       source: 'moodle-unistudium-2022 (Zenodo DOI 10.5281/zenodo.13763175, CC BY 4.0)',
-      compression: 'kế hoạch phiên ghi `compression` 30 (24 giờ log → 2.880 s run), `think_cap_s` 300',
+      compression: 'kế hoạch phiên ghi `compression` 30 (24 giờ log → 2.880 s run), `think_cap_s` 300; không khuếch đại số phiên (phát lại đúng phiên của ngày log)',
     },
   },
   {
@@ -112,6 +134,7 @@ export const ITEMS = Object.freeze([
     protocol_item: 'candidate_set_version',
     files: [
       `${T}configs/service-candidates-v1.json`,
+      `${T}configs/detection-candidates-v1.json`,
       `${T}configs/detection-candidates-v2.json`,
       `${T}configs/rca-candidates-v1.json`,
       `${T}configs/rca-candidates-v2.json`,
@@ -136,6 +159,8 @@ export const ITEMS = Object.freeze([
       `${T}evaluations/validation-v1/selection-step2b-fused.json`,
       `${T}evaluations/validation-v1/selection-step2b-iforest.json`,
       `${T}evaluations/validation-v1/selection-step2b-static.json`,
+      `${T}evaluations/validation-v1/train-thresholds-w30.json`,
+      `${T}evaluations/validation-v1/ledger.jsonl`,
     ],
     external: ['models:iforest-validation-v1-w30.joblib'],
     derived: 'detector',
@@ -154,6 +179,10 @@ export const ITEMS = Object.freeze([
       `${T}configs/baro-v1.json`,
       `${T}configs/graph-v1.json`,
       `${T}configs/owner-map-v1.json`,
+      'aiops-platform/experiments/freeze/e5/rca-engine-e5-evidence-m-v1.json',
+      'aiops-platform/experiments/freeze/e5/rca-engine-e5-evidence-mt-v1.json',
+      'aiops-platform/experiments/freeze/e5/rca-engine-e5-no-graph-v1.json',
+      'aiops-platform/experiments/freeze/e5/rca-engine-e5-no-temporal-v1.json',
     ],
   },
   {
@@ -191,6 +220,12 @@ export const ITEMS = Object.freeze([
     values: { rca_result_schema_version: '0' },
   },
   {
+    id: 'environment',
+    protocol_item: 'analysis code commit (phụ thuộc Python: scikit-learn của model IForest, RCAEval cho BARO)',
+    files: [`${T}pyproject.toml`, `${T}uv.lock`],
+    values: { setup: 'uv sync --group baro trong aiops-platform/training (BARO cần nhóm baro)' },
+  },
+  {
     id: 'human-study',
     protocol_item: 'protocol thử nghiệm người (mục 15.3)',
     values: { status: 'không áp dụng', reason: 'E7 ra khỏi kế hoạch ngày 19/11/2026; xác nhận lại 02/12/2026 (không có người tham gia hợp lệ)' },
@@ -213,6 +248,18 @@ export const ITEMS = Object.freeze([
     },
   },
 ]);
+
+/**
+ * File cùng loại với file đã freeze nhưng cố ý không ghim, kèm lý do (test phủ: mọi config trong
+ * `training/configs/`, `training/baselines/`, `faults/manifests/` phải có trong manifest hoặc ở đây).
+ */
+export const EXCLUDED_FILES = Object.freeze({
+  [`${T}configs/detector-dev-v1.json`]: 'Giá trị phát triển (detector-dev.v1), không dùng cho validation hay test',
+  [`${T}configs/incident-dev-v1.json`]: 'Giá trị phát triển (incident-dev.v1), không dùng cho validation hay test',
+  [`${T}baselines/dataset-v0.json`]: 'Baseline luật thang đo v1 (tuần 15); detector-e1.v1 dùng dataset-v0-w30.json',
+  [`${T}baselines/dataset-v0-w60.json`]: 'Cửa sổ 60 s không được chọn; detector-e1.v1 dùng cửa sổ 30 s',
+  'aiops-platform/faults/manifests/fault-manifest-v1.json': 'Đã thay bằng fault-manifest-v2 trước pilot tuần 15',
+});
 
 export const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 
@@ -241,7 +288,7 @@ function versionsOf(path, text) {
   }
 }
 
-function derive(kind, dataset) {
+function derive(kind, dataset, timeline = null) {
   const test = dataset.slots.filter((slot) => slot.split === 'test');
   if (kind === 'cases') {
     const faults = test.filter((slot) => slot.case !== null);
@@ -253,6 +300,10 @@ function derive(kind, dataset) {
       repeats: { validation: [1], test: [...new Set(faults.map((slot) => slot.repeat_index))].sort() },
       test_fault_slots: faults.length,
       test_healthy_slots: test.length - faults.length,
+      // Protocol mục 5.4: tổng thời lượng run khỏe test dự kiến (sau warm-up, theo timeline của fault manifest).
+      test_healthy_seconds_planned: timeline
+        ? (test.length - faults.length) * (timeline.run_seconds - timeline.warmup_s)
+        : null,
       peak_slots: faults
         .filter((slot) => slot.align_peak)
         .map((slot) => ({ slot_id: slot.slot_id, case: slot.case, fault_schedule: slot.fault_schedule })),
@@ -277,6 +328,8 @@ function derive(kind, dataset) {
 export function buildFreeze({ items = ITEMS, io, analysisCodeCommit = ANALYSIS_CODE_COMMIT, datasetPath = DATASET }) {
   const datasetText = io.read(datasetPath)?.toString('utf8');
   const dataset = datasetText ? JSON.parse(datasetText) : null;
+  const faultText = io.read('aiops-platform/faults/manifests/fault-manifest-v2.json')?.toString('utf8');
+  const timeline = faultText ? JSON.parse(faultText).timeline : null;
   const record = (path) => {
     const data = io.read(path);
     if (data === null) throw new Error(`Không có file ${path}`);
@@ -304,7 +357,7 @@ export function buildFreeze({ items = ITEMS, io, analysisCodeCommit = ANALYSIS_C
         return { ref, sha256: sha256(data) };
       });
     }
-    if (item.derived && dataset) entry.derived = derive(item.derived, dataset) ?? detectorSummary(io);
+    if (item.derived && dataset) entry.derived = derive(item.derived, dataset, timeline) ?? detectorSummary(io);
     if (item.values) entry.values = item.values;
     out.push(entry);
   }
@@ -315,6 +368,8 @@ export function buildFreeze({ items = ITEMS, io, analysisCodeCommit = ANALYSIS_C
     frozen_at_rule:
       'frozen_at = thời điểm merge commit của PR freeze lên main (commit đầu tiên trên first-parent của main có file này); `freeze.mjs check` in giá trị',
     allowed_after_analysis: ALLOWED_AFTER_ANALYSIS.map((pattern) => pattern.source),
+    allowed_after_freeze: ALLOWED_AFTER_FREEZE.map((pattern) => pattern.source),
+    excluded_files: EXCLUDED_FILES,
     items: out,
   };
 }
@@ -331,14 +386,58 @@ function detectorSummary(io) {
   };
 }
 
-/** Lỗi và cảnh báo khi đối chiếu manifest với repo. `io.git(args)` trả stdout (chuỗi) hoặc ném lỗi. */
+const matches = (patterns, path) => patterns.some((pattern) => pattern.test(path));
+const lines = (text) => text.split('\n').filter(Boolean);
+
+/**
+ * Lỗi và cảnh báo khi đối chiếu manifest với repo. `io.read(path)` đọc working tree, `io.readAt(commit,
+ * path)` đọc tại commit (null nếu không có), `io.git(args)` trả stdout hoặc ném lỗi.
+ */
 export function checkFreeze({ manifest, io, rev = 'HEAD', requireExternal = false, allowTestRuns = false, ledger = [] }) {
   const errors = [];
   const warnings = [];
   if (manifest.schema !== FREEZE_SCHEMA) errors.push(`schema phải là ${FREEZE_SCHEMA}`);
+  const phaseA = (manifest.allowed_after_analysis ?? []).map((source) => new RegExp(source, 'u'));
+  const phaseB = (manifest.allowed_after_freeze ?? []).map((source) => new RegExp(source, 'u'));
+  const analysis = manifest.analysis_code_commit;
+  let frozen = null;
+  try {
+    io.git(['merge-base', '--is-ancestor', analysis, rev]);
+  } catch (error) {
+    errors.push(`analysis_code_commit ${analysis} không phải tổ tiên của ${rev}: ${error.message.split('\n')[0]}`);
+    return { errors, warnings, frozen_at: null, test_runs: 0 };
+  }
+  // Commit freeze là merge commit của PR freeze: commit đầu tiên trên first-parent có manifest và có
+  // hai cha. Commit thường (nhánh freeze chưa merge) thì chưa có frozen, kiểm theo pha A.
+  const added = lines(io.git(['log', '--first-parent', '--reverse', '--format=%H %P|%cI', rev, '--', MANIFEST_PATH]))[0];
+  if (added) {
+    const [hashes, time] = added.split('|');
+    const [commit, ...parents] = hashes.split(' ');
+    if (parents.length >= 2) frozen = { commit, time };
+    else warnings.push(`manifest vào ${commit.slice(0, 7)} không qua merge commit: chưa có frozen_at (PR freeze phải merge bằng merge commit)`);
+  }
+  const diff = (from, to, allowed, phase) => {
+    for (const path of lines(io.git(['diff', '--name-only', from, to])).filter((name) => !matches(allowed, name))) {
+      errors.push(`${path} đổi ở ${phase} (${from.slice(0, 7)}..${to.slice(0, 7)}), ngoài đường dẫn được phép`);
+    }
+  };
+  if (frozen) {
+    diff(analysis, frozen.commit, phaseA, 'pha A (trước freeze)');
+    diff(frozen.commit, rev, phaseB, 'pha B (sau freeze)');
+  } else {
+    diff(analysis, rev, phaseA, 'pha A (trước freeze)');
+  }
+  // Working tree: file sửa hoặc chưa track (file bị ignore như runs/, data/, models/ không tính).
+  const allowedNow = frozen ? phaseB : phaseA;
+  for (const line of lines(io.git(['status', '--porcelain', '--untracked-files=all']))) {
+    const path = line.slice(3).split(' -> ').pop();
+    if (!matches(allowedNow, path)) errors.push(`${path} sửa hoặc chưa commit trong working tree, ngoài đường dẫn được phép`);
+  }
   for (const item of manifest.items ?? []) {
     for (const entry of [...(item.files ?? []), ...(item.code ?? [])]) {
-      const data = io.read(entry.path);
+      // Tài liệu được sửa sau freeze (ghi kết quả): đối chiếu bản tại commit freeze.
+      const atFrozen = frozen && matches(phaseB, entry.path) && !entry.declaration_sha256;
+      const data = atFrozen ? io.readAt(frozen.commit, entry.path) : io.read(entry.path);
       if (data === null) {
         errors.push(`${item.id}: thiếu ${entry.path}`);
         continue;
@@ -360,34 +459,19 @@ export function checkFreeze({ manifest, io, rev = 'HEAD', requireExternal = fals
       }
     }
   }
-  const analysis = manifest.analysis_code_commit;
-  let frozenAt = null;
-  try {
-    io.git(['merge-base', '--is-ancestor', analysis, rev]);
-    const changed = io
-      .git(['diff', '--name-only', analysis, rev])
-      .split('\n')
-      .filter(Boolean);
-    const allowed = (manifest.allowed_after_analysis ?? []).map((source) => new RegExp(source, 'u'));
-    for (const path of changed.filter((name) => !allowed.some((pattern) => pattern.test(name)))) {
-      errors.push(`${path} đổi sau analysis_code_commit ${analysis.slice(0, 7)} (chỉ được chạm file freeze và tài liệu)`);
-    }
-    const added = io
-      .git(['log', '--first-parent', '--reverse', '--format=%H %cI', rev, '--', MANIFEST_PATH])
-      .split('\n')
-      .filter(Boolean)[0];
-    if (added) {
-      const [commit, time] = added.split(' ');
-      frozenAt = { commit, time };
-    }
-  } catch (error) {
-    errors.push(`analysis_code_commit ${analysis} không phải tổ tiên của ${rev}: ${error.message.split('\n')[0]}`);
-  }
   const testRuns = ledger.filter((entry) => entry.event === 'run.started' && entry.split === 'test');
   if (testRuns.length > 0 && !allowTestRuns) {
     errors.push(`ledger đã có ${testRuns.length} run test (${testRuns[0].run_id}…) trước khi kiểm freeze`);
   }
-  return { errors, warnings, frozen_at: frozenAt, test_runs: testRuns.length };
+  if (allowTestRuns) {
+    for (const run of testRuns) {
+      if (run.code_dirty !== false) errors.push(`run test ${run.run_id}: code_dirty = ${run.code_dirty}`);
+      if (!frozen || run.code_commit !== frozen.commit) {
+        errors.push(`run test ${run.run_id}: code_commit ${run.code_commit} khác commit freeze ${frozen?.commit ?? '(chưa merge)'}`);
+      }
+    }
+  }
+  return { errors, warnings, frozen_at: frozen, test_runs: testRuns.length };
 }
 
 function repoIo({ root = REPO_ROOT, loadDir, modelsDir }) {
@@ -403,6 +487,13 @@ function repoIo({ root = REPO_ROOT, loadDir, modelsDir }) {
       const base = kind === 'load' ? loadDir : kind === 'models' ? modelsDir : null;
       return base ? fromDisk(join(base, path)) : null;
     },
+    readAt: (commit, path) => {
+      try {
+        return execFileSync('git', ['-C', root, 'show', `${commit}:${path}`], { stdio: ['ignore', 'pipe', 'ignore'] });
+      } catch {
+        return null;
+      }
+    },
     git: (args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }),
   };
 }
@@ -417,6 +508,7 @@ function main(argv) {
       'require-external': { type: 'boolean', default: false },
       'allow-test-runs': { type: 'boolean', default: false },
       rev: { type: 'string', default: 'HEAD' },
+      ledger: { type: 'string', default: join(REPO_ROOT, `${E}ledger.jsonl`) },
     },
   });
   const io = repoIo({ loadDir: resolve(values['load-dir']), modelsDir: resolve(values['models-dir']) });
@@ -429,7 +521,7 @@ function main(argv) {
   }
   if (command === 'check') {
     const manifest = JSON.parse(io.read(MANIFEST_PATH).toString('utf8'));
-    const ledgerPath = join(REPO_ROOT, `${E}ledger.jsonl`);
+    const ledgerPath = resolve(values.ledger);
     const ledger = existsSync(ledgerPath)
       ? readFileSync(ledgerPath, 'utf8')
           .split('\n')

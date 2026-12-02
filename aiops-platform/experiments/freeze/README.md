@@ -1,25 +1,31 @@
 # Final-test freeze (task-04 tuần 19)
 
-Freeze manifest máy đọc của campaign test `final-test-v1` (evaluation-protocol-v1 mục 6.3) và lệnh kiểm. Bản đăng ký trước (giả thuyết E1–E5, phép kiểm, công bố trước) ở [final-test-preregistration-v1](../../../docs/processed/architecture/final-test-preregistration-v1.md).
+Freeze manifest máy đọc của campaign test `final-test-v1` (evaluation-protocol-v1 mục 6.3), lệnh kiểm, thủ tục phân tích đã đăng ký và config ablation E5. Giả thuyết E1–E5, phép kiểm, luật tập run và công bố trước ở [final-test-preregistration-v1](../../../docs/processed/architecture/final-test-preregistration-v1.md).
 
 | File | Nội dung |
 | --- | --- |
-| `final-test-freeze-v1.json` | `final-test-freeze.v1`: `analysis_code_commit`, mỗi mục của mục 6.3 với sha256 và version của config, tài liệu, file dữ liệu; giá trị suy từ `dataset-v1` (K, R, slot cao điểm, seed, kế hoạch); sha256 của file ngoài Git (file phiên Moodle, kế hoạch phiên, model IForest) |
-| `freeze.mjs` | `build` sinh manifest từ danh sách `ITEMS`; `check` đối chiếu repo với manifest đã commit |
-| `freeze.test.mjs` | Test trên repo git tạm |
+| `final-test-freeze-v1.json` | `final-test-freeze.v1`: `analysis_code_commit`, mỗi mục của mục 6.3 với sha256 và version của config, tài liệu, file dữ liệu, code chính; giá trị suy từ `dataset-v1` (K, R, slot cao điểm, seed, kế hoạch, giờ khỏe dự kiến); sha256 của file ngoài Git (file phiên Moodle, kế hoạch phiên, model IForest); đường dẫn được sửa ở từng pha; file cố ý không ghim kèm lý do |
+| `freeze.mjs` | `build` sinh manifest từ `ITEMS`; `check` đối chiếu repo với manifest |
+| `freeze.test.mjs` | Test trên repo git tạm (merge commit, sửa sau freeze, working tree, ledger) và test phủ config thật |
+| `final-analysis.sh` | Thủ tục phân tích final test: `prepare` (mỗi run), `rca-runs` (tập run RCA từ `check-dataset`), `evaluate` (E1–E5) |
+| `e5/rca-engine-e5-*-v1.json` | 4 config ablation E5: bản chép `rca-engine-dev-v1.json`, chỉ đổi khối `ablation` và version |
 
 ```bash
 # Sinh lại (chỉ trước frozen_at; cần file ngoài Git cục bộ)
 node aiops-platform/experiments/freeze/freeze.mjs build --load-dir <thư mục load có data/> --models-dir <thư mục models>
-# Kiểm trước campaign (task-05) trên checkout của merge commit freeze
-node aiops-platform/experiments/freeze/freeze.mjs check --require-external --load-dir … --models-dir …
+# Sau khi PR freeze merge (bằng merge commit): in frozen_at, kiểm trước campaign (task-05) trên checkout của merge commit
+node aiops-platform/experiments/freeze/freeze.mjs check --rev origin/main --require-external --load-dir … --models-dir …
+# Trong và sau campaign
+node aiops-platform/experiments/freeze/freeze.mjs check --allow-test-runs --ledger aiops-platform/experiments/ledger.jsonl
 ```
 
-`check` báo lỗi khi:
+`check` (chi tiết ở đầu `freeze.mjs`):
 
-- sha256 của file trong Git khác manifest. Riêng `dataset-v1.json`: khi campaign gắn `run_id`, chỉ cần trùng phần khai báo (`declaration_sha256`, slot bỏ `run_id`, `replaced_run_ids`);
-- file ngoài Git có mặt nhưng khác sha256; vắng mặt là cảnh báo, với `--require-external` là lỗi;
-- `analysis_code_commit` không phải tổ tiên của `--rev`, hoặc `git diff` từ commit đó chạm file ngoài `docs/` và thư mục này;
-- ledger đã có run `split: test` (sau khi campaign bắt đầu thì thêm `--allow-test-runs`).
+- **Commit freeze** là merge commit của PR freeze: commit đầu tiên trên first-parent của `--rev` có manifest và có hai cha. PR phải merge bằng merge commit (`gh pr merge --merge`); trước khi merge chưa có `frozen_at`.
+- **Pha A** (`analysis_code_commit` → commit freeze): chỉ được sửa `docs/` và thư mục này.
+- **Pha B** (commit freeze → `--rev`): chỉ `docs/`, `experiments/ledger.jsonl`, `datasets/dataset-v1.json` (gắn `run_id`, kiểm bằng `declaration_sha256`), `training/evaluations/final-test-v1/`. Sửa manifest hay code là lỗi.
+- **Working tree:** file sửa hoặc chưa track ngoài đường dẫn được phép của pha hiện tại là lỗi (file bị ignore như `runs/`, `load/data/`, `training/models/` không tính).
+- **sha256:** tài liệu đọc tại commit freeze (được ghi kết quả sau freeze); file khác đọc ở working tree. File ngoài Git vắng là cảnh báo, `--require-external` thì là lỗi.
+- **Ledger:** run `split: test` chỉ được có khi `--allow-test-runs`; khi đó mỗi run phải có `code_dirty` = false và `code_commit` = commit freeze.
 
-`frozen_at` là thời điểm merge commit của PR freeze lên `main`; `check` in commit đầu tiên trên first-parent của `--rev` có manifest này. Sau `frozen_at` không sửa file trong manifest; thay đổi bắt buộc thành phiên bản mới kèm lý do (protocol mục 6.3, 6.4).
+Sau `frozen_at` không sửa file trong manifest; thay đổi bắt buộc thành phiên bản mới kèm lý do (protocol mục 6.3, 6.4).

@@ -7,6 +7,19 @@
     "^docs\\/",
     "^aiops-platform\\/experiments\\/freeze\\/"
   ],
+  "allowed_after_freeze": [
+    "^docs\\/",
+    "^aiops-platform\\/experiments\\/ledger\\.jsonl$",
+    "^aiops-platform\\/experiments\\/datasets\\/dataset-v1\\.json$",
+    "^aiops-platform\\/training\\/evaluations\\/final-test-v1\\/"
+  ],
+  "excluded_files": {
+    "aiops-platform/training/configs/detector-dev-v1.json": "Giá trị phát triển (detector-dev.v1), không dùng cho validation hay test",
+    "aiops-platform/training/configs/incident-dev-v1.json": "Giá trị phát triển (incident-dev.v1), không dùng cho validation hay test",
+    "aiops-platform/training/baselines/dataset-v0.json": "Baseline luật thang đo v1 (tuần 15); detector-e1.v1 dùng dataset-v0-w30.json",
+    "aiops-platform/training/baselines/dataset-v0-w60.json": "Cửa sổ 60 s không được chọn; detector-e1.v1 dùng cửa sổ 30 s",
+    "aiops-platform/faults/manifests/fault-manifest-v1.json": "Đã thay bằng fault-manifest-v2 trước pilot tuần 15"
+  },
   "items": [
     {
       "id": "protocol",
@@ -14,16 +27,23 @@
       "files": [
         {
           "path": "docs/processed/architecture/evaluation-protocol-v1.md",
-          "sha256": "41eeb22c9846a71993274aee67af9ca260eb580e3cfba67d3d3f4d2081377ed1"
+          "sha256": "a862141f0e4bd32d422e434cf4e6ba36fc15d41a69dbecbaffad36679e6cef34"
         },
         {
           "path": "docs/processed/architecture/final-test-preregistration-v1.md",
-          "sha256": "fc6323124096990a9cc5f279d2b6c91481729f70142aad57de091d94db71f169"
+          "sha256": "1b23a00bf114e8c615b82503f68db687349abdf5e6e2670e322893dc17a9d95e"
+        }
+      ],
+      "code": [
+        {
+          "path": "aiops-platform/experiments/freeze/final-analysis.sh",
+          "sha256": "8d944e37f0fcb063e9b06177ad79fe4eacee021a613d060064f29c360cfa3b42"
         }
       ],
       "values": {
         "protocol_version": "evaluation-protocol-v1",
-        "preregistration": "docs/processed/architecture/final-test-preregistration-v1.md"
+        "preregistration": "docs/processed/architecture/final-test-preregistration-v1.md",
+        "analysis_procedure": "aiops-platform/experiments/freeze/final-analysis.sh (prepare, rca-runs, evaluate)"
       }
     },
     {
@@ -47,7 +67,7 @@
         },
         {
           "path": "docs/processed/architecture/dataset-v1.md",
-          "sha256": "36e23d7a3a502ce9a0751460b1211528cbe37d3e5ca82701b133f9f5e3760545"
+          "sha256": "bf79c51f2e16c489ba1c008aca7d9fe0f38d7e71a0d2dce888bc38850f2738db"
         },
         {
           "path": "docs/processed/architecture/dataset-v0.md",
@@ -210,7 +230,7 @@
       ],
       "values": {
         "campaign_id": "final-test-v1",
-        "campaign_manifest_version": "final-test-freeze.v1",
+        "campaign_manifest_version": "dataset-v1",
         "dataset_id": "dataset-v1"
       }
     },
@@ -245,6 +265,7 @@
         },
         "test_fault_slots": 16,
         "test_healthy_slots": 6,
+        "test_healthy_seconds_planned": 15120,
         "peak_slots": [
           {
             "slot_id": "test-c2-healthy-spike-r5",
@@ -289,6 +310,7 @@
         ]
       },
       "values": {
+        "phase": "fault-manifest-v2 `timeline`: run 2.880 s, warm-up 360 s, fault mặc định bắt đầu 1.080 s, recovery ≥ 600 s; thời lượng fault theo case trong manifest",
         "case_verification_status": {
           "C2": "run",
           "C3": "run",
@@ -356,6 +378,18 @@
         {
           "path": "aiops-platform/load/tools/build-replay-plan.mjs",
           "sha256": "841b23d98075ece180075e0b91a00e6d17ba6eddd878faa365279553f5fd18bc"
+        },
+        {
+          "path": "aiops-platform/load/tools/validate-realism.mjs",
+          "sha256": "ec74ec336b9124ae0302e2273c65628d86e8ad10a63c34d5ffd1b2c169200f53"
+        },
+        {
+          "path": "aiops-platform/load/tools/realism.mjs",
+          "sha256": "15ea86b6fb1bdef0ac2738d16bb6a55c06fc1c49308ff5b1099f24f31a0371ec"
+        },
+        {
+          "path": "aiops-platform/load/tools/realism-v2.mjs",
+          "sha256": "f7ed16b300ec0a3be505bd4b87f65ddb5c809ec1296d908dc0d05c8f757cb666"
         },
         {
           "path": "lms/scripts/seed-data.mjs",
@@ -448,7 +482,7 @@
           "seed": 42
         },
         "source": "moodle-unistudium-2022 (Zenodo DOI 10.5281/zenodo.13763175, CC BY 4.0)",
-        "compression": "kế hoạch phiên ghi `compression` 30 (24 giờ log → 2.880 s run), `think_cap_s` 300"
+        "compression": "kế hoạch phiên ghi `compression` 30 (24 giờ log → 2.880 s run), `think_cap_s` 300; không khuếch đại số phiên (phát lại đúng phiên của ngày log)"
       }
     },
     {
@@ -484,6 +518,13 @@
           "sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
           "versions": {
             "candidate_set_version": "service-candidates.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/training/configs/detection-candidates-v1.json",
+          "sha256": "be9be484c88fc4c72b6d730d89a5c6434fd5f5ab4b1c3823709cd7e2b7f3ee65",
+          "versions": {
+            "candidate_set_version": "detection-candidates.v1"
           }
         },
         {
@@ -611,6 +652,14 @@
             "evaluation_config_version": "detection-evaluation.v1",
             "candidate_set_version": "detection-candidates.v2"
           }
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/train-thresholds-w30.json",
+          "sha256": "217333c4d5949fca58c63f82b93615a109388915a07932c42b71c813edf18546"
+        },
+        {
+          "path": "aiops-platform/training/evaluations/validation-v1/ledger.jsonl",
+          "sha256": "40879380a73b518fc13b9dfdc40cb3f4db30ea399b214af87b52161f9dde1523"
         }
       ],
       "external": [
@@ -699,6 +748,34 @@
           "sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
           "versions": {
             "owner_map_version": "owner-map.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/freeze/e5/rca-engine-e5-evidence-m-v1.json",
+          "sha256": "2494e9023d87a949caddf89cd27f62061c5875d1164f2d986569d48b552bcf6e",
+          "versions": {
+            "rca_config_version": "rca-engine-e5-evidence-m.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/freeze/e5/rca-engine-e5-evidence-mt-v1.json",
+          "sha256": "58647d05bc64775f6790de490b045addfbfddc6029c3e9684bf1d35909de3522",
+          "versions": {
+            "rca_config_version": "rca-engine-e5-evidence-mt.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/freeze/e5/rca-engine-e5-no-graph-v1.json",
+          "sha256": "bc4550c647524cc577f0d354e265bd14a6bc18417b6d0dafcc73906c8c271236",
+          "versions": {
+            "rca_config_version": "rca-engine-e5-no-graph.v1"
+          }
+        },
+        {
+          "path": "aiops-platform/experiments/freeze/e5/rca-engine-e5-no-temporal-v1.json",
+          "sha256": "eb15c179e4ab913426a48e2221903fb15940fb0693f10e5e46ecb92828d5ec52",
+          "versions": {
+            "rca_config_version": "rca-engine-e5-no-temporal.v1"
           }
         }
       ]
@@ -796,6 +873,23 @@
       ],
       "values": {
         "rca_result_schema_version": "0"
+      }
+    },
+    {
+      "id": "environment",
+      "protocol_item": "analysis code commit (phụ thuộc Python: scikit-learn của model IForest, RCAEval cho BARO)",
+      "files": [
+        {
+          "path": "aiops-platform/training/pyproject.toml",
+          "sha256": "39a07452a928845fd5dd255a30ce24c3872526ba36b07bbb1cc6f8cbeab496e9"
+        },
+        {
+          "path": "aiops-platform/training/uv.lock",
+          "sha256": "fa2c2fd373b82fa98d6b5a6ef4bfaf51c9e4952e957c4ea2ab85ae86c22c2672"
+        }
+      ],
+      "values": {
+        "setup": "uv sync --group baro trong aiops-platform/training (BARO cần nhóm baro)"
       }
     },
     {

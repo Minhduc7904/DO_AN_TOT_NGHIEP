@@ -8,7 +8,8 @@
 | Người phụ trách | Bách (giai đoạn tự bắt kịp, không có collaborator; quyết định ngày 02/12/2026 ở mục "Quyết định đã chốt" của [overview tuần 19](../plan/weekly/week-19_2026-12-06_to_2026-12-12/weekly-overview.md)) |
 | Freeze manifest máy đọc | `aiops-platform/experiments/freeze/final-test-freeze-v1.json`: version và sha256 của từng config, protocol, dataset manifest, file phiên Moodle. Tài liệu này không chép lại sha256 và **không** ghi sha256 của freeze manifest (tránh vòng tham chiếu) |
 | `analysis_code_commit` | `7bf5194d71a286c50baa10960d12b7149517ed76` (HEAD của `main` sau khi task-01, task-02, task-03, task-07 tuần 19 đã merge; merge PR #138) |
-| `frozen_at` | Thời điểm merge commit của PR freeze lên `main`. Ghi sau khi merge, không ghi trong tài liệu này. `git diff <analysis_code_commit> <merge commit freeze>` chỉ được chạm freeze manifest, tài liệu và script kiểm sha256 |
+| `frozen_at` | Thời điểm merge commit của PR freeze lên `main` (PR merge bằng merge commit). `freeze.mjs check --rev origin/main` in giá trị; task-05 ghi vào card của nó, không ghi trong tài liệu này. `git diff <analysis_code_commit> <merge commit freeze>` chỉ được chạm tài liệu và `aiops-platform/experiments/freeze/` (freeze manifest, script kiểm, thủ tục phân tích, config ablation E5) |
+| Trạng thái protocol | [evaluation-protocol-v1](evaluation-protocol-v1.md) vẫn ghi "Đề xuất", Đức chưa xác nhận (giai đoạn tự bắt kịp, protocol mục 25, 26). Bản đăng ký này chốt theo bản hiện tại; thay đổi sau khi Đức review là phiên bản mới (`final-test-preregistration-v2`) và được báo như sai lệch (mục 12) |
 
 Mọi số trong tài liệu dẫn nguồn trong repo. Số do tài liệu này tự tính từ công thức đã freeze ghi rõ là "tính từ công thức". Chỗ không có nguồn ghi "chưa có".
 
@@ -16,11 +17,11 @@ Mọi số trong tài liệu dẫn nguồn trong repo. Số do tài liệu này 
 
 | Bằng chứng | Hướng kỳ vọng | Chỉ số chính | Phép kiểm | Họ Holm |
 | --- | --- | --- | --- | --- |
-| **E1** | Detector `fused` có báo động giả/giờ trên run khỏe không cao hơn ngưỡng tĩnh `loose`, recall không thấp hơn | Báo động giả/giờ trên 6 run khỏe test; độ trễ phát hiện trên fault run | Không kiểm định; bootstrap CI 95% từng detector | Không có |
+| **E1** | Chỉ mô tả: báo động giả/giờ và độ trễ của `fused` cạnh ngưỡng tĩnh `loose` (không kết luận "tốt hơn" hay "ngang") | Báo động giả/giờ trên 6 run khỏe test; độ trễ phát hiện trên fault run | Không kiểm định; bootstrap CI 95% từng detector | Không có |
 | **E2** | Top-1 end-to-end của engine cao hơn từng baseline trong họ | Top-1, MRR end-to-end trên fault run test | McNemar exact hai phía trên Top-1; bootstrap ghép cặp CI 95% của chênh lệch MRR | `e2-main`, m = 4: ngưỡng tĩnh, Max anomaly, SimpleRCA, BARO |
 | **E3** (giả thuyết chính mới) | Ở `rq4-trace-keep10` và `rq4-drop-t`, Top-1 end-to-end của engine cao hơn `base-manual-auto` | Top-1 end-to-end; kèm delta so với `rq4-full` và CI chênh lệch MRR | McNemar exact hai phía | `e3-engine-vs-manual`, m = 2 |
 | **E4** | Không có hướng kiểm định | Số artifact `base-manual-auto` mở so với số evidence engine trả sẵn | Không; chỉ mô tả | Không có |
-| **E5** | Bản engine đầy đủ không thấp hơn từng bản ablation | Delta Top-1, MRR end-to-end (ablation − đầy đủ) | McNemar exact hai phía | `e5-ablation`, m = 5 |
+| **E5** | Top-1 end-to-end của bản engine đầy đủ cao hơn từng bản ablation | Delta Top-1, MRR end-to-end (ablation − đầy đủ) | McNemar exact hai phía | `e5-ablation`, m = 5 |
 
 `base-manual-auto` trên artifact đầy đủ, Earliest anomaly, Graph-aware simple, random và xếp hạng hằng chỉ báo mô tả (mục 2.2). E7 không áp dụng (mục 8).
 
@@ -31,7 +32,9 @@ Mọi số trong tài liệu dẫn nguồn trong repo. Số do tài liệu này 
 - **Dataset:** phần test của [`dataset-v1`](dataset-v1.md) (mục 2): 16 fault run (C2, C3, C4, C6 × lần lặp 2–5; lần lặp 5 trùng cao điểm trên `healthy-spike`) và 6 run khỏe (3 `normal-mixed`, 3 `healthy-spike`). Train và validation giữ nguyên của dataset v0. `K` = 4, `R` = 5 (protocol mục 5.3, 6.1.1 bảng I).
 - **Đơn vị:** detection theo fault run và run khỏe (protocol mục 4.3, 17); RCA theo incident matched của fault run, end-to-end trên mọi eligible fault run (mục 18.6): không có incident matched, không có output hoặc `insufficient_evidence` là miss, reciprocal rank 0.
 - **Detector nuôi RCA:** `fused` của `detector-e1.v1` với `incident-e1.v1` (protocol mục 6.1.4, phần "Đầu vào chung"). Mọi phương pháp RCA của một điều kiện chạy trên cùng detection artifact của điều kiện đó.
-- **Eligibility:** luật đã chốt ở protocol mục 6.1.1 bảng F và mục 8. Fault run có trace không đạt luật nhận run (độ phủ ứng viên < 0,98 hoặc `dropped_by_budget` > 0 sau `trace-recheck`) bị loại khỏi mọi variant dùng trace, kể cả E2 (engine và `base-manual-auto` cần trace) và điều kiện `rq4-full` của E3 (bảng F, hệ quả (b)); khi đó mẫu số nhỏ hơn 16 và được báo đúng như vậy.
+- **Eligibility:** luật đã chốt ở protocol mục 6.1.1 bảng F và mục 8 (`eligibility.v1`), áp máy móc như sau, quyết trước khi xem output nào của run test:
+  - **E1:** mọi run eligible của phần test (`evaluate-detection --dataset dataset-v1.json --split test`), gồm cả fault run có trace bị loại (detector chỉ dùng tỉ lệ từ trace, bảng F hệ quả (c)) và run khỏe có trace là mẫu; các run này được ghi tên trong kết quả.
+  - **E2, E3 (cả 7 điều kiện), E4, E5:** **tập run RCA** = fault slot của `dataset-v1` có `eligible` và `trace_variants = full` trong output `check-dataset.mjs` (`final-analysis.sh rca-runs`). Mọi điều kiện và mọi phương pháp chấm trên cùng tập này (`evaluate-detection --run-id` từng run), nên các cặp của một họ Holm có cùng n trước khi lọc theo chất lượng của từng biến thể (protocol mục 13.3). Tập nhỏ hơn 16 thì báo đúng như vậy kèm lý do loại.
 
 ### 1.2. Cấu hình đã freeze
 
@@ -56,7 +59,12 @@ Chỉ dùng các config dưới đây, đúng version ghi trong freeze manifest;
 - Holm–Bonferroni trong từng họ khai báo ở mục 0. Không gộp các họ, không thêm hay bớt phương pháp khỏi họ sau khi xem kết quả.
 - Một giả thuyết **đạt** khi p hiệu chỉnh Holm < 0,05 **và** chiều của các cặp bất đồng khớp hướng kỳ vọng (b > c, với b là số run phương pháp chính đúng mà phương pháp kia sai). Đạt ý nghĩa nhưng ngược chiều được báo là kết quả ngược hướng kỳ vọng, không bỏ.
 - CI và p chỉ tính khi chấm với `--final-test` (protocol mục 20.7; `rca-evaluation.v1` `statistics.policy`). Họ Holm của `compare-rca` là đúng tập `--others` trong một lần gọi (`compare_rca` trong `evaluation/rca/harness.py`), nên tập đó được ghi ở mục 2.2 và phải gọi đúng như vậy.
-- Lệnh: `evaluate-detection`, `evaluate-rca`, `compare-rca`, `compare-variants`, `compare-family` của `aiops-training` ([README training](../../../aiops-platform/training/README.md), mục *RCA evaluation harness*). Tuần 20 chỉ chạy lệnh, không viết code chấm mới (overview tuần 19, quyết định "Code phân tích đủ trước freeze").
+- **Chiều của cặp bất đồng:** b = số run phương pháp chính đúng Top-1 mà phương pháp kia sai: `primary_only_top1` trong output `compare-rca`, `compare-family` (c = `other_only_top1`); `reference_only_top1` trong `compare-variants` (bản đầy đủ là mốc, c = `variant_only_top1`).
+- **Thủ tục:** [`aiops-platform/experiments/freeze/final-analysis.sh`](../../../aiops-platform/experiments/freeze/final-analysis.sh), chạy từ checkout của merge commit freeze, môi trường `uv sync --group baro` trong `aiops-platform/training` (BARO cần nhóm `baro`):
+  1. `final-analysis.sh prepare <runs> <work> <run_id>…` cho 22 run: `analyze --with-baselines` trên artifact đầy đủ, anomaly và incident của 4 detector; fault run thêm `degrade` 6 biến thể và `analyze` từng biến thể, engine với 4 config ablation E5 và engine trên incident robust z.
+  2. `final-analysis.sh rca-runs <output check-dataset.json>` → tập run RCA.
+  3. `final-analysis.sh evaluate <work> <out> --rca-runs <file> --e1-dataset dataset-v1.json --final-test`: E1, chấm RCA từng điều kiện và phương pháp, `compare-rca` (E2), `compare-variants` (E3 theo phương pháp, E5), `compare-family` (E3), chi phí E4. Kết quả ghi ở `aiops-platform/training/evaluations/final-test-v1/`.
+  Thủ tục đã chạy thử trọn trên run pilot (không trên validation hay test). Tuần 20 chỉ chạy thủ tục này, không viết code chấm mới (overview tuần 19, quyết định "Code phân tích đủ trước freeze").
 
 ## 2. Giả thuyết E1–E5
 
@@ -70,7 +78,7 @@ Chỉ dùng các config dưới đây, đúng version ghi trong freeze manifest;
 | Hướng kỳ vọng | Trên run khỏe test, báo động giả/giờ của `fused` không cao hơn ngưỡng tĩnh, nhất là trong đoạn cao điểm `healthy-spike`; recall trên 16 fault run không thấp hơn |
 | Chỉ số chính | (1) `fp_per_healthy_hour`: incident trên 6 run khỏe test chia tổng thời lượng evaluation interval của chúng, gộp và theo profile (mục 17.7); kèm báo động giả trong đoạn cao điểm 600 s của 3 run `healthy-spike` (`peak_segment`). (2) Độ trễ phát hiện `detected_at − fault_start` của fault run matched, theo case và theo nhóm `align_peak` (mục 17.5) |
 | Chỉ số kèm | Recall, Precision, F1 gộp và theo case; healthy-run FPR; `false_alarms_per_hour` (gồm phần không có fault của fault run) |
-| Phép kiểm | **Không kiểm định.** Bootstrap percentile CI 95% từng detector cho recall, precision, F1, `false_alarms_per_hour`, `fp_per_healthy_hour`, `healthy_run_fpr` (`detection-evaluation.v1` `bootstrap.statistics`). Độ trễ báo count, mean, median và giá trị từng run (config không có bootstrap cho độ trễ) |
+| Phép kiểm | **Không kiểm định, chỉ mô tả:** không viết `fused` "tốt hơn", "kém hơn" hay "ngang" ngưỡng tĩnh; chỉ báo số đo và CI cạnh nhau. Bootstrap percentile CI 95% từng detector cho recall, precision, F1, `false_alarms_per_hour`, `fp_per_healthy_hour`, `healthy_run_fpr` (`detection-evaluation.v1` `bootstrap.statistics`). Độ trễ báo count, mean, median và giá trị từng run (config không có bootstrap cho độ trễ) |
 | Họ Holm | Không có. Protocol mục 20.7 chỉ đặt CI cho E1; `rca-comparison.v1` và harness phát hiện không có phép kiểm ghép cặp cho phát hiện |
 | Chỉ mô tả | Robust z và Isolation Forest (cùng bảng); chênh lệch giữa detector chỉ đọc qua số đo và CI cạnh nhau, không viết "tốt hơn có ý nghĩa thống kê" |
 
@@ -89,8 +97,8 @@ Kết quả sơ bộ đã biết: trên validation cả bốn detector khớp 4/
 | Hướng kỳ vọng (họ `e2-main`) | Top-1 end-to-end của engine cao hơn từng baseline của họ |
 | Chỉ số chính | Top-1 và MRR end-to-end, gộp và theo case, kèm Top-3, `rca_coverage`, `insufficient_evidence_runs` (mục 18.5–18.6) |
 | Phép kiểm | McNemar exact hai phía trên Top-1 end-to-end ghép cặp theo run; bootstrap ghép cặp CI 95% của chênh lệch reciprocal rank (engine − baseline), phân tầng theo case; CI 95% bootstrap của Top-1, Top-3, MRR từng phương pháp |
-| Họ Holm `e2-main` (m = 4) | Engine so với: **ngưỡng tĩnh**, **Max anomaly**, **SimpleRCA**, **BARO**. Gọi một lần: `compare-rca --final-test --primary <engine> --others <static-threshold> <max-anomaly> <simplerca> <baro>` |
-| Chỉ mô tả | `base-manual-auto`, Earliest anomaly, Graph-aware simple: một lần gọi `compare-rca` riêng (`--others <base-manual-auto> <earliest-anomaly> <graph-aware-simple>`); báo số cặp bất đồng (b, c) và CI chênh lệch MRR. p và p Holm lệnh in ra nằm trong artifact nhưng không dùng cho kết luận nào. Random và xếp hạng hằng: mốc tham chiếu trong từng artifact (Top-1, Top-3, MRR thực và kỳ vọng giải tích 0,1 / 0,3 / H₁₀/10 ≈ 0,293), không vào họ kiểm định (`rca-evaluation.v1` `comparison_family.note`; `compare-rca` từ chối `analyst_kind` của mốc) |
+| Họ Holm `e2-main` (m = 4) | Engine (`rca-engine.v1`, `config_ref` `rca-engine-dev.v1#rca-engine:511102e3c526`) so với: **ngưỡng tĩnh** (`rca-baselines.v1#static-threshold:8c76d8eb2699`), **Max anomaly** (`rca-baselines.v1#max-anomaly:8c76d8eb2699`), **SimpleRCA** (`simplerca.v1#simplerca:4415fbb61ad9`), **BARO** (`baro.v1#baro:3b0945ed1045`), theo `rca-engine-v1.json`, `rca-e2-v1.json`. Một lần gọi `compare-rca --primary rq4-full/rca-engine.json --others rq4-full/static-threshold.json rq4-full/max-anomaly.json rq4-full/simplerca.json rq4-full/baro.json` (`final-analysis.sh`); artifact chấm với `evaluate-rca --final-test`. E2, mốc `rq4-full` của E3 và mốc của E5 dùng **một** detection artifact `rq4-full` (fused, tập run RCA, quality report của artifact phân tích) |
+| Chỉ mô tả | `base-manual-auto` (`base-manual-auto.v1#base-manual-auto:1e28c5650586`), Earliest anomaly, Graph-aware simple (`rca-baselines.v1#graph-aware-simple:fee3b836b734`): một lần gọi `compare-rca` riêng (`--others` ba artifact này); báo số cặp bất đồng (b, c) và CI chênh lệch MRR. p và p Holm lệnh in ra nằm trong artifact nhưng không dùng cho kết luận nào. Random và xếp hạng hằng: mốc tham chiếu trong từng artifact (Top-1, Top-3, MRR thực và kỳ vọng giải tích 0,1 / 0,3 / H₁₀/10 ≈ 0,293), không vào họ kiểm định (`rca-evaluation.v1` `comparison_family.note`; `compare-rca` từ chối `analyst_kind` của mốc) |
 
 Lý do chọn họ:
 
@@ -110,11 +118,11 @@ Quyết định ngày 02/12/2026 ở overview tuần 19 (mục "Quyết định 
 | Lý do | `base-manual-auto` đi theo trace (protocol mục 15.2), engine dùng metric, trace, log và graph thiết kế (protocol mục 13.1: "đó là giả thuyết đăng ký trước, không phải kết luận") |
 | Chỉ số chính | Top-1 end-to-end trên mọi eligible fault run của điều kiện, ghép cặp theo run, cùng detection artifact `fused` của điều kiện |
 | Phép kiểm | McNemar exact **hai phía**; bootstrap ghép cặp CI 95% của chênh lệch reciprocal rank (engine − `base-manual-auto`) |
-| Họ Holm | `e3-engine-vs-manual` của `rca-comparison.v1`, m = 2 (`e3-trace-keep10`, `e3-drop-t`). Lệnh: `compare-family --family e3-engine-vs-manual --artifact rq4-trace-keep10=<engine> --artifact rq4-trace-keep10=<manual> --artifact rq4-drop-t=<engine> --artifact rq4-drop-t=<manual>` |
+| Họ Holm | `e3-engine-vs-manual` của `rca-comparison.v1`, m = 2 (`e3-trace-keep10`, `e3-drop-t`). Lệnh (`final-analysis.sh`): `compare-family --family e3-engine-vs-manual --artifact rq4-trace-keep10=rq4-trace-keep10/rca-engine.json --artifact rq4-trace-keep10=rq4-trace-keep10/base-manual-auto.json --artifact rq4-drop-t=rq4-drop-t/rca-engine.json --artifact rq4-drop-t=rq4-drop-t/base-manual-auto.json` |
 | Kèm (mô tả) | Delta so với `rq4-full` của từng phương pháp (Top-1, Top-3, MRR; biến thể − mốc) bằng `compare-variants` với họ `e3-telemetry` (6 điều kiện) cho engine, `base-manual-auto`, SimpleRCA, BARO; delta phát hiện (P/R/F1/Delay) đọc từ detection artifact từng điều kiện. p, p Holm của `compare-variants` là mô tả |
 | Điều kiện E3 còn lại | `rq4-trace-keep50`, `rq4-log-no-trace-id`, `rq4-drop-m`, `rq4-drop-l`: chỉ mô tả, gồm cả so engine với `base-manual-auto` (b, c, CI chênh lệch MRR) |
 
-**Mức tối thiểu phát hiện được.** Với m = 2, giả thuyết có p nhỏ nhất phải có p thô < 0,025: khi mọi cặp bất đồng cùng chiều cần **ít nhất 7 cặp** (6 cặp cho p = 0,031 > 0,025); có cặp ngược chiều thì cần nhiều hơn (ví dụ 8 và 1 cho p ≈ 0,039). Giả thuyết còn lại so với 0,05 khi giả thuyết đầu đạt (protocol mục 20.7; test `test_minimum_detectable_effect_of_e3_family`). Với 16 fault run (12 nếu 4 slot cao điểm mất variant có trace, mục 1.1) lực kiểm định thấp: E3 chỉ phát hiện được khi engine đúng mà `base-manual-auto` sai ở gần nửa số run. Không đạt thì báo mô tả (mục 6).
+**Mức tối thiểu phát hiện được.** Với m = 2, giả thuyết có p nhỏ nhất phải có p thô < 0,025: khi mọi cặp bất đồng cùng chiều cần **ít nhất 7 cặp** (6 cặp cho p = 0,031 > 0,025); có cặp ngược chiều thì cần nhiều hơn (ví dụ 8 và 1 cho p ≈ 0,039). Giả thuyết còn lại so với 0,05 khi giả thuyết đầu đạt (protocol mục 20.7; test `test_minimum_detectable_effect_of_e3_family`). Với 16 fault run (ít hơn nếu tập run RCA loại run vì trace, mục 1.1) lực kiểm định thấp: E3 chỉ phát hiện được khi engine đúng mà `base-manual-auto` sai ở gần nửa số run. Không đạt thì báo mô tả (mục 6).
 
 **Đã xem trước khi đăng ký** (công bố, mục 7): output E3 trên một run pilot C2; `rq4-drop-m` làm `fused` không ra incident, mọi phương pháp miss; `base-manual-auto` vẫn đúng ở `rq4-trace-keep10` (còn 3 trace chậm) và `rq4-drop-t` (lùi về dashboard p95, 2 truy vấn metric). Giả thuyết và config không đổi theo quan sát này.
 
@@ -127,7 +135,7 @@ Theo protocol mục 15.4, 19.4, 20.4.
 | Trường | Nội dung |
 | --- | --- |
 | Hướng kỳ vọng | Không đặt hướng kiểm định |
-| Chỉ số chính | `base-manual-auto`: `N_total` = `N_trace` + `N_metric_query` + `N_log_query` tới khi luật ra kết luận, và "kết luận đúng ở artifact thứ mấy" (`diagnosis_cost`, `summarize_cost` của harness RCA). Engine: số phần tử của `ranking[0].evidence` trong `RcaIncidentResult` (protocol mục 15.4) |
+| Chỉ số chính | `base-manual-auto`: `N_total` = `N_trace` + `N_metric_query` + `N_log_query` tới khi luật ra kết luận, và "kết luận đúng ở artifact thứ mấy" (`diagnosis_cost`, `summarize_cost` của harness RCA, artifact `rq4-full/base-manual-auto.json`). Engine: số phần tử của `ranking[0].evidence` trong `RcaIncidentResult` của incident matched (`matched_incident_id` trong `rq4-full/rca-engine.json`) ở mỗi run eligible của tập run RCA (protocol mục 15.4); `final-analysis.sh` ghi ở `e4-engine.json` (`evidence_top1`, `T_engine_seconds`) |
 | Báo cáo | Theo case: trung vị, min, max; run kết luận đúng và sai báo riêng; run không có chi phí (miss, không matched) đếm riêng. Thêm số artifact của `base-manual-auto` ở `rq4-trace-keep10` và `rq4-drop-t` (mô tả, cạnh E3) |
 | Thời gian | `T_engine` (`rca_runtime_per_incident` của protocol mục 19.1; lệnh `rca-engine` ghi ở `timings.jsonl` của run, khóa `T_base_seconds`, đọc trực tiếp vì harness chỉ gắn thời gian vào chi phí của `base-manual-auto`) và `T_base` (`T_base_seconds` của `diagnosis_cost`) báo count, mean, median, min, max (protocol mục 19.4); **không quy đổi** thành thời gian của người, không viết "nhanh hơn X lần" (mục 15.4) |
 | Phép kiểm, Holm | Không |
@@ -150,10 +158,11 @@ Theo protocol mục 10–12, 1.4; họ `e5-ablation` của `rca-comparison.v1`; 
 
 | Trường | Nội dung |
 | --- | --- |
-| Hướng kỳ vọng | Top-1 end-to-end của từng bản ablation không cao hơn bản đầy đủ (delta = ablation − đầy đủ ≤ 0) |
+| Hướng kỳ vọng | Top-1 end-to-end của bản đầy đủ cao hơn từng bản ablation (b = `reference_only_top1` > c = `variant_only_top1`; delta = ablation − đầy đủ < 0). p ≥ 0,05 không được đọc là "ablation không làm giảm" |
 | Chỉ số chính | Delta Top-1, MRR end-to-end ghép cặp theo run trên artifact đầy đủ; kèm Top-3, `rca_coverage`, Average Rank conditional |
 | Phép kiểm | McNemar exact hai phía trên Top-1; bootstrap ghép cặp CI 95% của delta |
-| Họ Holm | `e5-ablation`, m = 5: `compare-variants --final-test --reference <engine rq4-full> --variant e5-evidence-m=… --variant e5-evidence-mt=… --variant e5-no-graph=… --variant e5-no-temporal=… --variant e5-detector-robust-z=…` |
+| Họ Holm | `e5-ablation`, m = 5: `compare-variants --reference rq4-full/rca-engine.json --variant e5-evidence-m=… --variant e5-evidence-mt=… --variant e5-no-graph=… --variant e5-no-temporal=… --variant e5-detector-robust-z=…` (`final-analysis.sh`) |
+| Config | 4 điều kiện `rca_config`: [`aiops-platform/experiments/freeze/e5/`](../../../aiops-platform/experiments/freeze/e5/) (`rca-engine-e5-*-v1.json`, bản chép `rca-engine-dev-v1.json` chỉ đổi khối `ablation` và version), chạy với đúng `cli_flags` của `rca-engine.v1`, cùng incident và anomaly `fused` của `rq4-full`. `e5-detector-robust-z`: anomaly và incident robust z của `detector-e1.v1`/`incident-e1.v1`, engine `rca-engine.v1` |
 | Chỉ mô tả | Kết quả theo case; delta phát hiện của `e5-detector-robust-z` |
 
 Đã biết trước: ở C6, P(`identity`) phụ thuộc việc có cửa sổ `gateway` không quy được về candidate, nên `e5-no-graph` có thể không đổi gì ở C6 (rca-engine-validation-report-v1 mục 4.1); ở C3 engine đúng nhờ luật quy bằng chứng dependency về chủ sở hữu (thành phần E), không do graph (mục 0 của báo cáo đó). Ablation modality ở đây là **ablation evidence của RCA** trên cùng detection artifact đầy đủ (A, T vẫn từ `fused` trên đủ modality); mất modality end-to-end là điều kiện `rq4-drop-t`, `rq4-drop-l` của E3 (mục 11).
@@ -185,7 +194,7 @@ Với tối đa 16 cặp, mọi họ chỉ phát hiện được khác biệt l�
 1. Chỉ thay run khi gate thực thi hoặc gate chất lượng dữ liệu đã khai báo fail (`RunGroundTruth.run_status` khác `valid`, gate thực thi khác `pass`, chất lượng không thuộc luật nhận run ở protocol mục 6.1.1 bảng F). Không thay vì kết quả phát hiện hay RCA xấu; không xem output của model để chọn slot cần thay.
 2. Run thay có `run_id` mới, `replacement_for_run_id` trỏ run cũ, cùng seed, kế hoạch phiên, lịch fault của slot (dataset-v1 mục 2); run cũ giữ trong ledger cùng lý do. Run bị thay không được chấm (`detection-evaluation.v1` `eligibility.replaced_runs`).
 3. Run hỏng trước khi workload bắt đầu (lỗi môi trường, bước dữ liệu seed) không tính là run bị thay (tiền lệ dataset-v0 mục 6.2).
-4. Slot cao điểm có độ phủ trace thấp do lỗi export có hệ thống: không rerun; runner đã tự export lại một lần (`trace-recheck`); bản được giữ vẫn không đạt thì loại variant có trace, giữ variant chỉ metric (dataset-v1 mục 4).
+4. Slot cao điểm có độ phủ trace thấp do lỗi export có hệ thống: không rerun; runner đã tự export lại một lần (`trace-recheck`); bản được giữ vẫn không đạt thì run ra khỏi tập run RCA (mục 1.1), vẫn vào E1 (dataset-v1 mục 4).
 5. Không giới hạn số lần thay mỗi slot: chỉ thay khi gate fail (điều 1), mọi lần thay ghi ledger kèm lý do, nên số lần thay tự nó là thông tin báo cáo. Slot vẫn chưa có run đạt gate khi task-06 tổng hợp E1–E5 thì ghi là slot thiếu kèm lý do; mẫu số của mọi bảng giảm tương ứng và được ghi (protocol mục 20.6). Không lấy run ngoài slot (pilot, demo, validation) bù vào.
 6. Slot cao điểm của một case bị thiếu làm điều kiện "mỗi case ít nhất một run test trùng cao điểm" (protocol mục 5.3) không đạt cho case đó: báo thẳng, không thay bằng slot khác.
 
@@ -218,12 +227,14 @@ Những điều đã biết tại thời điểm viết, có thể ảnh hưởn
 | 11 | Điểm độ thực v2 mức kế hoạch của ba kế hoạch `normal-mixed` test đã biết (đạt) | dataset-v1 mục 3 |
 | 12 | Isolation Forest không vượt được ở `course` và `scheduler` do luật phân vị gộp mọi service; SimpleRCA là baseline duy nhất lệch mặc định (`k_sigma` 2) | Protocol mục 6.1.3 (kết quả); rca-baseline-validation-report-v1 mục 3 |
 | 13 | `lineage.dataset_manifest.path` trong `detector-e1-v1.json`, `incident-e1-v1.json`, `rca-e2-v1.json` là đường dẫn tuyệt đối của worktree cũ; sha256 vẫn khớp. Không sửa file đã freeze | Các file config; card task-04 |
+| 14 | **Fault run test không độc lập như con số 16 gợi ý:** 12 fault run `normal-mixed` (lần lặp 2–4) dùng cùng kế hoạch `moodle-normal-mixed-k4-test-v1` và cùng lịch fault mặc định (bật giây 1.080), chỉ khác seed 3001–3003; 4 fault run cao điểm dùng cùng kế hoạch `healthy-spike` test và cùng seed 3004, C2 và C4 trùng cả lịch. McNemar và bootstrap theo run giả định các run độc lập, nên p và CI có thể lạc quan hơn thực tế; kết quả được đọc là trên đúng tập kế hoạch này, không suy rộng theo ngày log | dataset-v1 mục 2 |
+| 15 | **Thủ tục chạy thử trên run pilot:** `final-analysis.sh` đã chạy trọn trên 2 fault run pilot (C2, C6 `normal-mixed`) và 1 run khỏe pilot để kiểm thủ tục (không trên validation hay test); output không dùng để chọn gì | Mục 1.3 |
 
 ## 8. E6, E7, E8
 
 - **E7 (thử nghiệm người): không áp dụng.** Ra khỏi kế hoạch ngày 19/11/2026 vì không có người tham gia hợp lệ (protocol mục 15.3); Bách xác nhận lại ngày 02/12/2026 (overview tuần 19). Sau `frozen_at` không thêm. Wilcoxon (mục 20.7) không dùng.
 - **E6 (RCAEval RE2): Target, ngoài các giả thuyết đăng ký.** Đã làm bước tái lập BARO trên 90 case RE2-TT (AC@1 0,667, khớp số công bố; protocol mục 15.7). Chạy engine trên RCAEval chưa làm và không thuộc việc chuyển sang tuần 20 (overview tuần 19, tiêu chí kết thúc tuần). Nếu làm, dùng config đã freeze, không tune, báo mô tả.
-- **E8 (case study C6): MVP, mô tả.** Run được chọn trước khi xem kết quả: run C6 eligible có `run.started` sớm nhất trong ledger test (protocol mục 15.8). Trình bày chuỗi evidence của engine cạnh đường truy vết của `base-manual-auto` và số artifact đã mở; ghi rõ P của C6 có thể bằng 0 (mục 7, dòng 2).
+- **E8 (case study C6): MVP, mô tả.** Slot chọn trước: `test-c6-normal-mixed-r2` (run C6 đầu tiên theo lần lặp; protocol mục 15.8); slot đó thiếu thì lấy slot C6 eligible kế tiếp theo lần lặp (r3, r4, r5). Trình bày chuỗi evidence của engine cạnh đường truy vết của `base-manual-auto` và số artifact đã mở; ghi rõ P của C6 có thể bằng 0 (mục 7, dòng 2).
 
 ## 9. Chốt các điểm còn mở của protocol
 
@@ -269,6 +280,8 @@ Trạng thái: **đạt** (có bằng chứng chạy), **giới hạn đã ghi**
 - **E5 modality.** Protocol mục 1.4/10.1 viết "bỏ T, bỏ L; M là mốc", còn họ `e5-ablation` dùng M và M+T (biến thể bắt buộc của mục 10.1). `rca-engine-dev-v1.json` (`ablation.rule`) ghi biến thể RQ1 chỉ hợp lệ khi đi cùng detector chạy trên cùng tập modality, trong khi `rca-comparison.v1` (yếu tố `rca_config`) bắt cùng detection artifact. Bản này đọc E5 modality theo `rca-comparison.v1`: ablation evidence của RCA; phần end-to-end lấy từ E3.
 - **Đếm evidence của engine (E4).** Dùng `ranking[0].evidence` theo protocol mục 15.4, không dùng `evidence_count` của artifact (tổng mọi entry).
 - **Mục 5.3 của protocol** dẫn "không suy diễn từ một run (mục 19.4)", nhưng mục 19.4 nói về runtime; luật báo cáo chính nằm ở mục 20.7 và ADR-007 mục 5.
+- **McNemar của E3 với baseline khác.** Protocol mục 13.5 và 20.7 ghi McNemar "engine với từng baseline (E2, E3)". Ở E3, bản này chỉ kiểm định engine với `base-manual-auto` (họ `e3-engine-vs-manual`); với SimpleRCA, BARO và các điều kiện E3 khác chỉ báo delta so với `rq4-full` và số cặp bất đồng (mô tả), để họ Holm không phình khi chỉ có 16 run.
+- **Thủ tục và config ablation nằm trong thư mục freeze.** `final-analysis.sh` và 4 config E5 được thêm sau `analysis_code_commit`, trong `aiops-platform/experiments/freeze/` (đường dẫn được phép của PR freeze). Thủ tục chỉ gọi lệnh `aiops-training` có sẵn tại `analysis_code_commit`; config E5 chỉ đổi khối `ablation` của `rca-engine-dev-v1.json`. Cả hai được ghim sha256 trong freeze manifest.
 
 ## 12. Thay đổi sau `frozen_at`
 
