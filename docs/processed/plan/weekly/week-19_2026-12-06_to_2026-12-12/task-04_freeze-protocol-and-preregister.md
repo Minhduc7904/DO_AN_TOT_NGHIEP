@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_freeze-protocol-and-preregister` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
