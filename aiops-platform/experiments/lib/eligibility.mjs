@@ -128,9 +128,11 @@ export function primaryEligibility({ caseId, groundTruth, quality, telemetryMani
  *   `not_found`/`parse_errors` > 0, độ phủ ứng viên < `MIN_CANDIDATE_COVERAGE` (loại variant có trace);
  * - 1: chỉ còn lát tìm kiếm bị cắt (`search_limit_hit` > 0; luật nhận run vẫn nhận nếu độ phủ đạt);
  * - 0: không có vấn đề.
- * Bỏ trace vì ngân sách (`dropped_by_budget`) không tính: ngân sách cố định, export lại cho cùng kết quả.
+ * Bỏ trace vì ngân sách (`dropped_by_budget` > 0) không là lý do export lại (ngân sách cố định, export
+ * lại cho cùng kết quả) nên không vào `issues`, nhưng vẫn vào `rank` để so hai bản như luật nhận run:
+ * fault run (`caseId` khác null) bậc 2 (loại variant có trace), run healthy bậc 1 (trace thành mẫu).
  */
-export function traceExportIssues({ telemetryManifest, workloadManifest }) {
+export function traceExportIssues({ telemetryManifest, workloadManifest, caseId = null }) {
   if (!telemetryManifest) return { issues: ['không có manifest export'], coverage: null, rank: 3 };
   const broken = [];
   const hard = [];
@@ -156,8 +158,10 @@ export function traceExportIssues({ telemetryManifest, workloadManifest }) {
     }
     if ((traces.search_limit_hit ?? 0) !== 0) soft.push(`stats.traces.search_limit_hit = ${traces.search_limit_hit}`);
   }
-  const rank = broken.length > 0 ? 3 : hard.length > 0 ? 2 : soft.length > 0 ? 1 : 0;
-  return { issues: [...broken, ...hard, ...soft], coverage, rank };
+  const dropped = traces?.dropped_by_budget ?? 0;
+  const budgetRank = dropped > 0 ? (caseId === null ? 1 : 2) : 0;
+  const issueRank = broken.length > 0 ? 3 : hard.length > 0 ? 2 : soft.length > 0 ? 1 : 0;
+  return { issues: [...broken, ...hard, ...soft], coverage, rank: Math.max(issueRank, budgetRank) };
 }
 
 /**

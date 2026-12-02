@@ -69,6 +69,7 @@ function fakeContext({
     verifyStack: async () => ({ sha256: 'f'.repeat(64), health: [], fingerprint: {} }),
     exec: async (name, cmd, args, opts) => {
       calls.push({ kind: 'exec', name, cmd, args, env: opts.env ?? {} });
+      if (state.throwOn === name) throw new Error(`${name}: tiến trình chết`);
       if (name in state.exitOverrides) return { code: state.exitOverrides[name] };
       if (name === 'export' || name === 'export-recheck') {
         // `exportManifests[name]`: manifest export giả (null = lệnh export không ghi gì).
@@ -588,4 +589,23 @@ test('sleep thật: tín hiệu đã ngắt thì xong ngay; ngắt giữa chừn
   await sleep(60_000, later.signal);
   assert.ok(Date.now() - started < 5_000);
   await sleep(5);
+});
+
+test('trace-recheck: lỗi sau khi đã đổi chỗ (quality-recheck chết) thì đổi ngược, metadata theo bản đầu', async () => {
+  const dir = tmp();
+  const ctx = fakeContext({ httpReqs: 1_000, exportManifests: { export: LIMITED, 'export-recheck': exported({ candidates: 998 }) } });
+  ctx.state.throwOn = 'quality-recheck';
+  const manifest = await runExperiment(spec(), options(dir), ctx);
+  assert.equal(manifest.status, 'completed');
+  const recheck = manifest.steps['trace-recheck'];
+  assert.equal(recheck.chosen, 'first');
+  assert.match(recheck.error, /quality-recheck: tiến trình chết/u);
+  assert.equal(readManifest(dir, 'telemetry').export_name, 'export');
+  assert.equal(readManifest(dir, 'unused-export').export_name, 'export-recheck');
+  assert.equal(manifest.artifacts.telemetry_manifest_sha256, recheck.first.manifest_sha256);
+  assert.deepEqual([manifest.artifacts.trace_check.chosen, manifest.artifacts.trace_check.kept_rank], ['first', 2]);
+  assert.equal(manifest.gates.data_quality, 'partial');
+  const ledger = readFileSync(join(dir, 'ledger.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  assert.equal(ledger.at(-1).trace_recheck, 'first');
+  assert.ok(!existsSync(join(dir, 'runs', RUN, '.recheck-export')));
 });

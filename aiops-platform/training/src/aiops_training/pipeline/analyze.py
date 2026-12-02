@@ -290,8 +290,9 @@ def _copy_artifact(source: Path, analysis: Analysis) -> None:
         moment, origin = resolve_query_start(source, manifest)
     except FeatureError as error:
         raise StepError("input", str(error)) from error
-    # Chỉ truyền mốc cho `features` khi mốc nằm ngoài manifest (run-manifest.json của runner), để
-    # feature-manifest giống hệt khi chạy `features` riêng trên artifact có `query_started_at`.
+    # Chỉ truyền mốc cho `features` khi mốc nằm ngoài manifest (run-manifest.json của runner,
+    # mốc sớm nhất), để thư mục phân tích (không chép run-manifest.json) cắt cửa sổ giống feature
+    # của run; nguồn ghi là `cli`.
     moment_iso = moment.isoformat().replace("+00:00", "Z")
     analysis.query_started_at = None if origin == "export_manifest" else moment_iso
     analysis.steps.append(

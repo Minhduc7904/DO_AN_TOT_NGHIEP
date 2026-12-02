@@ -31,7 +31,7 @@ Theo quyết định ngày 25/11/2026 ở [plan v0.4](../../plan-v0.4-24-weeks.m
   - **Đạt** (độ phủ ≥ 0,98, `dropped_by_budget` = 0) với export hiện tại: giữ nguyên.
   - **Không đạt vì giới hạn tìm kiếm của Tempo:** sửa export (ví dụ chia nhỏ cửa sổ tìm kiếm), kiểm lại bằng chính run pilot đó trước khi stack bị reset. Vì test sẽ export bằng code khác validation: chứng minh kết quả trùng code cũ khi không chạm giới hạn (test, hoặc export lại một run còn trong retention), ghi version export, ghi là sai lệch có lý do.
   - **Vẫn không đạt:** đổi luật eligibility trước freeze (bump version, ghi lý do), ghi hệ quả: 4 slot cao điểm chỉ dùng variant không có trace, bị loại khỏi E2 M+T+L và cặp E3, mẫu còn 12 fault run.
-  - Ghi trước cho task-05: slot cao điểm có độ phủ trace thấp vì lỗi có hệ thống thì **không** rerun; xử lý theo luật trên (export lại trong 24 giờ hoặc loại theo variant).
+  - Ghi trước cho task-05: slot cao điểm có độ phủ trace thấp vì lỗi có hệ thống thì **không** rerun; xử lý theo luật trên (export lại trong 24 giờ hoặc loại theo variant). *Cập nhật 02/12/2026 (task-07): runner tự export lại một lần trong run (`trace-recheck`), vì campaign chạy liền nên không export lại được sau 24 giờ.*
 - **Chốt các điểm còn mở về slot** (protocol mục 27): pre-fault tối thiểu của 4 slot cao điểm so với đoạn tham chiếu đã chọn của SimpleRCA/BARO (tối đa 10 phút), số phiên trong cửa sổ fault của C3 trên kế hoạch spike; đưa số vào manifest để task-04 chốt.
 - Cập nhật [dataset-v0](../../../architecture/dataset-v0.md) mục 4 (hoặc tài liệu dataset mới) trỏ tới manifest test.
 

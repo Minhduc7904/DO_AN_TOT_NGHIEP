@@ -163,7 +163,8 @@ test('traceExportIssues: bậc theo hậu quả với luật nhận run, không 
     telemetryManifest: manifest({ search_limit_hit: 0, dropped_by_budget: 9_000 }, { traces: 'truncated' }),
     workloadManifest: http,
   });
-  assert.deepEqual([budget.issues, budget.rank], [[], 0]);
+  // Không là lý do export lại; run healthy (không truyền caseId) xếp bậc 1 khi so hai bản.
+  assert.deepEqual([budget.issues, budget.rank], [[], 1]);
   // Chỉ còn lát bị cắt, độ phủ đạt: primaryEligibility vẫn nhận trace (bậc 1).
   const soft = traceExportIssues({ telemetryManifest: manifest({}, { traces: 'truncated' }), workloadManifest: http });
   assert.deepEqual([soft.issues, soft.rank], [['stats.traces.search_limit_hit = 16'], 1]);
@@ -198,4 +199,27 @@ test('chooseTraceExport: bậc thấp hơn thắng; cùng bậc thì độ phủ
   assert.equal(chooseTraceExport(item(2, 0.7), item(2, 0.7)), 'first');
   assert.equal(chooseTraceExport(item(2, null), item(2, null)), 'first');
   assert.equal(chooseTraceExport(item(2, 0.7), null), 'first');
+});
+
+test('bỏ trace vì ngân sách: không là lý do export lại nhưng vào bậc khi so hai bản', () => {
+  const manifest = (stats) => ({
+    modality_availability: { metrics: 'available', traces: 'truncated', logs: 'available' },
+    stats: { traces: traces(stats) },
+  });
+  const http = { http_reqs: 61_000 };
+  const firstStats = { candidates: 74_900, noise_excluded: 15_000, search_limit_hit: 1 };
+  const secondStats = { candidates: 75_500, noise_excluded: 15_000, search_limit_hit: 0, dropped_by_budget: 500 };
+  for (const [caseId, secondRank, chosen] of [
+    ['C2', 2, 'first'],
+    [null, 1, 'second'],
+  ]) {
+    const first = traceExportIssues({ telemetryManifest: manifest(firstStats), workloadManifest: http, caseId });
+    const second = traceExportIssues({ telemetryManifest: manifest(secondStats), workloadManifest: http, caseId });
+    assert.deepEqual([first.rank, second.rank, second.issues], [1, secondRank, []]);
+    assert.equal(chooseTraceExport(first, second), chosen);
+  }
+  const quality = { overall_status: 'partial', reasons: ['truncated_modality:traces'] };
+  const run = { caseId: 'C2', groundTruth: null, quality, workloadManifest: http };
+  assert.equal(primaryEligibility({ ...run, telemetryManifest: manifest(firstStats) }).trace_variants, 'full');
+  assert.equal(primaryEligibility({ ...run, telemetryManifest: manifest(secondStats) }).trace_variants, 'excluded');
 });

@@ -509,7 +509,7 @@ export async function runExperiment(rawSpec, options, ctx) {
           const { code: exit } = await exec(name, 'uv', ['run', 'aiops-training', 'quality', dir], {
             cwd: paths.trainingDir,
           });
-          return { exit, overall_status: readJson(join(dir, 'quality-report.json'))?.overall_status ?? 'missing' };
+          return { exit, overall_status: readJsonSafe(join(dir, 'quality-report.json')).value?.overall_status ?? 'missing' };
         };
         await step('export', async () => {
           const { exit } = await exportTo('export', telemetryDir);
@@ -528,7 +528,8 @@ export async function runExperiment(rawSpec, options, ctx) {
         // `unused-export/`. Mốc cắt cửa sổ của feature vẫn theo lần export đầu (`steps.export.started_at`,
         // mốc sớm nhất), nên run có bản export lại bị cắt đuôi như mọi run khác.
         const workloadManifest = readJsonSafe(join(workloadDir, 'workload-manifest.json')).value;
-        const first = traceExportIssues({ telemetryManifest: readJson(join(telemetryDir, 'manifest.json')), workloadManifest });
+        const caseId = spec.fault?.case ?? null;
+        const first = traceExportIssues({ telemetryManifest: readJson(join(telemetryDir, 'manifest.json')), workloadManifest, caseId });
         const recheckEnabled = options.traceRecheck !== false;
         const delayS = options.traceRecheckDelayS ?? 600;
         manifest.artifacts.trace_check = { enabled: recheckEnabled, delay_s: delayS, ...first, rechecked: false, chosen: 'first' };
@@ -541,11 +542,12 @@ export async function runExperiment(rawSpec, options, ctx) {
             const unused = join(runDir, 'unused-export');
             const record = { delay_s: delayS, first: { ...first, manifest_sha256: sha256File(join(telemetryDir, 'manifest.json')) } };
             let chosen = 'first';
+            let swapped = false;
             try {
               const { exit, startedAt } = await exportTo('export-recheck', secondDir);
               checkAbort();
               const read = readJsonSafe(join(secondDir, 'manifest.json'));
-              const second = read.value ? traceExportIssues({ telemetryManifest: read.value, workloadManifest }) : null;
+              const second = read.value ? traceExportIssues({ telemetryManifest: read.value, workloadManifest, caseId }) : null;
               record.second = second
                 ? { ...second, exit, started_at: startedAt, manifest_sha256: sha256File(join(secondDir, 'manifest.json')) }
                 : { exit, started_at: startedAt, issues: [read.error ?? 'export lại không có manifest'], coverage: null, rank: 3 };
@@ -553,18 +555,23 @@ export async function runExperiment(rawSpec, options, ctx) {
               if (chosen === 'second') {
                 renameSync(telemetryDir, unused);
                 renameSync(secondDir, telemetryDir);
+                swapped = true;
                 manifest.artifacts.telemetry_manifest_sha256 = sha256File(join(telemetryDir, 'manifest.json'));
                 record.quality_recheck = await quality('quality-recheck', telemetryDir);
                 manifest.gates.data_quality = record.quality_recheck.overall_status;
               }
             } catch (error) {
               if (error instanceof Aborted) throw error;
-              // Lỗi của lần export lại không làm hỏng run: giữ bản đầu (khôi phục nếu đã đổi chỗ).
+              // Lỗi của lần export lại không làm hỏng run: giữ bản đầu (đổi ngược nếu đã đổi chỗ, kể cả
+              // khi chỉ rename thứ nhất xong), gate chất lượng theo bản đầu.
+              if (swapped) renameSync(telemetryDir, secondDir);
               if (!existsSync(join(telemetryDir, 'manifest.json')) && existsSync(join(unused, 'manifest.json'))) {
                 rmSync(telemetryDir, { recursive: true, force: true });
                 renameSync(unused, telemetryDir);
               }
               manifest.artifacts.telemetry_manifest_sha256 = sha256File(join(telemetryDir, 'manifest.json'));
+              manifest.gates.data_quality = readJsonSafe(join(telemetryDir, 'quality-report.json')).value?.overall_status ?? 'missing';
+              delete record.quality_recheck;
               chosen = 'first';
               record.error = error.message ?? String(error);
             } finally {
@@ -573,7 +580,8 @@ export async function runExperiment(rawSpec, options, ctx) {
                 else renameSync(secondDir, unused);
               }
             }
-            Object.assign(manifest.artifacts.trace_check, { rechecked: true, chosen });
+            const kept = chosen === 'second' ? record.second : first;
+            Object.assign(manifest.artifacts.trace_check, { rechecked: true, chosen, kept_rank: kept.rank, kept_coverage: kept.coverage });
             return { ...record, chosen, unused_dir: existsSync(unused) ? 'unused-export' : null };
           });
         }
