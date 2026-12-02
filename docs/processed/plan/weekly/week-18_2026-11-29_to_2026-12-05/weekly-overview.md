@@ -7,7 +7,7 @@
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 18](../../plan-v0.4-24-weeks.md#tuần-18--proposed-ranker-evidence-và-pipeline-một-lệnh) |
 | Mục tiêu tuần | RCA engine "Hướng 1": năm thành phần điểm A/T/P/E/V trên graph v2, evidence aggregation, `verdict` `insufficient_evidence`, xuất `RcaIncidentResult`; khai báo tập ứng viên của engine trước validation rồi chọn và freeze trọng số/ngưỡng trên validation; phép biến đổi quan sát suy giảm E3 để kiểm khả thi trước freeze tuần 19; CLI một lệnh `run_id` → telemetry → incident → Top-3 + evidence, kèm các baseline đã freeze (định nghĩa M4, plan v0.4 mục mốc); demo end-to-end 4 case và pilot report (Gate M4) |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 01/12/2026 (PR #124), sau khi tuần 17 xong phần task (PR #115–#122, hậu kiểm PR #123); task-01 hoàn thành (PR #125, `361974a`); task-02 hoàn thành (PR #126, `902bfe0`); task-03 hoàn thành (PR #127, `e32e1ea`); task-04 hoàn thành (PR #128, `000a67d`); task-05 hoàn thành (PR #129, `a453b9d`); task-06 hoàn thành (PR #130, `e2b04b5`); task-07 hoàn thành (PR #131, `f87f392`); task-08 chờ review (PR #132) |
+| Trạng thái tuần | Hoàn thành phần task (02/12/2026) — bảng task lập ngày 01/12/2026 (PR #124), sau khi tuần 17 xong phần task (PR #115–#122, hậu kiểm PR #123); task-01 hoàn thành (PR #125, `361974a`); task-02 hoàn thành (PR #126, `902bfe0`); task-03 hoàn thành (PR #127, `e32e1ea`); task-04 hoàn thành (PR #128, `000a67d`); task-05 hoàn thành (PR #129, `a453b9d`); task-06 hoàn thành (PR #130, `e2b04b5`); task-07 hoàn thành (PR #131, `f87f392`); task-08 hoàn thành (PR #132, `f25ceba`); Gate R điều kiện 5 vẫn mở |
 
 > Tuần canonical là 29/11/2026–05/12/2026. Bảng được lập ngày 01/12/2026; hạn task bên dưới là mốc bù tiến độ. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -24,7 +24,7 @@
 | [task-05_select-rca-engine-on-validation](task-05_select-rca-engine-on-validation.md) | Chấm engine trên validation theo task-04, freeze config engine, đặt cạnh baseline đã freeze, error analysis | Bách | Không có | Cao | Hoàn thành |
 | [task-06_build-degradation-transforms](task-06_build-degradation-transforms.md) | `degradation.v1` của E3: giữ 50%/10% trace theo cả trace, log mất `trace_id`, mất một modality; artifact dẫn xuất có lineage và báo cáo chất lượng mới; kiểm khả thi trên pilot, rồi trên validation sau khi task-04 đã merge | Bách | Không có | Cao | Hoàn thành |
 | [task-07_build-one-command-pipeline](task-07_build-one-command-pipeline.md) | CLI một lệnh từ `run_id` (tự export từ stack, hoặc đọc artifact đã export) → quality → feature → detector → incident → graph → engine và các baseline đã freeze → Top-3 + evidence; manifest cấp lần chạy; xử lý thiếu telemetry | Bách | Không có | Cao | Hoàn thành |
-| [task-08_run-m4-demo-and-pilot-report](task-08_run-m4-demo-and-pilot-report.md) | Demo end-to-end 4 case trên run demo mới chạy từ môi trường sạch theo checklist, engine đặt cạnh baseline; pilot report ghi cả case thành công lẫn thất bại; bằng chứng Gate M4 | Bách | Không có | Cao | Chờ review |
+| [task-08_run-m4-demo-and-pilot-report](task-08_run-m4-demo-and-pilot-report.md) | Demo end-to-end 4 case trên run demo mới chạy từ môi trường sạch theo checklist, engine đặt cạnh baseline; pilot report ghi cả case thành công lẫn thất bại; bằng chứng Gate M4 | Bách | Không có | Cao | Hoàn thành |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
@@ -90,9 +90,15 @@
 
 ## Tiêu chí kết thúc tuần
 
-- [ ] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
-- [ ] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
+- [x] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
+- [x] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
 - [x] Mọi lần chấm engine trên validation chạy trên commit đã có `rca-candidates.v2` và được ghi trong ledger chấm validation. Ledger `evaluations/rca-engine-validation-v1/ledger.jsonl`; `setup` 04:55:31 UTC sau merge `000a67d` (task-05).
 - [x] Gate M4 có bằng chứng (demo 4 case có engine cạnh baseline, pilot report có case thành công và thất bại), ghi ngoại lệ giai đoạn tự bắt kịp. Bằng chứng (task-08): 4 run demo mới (C2, C3, C4, C6; split `pilot`, seed 41) chạy ngày 01/12/2026 từ clone sạch ở commit `46b4ff2` theo [checklist môi trường sạch](../../../guides/m4-clean-environment-checklist-v1.md) (commit 11:24 UTC, trước run đầu 11:40 UTC); mỗi run `completed`, gate thực thi `pass`, ground truth `valid`; `aiops-training analyze` tự export từ stack, ra incident, Top-3, evidence của engine và 7 baseline đã freeze (`evaluations/m4-demo-v1/`). [Pilot report](../../../architecture/rca-mvp-pilot-report-v1.md): engine Top-1 4/4, ngang `base-manual-auto`; case thất bại của baseline (C3 với bốn baseline điểm bất thường, SimpleRCA ở C3/C6, BARO ở C3/C4/C6) có nguyên nhân. **Ngoại lệ giai đoạn tự bắt kịp:** thay "A chạy case do B chọn, B chạy case do A chọn" bằng chạy lại từ môi trường sạch; case do chính người làm chọn và trùng kịch bản phát triển engine, nên demo không phải số đánh giá.
-- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; nếu chưa có thì ghi là tồn đọng chuyển tuần 19.
-- [ ] Tồn đọng và việc chuyển sang tuần 19 (freeze protocol, đăng ký trước, campaign test) đã được ghi rõ.
+- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có, chuyển tuần 19 (mục dưới). Lần chạy checklist môi trường sạch của task-08 do agent thực hiện theo ủy quyền nên không tính.
+- [x] Tồn đọng và việc chuyển sang tuần 19 (freeze protocol, đăng ký trước, campaign test) đã được ghi rõ:
+  - Freeze và đăng ký trước (plan v0.4 tuần 19, ADR-007 mục 4): config đã freeze `detector-e1.v1`, `incident-e1.v1`, `rca-e2.v1`, config engine của task-05 (`configs/rca-engine-v1.json`) và `degradation.v1` (task-06, đã kiểm khả thi trên pilot và validation) vào manifest freeze; giả thuyết E1–E5, CI bootstrap, McNemar exact commit trước run test đầu tiên. Không chọn lại config nào trên test.
+  - Campaign test: pipeline `aiops-training analyze` (task-07) và runner đã chạy end-to-end trên 4 run demo; hai điểm phải chốt trước khi chạy đã ghi ở plan v0.4 tuần 19 (ngân sách export trace ở cao điểm `healthy-spike`; C2 làm cạn pool `course` là triệu chứng kỳ vọng). Demo cho thấy export trace của runner chạm giới hạn tìm kiếm của Tempo (pipeline export được thêm 6–9 trace mỗi run, [pilot report](../../../architecture/rca-mvp-pilot-report-v1.md)); xem lại khi chốt ngân sách trace.
+  - Từ task-08: build lại mọi image có `build` trong `compose.full.yaml` + `compose.faults.yaml` (README đã sửa); ghi log ngoài clone để ledger không ghi `code_dirty`.
+  - Harness đánh giá trước tuần 20: evaluation artifact còn đường dẫn tuyệt đối của config (từ task-05); `detection.json` lấy trạng thái quality từ gate của runner.
+  - Điểm yếu của engine từ validation và demo (pilot report): ở C3 engine đúng nhờ tín hiệu `ai-worker` được quy về owner `ai`; ở C6 thành phần P bằng 0. Không sửa engine hay config đã freeze theo kết quả demo; báo cáo nguyên trạng ở E2–E4.
+  - Mang tiếp từ tuần 15–17: export chờ tới `time_end` + 10 s; bộ ngưỡng tĩnh `loose` biên hẹp ở C2/C4; chạy thử trên Windows; Gate R điều kiện 5 (Bách tự dựng stack theo README và giải thích W1–W7).
