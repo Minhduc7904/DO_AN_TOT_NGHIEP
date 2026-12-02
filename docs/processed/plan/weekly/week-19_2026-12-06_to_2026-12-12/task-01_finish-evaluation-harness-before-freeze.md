@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_finish-evaluation-harness-before-freeze` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -56,25 +56,25 @@ Freeze manifest ghim commit phân tích ([evaluation-protocol-v1](../../../archi
 
 ## Definition of Done
 
-- [ ] Evaluation artifact mới không còn đường dẫn tuyệt đối; chấm lại validation cho cùng Top-1, MRR và kết quả phát hiện như bản đã commit.
-- [ ] `evaluate-detection` dùng quality report của artifact được phân tích khi có; có test.
-- [ ] Lệnh so ghép cặp chạy trên 6 cặp (full, biến thể) của một run pilot cho engine và 3 baseline, ra delta và số cặp bất đồng, không phương pháp nào lỗi khi thiếu modality.
-- [ ] Unit test nhánh thống kê (`final_test` = true): delta, bootstrap CI, McNemar exact, Holm xuyên điều kiện; test cho cặp không hợp lệ, miss end-to-end và `insufficient_evidence`.
-- [ ] Họ phép so, luật ghép cặp, seed bootstrap nằm trong config có version.
-- [ ] Test của gói training đạt; leakage guard đạt.
+- [x] Evaluation artifact mới không còn đường dẫn tuyệt đối; chấm lại validation cho cùng Top-1, MRR và kết quả phát hiện như bản đã commit.
+- [x] `evaluate-detection` dùng quality report của artifact được phân tích khi có; có test.
+- [x] Lệnh so ghép cặp chạy trên 6 cặp (full, biến thể) của một run pilot cho engine và 3 baseline, ra delta và số cặp bất đồng, không phương pháp nào lỗi khi thiếu modality.
+- [x] Unit test nhánh thống kê (`final_test` = true): delta, bootstrap CI, McNemar exact, Holm xuyên điều kiện; test cho cặp không hợp lệ, miss end-to-end và `insufficient_evidence`.
+- [x] Họ phép so, luật ghép cặp, seed bootstrap nằm trong config có version.
+- [x] Test của gói training đạt; leakage guard đạt.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#135](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/135).
-- Kết quả review: Chờ review. Đã review bằng agent riêng; 3 must-fix, 7 should-fix và các nit đã sửa (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review bằng agent riêng; 3 must-fix, 7 should-fix và các nit đã sửa trong PR (xem mô tả PR). CI GitHub đạt trước khi merge. PR #135 được Bách (người phụ trách) merge ngày 02/12/2026 (merge commit `baa7284`); card chuyển `Hoàn thành` trên nhánh task-02 (PR #136).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — cài xong, chờ review:
+- Cập nhật gần nhất: 02/12/2026 — đã merge PR #135 (`baa7284`), chuyển Hoàn thành. Trước đó cùng ngày — cài xong, chờ review:
   - Đường dẫn tương đối: `portable_path` (đường dẫn trong repo ghi tương đối với `aiops-platform/training`, ngoài repo giữ nguyên), áp cho mọi ref của detection và RCA artifact.
   - `evaluate-detection --quality-reports`: trạng thái chất lượng lấy từ quality report của artifact được phân tích; thiếu report thì `telemetry_quality_missing`; gate của runner ghi ở `runner_telemetry_quality_status`. Mặc định giữ hành vi cũ.
   - `compare-variants`, `compare-family` (module `evaluation/rca/variants.py`, config `configs/rca-comparison-v1.json` `rca-comparison.v1`: điều kiện E3/E5, họ biến thể `e3-telemetry`, `e5-ablation` làm họ Holm, họ giả thuyết `e3-engine-vs-manual`); `paired_methods` tách từ `compare-rca` để dùng chung.

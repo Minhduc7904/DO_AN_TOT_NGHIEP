@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_audit-engine-propagation-on-c6` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -47,20 +47,23 @@
 
 ## Definition of Done
 
-- [ ] Có giá trị từng bước của P cho `identity` ở run demo C6 và validation C6, chỉ ra chỗ hai run khác nhau.
-- [ ] Kết luận lỗi cài đặt hay đúng thiết kế, dẫn chiếu blueprint mục 12.5.
-- [ ] Nếu là lỗi: có test tái hiện, đã sửa, đã chấm lại validation theo `rca-candidates.v2` và ghi ledger; nếu không: tài liệu ghi giải thích.
+- [x] Có giá trị từng bước của P cho `identity` ở run demo C6 và validation C6, chỉ ra chỗ hai run khác nhau.
+- [x] Kết luận lỗi cài đặt hay đúng thiết kế, dẫn chiếu blueprint mục 12.5.
+- [x] Nếu là lỗi: có test tái hiện, đã sửa, đã chấm lại validation theo `rca-candidates.v2` và ghi ledger; nếu không: tài liệu ghi giải thích.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#136](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/136).
+- Kết quả review: Chờ review. Đã review bằng agent riêng: xác nhận kết luận; 1 must-fix và các should-fix/nit đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 02/12/2026 — soát xong, kết luận **đúng thiết kế, không sửa code engine**:
+  - Bằng chứng DoD: dựng lại thành phần của engine (config `rca-engine.v1`, cờ đã freeze) trên artifact của run demo C6 và validation C6. Graph hai run đều có cạnh sync và auth `gateway → identity`. Demo: cả 4 cửa sổ `gateway` vượt ngưỡng có `top_key` `edge.duration_p95@gateway|gateway-identity`, cả cửa sổ được quy về `identity` (luật P trong `configs/rca-engine-dev-v1.json`, `node_scores`; blueprint mục 12.5 không quy định điểm này), nên triệu chứng chỉ còn `identity`, mẫu số bằng 0, P = 0. Validation: thêm cửa sổ điểm 2,91 `service.log_error_rate@gateway` không quy được, `gateway` là triệu chứng, P = 1 (đúng biên dung sai sync 15 s).
+  - Ghi ở [rca-engine-validation-report-v1](../../../architecture/rca-engine-validation-report-v1.md) mục 4.1 và [pilot report](../../../architecture/rca-mvp-pilot-report-v1.md) mục 4.2; test `test_c6_p_depends_on_unattributed_gateway_windows` cố định hai trường hợp.
+  - Không chấm lại validation (không có thay đổi code engine); `rca-engine.v1` giữ nguyên cho freeze.
+- Ghi chú/tồn đọng: P(`identity`) ở C6 phụ thuộc việc có cửa sổ gateway mà `top_key` không phải cạnh tới candidate (1/2 run C6 đã xem có; P = 1 ở validation mong manh); task-04 ghi vào phần diễn giải E5/RQ2 của bản đăng ký trước.

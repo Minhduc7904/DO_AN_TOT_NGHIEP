@@ -100,8 +100,31 @@ Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần
   - Không có bằng chứng độc lập từ `ai`: mọi item evidence của `ai` (metric `edge.duration_p95@ai-worker|ai-llm-provider`, span CLIENT của `ai-worker`) là cùng tín hiệu tạo ra A và T của `ai-worker`.
   - Biên là 0,10 điểm ở trọng số tham chiếu. Tính lại từ thành phần: bỏ P thì `ai` còn 0,44, bỏ E thì còn 0,40, đều dưới 0,50 của `ai-worker`. Nên kết quả C3 phụ thuộc cả E lẫn P. Ở trọng số bằng nhau biên rộng hơn (0,64 so với 0,40).
   - Trên pilot, khi tắt graph (P = 0), `ai-worker` cũng vượt lên đầu (task-03).
-- **C6:** `notification` hạng 2 có A 0,99 là do chuẩn hóa. `identity` im lặng nên A = 1; khi có candidate im lặng, điểm hữu hạn lớn nhất được đặt thành 0,99, và ở đây điểm đó là một cửa sổ dưới ngưỡng của chính `notification` (điểm fused 0,93, không vượt ngưỡng). Tín hiệu của `notification` đều dưới ngưỡng (item phản bác, E 0,002). Đây là điểm yếu của A khi root cause im lặng: candidate có điểm hữu hạn lớn nhất, dù rất nhỏ, vẫn nhận A gần 1 (mục 5). Engine giữ `identity` ở đầu nhờ im lặng, cạnh của gateway tới `identity` (E) và cạnh sync/auth `gateway → identity` (P).
+- **C6:** `notification` hạng 2 có A 0,99 là do chuẩn hóa. `identity` im lặng nên A = 1; khi có candidate im lặng, điểm hữu hạn lớn nhất được đặt thành 0,99, và ở đây điểm đó là một cửa sổ dưới ngưỡng của chính `notification` (điểm fused 0,93, không vượt ngưỡng). Tín hiệu của `notification` đều dưới ngưỡng (item phản bác, E 0,002). Đây là điểm yếu của A khi root cause im lặng: candidate có điểm hữu hạn lớn nhất, dù rất nhỏ, vẫn nhận A gần 1 (mục 5). Engine giữ `identity` ở đầu nhờ im lặng, cạnh của gateway tới `identity` (E) và cạnh sync/auth `gateway → identity` (P); phần P này mong manh (mục 4.1).
 - **`insufficient_evidence`:** 0/4. Luật từ chối cố định không kích hoạt trên validation.
+
+### 4.1. Bổ sung (task-02 tuần 19): P = 0 ở run demo C6
+
+Run demo `demo-c6-normal-mixed-s41-20261201` (task-08 tuần 18) cho `identity` P = 0 và `propagation_path` rỗng, trong khi validation C6 cho P = 1. Engine vẫn xếp `identity` hạng 1 nhờ A, T, E, V. Soát trước freeze để biết đây là lỗi cài đặt hay đúng thiết kế; kết luận: **đúng thiết kế, không sửa code**.
+
+- **Luật:** **cả cửa sổ** `gateway` được quy theo `top_key`: khi tín hiệu mạnh nhất là cạnh tới một candidate (ví dụ `edge.duration_p95@gateway|gateway-identity`), cửa sổ đó thuộc về candidate (nằm trong A của nó) và **không** thành triệu chứng của gateway để lan truyền, kể cả khi `evidence_keys` của cửa sổ có tín hiệu của chính gateway. Mẫu số của P(s) chỉ gồm triệu chứng của service khác s; không có triệu chứng nào khác thì P = 0.
+  - Căn cứ: luật P đã ghi trong config trước khi chấm validation (`configs/rca-engine-dev-v1.json`, `components.propagation.rule`; `configs/rca-baselines-v1.json` cho Graph-aware simple; docstring `node_scores` của `rca/baselines.py`). Luật có ở baseline từ tuần 17 (`b8806ca`); engine gọi `node_scores` từ task-01 tuần 18 (`8f22875`), sửa mẫu số và onset ở `9563b78`; cả ba trước lần chấm engine trên validation (`000a67d`).
+  - Blueprint mục 12.5 không quy định cách quy cửa sổ gateway (câu "tránh đếm một symptom hai lần" ở đó nói về đường có vòng); đây là quyết định cài đặt, không phải câu chữ của blueprint.
+- **Trong cửa sổ phân tích của incident:**
+
+| Run | Cửa sổ `gateway` vượt ngưỡng (điểm fused, `top_key`) | Triệu chứng (a, onset) | P(`identity`) |
+| --- | --- | --- | ---: |
+| Demo C6 | 4 cửa sổ 15:54:00–15:54:45, điểm 220–356, cả 4 có `top_key` `edge.duration_p95@gateway\|gateway-identity` → quy về `identity`; `evidence_keys` vẫn có `service.error_rate@gateway`, `service.latency_p95@gateway` và cạnh tới `course`, `media` | chỉ `identity` (1, im lặng từ 15:54:30) | 0: mẫu số bằng 0; mọi candidate P = 0 |
+| Validation C6 | 21:56:15 điểm 2,91, `top_key` `service.log_error_rate@gateway` (không quy được); 21:56:30–21:57:00 điểm 343–386, cạnh tới `identity` | `gateway` (0,99, 21:56:15), `identity` (1, 21:56:45) | 1 = 0,99 × 1 × 1 / 0,99 |
+
+Từng bước của P ở validation: mũi tên `identity → gateway` (sync, prior 1, đường dài 1); onset của `identity` 21:56:30 (từ cạnh), triệu chứng gateway 21:56:15, lệch 15 s **đúng bằng** `path_tolerance` sync 15 s nên `temporal_consistency` = 1 nằm đúng biên; a(gateway) = 0,99 chỉ do mức trần khi có candidate im lặng (điểm thật 2,91 so với 343–386 của các cửa sổ cạnh). Các mũi tên auth `identity → u` không có triệu chứng để giải thích: không service nào khác vượt ngưỡng trong cửa sổ, và cửa sổ `gateway-identity-jwks` chỉ xuất hiện sau `detected_at` ở cả hai run.
+
+- **Code làm đúng luật đã ghi**: graph của cả hai run có đủ cạnh sync và auth `gateway → identity`; khác biệt duy nhất là có hay không một cửa sổ `gateway` mà `top_key` không phải cạnh tới candidate. Test `test_c6_p_depends_on_unattributed_gateway_windows` cố định hai trường hợp, kể cả biên dung sai 15 s.
+- **Hệ quả cho diễn giải (giới hạn thiết kế):**
+  - P(`identity`) ở C6 phụ thuộc việc có cửa sổ gateway mà `top_key` không phải cạnh tới candidate: 1/2 run C6 đã xem có cửa sổ như vậy, và P = 1 ở validation mong manh (cửa sổ điểm 2,91, lệch đúng biên dung sai).
+  - Ở C6 lý do "đếm hai lần" của luật không thật sự xảy ra: A(`identity`) = 1 đến từ im lặng, không từ điểm của cửa sổ gateway; nhưng luật vẫn bỏ triệu chứng của gateway.
+  - Khi đọc E5 (bỏ graph) và RQ2: chênh lệch có/không graph ở C6 có thể bằng 0 vì lý do này.
+  - Không đổi luật trước freeze: đổi là thay đổi thiết kế và phải thành phiên bản mới chọn lại trên validation (protocol mục 6.1.5, 6.3), không phải sửa lỗi cài đặt.
 
 ## 5. Giới hạn
 
@@ -112,6 +135,7 @@ Ba candidate đầu của engine đã chọn ở từng case, kèm thành phần
 - **Validation quá nhỏ để chọn.** Cả 4 tổ hợp hòa, nên lựa chọn hoàn toàn do luật hòa.
 - **Engine ngang `base-manual-auto` trên quan sát đầy đủ** (đúng như rủi ro "baseline mạnh" đã ghi ở tuần 17). Ở C3 cả hai đúng nhờ cùng luật quy về chủ sở hữu. Giá trị cần chứng minh của engine nằm ở E3 (quan sát suy giảm) và E4 (chi phí so với điều tra thủ công thật), không ở Top-1 trên quan sát đầy đủ.
 - **Điểm yếu của A khi root cause im lặng:** candidate im lặng có A = 1, điểm hữu hạn lớn nhất được đặt thành 0,99 dù rất nhỏ (C6: `notification` A 0,99 từ một cửa sổ dưới ngưỡng). Trên validation không đổi thứ hạng, nhưng một candidate có A gần 1 không nhất thiết bất thường.
+- **P của `identity` ở C6 phụ thuộc tín hiệu chính của cửa sổ `gateway`** (soát ở task-02 tuần 19, sau khi run demo C6 cho P = 0; chi tiết mục 4.1 ở trên).
 - **Phần chưa kiểm chứng:** công thức cạnh async, auth và shared-resource (blueprint mục 12.5); 4 case MVP không có shared-resource.
 - **Coverage bằng 1** vì detection fused khớp cả 4 run. Ảnh hưởng của lỗi phát hiện lên RCA chưa thấy được ở validation.
 
