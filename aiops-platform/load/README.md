@@ -146,7 +146,7 @@ for s in train validation test; do for p in normal-mixed healthy-spike; do
 done; done
 ```
 
-Kết quả ngày 20/11/2026 (sha256 ghi trong [dataset manifest](../experiments/datasets/dataset-v0.json)); đỉnh là số phiên bắt đầu lớn nhất trong ô 60 s, so với `λ_knee` ≥ 5,6 phiên/s bằng `tools/check-profile-load.mjs`:
+Kết quả ngày 20/11/2026, thêm hai kế hoạch test nhóm 2, 3 ngày 02/12/2026 (sha256 ghi trong [dataset-v0](../experiments/datasets/dataset-v0.json), nhóm 2, 3 chỉ có trong [dataset-v1](../experiments/datasets/dataset-v1.json)); đỉnh là số phiên bắt đầu lớn nhất trong ô 60 s, so với `λ_knee` ≥ 5,6 phiên/s bằng `tools/check-profile-load.mjs`:
 
 | Split | Profile | Ngày | Phiên | Thao tác | Đỉnh (phiên/s) | Giới hạn |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -156,6 +156,10 @@ Kết quả ngày 20/11/2026 (sha256 ghi trong [dataset manifest](../experiments
 | validation | `healthy-spike` | 46, 41, 19, 44 | 3.400 | 17.666 | 3,53 | ≤ 4,48: đạt |
 | test | `normal-mixed` | 30, 43, 35, 28 | 1.151 | 5.305 | 1,22 | ≤ 1,96: đạt |
 | test | `healthy-spike` | 40, 32, 45, 37 | 3.748 | 21.443 | 4,02 | ≤ 4,48: đạt |
+| test (nhóm 2, `--group 2`) | `normal-mixed` | 58, 4, 23, 21 | 1.283 | 5.489 | 1,35 | ≤ 1,96: đạt |
+| test (nhóm 3, `--group 3`) | `normal-mixed` | 55, 3, 34, 53 | 1.260 | 6.393 | **1,98** | ≤ 1,96: **trượt 1%** |
+
+Nhóm 3 vượt giới hạn 1% trong một ô 60 s; giữ kế hoạch, không đổi luật chọn ngày (như ngoại lệ của validation `normal-mixed`), với điều kiện run khỏe `test-healthy-normal-mixed-3` đạt tiêu chí khỏe ([dataset-v1](../../docs/processed/architecture/dataset-v1.md) mục 3).
 
 Đỉnh của validation `normal-mixed` đến từ ngày 6 và ngày 13 (cách nhau đúng 7 ngày): cả hai có một đợt đăng nhập dồn khoảng 12:00 (81 và 49 phiên trong cùng ô 60 s sau nén), có lẽ là buổi học cố định trong tuần. Chồng hai ngày cùng thứ làm hai đợt trùng giờ. Kế hoạch được giữ nguyên, không đổi luật chọn ngày sau khi xem kết quả:
 

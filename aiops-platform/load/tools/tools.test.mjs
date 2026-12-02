@@ -185,6 +185,13 @@ test('selectDays và buildPlan: chọn ngày theo profile, nén lịch, kẹp th
   assert.deepEqual(selectDays(perDay, 'normal-mixed', 2).days, [2, 4]);
   assert.deepEqual(selectDays(perDay, 'healthy-spike', 2).days, [3, 1]);
   assert.throws(() => selectDays(perDay, 'normal-mixed', 9), /k phải/u);
+  // Nhóm sau: cùng trung vị của toàn bộ ngày, bỏ ngày loại trừ, lấy k ngày kế tiếp theo thứ hạng.
+  const first = selectDays(perDay, 'normal-mixed', 2);
+  const second = selectDays(perDay, 'normal-mixed', 2, { group: 2, exclude: [3] });
+  assert.equal(second.median, first.median);
+  assert.ok(!second.days.includes(3) && second.days.every((day) => !first.days.includes(day)));
+  assert.deepEqual(selectDays(perDay, 'normal-mixed', 2, { group: 1, exclude: [3] }).days, first.days);
+  assert.throws(() => selectDays(perDay, 'normal-mixed', 2, { group: 0 }), /group/u);
   const sessions = [
     {
       session_id: 's1',

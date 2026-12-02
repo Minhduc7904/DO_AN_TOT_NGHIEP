@@ -486,13 +486,13 @@ Số đo (`/usr/bin/time`, một run): `normal-mixed` 84 nghìn span 2,2 s, RSS 
 
 ## Cách export bảo vệ Tempo
 
-Tempo của testbed bị giới hạn 512 MiB và từng bị OOM khi nhận truy vấn dồn dập. Adapter:
+Tempo của testbed bị giới hạn bộ nhớ (nay 1,5 GiB; từng OOM ở 512 MiB và 1 GiB, `observability/compose.yaml`) và từng bị OOM khi nhận truy vấn dồn dập. Adapter:
 
-1. tìm trace theo lát 30 giây, chia đôi lát khi kết quả chạm giới hạn 1000;
+1. tìm trace theo lát 30 giây, chia đôi lát khi kết quả chạm giới hạn 1000; lát nhỏ nhất (2 giây) vẫn chạm thì gọi lại đúng lát đó với giới hạn 20.000 và hợp kết quả hai lần gọi (lời gọi lại lỗi thì giữ kết quả lần đầu; `max_search_limit`, export trace v2 `tempo-export.v2` từ task-03 tuần 19: Tempo trả mọi trace *chồng* lên lát, không chỉ trace bắt đầu trong lát, nên ở cao điểm có trace dài thì chia nhỏ hơn không giúp). Lát không chạm giới hạn thì v2 gửi đúng truy vấn của v1;
 2. loại trace nhiễu theo tên span gốc ngay ở bước tìm, không tải về (số bị loại ghi ở `stats.traces.noise_excluded`);
 3. tải từng trace **tuần tự**, nghỉ 20 ms giữa hai lần;
 4. trace lỗi (thường do Tempo khựng vài giây) được dời xuống cuối và tải lại một lượt sau 10 giây; 5 lỗi liên tiếp thì dừng hẳn (`aborted`) để không dội thêm tải;
-5. mọi trường hợp cắt bớt đều ghi trong manifest (`dropped_by_budget`, `search_limit_hit`, `fetch_errors`, `error_samples`), không bỏ âm thầm.
+5. mọi trường hợp cắt bớt đều ghi trong manifest (`dropped_by_budget`, `search_limit_hit` là số lát vẫn bị cắt sau khi gọi lại, `search_limit_retries`, `fetch_errors`, `error_samples`), không bỏ âm thầm; version export ghi ở `export_config.tempo.export_version` (manifest không có trường này là v1).
 
 Một nguồn lỗi không chặn hai nguồn còn lại: modality đó có trạng thái `error` trong `modality_availability`, thông điệp lỗi ở `errors`, và lệnh trả mã 1.
 

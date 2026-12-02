@@ -129,6 +129,7 @@ node aiops-platform/experiments/verify-raw-ground-truth.mjs aiops-platform/exper
 
 ```bash
 node aiops-platform/experiments/check-dataset.mjs aiops-platform/experiments/datasets/dataset-v0.json            # kiểm, liệt kê phần còn thiếu
+node aiops-platform/experiments/check-dataset.mjs aiops-platform/experiments/datasets/dataset-v1.json            # manifest có phần test của campaign
 node aiops-platform/experiments/check-dataset.mjs aiops-platform/experiments/datasets/dataset-v0.json --require-complete
 ```
 
@@ -146,6 +147,15 @@ node aiops-platform/experiments/check-dataset.mjs aiops-platform/experiments/dat
 
 Chạy dataset như mọi run khác: lần lượt từng spec bằng `run-experiment.mjs`. Chạy kèm `load/tools/sample-docker-stats.mjs` để `load/tools/health-check.mjs` chấm được tiêu chí CPU/bộ nhớ của run healthy.
 
+
+### `dataset-manifest.v1` (task-03 tuần 19)
+
+[`datasets/dataset-v1.json`](datasets/dataset-v1.json) thay phần test của v0 cho campaign tuần 19 ([dataset-v1](../../docs/processed/architecture/dataset-v1.md)); sinh bằng `build-dataset-v1.mjs` (`--check` so file đã commit với bản sinh lại), spec 22 slot test ở [`specs/dataset-v1/`](specs/dataset-v1/). Khác v0:
+
+- `plans.<split>.<profile>` có thể là mảng kế hoạch có `plan_id`; slot chọn kế hoạch bằng `plan_id`; kế hoạch khác nhau không được dùng chung ngày log, kể cả trong cùng split.
+- Slot test được chạy; `align_peak` của mọi slot phải đã chốt; slot fault ghi `fault_schedule` (lịch bật/tắt, phần trước fault sau warm-up, số phiên trong cửa sổ cao điểm).
+- `supersedes` trỏ `dataset-v0.json` (sha256); slot và kế hoạch train/validation phải giống hệt.
+- `pending` báo số slot test chưa chạy và độ phủ test (mỗi case có slot trùng cao điểm, mỗi profile có run khỏe).
 ## Test
 
 ```bash

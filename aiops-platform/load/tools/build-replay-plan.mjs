@@ -9,6 +9,9 @@
  *
  * `--split train|validation|test` (dataset, chỉ với `moodle`): chọn ngày trong nhóm ngày của split theo
  * luật `DAY_SPLIT` (replay-plan.mjs), kế hoạch tên `moodle-<profile>-k<k>-<split>-v1`.
+ * `--group N` (chỉ `normal-mixed` với `--split`): nhóm k ngày thứ N theo khoảng cách tới trung vị của
+ * split, bỏ các ngày của kế hoạch `healthy-spike` cùng split; kế hoạch tên
+ * `moodle-normal-mixed-k<k>-<split>-g<N>-v1`. Nhóm 1 trùng kế hoạch `-<split>-v1`.
  * - `moodle`  (mức 2+): phiên thật của k ngày trong đoạn xây (chọn theo profile), giờ bắt đầu thật.
  * - `assumed` (mức 2 thuần): phiên sinh từ bảng giả định, giờ bắt đầu chia đều theo `w(h)` giả định.
  * - `learned` (sinh thêm kiểu WESSBAS): phiên sinh từ ma trận học từ đoạn xây.
@@ -52,6 +55,7 @@ function main() {
       stats: { type: 'string', default: join(LOAD_DIR, 'data/sessions/moodle-stats-v1.json') },
       params: { type: 'string', default: join(LOAD_DIR, 'params/student-assumed-v1.json') },
       split: { type: 'string' },
+      group: { type: 'string', default: '1' },
       out: { type: 'string' },
     },
   });
@@ -77,10 +81,20 @@ function main() {
     perDay = allDays.filter((item) => splits[split].includes(item.day));
     splitMeta = { name: split, rule: DAY_SPLIT.rule, order: DAY_SPLIT.order, days: splits };
   }
-  const { days, median } = selectDays(perDay, profile, k);
+  const group = Number(values.group);
+  let exclude = [];
+  if (group !== 1) {
+    if (split === undefined || profile !== 'normal-mixed') {
+      throw new Error('--group > 1 chỉ dùng cho --profile normal-mixed cùng --split');
+    }
+    // Rời với kế hoạch healthy-spike của cùng split (ngày đông nhất).
+    exclude = selectDays(perDay, 'healthy-spike', k).days;
+    splitMeta = { ...splitMeta, group, excluded_days: exclude };
+  }
+  const { days, median } = selectDays(perDay, profile, k, { group, exclude });
   const moodleCount = build.json.sessions.filter((s) => days.includes(s.day_index)).length;
   const count = values.sessions === undefined ? moodleCount : Number(values.sessions);
-  const planId = `${source}-${profile}-k${k}${split ? `-${split}` : ''}-v1`;
+  const planId = `${source}-${profile}-k${k}${split ? `-${split}` : ''}${group !== 1 ? `-g${group}` : ''}-v1`;
 
   let result;
   if (source === 'moodle') {

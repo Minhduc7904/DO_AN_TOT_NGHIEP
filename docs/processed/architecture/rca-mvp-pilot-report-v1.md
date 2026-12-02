@@ -118,7 +118,7 @@ Cùng cửa sổ (`time_start`, `time_end` trùng), metric và log trùng số b
 ## 7. Tồn đọng
 
 - Evaluation artifact (`detection.json`, `rca/*.json`) còn đường dẫn tuyệt đối tới config của máy chạy, cùng tồn đọng của harness đã ghi ở task-05 (sửa trước tuần 20).
-- Export trace ngay sau run chạm giới hạn tìm kiếm của Tempo (mục 5); không đổi trước freeze tuần 19, ghi là giới hạn đã biết.
+- Export trace ngay sau run chạm giới hạn tìm kiếm của Tempo (mục 5); không đổi trước freeze tuần 19, ghi là giới hạn đã biết. *Cập nhật task-03 tuần 19:* run pilot cao điểm `healthy-spike` cho thấy giới hạn này làm độ phủ ứng viên còn 0,70, nên export trace được sửa trước freeze (export trace v2, [dataset-v1](dataset-v1.md) mục 4).
 - `detection.json` lấy `telemetry_quality_status` từ gate của run manifest (bản export của runner, `partial`), không từ quality report của artifact mà pipeline phân tích (C2–C4 `pass`); không đổi kết quả nhưng lệch tinh thần protocol mục 8.2, xem lại ở harness trước tuần 20.
 - Vòng build không cache của [docker-compose/README](../../../docker-compose/README.md) chỉ có 7 service, bỏ sót 4 worker và 5 image observability (checklist mục 9); đã sửa README trong task này.
 - Không làm thử nghiệm với người (E7 đã ra khỏi kế hoạch); ngoại lệ "case do người khác chọn" ghi ở overview.

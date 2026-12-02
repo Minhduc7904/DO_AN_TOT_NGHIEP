@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_build-test-campaign-manifest` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -58,22 +58,36 @@ Theo quyết định ngày 25/11/2026 ở [plan v0.4](../../plan-v0.4-24-weeks.m
 
 ## Definition of Done
 
-- [ ] Manifest test mới có 22 slot đúng seed, profile, `align_peak`, kế hoạch; `check-dataset.mjs` đạt và báo "test chưa chạy".
-- [ ] Hai kế hoạch `normal-mixed` mới dựng theo luật đã ghi, không trùng ngày với train, validation hay kế hoạch test cũ; sha256 ghi trong manifest.
-- [ ] Có số đo run pilot cao điểm (độ phủ ứng viên, `dropped_by_budget`, số lần chạm giới hạn) và quyết định theo đúng luật trên; nếu sửa export thì có bằng chứng trùng code cũ khi không chạm giới hạn.
-- [ ] Có pre-fault tối thiểu của 4 slot cao điểm và số phiên của cửa sổ C3; độ thực mức kế hoạch của 2 kế hoạch mới.
-- [ ] Test của experiments đạt.
+- [x] Manifest test mới có 22 slot đúng seed, profile, `align_peak`, kế hoạch; `check-dataset.mjs` đạt và báo "test chưa chạy".
+- [x] Hai kế hoạch `normal-mixed` mới dựng theo luật đã ghi, không trùng ngày với train, validation hay kế hoạch test cũ; sha256 ghi trong manifest.
+- [x] Có số đo run pilot cao điểm (độ phủ ứng viên, `dropped_by_budget`, số lần chạm giới hạn) và quyết định theo đúng luật trên; nếu sửa export thì có bằng chứng trùng code cũ khi không chạm giới hạn.
+- [x] Có pre-fault tối thiểu của 4 slot cao điểm và số phiên của cửa sổ C3; độ thực mức kế hoạch của 2 kế hoạch mới.
+- [x] Test của experiments đạt.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#137](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/137).
+- Kết quả review: Chờ review. Đã review bằng agent riêng: 1 must-fix, 5 should-fix và các nit đã sửa (`824f380`, xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 02/12/2026 — cài xong, chờ review:
+  - Manifest `dataset-v1` (`dataset-manifest.v1`, [dataset-v1](../../../architecture/dataset-v1.md)): train/validation chép nguyên từ `dataset-v0` (kiểm sha256 qua `supersedes`), 22 slot test với `fault_schedule` của từng slot fault; sinh bằng `build-dataset-v1.mjs` (`--check` so bản sinh lại); 22 spec ở `specs/dataset-v1/`. `check-dataset.mjs` hỗ trợ v1: không lỗi, không cảnh báo, `pending` chỉ có "test chưa chạy: 22/22 slot".
+  - Hai kế hoạch `normal-mixed` mới: `build-replay-plan.mjs --group 2|3` (nhóm 1 sinh lại đúng kế hoạch test cũ); nhóm 2 ngày 58, 4, 23, 21; nhóm 3 ngày 55, 3, 34, 53 (đỉnh 1,98 phiên/s, vượt 1,96 1%, ghi ngoại lệ có điều kiện). Độ thực v2 mức kế hoạch (`validate-realism.mjs --plan`) đạt cả ba.
+  - Pre-fault sau warm-up của slot cao điểm: 1.170 s (C2, C4, C6), 840 s (C3); slot mặc định 720 s; cửa sổ C3 cao điểm 2.354 phiên.
+  - Run pilot cao điểm `pilot-c2-healthy-spike-peak-s51-trace`: export v1 độ phủ ứng viên 0,703 (290 lần chạm giới hạn tìm kiếm của Tempo, `dropped_by_budget` = 0) → **không đạt vì giới hạn tìm kiếm**. Theo nhánh 2 của luật: export trace v2 (`tempo-export.v2`, gọi lại lát nhỏ nhất với `max_search_limit` 20.000); export lại cùng run trước khi reset: độ phủ 0,998, 0 lần chạm, quality `pass`, eligibility `full`; metric và log trùng số, mọi trace của v1 có trong v2; Gate M3 đạt 6/6. Ghi ở dataset-v1 mục 4 và protocol mục 6.1.1 bảng F.
+  - Review bằng agent riêng: xác nhận manifest, spec, lịch fault, kế hoạch (sinh lại trùng sha256) và mọi số của run pilot; 1 must-fix, 5 should-fix và các nit đã sửa:
+    - must-fix: `check-leakage` báo lỗi với `dataset-v1` vì baseline ghi `dataset-v0`; nay nhận lineage qua `supersedes` (sha256 khớp, phần train giống hệt), kiểm trên dữ liệu thật với 3 baseline;
+    - `check-dataset` (v1) báo lỗi khi case thiếu lần lặp 2..R, slot cao điểm không ở `healthy-spike`, run khỏe dùng chung seed; run test phải export bằng `tempo-export.v2` và đúng lịch fault của slot;
+    - export v2 hợp kết quả hai lần gọi, lời gọi lại lỗi thì giữ kết quả lần đầu; version suy từ cấu hình, có test manifest export ghi version;
+    - công bố giới hạn của bằng chứng (export v2 chạy 1,5 giờ sau run), lưu bằng chứng ở `training/evaluations/trace-export-v2-pilot/`; sửa câu về metric (trùng tới `query_started_at` của runner, 26 s cuối khác) và các chỗ tài liệu cũ.
+  - Test: `node --test` toàn bộ `aiops-platform` (129) đạt; test Python mới cho export v2 và lineage `check-leakage`; toàn bộ test gói training đạt.
+- Ghi chú/tồn đọng:
+  - Task-04 ghi vào bản freeze: sai lệch export v1 (train/validation) và v2 (test); ngoại lệ đỉnh tải của kế hoạch nhóm 3.
+  - Task-05: run `test-healthy-normal-mixed-3` phải đạt tiêu chí khỏe (điều kiện của ngoại lệ nhóm 3); xem thống kê export của run cao điểm đầu tiên ngay khi runner xong (export v2 ngay sau run chưa được thử); export v2 ở cao điểm mất khoảng 74 phút (v1: 49 phút), tính vào lịch.
+  - Task-04: 3 run khỏe `healthy-spike` dùng cùng kế hoạch (cùng ngày, khác seed), nên khoảng tin cậy của báo động giả/giờ không độc lập theo ngày.
+  - Nhánh này chuyển card task-02 sang `Hoàn thành` (PR #136 đã merge), ngoài phạm vi task-03 theo quy ước finalization.

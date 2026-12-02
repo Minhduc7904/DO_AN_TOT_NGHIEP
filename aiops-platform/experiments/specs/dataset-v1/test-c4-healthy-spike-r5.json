@@ -1,0 +1,16 @@
+{
+  "schema": "run-spec.v1",
+  "split": "test",
+  "repeat_index": 5,
+  "workload": {
+    "profile": "healthy-spike",
+    "seed": 3004,
+    "plan": "data/plans/moodle-healthy-spike-k4-test-v1.json"
+  },
+  "fault": {
+    "case": "C4",
+    "align_peak": true,
+    "manifest": "aiops-platform/faults/manifests/fault-manifest-v2.json"
+  },
+  "notes": "dataset-v1, slot test-c4-healthy-spike-r5 (task-03 tuần 19); chỉ chạy sau frozen_at (task-04, task-05)."
+}

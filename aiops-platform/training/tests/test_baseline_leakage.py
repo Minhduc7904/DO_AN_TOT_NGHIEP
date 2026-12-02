@@ -348,3 +348,65 @@ def test_check_leakage_checks_windows_against_query_start(tmp_path):
     meta_path.write_text(json.dumps(meta), encoding="utf-8")
     errors = check_leakage(manifest, None, dirs)
     assert "v1: features-manifest không ghi mốc bắt đầu truy vấn" in errors
+
+
+def _superseding(manifest: dict, old_sha: str, **changes) -> dict:
+    """Manifest thay phần test của `manifest` (như dataset-v1 với dataset-v0)."""
+    return {
+        **manifest,
+        "dataset_id": "ds-test-v1",
+        "supersedes": {"dataset_id": manifest["dataset_id"], "path": "old.json", "sha256": old_sha},
+        **changes,
+    }
+
+
+def test_check_leakage_accepts_baseline_of_superseded_dataset(tmp_path):
+    dirs = {name: _run(tmp_path, name) for name in ("t1", "v1")}
+    old = _manifest(train=["t1"], validation=["v1"])
+    baseline = fit_baseline(
+        {"t1": dirs["t1"]},
+        provenance={"dataset_id": "ds-test", "dataset_manifest_sha256": "a" * 64},
+    )
+    new = _superseding(old, "a" * 64)
+    assert (
+        check_leakage(new, baseline, dirs, manifest_sha256="b" * 64, superseded=(old, "a" * 64))
+        == []
+    )
+
+    # Không đọc manifest bị thay thì không kiểm được lineage.
+    errors = check_leakage(new, baseline, dirs, manifest_sha256="b" * 64)
+    assert any("cần đọc manifest bị thay" in e for e in errors)
+
+    # File manifest bị thay đã đổi so với sha256 khai trong supersedes.
+    errors = check_leakage(new, baseline, dirs, superseded=(old, "c" * 64))
+    assert any("manifest bị thay có sha256 " + "c" * 64 in e for e in errors)
+
+    # Baseline fit trên bản khác của dataset cũ.
+    other = {**baseline, "dataset_manifest_sha256": "d" * 64}
+    errors = check_leakage(new, other, dirs, superseded=(old, "a" * 64))
+    assert any("baseline ghi dataset_manifest_sha256 " + "d" * 64 in e for e in errors)
+
+    # Manifest mới đổi phần train: baseline không còn hợp lệ.
+    changed = _superseding(
+        old, "a" * 64, slots=[*old["slots"], {**old["slots"][0], "slot_id": "x"}]
+    )
+    errors = check_leakage(changed, baseline, dirs, superseded=(old, "a" * 64))
+    assert any("phần train (slot, kế hoạch) khác manifest bị thay" in e for e in errors)
+
+
+def test_cli_check_leakage_reads_superseded_manifest(tmp_path, capsys):
+    runs = tmp_path / "runs"
+    dirs = {name: _run(runs, name) for name in ("t1", "v1")}
+    old_path = tmp_path / "old.json"
+    old_path.write_text(json.dumps(_manifest(train=["t1"], validation=["v1"])), encoding="utf-8")
+    old_sha = hashlib.sha256(old_path.read_bytes()).hexdigest()
+    baseline = fit_baseline(
+        {"t1": dirs["t1"]}, provenance={"dataset_id": "ds-test", "dataset_manifest_sha256": old_sha}
+    )
+    (tmp_path / "baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
+    new = _superseding(json.loads(old_path.read_text(encoding="utf-8")), old_sha)
+    new["supersedes"]["path"] = str(old_path)  # đường dẫn tuyệt đối giữ nguyên
+    (tmp_path / "new.json").write_text(json.dumps(new), encoding="utf-8")
+    args = ["check-leakage", "--dataset", str(tmp_path / "new.json")]
+    args += ["--baseline", str(tmp_path / "baseline.json"), "--runs-dir", str(runs)]
+    assert main(args) == 0, capsys.readouterr().out

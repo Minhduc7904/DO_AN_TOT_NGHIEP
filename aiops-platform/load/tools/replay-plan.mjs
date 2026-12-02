@@ -48,10 +48,18 @@ export function assignDaySplits(perDay, order = DAY_SPLIT.order) {
  * - `normal-mixed`: k ngày có số phiên gần trung vị nhất (một ngày học thường).
  * - `healthy-spike`: ngày cao điểm và k − 1 ngày đông kế tiếp (đỉnh trước hạn quiz).
  * `perDay` là `[{ day, sessions }]`.
+ *
+ * `group` (mặc định 1) lấy nhóm k ngày thứ `group` theo cùng thứ hạng, bỏ các ngày trong `exclude`;
+ * trung vị vẫn tính trên toàn bộ `perDay`, để nhóm sau vẫn là "ngày học thường" của cùng tập ngày
+ * (thêm kế hoạch test rời nhau, task-03 tuần 19). Nhóm 1 không có `exclude` giữ nguyên kết quả cũ.
  */
-export function selectDays(perDay, profile, k) {
-  if (!Number.isInteger(k) || k < 1 || k > perDay.length) {
-    throw new Error(`k phải là số nguyên trong [1, ${perDay.length}], nhận ${k}`);
+export function selectDays(perDay, profile, k, { group = 1, exclude = [] } = {}) {
+  if (!Number.isInteger(group) || group < 1) throw new Error(`group phải là số nguyên >= 1, nhận ${group}`);
+  const pool = perDay.filter((item) => !exclude.includes(item.day));
+  if (!Number.isInteger(k) || k < 1 || k * group > pool.length) {
+    throw new Error(
+      `k phải là số nguyên và k × group <= ${pool.length} ngày còn lại, nhận k ${k}, group ${group}`,
+    );
   }
   const counts = perDay.map((item) => item.sessions).sort((a, b) => a - b);
   const median =
@@ -60,15 +68,15 @@ export function selectDays(perDay, profile, k) {
       : (counts[counts.length / 2 - 1] + counts[counts.length / 2]) / 2;
   let ranked;
   if (profile === 'normal-mixed') {
-    ranked = [...perDay].sort(
+    ranked = [...pool].sort(
       (a, b) => Math.abs(a.sessions - median) - Math.abs(b.sessions - median) || a.day - b.day,
     );
   } else if (profile === 'healthy-spike') {
-    ranked = [...perDay].sort((a, b) => b.sessions - a.sessions || a.day - b.day);
+    ranked = [...pool].sort((a, b) => b.sessions - a.sessions || a.day - b.day);
   } else {
     throw new Error(`Profile lạ: ${profile}`);
   }
-  return { median, days: ranked.slice(0, k).map((item) => item.day) };
+  return { median, days: ranked.slice((group - 1) * k, group * k).map((item) => item.day) };
 }
 
 /**

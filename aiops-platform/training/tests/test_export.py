@@ -57,6 +57,8 @@ def test_export_writes_parquet_and_manifest(tmp_path, window, now):
         "logs": "available",
     }
     assert manifest["errors"] == {}
+    tempo = manifest["export_config"]["tempo"]
+    assert tempo["export_version"] == "tempo-export.v2" and tempo["max_search_limit"] == 20_000
     for key, name, schema in (
         ("metrics", "metrics.parquet", METRIC_SCHEMA),
         ("traces", "spans.parquet", SPAN_SCHEMA),

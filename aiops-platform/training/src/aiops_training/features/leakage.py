@@ -6,7 +6,8 @@
    và `case` rỗng trong manifest; baseline ghi đúng `dataset_id`. Không tin metadata tự khai của
    baseline: khóa của `fit_inputs_sha256` phải trùng `fit_runs`, sha256 của từng run phải bằng
    sha256 của `features-manifest.json` hiện có, và (khi caller truyền) `dataset_manifest_sha256`
-   phải bằng sha256 của dataset manifest đang kiểm.
+   phải bằng sha256 của dataset manifest đang kiểm. Baseline fit trên dataset mà manifest đang
+   kiểm thay thế (`supersedes`) được nhận khi sha256 khớp và phần train của hai manifest giống hệt.
 3. **Không có trường ground truth trong feature:** tên cột của mọi bảng feature và khóa trong
    `features-manifest.json` không chứa trường truth của mục 3.3 (`fault_*`, `root_cause_*`,
    `expected_*`, `scenario_id`, `case_id`…).
@@ -105,24 +106,75 @@ def _keys(value: Any) -> set[str]:
     return set()
 
 
+def _train_part(manifest: dict[str, Any]) -> tuple[Any, Any]:
+    slots = [slot for slot in manifest.get("slots", []) if slot.get("split") == "train"]
+    return slots, (manifest.get("plans") or {}).get("train")
+
+
+def _check_superseded_lineage(
+    baseline: dict[str, Any],
+    manifest: dict[str, Any],
+    superseded: tuple[dict[str, Any], str] | None,
+) -> list[str]:
+    """Baseline fit trên dataset mà manifest đang kiểm thay thế (`supersedes`, ví dụ dataset-v1
+    chỉ thay phần test của dataset-v0): nhận khi manifest bị thay đúng sha256 đã khai, baseline ghi
+    đúng sha256 đó, và phần train (slot, kế hoạch) của hai manifest giống hệt."""
+    supersedes = manifest["supersedes"]
+    declared = supersedes.get("sha256")
+    if superseded is None:
+        return [
+            f"baseline fit trên dataset {baseline.get('dataset_id')} (manifest thay thế): "
+            "cần đọc manifest bị thay để kiểm"
+        ]
+    data, sha = superseded
+    errors: list[str] = []
+    if sha != declared:
+        errors.append(f"manifest bị thay có sha256 {sha}, supersedes khai {declared}")
+    if baseline.get("dataset_manifest_sha256") != declared:
+        errors.append(
+            f"baseline ghi dataset_manifest_sha256 {baseline.get('dataset_manifest_sha256')}, "
+            f"supersedes khai {declared}"
+        )
+    if data.get("dataset_id") != supersedes.get("dataset_id"):
+        errors.append(
+            f"manifest bị thay là {data.get('dataset_id')}, supersedes khai "
+            f"{supersedes.get('dataset_id')}"
+        )
+    if _train_part(data) != _train_part(manifest):
+        errors.append(
+            "phần train (slot, kế hoạch) khác manifest bị thay; baseline không còn hợp lệ"
+        )
+    return errors
+
+
 def _check_baseline(
     baseline: dict[str, Any],
     manifest: dict[str, Any],
     slots: dict[str, list[dict[str, Any]]],
     feature_dirs: dict[str, Path],
     manifest_sha256: str | None,
+    superseded: tuple[dict[str, Any], str] | None,
 ) -> list[str]:
     errors: list[str] = []
-    if baseline.get("dataset_id") != manifest.get("dataset_id"):
-        errors.append(
-            f"baseline fit trên dataset {baseline.get('dataset_id')}, "
-            f"không phải {manifest.get('dataset_id')}"
-        )
-    if manifest_sha256 is not None and baseline.get("dataset_manifest_sha256") != manifest_sha256:
-        errors.append(
-            f"baseline ghi dataset_manifest_sha256 {baseline.get('dataset_manifest_sha256')}, "
-            f"dataset manifest đang kiểm có sha256 {manifest_sha256}"
-        )
+    supersedes = manifest.get("supersedes") or {}
+    if (
+        baseline.get("dataset_id") != manifest.get("dataset_id")
+        and supersedes.get("dataset_id") is not None
+        and baseline.get("dataset_id") == supersedes.get("dataset_id")
+    ):
+        errors += _check_superseded_lineage(baseline, manifest, superseded)
+    else:
+        if baseline.get("dataset_id") != manifest.get("dataset_id"):
+            errors.append(
+                f"baseline fit trên dataset {baseline.get('dataset_id')}, "
+                f"không phải {manifest.get('dataset_id')}"
+            )
+        recorded = baseline.get("dataset_manifest_sha256")
+        if manifest_sha256 is not None and recorded != manifest_sha256:
+            errors.append(
+                f"baseline ghi dataset_manifest_sha256 {recorded}, "
+                f"dataset manifest đang kiểm có sha256 {manifest_sha256}"
+            )
     fit_runs = baseline.get("fit_runs", [])
     for run_id in fit_runs:
         run_slots = slots.get(run_id, [])
@@ -204,9 +256,12 @@ def check_leakage(
     baseline: dict[str, Any] | None,
     feature_dirs: dict[str, Path],
     manifest_sha256: str | None = None,
+    superseded: tuple[dict[str, Any], str] | None = None,
 ) -> list[str]:
     """`feature_dirs`: `run_id → thư mục feature`. `manifest_sha256`: sha256 của file dataset
-    manifest đã đọc ra `manifest` (CLI truyền); không truyền thì bỏ qua phép đối chiếu này."""
+    manifest đã đọc ra `manifest` (CLI truyền); không truyền thì bỏ qua phép đối chiếu này.
+    `superseded`: (nội dung, sha256) của manifest mà `manifest["supersedes"]` trỏ tới, cần khi
+    baseline fit trên dataset bị thay (`_check_superseded_lineage`)."""
     errors: list[str] = []
     slots = _slots_by_run(manifest)
     for run_id, run_slots in sorted(slots.items()):
@@ -215,7 +270,9 @@ def check_leakage(
             errors.append(f"run {run_id} thuộc nhiều split: {sorted(names)}")
 
     if baseline is not None:
-        errors += _check_baseline(baseline, manifest, slots, feature_dirs, manifest_sha256)
+        errors += _check_baseline(
+            baseline, manifest, slots, feature_dirs, manifest_sha256, superseded
+        )
 
     versions = set()
     window_sizes: dict[str, set[str]] = {}

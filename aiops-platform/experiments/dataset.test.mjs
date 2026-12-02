@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 
-import { checkDataset } from './lib/dataset.mjs';
+import { checkDataset, checkTestRunArtifacts } from './lib/dataset.mjs';
 
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 const SPLIT_DAYS = { train: [0, 3, 4, 7], validation: [1, 5, 8, 10], test: [2, 6, 9, 11] };
@@ -125,7 +125,11 @@ test('ngày log trùng giữa split, thuộc hold-out, hoặc kế hoạch dùng
   assert.ok(errors.some((e) => /ngày log 3 ở cả train và test/u.test(e)));
   assert.ok(errors.some((e) => /ngày 70 của test thuộc hold-out/u.test(e)));
   assert.ok(errors.some((e) => /ngày 2 không thuộc nhóm ngày của validation/u.test(e)));
-  assert.ok(errors.some((e) => /ngày log 2 ở kế hoạch của validation và test/u.test(e)));
+  assert.ok(
+    errors.some((e) =>
+      /ngày log 2 ở kế hoạch plans\.validation\.normal-mixed và plans\.test\.normal-mixed/u.test(e),
+    ),
+  );
 });
 
 test('sha256 hoặc ngày của file kế hoạch khác manifest; thiếu file chỉ là cảnh báo', () => {
@@ -224,4 +228,157 @@ test('độ phủ còn thiếu và quyết định chưa chốt được liệt 
   assert.ok(pending.some((p) => /align_peak chưa chốt/u.test(p)));
   assert.ok(pending.includes('fault_manifest chưa chốt'));
   assert.ok(pending.includes('chờ quyết định: profile đối chứng'));
+});
+
+// --- dataset-manifest.v1 (task-03 tuần 19) -------------------------------------------------------
+
+/** Manifest v1 dựng từ bản v0 đủ độ phủ: test có hai kế hoạch normal-mixed rời nhau, slot test chạy được. */
+function completeV1() {
+  const { m: v0, ledger } = complete();
+  const v0Text = JSON.stringify(v0);
+  const extraDays = [9];
+  const g2 = {
+    plan_id: 'test-normal-mixed-g2',
+    path: 'test-normal-mixed-g2.json',
+    sha256: sha(JSON.stringify({ plan_id: 'test-normal-mixed-g2', profile: 'normal-mixed', days: extraDays, split: { name: 'test' } })),
+    days: extraDays,
+  };
+  const base = { ...v0.plans.test['normal-mixed'], plan_id: 'test-normal-mixed' };
+  const spike = { ...v0.plans.test['healthy-spike'], days: [11], plan_id: 'test-healthy-spike' };
+  const plans = {
+    ...v0.plans,
+    test: { 'normal-mixed': [base, g2], 'healthy-spike': [spike] },
+  };
+  const test = [
+    ...['C2', 'C3', 'C4', 'C6'].map((c) =>
+      slot('test', 'healthy-spike', c, 2, 3001, { align_peak: true, plan_id: 'test-healthy-spike' }),
+    ),
+    slot('test', 'normal-mixed', null, 0, 3005, { plan_id: 'test-normal-mixed-g2' }),
+    slot('test', 'healthy-spike', null, 0, 3006, { plan_id: 'test-healthy-spike' }),
+  ];
+  const m = {
+    ...v0,
+    schema: 'dataset-manifest.v1',
+    supersedes: { path: 'v0.json', sha256: sha(v0Text) },
+    plans,
+    slots: [...v0.slots.filter((s) => s.split !== 'test'), ...test],
+  };
+  const files = {
+    'test-normal-mixed-g2.json': JSON.stringify({ plan_id: 'test-normal-mixed-g2', profile: 'normal-mixed', days: extraDays, split: { name: 'test' } }),
+  };
+  const ioV1 = {
+    readPlan: (path) => {
+      if (files[path]) return { text: files[path], json: JSON.parse(files[path]) };
+      const [split, ...rest] = path.replace(/\.json$/u, '').split('-');
+      const profile = rest.join('-');
+      const days = split === 'test' && profile === 'healthy-spike' ? [11] : undefined;
+      const text = planFile(split, profile, days);
+      const json = { ...JSON.parse(text), plan_id: `${split}-${profile}` };
+      return { text, json };
+    },
+    sha256: sha,
+    readJson: (path) => (path === 'v0.json' ? { text: v0Text, json: v0 } : null),
+    sha256Text: sha,
+  };
+  return { m, ledger, ioV1 };
+}
+
+test('v1: nhiều kế hoạch mỗi profile theo plan_id, slot test chưa chạy được báo ở pending', () => {
+  const { m, ledger, ioV1 } = completeV1();
+  // Kế hoạch spike giả chỉ dùng ngày 11; sha256 phải theo nội dung đó.
+  m.plans.test['healthy-spike'][0].sha256 = sha(planFile('test', 'healthy-spike', [11]));
+  const result = checkDataset(m, ledger, ioV1);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.pending, ['test chưa chạy: 6/6 slot']);
+});
+
+test('v1: kế hoạch chung ngày, slot thiếu plan_id, align_peak chưa chốt, đổi slot train/validation', () => {
+  const { m, ledger, ioV1 } = completeV1();
+  m.plans.test['healthy-spike'][0].sha256 = sha(planFile('test', 'healthy-spike', [11]));
+  const broken = structuredClone(m);
+  broken.plans.test['normal-mixed'][1].days = [2];
+  broken.slots.find((s) => s.case === null && s.split === 'test').plan_id = undefined;
+  broken.slots.find((s) => s.case === 'C3' && s.split === 'test').align_peak = null;
+  broken.slots.find((s) => s.split === 'train').workload_seed = 1009;
+  const { errors } = checkDataset(broken, ledger, ioV1);
+  const text = errors.join('\n');
+  assert.match(text, /ngày log 2 ở kế hoạch/u);
+  assert.match(text, /không xác định được kế hoạch/u);
+  assert.match(text, /align_peak phải đã chốt/u);
+  assert.match(text, /slot train\/validation khác manifest được thay/u);
+});
+
+test('v1: run test đã chạy được kiểm với kế hoạch của plan_id; v0 vẫn cấm chạy test', () => {
+  const { m, ledger, ioV1 } = completeV1();
+  m.plans.test['healthy-spike'][0].sha256 = sha(planFile('test', 'healthy-spike', [11]));
+  const healthy = m.slots.find((s) => s.split === 'test' && s.profile === 'normal-mixed');
+  healthy.run_id = 'run-test-healthy';
+  const wrongPlan = ledgerRun(healthy.run_id, healthy);
+  const result = checkDataset(m, [...ledger, ...wrongPlan], ioV1);
+  // ledgerRun ghi sha256 kế hoạch normal-mixed nhóm 1; slot dùng nhóm 2.
+  assert.match(result.errors.join('\n'), /kế hoạch đã chạy .* khác kế hoạch của split/u);
+  const right = ledgerRun(healthy.run_id, healthy, {
+    finished: { plan_sha256: m.plans.test['normal-mixed'][1].sha256 },
+  });
+  const ok = checkDataset(m, [...ledger, ...right], ioV1);
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual(ok.pending, ['test chưa chạy: 5/6 slot']);
+  const v0 = { ...m, schema: 'dataset-manifest.v0' };
+  assert.match(checkDataset(v0, [...ledger, ...right], ioV1).errors.join('\n'), /chỉ khai báo slot test/u);
+});
+
+test('v1: luật cấu trúc của test: đủ lần lặp, cao điểm ở healthy-spike, seed run khỏe riêng', () => {
+  const { m, ledger, ioV1 } = completeV1();
+  m.plans.test['healthy-spike'][0].sha256 = sha(planFile('test', 'healthy-spike', [11]));
+  const variants = {
+    'bỏ một slot fault': (x) => {
+      x.slots = x.slots.filter((s) => !(s.split === 'test' && s.case === 'C3'));
+    },
+    'case thiếu lần lặp': (x) => {
+      x.slots.push(slot('test', 'healthy-spike', 'C2', 3, 3002, { align_peak: true, plan_id: 'test-healthy-spike' }));
+    },
+    'cao điểm trên normal-mixed': (x) => {
+      Object.assign(x.slots.find((s) => s.split === 'test' && s.case === 'C4'), {
+        profile: 'normal-mixed',
+        plan_id: 'test-normal-mixed',
+      });
+    },
+    'run khỏe dùng seed fault': (x) => {
+      x.slots.find((s) => s.split === 'test' && s.case === null).workload_seed = 3001;
+    },
+    'hai run khỏe cùng seed': (x) => {
+      x.slots.push(slot('test', 'healthy-spike', null, 0, 3006, { slot_id: 'dup', plan_id: 'test-healthy-spike' }));
+    },
+  };
+  const expected = {
+    'bỏ một slot fault': /test C3: repeat_index \[\] khác \[2\]/u,
+    'case thiếu lần lặp': /test C3: repeat_index \[2\] khác \[2,3\]/u,
+    'cao điểm trên normal-mixed': /trùng cao điểm phải ở healthy-spike/u,
+    'run khỏe dùng seed fault': /run khỏe dùng seed 3001 của fault run/u,
+    'hai run khỏe cùng seed': /run khỏe dùng lại seed 3006/u,
+  };
+  assert.deepEqual(checkDataset(m, ledger, ioV1).errors, []);
+  for (const [name, change] of Object.entries(variants)) {
+    const broken = structuredClone(m);
+    change(broken);
+    assert.match(checkDataset(broken, ledger, ioV1).errors.join('\n'), expected[name], name);
+  }
+});
+
+test('v1: run test cần export trace v2 và đúng lịch fault của slot', () => {
+  const s = { slot_id: 'test-c2', run_id: 'r', case: 'C2', fault_schedule: { activate_at_s: 1530, deactivate_at_s: 2130 } };
+  const log = (a, d) =>
+    [
+      JSON.stringify({ event: 'fault.precheck', ok: true }),
+      JSON.stringify({ event: 'fault.scheduled', activate_at_s: a, deactivate_at_s: d }),
+    ].join('\n');
+  const v2 = { export_config: { tempo: { export_version: 'tempo-export.v2' } } };
+  assert.deepEqual(checkTestRunArtifacts(s, { telemetryManifest: v2, faultLogText: log(1530, 2130) }), []);
+  const old = checkTestRunArtifacts(s, { telemetryManifest: { export_config: { tempo: {} } }, faultLogText: log(1530, 2130) });
+  assert.match(old.join('\n'), /export trace tempo-export\.v1, run test cần tempo-export\.v2/u);
+  const shifted = checkTestRunArtifacts(s, { telemetryManifest: v2, faultLogText: log(1080, 1680) });
+  assert.match(shifted.join('\n'), /lịch fault của run 1080–1680 s khác slot 1530–2130 s/u);
+  assert.match(checkTestRunArtifacts(s, { telemetryManifest: v2, faultLogText: null }).join('\n'), /không có sự kiện fault.scheduled/u);
+  const healthy = { slot_id: 'test-h', run_id: 'h', case: null };
+  assert.deepEqual(checkTestRunArtifacts(healthy, { telemetryManifest: v2, faultLogText: null }), []);
 });

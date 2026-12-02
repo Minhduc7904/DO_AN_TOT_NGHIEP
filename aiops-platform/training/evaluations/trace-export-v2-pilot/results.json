@@ -1,0 +1,35 @@
+{
+  "run_id": "pilot-c2-healthy-spike-peak-s51-trace",
+  "split": "pilot",
+  "code_commit_of_run": "e28162724402b74c85b32c7b7e71662a45de1467",
+  "k6_http_reqs": 50770,
+  "window": {"time_start": "2026-12-02T05:04:57.906Z", "time_end": "2026-12-02T05:54:23.154Z"},
+  "runner_export_v1": {
+    "query_started_at": "2026-12-02T05:53:57.285987Z",
+    "search_queries": 663, "search_limit_hit": 290, "candidates": 51670, "noise_excluded": 15973,
+    "selected": 35697, "dropped_by_budget": 0, "fetch_errors": 0, "aborted": false,
+    "candidate_coverage": 0.7031, "quality": "partial (truncated_modality:traces)", "trace_variants": "excluded"
+  },
+  "search_only_rerun_2026-12-02T07:1x": {
+    "note": "search_compare.py, cùng cửa sổ, khoảng 1,3 giờ sau run; chỉ liệt kê, không tải",
+    "v1": {"search_queries": 663, "search_limit_hit": 290, "candidates": 50787, "non_noise": 34731, "coverage": 0.6841},
+    "v2": {"search_queries": 953, "search_limit_retries": 290, "search_limit_hit": 0, "candidates": 69455, "non_noise": 50648, "coverage": 0.9976},
+    "v1_subset_of_v2": true, "extra_in_v2": 15917
+  },
+  "full_export_v2": {
+    "started_at_approx": "2026-12-02T07:20:57Z",
+    "note": "aiops-training export (bản v2 trước review, chưa hợp kết quả lần gọi đầu với lần gọi lại; trên run này tập v1 đã ⊆ tập v2 nên hợp không đổi kết quả)",
+    "search_queries": 953, "search_limit_retries": 290, "search_limit_hit": 0, "candidates": 69455,
+    "noise_excluded": 18807, "selected": 50648, "dropped_by_budget": 0, "fetched": 50648,
+    "fetch_errors": 0, "not_found": 0, "parse_errors": 0, "aborted": false, "spans": 256527,
+    "candidate_coverage": 0.9976, "quality": "pass", "trace_variants": "full"
+  },
+  "v1_vs_v2_artifacts": {
+    "trace_ids_v1_subset_of_v2": true,
+    "metric_samples": {"v1": 2083658, "v2": 2083658, "note": "số mẫu trùng; giá trị khác ở 20 s cuối sau query_started_at của runner (feature cắt phần này)"},
+    "log_entries": {"v1": 123183, "v2": 123183}
+  },
+  "overlap_probe_05:32:00Z_2s": {"limit_1000_returned": 1000, "started_in_slice_of_returned": 28, "all_overlapping": 4238, "started_in_slice": 111, "earliest_start_before_slice_s": 140.8},
+  "tempo_container": {"checked_during_full_export": {"RestartCount": 0, "OOMKilled": false, "started_at": "2026-12-02T05:03:08Z", "mem_usage_sample": "138 MiB / 1.5 GiB"}},
+  "raw_verification_gate_m3": {"pass": true, "checks": 6}
+}

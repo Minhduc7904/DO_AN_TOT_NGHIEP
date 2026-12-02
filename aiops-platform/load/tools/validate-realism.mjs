@@ -6,7 +6,12 @@
  *     --run level1=results/<run mức 1> --run assumed=results/<run mức 2 thuần> \
  *     --run moodle=results/<run bán thực> [--holdout data/sessions/moodle-holdout-v1.json] \
  *     [--profile normal-mixed --k 4 --think-cap-s 300 --run-seconds 2880] [--out report.json]
- *     [--build data/sessions/moodle-build-v1.json]
+ *     [--build data/sessions/moodle-build-v1.json] [--plan <tên>=data/plans/<kế hoạch>.json]
+ *
+ * `--plan` chấm **kế hoạch phát lại** (chưa chạy) theo cùng đại lượng: phiên lấy thẳng từ file kế
+ * hoạch (giờ bắt đầu đã nén, think time đã kẹp), cùng định dạng với tham chiếu dựng từ file phiên
+ * Moodle. Dùng để xem trước nhóm ngày của kế hoạch mới (task-03 tuần 19); kết luận độ thực của run
+ * vẫn chấm trên run thật.
  *
  * Chấm theo hai phiên bản tiêu chí: v1 (ngưỡng cố định, `THRESHOLDS`) và v2 (dao động tự nhiên của
  * dữ liệu thật, `realism-v2.mjs`; cần file phiên của phần xây cho nhóm ngày tham chiếu).
@@ -66,6 +71,15 @@ export function loadRun(dir, options = {}) {
   };
 }
 
+/** Kế hoạch phát lại như một nguồn: phiên theo `start_s` của kế hoạch (think time đã kẹp). */
+export function loadPlan(path) {
+  const plan = JSON.parse(readFileSync(path, 'utf8'));
+  return {
+    summary: { run_id: plan.plan_id },
+    sessions: sessionsFromSessionFile(plan.sessions, (session) => session.start_s),
+  };
+}
+
 export function holdoutReference(holdout, { profile, k, thinkCapS, runSeconds }) {
   const { days } = selectDays(sessionsPerDay(holdout.sessions), profile, k);
   const { plan } = buildPlan(holdout.sessions, {
@@ -97,6 +111,7 @@ function main() {
   const { values } = parseArgs({
     options: {
       run: { type: 'string', multiple: true, default: [] },
+      plan: { type: 'string', multiple: true, default: [] },
       holdout: { type: 'string', default: join(LOAD_DIR, 'data/sessions/moodle-holdout-v1.json') },
       profile: { type: 'string', default: 'normal-mixed' },
       k: { type: 'string', default: '4' },
@@ -143,16 +158,24 @@ function main() {
     },
     sources: {},
   };
-  for (const entry of values.run) {
-    const [name, dir] = entry.split('=');
-    const { summary, sessions } = loadRun(dir);
+  const entries = [
+    ...values.run.map((entry) => ['run', ...entry.split('=')]),
+    ...values.plan.map((entry) => ['plan', ...entry.split('=')]),
+  ];
+  for (const [kind, name, path] of entries) {
+    const { summary, sessions } = kind === 'plan' ? loadPlan(path) : loadRun(path);
     const observed = describe(sessions, runSeconds);
     const result = compare(observed, reference);
     // V2: mốc thời gian theo giây như log Moodle; phân phối tham chiếu theo đúng số phiên của nguồn.
-    const snapped = describe(
-      loadRun(dir, { timeResolutionMs: CRITERIA_V2.timeResolutionMs }).sessions,
-      runSeconds,
-    );
+    // Kế hoạch không làm tròn lại: `start_s` sau khi nén là số lẻ, nhưng tham chiếu cũng dựng bằng
+    // `buildPlan` nên hai bên cùng cách tính.
+    const snapped =
+      kind === 'plan'
+        ? observed
+        : describe(
+            loadRun(path, { timeResolutionMs: CRITERIA_V2.timeResolutionMs }).sessions,
+            runSeconds,
+          );
     if (!distributions.has(snapped.sessions)) {
       distributions.set(
         snapped.sessions,

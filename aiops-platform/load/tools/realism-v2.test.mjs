@@ -122,3 +122,28 @@ test('v2 tái lập: cùng seed cho cùng nhóm ngày và cùng tau', () => {
   const tb = referenceDistribution(b.groups, reference, 150, { runSeconds: 2880 }).tau;
   assert.equal(ta, tb);
 });
+
+test('loadPlan: phiên lấy thẳng từ file kế hoạch, giữ start_s lẻ sau khi nén, bỏ think của thao tác đầu', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { loadPlan } = await import('./validate-realism.mjs');
+  const path = join(mkdtempSync(join(tmpdir(), 'plan-')), 'plan.json');
+  const plan = {
+    plan_id: 'moodle-normal-mixed-k4-test-g2-v1',
+    sessions: [
+      { start_s: 12.37, actions: [{ state: 'login', think_s: 99 }, { state: 'view', think_s: 4.5 }] },
+      { start_s: 400.5, actions: [{ state: 'login', think_s: 0 }] },
+    ],
+  };
+  writeFileSync(path, JSON.stringify(plan));
+  const { summary, sessions } = loadPlan(path);
+  assert.equal(summary.run_id, plan.plan_id);
+  assert.deepEqual(
+    sessions.map((s) => [s.start_s, s.duration_s, s.actions.map((a) => a.state)]),
+    [
+      [12.37, 4.5, ['login', 'view']],
+      [400.5, 0, ['login']],
+    ],
+  );
+});
