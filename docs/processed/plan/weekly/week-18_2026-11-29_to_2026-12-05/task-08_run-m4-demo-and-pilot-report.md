@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-08_run-m4-demo-and-pilot-report` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -55,22 +55,26 @@ Theo [plan v0.4](../../plan-v0.4-24-weeks.md) tuần 18 (bàn giao "AI/RCA Integ
 
 ## Definition of Done
 
-- [ ] Checklist môi trường sạch được commit trước run demo đầu tiên (đối chiếu timestamp) và được thực hiện; lỗi gặp phải được ghi.
-- [ ] Đủ 4 run demo (C2, C3, C4, C6) qua pipeline một lệnh từ `run_id`, pipeline tự export từ stack; có `RcaIncidentResult` của engine và baseline, kèm manifest.
-- [ ] Bảng engine cạnh baseline cho từng case demo.
-- [ ] Pilot report ghi kết quả từng case so với ground truth, cả thành công lẫn thất bại, kèm nguyên nhân.
-- [ ] Overview tuần ghi bằng chứng Gate M4 và ngoại lệ.
+- [x] Checklist môi trường sạch được commit trước run demo đầu tiên (đối chiếu timestamp) và được thực hiện; lỗi gặp phải được ghi.
+- [x] Đủ 4 run demo (C2, C3, C4, C6) qua pipeline một lệnh từ `run_id`, pipeline tự export từ stack; có `RcaIncidentResult` của engine và baseline, kèm manifest.
+- [x] Bảng engine cạnh baseline cho từng case demo.
+- [x] Pilot report ghi kết quả từng case so với ground truth, cả thành công lẫn thất bại, kèm nguyên nhân.
+- [x] Overview tuần ghi bằng chứng Gate M4 và ngoại lệ.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#132](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/132).
+- Kết quả review: Chờ review. Agent riêng soát số liệu báo cáo với dữ liệu gốc; 2 must-fix (nguyên nhân BARO thất bại gán sai, card và overview chưa cập nhật) và các should-fix đã sửa (xem mô tả PR).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — lập card.
+- Cập nhật gần nhất: 02/12/2026 — chạy xong demo, pilot report:
+  - Bằng chứng DoD: [checklist môi trường sạch](../../../guides/m4-clean-environment-checklist-v1.md) commit `46b4ff2` lúc 11:24 UTC ngày 01/12/2026, trước run đầu (11:40 UTC), thực hiện trong clone sạch, lỗi gặp phải ở mục 9; 4 run demo `demo-c{2,3,4,6}-normal-mixed-s41-20261201` (ledger 8 dòng), mỗi run `completed`, gate thực thi `pass`, ground truth `valid`; `analyze --k6-summary` tự export từ stack, kết quả và manifest ở `aiops-platform/training/evaluations/m4-demo-v1/`; [pilot report](../../../architecture/rca-mvp-pilot-report-v1.md) có bảng engine cạnh 7 baseline, case thất bại kèm nguyên nhân, thời gian từng bước.
+  - Kết quả (không phải số đánh giá): phát hiện 4/4, không báo động giả; engine Top-1 4/4 ngang `base-manual-auto`; Graph-aware simple, Max anomaly, Earliest, ngưỡng tĩnh 3/4 (hỏng C3); SimpleRCA 2/4; BARO 1/4.
 - Ghi chú/tồn đọng:
+  - Lần chạy do agent thực hiện theo ủy quyền, không tính là bằng chứng Gate R điều kiện 5.
+  - Evaluation artifact còn đường dẫn tuyệt đối của config (tồn đọng harness từ task-05); `detection.json` lấy quality từ gate của runner (xem lại ở harness trước tuần 20).

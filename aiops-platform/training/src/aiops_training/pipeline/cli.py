@@ -49,6 +49,13 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("--prometheus-url", help="Truyền cho export")
     parser.add_argument("--tempo-url", help="Truyền cho export")
     parser.add_argument("--loki-url", help="Truyền cho export")
+    parser.add_argument(
+        "--export-timeout-seconds",
+        type=float,
+        default=60.0,
+        help="Timeout mỗi lời gọi HTTP của export (mặc định 60 như runner thí nghiệm; mặc định 15 "
+        "của lệnh export quá ngắn cho truy vấn log cả run)",
+    )
 
 
 def dispatch(args: argparse.Namespace) -> int:
@@ -57,6 +64,7 @@ def dispatch(args: argparse.Namespace) -> int:
         value = getattr(args, name)
         if value:
             export_args += [f"--{name.replace('_', '-')}", value]
+    export_args += ["--timeout-seconds", str(args.export_timeout_seconds)]
     options = Options(
         out_root=args.out_root,
         telemetry=args.telemetry,

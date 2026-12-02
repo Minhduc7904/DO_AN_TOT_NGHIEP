@@ -1,0 +1,194 @@
+{
+  "telemetry_quality_version": "telemetry-quality.v1",
+  "quality_report_id": "demo-c4-normal-mixed-s41-20261201--raw--2026-12-01T15:34:26.550486Z--quality",
+  "run_id": "demo-c4-normal-mixed-s41-20261201",
+  "artifact_id": "demo-c4-normal-mixed-s41-20261201--raw--2026-12-01T15:34:26.550486Z",
+  "artifact_manifest_version": "telemetry-artifact.v1",
+  "artifact_kind": "raw",
+  "variant_kind": "full",
+  "generated_at": "2026-12-01T15:34:49.032045Z",
+  "overall_status": "pass",
+  "reasons": [],
+  "expected_time_start": "2026-12-01T14:18:45.995000Z",
+  "expected_time_end": "2026-12-01T15:08:10.036000Z",
+  "modality_availability": {
+    "metrics": "available",
+    "traces": "available",
+    "logs": "available"
+  },
+  "config": {
+    "expected_scrape_interval_s": 5.0,
+    "silent_threshold_s": 30.0,
+    "edge_tolerance_s": 35.0,
+    "min_log_correlation_ratio": 0.95
+  },
+  "runtimes": {
+    "gateway": {
+      "metrics_records": 206309,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 28118,
+      "traces_state": "observed",
+      "logs": 13906,
+      "logs_state": "observed",
+      "flags": []
+    },
+    "identity": {
+      "metrics_records": 177586,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 7667,
+      "traces_state": "observed",
+      "logs": 3165,
+      "logs_state": "observed",
+      "flags": []
+    },
+    "course": {
+      "metrics_records": 422495,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 32951,
+      "traces_state": "observed",
+      "logs": 9482,
+      "logs_state": "observed",
+      "flags": []
+    },
+    "media": {
+      "metrics_records": 247396,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 1827,
+      "traces_state": "observed",
+      "logs": 428,
+      "logs_state": "observed",
+      "flags": []
+    },
+    "media-worker": {
+      "metrics_records": 161789,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 1688,
+      "traces_state": "observed",
+      "logs": 0,
+      "logs_state": "not_instrumented",
+      "flags": [
+        "missing_logs"
+      ]
+    },
+    "notification": {
+      "metrics_records": 114931,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 2785,
+      "traces_state": "observed",
+      "logs": 1374,
+      "logs_state": "observed",
+      "flags": []
+    },
+    "notification-worker": {
+      "metrics_records": 112513,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 6266,
+      "traces_state": "observed",
+      "logs": 0,
+      "logs_state": "not_instrumented",
+      "flags": [
+        "missing_logs"
+      ]
+    },
+    "scheduler": {
+      "metrics_records": 77446,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 9,
+      "traces_state": "observed",
+      "logs": 3,
+      "logs_state": "observed",
+      "flags": []
+    },
+    "scheduler-worker": {
+      "metrics_records": 69346,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 4,
+      "traces_state": "observed",
+      "logs": 0,
+      "logs_state": "not_instrumented",
+      "flags": [
+        "missing_logs"
+      ]
+    },
+    "ai": {
+      "metrics_records": 190621,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 268,
+      "traces_state": "observed",
+      "logs": 88,
+      "logs_state": "observed",
+      "flags": []
+    },
+    "ai-worker": {
+      "metrics_records": 115539,
+      "heartbeat_coverage_ratio": 1.0,
+      "max_heartbeat_gap_s": 5.0,
+      "silent_intervals": [],
+      "spans": 359,
+      "traces_state": "observed",
+      "logs": 0,
+      "logs_state": "not_instrumented",
+      "flags": [
+        "missing_logs"
+      ]
+    }
+  },
+  "identity_quality": {
+    "total_records": 2006359,
+    "missing_service_name_count": 0,
+    "missing_service_version_count": 56928,
+    "missing_service_instance_id_count": 56928,
+    "unknown_service_name_count": 0,
+    "unknown_service_names": []
+  },
+  "metrics_quality": {
+    "expected_scrape_interval_ms": 5000,
+    "gap_count": 0,
+    "max_gap_ms": 5000,
+    "invalid_value_count": 0,
+    "covered_runtimes": 11
+  },
+  "traces_quality": {
+    "trace_count": 13956,
+    "span_count": 81942,
+    "missing_trace_id_count": 0,
+    "missing_span_id_count": 0,
+    "missing_parent_relation_count": 0,
+    "noise_trace_excluded_count": 18833,
+    "dropped_by_budget": 0,
+    "fetch_errors": 0
+  },
+  "logs_quality": {
+    "log_count": 28446,
+    "request_or_message_context_log_count": 28446,
+    "trace_correlated_context_log_count": 28446,
+    "log_correlation_ratio": 1.0,
+    "invalid_timestamp_count": 0,
+    "probe_logs_excluded": 5820
+  },
+  "duplicate_quality": {
+    "duplicate_metric_record_count": 0,
+    "duplicate_span_id_count": 0,
+    "duplicate_log_record_count": 0
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "created_at": "2026-12-01T16:51:57.152504Z",
+  "incident_id": "inc-599dabcce096f8ca",
+  "model": {
+    "config_ref": "base-manual-auto.v1#base-manual-auto:1e28c5650586",
+    "graph_ref": null,
+    "inputs": {
+      "incident_record_sha256": "e1cc45c7936f90917ab69f0d6437b43b461d45f8f77309e1478a4455371790dc",
+      "telemetry": {
+        "files_sha256": {
+          "logs": "2ec20889275101dde0606f48b2a3a5a878edf1d07b1321fc2937122b27b6fd12",
+          "metrics": "e35395fc87473dedccbef26ce3d8a46b07955eb2453e9d4d1f1939fc7b053b2f",
+          "traces": "6feb6ce7b850974b1f9e8d40593cf77494946db31db8be4700f8df6c098860bd"
+        },
+        "manifest_sha256": "77f174924618ff40b2a829c5fd049a802f12e07abff187833e5f4527ff0a3efd",
+        "run_id": "demo-c6-normal-mixed-s41-20261201"
+      }
+    },
+    "lineage": {
+      "candidate_set_version": "service-candidates.v1",
+      "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+      "owner_map_version": "owner-map.v1",
+      "rca_config_sha256": "9ab0f69048999d06063b2eeb5672dffb59ac894779fc84143f9a226ce25da570"
+    },
+    "name": "base-manual-auto",
+    "parameters": {
+      "artifact_counting": "manual-artifacts.v1",
+      "confirm_votes": 3,
+      "dominant_fraction": 0.5,
+      "lookback_seconds": 60.0,
+      "max_traces": 10,
+      "slow_threshold_ms": 1000.0
+    },
+    "version": "1"
+  },
+  "operation_log": {
+    "N_log_query": 0,
+    "N_metric_query": 2,
+    "N_trace": 3,
+    "artifact_counting": "manual-artifacts.v1",
+    "fallback_dashboard": false,
+    "fallback_metric": null,
+    "steps": [
+      {
+        "index": 1,
+        "kind": "metric_query",
+        "leader_after": null,
+        "ref": "red:error_ratio_by_service"
+      },
+      {
+        "index": 2,
+        "kind": "metric_query",
+        "leader_after": null,
+        "ref": "red:latency_p95_by_service"
+      },
+      {
+        "index": 3,
+        "kind": "trace",
+        "leader_after": "identity",
+        "ref": "1a7833d9b1f15bf947eb59d87ed96311"
+      },
+      {
+        "index": 4,
+        "kind": "trace",
+        "leader_after": "identity",
+        "ref": "c122e5d0a6d683ef36ead2a20a43ab34"
+      },
+      {
+        "index": 5,
+        "kind": "trace",
+        "leader_after": "identity",
+        "ref": "34f474e6b877b1503c723d61a392244f"
+      }
+    ],
+    "votes": {
+      "identity": 3
+    }
+  },
+  "ranking": [
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "identity"
+      },
+      "evidence": [
+        {
+          "kind": "trace",
+          "service": "gateway",
+          "span_id": "6dc44b985a07a0b6",
+          "summary": "gateway-identity POST: error, 5001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "1a7833d9b1f15bf947eb59d87ed96311"
+        },
+        {
+          "kind": "trace",
+          "service": "gateway",
+          "span_id": "ed355ed6ab32e643",
+          "summary": "gateway-identity POST: error, 5001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "c122e5d0a6d683ef36ead2a20a43ab34"
+        },
+        {
+          "kind": "trace",
+          "service": "gateway",
+          "span_id": "fe4dd66fc5be15ef",
+          "summary": "gateway-identity POST: error, 5000 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)",
+          "trace_id": "34f474e6b877b1503c723d61a392244f"
+        }
+      ],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 1,
+      "score": 3.0
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "course"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 2,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 3,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "media-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 4,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 5,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "notification-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 6,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 7,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "scheduler-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 8,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 9,
+      "score": null
+    },
+    {
+      "candidate": {
+        "component": null,
+        "dependency_identity": null,
+        "service": "ai-worker"
+      },
+      "evidence": [],
+      "mechanism": null,
+      "propagation_path": [],
+      "rank": 10,
+      "score": null
+    }
+  ],
+  "rca_result_schema_version": "0",
+  "run_id": "demo-c6-normal-mixed-s41-20261201",
+  "symptom": {
+    "first_seen": "2026-12-01T15:54:15Z",
+    "service": "gateway",
+    "signal": "edge.duration_p95"
+  },
+  "telemetry_quality": null,
+  "verdict": "ranked",
+  "window": {
+    "end": "2026-12-01T15:55:25Z",
+    "start": "2026-12-01T15:53:15Z"
+  }
+}

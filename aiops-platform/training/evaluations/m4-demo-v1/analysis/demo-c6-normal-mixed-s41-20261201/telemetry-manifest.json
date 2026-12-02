@@ -1,0 +1,144 @@
+{
+  "artifact_manifest_version": "telemetry-artifact.v1",
+  "artifact_id": "demo-c6-normal-mixed-s41-20261201--raw--2026-12-01T16:51:14.735554Z",
+  "run_id": "demo-c6-normal-mixed-s41-20261201",
+  "artifact_kind": "raw",
+  "modality": "multimodal",
+  "modality_availability": {
+    "metrics": "available",
+    "traces": "available",
+    "logs": "available"
+  },
+  "telemetry_schema_version": "telemetry.v2",
+  "variant_kind": "full",
+  "source_artifact_id": null,
+  "format": "parquet",
+  "files": {
+    "metrics": {
+      "path": "metrics.parquet",
+      "sha256": "e35395fc87473dedccbef26ce3d8a46b07955eb2453e9d4d1f1939fc7b053b2f",
+      "record_count": 1922216
+    },
+    "traces": {
+      "path": "spans.parquet",
+      "sha256": "6feb6ce7b850974b1f9e8d40593cf77494946db31db8be4700f8df6c098860bd",
+      "record_count": 66602
+    },
+    "logs": {
+      "path": "logs.parquet",
+      "sha256": "2ec20889275101dde0606f48b2a3a5a878edf1d07b1321fc2937122b27b6fd12",
+      "record_count": 24105
+    }
+  },
+  "generated_at": "2026-12-01T16:51:14.735554Z",
+  "query_started_at": "2026-12-01T16:36:42.415707Z",
+  "time_start": "2026-12-01T15:36:17.232000Z",
+  "time_end": "2026-12-01T16:25:41.262000Z",
+  "record_count": 2012923,
+  "source_systems": {
+    "prometheus": "http://127.0.0.1:9090",
+    "tempo": "http://127.0.0.1:3200",
+    "loki": "http://127.0.0.1:3100"
+  },
+  "export_config": {
+    "step_seconds": 5,
+    "exclude_probe_logs": true,
+    "probe_routes": [
+      "/ready",
+      "/health"
+    ],
+    "noise_trace_root_names": [
+      "GET /health",
+      "GET /ready",
+      "scheduler-postgres job.lock-due-cron",
+      "scheduler-postgres run.claim-next",
+      "scheduler-postgres run.fail-exhausted"
+    ],
+    "tempo": {
+      "max_traces": 60000,
+      "fetch_delay_ms": 20,
+      "slice_seconds": 30,
+      "min_slice_seconds": 2,
+      "search_limit": 1000,
+      "include_noise": false,
+      "max_consecutive_errors": 5,
+      "retries": 2,
+      "deferred_pause_seconds": 10.0
+    }
+  },
+  "queries": {
+    "metrics": [
+      "{__name__=\"http_server_request_count_total\"}",
+      "{__name__=\"http_server_request_error_count_total\"}",
+      "{__name__=\"http_server_request_duration_seconds_bucket\"}",
+      "{__name__=\"http_server_request_duration_seconds_sum\"}",
+      "{__name__=\"http_server_request_duration_seconds_count\"}",
+      "{__name__=\"lms_dependency_request_count_total\"}",
+      "{__name__=\"lms_dependency_error_count_total\"}",
+      "{__name__=\"lms_dependency_duration_seconds_bucket\"}",
+      "{__name__=\"lms_dependency_duration_seconds_sum\"}",
+      "{__name__=\"lms_dependency_duration_seconds_count\"}",
+      "{__name__=\"process_cpu_time_seconds_total\"}",
+      "{__name__=\"process_memory_usage_bytes\"}",
+      "{__name__=\"rabbitmq_detailed_queue_messages\"}",
+      "{__name__=\"rabbitmq_detailed_queue_messages_ready\"}",
+      "{__name__=\"rabbitmq_detailed_queue_messages_unacked\"}",
+      "{__name__=\"rabbitmq_detailed_queue_consumers\"}"
+    ],
+    "traces": {
+      "search": "{ }",
+      "fetch": "GET /api/v2/traces/<trace_id>"
+    },
+    "logs": "{service_name=~\".+\"} | http_route !~ \"/ready|/health\""
+  },
+  "stats": {
+    "metrics": {
+      "series_by_family": {
+        "http_server_request_count_total": 94,
+        "http_server_request_error_count_total": 6,
+        "http_server_request_duration_seconds_bucket": 1128,
+        "http_server_request_duration_seconds_sum": 94,
+        "http_server_request_duration_seconds_count": 94,
+        "lms_dependency_request_count_total": 167,
+        "lms_dependency_error_count_total": 4,
+        "lms_dependency_duration_seconds_bucket": 2004,
+        "lms_dependency_duration_seconds_sum": 167,
+        "lms_dependency_duration_seconds_count": 167,
+        "process_cpu_time_seconds_total": 11,
+        "process_memory_usage_bytes": 11,
+        "rabbitmq_detailed_queue_messages": 24,
+        "rabbitmq_detailed_queue_messages_ready": 24,
+        "rabbitmq_detailed_queue_messages_unacked": 24,
+        "rabbitmq_detailed_queue_consumers": 24
+      },
+      "samples": 1922216,
+      "invalid_value_count": 0
+    },
+    "traces": {
+      "search_queries": 99,
+      "candidates": 30579,
+      "noise_excluded": 18781,
+      "selected": 11798,
+      "dropped_by_budget": 0,
+      "search_limit_hit": 0,
+      "fetched": 11798,
+      "not_found": 0,
+      "fetch_errors": 0,
+      "parse_errors": 0,
+      "deferred": 0,
+      "deferred_recovered": 0,
+      "not_attempted": 0,
+      "aborted": false,
+      "error_samples": [],
+      "spans": 66602
+    },
+    "logs": {
+      "entries": 24105,
+      "pages": 5,
+      "probe_logs_excluded": 5775,
+      "same_timestamp_overflow": 0
+    }
+  },
+  "errors": {},
+  "quality_report_id": null
+}

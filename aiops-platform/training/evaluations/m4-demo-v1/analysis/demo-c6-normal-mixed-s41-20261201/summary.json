@@ -1,0 +1,53 @@
+{
+  "run_id": "demo-c6-normal-mixed-s41-20261201",
+  "incidents": [
+    {
+      "incident_id": "inc-599dabcce096f8ca",
+      "detected_at": "2026-12-01T15:55:25Z",
+      "symptom_service": "gateway",
+      "verdict": "ranked",
+      "top3": [
+        {
+          "rank": 1,
+          "service": "identity",
+          "score": 0.8,
+          "mechanism": "dependency_unavailable",
+          "evidence": [
+            "identity im lặng (không còn telemetry) từ 2026-12-01T15:54:30Z",
+            "128 span CLIENT lỗi của gateway (gateway-identity) trong 128 trace; chậm nhất 5003 ms"
+          ]
+        },
+        {
+          "rank": 2,
+          "service": "notification",
+          "score": 0.297258856,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của notification trong cửa sổ đều dưới ngưỡng; lớn nhất edge.duration_p95 tại gateway|gateway-notification (z 1.25)"
+          ]
+        },
+        {
+          "rank": 3,
+          "service": "course",
+          "score": 0.244355895,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của course trong cửa sổ đều dưới ngưỡng; lớn nhất service.latency_p95 tại course (z 0.272)"
+          ]
+        }
+      ],
+      "top1_by_method": {
+        "rca-engine": "identity",
+        "max-anomaly": "identity",
+        "earliest-anomaly": "identity",
+        "static-threshold": "identity",
+        "graph-aware-simple": "identity",
+        "base-manual-auto": "identity",
+        "simplerca": "media",
+        "baro": "ai"
+      }
+    }
+  ],
+  "quality_status": "partial",
+  "unavailable_modalities": []
+}

@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-07_build-one-command-pipeline` |
 | Tuần | `week-18_2026-11-29_to_2026-12-05` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -63,13 +63,13 @@ Theo [plan v0.4](../../plan-v0.4-24-weeks.md) tuần 18 (phần Integration/Plat
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#131](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/131).
-- Kết quả review: Chờ review. Đã review bằng agent riêng; 4 must-fix (exception bị nuốt ở bước nhận mã 1, manifest không ghi ở nhiều nhánh lỗi, test không có incident, nhánh mới của `base-manual-auto` chạy cả trên artifact đầy đủ) và 8 should-fix đã sửa trong `6934db9` (xem mô tả PR).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review bằng agent riêng; 4 must-fix (exception bị nuốt ở bước nhận mã 1, manifest không ghi ở nhiều nhánh lỗi, test không có incident, nhánh mới của `base-manual-auto` chạy cả trên artifact đầy đủ) và 8 should-fix đã sửa trong `6934db9` (xem mô tả PR). CI GitHub đạt trước khi merge. PR #131 được Bách (người phụ trách) merge ngày 01/12/2026 (merge commit `f87f392`) trước khi finalization; card chuyển `Hoàn thành` bằng commit ghi nhận hậu kiểm trên nhánh task-08.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 01/12/2026 — lệnh `aiops-training analyze` xong:
+- Cập nhật gần nhất: 01/12/2026 — đã merge PR #131 (`f87f392`); ghi nhận hậu kiểm, chuyển Hoàn thành. Trước đó cùng ngày — lệnh `aiops-training analyze` xong:
   - Bằng chứng DoD: pilot C3 (bản sao) chạy một lệnh kèm 7 baseline đã freeze trong khoảng 70 s, exit 0, `pipeline-manifest.json` có sha256 mọi file; so với chạy từng lệnh riêng lẻ bằng code `main` trước task: feature, bảng z, anomalies, incident và ranking/evidence/verdict của 8 phương pháp giống hệt (chỉ khác sha256 của file có thời điểm sinh). 6 biến thể suy giảm của pilot C3 chạy hết kèm baseline. Test: `tests/test_pipeline.py` (14), `tests/test_missing_modality.py` (12).
   - Phần sửa consumer không đổi kết quả trên artifact đầy đủ: chạy lại 8 tổ hợp đã freeze (`rca-e2.v1` + `rca-engine.v1`) trên 6 run validation bằng code của task, 64/64 prediction trùng từng byte với bản đã commit.
 - Ghi chú/tồn đọng:

@@ -1,0 +1,53 @@
+{
+  "run_id": "demo-c4-normal-mixed-s41-20261201",
+  "incidents": [
+    {
+      "incident_id": "inc-d80fed24ddcd16d3",
+      "detected_at": "2026-12-01T14:38:10Z",
+      "symptom_service": "gateway",
+      "verdict": "ranked",
+      "top3": [
+        {
+          "rank": 1,
+          "service": "media",
+          "score": 0.946927695,
+          "mechanism": "dependency_latency",
+          "evidence": [
+            "service.latency_p95 tại media: 2.225 (z 220), bắt đầu 2026-12-01T14:36:45Z",
+            "7 span CLIENT chậm của gateway (gateway-media) trong 7 trace; chậm nhất 1911 ms"
+          ]
+        },
+        {
+          "rank": 2,
+          "service": "media-worker",
+          "score": 0.488729501,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của media-worker trong cửa sổ đều dưới ngưỡng; lớn nhất service.trace_error_rate tại media-worker (z 0)"
+          ]
+        },
+        {
+          "rank": 3,
+          "service": "ai-worker",
+          "score": 0.336741778,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của ai-worker trong cửa sổ đều dưới ngưỡng; lớn nhất service.log_error_rate tại ai-worker (z 0)"
+          ]
+        }
+      ],
+      "top1_by_method": {
+        "rca-engine": "media",
+        "max-anomaly": "media",
+        "earliest-anomaly": "media",
+        "static-threshold": "media",
+        "graph-aware-simple": "media",
+        "base-manual-auto": "media",
+        "simplerca": "media",
+        "baro": "media-worker"
+      }
+    }
+  ],
+  "quality_status": "pass",
+  "unavailable_modalities": []
+}

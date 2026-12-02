@@ -1,0 +1,10 @@
+{
+  "results": [
+    {
+      "incident_id": "inc-55ea9908815df57d",
+      "run_id": "demo-c2-normal-mixed-s41-20261201",
+      "created_at": "2026-12-01T12:55:05.897267Z",
+      "sha256": "c978c2e71e730a23748d8400d947247b195d56ea15159d7d20a0e3b6e5b1b385"
+    }
+  ]
+}
