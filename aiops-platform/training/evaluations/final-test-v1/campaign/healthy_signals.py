@@ -1,15 +1,16 @@
-"""Tín hiệu cho tiêu chí khỏe (workload-design-v1 mục 8.4) của run khỏe test, lấy từ export telemetry.
+"""Tín hiệu cho tiêu chí khỏe (workload-design-v1 mục 8.4) của run khỏe test, lấy từ export.
 
-Campaign task-05 không lấy mẫu `docker stats` và Prometheus của mỗi run bị xóa khi run sau reset stack
-(`down --volumes`), nên `health-check.mjs` không chạy được. Script này dựng lại từ `metrics.parquet`:
+Campaign task-05 không lấy mẫu `docker stats`, và Prometheus của mỗi run bị xóa khi run sau
+reset stack (`down --volumes`), nên `health-check.mjs` không chạy được. Script này dựng lại
+từ `metrics.parquet`:
 
-- p95 Gateway theo cửa sổ 60 s: như `GATEWAY_P95_QUERY` của `health-check.mjs`
-  (`histogram_quantile(0.95, sum by (le) (increase(bucket{service_name="gateway"}[60s])))`, bước 60 s
-  từ `workload_start` + 60 s), `increase` lấy hiệu mẫu cuối ≤ t và mẫu cuối ≤ t − 60 s của từng chuỗi,
-  không ngoại suy như Prometheus;
-- CPU từng service LMS (% một core) từ `process_cpu_time_seconds_total`, theo cửa sổ 60 s trượt từng
-  mẫu, kèm khoảng dài nhất liên tục > 80%;
-- restart: bộ đếm `process_cpu_time_seconds_total` của một instance giảm, hoặc instance mới xuất hiện.
+- p95 Gateway theo cửa sổ 60 s, như `GATEWAY_P95_QUERY` của `health-check.mjs`
+  (`histogram_quantile(0.95, sum by (le) (increase(bucket{service_name="gateway"}[60s])))`,
+  bước 60 s từ `workload_start` + 60 s). `increase` lấy hiệu của mẫu cuối ≤ t và mẫu cuối
+  ≤ t − 60 s của từng chuỗi, không ngoại suy như Prometheus;
+- CPU từng service LMS (% một core) từ `process_cpu_time_seconds_total`, cửa sổ 60 s trượt
+  theo từng mẫu, kèm khoảng dài nhất liên tục > 80%;
+- restart: bộ đếm `process_cpu_time_seconds_total` của một instance giảm.
 
   uv run --frozen --project <training> python healthy_signals.py <thư mục run> > signals.json
 """
@@ -42,7 +43,10 @@ def gateway_p95(metrics: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -
         & (metrics.service_name == "gateway")
     ]
     key = ["service_instance_id", "http_method", "http_route_template", "http_status_class", "le"]
-    series = {k: g.set_index("timestamp")["value"].sort_index() for k, g in rows.groupby(key, dropna=False)}
+    series = {
+        k: g.set_index("timestamp")["value"].sort_index()
+        for k, g in rows.groupby(key, dropna=False)
+    }
     out: list[list[float]] = []
     t = start + pd.Timedelta(WINDOW_S, unit="s")
     while t <= end:
@@ -85,7 +89,9 @@ def cpu_and_restarts(metrics: pd.DataFrame, start: pd.Timestamp, end: pd.Timesta
     rows = metrics[metrics.metric_name == "process_cpu_time_seconds_total"]
     services: dict[str, dict] = {}
     restarts: list[str] = []
-    for (service, instance), g in rows.groupby(["service_name", "service_instance_id"], dropna=False):
+    for (service, instance), g in rows.groupby(
+        ["service_name", "service_instance_id"], dropna=False
+    ):
         s = g.set_index("timestamp")["value"].sort_index()
         s = s[~s.index.duplicated(keep="last")]
         if (s.diff().dropna() < 0).any():
@@ -107,7 +113,9 @@ def cpu_and_restarts(metrics: pd.DataFrame, start: pd.Timestamp, end: pd.Timesta
                 longest_s = max(longest_s, (t - over_since).total_seconds() + span)
             else:
                 over_since = None
-        entry = services.setdefault(str(service), {"instances": 0, "cpu_max_perc_60s": 0.0, "cpu_over_80_longest_s": 0.0})
+        entry = services.setdefault(
+            str(service), {"instances": 0, "cpu_max_perc_60s": 0.0, "cpu_over_80_longest_s": 0.0}
+        )
         entry["instances"] += 1
         entry["cpu_max_perc_60s"] = round(max(entry["cpu_max_perc_60s"], best), 2)
         entry["cpu_over_80_longest_s"] = max(entry["cpu_over_80_longest_s"], longest_s)
@@ -120,8 +128,17 @@ def main(run_dir: str) -> None:
     start, end = _ts(summary["workload_start"]), _ts(summary["workload_end"])
     metrics = pd.read_parquet(
         root / "telemetry" / "metrics.parquet",
-        columns=["timestamp", "metric_name", "service_name", "service_instance_id", "http_method",
-                 "http_route_template", "http_status_class", "le", "value"],
+        columns=[
+            "timestamp",
+            "metric_name",
+            "service_name",
+            "service_instance_id",
+            "http_method",
+            "http_route_template",
+            "http_status_class",
+            "le",
+            "value",
+        ],
     )
     json.dump(
         {
