@@ -6,6 +6,8 @@
 >
 > **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch). Mức 1 đã cài (PR #76); mức 2+ làm ở tuần 14 của plan.
 
+> **Cập nhật 03/12/2026:** phần này đã được làm thật ở tuần 14–15, xem [`../12-week-13-15-semi-real-workload.md`](../12-week-13-15-semi-real-workload.md). Khác với file này: ánh xạ chính thức **95,2%**; giờ bắt đầu phiên lấy **đúng giờ thật của log** (độ phân giải 30 giây), không dùng Poisson; bán thực đạt 6/7 tiêu chí v1 (mức 2 thuần 1/7, mức 1 0/7); thêm **tiêu chí v2** đăng ký trước (so với dao động tự nhiên giữa các nhóm ngày thật), 10/10 run train/validation đạt v2 và 0/10 đạt v1, nên được viết "giống thật theo v2" kèm giới hạn.
+
 ---
 
 ## 1. Vấn đề: "dữ liệu do chính nhóm bịa ra"

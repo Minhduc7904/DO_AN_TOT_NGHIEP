@@ -13,7 +13,7 @@
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
 >
-> **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch), sau ADR-007, plan v0.4 và 5 PR của tuần 13 (#75–#79, chưa merge).
+> **Trạng thái tại:** viết ngày 17/11/2026 (tuần 16 theo lịch); **cập nhật 03/12/2026**: các PR tuần 13 đã merge (task-05 qua #81 thay #79), tuần 14 → tuần 19 (task 1–4, 7) đã xong, xem mục 5.8 và mục 6. Tổng kết tiến độ chi tiết: [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md).
 
 ---
 
@@ -111,14 +111,14 @@ Gate R có 6 điều kiện. Trạng thái ngày 17/11/2026, sau khi PR #73 và 
 | 2 | LMS đóng băng trên `main` | ✅ |
 | 3 | Regression, Postman, smoke đạt trên stack sạch; CI xanh | ✅ chạy ở máy đều đạt; CI trên GitHub tạm không chạy được vì tài khoản chủ repo bị khóa do vấn đề thanh toán |
 | 4 | Telemetry đủ cho RCA, `operation_name` không chứa ID, lỗi publish RabbitMQ đúng identity | ✅ (sửa ngày 17/11/2026) |
-| 5 | **Bách tự dựng stack từ máy sạch và giải thích được W1–W7** | ⏳ **Bách làm sau**, theo [`06-stack-and-workflows-guide.md`](06-stack-and-workflows-guide.md); phải xong và có bằng chứng trước khi đóng tuần 13 |
+| 5 | **Bách tự dựng stack từ máy sạch và giải thích được W1–W7** | ⏳ **Bách làm sau**, theo [`06-stack-and-workflows-guide.md`](06-stack-and-workflows-guide.md). Cập nhật 03/12/2026: **vẫn mở**; ngoại lệ được gia hạn qua từng tuần 13–19 vì điều kiện này kiểm hiểu biết của người làm, không đổi testbed, nên không chặn freeze hay campaign. Lần chạy checklist môi trường sạch ở tuần 18 do agent làm nên không tính |
 | 6 | Issue cũ (#44, #50) và board refactor đã đóng | ✅ |
 
 **Ngoại lệ:** Gate R là cổng cứng, nhưng Bách đã quyết định (sau khi được cảnh báo) bắt đầu tuần 13 khi còn thiếu điều kiện 5. Lý do: điều kiện 5 kiểm chứng hiểu biết của người làm, không thay đổi testbed; LMS đã đóng băng. Ngoại lệ ghi ở [tổng quan tuần 13](../plan/weekly/week-13_2026-10-25_to_2026-10-31/weekly-overview.md); Gate R không bị cắt.
 
 ### 5.5. Tuần 13 đã làm gì (từ 17/11/2026)
 
-Tuần 13 của plan được lập và làm từ 17/11/2026 (tuần 16 theo lịch). Mọi task do Bách làm; 5 PR **đang mở, chưa merge** (thứ tự merge dự kiến #78 → #75 → #76 → #77 → #79 → PR task-06):
+Tuần 13 của plan được lập và làm từ 17/11/2026 (tuần 16 theo lịch). Mọi task do Bách làm. Lúc viết, 5 PR còn mở; **cập nhật**: cả 6 task đã merge ngày 17/11/2026 theo thứ tự #78 → #75 → #76 → #77 → **#81** → #80 (task-05 vào `main` qua #81 vì #79 bị merge nhầm vào nhánh task-04):
 
 | Task | PR | Làm gì | Kết quả đã đo (17/11/2026) |
 | --- | --- | --- | --- |
@@ -170,7 +170,22 @@ Plan v0.4 (17/11/2026) giữ **khung 24 tuần, Gate R, mốc M3–M6 và tuần
 
 Phương án nén lịch (plan v0.4 mục 9) cũng đổi thứ tự cắt, xem mục 6.
 
+### 5.8. Từ 18/11 tới 02/12/2026: tuần 14 → tuần 19 đã làm gì (cập nhật 03/12/2026)
+
+Sau tuần 13, Bách làm liền các tuần tiếp theo của plan, mỗi tuần một bảng task, mỗi task một PR được agent riêng review rồi merge theo ngoại lệ của giai đoạn tự bắt kịp. Ba quyết định lớn trong giai đoạn này: **không nén lịch** (19/11: MVP làm đầy đủ, giữ `R = 5`), **E7 ra khỏi kế hoạch** (19/11: không có người tham gia hợp lệ), và **bộ test mới có lỗi trùng cao điểm** (25/11).
+
+| Tuần plan | Ngày làm | Ý chính | Chi tiết |
+| --- | --- | --- | --- |
+| 14 | 18–19/11 | Log Moodle → phiên học (ánh xạ 95,2%); k6 phát lại phiên học viên thật (mức 2+), mức 2 cho giảng viên/admin/job; 2 profile khỏe; kiểm chứng độ thực v1 (bán thực 6/7 tiêu chí); fault manifest; `RunGroundTruth`; feature v0 | [`12`](12-week-13-15-semi-real-workload.md), [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+| 15 | 19–25/11 | Runner một lệnh; điểm gãy tải ≥ 5,6 phiên/giây; pilot 4 case (C6 yên lặng thật 10–20 giây; C3 job vẫn hoàn tất; C4 bỏ chuỗi job dọn); dataset v0; feature v1 chống lộ đề; độ thực v2 (10/10 run đạt); **Gate M3 đạt** | [`12`](12-week-13-15-semi-real-workload.md), [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+| 16 | 25/11 | 4 detector, cửa sổ 30 giây, vòng đời incident, bộ chấm phát hiện; chọn `fused` trên validation (cả 4 detector bắt 4/4 lỗi) | [`14`](14-week-16-anomaly-detection.md) |
+| 17 | 30/11–01/12 | Đồ thị phụ thuộc động; bộ chấm RCA; 7 baseline gồm `base-manual-auto`, SimpleRCA, BARO; chọn baseline trên validation (`base-manual-auto` 4/4) | [`15`](15-week-17-graph-and-rca-baselines.md) |
+| 18 | 01–02/12 | Engine 5 thành phần điểm; bằng chứng; chọn engine (4/4); 6 biến thể suy giảm cho E3; pipeline một lệnh; **Gate M4 đạt** (demo 4 run mới) | [`16`](16-week-18-rca-engine-and-m4.md) |
+| 19 | 02/12 | Code chấm E3/E5; soát P = 0 ở C6; `dataset-v1` 22 run + export trace v2; runner tự kiểm trace; **niêm phong và đăng ký trước** (`599f9a0`); campaign test bắt đầu | [`17`](17-week-19-freeze-and-preregistration.md) |
+
 ## 6. Lộ trình từ đây tới cuối kỳ
+
+> **Cập nhật 03/12/2026:** bảng dưới là lịch canonical viết ngày 17/11; các tuần 13–19 trong bảng nay đã làm (xem mục 5.8). Những dòng nhắc "chốt người tham gia E7" và "E7 (Target)" không còn hiệu lực (E7 không áp dụng). Phương án nén lịch **không áp dụng** (quyết định 19/11/2026).
 
 Tuần 1 bắt đầu ngày 02/08/2026. Bảng dưới ghép **số tuần trong plan** với **ngày theo lịch**:
 
@@ -189,7 +204,9 @@ Tuần 1 bắt đầu ngày 02/08/2026. Bảng dưới ghép **số tuần trong
 | 23 | 03/01 – 09/01 | Bàn giao cuối | **M6** |
 | 24 | 10/01 – 16/01 | Dự phòng | |
 
-**Vị trí hiện tại:** theo lịch đang là **tuần 16**, công việc vừa xong phần **tuần 13 của plan** (PR chưa merge) và Gate R còn điều kiện 5. Việc đang chậm khoảng 3–4 tuần: còn 8 tuần lịch (tuần 17–24) cho khối lượng tuần 13–23 của plan. Nhóm giữ mốc 24 tuần và **làm bù**. Nếu không kịp, plan v0.4 mục 9 có "phương án nén lịch", cắt theo thứ tự và dừng ngay khi đủ:
+**Vị trí hiện tại (cập nhật 03/12/2026):** theo lịch đang là tuần 18; công việc đã **đuổi kịp và vượt**: phần code và tài liệu của tuần 19 (task 1–4, 7) đã merge ngày 02/12, campaign test 22 run đang chạy (task-05), tiếp theo là task-06 rồi tuần 20 phân tích. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt.
+
+*Đoạn viết ngày 17/11/2026, giữ để hiểu bối cảnh:* theo lịch lúc đó là **tuần 16**, công việc vừa xong phần **tuần 13 của plan** (PR chưa merge) và Gate R còn điều kiện 5. Việc đang chậm khoảng 3–4 tuần: còn 8 tuần lịch (tuần 17–24) cho khối lượng tuần 13–23 của plan. Nhóm giữ mốc 24 tuần và **làm bù**. Nếu không kịp, plan v0.4 mục 9 có "phương án nén lịch", cắt theo thứ tự và dừng ngay khi đủ:
 
 1. bỏ Stretch (mức 3 offline) và toàn bộ Target, theo thứ tự E7 → E6 → biến thể case → C1/C5/C7;
 2. gộp tuần 14 và 15 (mức 2+ chỉ cho W3, mức 2 tối thiểu cho W2/W5);
@@ -227,7 +244,8 @@ Kèm theo: bảng chính so với **baseline mạnh đã công bố** SimpleRCA 
 - ADR-007: học viên dùng phiên thật từ log Moodle (mức 2+), kiểm chứng bằng hold-out; bằng chứng E1–E8 với baseline đã công bố SimpleRCA, BARO; không hứa "AI thắng mọi case"; đăng ký trước ở tuần 19.
 - Plan v0.4 thay v0.3: giữ khung 24 tuần, Gate R, M3–M6; đổi nội dung tuần 13–21.
 - Gate R đạt 5/6, còn điều kiện 5 (Bách tự dựng stack và giải thích W1–W7), làm sau theo ngoại lệ đã ghi.
-- Theo lịch đang tuần 16 nhưng công việc mới xong tuần 13 của plan: phải làm bù, có phương án nén lịch (plan v0.4 mục 9).
+- (17/11) Theo lịch đang tuần 16 nhưng công việc mới xong tuần 13 của plan: phải làm bù, có phương án nén lịch (plan v0.4 mục 9).
+- **(Cập nhật 03/12)** Đã làm xong tuần 14 → tuần 19 (task 1–4, 7) của plan; Gate M3, Gate M4 đạt; niêm phong và đăng ký trước ngày 02/12 (`599f9a0`); campaign test 22 run đang chạy. Không nén lịch; E7 không áp dụng. Xem [`18`](18-progress-summary-to-week-19.md).
 
 ## Câu hỏi tự kiểm tra
 

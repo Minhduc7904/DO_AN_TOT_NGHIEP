@@ -4,6 +4,8 @@
 >
 > **Quyết định chính thức:** [ADR-007](../../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md); kế hoạch: [plan-v0.4](../../plan/plan-v0.4-24-weeks.md); danh mục tài liệu chuẩn: [literature-matrix-v1](../../plan/literature-matrix-v1.md). Khi ghi chú ở đây khác tài liệu gốc thì tài liệu gốc đúng.
 
+> **Cập nhật 03/12/2026:** từ 02/12/2026 cách chấm final test đã được **niêm phong và đăng ký trước** ([`../../architecture/final-test-preregistration-v1.md`](../../architecture/final-test-preregistration-v1.md); giải thích dễ hiểu ở [`../17-week-19-freeze-and-preregistration.md`](../17-week-19-freeze-and-preregistration.md)). Những thay đổi chính so với các file trong thư mục này: E7 (thử nghiệm người) **không áp dụng**; E1 và E4 **chỉ mô tả**, không kiểm định; **E3 là giả thuyết chính** (engine hơn `base-manual-auto` khi chỉ còn 10% trace hoặc mất trace); E2 kiểm định họ 4 baseline (ngưỡng tĩnh, Max anomaly, SimpleRCA, BARO), `base-manual-auto` trên dữ liệu đầy đủ chỉ mô tả. Số liệu workload thật: [`../12-week-13-15-semi-real-workload.md`](../12-week-13-15-semi-real-workload.md); số validation/demo: [`../18-progress-summary-to-week-19.md`](../18-progress-summary-to-week-19.md). Chưa có kết quả test.
+
 ## Đọc theo thứ tự
 
 | # | File | Đọc để biết |

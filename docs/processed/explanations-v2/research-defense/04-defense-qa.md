@@ -6,6 +6,8 @@
 >
 > **Trạng thái tại:** 17/11/2026.
 
+> **Cập nhật 03/12/2026:** từ 02/12/2026 cách chấm final test đã được **niêm phong và đăng ký trước** ([`../../architecture/final-test-preregistration-v1.md`](../../architecture/final-test-preregistration-v1.md); giải thích dễ hiểu ở [`../17-week-19-freeze-and-preregistration.md`](../17-week-19-freeze-and-preregistration.md)). Các chỗ "[số liệu]" dưới đây vẫn chờ kết quả test (tuần 20). Câu 7 (người thật): E7 **không áp dụng**, trả lời theo hướng "giới hạn, bù một phần bằng E4". Câu 8: tỉ lệ ánh xạ 95,2% đã đúng. Câu 9: số kiểm chứng độ thực đã có (bán thực 6/7 tiêu chí v1; 10/10 run đạt v2). Câu dễ gặp thêm cho buổi báo cáo tiến độ: xem [`../18-progress-summary-to-week-19.md`](../18-progress-summary-to-week-19.md) mục 12.
+
 ---
 
 ## A. Về đóng góp của AI/RCA

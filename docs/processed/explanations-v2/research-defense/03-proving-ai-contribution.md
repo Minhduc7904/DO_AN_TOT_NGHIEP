@@ -6,6 +6,8 @@
 >
 > **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch). Chưa có kết quả nào: đây là thiết kế phép đo.
 
+> **Cập nhật 03/12/2026:** từ 02/12/2026 cách chấm final test đã được **niêm phong và đăng ký trước** ([`../../architecture/final-test-preregistration-v1.md`](../../architecture/final-test-preregistration-v1.md); giải thích dễ hiểu ở [`../17-week-19-freeze-and-preregistration.md`](../17-week-19-freeze-and-preregistration.md)). Khác với file này: E1 **chỉ mô tả** (trên validation cả 4 detector đều bắt 4/4, có thể không tách được `fused` với ngưỡng tĩnh); **E3 là giả thuyết chính có hướng**, chỉ ở 2 điều kiện (`rq4-trace-keep10`, `rq4-drop-t`) và chỉ so engine với `base-manual-auto`, cần ít nhất 7 cặp bất đồng cùng chiều; chạy thử trên một run pilot C2 cho thấy `base-manual-auto` **không sụp** ở C2 (lùi về dashboard độ trễ) nên lợi thế nếu có phải đến từ C3, C4, C6; E4 chỉ mô tả; E7 không áp dụng; bootstrap 10.000 lần theo run, phân tầng theo case; McNemar exact **hai phía**, hiệu chỉnh Holm theo họ; p ≥ 0,05 thì viết "không đủ bằng chứng", **cấm** viết "ngang". Validation và demo: engine 4/4, `base-manual-auto` 4/4, SimpleRCA 3/4 và 2/4, BARO 2/4 và 1/4.
+
 ---
 
 ## 1. Điều nghiên cứu nói: đừng hứa "AI thắng mọi case"
