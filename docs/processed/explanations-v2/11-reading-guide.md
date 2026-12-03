@@ -6,7 +6,7 @@
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
 >
-> **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch).
+> **Trạng thái tại:** viết 17/11/2026; **cập nhật 03/12/2026** (thêm tài liệu gốc của tuần 14–19 ở mục 2.4, thêm bước đọc phần B ở mục 3, thêm bậc "bản đăng ký trước + freeze manifest" ở mục 1).
 
 ---
 
@@ -16,6 +16,7 @@
 
 ```text
 1. Code đang chạy trên `main` + kết quả test thật           ← sự thật cuối cùng về hành vi
+1b. Bản đăng ký trước + freeze manifest (02/12/2026)        ← đã khóa: cách chấm final test, không sửa được nữa
 2. ADR-007 + ADR-006 (17/11/2026)                           ← quyết định mới nhất: workload bán thực, E1–E8; thu gọn phạm vi
 3. plan-v0.4                                                ← ai làm gì, khi nào
 4. ADR-001 → ADR-005                                        ← quyết định kiến trúc testbed v2
@@ -70,6 +71,17 @@ Mẹo: thấy banner **"Cập nhật 17/11/2026 (ADR-006)"** ở đầu một fi
 | [`../architecture/workload-design-v1.md`](../architecture/workload-design-v1.md) | Thiết kế workload mức 1, 2, 2+, 3 offline (PR #78) |
 | [`../architecture/telemetry-data-dictionary-v2.md`](../architecture/telemetry-data-dictionary-v2.md) | Cột của artifact export, schema chuẩn hóa v2, data-quality report (PR #79) |
 | [`research-defense/`](research-defense/README.md) | Giải thích dễ hiểu phần nghiên cứu cho phản biện, kèm PDF |
+| [`../architecture/workload-realism-report-v1.md`](../architecture/workload-realism-report-v1.md), [`workload-realism-criteria-v2.md`](../architecture/workload-realism-criteria-v2.md) | Kiểm chứng độ thực của workload (v1 so hold-out; tiêu chí v2 đăng ký trước) — tuần 14–15 |
+| [`../architecture/fault-pilot-report-v1.md`](../architecture/fault-pilot-report-v1.md) | Pilot 4 case MVP: cấu hình lỗi đã chốt, triệu chứng và độ trễ đo thật — tuần 15 |
+| [`../architecture/dataset-v0.md`](../architecture/dataset-v0.md) | Dataset v0: các run train/validation, luật chia ngày log, run không giữ slot — tuần 15 |
+| [`../architecture/detection-validation-report-v1.md`](../architecture/detection-validation-report-v1.md) | Chọn detector và luật incident trên validation (E1 sơ bộ) — tuần 16 |
+| [`../architecture/rca-baseline-validation-report-v1.md`](../architecture/rca-baseline-validation-report-v1.md) | Chọn cấu hình 7 baseline RCA trên validation — tuần 17 |
+| [`../architecture/rca-engine-validation-report-v1.md`](../architecture/rca-engine-validation-report-v1.md) | Chọn cấu hình engine trên validation, so với baseline — tuần 18 |
+| [`../architecture/rca-mvp-pilot-report-v1.md`](../architecture/rca-mvp-pilot-report-v1.md), [`../guides/m4-clean-environment-checklist-v1.md`](../guides/m4-clean-environment-checklist-v1.md) | Demo Gate M4 trên 4 run mới từ môi trường sạch — tuần 18 |
+| [`../architecture/dataset-v1.md`](../architecture/dataset-v1.md) | Bộ đề final test 22 run, export trace v2 — tuần 19 |
+| [`../architecture/final-test-preregistration-v1.md`](../architecture/final-test-preregistration-v1.md) | **Bản đăng ký trước** (đã khóa): giả thuyết E1–E5, cấu hình, phép kiểm, tiêu chí, 15 điểm công bố trước — tuần 19 |
+| [`../../../aiops-platform/experiments/freeze/`](../../../aiops-platform/experiments/freeze/) | Freeze manifest máy đọc, script kiểm, thủ tục phân tích `final-analysis.sh` — tuần 19 |
+| [`../../../aiops-platform/experiments/README.md`](../../../aiops-platform/experiments/README.md), [`../../../aiops-platform/training/README.md`](../../../aiops-platform/training/README.md), [`../../../aiops-platform/load/README.md`](../../../aiops-platform/load/README.md), [`../../../aiops-platform/faults/README.md`](../../../aiops-platform/faults/README.md) | Cách chạy runner, pipeline phân tích, workload, lớp gây lỗi |
 
 ### 2.5. Nhóm hướng dẫn vận hành
 
@@ -97,6 +109,13 @@ Mỗi bước: đọc **ghi chú giải thích** (folder này) trước cho dễ
 | 7 | [`07-experiment-concepts.md`](07-experiment-concepts.md) | telemetry schema v1, evaluation protocol v1 | Hiểu "kỳ thi" của engine |
 | 8 | [`09-cases-and-workload.md`](09-cases-and-workload.md) | catalogue case, ADR-007, plan v0.4 tuần 13–15 | Chuẩn bị việc tuần 13–15 |
 | 9 | [`08-ai-rca-design.md`](08-ai-rca-design.md) | analysis blueprint v1, research questions v2 | Chuẩn bị việc tuần 16–21, bảo vệ |
+| 10 | [`12-week-13-15-semi-real-workload.md`](12-week-13-15-semi-real-workload.md) | workload-design-v1, workload-realism-report-v1, criteria v2 | Workload bán thực đã làm |
+| 11 | [`13-week-14-15-faults-runner-pilot-dataset.md`](13-week-14-15-faults-runner-pilot-dataset.md) | fault-pilot-report-v1, dataset-v0, protocol mục 6.1 | Lỗi, runner, pilot, dataset |
+| 12 | [`14-week-16-anomaly-detection.md`](14-week-16-anomaly-detection.md) | detection-validation-report-v1 | Phát hiện bất thường |
+| 13 | [`15-week-17-graph-and-rca-baselines.md`](15-week-17-graph-and-rca-baselines.md) | rca-baseline-validation-report-v1 | Graph và baseline |
+| 14 | [`16-week-18-rca-engine-and-m4.md`](16-week-18-rca-engine-and-m4.md) | rca-engine-validation-report-v1, rca-mvp-pilot-report-v1 | Engine và M4 |
+| 15 | [`17-week-19-freeze-and-preregistration.md`](17-week-19-freeze-and-preregistration.md) | final-test-preregistration-v1, dataset-v1, freeze manifest | Niêm phong, đăng ký trước |
+| 16 | [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md) | các tổng quan tuần 13–19 | Báo cáo tiến độ |
 | — | [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md) | | Tra tên khi đọc trace/metric |
 
 Bước 8 đứng trước bước 9 vì workload và case là việc phải làm ngay sau Gate R.
@@ -132,7 +151,7 @@ Folder cũ viết cho testbed **v1**. Một phần còn đúng vì là khái ni�
 ## Tóm tắt
 
 - Thứ tự tin cậy: code + test thật > ADR-007, ADR-006 > plan v0.4 > ADR-001→005 > tài liệu kiến trúc > ghi chú giải thích.
-- Tài liệu hiện hành: các file `-v2` cho testbed; `analysis-anomaly-rca-blueprint-v1`, `evaluation-protocol-v1`, `telemetry-and-ground-truth-schema-v1` cho AI/RCA; `plan-v0.3` cho lịch.
+- Tài liệu hiện hành: các file `-v2` cho testbed; `analysis-anomaly-rca-blueprint-v1`, `evaluation-protocol-v1`, `telemetry-and-ground-truth-schema-v1` cho AI/RCA; `plan-v0.4` cho lịch; từ 02/12/2026 thêm `final-test-preregistration-v1` và freeze manifest (đã khóa) cho final test; các báo cáo pilot/validation của tuần 15–18 cho số đo.
 - Bỏ qua: blueprint có dấu gạch dưới (v1), các bản `-v0`/`-v1` khi đã có `-v2`, plan v0.1/v0.2 (trừ tuần 1–10), hồ sơ tuần cũ.
 - Đọc ghi chú trong folder này trước, mở tài liệu gốc khi cần số liệu chính xác.
 

@@ -14,6 +14,20 @@
 >
 > **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch)
 
+> **Cập nhật 03/12/2026, đọc trước khi đọc tiếp.** File này kể các case và workload **theo thiết kế** lúc chưa có code. Từ tuần 14 tới tuần 15 của plan, cả 4 case MVP đã chạy pilot và workload đã làm xong, nên nhiều mô tả bên dưới đã đổi. Mục 0 ("chưa có dòng code nào") không còn đúng. Bảng tóm tắt:
+>
+> | Mục | Ghi ở file này (17/11) | Thực tế sau pilot và workload thật | Đọc ở |
+> | --- | --- | --- | --- |
+> | 2.1 C2 | Proxy chưa có; chưa chạy | Trễ 200 ms ở `course` → PostgreSQL; lộ sau khoảng 10 giây; trùng cao điểm `healthy-spike` thì **cạn pool**, 75–81% request lỗi 504 | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 2.2 C3 | Kết cục `FAILED` hoặc `WORKER_INTERRUPTED` chờ pilot | Stub trễ 30 ± 5 giây trong 900 giây; job vẫn **hoàn tất** (dưới timeout 240 giây); triệu chứng chỉ lộ khi có job AI đến (275–305 giây) | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 2.3 C4 | Chuỗi media `PENDING` → job dọn xóa tệp (`UPLOAD_ABANDONED`) | Bỏ chuỗi job dọn khỏi mô tả case; trễ 300 ms ở `media` → MinIO; triệu chứng ngoài đường request là `media-worker` tạo thumbnail chậm (100–155 giây) | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 2.4 C6 | Khoảng yên lặng 70–74 giây | **10–20 giây** ở tải thường (1,2–10 giây khi trùng cao điểm); nhánh worker mất token chưa xác nhận | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 2 (chung) | `base-manual-auto` chưa viết; C4 dự đoán khó cho baseline | Đã cài; trên validation và demo đúng **4/4**, kể cả C4 | [`15`](15-week-17-graph-and-rca-baselines.md) |
+> | 4.4 | Học viên dùng mức 2; tham số "chưa chốt" | Học viên dùng **mức 2+** (phát lại phiên thật); mức 2 chỉ cho giảng viên/admin/job lịch, tham số đã chốt có nguồn | [`12`](12-week-13-15-semi-real-workload.md) |
+> | 4.4–4.6 | Nhịp tải nén 30–60 phút, kiểm theo "phân phối mục tiêu" | Một run 48 phút (2.880 giây); học viên dùng đúng giờ thật của log; kiểm chứng bằng **hold-out** và tiêu chí v1/v2 | [`12`](12-week-13-15-semi-real-workload.md) |
+> | 4.5 | Hai profile khỏe theo plan v0.3; ba profile đối chứng chưa chốt | `normal-mixed@v1`, `healthy-spike@v1` đã đóng băng; không thêm profile đối chứng | [`12`](12-week-13-15-semi-real-workload.md) |
+> | 6 | Lịch tuần 13–15 chia A (Đức)/B (Bách); nén lịch có thể bỏ C3 | Bách làm hết theo ngoại lệ; không nén lịch; C3 giữ; Gate M3 đạt | [`13`](13-week-14-15-faults-runner-pilot-dataset.md), [`18`](18-progress-summary-to-week-19.md) |
+
 Khái niệm nền (service, worker, queue, command, outbox, timeout, retry, circuit breaker, token, JWKS, service token, trace, span, metric, log, k6) ở [khái niệm nền](02-basic-concepts.md). Các khái niệm thực nghiệm (run, ground truth, validation/test, campaign) ở [khái niệm thực nghiệm](07-experiment-concepts.md). Lịch sử vì sao có các case này ở [đợt tái cấu trúc](03-refactor-v1-to-v2.md).
 
 ---

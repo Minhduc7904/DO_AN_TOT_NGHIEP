@@ -19,9 +19,28 @@
 >
 > Trạng thái tại: 17/11/2026 (tuần 16 theo lịch), sau ADR-007, plan v0.4 và 5 PR của tuần 13 (#75–#79, chưa merge)
 
-Hai điều cần biết trước khi đọc:
+> **Cập nhật 03/12/2026, đọc trước khi đọc tiếp.** File này là **thiết kế ban đầu** của phần AI/RCA, viết khi chưa có code. Ý tưởng chính (dây chuyền, 5 thành phần điểm, học máy không giám sát, quy về chủ sở hữu, chấm toàn trình, E1–E8) vẫn đúng và nên đọc để hiểu "vì sao". Nhưng từ tuần 16 tới tuần 19 mọi phần đã được **cài, chọn trên validation và niêm phong**, và nhiều con số đã đổi. Bảng dưới là những chỗ đã đổi; phần đã làm thật đọc ở [`14`](14-week-16-anomaly-detection.md) (phát hiện), [`15`](15-week-17-graph-and-rca-baselines.md) (graph, baseline), [`16`](16-week-18-rca-engine-and-m4.md) (engine, M4), [`17`](17-week-19-freeze-and-preregistration.md) (niêm phong, đăng ký trước).
+>
+> | Mục | Ghi ở file này (17/11) | Thực tế (03/12) | Đọc ở |
+> | --- | --- | --- | --- |
+> | Đầu file, Tóm tắt | Chưa có dòng code nào của engine | Engine, 7 baseline, bộ chấm, pipeline một lệnh đã có và đã khóa | [`16`](16-week-18-rca-engine-and-m4.md) |
+> | 2.2, 5.1 | Cửa sổ 60 giây bước 15; `late_tolerance` = 90 giây | Cửa sổ **30 giây** bước 15; mở incident sau **4** cửa sổ liên tiếp; `late_tolerance` = 30 + 3 × 15 = **75 giây** | [`14`](14-week-16-anomaly-detection.md) |
+> | 2.4 | Detector A–D; Isolation Forest nhận feature thô có CPU/RSS; trọng số gộp 0,4/0,4/0,2 | Cài 4 detector: ngưỡng tĩnh, robust z, Isolation Forest (một model mỗi service, đầu vào là 11 tín hiệu triệu chứng đã chuẩn hóa, không có CPU/RAM), `fused`; z-score thường không cài; `fused` chọn **trọng số bằng nhau** | [`14`](14-week-16-anomaly-detection.md) |
+> | 2.5 | `persistence 3`, `merge_gap 60`; gộp theo graph | persistence 4, merge gap 300 giây, recovery 3; gộp incident **chỉ theo thời gian**, graph chỉ dùng ở bước xếp hạng | [`14`](14-week-16-anomaly-detection.md) |
+> | 2.6 | Bảng quy về chủ sở hữu "chờ xác nhận" | `owner-map.v1` đã chốt, dùng chung cho engine và `base-manual-auto`; cạnh `scheduler → scheduler-worker` là cạnh thiết kế "bàn giao qua DB" | [`15`](15-week-17-graph-and-rca-baselines.md) |
+> | 2.7 | Cách tính A, T, P, E, V là đề xuất | Đã cài cụ thể (ví dụ A của service im lặng = 1; P theo loại cạnh, đường dài tối đa 2); trọng số 0,30/0,20/0,20/0,20/0,10 giữ nguyên sau khi so trên validation | [`16`](16-week-18-rca-engine-and-m4.md) |
+> | 2.9 | Ví dụ JSON C6 có `propagation_path: ["identity","gateway"]`; ngưỡng `insufficient_evidence` chốt trên validation | Ở demo C6 `propagation_path` rỗng (P = 0, đúng thiết kế); ngưỡng `insufficient_evidence` là **luật cố định khai báo trước**, không chọn trên validation | [`16`](16-week-18-rca-engine-and-m4.md), [`17`](17-week-19-freeze-and-preregistration.md) |
+> | 4.1 | Luật C3 (`ai` hay `ai-worker`) còn mở; "chậm" nên so theo route | Đã chốt: `base-manual-auto` dùng chung `owner-map.v1`, `ai-llm-provider` → `ai`; "chậm" là ngưỡng tuyệt đối 1000 ms cộng luật nhánh chiếm ưu thế | [`15`](15-week-17-graph-and-rca-baselines.md) |
+> | 5.3 | Xếp cố định MRR ≈ 0,52 | Mốc xếp hạng hằng trong bộ chấm: MRR 0,486 | [`15`](15-week-17-graph-and-rca-baselines.md) |
+> | 5.2, 5.4 | So engine với từng baseline bằng McNemar; có `T_human` | Chỉ họ `e2-main` (ngưỡng tĩnh, Max anomaly, SimpleRCA, BARO) có kiểm định; `base-manual-auto` chỉ mô tả; không có `T_human` (E7 không áp dụng) | [`17`](17-week-19-freeze-and-preregistration.md) |
+> | 6 | Giả thuyết H1–H6 sẽ đăng ký; ablation `M`/`M+T`/`M+T+L` | Bản đăng ký thật dùng **E1–E5**; ablation E5 là 5 điều kiện cố định (bằng chứng M, M+T, bỏ graph, bỏ thời gian, detector robust z); mất nguồn dữ liệu đo ở E3 | [`17`](17-week-19-freeze-and-preregistration.md) |
+> | 7.4–7.6 | Dự đoán chưa kiểm chứng theo case | Validation và demo: engine 4/4, `base-manual-auto` 4/4; engine chỉ khác các baseline điểm bất thường ở C3; C4 thì `base-manual-auto` vẫn đúng | [`15`](15-week-17-graph-and-rca-baselines.md), [`16`](16-week-18-rca-engine-and-m4.md) |
+> | 7.4 | E3 "bỏ 50% trace" là một phép thử | E3 có **6 biến thể** và là **giả thuyết chính** (engine > `base-manual-auto` ở 10% trace và mất trace) | [`17`](17-week-19-freeze-and-preregistration.md) |
+> | 8 | Lịch theo plan v0.3; Target có thử nghiệm người | Lịch theo plan v0.4, M4 ở tuần 18 (đạt); E7 không áp dụng | [`18`](18-progress-summary-to-week-19.md) |
 
-- **Chưa có dòng code nào của RCA engine** (feature, detector, incident, graph, xếp hạng). Tuần 13 mới có **đầu vào** của nó: export telemetry của một run ra file Parquet và kiểm chất lượng (`aiops-platform/training/`, PR #77 và #79, chưa merge); cùng với k6 mức 1 (`load/`, PR #76) và công cụ gây lỗi (`faults/`, PR #75). `evaluation/` chưa tạo. Mọi thuật toán, ngưỡng, trọng số dưới đây là **đề xuất** trong tài liệu thiết kế, chưa kiểm chứng trên dữ liệu.
+Hai điều cần biết trước khi đọc (viết ngày 17/11/2026):
+
+- **Chưa có dòng code nào của RCA engine** (feature, detector, incident, graph, xếp hạng); nay đã có, xem banner trên. Tuần 13 mới có **đầu vào** của nó: export telemetry của một run ra file Parquet và kiểm chất lượng (`aiops-platform/training/`, PR #77 và #79, chưa merge); cùng với k6 mức 1 (`load/`, PR #76) và công cụ gây lỗi (`faults/`, PR #75). `evaluation/` chưa tạo. Mọi thuật toán, ngưỡng, trọng số dưới đây là **đề xuất** trong tài liệu thiết kế, chưa kiểm chứng trên dữ liệu.
 - **Một số đoạn trong tài liệu gốc còn giọng cũ của ADR-002** ("AI là bên truy vết chính, không cần người", "phần chính là huấn luyện mô hình"). ADR-006 đã thay các ý đó; ghi chú này viết theo ADR-006.
 
 Thuật ngữ thực nghiệm (run, split, ground truth, window…) đã giải thích ở [thuật ngữ thực nghiệm](07-experiment-concepts.md). Các case và workload ở [case và workload](09-cases-and-workload.md).

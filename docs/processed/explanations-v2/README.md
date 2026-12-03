@@ -1,48 +1,84 @@
 # Giải thích đồ án, bản v2 (sau tái cấu trúc)
 
-Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ đề tài sau đợt tái cấu trúc testbed (tuần 11–12 theo plan) và chuẩn bị cho các việc tiếp theo: workload, case lỗi, RCA engine, bảo vệ. Mọi file viết bằng tiếng Việt, dễ hiểu, hạn chế thuật ngữ tiếng Anh nâng cao.
+Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ đề tài sau đợt tái cấu trúc testbed (tuần 11–12 theo plan), theo dõi những gì đã làm từ tuần 13 tới tuần 19, chuẩn bị báo cáo tiến độ và bảo vệ. Mọi file viết bằng tiếng Việt, dễ hiểu, hạn chế thuật ngữ tiếng Anh nâng cao.
 
-- Trước đây folder **không được Git theo dõi** (khai trong `.git/info/exclude`, giống folder cũ `weekly-explanations/`); từ đợt tài liệu task-06 tuần 13 folder được đưa vào repo, nên nội dung phải khớp code và tài liệu gốc.
-- Đây là tài liệu **giải thích lại**, không phải tài liệu gốc. Khi cần con số hoặc quyết định chính xác, mở tài liệu gốc được dẫn ở đầu mỗi file. Thứ tự tin cậy: code + test thật > ADR-007 và ADR-006 > plan v0.4 > ADR-001→005 > tài liệu kiến trúc > ghi chú này (chi tiết ở [`11-reading-guide.md`](11-reading-guide.md) mục 1).
-- Trạng thái của toàn bộ folder: **17/11/2026** (tuần 16 theo lịch). Đã merge vào `main`: PR #73 (ADR-006, plan v0.3, sửa telemetry) và PR #74 (sửa tài liệu lệch code). Tuần 13 của plan đã làm xong phần việc, nằm ở 5 PR **chưa merge** (#75–#79), cộng task-06 (tài liệu: ADR-007, plan v0.4, rà soát bộ ghi chú này).
+- Folder nằm trong repo (từ task-06 tuần 13), nên nội dung phải khớp code và tài liệu gốc.
+- Đây là tài liệu **giải thích lại**, không phải tài liệu gốc. Khi cần con số hoặc quyết định chính xác, mở tài liệu gốc được dẫn ở đầu mỗi file. Thứ tự tin cậy: code + test thật > bản đăng ký trước và freeze manifest (từ 02/12/2026) > ADR-007 và ADR-006 > plan v0.4 > ADR-001→005 > tài liệu kiến trúc > ghi chú này (chi tiết ở [`11-reading-guide.md`](11-reading-guide.md) mục 1).
+- **Trạng thái của folder: 03/12/2026.** `main` ở `599f9a0` (merge PR #139, mốc niêm phong final test). Đã xong phần việc tuần 13 → tuần 19 (task 1–4, 7) của plan v0.4; campaign test (task-05 tuần 19) đang chạy; **chưa có kết quả test nào được phân tích**. File 01–11 viết ngày 17/11/2026 (đã thêm banner "Cập nhật 03/12/2026" ở chỗ lỗi thời); file 12–18 viết ngày 03/12/2026.
 
-## Có gì mới từ ngày 17/11/2026 (đọc trước nếu đã đọc bản cũ)
+## Bộ này gồm hai phần
 
-| Thay đổi | Ở đâu | Đọc giải thích ở |
+| Phần | File | Trả lời câu hỏi |
 | --- | --- | --- |
-| **ADR-007**: workload bán thực (thêm mức 2+ phát lại phiên học viên thật từ log Moodle), kiểm chứng độ thực bằng hold-out, bộ bằng chứng E1–E8 cho câu hỏi "AI giúp gì", đăng ký trước ở tuần 19 | [`../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md`](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md) | [`01`](01-project-overview.md) mục 5.6, [`07`](07-experiment-concepts.md) mục 11, [`08`](08-ai-rca-design.md) mục 7, [`09`](09-cases-and-workload.md) mục 4 |
-| **Plan v0.4** thay plan v0.3: khung 24 tuần, Gate R, mốc M3–M6 giữ nguyên; đổi nội dung tuần 13–21 | [`../plan/plan-v0.4-24-weeks.md`](../plan/plan-v0.4-24-weeks.md) | [`01`](01-project-overview.md) mục 6 |
-| **Tuần 13 đã làm** (PR #75–#79, chưa merge): proxy chèn trễ + LLM stub, k6 mức 1, export telemetry ra Parquet, data dictionary + kiểm chất lượng | `aiops-platform/faults/`, `load/`, `training/` trên nhánh PR | [`06`](06-stack-and-workflows-guide.md) phần J, [`05`](05-observability.md) mục 10, [`10`](10-naming-cheatsheet.md) mục 11 |
-| **Phát hiện kỹ thuật tuần 13** (series "đứng yên" ~5 phút khi runtime ngừng, log worker `not_instrumented`…) | data dictionary v2 (PR #79) | [`05`](05-observability.md) mục 10 |
+| **A. Nền tảng và thiết kế** (viết 17/11) | 01 → 11 | Đề tài là gì, testbed v2 thế nào, dữ liệu quan sát ra sao, thuật ngữ thực nghiệm, thiết kế AI/RCA, case và workload **theo thiết kế** |
+| **B. Đã làm gì, đo được gì** (viết 03/12) | 12 → 18 | Từng giai đoạn tuần 13 → 19: đã cài gì, quyết định vì sao, số đo thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
+
+## Có gì mới từ ngày 03/12/2026 (đọc trước nếu đã đọc bản 17/11)
+
+| Thay đổi | Đọc ở |
+| --- | --- |
+| Thêm 7 file mới 12 → 18 cho tuần 13 → tuần 19 (task 1–4, 7) | Bảng file bên dưới |
+| **Tổng kết tiến độ** cho buổi báo cáo: dòng thời gian, mốc, số liệu chính, trạng thái E1–E8, rủi ro, dàn ý slide | [`18`](18-progress-summary-to-week-19.md) |
+| Banner "Cập nhật 03/12/2026" ở đầu [`07`](07-experiment-concepts.md), [`08`](08-ai-rca-design.md), [`09`](09-cases-and-workload.md): bảng "ghi ở file này → thực tế" | Đầu mỗi file |
+| [`01`](01-project-overview.md) thêm mục 5.8 (tuần 14 → 19) và sửa "vị trí hiện tại" | [`01`](01-project-overview.md) mục 5.8, 6 |
+| [`11`](11-reading-guide.md) thêm các tài liệu gốc mới (báo cáo pilot, validation, dataset, bản đăng ký trước) | [`11`](11-reading-guide.md) mục 2.4 |
+| [`10`](10-naming-cheatsheet.md) thêm tên mới của runner, pipeline, config đã khóa, biến thể E3/E5 | [`10`](10-naming-cheatsheet.md) mục 9c |
+| `research-defense/` thêm banner cập nhật theo bản đăng ký trước | [`research-defense/README.md`](research-defense/README.md) |
 
 ## Danh sách file
 
+### Phần A. Nền tảng và thiết kế
+
 | File | Nội dung | Khi nào đọc |
 | --- | --- | --- |
-| [`01-project-overview.md`](01-project-overview.md) | Đề tài, hai phần lớn, góp ý giữa kỳ, ADR-006, **ADR-007**, **plan v0.4**, Gate R, tuần 13 đã làm gì, lộ trình tới cuối kỳ | **Đọc đầu tiên** |
+| [`01-project-overview.md`](01-project-overview.md) | Đề tài, hai phần lớn, góp ý giữa kỳ, ADR-006, ADR-007, plan v0.4, Gate R, tuần 13, **mục 5.8: tuần 14 → 19 tóm tắt** | **Đọc đầu tiên** |
 | [`02-basic-concepts.md`](02-basic-concepts.md) | Khái niệm nền: microservice, worker, API, database, RabbitMQ, outbox, timeout, circuit breaker, token, trace/metric/log, Docker | Khi gặp từ lạ |
 | [`03-refactor-v1-to-v2.md`](03-refactor-v1-to-v2.md) | Testbed v1 → v2: vì sao đổi, Đức đã làm gì (ADR-001→005, R-01→R-18), Bách thu gọn gì (ADR-006), bảng tên cũ → mới, Gate R | Muốn hiểu đợt refactor |
-| [`04-testbed-architecture.md`](04-testbed-architecture.md) | Kiến trúc testbed v2: 11 runtime, hạ tầng, xác thực, gọi đồng bộ/bất đồng bộ, đồ thị phụ thuộc, **các cơ chế che hoặc làm muộn nguyên nhân** | Trước khi thiết kế case lỗi |
-| [`05-observability.md`](05-observability.md) | Testbed phát ra dữ liệu gì, đi đâu, đọc thế nào, có giới hạn gì với RCA; **artifact export và kiểm chất lượng của tuần 13** | Trước khi làm phần dữ liệu |
-| [`06-stack-and-workflows-guide.md`](06-stack-and-workflows-guide.md) | **Tự dựng stack từng bước + giải thích W1–W7 kèm trace thật** (đã chạy thật trên bản clone mới); phần J: ghép lớp fault, chạy k6 mức 1, export + kiểm chất lượng (cần merge PR #75–#79) | **Gate R, điều kiện 5** |
-| [`07-experiment-concepts.md`](07-experiment-concepts.md) | Thuật ngữ thực nghiệm: telemetry, workload, fault, ground truth, scenario, run, campaign, window; **workload bán thực, hold-out, E1–E8, đăng ký trước, SimpleRCA/BARO, RCAEval** | Trước tuần 14 |
-| [`08-ai-rca-design.md`](08-ai-rca-design.md) | Thiết kế AI/RCA, phần nào là học máy, baseline (thêm SimpleRCA, BARO), cách chấm, RQ1–RQ6, **bộ bằng chứng E1–E8 để trả lời "AI giúp gì so với thủ công"** | Trước tuần 16, khi chuẩn bị bảo vệ |
-| [`09-cases-and-workload.md`](09-cases-and-workload.md) | Case lỗi C1–C7 (MVP: C2, C3, C4, C6) kèm cơ chế gây lỗi thật của tuần 13; workload dải bốn mức 1 / 2 / **2+** / 3 | Trước tuần 14 |
-| [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md) | Bảng tra tên: `service.name`, `dependency_identity`, queue, metric, mã lỗi, biến môi trường; tên của `faults/`, `load/`, `training/` | Khi đọc trace/metric |
-| [`11-reading-guide.md`](11-reading-guide.md) | Lộ trình đọc tài liệu gốc v2, tài liệu nào đã cũ, thứ tự ưu tiên khi tài liệu mâu thuẫn | Khi cần mở tài liệu gốc |
-| [`research-defense/`](research-defense/README.md) | Giải thích dễ hiểu phần nghiên cứu đứng sau ADR-007 (baseline đơn giản mạnh, workload "đồ chơi", log Moodle, LLM agent, thử nghiệm người) kèm tài liệu tham khảo | Khi chuẩn bị trả lời phản biện |
+| [`04-testbed-architecture.md`](04-testbed-architecture.md) | Kiến trúc testbed v2: 11 runtime, hạ tầng, xác thực, gọi đồng bộ/bất đồng bộ, đồ thị phụ thuộc, các cơ chế che hoặc làm muộn nguyên nhân | Hiểu "vật thí nghiệm" |
+| [`05-observability.md`](05-observability.md) | Testbed phát ra dữ liệu gì, đi đâu, đọc thế nào, giới hạn với RCA; export và kiểm chất lượng của tuần 13 | Trước phần dữ liệu |
+| [`06-stack-and-workflows-guide.md`](06-stack-and-workflows-guide.md) | Tự dựng stack từng bước + giải thích W1–W7 kèm trace thật; phần J: chạy fault, k6 mức 1, export | **Gate R, điều kiện 5** (vẫn mở) |
+| [`07-experiment-concepts.md`](07-experiment-concepts.md) | Thuật ngữ thực nghiệm: telemetry, workload, fault, ground truth, run, campaign, window; workload bán thực, hold-out, E1–E8, đăng ký trước | Trước phần B |
+| [`08-ai-rca-design.md`](08-ai-rca-design.md) | **Thiết kế ban đầu** của AI/RCA: dây chuyền, phần nào là học máy, baseline, cách chấm, RQ1–RQ6, E1–E8 | Hiểu "vì sao" của engine |
+| [`09-cases-and-workload.md`](09-cases-and-workload.md) | Case C1–C7 và workload **theo thiết kế** | Hiểu các case |
+| [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md) | Bảng tra tên: `service.name`, `dependency_identity`, queue, metric, mã lỗi, biến môi trường; tên của `faults/`, `load/`, `training/`, `experiments/` | Tra cứu |
+| [`11-reading-guide.md`](11-reading-guide.md) | Lộ trình đọc tài liệu gốc, tài liệu nào đã cũ, thứ tự ưu tiên khi tài liệu mâu thuẫn | Khi cần mở tài liệu gốc |
+
+### Phần B. Đã làm gì, đo được gì (tuần 13 → 19)
+
+| File | Tuần plan | Nội dung |
+| --- | --- | --- |
+| [`12-week-13-15-semi-real-workload.md`](12-week-13-15-semi-real-workload.md) | 13–15 | Workload bán thực đã làm: log Moodle → phiên, phát lại phiên học viên thật, mức 2 cho giảng viên/admin/job, profile khỏe, kiểm chứng độ thực v1/v2, điểm gãy tải |
+| [`13-week-14-15-faults-runner-pilot-dataset.md`](13-week-14-15-faults-runner-pilot-dataset.md) | 14–15 | Fault manifest, `RunGroundTruth`, feature v0/v1 chống lộ đề, runner thí nghiệm, pilot 4 case, dataset v0, Gate M3 |
+| [`14-week-16-anomaly-detection.md`](14-week-16-anomaly-detection.md) | 16 | 4 detector, cửa sổ 30 giây, vòng đời incident, bộ chấm phát hiện, chọn detector trên validation, E1 sơ bộ |
+| [`15-week-17-graph-and-rca-baselines.md`](15-week-17-graph-and-rca-baselines.md) | 17 | Đồ thị phụ thuộc động, bộ chấm RCA, 7 baseline (`base-manual-auto`, SimpleRCA, BARO…), chọn baseline trên validation |
+| [`16-week-18-rca-engine-and-m4.md`](16-week-18-rca-engine-and-m4.md) | 18 | Engine 5 thành phần điểm, bằng chứng, chọn engine, biến thể suy giảm E3, pipeline một lệnh, Gate M4 |
+| [`17-week-19-freeze-and-preregistration.md`](17-week-19-freeze-and-preregistration.md) | 19 | Code chấm E3/E5, soát P = 0 ở C6, `dataset-v1` 22 run, export trace v2, runner tự kiểm trace, niêm phong và đăng ký trước, campaign |
+| [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md) | 13–19 | **Tổng kết tiến độ** cho báo cáo: dòng thời gian, mốc, số liệu, E1–E8, rủi ro, dàn ý slide, câu dễ bị hỏi |
+| [`research-defense/`](research-defense/README.md) | — | Phần nghiên cứu đứng sau ADR-007 kèm tài liệu tham khảo, cho phản biện |
 
 Mỗi file kết thúc bằng **Tóm tắt** và **Câu hỏi tự kiểm tra** (đáp án ẩn, bấm để mở). Chỗ nào nhắc tới kết quả nghiên cứu đều ghi nguồn dạng "tên ngắn + năm + link" kèm khóa `[L-…]` của [`../plan/literature-matrix-v1.md`](../plan/literature-matrix-v1.md), để dùng lại khi viết báo cáo.
 
 ## Thứ tự đọc đề xuất
 
+**Cần báo cáo tiến độ gấp** (khoảng 1–2 giờ):
+
 ```text
-01 tổng quan → 02 khái niệm → 03 refactor → 04 kiến trúc → 05 quan sát
-   → 06 TỰ DỰNG STACK + W1–W7 (làm thật, ghi bằng chứng Gate R)
-   → 07 thuật ngữ thực nghiệm → 09 case + workload → 08 AI/RCA
-   → research-defense/ (khi chuẩn bị phản biện)
-   (10 để tra cứu, 11 khi cần mở tài liệu gốc)
+18 tổng kết tiến độ → 01 mục 1–3 và 5.8 → 17 (tuần 19) → lướt 12–16 phần "Đọc nhanh trong một phút"
 ```
+
+**Đọc đầy đủ để hiểu và bảo vệ** (theo đúng thứ tự công việc):
+
+```text
+Phần A (nền):   01 tổng quan → 02 khái niệm → 03 refactor → 04 kiến trúc → 05 quan sát
+                → 06 tự dựng stack + W1–W7 (Gate R, điều kiện 5)
+                → 07 thuật ngữ thực nghiệm → 09 case + workload (thiết kế) → 08 AI/RCA (thiết kế)
+Phần B (đã làm): 12 workload → 13 lỗi, runner, pilot, dataset → 14 phát hiện → 15 graph + baseline
+                → 16 engine + M4 → 17 niêm phong + đăng ký trước → 18 tổng kết
+Phản biện:      research-defense/ (đọc sau 17, vì một số kỳ vọng ở đó đã được thay bằng bản đăng ký trước)
+Tra cứu:        10 bảng tên, 11 lộ trình tài liệu gốc
+```
+
+Mẹo: ở phần B, mỗi file có mục "Những gì đã thay đổi so với thiết kế ban đầu". Đọc mục đó sau khi đọc file thiết kế tương ứng ở phần A (07, 08, 09) sẽ thấy rõ cái gì giữ, cái gì đổi và vì sao.
 
 ## Quan hệ với folder cũ `weekly-explanations/`
 
@@ -50,25 +86,25 @@ Folder cũ viết cho **testbed v1** (tuần 1–10). Nội dung còn đúng đ�
 
 ## Điểm lệch giữa tài liệu và code phát hiện khi viết bộ này
 
-Khi đọc kỹ tài liệu gốc và code để viết (17/11/2026), phát hiện các chỗ lệch dưới đây. Ghi chú trong folder này **theo code**. Phần lớn đã được sửa trong tài liệu gốc ở [PR #74](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/74) (merge 17/11/2026); cột "Trạng thái" cho biết mục nào **còn mở**.
+Khi đọc kỹ tài liệu gốc và code để viết (17/11/2026), phát hiện các chỗ lệch dưới đây. **Cập nhật 03/12/2026:** cột "Trạng thái" đã được soát lại theo `main` tại `599f9a0`. Ghi chú trong folder này **theo code**. Phần lớn đã được sửa trong tài liệu gốc ở [PR #74](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/74) (merge 17/11/2026); cột "Trạng thái" cho biết mục nào **còn mở**.
 
 ### Nhóm 1 — Ảnh hưởng trực tiếp tới thiết kế thí nghiệm và đánh giá
 
 | # | Điểm lệch | Vì sao quan trọng | Trạng thái |
 | --- | --- | --- | --- |
 | 1 | Với 4 case MVP, mỗi case một `root_cause_service` khác nhau, một bảng xếp hạng **cố định** (luôn trả cùng 3 service) đã đạt Top-3 = 75% (Top-1 = 25%). ADR-006 mục "Phương án đã loại" lại lấy lý do "xếp hạng hằng đạt Top-3 khoảng 71%" để bỏ phương án 7 case | Top-3 vẫn "bão hòa"; cần nhấn mạnh Top-1, MRR, so sánh với baseline trên cùng run, hoặc báo cáo kèm baseline xếp hạng cố định | **Đã xử lý**: ADR-006 có đính chính (PR #74); ADR-007 chốt Top-1 và MRR là chỉ số chính, luôn kèm mốc random và xếp hạng hằng |
-| 2 | Luật `base-manual-auto` ("kết luận service sở hữu span lỗi/chậm sâu nhất") chưa nói ở C3 thì `ai-llm-provider` quy về `ai` (đáp án) hay để nguyên `ai-worker` (process gọi provider) | Ở C3 chi tiết này quyết định baseline đúng hay sai; phải chốt **trước** khi chạy campaign để engine không "thắng nhờ quy ước" | **Còn mở**: chốt trên validation ở tuần 17 (plan v0.4), ghi vào bản đăng ký trước ở tuần 19 |
-| 3 | C2 bản viết lại (chèn trễ `course` → `course-postgres`) chưa có `scenario_id`, mã fault, `fault_target`, `fault_target_kind`; nhiều tài liệu vẫn mô tả C2 theo cơ chế cũ "export CSV giữ kết nối" | Việc của tuần 14 (manifest gây lỗi) | **Còn mở một phần**: cơ chế gây lỗi đã có (proxy `course-to-postgres`, PR #75); các tài liệu canonical có banner ADR-006 nhưng đoạn chi tiết C2 trong catalogue case vẫn tả cơ chế cũ; manifest làm ở tuần 14 |
+| 2 | Luật `base-manual-auto` ("kết luận service sở hữu span lỗi/chậm sâu nhất") chưa nói ở C3 thì `ai-llm-provider` quy về `ai` (đáp án) hay để nguyên `ai-worker` (process gọi provider) | Ở C3 chi tiết này quyết định baseline đúng hay sai; phải chốt **trước** khi chạy campaign để engine không "thắng nhờ quy ước" | **Đã giải quyết** (tuần 17): `base-manual-auto` dùng chung bảng quy về chủ sở hữu `owner-map.v1` với engine, `ai-llm-provider` → `ai`; là luật cố định khai báo trước validation, đã khóa trong `rca-e2.v1`. Xem [`15`](15-week-17-graph-and-rca-baselines.md) |
+| 3 | C2 bản viết lại (chèn trễ `course` → `course-postgres`) chưa có `scenario_id`, mã fault, `fault_target`, `fault_target_kind`; nhiều tài liệu vẫn mô tả C2 theo cơ chế cũ "export CSV giữ kết nối" | Việc của tuần 14 (manifest gây lỗi) | **Đã giải quyết phần manifest** (tuần 14): `fault-manifest-v1/v2` có C2 = FC, `dependency_latency`, `course`/`course-postgres`; đoạn chi tiết C2 trong catalogue case cần kiểm riêng. Xem [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
 | 4 | Job AI quá hạn "giữ chỗ" (lease) chỉ được chuyển `FAILED/WORKER_INTERRUPTED` khi command của nó được giao **lại** (ví dụ worker chết giữa chừng, RabbitMQ giao lại cho lần thử sau): `run-job.use-case.ts` gọi `failIfInterrupted` khi không giành được job. Không có tiến trình quét định kỳ. Tài liệu (resilience policy v2, contracts v2) mô tả như thể job quá lease tự chuyển trạng thái | Thời điểm `WORKER_INTERRUPTED` xuất hiện phụ thuộc lúc command được giao lại, không phải lúc hết lease: ảnh hưởng triệu chứng và ground truth của **C3** | **Đã sửa tài liệu** (PR #74); hành vi code giữ nguyên (LMS đóng băng) |
 | 5 | Đồng bộ usage markdown gặp media chưa `READY` thì job đánh dấu `PARTIAL_FAILED` trong `media_db`, **không có span lỗi, không có log**, và không tự chạy lại khi media `READY` sau đó | Là mắt xích "im lặng" của **C4** | Đặc điểm của code, giữ nguyên; RCA phải tính tới |
-| 6 | Khi stack khởi động **chưa có** job `MEDIA_UNUSED_CLEANUP`; admin phải tạo qua API. Trên stack thường thời gian giữ tối thiểu là 1 giờ | Kịch bản C4 phải tự tạo job và chọn thời gian giữ | Vẫn đúng; k6 mức 1 tự tạo job ở bước `setup()` (PR #76) |
+| 6 | Khi stack khởi động **chưa có** job `MEDIA_UNUSED_CLEANUP`; admin phải tạo qua API. Trên stack thường thời gian giữ tối thiểu là 1 giờ | Kịch bản C4 phải tự tạo job và chọn thời gian giữ | Vẫn đúng; k6 mức 1 tự tạo job ở bước `setup()` (PR #76). Sau pilot tuần 15, chuỗi job dọn media **bị bỏ khỏi mô tả C4** |
 | 6b | Cơ chế thật của **C4** khác catalogue: media kẹt `PENDING` không đi nhánh "không dùng" mà bị coi là **upload bỏ dở** khi quá hạn upload (`MEDIA_UPLOAD_EXPIRES_SECONDS=900`) cộng ân hạn 15 phút → `FAILED UPLOAD_ABANDONED`, xóa object. Nhánh "media `READY` không có usage" giữ mặc định 168 giờ (`cleanup-media.use-case.ts`) | Thiết kế kịch bản và ground truth của C4 phải theo nhánh này | **Đã sửa tài liệu** (catalogue case, PR #74) |
-| 6c | Ở **C3**, provider LLM **chậm** (dưới 240 giây mỗi lượt, lease được gia hạn mỗi lượt) hoặc **lỗi** thì job thường kết thúc `FAILED` kèm mã lỗi của lời gọi, chưa chắc thành `WORKER_INTERRUPTED` như catalogue mô tả | Phải chọn tham số stub sao cho ra đúng triệu chứng mong muốn, và ghi đúng vào ground truth | **Đã sửa tài liệu** (PR #74) và **đã đo** ở tuần 13 (PR #75): LLM stub trễ 2000±500 ms thì job vẫn `COMPLETED`; `error_rate` = 1 thì job `FAILED` với `AI_PROVIDER_ERROR` |
+| 6c | Ở **C3**, provider LLM **chậm** (dưới 240 giây mỗi lượt, lease được gia hạn mỗi lượt) hoặc **lỗi** thì job thường kết thúc `FAILED` kèm mã lỗi của lời gọi, chưa chắc thành `WORKER_INTERRUPTED` như catalogue mô tả | Phải chọn tham số stub sao cho ra đúng triệu chứng mong muốn, và ghi đúng vào ground truth | **Đã sửa tài liệu** (PR #74), **đã đo** ở tuần 13 (PR #75) và **đã chốt sau pilot** (tuần 15): C3 dùng trễ 30 ± 5 giây trong 900 giây, dưới timeout 240 giây, nên job chậm nhưng vẫn hoàn tất. Xem [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
 | 7 | `scheduler-worker` không có span gốc cho mỗi lần chạy job; 10/11 runtime bị Docker thăm dò `/ready` mỗi 5 giây, mỗi lần tạo một trace và một access log (README observability chỉ nói bỏ qua `/health`); dashboard RED cũng chỉ loại `/health` | Trace/metric nhiễu; luật lọc nhiễu của RCA engine phải tính tới `/ready` | README đã sửa (PR #74); code giữ nguyên. Export tuần 13 lọc trace probe và trace thăm dò DB của `scheduler-worker` theo tên span gốc (PR #77) |
 
 ### Nhóm 2 — Tài liệu sai hoặc cũ
 
-> Đã sửa trong [PR #74](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/74) (17/11/2026), **trừ mục 9** (lỗi code, cần PR code riêng; vẫn còn mở, được ghi lại ở [telemetry-data-dictionary-v2](../architecture/telemetry-data-dictionary-v2.md) mục 9 của PR #79) và **mục 20** (không phải lỗi). Cột "Đúng theo code" giữ lại để hiểu vì sao từng phải sửa.
+> Đã sửa trong [PR #74](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/74) (17/11/2026), **trừ mục 9** (lỗi code, cần PR code riêng; **03/12/2026 vẫn còn mở**, code `outbox-relay.service.ts` chưa đổi; ghi ở [telemetry-data-dictionary-v2](../architecture/telemetry-data-dictionary-v2.md) mục 10) và **mục 20** (không phải lỗi). Cột "Đúng theo code" giữ lại để hiểu vì sao từng phải sửa.
 
 | # | Chỗ sai (trước PR #74) | Đúng theo code |
 | --- | --- | --- |
@@ -88,11 +124,31 @@ Khi đọc kỹ tài liệu gốc và code để viết (17/11/2026), phát hi�
 | 19c | `refactor-board-v1.md` ghi R-05/R-05b "chưa có PR" | Git có PR #61 chứa commit R-05; R-16/R-17 tương ứng PR #71/#70 |
 | 20 | Hai đầu của cùng một cạnh đặt tên tham số khác nhau: `:courseId` (bên gọi) và `:course_id` (bên nhận) | Không phải lỗi, nhưng RCA engine ghép hai đầu phải dựa vào quan hệ cha–con của span, không so khớp chuỗi |
 
-### Nhóm 3 — Phát hiện kỹ thuật tuần 13 (đã đo, nằm ở tài liệu của PR chưa merge)
+### Nhóm 3 — Phát hiện kỹ thuật tuần 13 (đã đo; PR đã merge ngày 17/11/2026)
 
 | # | Phát hiện | Ảnh hưởng | Chi tiết |
 | --- | --- | --- | --- |
 | 21 | Khi runtime ngừng (`docker pause`), OTel Collector vẫn xuất giá trị cuối của mọi series thêm khoảng 5 phút: Prometheus vẫn có mẫu mỗi 5 giây nhưng giá trị đứng yên | C6 và feature: "có mẫu" không có nghĩa là "còn sống"; phải xem bộ đếm `process_cpu_time_seconds_total` có tăng không | [`05`](05-observability.md) mục 10.1 |
 | 22 | 4 worker không có log nào ngoài access log của probe; sau khi lọc probe, log của worker là `not_instrumented` | Modality log không giúp được gì ở phía worker | [`05`](05-observability.md) mục 10.2 |
-| 23 | Bộ đếm lỗi xuất hiện lần đầu giữa cửa sổ là series mới; `increase()`/`rate()` của Prometheus bỏ mẫu đầu, có thể trả 0 cho đợt lỗi đầu | Feature pipeline phải đọc giá trị thô, coi giá trị trước đó là 0 | [`05`](05-observability.md) mục 10.3 |
+| 23 | Bộ đếm lỗi xuất hiện lần đầu giữa cửa sổ là series mới; `increase()`/`rate()` của Prometheus bỏ mẫu đầu, có thể trả 0 cho đợt lỗi đầu | Feature pipeline phải đọc giá trị thô, coi giá trị trước đó là 0. **Đã xử lý** trong feature pipeline v0 (tuần 14) | [`05`](05-observability.md) mục 10.3 |
 | 24 | Upload trực tiếp từ client lên MinIO (URL ký sẵn) **không đi qua proxy** chèn trễ | C4 chỉ chèn được lỗi ở phía server của `media` và `media-worker` | [`09`](09-cases-and-workload.md) mục 2.3 |
+
+### Nhóm 4 — Chỗ lệch phát hiện khi viết phần B (03/12/2026)
+
+Các chỗ dưới đây là **tài liệu gốc tự mâu thuẫn hoặc hồ sơ chưa cập nhật**; ghi chú phần B viết theo code và theo bản đã khóa. Không chỗ nào làm sai kết quả, nhưng nên sửa trước khi viết báo cáo cuối.
+
+| # | Chỗ lệch | Đúng theo code / bản đã khóa |
+| --- | --- | --- |
+| 25 | `workload-design-v1.md` mục 7.7 vẫn ghi giờ bắt đầu phiên "theo Poisson" | Dùng **giờ bắt đầu thật của log**, độ phân giải 30 giây (quyết định 18/11, task-02 tuần 14) |
+| 26 | `workload-design-v1.md` mục 10.4 ghi "đo trên log gateway" | Đo phía client (nhật ký k6), vì log gateway không có định danh phiên |
+| 27 | Card task-05 tuần 14 ghi TTL token 60 giây "chỉ bật cho run C6" | Lớp fault đặt TTL 60 giây cho **mọi** run thí nghiệm |
+| 28 | `plan-v0.4` (phần tuần 13) còn ghi task-05 là PR #79 | PR #81 |
+| 29 | 6/7 card tuần 14 để "Hoàn thành" nhưng chưa tick ô DoD | Cần tick hoặc ghi bằng chứng |
+| 30 | Card task-04 tuần 19 và tổng quan tuần 19 vẫn ghi "Chờ review", DoD 4–5 chưa tick | PR #139 đã merge (`599f9a0`); thiếu bước ghi nhận hậu kiểm |
+| 31 | Card task-06 tuần 19 ghi thư mục kết quả `evaluations/test-v1/` | Freeze manifest chỉ cho ghi ở `evaluations/final-test-v1/` (pha B); làm task-06 phải theo freeze manifest |
+| 32 | `detection-validation-report-v1.md` mục 9 (giới hạn cuối) và docstring `incident/lifecycle.py` còn ghi gộp incident theo thời gian là "tạm, tuần 17 thay bằng graph" | Quyết định tuần 17 (PR #114): **giữ** gộp chỉ theo thời gian; graph chỉ dùng cho xếp hạng |
+| 33 | Tổng quan tuần 16 trên `main` vẫn ghi "Đang thực hiện" dù 6/6 task đã merge | Chỉ còn Gate R điều kiện 5 mở |
+| 34 | `detector-e1-v1.json` ghi đường dẫn tuyệt đối tới worktree cũ trong `lineage` | Đã công bố trong bản đăng ký trước (điểm 13); không làm sai số |
+| 35 | `workload-realism-report-v1.md` (giới hạn "một số ngày đã được xem trước") chỉ nêu ngày đã xem rơi vào nhóm train/validation | Kế hoạch test `normal-mixed` nhóm 1 (ngày 30, 43, 35, 28) cũng chứa **ngày 30 và 43** của kế hoạch `moodle-normal-mixed-k4-v1` đã chấm độ thực ở `r2`. Không ảnh hưởng detector hay RCA (chúng không học từ ngày test), nhưng câu "ngày chưa ai xem" khi chấm độ thực tập test chỉ đúng với 2/4 ngày của nhóm này. Chưa thấy điểm này trong 15 điểm công bố trước; nên ghi khi viết kết quả độ thực ở task-06 (phát hiện khi viết file 12, cần Bách xác nhận) |
+| 36 | Tổng quan tuần 18, mục "Quyết định đã chốt", ghi trọng số, `max_path_length`, `edge_type_prior` "vẫn chọn trên validation" | Task-04 tuần 18 và protocol mục 6.1.5: `edge_type_prior` là **luật cố định** khai báo trước, ghi là sai lệch có lý do |
+| 37 | Ledger của 4 run demo M4 ghi `code_dirty = true`, còn `pipeline-manifest.json` ghi `dirty = false` | Tài liệu gốc giải thích: file log nằm ở gốc clone làm Git thấy "bẩn"; code thật không đổi. Nên chuẩn bị câu trả lời nếu hội đồng hỏi |
