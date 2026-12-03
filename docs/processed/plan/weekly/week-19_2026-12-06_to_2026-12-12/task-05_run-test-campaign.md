@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_run-test-campaign` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -47,25 +47,34 @@
 
 ## Definition of Done
 
-- [ ] 22/22 slot có run đạt gate thực thi, ground truth `valid`, quality `pass` hoặc `partial` với lý do được nhận; hoặc slot thiếu ghi lý do theo mục 8.6.
-- [ ] Mọi run chạy trên merge commit freeze, `code_dirty` = false; `run.started` đầu tiên sau `frozen_at`.
-- [ ] `verify-raw-ground-truth` đạt ở mọi fault run giữ slot; `check-dataset.mjs --require-complete` không lỗi.
+- [x] 22/22 slot có run đạt gate thực thi, ground truth `valid`, quality `pass` hoặc `partial` với lý do được nhận; hoặc slot thiếu ghi lý do theo mục 8.6.
+- [x] Mọi run chạy trên merge commit freeze, `code_dirty` = false; `run.started` đầu tiên sau `frozen_at`.
+- [x] `verify-raw-ground-truth` đạt ở mọi fault run giữ slot; `check-dataset.mjs --require-complete` không lỗi.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: #141.
+- Kết quả review: Review độc lập bằng agent (xem PR #141). Không có GitHub APPROVED (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — chuẩn bị xong, chờ Bách cho chạy (Bách chọn "chuẩn bị, chạy sau"):
+- Cập nhật gần nhất: 03/12/2026, campaign xong, chờ review (PR #141):
+  - Thời gian chạy: 02/12/2026 11:42Z đến 03/12/2026 16:54Z, tuần tự. Mọi run trên merge commit freeze `599f9a0`, `code.dirty` = false; `run.started` đầu tiên sau `frozen_at`.
+  - **22/22 slot có run được nhận**, tất cả giữ đủ trace (`full`); tập run RCA có đủ 16 fault run. Gate M3 đạt 16/16. Bảng slot và sự cố ở [dataset-v1](../../../architecture/dataset-v1.md) mục 6.
+  - Export trace lần đầu bị `HTTP 400` từ Tempo ở 5/7 run `healthy-spike`. `trace-recheck` (task-07) export lại sau 600 s, cả 5 lần đều đạt (độ phủ 0,997). Không sửa code sau freeze (dataset-v1 mục 6.1).
+  - Một run bị ngắt (`test-c2-normal-mixed-s3003-20261203t031910z`, `aborted`, fault chưa bật): phiên điều khiển bị đóng. Đã thay theo mục 8.6, spec ở `specs/dataset-v1/replacements/`, ghi trong `replaced_run_ids`; từ đó script chạy bằng `setsid nohup` (dataset-v1 mục 6.2).
+  - `check-dataset.mjs --require-complete` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (nhánh này và worktree freeze với `--require-external`).
+  - Ledger 46 dòng mới (23 run test), `run_id` của 22 slot test gắn vào `dataset-v1.json` (phần khai báo trùng bản freeze).
+- Cập nhật 02/12/2026: chuẩn bị xong, chờ Bách cho chạy (Bách chọn "chuẩn bị, chạy sau"):
   - `frozen_at` = 2026-12-02T18:12:52+07:00 (merge commit `599f9a08f1ee998ffcf60f830a30b72f5c905fc0`, PR #139).
   - Worktree sạch của commit freeze: `~/DATN/wt-frozen-final-test-v1` (detached); file ngoài Git (file phiên, kế hoạch, model IForest), `docker-compose/.env` (bằng `.env.example`), `uv sync --frozen --group baro`, `pnpm install --frozen-lockfile` của `lms`; `git status` sạch; `freeze.mjs check --require-external` không lỗi.
   - Script điều phối ngoài repo `~/DATN/campaign-final-test-v1/run-campaign.sh` (log ở `logs/`): kiểm HEAD = commit freeze và `freeze.mjs check` trước; mỗi slot chạy runner, `verify-raw-ground-truth` ngay sau fault run, ghi `trace_check`, `stats.traces`, image của stack vào `logs/campaign.jsonl`.
   - Thứ tự: `test-c2-healthy-spike-r5` trước (kiểm export ở cao điểm rồi mới chạy tiếp), 3 slot cao điểm còn lại, 12 slot `normal-mixed`, 6 run khỏe.
   - Trước khi chạy phải dừng service ngoài đồ án: dev server Next.js của FE-AI-Key-Management đang giữ port 3000.
-- Ghi chú/tồn đọng: Chưa có.
+- Ghi chú/tồn đọng:
+  - Tiêu chí khỏe (workload-design-v1 mục 8.4) của 6 run khỏe test chưa đánh giá, để task-06 kiểm trong sanity check.
+  - Nguyên nhân `HTTP 400` của Tempo chưa xác định (export không ghi nội dung phản hồi); cải tiến để sau nghiên cứu.

@@ -1,0 +1,17 @@
+{
+  "schema": "run-spec.v1",
+  "split": "test",
+  "repeat_index": 4,
+  "workload": {
+    "profile": "normal-mixed",
+    "seed": 3003,
+    "plan": "data/plans/moodle-normal-mixed-k4-test-v1.json"
+  },
+  "fault": {
+    "case": "C2",
+    "align_peak": false,
+    "manifest": "aiops-platform/faults/manifests/fault-manifest-v2.json"
+  },
+  "notes": "dataset-v1, slot test-c2-normal-mixed-r4 (task-03 tuần 19); chỉ chạy sau frozen_at (task-04, task-05). Run thay (protocol mục 8.6) cho run aborted test-c2-normal-mixed-s3003-20261203t031910z: runner bị SIGTERM khi phiên điều khiển campaign bị đóng (task-05 tuần 19); giữ nguyên seed và cấu hình slot.",
+  "replacement_for_run_id": "test-c2-normal-mixed-s3003-20261203t031910z"
+}

@@ -337,7 +337,7 @@
       "workload_seed": 3001,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -354,7 +354,7 @@
       "workload_seed": 3001,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -371,7 +371,7 @@
       "workload_seed": 3001,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -388,7 +388,7 @@
       "workload_seed": 3001,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -405,7 +405,7 @@
       "workload_seed": 3002,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -422,7 +422,7 @@
       "workload_seed": 3002,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -439,7 +439,7 @@
       "workload_seed": 3002,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -456,7 +456,7 @@
       "workload_seed": 3002,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -473,8 +473,10 @@
       "workload_seed": 3003,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
-      "replaced_run_ids": [],
+      "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+      "replaced_run_ids": [
+        "test-c2-normal-mixed-s3003-20261203t031910z"
+      ],
       "fault_schedule": {
         "activate_at_s": 1080,
         "deactivate_at_s": 1680,
@@ -490,7 +492,7 @@
       "workload_seed": 3003,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -507,7 +509,7 @@
       "workload_seed": 3003,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -524,7 +526,7 @@
       "workload_seed": 3003,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1080,
@@ -541,7 +543,7 @@
       "workload_seed": 3004,
       "align_peak": true,
       "plan_id": "moodle-healthy-spike-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1530,
@@ -559,7 +561,7 @@
       "workload_seed": 3004,
       "align_peak": true,
       "plan_id": "moodle-healthy-spike-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1200,
@@ -577,7 +579,7 @@
       "workload_seed": 3004,
       "align_peak": true,
       "plan_id": "moodle-healthy-spike-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1530,
@@ -595,7 +597,7 @@
       "workload_seed": 3004,
       "align_peak": true,
       "plan_id": "moodle-healthy-spike-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
       "replaced_run_ids": [],
       "fault_schedule": {
         "activate_at_s": 1530,
@@ -613,7 +615,7 @@
       "workload_seed": 3005,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-healthy-normal-mixed-s3005-20261203t075830z",
       "replaced_run_ids": []
     },
     {
@@ -625,7 +627,7 @@
       "workload_seed": 3007,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-g2-v1",
-      "run_id": null,
+      "run_id": "test-healthy-normal-mixed-s3007-20261203t090225z",
       "replaced_run_ids": []
     },
     {
@@ -637,7 +639,7 @@
       "workload_seed": 3008,
       "align_peak": false,
       "plan_id": "moodle-normal-mixed-k4-test-g3-v1",
-      "run_id": null,
+      "run_id": "test-healthy-normal-mixed-s3008-20261203t101026z",
       "replaced_run_ids": []
     },
     {
@@ -649,7 +651,7 @@
       "workload_seed": 3006,
       "align_peak": false,
       "plan_id": "moodle-healthy-spike-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-healthy-healthy-spike-s3006-20261203t111804z",
       "replaced_run_ids": []
     },
     {
@@ -661,7 +663,7 @@
       "workload_seed": 3009,
       "align_peak": false,
       "plan_id": "moodle-healthy-spike-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-healthy-healthy-spike-s3009-20261203t131143z",
       "replaced_run_ids": []
     },
     {
@@ -673,7 +675,7 @@
       "workload_seed": 3010,
       "align_peak": false,
       "plan_id": "moodle-healthy-spike-k4-test-v1",
-      "run_id": null,
+      "run_id": "test-healthy-healthy-spike-s3010-20261203t150051z",
       "replaced_run_ids": []
     }
   ],
