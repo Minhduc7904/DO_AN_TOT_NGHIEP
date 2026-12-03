@@ -18,6 +18,25 @@
 >
 > Trạng thái tại: 17/11/2026 (tuần 16 theo lịch), sau ADR-007, plan v0.4 và 5 PR của tuần 13 (#75–#79, chưa merge)
 
+> **Cập nhật 03/12/2026, đọc trước khi đọc tiếp.** File này giải thích **khái niệm**, và các khái niệm vẫn đúng. Nhưng nhiều chỗ ghi "chưa có", "chưa chốt" nay đã làm xong ở tuần 14–19 của plan. Bảng dưới liệt kê những chỗ đã đổi; con số thật đọc ở các file [`12`](12-week-13-15-semi-real-workload.md) → [`17`](17-week-19-freeze-and-preregistration.md).
+>
+> | Mục | Ghi ở file này (17/11) | Thực tế (03/12) | Đọc ở |
+> | --- | --- | --- | --- |
+> | Đầu file | Chưa có workload mức 2/2+, manifest, runner, `RunGroundTruth`, dataset, engine | **Đã có tất cả**; PR tuần 13 đã merge (task-05 qua #81 thay #79) | [`18`](18-progress-summary-to-week-19.md) |
+> | 2 | Profile khỏe "nay dựng trên workload bán thực"; ba profile đối chứng "chưa bắt buộc" | `normal-mixed@v1` (1.246 phiên học viên), `healthy-spike@v1` (4.221 phiên); quyết định không thêm profile đối chứng | [`12`](12-week-13-15-semi-real-workload.md) |
+> | 2 | Cùng seed thì cùng chuỗi thao tác | Cùng seed thì **kế hoạch phiên** trùng; chuỗi thao tác trùng khoảng 98,5% (khác do thử lại); ở mức 2+ seed không đổi phiên nguồn | [`12`](12-week-13-15-semi-real-workload.md) |
+> | 3 | `fault_start` lấy từ `fault-control.mjs` | Lấy từ nhật ký của `fault-schedule.mjs` (giờ UTC thật), vốn gọi `fault-control.mjs` | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 3, 6 | C6 có khoảng yên lặng 70–74 giây | Pilot đo được **10–20 giây** (1,2–10 giây khi trùng cao điểm). Đừng nhầm với cờ `telemetry_silent` (`identity` im lặng suốt khoảng pause) | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 5 | C2, C3, C4 "chưa chạy thành run"; C3 trễ 2000 ± 500 ms | Cả 4 case đã qua pilot, validation, demo. C3 chốt trễ 30 ± 5 giây trong 900 giây, job vẫn hoàn tất | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 6 | Thời lượng các pha chưa chốt | Run 2.880 giây: warm-up 360, lỗi bật ở giây 1.080 (C2/C4 600 giây, C3 900, C6 300), hồi phục ≥ 600 giây | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 7 | Định dạng `run_id` minh họa `exp-…-r03` | `run_id` thật dạng `test-c6-normal-mixed-s3001-20261202t220113z` (split, case, profile, seed, giờ bắt đầu) | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+> | 9 | Số run khỏe mỗi tập chưa chốt; có thể giảm `R` xuống 4 | Train 2/profile, validation 1/profile, test **3/profile**; `R = 5` đã khóa; test có 22 run (16 lỗi, trong đó 4 trùng cao điểm `healthy-spike`) | [`13`](13-week-14-15-faults-runner-pilot-dataset.md), [`17`](17-week-19-freeze-and-preregistration.md) |
+> | 9 | Niêm phong, đăng ký trước (dự định) | **Đã làm** 02/12/2026, `frozen_at` = `599f9a0`; McNemar hai phía + Holm theo họ khai báo trước | [`17`](17-week-19-freeze-and-preregistration.md) |
+> | 10 | Cửa sổ 60 giây bước 15; tên cột minh họa `http_error_rate`… | Cửa sổ **30 giây** bước 15; tên cột thật khác (ví dụ `error_rate`, `error_ratio`, `telemetry_silent`); `telemetry_silent` đã thấy với `identity` khi pause | [`13`](13-week-14-15-faults-runner-pilot-dataset.md), [`14`](14-week-16-anomaly-detection.md) |
+> | 11.1 | Ánh xạ khoảng 90,6%; giờ bắt đầu phiên theo Poisson | **95,2%**; giờ bắt đầu phiên lấy **đúng giờ thật của log** (độ phân giải 30 giây), không dùng Poisson | [`12`](12-week-13-15-semi-real-workload.md) |
+> | 11.2 | Chỉ có ngưỡng v1 (JSD, KS, trung vị) | Bán thực đạt 6/7 tiêu chí v1; thêm **tiêu chí v2** (so với dao động tự nhiên của log thật), 10/10 run đạt | [`12`](12-week-13-15-semi-real-workload.md) |
+> | 11.3, 11.5 | E7 là Target, chốt người trước tuần 15 | **E7 không áp dụng** (bỏ 19/11/2026); E3 thành giả thuyết chính; E1, E4 chỉ mô tả | [`17`](17-week-19-freeze-and-preregistration.md) |
+
 Các khái niệm này dễ rối vì chúng **lồng vào nhau**. Ghi chú đi theo trình tự một thí nghiệm thật: có camera (telemetry) → có người dùng giả (workload) → cố tình gây lỗi (fault) → biết chắc đáp án (ground truth) → đóng gói thành đề (scenario, case) → làm bài nhiều lần (run, repetition) → lưu hồ sơ (manifest) → tổ chức kỳ thi (campaign, chia dữ liệu) → cắt dữ liệu thành bảng cho AI (window, feature).
 
 Hai điều cần biết trước:

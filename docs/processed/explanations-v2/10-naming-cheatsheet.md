@@ -180,7 +180,68 @@ Giá trị là mặc định code; ghi "Compose" khi Compose đặt khác.
 | `not_instrumented` | Trạng thái: tín hiệu chưa được code phát (ví dụ log của 4 worker) | quality report |
 | mức 2+ | Phát lại phiên thật của học viên từ log Moodle (ADR-007) | `workload-design-v1.md` mục 13 |
 | E1–E8 | Tám nhóm bằng chứng đóng góp của RCA engine (ADR-007) | `research-defense/03-proving-ai-contribution.md` |
-| SimpleRCA, BARO | Hai baseline đã công bố sẽ cài ở tuần 17 | `[L-Fang2025]`, `[L-BARO]` trong literature-matrix-v1 |
+| SimpleRCA, BARO | Hai baseline đã công bố, đã cài ở tuần 17 | `[L-Fang2025]`, `[L-BARO]` trong literature-matrix-v1 |
+
+## 9c. Tên mới của tuần 14 → 19 (đã merge, cập nhật 03/12/2026)
+
+**Workload và lỗi**
+
+| Tên | Là gì | Ở đâu / đọc |
+| --- | --- | --- |
+| `student-replay.js`, `profile.js`, `knee.js` | Kịch bản k6: phát lại phiên học viên; chạy một profile đầy đủ (học viên + giảng viên/admin/job); đo điểm gãy tải | `aiops-platform/load/scenarios/`; [`12`](12-week-13-15-semi-real-workload.md) |
+| `normal-mixed@v1`, `healthy-spike@v1` | Hai profile tải khỏe đã đóng băng (ngày học thường, ngày cao điểm trước hạn quiz) | [`12`](12-week-13-15-semi-real-workload.md) |
+| `moodle-…-k4-…` | Kế hoạch phát lại: 4 ngày log Moodle chồng vào một run | `aiops-platform/load/`; [`12`](12-week-13-15-semi-real-workload.md) |
+| `fault-manifest-v1.json`, `fault-manifest-v2.json` | Khai báo 4 case MVP: loại lỗi, mục tiêu, cường độ, lịch; v2 là bản chốt sau pilot | `aiops-platform/faults/manifests/`; [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+| `fault-schedule.mjs` (`--align-peak`) | Bật/tắt lỗi theo lịch, ghi giờ UTC thật (nguồn của `fault_start`, `fault_end`); có thể đặt lỗi trùng đoạn đông nhất | `aiops-platform/faults/` |
+
+**Thí nghiệm**
+
+| Tên | Là gì | Ở đâu / đọc |
+| --- | --- | --- |
+| `run-experiment.mjs` | Runner: chạy trọn một run (reset, seed, k6, lỗi, export, chất lượng, đáp án, feature, ledger) | `aiops-platform/experiments/`; [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
+| `ledger.jsonl` | Sổ cái chỉ ghi thêm: mỗi run có `run.started`, `run.finished` | `aiops-platform/experiments/` |
+| `verify-raw-ground-truth.mjs` | Đối chiếu đáp án bằng truy vấn thẳng Prometheus/Tempo/Loki (Gate M3) | `aiops-platform/experiments/` |
+| `dataset-v0.json`, `dataset-v1.json` | Danh sách slot: v0 có train/validation (10 run), v1 thêm 22 slot final test | `aiops-platform/experiments/datasets/`; [`13`](13-week-14-15-faults-runner-pilot-dataset.md), [`17`](17-week-19-freeze-and-preregistration.md) |
+| `check-dataset.mjs` | Kiểm bộ đề và luật nhận run | `aiops-platform/experiments/` |
+| `run_id` dạng `test-c6-normal-mixed-s3001-20261202t220113z` | Tập, case, profile, seed, giờ bắt đầu UTC; tiền tố `pilot-`, `demo-`, `train-`, `validation-`, `test-` | ledger |
+| `tempo-export.v2`, `trace_check` | Export trace sửa lỗi giới hạn tìm kiếm của Tempo; runner tự kiểm trace sau export | [`17`](17-week-19-freeze-and-preregistration.md) |
+| `final-test-freeze-v1.json`, `freeze.mjs`, `final-analysis.sh` | Freeze manifest, script kiểm sha256 hai pha, thủ tục phân tích tuần 20 | `aiops-platform/experiments/freeze/` |
+
+**Phân tích (`aiops-training <lệnh>`)**
+
+| Lệnh | Làm gì |
+| --- | --- |
+| `export`, `quality`, `ground-truth`, `features`, `fit-baseline`, `check-leakage` | Export, kiểm chất lượng, ghi đáp án, tính feature, học mức bình thường trên train, kiểm lộ đề |
+| `detect`, `fit-iforest`, `incidents`, `select-detectors`, `evaluate-detection` | Phát hiện bất thường, mở incident, chọn và chấm detector |
+| `build-graph`, `validate-graph` | Dựng và kiểm đồ thị phụ thuộc động |
+| `rca-baselines`, `base-manual-auto`, `simplerca`, `baro`, `select-rca-baselines` | Chạy và chọn baseline RCA |
+| `rca-engine`, `select-rca-engine`, `evaluate-rca`, `compare-rca` | Chạy, chọn, chấm engine |
+| `degrade`, `compare-variants`, `compare-family` | Tạo biến thể suy giảm (E3), so ghép cặp (E3, E5) |
+| `analyze` | Pipeline một lệnh (Gate M4): từ telemetry của một run ra kết quả RCA |
+
+**Cấu hình đã khóa** (`aiops-platform/training/configs/`)
+
+| Tên phiên bản | File | Nội dung |
+| --- | --- | --- |
+| `detector-e1.v1`, `incident-e1.v1` | `detector-e1-v1.json`, `incident-e1-v1.json` | Detector và luật incident đã chọn (tuần 16) |
+| `graph.v1`, `owner-map.v1` | `graph-v1.json`, `owner-map-v1.json` | Đồ thị và bảng quy về chủ sở hữu (tuần 17) |
+| `rca-e2.v1` | `rca-e2-v1.json` | Cấu hình 7 baseline đã chọn (tuần 17) |
+| `rca-engine.v1` | `rca-engine-v1.json` | Engine đã chọn (tuần 18) |
+| `degradation.v1` | `degradation-v1.json` | 6 biến thể E3 (tuần 18) |
+| `rca-comparison.v1` | `rca-comparison-v1.json` | Các họ so ghép cặp E3/E5 (tuần 19) |
+| `*-candidates-v*` | `detection-candidates-v2.json`, `rca-candidates-v1.json`, `rca-candidates-v2.json` | Danh sách ứng viên khai báo trước khi chọn trên validation |
+
+**Tên biến thể E3 và E5**
+
+| Tên | Nghĩa |
+| --- | --- |
+| `rq4-full` | Dữ liệu đầy đủ (mốc) |
+| `rq4-trace-keep50`, `rq4-trace-keep10` | Chỉ giữ 50% / 10% số trace (giữ hoặc bỏ cả trace) |
+| `rq4-log-no-trace-id` | Log mất `trace_id`/`span_id` |
+| `rq4-drop-m`, `rq4-drop-t`, `rq4-drop-l` | Bỏ hẳn metric / trace / log |
+| `e5-evidence-m`, `e5-evidence-mt` | Engine chỉ dùng bằng chứng metric / metric + trace |
+| `e5-no-graph`, `e5-no-temporal` | Engine bỏ đồ thị / bỏ thành phần thời gian |
+| `e5-detector-robust-z` | Engine chạy trên incident của detector robust z thay vì `fused` |
 
 ## 10. Tên cũ v1 (trước refactor) → v2
 
