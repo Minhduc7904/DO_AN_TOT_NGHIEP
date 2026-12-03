@@ -1,0 +1,72 @@
+Mem:           15705        5224        6268         457        5300       10480
+[campaign 2026-12-02T11:42:34Z] bắt đầu test-c2-healthy-spike-r5 (aiops-platform/experiments/specs/dataset-v1/test-c2-healthy-spike-r5.json)
+[campaign 2026-12-02T13:36:40Z] xong test-c2-healthy-spike-r5: run_id test-c2-healthy-spike-s3004-20261202t114234z, runner thoát 0
+[campaign 2026-12-02T13:36:40Z] đã chạy 1 slot
+Mem:           15705        7314        3743         480        5462        8391
+[campaign 2026-12-02T13:36:59Z] bắt đầu test-c3-healthy-spike-r5 (aiops-platform/experiments/specs/dataset-v1/test-c3-healthy-spike-r5.json)
+[campaign 2026-12-02T15:32:10Z] xong test-c3-healthy-spike-r5: run_id test-c3-healthy-spike-s3004-20261202t133659z, runner thoát 0
+Mem:           15705        7194        4836         375        4383        8511
+[campaign 2026-12-02T15:32:10Z] bắt đầu test-c4-healthy-spike-r5 (aiops-platform/experiments/specs/dataset-v1/test-c4-healthy-spike-r5.json)
+[campaign 2026-12-02T17:23:30Z] xong test-c4-healthy-spike-r5: run_id test-c4-healthy-spike-s3004-20261202t153210z, runner thoát 0
+Mem:           15705        7298        4038         425        5128        8407
+[campaign 2026-12-02T17:23:30Z] bắt đầu test-c6-healthy-spike-r5 (aiops-platform/experiments/specs/dataset-v1/test-c6-healthy-spike-r5.json)
+[campaign 2026-12-02T18:51:16Z] xong test-c6-healthy-spike-r5: run_id test-c6-healthy-spike-s3004-20261202t172330z, runner thoát 0
+[campaign 2026-12-02T18:51:16Z] đã chạy 3 slot
+Mem:           15705        7559        3731         439        5188        8146
+[campaign 2026-12-02T18:52:00Z] bắt đầu test-c2-normal-mixed-r2 (aiops-platform/experiments/specs/dataset-v1/test-c2-normal-mixed-r2.json)
+[campaign 2026-12-02T19:55:52Z] xong test-c2-normal-mixed-r2: run_id test-c2-normal-mixed-s3001-20261202t185200z, runner thoát 0
+Mem:           15705        7472        3585         425        5407        8233
+[campaign 2026-12-02T19:55:52Z] bắt đầu test-c3-normal-mixed-r2 (aiops-platform/experiments/specs/dataset-v1/test-c3-normal-mixed-r2.json)
+[campaign 2026-12-02T20:58:07Z] xong test-c3-normal-mixed-r2: run_id test-c3-normal-mixed-s3001-20261202t195552z, runner thoát 0
+Mem:           15705        7463        3618         412        5370        8242
+[campaign 2026-12-02T20:58:07Z] bắt đầu test-c4-normal-mixed-r2 (aiops-platform/experiments/specs/dataset-v1/test-c4-normal-mixed-r2.json)
+[campaign 2026-12-02T22:01:13Z] xong test-c4-normal-mixed-r2: run_id test-c4-normal-mixed-s3001-20261202t205807z, runner thoát 0
+Mem:           15705        7258        3584         412        5609        8447
+[campaign 2026-12-02T22:01:13Z] bắt đầu test-c6-normal-mixed-r2 (aiops-platform/experiments/specs/dataset-v1/test-c6-normal-mixed-r2.json)
+[campaign 2026-12-02T23:03:47Z] xong test-c6-normal-mixed-r2: run_id test-c6-normal-mixed-s3001-20261202t220113z, runner thoát 0
+Mem:           15705        7678        3125         408        5643        8027
+[campaign 2026-12-02T23:03:47Z] bắt đầu test-c2-normal-mixed-r3 (aiops-platform/experiments/specs/dataset-v1/test-c2-normal-mixed-r3.json)
+[campaign 2026-12-03T00:08:56Z] xong test-c2-normal-mixed-r3: run_id test-c2-normal-mixed-s3002-20261202t230347z, runner thoát 0
+Mem:           15705        7322        3218         431        5929        8383
+[campaign 2026-12-03T00:08:56Z] bắt đầu test-c3-normal-mixed-r3 (aiops-platform/experiments/specs/dataset-v1/test-c3-normal-mixed-r3.json)
+[campaign 2026-12-03T01:12:29Z] xong test-c3-normal-mixed-r3: run_id test-c3-normal-mixed-s3002-20261203t000856z, runner thoát 0
+[campaign 2026-12-03T01:12:29Z] đã chạy 6 slot
+Mem:           15705        7625        3558         430        5286        8080
+[campaign 2026-12-03T01:12:37Z] bắt đầu test-c4-normal-mixed-r3 (aiops-platform/experiments/specs/dataset-v1/test-c4-normal-mixed-r3.json)
+[campaign 2026-12-03T02:17:46Z] xong test-c4-normal-mixed-r3: run_id test-c4-normal-mixed-s3002-20261203t011237z, runner thoát 0
+Mem:           15705        8341        3953         722        4503        7364
+[campaign 2026-12-03T02:17:46Z] bắt đầu test-c6-normal-mixed-r3 (aiops-platform/experiments/specs/dataset-v1/test-c6-normal-mixed-r3.json)
+[campaign 2026-12-03T03:19:10Z] xong test-c6-normal-mixed-r3: run_id test-c6-normal-mixed-s3002-20261203t021746z, runner thoát 0
+Mem:           15705        8519        3701         757        4643        7185
+[campaign 2026-12-03T03:19:10Z] bắt đầu test-c2-normal-mixed-r4 (aiops-platform/experiments/specs/dataset-v1/test-c2-normal-mixed-r4.json)
+Mem:           15705        9455         961         783        6406        6250
+[campaign 2026-12-03T03:38:50Z] bắt đầu test-c2-normal-mixed-r4-rep1 (aiops-platform/experiments/runs/replacement-specs/test-c2-normal-mixed-r4-rep1.json)
+[campaign 2026-12-03T04:42:50Z] xong test-c2-normal-mixed-r4-rep1: run_id test-c2-normal-mixed-s3003-20261203t033850z, runner thoát 0
+Mem:           15705        9762        3208         715        4080        5943
+[campaign 2026-12-03T04:42:50Z] bắt đầu test-c3-normal-mixed-r4 (aiops-platform/experiments/specs/dataset-v1/test-c3-normal-mixed-r4.json)
+[campaign 2026-12-03T05:48:56Z] xong test-c3-normal-mixed-r4: run_id test-c3-normal-mixed-s3003-20261203t044250z, runner thoát 0
+Mem:           15705        9145        3988         730        3635        6559
+[campaign 2026-12-03T05:48:56Z] bắt đầu test-c4-normal-mixed-r4 (aiops-platform/experiments/specs/dataset-v1/test-c4-normal-mixed-r4.json)
+[campaign 2026-12-03T06:57:26Z] xong test-c4-normal-mixed-r4: run_id test-c4-normal-mixed-s3003-20261203t054856z, runner thoát 0
+Mem:           15705        7905        4859         827        4106        7799
+[campaign 2026-12-03T06:57:26Z] bắt đầu test-c6-normal-mixed-r4 (aiops-platform/experiments/specs/dataset-v1/test-c6-normal-mixed-r4.json)
+[campaign 2026-12-03T07:58:30Z] xong test-c6-normal-mixed-r4: run_id test-c6-normal-mixed-s3003-20261203t065726z, runner thoát 0
+Mem:           15705        9185        3971         918        4098        6520
+[campaign 2026-12-03T07:58:30Z] bắt đầu test-healthy-normal-mixed-1 (aiops-platform/experiments/specs/dataset-v1/test-healthy-normal-mixed-1.json)
+[campaign 2026-12-03T09:02:25Z] xong test-healthy-normal-mixed-1: run_id test-healthy-normal-mixed-s3005-20261203t075830z, runner thoát 0
+Mem:           15705        9795        3510         736        3481        5909
+[campaign 2026-12-03T09:02:25Z] bắt đầu test-healthy-normal-mixed-2 (aiops-platform/experiments/specs/dataset-v1/test-healthy-normal-mixed-2.json)
+[campaign 2026-12-03T10:10:26Z] xong test-healthy-normal-mixed-2: run_id test-healthy-normal-mixed-s3007-20261203t090225z, runner thoát 0
+Mem:           15705        9615        3741         865        3700        6090
+[campaign 2026-12-03T10:10:26Z] bắt đầu test-healthy-normal-mixed-3 (aiops-platform/experiments/specs/dataset-v1/test-healthy-normal-mixed-3.json)
+[campaign 2026-12-03T11:18:04Z] xong test-healthy-normal-mixed-3: run_id test-healthy-normal-mixed-s3008-20261203t101026z, runner thoát 0
+Mem:           15705        9519        3373         958        4401        6185
+[campaign 2026-12-03T11:18:04Z] bắt đầu test-healthy-healthy-spike-1 (aiops-platform/experiments/specs/dataset-v1/test-healthy-healthy-spike-1.json)
+[campaign 2026-12-03T13:11:43Z] xong test-healthy-healthy-spike-1: run_id test-healthy-healthy-spike-s3006-20261203t111804z, runner thoát 0
+Mem:           15705        6451        5891         399        4116        9254
+[campaign 2026-12-03T13:11:43Z] bắt đầu test-healthy-healthy-spike-2 (aiops-platform/experiments/specs/dataset-v1/test-healthy-healthy-spike-2.json)
+[campaign 2026-12-03T15:00:51Z] xong test-healthy-healthy-spike-2: run_id test-healthy-healthy-spike-s3009-20261203t131143z, runner thoát 0
+Mem:           15705        6481        5363         395        4610        9224
+[campaign 2026-12-03T15:00:51Z] bắt đầu test-healthy-healthy-spike-3 (aiops-platform/experiments/specs/dataset-v1/test-healthy-healthy-spike-3.json)
+[campaign 2026-12-03T16:54:47Z] xong test-healthy-healthy-spike-3: run_id test-healthy-healthy-spike-s3010-20261203t150051z, runner thoát 0
+[campaign 2026-12-03T16:54:47Z] đã chạy 10 slot
