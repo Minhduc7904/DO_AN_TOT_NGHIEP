@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_run-test-campaign` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -56,13 +56,13 @@
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: #141.
-- Kết quả review: Review độc lập bằng agent: 1 must-fix (tiêu chí khỏe), 4 should-fix, nit; đã sửa (xem PR #141). Không có GitHub APPROVED (giai đoạn tự bắt kịp).
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Review độc lập bằng agent: 1 must-fix (tiêu chí khỏe), 4 should-fix, nit; đã sửa (xem PR #141). CI GitHub đạt trước khi merge. PR #141 được Bách (người phụ trách) merge ngày 04/12/2026 bằng merge commit `f836721`; card chuyển `Hoàn thành` trên nhánh task-06.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 04/12/2026, sửa theo review độc lập (agent):
+- Cập nhật gần nhất: 04/12/2026 — đã merge PR #141 (merge commit `f8367215461bd2e2cca63e2ad6f2ade81de2d091`). Trước đó cùng ngày, sửa theo review độc lập (agent):
   - Must-fix: tiêu chí khỏe của 6 run khỏe là điều kiện của dataset (`test-healthy-normal-mixed-3` là điều kiện ngoại lệ mức tải nhóm 3) nên chấm ngay ở task-05, trước mọi output phân tích: 6/6 đạt. Campaign không lấy mẫu `docker stats` và Prometheus đã bị reset, nên chấm bằng `evaluateHealth` đã freeze với tín hiệu dựng lại từ export; phần bộ nhớ không chấm được (dataset-v1 mục 6.5).
   - Should-fix: vị trí lát lỗi và nguyên nhân trực tiếp của `HTTP 400` từ log Tempo (mục 6.1); bằng chứng campaign (script, log, bảng image, tiêu chí khỏe) lưu ở `training/evaluations/final-test-v1/campaign/`; mục 6.2 ghi đúng tín hiệu dừng, k6 không dừng êm, sai lệch vận hành (không chạy trong `tmux`); mục 6.3 bớt khẳng định.
 - Cập nhật 03/12/2026, campaign xong:
