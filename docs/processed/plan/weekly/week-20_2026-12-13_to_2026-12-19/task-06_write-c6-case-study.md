@@ -1,0 +1,69 @@
+# Task tuần: Case study C6 (E8)
+
+## Thông tin chung
+
+| Trường | Nội dung |
+| --- | --- |
+| Mã task | `task-06_write-c6-case-study` |
+| Tuần | `week-20_2026-12-13_to_2026-12-19` |
+| Trạng thái | Đã giao |
+| Người phụ trách | Bách |
+| Collaborator | Không có |
+| Ưu tiên | Cao |
+| Hạn dự kiến | 19/12/2026 |
+| Nhánh thực hiện | `docs/week-20/task-06-write-c6-case-study` |
+
+## Yêu cầu và phạm vi
+
+### Cần thực hiện
+
+Plan v0.4 tuần 20 bàn giao "case study C6 (E8)"; [bản đăng ký](../../../architecture/final-test-preregistration-v1.md) mục 8 chốt E8 là MVP, chỉ mô tả, trên slot chọn trước:
+
+- **Run:** slot `test-c6-normal-mixed-r2` = run `test-c6-normal-mixed-s3001-20261202t220113z` theo `dataset-v1.json` (`slot_id` trong RCA artifact là null, tra theo `run_id`); slot đó thiếu thì slot C6 eligible kế tiếp theo lần lặp (r3, r4, r5), ghi lý do. Không chọn run khác vì kết quả đẹp hơn.
+- **Nội dung:**
+  - ground truth của run (fault, cửa sổ, service gốc) và incident matched của `fused` (thời điểm phát hiện, độ trễ);
+  - chuỗi evidence của engine: thứ hạng, điểm thành phần A, T, P, E, V của các candidate đầu, evidence của `ranking[0]`, đường lan truyền nếu có; ghi rõ P của C6 có thể bằng 0 và vì sao (công bố trước điểm 2);
+  - đường truy vết của `base-manual-auto`: artifact mở theo thứ tự (trace, truy vấn metric, truy vấn log), artifact kết luận, `N_total`;
+  - đặt hai cách cạnh nhau: kết luận, số thứ phải mở so với số evidence engine trả sẵn (E4 của run này, khớp báo cáo task-03); không quy đổi thành thời gian của người;
+  - ở `rq4-trace-keep10` và `rq4-drop-t` của cùng run: hai cách thay đổi thế nào (mô tả, khớp báo cáo task-04);
+  - một hình dòng thời gian (fault, phát hiện, cửa sổ evidence).
+- **Dữ liệu:** prediction nằm ngoài Git (`~/DATN/final-analysis-v1/work`). Chép **nguyên file** cần cho case study (kết quả `RcaIncidentResult` của engine và `base-manual-auto` cho incident matched ở `rq4-full`, `rq4-trace-keep10`, `rq4-drop-t`; incident của `fused`) vào `aiops-platform/training/evaluations/final-test-v1/case-study-c6/`; sha256 của mỗi file chép khớp mục tương ứng trong `pipeline/predictions-sha256.json` (index băm file nguyên vẹn, nên không trích một phần). Script vẽ hình dòng thời gian đặt cùng thư mục.
+
+### Không thực hiện
+
+- Không chạy lại engine hay baseline; không sửa engine theo điều thấy trong case study.
+- Không suy rộng từ một run thành kết luận về engine (bản đăng ký mục 6); error analysis theo case là tuần 21.
+
+## Đầu vào và phụ thuộc
+
+- Tài liệu/task cần có trước: task-01 đã merge (hình, lệnh `check`); báo cáo task-03, task-04 để số khớp; prediction ở `~/DATN/final-analysis-v1/work`.
+- Người hoặc phần việc cần phối hợp: không.
+- Rủi ro/giả định: nếu engine sai ở run này, case study vẫn trình bày nguyên trạng.
+
+## Sản phẩm kỳ vọng
+
+| Sản phẩm | Loại | Vị trí hoặc link dự kiến |
+| --- | --- | --- |
+| File prediction của run (chép nguyên) và script hình | Data / Code | `aiops-platform/training/evaluations/final-test-v1/case-study-c6/` |
+| Case study C6 | Docs | `docs/processed/architecture/final-test-case-study-c6-v1.md` |
+
+## Definition of Done
+
+- [ ] Case study trên đúng slot chọn trước (hoặc slot thay theo luật, có lý do).
+- [ ] Có chuỗi evidence của engine, đường truy vết và số artifact của `base-manual-auto`, giá trị P và giải thích; số khớp báo cáo task-03, task-04.
+- [ ] Mỗi file chép có sha256 khớp `predictions-sha256.json`; bảng E4 (nếu có) khớp output task-01.
+- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
+
+## Liên kết hồ sơ thực hiện
+
+- Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
+- Output workspace: Không tạo.
+- Pull request: Chưa tạo.
+- Kết quả review: Chưa review.
+
+> URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
+
+## Cập nhật tiến độ
+
+- Cập nhật gần nhất: 04/12/2026 — lập card.
+- Ghi chú/tồn đọng: Chưa có.
