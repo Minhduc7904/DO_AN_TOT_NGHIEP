@@ -1,0 +1,47 @@
+{
+  "schema": "incident-record.v1",
+  "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+  "detector": "fused",
+  "detector_config_version": "detector-e1.v1",
+  "incident_config_version": "incident-e1.v1",
+  "window_seconds": 30,
+  "persistence_windows": 4,
+  "step_seconds": 15,
+  "threshold": 1.769109848484799,
+  "available_after_s": 10.0,
+  "incident_config": {
+    "incident_config_version": "incident-e1.v1",
+    "persistence_windows": 4,
+    "recovery_windows": 3,
+    "merge_gap_seconds": 300.0,
+    "correlation_window_seconds": 300.0,
+    "max_chain_gap_seconds": 120.0
+  },
+  "lineage": {
+    "anomalies_sha256": "c1a472ed49843cb1086898c84458f13e6cbfd82ca20c660e660a9bb8b1c07eea",
+    "anomalies_manifest_sha256": "20afff5696cb949c2cfa444d05213f337a7e69c1e1cef526ef71034ba22f17a2",
+    "incident_config_file_sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "incident_config_sha256": "94f522cd34980ca21af3a003b26a5d4acb9e48c8db96ca9229334d213d61731c",
+    "detector_config_sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "model_sha256": null,
+    "threshold": 1.769109848484799,
+    "features_manifest_sha256": "b7c2453e12d9a7956dcf93eb8aa0c49d804fb466f6c11bd16999d6da81181ab8",
+    "feature_config_version": "feature.v1",
+    "noise_filter_version": "noise.v1",
+    "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "baseline_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "model_fit_runs": null
+  },
+  "counts": {
+    "incidents": 0,
+    "episodes": 0,
+    "windows": 2123
+  },
+  "incidents": [],
+  "generated_at": "2026-12-04T03:02:30.547616Z"
+}

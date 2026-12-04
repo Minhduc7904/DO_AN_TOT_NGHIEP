@@ -1,0 +1,253 @@
+{
+  "schema": "incident-record.v1",
+  "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+  "detector": "fused",
+  "detector_config_version": "detector-e1.v1",
+  "incident_config_version": "incident-e1.v1",
+  "window_seconds": 30,
+  "persistence_windows": 4,
+  "step_seconds": 15,
+  "threshold": 1.769109848484799,
+  "available_after_s": 10.0,
+  "incident_config": {
+    "incident_config_version": "incident-e1.v1",
+    "persistence_windows": 4,
+    "recovery_windows": 3,
+    "merge_gap_seconds": 300.0,
+    "correlation_window_seconds": 300.0,
+    "max_chain_gap_seconds": 120.0
+  },
+  "lineage": {
+    "anomalies_sha256": "32fab8c56b210e6cad1c00f667e89ae57e53c6f1f0cb748516ad3a3daee78603",
+    "anomalies_manifest_sha256": "c6bf9f01181fd6d063529c87242d730df783d379fad353a1ac8ed1fc4179627b",
+    "incident_config_file_sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "incident_config_sha256": "94f522cd34980ca21af3a003b26a5d4acb9e48c8db96ca9229334d213d61731c",
+    "detector_config_sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "model_sha256": null,
+    "threshold": 1.769109848484799,
+    "features_manifest_sha256": "bdcf9d543b9be4337adf67246d38d8d7a6407a81fd11b4a3e5cdf263e4a2ec1a",
+    "feature_config_version": "feature.v1",
+    "noise_filter_version": "noise.v1",
+    "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "baseline_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "model_fit_runs": null
+  },
+  "counts": {
+    "incidents": 1,
+    "episodes": 3,
+    "windows": 2123
+  },
+  "incidents": [
+    {
+      "incident_id": "inc-01b7e8ba04f1958e",
+      "detected_at": "2026-12-03T03:58:55Z",
+      "estimated_start_time": "2026-12-03T03:57:45Z",
+      "resolved_at": "2026-12-03T04:09:10Z",
+      "open_at_run_end": false,
+      "duration_s": 615.0,
+      "affected_services": [
+        "ai-worker",
+        "course",
+        "gateway"
+      ],
+      "first_symptom": {
+        "service": "course",
+        "signal": "edge.duration_p95",
+        "entity": "course|course-postgres",
+        "evidence_key": "edge.duration_p95@course|course-postgres",
+        "window_start": "2026-12-03T03:57:30Z",
+        "window_end": "2026-12-03T03:58:00Z",
+        "score": 100.25011160714287,
+        "reason": "threshold"
+      },
+      "trigger_reason": "4 cửa sổ vượt liên tiếp ở course (threshold: edge.duration_p95@course|course-postgres)",
+      "peak_score": 116.48812499999998,
+      "peak_score_infinite": false,
+      "episodes": [
+        {
+          "service": "course",
+          "evidence_key": "edge.duration_p95@course|course-postgres",
+          "opened_at": "2026-12-03T03:58:55Z",
+          "estimated_start_time": "2026-12-03T03:57:45Z",
+          "resolved_at": "2026-12-03T04:09:10Z"
+        },
+        {
+          "service": "gateway",
+          "evidence_key": "edge.duration_p95@gateway|gateway-course",
+          "opened_at": "2026-12-03T03:58:55Z",
+          "estimated_start_time": "2026-12-03T03:57:45Z",
+          "resolved_at": "2026-12-03T04:09:10Z"
+        },
+        {
+          "service": "ai-worker",
+          "evidence_key": "edge.duration_p95@ai-worker|ai-postgres",
+          "opened_at": "2026-12-03T04:03:40Z",
+          "estimated_start_time": "2026-12-03T04:01:15Z",
+          "resolved_at": "2026-12-03T04:06:10Z"
+        }
+      ],
+      "timeline": [
+        {
+          "state": "SUSPECTED",
+          "signal": "service.latency_p95",
+          "entity": "course",
+          "reason": "threshold",
+          "service": "course",
+          "at": "2026-12-03T03:58:10Z",
+          "window_start": "2026-12-03T03:57:30Z",
+          "window_end": "2026-12-03T03:58:00Z",
+          "score": 100.25011160714287
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-course",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-03T03:58:10Z",
+          "window_start": "2026-12-03T03:57:30Z",
+          "window_end": "2026-12-03T03:58:00Z",
+          "score": 103.49705357142854
+        },
+        {
+          "state": "OPEN",
+          "signal": "service.latency_p95",
+          "entity": "course",
+          "reason": "threshold",
+          "service": "course",
+          "at": "2026-12-03T03:58:55Z",
+          "window_start": "2026-12-03T03:58:15Z",
+          "window_end": "2026-12-03T03:58:45Z",
+          "score": 112.35117543693008
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-course",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-03T03:58:55Z",
+          "window_start": "2026-12-03T03:58:15Z",
+          "window_end": "2026-12-03T03:58:45Z",
+          "score": 112.14153409090908
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-postgres",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-03T04:01:40Z",
+          "window_start": "2026-12-03T04:01:00Z",
+          "window_end": "2026-12-03T04:01:30Z",
+          "score": 2.0125
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-worker-course",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-03T04:03:40Z",
+          "window_start": "2026-12-03T04:03:00Z",
+          "window_end": "2026-12-03T04:03:30Z",
+          "score": 113.51249999999997
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "ai-worker",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-03T04:04:25Z",
+          "window_start": "2026-12-03T04:03:45Z",
+          "window_end": "2026-12-03T04:04:15Z",
+          "score": 0.3372453797382976
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-worker-course",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-03T04:04:40Z",
+          "window_start": "2026-12-03T04:04:00Z",
+          "window_end": "2026-12-03T04:04:30Z",
+          "score": 109.76249999999997
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.log_error_rate",
+          "entity": "ai-worker",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-03T04:05:40Z",
+          "window_start": "2026-12-03T04:05:00Z",
+          "window_end": "2026-12-03T04:05:30Z",
+          "score": 0.0
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.log_error_rate",
+          "entity": "ai-worker",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-03T04:06:10Z",
+          "window_start": "2026-12-03T04:05:30Z",
+          "window_end": "2026-12-03T04:06:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "edge.duration_p95",
+          "entity": "course|course-postgres",
+          "reason": "below_threshold",
+          "service": "course",
+          "at": "2026-12-03T04:08:40Z",
+          "window_start": "2026-12-03T04:08:00Z",
+          "window_end": "2026-12-03T04:08:30Z",
+          "score": 0.045469576719576806
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-03T04:08:40Z",
+          "window_start": "2026-12-03T04:08:00Z",
+          "window_end": "2026-12-03T04:08:30Z",
+          "score": 0.08939393939393914
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "edge.duration_p95",
+          "entity": "course|course-ai",
+          "reason": "below_threshold",
+          "service": "course",
+          "at": "2026-12-03T04:09:10Z",
+          "window_start": "2026-12-03T04:08:30Z",
+          "window_end": "2026-12-03T04:09:00Z",
+          "score": 0.5124999999999996
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-03T04:09:10Z",
+          "window_start": "2026-12-03T04:08:30Z",
+          "window_end": "2026-12-03T04:09:00Z",
+          "score": 0.14255485893416955
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-12-04T03:33:46.963899Z"
+}

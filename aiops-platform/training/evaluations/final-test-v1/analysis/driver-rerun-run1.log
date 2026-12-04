@@ -1,0 +1,26 @@
+2026-12-04T04:57:01Z HEAD 599f9a08f1ee998ffcf60f830a30b72f5c905fc0
+2026-12-04T04:57:01Z prepare test-c2-normal-mixed-s3001-20261202t185200z
+Mem:           15705        6684        5829         893        4419        9021
+Mem:           15705        6504        6123         844        4256        9200
+Mem:           15705        7954        3978         872        4978        7751
+Mem:           15705        6564        5187         858        5146        9141
+Mem:           15705        6428        5303         695        5002        9277
+Mem:           15705        6464        5259         688        5005        9241
+Mem:           15705        6365        5294         681        5060        9340
+[final-analysis] prepare test-c2-normal-mixed-s3001-20261202t185200z xong
+2026-12-04T05:04:56Z rca-runs: 16 run
+[final-analysis] E1 fused xong
+[final-analysis] E1 static xong
+[final-analysis] E1 robust_z xong
+[final-analysis] E1 iforest xong
+[final-analysis] RCA rq4-full xong
+[final-analysis] RCA rq4-trace-keep50 xong
+[final-analysis] RCA rq4-trace-keep10 xong
+[final-analysis] RCA rq4-log-no-trace-id xong
+[final-analysis] RCA rq4-drop-m xong
+[final-analysis] RCA rq4-drop-t xong
+[final-analysis] RCA rq4-drop-l xong
+[final-analysis] E5 xong
+[final-analysis] so sánh xong
+[final-analysis] E4 xong; kết quả ở /home/maikhoabach/DATN/wt-frozen-final-test-v1/aiops-platform/training/evaluations/final-test-v1
+2026-12-04T05:06:47Z evaluate: xong

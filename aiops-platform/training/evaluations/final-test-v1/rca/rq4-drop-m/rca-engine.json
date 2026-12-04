@@ -1,0 +1,2477 @@
+{
+  "schema": "rca-evaluation-artifact.v1",
+  "evaluation_artifact_id": "rca-eval-a46d7deb0144600a",
+  "protocol_version": "evaluation-protocol-v1",
+  "evaluation_config_version": "rca-evaluation.v1",
+  "rca_result_schema_version": "0",
+  "candidate_set_version": "service-candidates.v1",
+  "generated_at": "2026-12-04T05:05:53.644612Z",
+  "dataset_id": null,
+  "split": null,
+  "final_test": true,
+  "analysis_variant_id": "rq4-drop-m-rca-engine",
+  "analyst_kind": "rca_engine",
+  "model": {
+    "name": "rca-engine",
+    "version": "1",
+    "config_ref": "rca-engine-dev.v1#rca-engine:511102e3c526"
+  },
+  "detector": "fused",
+  "summary": {
+    "coverage": {
+      "eligible_fault_runs": 16,
+      "matched_detected_runs": 5,
+      "rca_output_runs": 5,
+      "insufficient_evidence_runs": 0,
+      "rca_output_missing_runs": 0,
+      "diagnostic_only_runs": 0,
+      "rca_evaluable_runs": 5,
+      "rca_coverage": 0.3125
+    },
+    "conditional": {
+      "n": 5,
+      "top1": 0.6,
+      "top3": 1.0,
+      "mrr": 0.8,
+      "average_rank": 1.4,
+      "top1_hits": 3,
+      "top3_hits": 5
+    },
+    "end_to_end": {
+      "n": 16,
+      "top1": 0.1875,
+      "top3": 0.3125,
+      "mrr": 0.25,
+      "top1_hits": 3,
+      "top3_hits": 5,
+      "average_rank": null,
+      "average_rank_note": "Chỉ có conditional (mục 18.6)"
+    },
+    "owner_level": {
+      "n": 5,
+      "top1": 0.6,
+      "top3": 1.0,
+      "mrr": 0.8,
+      "average_rank": 1.4,
+      "top1_hits": 3,
+      "top3_hits": 5,
+      "role": "diagnostic"
+    },
+    "mechanism_match": {
+      "n": 3,
+      "matches": 2,
+      "role": "diagnostic"
+    },
+    "per_case": {
+      "C2": {
+        "coverage": {
+          "eligible_fault_runs": 4,
+          "matched_detected_runs": 1,
+          "rca_output_runs": 1,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 1,
+          "rca_coverage": 0.25
+        },
+        "conditional": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "average_rank": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1
+        },
+        "end_to_end": {
+          "n": 4,
+          "top1": 0.25,
+          "top3": 0.25,
+          "mrr": 0.25,
+          "top1_hits": 1,
+          "top3_hits": 1,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0,
+          "average_rank": 1.0,
+          "top1_hits": 1,
+          "top3_hits": 1,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 1,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 4,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C3": {
+        "coverage": {
+          "eligible_fault_runs": 4,
+          "matched_detected_runs": 0,
+          "rca_output_runs": 0,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 0,
+          "rca_coverage": 0.0
+        },
+        "conditional": {
+          "n": 0,
+          "top1": null,
+          "top3": null,
+          "mrr": null,
+          "average_rank": null,
+          "top1_hits": 0,
+          "top3_hits": 0
+        },
+        "end_to_end": {
+          "n": 4,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0,
+          "top1_hits": 0,
+          "top3_hits": 0,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 0,
+          "top1": null,
+          "top3": null,
+          "mrr": null,
+          "average_rank": null,
+          "top1_hits": 0,
+          "top3_hits": 0,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 4,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C4": {
+        "coverage": {
+          "eligible_fault_runs": 4,
+          "matched_detected_runs": 0,
+          "rca_output_runs": 0,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 0,
+          "rca_coverage": 0.0
+        },
+        "conditional": {
+          "n": 0,
+          "top1": null,
+          "top3": null,
+          "mrr": null,
+          "average_rank": null,
+          "top1_hits": 0,
+          "top3_hits": 0
+        },
+        "end_to_end": {
+          "n": 4,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0,
+          "top1_hits": 0,
+          "top3_hits": 0,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 0,
+          "top1": null,
+          "top3": null,
+          "mrr": null,
+          "average_rank": null,
+          "top1_hits": 0,
+          "top3_hits": 0,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 0,
+          "matches": 0,
+          "role": "diagnostic"
+        },
+        "n_runs": 4,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      },
+      "C6": {
+        "coverage": {
+          "eligible_fault_runs": 4,
+          "matched_detected_runs": 4,
+          "rca_output_runs": 4,
+          "insufficient_evidence_runs": 0,
+          "rca_output_missing_runs": 0,
+          "diagnostic_only_runs": 0,
+          "rca_evaluable_runs": 4,
+          "rca_coverage": 1.0
+        },
+        "conditional": {
+          "n": 4,
+          "top1": 0.5,
+          "top3": 1.0,
+          "mrr": 0.75,
+          "average_rank": 1.5,
+          "top1_hits": 2,
+          "top3_hits": 4
+        },
+        "end_to_end": {
+          "n": 4,
+          "top1": 0.5,
+          "top3": 1.0,
+          "mrr": 0.75,
+          "top1_hits": 2,
+          "top3_hits": 4,
+          "average_rank": null,
+          "average_rank_note": "Chỉ có conditional (mục 18.6)"
+        },
+        "owner_level": {
+          "n": 4,
+          "top1": 0.5,
+          "top3": 1.0,
+          "mrr": 0.75,
+          "average_rank": 1.5,
+          "top1_hits": 2,
+          "top3_hits": 4,
+          "role": "diagnostic"
+        },
+        "mechanism_match": {
+          "n": 2,
+          "matches": 2,
+          "role": "diagnostic"
+        },
+        "n_runs": 4,
+        "excluded_runs": 0,
+        "repeat_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "case_verification_status": [
+          "succeeded"
+        ]
+      }
+    },
+    "n_runs": 16,
+    "n_fault_runs": 16,
+    "n_healthy_runs": 0,
+    "excluded_count": 0,
+    "diagnostic_only_count": 0,
+    "excluded_by_reason": {},
+    "diagnostic_only_by_reason": {},
+    "cases": [
+      "C2",
+      "C3",
+      "C4",
+      "C6"
+    ],
+    "diagnosis_cost": {}
+  },
+  "references": {
+    "constant_ranking_reference": {
+      "ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "coverage": {
+        "eligible_fault_runs": 16,
+        "matched_detected_runs": 5,
+        "rca_output_runs": 5,
+        "insufficient_evidence_runs": 0,
+        "rca_output_missing_runs": 0,
+        "diagnostic_only_runs": 0,
+        "rca_evaluable_runs": 5,
+        "rca_coverage": 0.3125
+      },
+      "conditional": {
+        "n": 5,
+        "top1": 0.8,
+        "top3": 1.0,
+        "mrr": 0.9,
+        "average_rank": 1.2,
+        "top1_hits": 4,
+        "top3_hits": 5
+      },
+      "end_to_end": {
+        "n": 16,
+        "top1": 0.25,
+        "top3": 0.3125,
+        "mrr": 0.28125,
+        "top1_hits": 4,
+        "top3_hits": 5,
+        "average_rank": null,
+        "average_rank_note": "Chỉ có conditional (mục 18.6)"
+      },
+      "owner_level": {
+        "n": 5,
+        "top1": 0.8,
+        "top3": 1.0,
+        "mrr": 0.9,
+        "average_rank": 1.2,
+        "top1_hits": 4,
+        "top3_hits": 5,
+        "role": "diagnostic"
+      },
+      "mechanism_match": {
+        "n": 0,
+        "matches": 0,
+        "role": "diagnostic"
+      },
+      "per_case": {
+        "C2": {
+          "coverage": {
+            "eligible_fault_runs": 4,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 0.25
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "average_rank": 2.0,
+            "top1_hits": 0,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.25,
+            "mrr": 0.125,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5,
+            "average_rank": 2.0,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C3": {
+          "coverage": {
+            "eligible_fault_runs": 4,
+            "matched_detected_runs": 0,
+            "rca_output_runs": 0,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 0,
+            "rca_coverage": 0.0
+          },
+          "conditional": {
+            "n": 0,
+            "top1": null,
+            "top3": null,
+            "mrr": null,
+            "average_rank": null,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 0,
+            "top1": null,
+            "top3": null,
+            "mrr": null,
+            "average_rank": null,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C4": {
+          "coverage": {
+            "eligible_fault_runs": 4,
+            "matched_detected_runs": 0,
+            "rca_output_runs": 0,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 0,
+            "rca_coverage": 0.0
+          },
+          "conditional": {
+            "n": 0,
+            "top1": null,
+            "top3": null,
+            "mrr": null,
+            "average_rank": null,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 0,
+            "top1": null,
+            "top3": null,
+            "mrr": null,
+            "average_rank": null,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C6": {
+          "coverage": {
+            "eligible_fault_runs": 4,
+            "matched_detected_runs": 4,
+            "rca_output_runs": 4,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 4,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 4,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "average_rank": 1.0,
+            "top1_hits": 4,
+            "top3_hits": 4
+          },
+          "end_to_end": {
+            "n": 4,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "top1_hits": 4,
+            "top3_hits": 4,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 4,
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0,
+            "average_rank": 1.0,
+            "top1_hits": 4,
+            "top3_hits": 4,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        }
+      }
+    },
+    "random_ranking_reference": {
+      "seed": 20261130,
+      "coverage": {
+        "eligible_fault_runs": 16,
+        "matched_detected_runs": 5,
+        "rca_output_runs": 5,
+        "insufficient_evidence_runs": 0,
+        "rca_output_missing_runs": 0,
+        "diagnostic_only_runs": 0,
+        "rca_evaluable_runs": 5,
+        "rca_coverage": 0.3125
+      },
+      "conditional": {
+        "n": 5,
+        "top1": 0.0,
+        "top3": 0.2,
+        "mrr": 0.22412698412698412,
+        "average_rank": 5.8,
+        "top1_hits": 0,
+        "top3_hits": 1
+      },
+      "end_to_end": {
+        "n": 16,
+        "top1": 0.0,
+        "top3": 0.0625,
+        "mrr": 0.07003968253968254,
+        "top1_hits": 0,
+        "top3_hits": 1,
+        "average_rank": null,
+        "average_rank_note": "Chỉ có conditional (mục 18.6)"
+      },
+      "owner_level": {
+        "n": 5,
+        "top1": 0.0,
+        "top3": 0.2,
+        "mrr": 0.2633333333333333,
+        "average_rank": 4.4,
+        "top1_hits": 0,
+        "top3_hits": 1,
+        "role": "diagnostic"
+      },
+      "mechanism_match": {
+        "n": 0,
+        "matches": 0,
+        "role": "diagnostic"
+      },
+      "per_case": {
+        "C2": {
+          "coverage": {
+            "eligible_fault_runs": 4,
+            "matched_detected_runs": 1,
+            "rca_output_runs": 1,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 1,
+            "rca_coverage": 0.25
+          },
+          "conditional": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2,
+            "average_rank": 5.0,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.05,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 1,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.25,
+            "average_rank": 4.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C3": {
+          "coverage": {
+            "eligible_fault_runs": 4,
+            "matched_detected_runs": 0,
+            "rca_output_runs": 0,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 0,
+            "rca_coverage": 0.0
+          },
+          "conditional": {
+            "n": 0,
+            "top1": null,
+            "top3": null,
+            "mrr": null,
+            "average_rank": null,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 0,
+            "top1": null,
+            "top3": null,
+            "mrr": null,
+            "average_rank": null,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C4": {
+          "coverage": {
+            "eligible_fault_runs": 4,
+            "matched_detected_runs": 0,
+            "rca_output_runs": 0,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 0,
+            "rca_coverage": 0.0
+          },
+          "conditional": {
+            "n": 0,
+            "top1": null,
+            "top3": null,
+            "mrr": null,
+            "average_rank": null,
+            "top1_hits": 0,
+            "top3_hits": 0
+          },
+          "end_to_end": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 0,
+            "top1": null,
+            "top3": null,
+            "mrr": null,
+            "average_rank": null,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        },
+        "C6": {
+          "coverage": {
+            "eligible_fault_runs": 4,
+            "matched_detected_runs": 4,
+            "rca_output_runs": 4,
+            "insufficient_evidence_runs": 0,
+            "rca_output_missing_runs": 0,
+            "diagnostic_only_runs": 0,
+            "rca_evaluable_runs": 4,
+            "rca_coverage": 1.0
+          },
+          "conditional": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.25,
+            "mrr": 0.23015873015873015,
+            "average_rank": 6.0,
+            "top1_hits": 0,
+            "top3_hits": 1
+          },
+          "end_to_end": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.25,
+            "mrr": 0.23015873015873015,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "average_rank": null,
+            "average_rank_note": "Chỉ có conditional (mục 18.6)"
+          },
+          "owner_level": {
+            "n": 4,
+            "top1": 0.0,
+            "top3": 0.25,
+            "mrr": 0.26666666666666666,
+            "average_rank": 4.5,
+            "top1_hits": 0,
+            "top3_hits": 1,
+            "role": "diagnostic"
+          },
+          "mechanism_match": {
+            "n": 0,
+            "matches": 0,
+            "role": "diagnostic"
+          }
+        }
+      },
+      "expectation": {
+        "top1": 0.1,
+        "top3": 0.3,
+        "mrr": 0.2928968253968254,
+        "average_rank": 5.5
+      }
+    }
+  },
+  "statistics": {
+    "status": "computed",
+    "variant": {
+      "method": "percentile",
+      "unit": "run",
+      "strata": "case_id",
+      "resamples": 10000,
+      "seed": 20261130,
+      "confidence": 0.95,
+      "end_to_end": {
+        "top1": {
+          "point": 0.1875,
+          "ci_low": 0.0625,
+          "ci_high": 0.375,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "top3": {
+          "point": 0.3125,
+          "ci_low": 0.25,
+          "ci_high": 0.4375,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "mrr": {
+          "point": 0.25,
+          "ci_low": 0.15625,
+          "ci_high": 0.375,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        }
+      },
+      "conditional": {
+        "top1": {
+          "point": 0.6,
+          "ci_low": 0.2,
+          "ci_high": 1.0,
+          "n": 5,
+          "strata_sizes": [
+            1,
+            4
+          ],
+          "status": "partially_degenerate"
+        },
+        "top3": {
+          "point": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 5,
+          "strata_sizes": [
+            1,
+            4
+          ],
+          "status": "partially_degenerate"
+        },
+        "mrr": {
+          "point": 0.8,
+          "ci_low": 0.6,
+          "ci_high": 1.0,
+          "n": 5,
+          "strata_sizes": [
+            1,
+            4
+          ],
+          "status": "partially_degenerate"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C2",
+      "case_id": "C2",
+      "case_verification_status": "succeeded",
+      "repeat_index": 2,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c2-normal-mixed-s3001-20261202t185200z--raw--2026-12-02T19:55:08.406008Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c2-normal-mixed-s3001-20261202t185200z--raw--2026-12-02T19:55:08.406008Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "course",
+      "ground_truth_owner": "course",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c2-normal-mixed-s3001-20261202t185200z/run-manifest.json",
+          "sha256": "576ee8790e19279774bb062e80cc58fe0e8df26b7561be781050d11a8dc5002c"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c2-normal-mixed-s3001-20261202t185200z/ground-truth.json",
+          "sha256": "a08131454551cee2abb76596dd038b37a6b13c1a89d325a975813ea724e3d26e"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c2-normal-mixed-s3001-20261202t185200z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "5dedf4c7c45eca6bae945c2e8fd745aba39128c52eb4ad2fb30eb9317f32387b"
+        }
+      }
+    },
+    {
+      "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C3",
+      "case_id": "C3",
+      "case_verification_status": "succeeded",
+      "repeat_index": 2,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c3-normal-mixed-s3001-20261202t195552z--raw--2026-12-02T20:57:22.736934Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c3-normal-mixed-s3001-20261202t195552z--raw--2026-12-02T20:57:22.736934Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "ai",
+      "ground_truth_owner": "ai",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-normal-mixed-s3001-20261202t195552z/run-manifest.json",
+          "sha256": "3e6bfaabd82cd7cd90f885d21522bf71e818b50296669c86599efa9d753719af"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-normal-mixed-s3001-20261202t195552z/ground-truth.json",
+          "sha256": "48e0a8be55eb292fd9b415f11e59eb0d71b7215cc08b9241b82a64ccbe266331"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c3-normal-mixed-s3001-20261202t195552z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "e6ac9ba4303bc42163806721185a4390f9b1ba2f171a763c376c0e089d4a3be9"
+        }
+      }
+    },
+    {
+      "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C4",
+      "case_id": "C4",
+      "case_verification_status": "succeeded",
+      "repeat_index": 2,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c4-normal-mixed-s3001-20261202t205807z--raw--2026-12-02T22:00:30.166985Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c4-normal-mixed-s3001-20261202t205807z--raw--2026-12-02T22:00:30.166985Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "media",
+      "ground_truth_owner": "media",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c4-normal-mixed-s3001-20261202t205807z/run-manifest.json",
+          "sha256": "3e3a1f31e225b1c3c0209a095780a38ee14228d16073e92bf4895b943db6d353"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c4-normal-mixed-s3001-20261202t205807z/ground-truth.json",
+          "sha256": "0d945cfc9c379566dd038e3807738bca9cd96acaa0fa65a4546ed3b525146d2f"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c4-normal-mixed-s3001-20261202t205807z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "0e146742385970d142955cae5ad1efd4b6ead6d322fcf90822b271a49d9d2add"
+        }
+      }
+    },
+    {
+      "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C6",
+      "case_id": "C6",
+      "case_verification_status": "succeeded",
+      "repeat_index": 2,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": "inc-1db6987f07e74c9a",
+      "detected": true,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c6-normal-mixed-s3001-20261202t220113z--raw--2026-12-02T23:03:05.674314Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c6-normal-mixed-s3001-20261202t220113z--raw--2026-12-02T23:03:05.674314Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "identity",
+      "ground_truth_owner": "identity",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-engine-dev.v1#rca-engine:511102e3c526",
+        "detector": "fused",
+        "graph_ref": "graph.v1/test-c6-normal-mixed-s3001-20261202t220113z/2026-12-02T22:11:10.000Z_2026-12-02T22:21:10.000Z@sha256:4a636c44cf142cb6cecacc20ad653aac3511292fb22eb04ad535b71adf33b326",
+        "inputs": {
+          "anomalies": "anomalies-fused.parquet",
+          "anomalies_sha256": "a7dbedd2dd206b6bd307370b4cedb121fed74fcbd2775587765fa8421539f142",
+          "baseline": {
+            "path": "dataset-v0-w30.json",
+            "sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b"
+          },
+          "features": {
+            "baseline_apply_sha256": "c50286444a3d51b5d543bc6d25f95fb330b9fc6542477a11bc1baca7faadae01",
+            "features_manifest_sha256": "4835afa79baff8f6852db0b26d2eacfa213b3d62fc610338d8567de5ab550acc",
+            "z_tables_sha256": {
+              "edge_windows_z.parquet": "0fa55bfd785938d099a01c82abab360d3e383d886b3a0991f2033a1f8a475d9c",
+              "queue_windows_z.parquet": "61482b36dc04982efe117436e07be8138f5196e01290bc80af08cf8f1e9e7409",
+              "service_windows_z.parquet": "1ea7e44bfc4358609129b57eabecefb11756246883346172eac08d20ad2f3aea"
+            }
+          },
+          "incident_record_sha256": "8aa56cfe29281813ec8c3fbd0d1ea4ac0a92d1b2dc40be8c70658a336c39f4c8",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "9e1c1106f301112883db75fb4c4bab21886e9170d6bfacc02aa0014937582d89",
+              "traces": "a564c8534425e59f879aaabc12dffcfdfd3c85b22dd3002967a94df7eee77085"
+            },
+            "manifest_sha256": "1e2bbb73cf35d986ce8f9476fbc0d61010a60edcc3206ec71c7f00936df0021b",
+            "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+            "unavailable_modalities": [
+              "metrics"
+            ]
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "engine_config_sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc",
+          "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+          "graph_config_version": "graph.v1",
+          "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+          "owner_map_version": "owner-map.v1",
+          "rca_config_version": "rca-engine-dev.v1"
+        },
+        "name": "rca-engine",
+        "parameters": {
+          "components": {
+            "ablation": {
+              "graph": true,
+              "temporal": true
+            },
+            "edge_signals": [
+              "edge.error_ratio",
+              "edge.timeout_ratio",
+              "edge.duration_p95"
+            ],
+            "edge_type_prior": {
+              "async": 0.8,
+              "auth": 1.0,
+              "shared-resource": 0.3,
+              "sync": 1.0
+            },
+            "edge_z_floor": 3.0,
+            "graph_window_seconds": 600.0,
+            "lookback_seconds": 60.0,
+            "max_path_length": 2,
+            "mismatch_factor": 0.5,
+            "no_evidence_factor": 0.0,
+            "path_tolerance_seconds": {
+              "async": 15.0,
+              "auth": 90.0,
+              "shared-resource": 15.0,
+              "sync": 15.0
+            },
+            "temporal_tolerance_seconds": 15.0
+          },
+          "evidence": {
+            "log_saturation": 5,
+            "modalities": [
+              "metrics",
+              "traces",
+              "logs"
+            ],
+            "per_candidate": 5,
+            "slow_expected_fraction": 0.05,
+            "summary_max_chars": 200,
+            "trace_saturation": 5,
+            "z_saturation": 10.0
+          },
+          "ranker": {
+            "fail_quality_status": [
+              "fail"
+            ],
+            "min_gap_top1_top2": 0.0,
+            "min_score": 0.0,
+            "require_supporting_evidence": true,
+            "weights": {
+              "A": 0.3,
+              "E": 0.2,
+              "P": 0.2,
+              "T": 0.2,
+              "V": 0.1
+            }
+          }
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-02T22:19:00Z",
+        "end": "2026-12-02T22:21:10Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "ai-worker",
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai"
+      ],
+      "evidence_count": 14,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 2,
+      "rca_evaluable": true,
+      "conditional_top1_hit": false,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 0.5,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 0.5,
+      "owner_level_top1_hit": false,
+      "owner_level_top3_hit": true,
+      "mechanism_match": true,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c6-normal-mixed-s3001-20261202t220113z/run-manifest.json",
+          "sha256": "bb88c0c07130b6edf4af443cc8cdd0a94b905ade97442f7e6b2865bb9d9e6f41"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c6-normal-mixed-s3001-20261202t220113z/ground-truth.json",
+          "sha256": "3a41dacd43be4dbb35990ff445f576d2d8c81bbdbdeca8c45b6b41c6151b571d"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "8aa56cfe29281813ec8c3fbd0d1ea4ac0a92d1b2dc40be8c70658a336c39f4c8"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-m/results/rca-engine/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+          "sha256": "7c9ecddc1eacc06892fc54f7a35b0cd874582113e0f852f0a3a941763e5ab83a"
+        }
+      }
+    },
+    {
+      "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C2",
+      "case_id": "C2",
+      "case_verification_status": "succeeded",
+      "repeat_index": 3,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c2-normal-mixed-s3002-20261202t230347z--raw--2026-12-03T00:08:13.002599Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c2-normal-mixed-s3002-20261202t230347z--raw--2026-12-03T00:08:13.002599Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "course",
+      "ground_truth_owner": "course",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c2-normal-mixed-s3002-20261202t230347z/run-manifest.json",
+          "sha256": "7f44a165070a156202e9c5cdb394c7aa64b2067a5d08c7382d5fff801f96a2a0"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c2-normal-mixed-s3002-20261202t230347z/ground-truth.json",
+          "sha256": "bf18450646817c6292cdce8f7fdbf843d79dc27806674f68edb398c6ce789526"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c2-normal-mixed-s3002-20261202t230347z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "69c2730093a56a9d1768587f09cf26a2aef25d872e31c92f2ff9c88da3349807"
+        }
+      }
+    },
+    {
+      "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C3",
+      "case_id": "C3",
+      "case_verification_status": "succeeded",
+      "repeat_index": 3,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c3-normal-mixed-s3002-20261203t000856z--raw--2026-12-03T01:11:45.520548Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c3-normal-mixed-s3002-20261203t000856z--raw--2026-12-03T01:11:45.520548Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "ai",
+      "ground_truth_owner": "ai",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-normal-mixed-s3002-20261203t000856z/run-manifest.json",
+          "sha256": "5ef1131dbb17dcde7f08e5945fecc837b3dd90ca2f07639309a8779ad02e888d"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-normal-mixed-s3002-20261203t000856z/ground-truth.json",
+          "sha256": "fdcf71c333412c1053df14d29386c64e41b1875adc6fa8dc42a45f632dee99d0"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c3-normal-mixed-s3002-20261203t000856z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "afabbde455302a6198c95036c074f23274984559aa95edf75b6c5e780d6ad575"
+        }
+      }
+    },
+    {
+      "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C4",
+      "case_id": "C4",
+      "case_verification_status": "succeeded",
+      "repeat_index": 3,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c4-normal-mixed-s3002-20261203t011237z--raw--2026-12-03T02:17:00.020015Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c4-normal-mixed-s3002-20261203t011237z--raw--2026-12-03T02:17:00.020015Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "media",
+      "ground_truth_owner": "media",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c4-normal-mixed-s3002-20261203t011237z/run-manifest.json",
+          "sha256": "f35d876f1c199ef8aa7255ab48b9ba722cf39f31483c0aaaeac02b392400cadd"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c4-normal-mixed-s3002-20261203t011237z/ground-truth.json",
+          "sha256": "c0d1c082b4c7bc4239451a834c8d0c0d8915800290581a0ee94df7ee3a357be1"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c4-normal-mixed-s3002-20261203t011237z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "87d0516874757edc3dc3b46be9d4f591c17d0302785f62c9fa08c653a3439aa0"
+        }
+      }
+    },
+    {
+      "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C6",
+      "case_id": "C6",
+      "case_verification_status": "succeeded",
+      "repeat_index": 3,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": "inc-45cb5591149478e2",
+      "detected": true,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c6-normal-mixed-s3002-20261203t021746z--raw--2026-12-03T03:18:23.044280Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c6-normal-mixed-s3002-20261203t021746z--raw--2026-12-03T03:18:23.044280Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "identity",
+      "ground_truth_owner": "identity",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-engine-dev.v1#rca-engine:511102e3c526",
+        "detector": "fused",
+        "graph_ref": "graph.v1/test-c6-normal-mixed-s3002-20261203t021746z/2026-12-03T02:27:40.000Z_2026-12-03T02:37:40.000Z@sha256:2019733ddd72fcda7e17071db504190dabc6e6f062feab5f521a4a53e45a5c37",
+        "inputs": {
+          "anomalies": "anomalies-fused.parquet",
+          "anomalies_sha256": "34ab94ef09700d7402ab7e20ab1e987bac9182491d29231f38e9786bb7c98788",
+          "baseline": {
+            "path": "dataset-v0-w30.json",
+            "sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b"
+          },
+          "features": {
+            "baseline_apply_sha256": "d485a44edfe24c5b6c14f4f5fdca87aa200eb4d2b65fd12721d47c950ef0980f",
+            "features_manifest_sha256": "8134739818557a16f890260fa1ac25eb486f6f1fee6cdf59160dd8fca5ed2814",
+            "z_tables_sha256": {
+              "edge_windows_z.parquet": "0fa55bfd785938d099a01c82abab360d3e383d886b3a0991f2033a1f8a475d9c",
+              "queue_windows_z.parquet": "61482b36dc04982efe117436e07be8138f5196e01290bc80af08cf8f1e9e7409",
+              "service_windows_z.parquet": "34dce295b506f11e6ff74f139e3ec6824d79fff61ad56c11dd0a5926cc270ffb"
+            }
+          },
+          "incident_record_sha256": "2560fd704734f5967b2f4985ff422364e7335b07b6537f22cfaf113b20cd494f",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "6afbc90d2e2f4cb9e64feeef316f4872fccbb508a1075abde785f6163cc2362f",
+              "traces": "dc2a62d88c475936604f03dfd264c248630938f89c9b65c5d8a1b236f2fef781"
+            },
+            "manifest_sha256": "04380dc134e95475f3e0fdf0ebf4355d48257457cdd22573ddf2af2961061d08",
+            "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+            "unavailable_modalities": [
+              "metrics"
+            ]
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "engine_config_sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc",
+          "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+          "graph_config_version": "graph.v1",
+          "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+          "owner_map_version": "owner-map.v1",
+          "rca_config_version": "rca-engine-dev.v1"
+        },
+        "name": "rca-engine",
+        "parameters": {
+          "components": {
+            "ablation": {
+              "graph": true,
+              "temporal": true
+            },
+            "edge_signals": [
+              "edge.error_ratio",
+              "edge.timeout_ratio",
+              "edge.duration_p95"
+            ],
+            "edge_type_prior": {
+              "async": 0.8,
+              "auth": 1.0,
+              "shared-resource": 0.3,
+              "sync": 1.0
+            },
+            "edge_z_floor": 3.0,
+            "graph_window_seconds": 600.0,
+            "lookback_seconds": 60.0,
+            "max_path_length": 2,
+            "mismatch_factor": 0.5,
+            "no_evidence_factor": 0.0,
+            "path_tolerance_seconds": {
+              "async": 15.0,
+              "auth": 90.0,
+              "shared-resource": 15.0,
+              "sync": 15.0
+            },
+            "temporal_tolerance_seconds": 15.0
+          },
+          "evidence": {
+            "log_saturation": 5,
+            "modalities": [
+              "metrics",
+              "traces",
+              "logs"
+            ],
+            "per_candidate": 5,
+            "slow_expected_fraction": 0.05,
+            "summary_max_chars": 200,
+            "trace_saturation": 5,
+            "z_saturation": 10.0
+          },
+          "ranker": {
+            "fail_quality_status": [
+              "fail"
+            ],
+            "min_gap_top1_top2": 0.0,
+            "min_score": 0.0,
+            "require_supporting_evidence": true,
+            "weights": {
+              "A": 0.3,
+              "E": 0.2,
+              "P": 0.2,
+              "T": 0.2,
+              "V": 0.1
+            }
+          }
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-03T02:35:30Z",
+        "end": "2026-12-03T02:37:40Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "evidence_count": 14,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 1,
+      "rca_evaluable": true,
+      "conditional_top1_hit": true,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 1.0,
+      "end_to_end_top1_hit": true,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 1.0,
+      "owner_level_top1_hit": true,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c6-normal-mixed-s3002-20261203t021746z/run-manifest.json",
+          "sha256": "d40260a5bb63d1687f8f013ae53a646c14a86dde06e7c9e9a473f5a6d8dbff6f"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c6-normal-mixed-s3002-20261203t021746z/ground-truth.json",
+          "sha256": "d5628ce57ba6d5b67568a85be2c237745acb87d585a372c6c0f494667f685b67"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c6-normal-mixed-s3002-20261203t021746z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "2560fd704734f5967b2f4985ff422364e7335b07b6537f22cfaf113b20cd494f"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c6-normal-mixed-s3002-20261203t021746z/rq4-drop-m/results/rca-engine/test-c6-normal-mixed-s3002-20261203t021746z/inc-45cb5591149478e2.json",
+          "sha256": "fd6c865044a7828a7662233c8488d91d163648ff04c524ad58f6b8c452f416e8"
+        }
+      }
+    },
+    {
+      "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C2",
+      "case_id": "C2",
+      "case_verification_status": "succeeded",
+      "repeat_index": 4,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c2-normal-mixed-s3003-20261203t033850z--raw--2026-12-03T04:42:02.409539Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c2-normal-mixed-s3003-20261203t033850z--raw--2026-12-03T04:42:02.409539Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "course",
+      "ground_truth_owner": "course",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c2-normal-mixed-s3003-20261203t033850z/run-manifest.json",
+          "sha256": "b9bc8d440375271da4bbae5fac7e8347cf8a1daf5d660c9ce7546f5c8015cbdc"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c2-normal-mixed-s3003-20261203t033850z/ground-truth.json",
+          "sha256": "18b411a91e30ff12c870686a02056682e1b9de97da6b5ff4f0f7108d4793641a"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c2-normal-mixed-s3003-20261203t033850z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "4e4ac70f8f8b460ff8235c5ce4ce8d8179729d59f337fa68f1b5099f9f2f1803"
+        }
+      }
+    },
+    {
+      "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C3",
+      "case_id": "C3",
+      "case_verification_status": "succeeded",
+      "repeat_index": 4,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c3-normal-mixed-s3003-20261203t044250z--raw--2026-12-03T05:48:11.023383Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c3-normal-mixed-s3003-20261203t044250z--raw--2026-12-03T05:48:11.023383Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "ai",
+      "ground_truth_owner": "ai",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-normal-mixed-s3003-20261203t044250z/run-manifest.json",
+          "sha256": "b9447893b5a57314f56944f4f84e263544be920b47867bbc2e0cca3fbba039a7"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-normal-mixed-s3003-20261203t044250z/ground-truth.json",
+          "sha256": "a14e24ba7cb5255a8ada7987be2537a2572adda48dde6a5038e045fa769d8b96"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c3-normal-mixed-s3003-20261203t044250z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "2535cc7b1368e30ec5e2895e5cb0c43c53ae2e83dd9f7a7e04c406d34608b031"
+        }
+      }
+    },
+    {
+      "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C4",
+      "case_id": "C4",
+      "case_verification_status": "succeeded",
+      "repeat_index": 4,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c4-normal-mixed-s3003-20261203t054856z--raw--2026-12-03T06:56:41.418701Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c4-normal-mixed-s3003-20261203t054856z--raw--2026-12-03T06:56:41.418701Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "media",
+      "ground_truth_owner": "media",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c4-normal-mixed-s3003-20261203t054856z/run-manifest.json",
+          "sha256": "e86355a94cebdc69d43a60f9ae234498a6154cf0dcc8b3c7f6f33ec923635465"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c4-normal-mixed-s3003-20261203t054856z/ground-truth.json",
+          "sha256": "80df121c8369f1887199d455fa010bd0fe7c03703b8f8cd7a2cc8483596d4203"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c4-normal-mixed-s3003-20261203t054856z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "c93bf82f3f629eecba138e7433ef0318d35f168ef2f4fe01cd9577475d0f0958"
+        }
+      }
+    },
+    {
+      "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C6",
+      "case_id": "C6",
+      "case_verification_status": "succeeded",
+      "repeat_index": 4,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": "inc-6a49203a7afc6d8c",
+      "detected": true,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c6-normal-mixed-s3003-20261203t065726z--raw--2026-12-03T07:57:42.036328Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c6-normal-mixed-s3003-20261203t065726z--raw--2026-12-03T07:57:42.036328Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "identity",
+      "ground_truth_owner": "identity",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-engine-dev.v1#rca-engine:511102e3c526",
+        "detector": "fused",
+        "graph_ref": "graph.v1/test-c6-normal-mixed-s3003-20261203t065726z/2026-12-03T07:07:25.000Z_2026-12-03T07:17:25.000Z@sha256:886e2cacad7b30620dba956ab773de019e84a6e14b1616f54e795ed98b50bd36",
+        "inputs": {
+          "anomalies": "anomalies-fused.parquet",
+          "anomalies_sha256": "1258dddcaa23d923f08519dcf0faa00abf38e3ebfa4763441bed8df758110643",
+          "baseline": {
+            "path": "dataset-v0-w30.json",
+            "sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b"
+          },
+          "features": {
+            "baseline_apply_sha256": "79e8fd9fe1849e986b7826500a9d66ee4cf9288767517f4f0d327d75e92482cd",
+            "features_manifest_sha256": "67c90df022a5f86c60e50a5b57a5fb9bcf629649522d2018781a1a210f37efd5",
+            "z_tables_sha256": {
+              "edge_windows_z.parquet": "0fa55bfd785938d099a01c82abab360d3e383d886b3a0991f2033a1f8a475d9c",
+              "queue_windows_z.parquet": "61482b36dc04982efe117436e07be8138f5196e01290bc80af08cf8f1e9e7409",
+              "service_windows_z.parquet": "b970988565ab23c38d4891162ae76d1f00231254f8c7ac294a9600f3639e967a"
+            }
+          },
+          "incident_record_sha256": "d70e22bf2f9e4779b701e13035eb52a2298557ab5a38e99f3e972412f0b1ed82",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "f25bb8750a00bb1534528b94e4b613f27349c400aeb44cc0500877a63ee374c4",
+              "traces": "366c34c9f5ecdafd203c960363a783d67df6e97404ff53ca90aaff9c91b6625f"
+            },
+            "manifest_sha256": "1dfdc117a32332d16150b19f3682f6c6f141524111feb6d6c934e3e946bf44f2",
+            "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+            "unavailable_modalities": [
+              "metrics"
+            ]
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "engine_config_sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc",
+          "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+          "graph_config_version": "graph.v1",
+          "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+          "owner_map_version": "owner-map.v1",
+          "rca_config_version": "rca-engine-dev.v1"
+        },
+        "name": "rca-engine",
+        "parameters": {
+          "components": {
+            "ablation": {
+              "graph": true,
+              "temporal": true
+            },
+            "edge_signals": [
+              "edge.error_ratio",
+              "edge.timeout_ratio",
+              "edge.duration_p95"
+            ],
+            "edge_type_prior": {
+              "async": 0.8,
+              "auth": 1.0,
+              "shared-resource": 0.3,
+              "sync": 1.0
+            },
+            "edge_z_floor": 3.0,
+            "graph_window_seconds": 600.0,
+            "lookback_seconds": 60.0,
+            "max_path_length": 2,
+            "mismatch_factor": 0.5,
+            "no_evidence_factor": 0.0,
+            "path_tolerance_seconds": {
+              "async": 15.0,
+              "auth": 90.0,
+              "shared-resource": 15.0,
+              "sync": 15.0
+            },
+            "temporal_tolerance_seconds": 15.0
+          },
+          "evidence": {
+            "log_saturation": 5,
+            "modalities": [
+              "metrics",
+              "traces",
+              "logs"
+            ],
+            "per_candidate": 5,
+            "slow_expected_fraction": 0.05,
+            "summary_max_chars": 200,
+            "trace_saturation": 5,
+            "z_saturation": 10.0
+          },
+          "ranker": {
+            "fail_quality_status": [
+              "fail"
+            ],
+            "min_gap_top1_top2": 0.0,
+            "min_score": 0.0,
+            "require_supporting_evidence": true,
+            "weights": {
+              "A": 0.3,
+              "E": 0.2,
+              "P": 0.2,
+              "T": 0.2,
+              "V": 0.1
+            }
+          }
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-03T07:15:15Z",
+        "end": "2026-12-03T07:17:25Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "identity",
+        "course",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "evidence_count": 14,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 1,
+      "rca_evaluable": true,
+      "conditional_top1_hit": true,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 1.0,
+      "end_to_end_top1_hit": true,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 1.0,
+      "owner_level_top1_hit": true,
+      "owner_level_top3_hit": true,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c6-normal-mixed-s3003-20261203t065726z/run-manifest.json",
+          "sha256": "d458ad33e98b9cb8cad07ef89748ea68d813f4dbdac88b54b5c34de411a2fd7e"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c6-normal-mixed-s3003-20261203t065726z/ground-truth.json",
+          "sha256": "69f75fadb1ced2122ced764d993174aede37bb0e7afb8e152020432773d2cc7f"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c6-normal-mixed-s3003-20261203t065726z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "d70e22bf2f9e4779b701e13035eb52a2298557ab5a38e99f3e972412f0b1ed82"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c6-normal-mixed-s3003-20261203t065726z/rq4-drop-m/results/rca-engine/test-c6-normal-mixed-s3003-20261203t065726z/inc-6a49203a7afc6d8c.json",
+          "sha256": "5ff5b78c3ded005b305f723efbe472a3d85e78d757eaf9691a473db3a7fe7aa4"
+        }
+      }
+    },
+    {
+      "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C2",
+      "case_id": "C2",
+      "case_verification_status": "succeeded",
+      "repeat_index": 5,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": "inc-2f123b17efb9d4db",
+      "detected": true,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c2-healthy-spike-s3004-20261202t114234z--raw--2026-12-02T13:35:50.924705Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c2-healthy-spike-s3004-20261202t114234z--raw--2026-12-02T13:35:50.924705Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "course",
+      "ground_truth_owner": "course",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-engine-dev.v1#rca-engine:511102e3c526",
+        "detector": "fused",
+        "graph_ref": "graph.v1/test-c2-healthy-spike-s3004-20261202t114234z/2026-12-02T12:00:55.000Z_2026-12-02T12:10:55.000Z@sha256:6b41bdd255cd4f4a5117e67230a90deb2352996abc452f963da9ddbbfa83da75",
+        "inputs": {
+          "anomalies": "anomalies-fused.parquet",
+          "anomalies_sha256": "1f351b7931e212098a248d8ee8b690d435e6a88b3ce94d23b7c40f1311736406",
+          "baseline": {
+            "path": "dataset-v0-w30.json",
+            "sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b"
+          },
+          "features": {
+            "baseline_apply_sha256": "442cea91cd06332ba5efd5ffc39f3ad2c652558c395b88d51123582852147388",
+            "features_manifest_sha256": "8493bae94843e075bb15d5040928b8025d7fc0d51ce43f509541a2f0540b5433",
+            "z_tables_sha256": {
+              "edge_windows_z.parquet": "0fa55bfd785938d099a01c82abab360d3e383d886b3a0991f2033a1f8a475d9c",
+              "queue_windows_z.parquet": "61482b36dc04982efe117436e07be8138f5196e01290bc80af08cf8f1e9e7409",
+              "service_windows_z.parquet": "e81c79c6dddec0af7c70975acc3991ae7e3731544c96280782b8b3d4ff32e275"
+            }
+          },
+          "incident_record_sha256": "584573df0d43ce4c4d57ed79eee6083ddc34b3006b4804a0083dfa2c16893b92",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "c1b1a4007d2cda3384eaad3700b567a3364124228516fa0eb14c27e342ff4960",
+              "traces": "3c492fafd19b7baf086513774dcafb4311dca7dd38d29364b9a9d558f049d22c"
+            },
+            "manifest_sha256": "f693d37ca40d5a775ed480a4455586c17bc598f199a74ea812b20aba4d4155a3",
+            "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+            "unavailable_modalities": [
+              "metrics"
+            ]
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "engine_config_sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc",
+          "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+          "graph_config_version": "graph.v1",
+          "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+          "owner_map_version": "owner-map.v1",
+          "rca_config_version": "rca-engine-dev.v1"
+        },
+        "name": "rca-engine",
+        "parameters": {
+          "components": {
+            "ablation": {
+              "graph": true,
+              "temporal": true
+            },
+            "edge_signals": [
+              "edge.error_ratio",
+              "edge.timeout_ratio",
+              "edge.duration_p95"
+            ],
+            "edge_type_prior": {
+              "async": 0.8,
+              "auth": 1.0,
+              "shared-resource": 0.3,
+              "sync": 1.0
+            },
+            "edge_z_floor": 3.0,
+            "graph_window_seconds": 600.0,
+            "lookback_seconds": 60.0,
+            "max_path_length": 2,
+            "mismatch_factor": 0.5,
+            "no_evidence_factor": 0.0,
+            "path_tolerance_seconds": {
+              "async": 15.0,
+              "auth": 90.0,
+              "shared-resource": 15.0,
+              "sync": 15.0
+            },
+            "temporal_tolerance_seconds": 15.0
+          },
+          "evidence": {
+            "log_saturation": 5,
+            "modalities": [
+              "metrics",
+              "traces",
+              "logs"
+            ],
+            "per_candidate": 5,
+            "slow_expected_fraction": 0.05,
+            "summary_max_chars": 200,
+            "trace_saturation": 5,
+            "z_saturation": 10.0
+          },
+          "ranker": {
+            "fail_quality_status": [
+              "fail"
+            ],
+            "min_gap_top1_top2": 0.0,
+            "min_score": 0.0,
+            "require_supporting_evidence": true,
+            "weights": {
+              "A": 0.3,
+              "E": 0.2,
+              "P": 0.2,
+              "T": 0.2,
+              "V": 0.1
+            }
+          }
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-02T12:08:45Z",
+        "end": "2026-12-02T12:10:55Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "course",
+        "ai-worker",
+        "identity",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai"
+      ],
+      "evidence_count": 14,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 1,
+      "rca_evaluable": true,
+      "conditional_top1_hit": true,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 1.0,
+      "end_to_end_top1_hit": true,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 1.0,
+      "owner_level_top1_hit": true,
+      "owner_level_top3_hit": true,
+      "mechanism_match": false,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c2-healthy-spike-s3004-20261202t114234z/run-manifest.json",
+          "sha256": "b04da69c2b33430722de80097250b8f2c8f647e7217db9af5c9917629aed64d8"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c2-healthy-spike-s3004-20261202t114234z/ground-truth.json",
+          "sha256": "3c711abe390b07e70f508c94438e42f4478056aa85f15b3c550dac5e81e4141e"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c2-healthy-spike-s3004-20261202t114234z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "584573df0d43ce4c4d57ed79eee6083ddc34b3006b4804a0083dfa2c16893b92"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c2-healthy-spike-s3004-20261202t114234z/rq4-drop-m/results/rca-engine/test-c2-healthy-spike-s3004-20261202t114234z/inc-2f123b17efb9d4db.json",
+          "sha256": "dc3694de1ccc46354403c4f668f913aa3933e4df4bf9c87d786d5064eafcd9e7"
+        }
+      }
+    },
+    {
+      "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C3",
+      "case_id": "C3",
+      "case_verification_status": "succeeded",
+      "repeat_index": 5,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c3-healthy-spike-s3004-20261202t133659z--raw--2026-12-02T15:31:24.539700Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c3-healthy-spike-s3004-20261202t133659z--raw--2026-12-02T15:31:24.539700Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics",
+          "duplicates"
+        ],
+        "other_reasons": [
+          "duplicates"
+        ]
+      },
+      "ground_truth_service": "ai",
+      "ground_truth_owner": "ai",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-healthy-spike-s3004-20261202t133659z/run-manifest.json",
+          "sha256": "17c11afe673dfac96eaf745110d8cf7e54beedd23a9f5ee44566dcc6f8794b0f"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-healthy-spike-s3004-20261202t133659z/ground-truth.json",
+          "sha256": "e9a03ba721bab6ca9e7b3f44038855d4b207d5d586a9543e5ec71528e0e931cd"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c3-healthy-spike-s3004-20261202t133659z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "acfe343b51a53759b2b4496774135c078885f0d01f183d73fde4e92fc305a746"
+        }
+      }
+    },
+    {
+      "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C4",
+      "case_id": "C4",
+      "case_verification_status": "succeeded",
+      "repeat_index": 5,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": null,
+      "detected": false,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c4-healthy-spike-s3004-20261202t153210z--raw--2026-12-02T17:22:44.569407Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c4-healthy-spike-s3004-20261202t153210z--raw--2026-12-02T17:22:44.569407Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "media",
+      "ground_truth_owner": "media",
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": null,
+      "ranking_produced": false,
+      "predicted_rank": null,
+      "rca_evaluable": false,
+      "conditional_top1_hit": null,
+      "conditional_top3_hit": null,
+      "conditional_reciprocal_rank": null,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": false,
+      "end_to_end_reciprocal_rank": 0.0,
+      "owner_level_top1_hit": null,
+      "owner_level_top3_hit": null,
+      "mechanism_match": null,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c4-healthy-spike-s3004-20261202t153210z/run-manifest.json",
+          "sha256": "d8aab8c257be3ef244d7208ddedc656a958e14ef692de81781d205128394ca6c"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c4-healthy-spike-s3004-20261202t153210z/ground-truth.json",
+          "sha256": "895d69d45cb106fb02d62bc4c25ac68a5ed080068648f2b9bd3a2c8b2168d720"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c4-healthy-spike-s3004-20261202t153210z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "53f8c88fd78da7004ef4c4677ddcc9ebccaa0275d2d3f45d2dd404603c4a6223"
+        }
+      }
+    },
+    {
+      "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+      "slot_id": null,
+      "split": "test",
+      "scenario_id": "C6",
+      "case_id": "C6",
+      "case_verification_status": "succeeded",
+      "repeat_index": 5,
+      "analysis_variant_id": "rq4-drop-m-rca-engine",
+      "analyst_kind": "rca_engine",
+      "matched_incident_id": "inc-68d9411bbb062214",
+      "detected": true,
+      "telemetry_quality_status": "partial",
+      "telemetry_quality_source": "artifact_quality_report",
+      "telemetry_artifact": {
+        "artifact_id": "test-c6-healthy-spike-s3004-20261202t172330z--raw--2026-12-02T18:50:31.098159Z--rq4-drop-m",
+        "variant_kind": "degraded",
+        "analysis_variant_id": "rq4-drop-m",
+        "source_artifact_id": "test-c6-healthy-spike-s3004-20261202t172330z--raw--2026-12-02T18:50:31.098159Z",
+        "quality_reasons": [
+          "filtered_by_degradation:metrics"
+        ],
+        "other_reasons": []
+      },
+      "ground_truth_service": "identity",
+      "ground_truth_owner": "identity",
+      "rca_candidate_list_ref": "service-candidates.v1",
+      "model": {
+        "config_ref": "rca-engine-dev.v1#rca-engine:511102e3c526",
+        "detector": "fused",
+        "graph_ref": "graph.v1/test-c6-healthy-spike-s3004-20261202t172330z/2026-12-02T17:41:40.000Z_2026-12-02T17:51:40.000Z@sha256:65115a3f2277278c01a8746c189989b5c158572c3436a9a9cd946fab74f771e9",
+        "inputs": {
+          "anomalies": "anomalies-fused.parquet",
+          "anomalies_sha256": "61e5334461aa40c1b5afbca80eb3ff0043d8bc1b34b3d8f3705636dc0b3988f4",
+          "baseline": {
+            "path": "dataset-v0-w30.json",
+            "sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b"
+          },
+          "features": {
+            "baseline_apply_sha256": "f6e36b76ea07838fef2387022cf5008589c7042ecae57da0dcd07e354d33528a",
+            "features_manifest_sha256": "ae2d810328e9a8a18722e471c56e121f93b2e614e16098ba2cc28f180d5aa2ec",
+            "z_tables_sha256": {
+              "edge_windows_z.parquet": "0fa55bfd785938d099a01c82abab360d3e383d886b3a0991f2033a1f8a475d9c",
+              "queue_windows_z.parquet": "61482b36dc04982efe117436e07be8138f5196e01290bc80af08cf8f1e9e7409",
+              "service_windows_z.parquet": "f0a98637bb3dd0bea07759283efb2bcfebf52c669301d54422bc474f9a107f0b"
+            }
+          },
+          "incident_record_sha256": "503443486513a1691c8b732afe0ae6bf62a74c08c2f97717cd1bca23f3050c59",
+          "telemetry": {
+            "files_sha256": {
+              "logs": "b4985438acc0b57f995a5a6b1e8f827912998ad9933bcbc27e87527485207511",
+              "traces": "0da578f9ac3246724048d1896fdc7d8c64cca98043cc88672045b4449f845a8b"
+            },
+            "manifest_sha256": "5d4a01250df1de7b7c05b07eeb438620aaf942f62006dcf34bb00af9598adb30",
+            "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+            "unavailable_modalities": [
+              "metrics"
+            ]
+          }
+        },
+        "lineage": {
+          "candidate_set_version": "service-candidates.v1",
+          "candidates_sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+          "engine_config_sha256": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc",
+          "graph_config_sha256": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+          "graph_config_version": "graph.v1",
+          "owner_map_sha256": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+          "owner_map_version": "owner-map.v1",
+          "rca_config_version": "rca-engine-dev.v1"
+        },
+        "name": "rca-engine",
+        "parameters": {
+          "components": {
+            "ablation": {
+              "graph": true,
+              "temporal": true
+            },
+            "edge_signals": [
+              "edge.error_ratio",
+              "edge.timeout_ratio",
+              "edge.duration_p95"
+            ],
+            "edge_type_prior": {
+              "async": 0.8,
+              "auth": 1.0,
+              "shared-resource": 0.3,
+              "sync": 1.0
+            },
+            "edge_z_floor": 3.0,
+            "graph_window_seconds": 600.0,
+            "lookback_seconds": 60.0,
+            "max_path_length": 2,
+            "mismatch_factor": 0.5,
+            "no_evidence_factor": 0.0,
+            "path_tolerance_seconds": {
+              "async": 15.0,
+              "auth": 90.0,
+              "shared-resource": 15.0,
+              "sync": 15.0
+            },
+            "temporal_tolerance_seconds": 15.0
+          },
+          "evidence": {
+            "log_saturation": 5,
+            "modalities": [
+              "metrics",
+              "traces",
+              "logs"
+            ],
+            "per_candidate": 5,
+            "slow_expected_fraction": 0.05,
+            "summary_max_chars": 200,
+            "trace_saturation": 5,
+            "z_saturation": 10.0
+          },
+          "ranker": {
+            "fail_quality_status": [
+              "fail"
+            ],
+            "min_gap_top1_top2": 0.0,
+            "min_score": 0.0,
+            "require_supporting_evidence": true,
+            "weights": {
+              "A": 0.3,
+              "E": 0.2,
+              "P": 0.2,
+              "T": 0.2,
+              "V": 0.1
+            }
+          }
+        },
+        "version": "1"
+      },
+      "window": {
+        "start": "2026-12-02T17:49:30Z",
+        "end": "2026-12-02T17:51:40Z"
+      },
+      "window_outside_evaluation_interval": false,
+      "candidate_ranking": [
+        "course",
+        "identity",
+        "media",
+        "media-worker",
+        "notification",
+        "notification-worker",
+        "scheduler",
+        "scheduler-worker",
+        "ai",
+        "ai-worker"
+      ],
+      "evidence_count": 18,
+      "evidence_traceable_count": null,
+      "inclusion_status": "eligible",
+      "exclusion_reasons": [],
+      "rca_notes": [],
+      "verdict": "ranked",
+      "ranking_produced": true,
+      "predicted_rank": 2,
+      "rca_evaluable": true,
+      "conditional_top1_hit": false,
+      "conditional_top3_hit": true,
+      "conditional_reciprocal_rank": 0.5,
+      "end_to_end_top1_hit": false,
+      "end_to_end_top3_hit": true,
+      "end_to_end_reciprocal_rank": 0.5,
+      "owner_level_top1_hit": false,
+      "owner_level_top3_hit": true,
+      "mechanism_match": true,
+      "lineage": {
+        "run_manifest_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c6-healthy-spike-s3004-20261202t172330z/run-manifest.json",
+          "sha256": "912d6b98182954c8f88ea39c45a1920c966a37b431ff0e91b083133a31a819b9"
+        },
+        "run_ground_truth_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c6-healthy-spike-s3004-20261202t172330z/ground-truth.json",
+          "sha256": "14ccecb3880c65a67775c432c6cbc1e59f793f0a73da02c66dbd38a88c7c5715"
+        },
+        "incident_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c6-healthy-spike-s3004-20261202t172330z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+          "sha256": "503443486513a1691c8b732afe0ae6bf62a74c08c2f97717cd1bca23f3050c59"
+        },
+        "prediction_artifact_ref": {
+          "path": "/home/maikhoabach/DATN/final-analysis-v1/work/pipeline/test-c6-healthy-spike-s3004-20261202t172330z/rq4-drop-m/results/rca-engine/test-c6-healthy-spike-s3004-20261202t172330z/inc-68d9411bbb062214.json",
+          "sha256": "eda678f852ad9a1a12d7579f270599e5df5d880dececb7f282919cd9d44252b1"
+        }
+      }
+    }
+  ],
+  "lineage": {
+    "detection_artifact": {
+      "path": "evaluations/final-test-v1/rca/rq4-drop-m/detection.json",
+      "sha256": "9d21262d3fedb6224fcb110e7f4d03158170346619ace13cb1208c99dfc9218c",
+      "evaluation_artifact_id": "det-eval-aa340d3c33a4c826",
+      "detector": "fused",
+      "detector_config_version": "detector-e1.v1",
+      "incident_config_version": "incident-e1.v1",
+      "evaluation_config_version": "detection-evaluation.v1",
+      "window_seconds": 30,
+      "step_seconds": 15,
+      "persistence_windows": 4
+    },
+    "evaluation_config": {
+      "path": "configs/rca-evaluation-v1.json",
+      "sha256": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e",
+      "evaluation_config_version": "rca-evaluation.v1"
+    },
+    "candidates_config": {
+      "path": "configs/service-candidates-v1.json",
+      "sha256": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+      "candidate_set_version": "service-candidates.v1"
+    },
+    "predictions_root": "/home/maikhoabach/DATN/final-analysis-v1/work/predictions/rq4-drop-m/rca-engine",
+    "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+    "analysis_code_dirty": false,
+    "allow_dirty": false
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "e4-engine-cost.v1",
+  "source": "/home/maikhoabach/DATN/wt-frozen-final-test-v1/aiops-platform/training/evaluations/final-test-v1/rca/rq4-full/rca-engine.json",
+  "runs": [
+    {
+      "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+      "case_id": "C2",
+      "incident_id": "inc-716c739f84b6e5d3",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.2393
+    },
+    {
+      "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+      "case_id": "C3",
+      "incident_id": "inc-45e0b0b58573964a",
+      "evidence_top1": 3,
+      "T_engine_seconds": 1.2696
+    },
+    {
+      "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+      "case_id": "C4",
+      "incident_id": "inc-0700f4eb5a383c64",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.2309
+    },
+    {
+      "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+      "case_id": "C6",
+      "incident_id": "inc-1db6987f07e74c9a",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.0489
+    },
+    {
+      "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+      "case_id": "C2",
+      "incident_id": "inc-fe2d6fa65824fc23",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.1942
+    },
+    {
+      "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+      "case_id": "C3",
+      "incident_id": "inc-5ff7e4073aec436f",
+      "evidence_top1": 2,
+      "T_engine_seconds": 1.2335
+    },
+    {
+      "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+      "case_id": "C4",
+      "incident_id": "inc-0343974baac6713f",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.3175
+    },
+    {
+      "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+      "case_id": "C6",
+      "incident_id": "inc-45cb5591149478e2",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.0302
+    },
+    {
+      "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+      "case_id": "C2",
+      "incident_id": "inc-01b7e8ba04f1958e",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.1438
+    },
+    {
+      "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+      "case_id": "C3",
+      "incident_id": "inc-248c07bf088df67a",
+      "evidence_top1": 2,
+      "T_engine_seconds": 1.1535
+    },
+    {
+      "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+      "case_id": "C4",
+      "incident_id": "inc-987237c1f73fca78",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.1528
+    },
+    {
+      "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+      "case_id": "C6",
+      "incident_id": "inc-6a49203a7afc6d8c",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.0095
+    },
+    {
+      "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+      "case_id": "C2",
+      "incident_id": "inc-2f123b17efb9d4db",
+      "evidence_top1": 5,
+      "T_engine_seconds": 2.329
+    },
+    {
+      "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+      "case_id": "C3",
+      "incident_id": "inc-6456d58eed3b5ed3",
+      "evidence_top1": 2,
+      "T_engine_seconds": 2.3661
+    },
+    {
+      "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+      "case_id": "C4",
+      "incident_id": "inc-c2ea5bb70c80de4d",
+      "evidence_top1": 5,
+      "T_engine_seconds": 2.2608
+    },
+    {
+      "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+      "case_id": "C6",
+      "incident_id": "inc-68d9411bbb062214",
+      "evidence_top1": 5,
+      "T_engine_seconds": 1.9167
+    }
+  ],
+  "not_counted": []
+}

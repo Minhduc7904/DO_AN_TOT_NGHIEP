@@ -1,0 +1,175 @@
+2026-12-04T02:32:51Z HEAD 599f9a08f1ee998ffcf60f830a30b72f5c905fc0
+2026-12-04T02:32:51Z prepare 22 run: bắt đầu
+2026-12-04T02:32:51Z prepare test-c2-normal-mixed-s3001-20261202t185200z
+[final-analysis] prepare test-c2-normal-mixed-s3001-20261202t185200z xong
+2026-12-04T02:32:51Z prepare test-c3-normal-mixed-s3001-20261202t195552z
+Mem:           15705        6871        5937         720        3951        8834
+Mem:           15705        6375        6363         712        4012        9330
+Mem:           15705        6637        6057         712        4056        9068
+Mem:           15705        5396        7442         712        3913       10309
+Mem:           15705        5540        7257         744        4042       10165
+Mem:           15705        5597        7185         748        4061       10108
+Mem:           15705        5623        7241         740        4054       10082
+[final-analysis] prepare test-c3-normal-mixed-s3001-20261202t195552z xong
+2026-12-04T02:41:13Z prepare test-c4-normal-mixed-s3001-20261202t205807z
+Mem:           15705        6289        6294         811        4535        9416
+Mem:           15705        6072        6530         752        4469        9633
+Mem:           15705        6199        6394         788        4530        9506
+Mem:           15705        6041        6542         776        4529        9664
+Mem:           15705        6117        6445         838        4611        9588
+Mem:           15705        6179        6374         838        4620        9526
+Mem:           15705        6475        5946         783        4696        9229
+[final-analysis] prepare test-c4-normal-mixed-s3001-20261202t205807z xong
+2026-12-04T02:49:12Z prepare test-c6-normal-mixed-s3001-20261202t220113z
+Mem:           15705        6591        5657         878        4965        9113
+Mem:           15705        6551        5666         830        4948        9154
+Mem:           15705        6411        5803         801        4922        9294
+Mem:           15705        6363        5843         701        4829        9341
+Mem:           15705        6510        5691         770        4904        9195
+Mem:           15705        6414        5783         776        4914        9290
+Mem:           15705        6538        5653         825        4969        9167
+[final-analysis] prepare test-c6-normal-mixed-s3001-20261202t220113z xong
+2026-12-04T02:56:54Z prepare test-c2-normal-mixed-s3002-20261202t230347z
+Mem:           15705        6388        5830         860        4680        9317
+Mem:           15705        6007        6627         619        4104        9698
+Mem:           15705        6678        6107         680        4058        9027
+Mem:           15705        6518        6379         642        3906        9186
+Mem:           15705        6406        6453         686        3990        9299
+Mem:           15705        6378        6476         689        3997        9327
+Mem:           15705        6198        6655         629        3938        9507
+[final-analysis] prepare test-c2-normal-mixed-s3002-20261202t230347z xong
+2026-12-04T03:04:42Z prepare test-c3-normal-mixed-s3002-20261203t000856z
+Mem:           15705        6632        6035         704        4227        9073
+Mem:           15705        6474        6186         685        4215        9231
+Mem:           15705        6648        5999         743        4286        9056
+Mem:           15705        7144        5291         721        4324        8561
+Mem:           15705        6930        6054         747        3802        8774
+Mem:           15705        6964        5983         741        3832        8740
+Mem:           15705        6811        6456         751        3530        8894
+[final-analysis] prepare test-c3-normal-mixed-s3002-20261203t000856z xong
+2026-12-04T03:12:34Z prepare test-c4-normal-mixed-s3002-20261203t011237z
+Mem:           15705        7237        5828         813        3862        8468
+Mem:           15705        6992        6072         691        3742        8713
+Mem:           15705        7044        5989         748        3830        8661
+Mem:           15705        6931        6067         663        3779        8773
+Mem:           15705        6982        6000         661        3793        8722
+Mem:           15705        7006        5968         662        3802        8699
+Mem:           15705        6817        6100         676        3798        8888
+[final-analysis] prepare test-c4-normal-mixed-s3002-20261203t011237z xong
+2026-12-04T03:20:15Z prepare test-c6-normal-mixed-s3002-20261203t021746z
+Mem:           15705        6789        6292         719        3676        8916
+Mem:           15705        6423        6645         677        3647        9282
+Mem:           15705        6416        6644         675        3653        9289
+Mem:           15705        6307        6750         675        3657        9398
+Mem:           15705        6306        6738         680        3674        9399
+Mem:           15705        6390        6650         680        3678        9315
+Mem:           15705        6349        6681         679        3688        9356
+[final-analysis] prepare test-c6-normal-mixed-s3002-20261203t021746z xong
+2026-12-04T03:27:50Z prepare test-c2-normal-mixed-s3003-20261203t033850z
+Mem:           15705        6402        6557         679        3758        9302
+Mem:           15705        6410        6552         707        3796        9295
+Mem:           15705        6403        6555         704        3797        9302
+Mem:           15705        6404        6551         704        3800        9301
+Mem:           15705        6385        6560         704        3810        9320
+Mem:           15705        6460        6481         704        3814        9245
+Mem:           15705        6413        6524         704        3817        9292
+[final-analysis] prepare test-c2-normal-mixed-s3003-20261203t033850z xong
+2026-12-04T03:35:19Z prepare test-c3-normal-mixed-s3003-20261203t044250z
+Mem:           15705        5864        7586         641        3244        9840
+Mem:           15705        5666        7917         638        3110       10039
+Mem:           15705        5628        8095         638        2970       10077
+Mem:           15705        5551        8192         638        2949       10153
+Mem:           15705        5533        8209         637        2949       10172
+Mem:           15705        5615        8123         637        2954       10090
+Mem:           15705        5513        8222         648        2968       10191
+[final-analysis] prepare test-c3-normal-mixed-s3003-20261203t044250z xong
+2026-12-04T03:42:51Z prepare test-c4-normal-mixed-s3003-20261203t054856z
+Mem:           15705        5775        7902         648        3025        9930
+Mem:           15705        5685        7986         648        3031       10020
+Mem:           15705        5598        8068         648        3036       10107
+Mem:           15705        5616        8026         648        3060       10088
+Mem:           15705        5661        7976         648        3065       10043
+Mem:           15705        5713        7919         648        3070        9992
+Mem:           15705        5669        7941         648        3092       10035
+[final-analysis] prepare test-c4-normal-mixed-s3003-20261203t054856z xong
+2026-12-04T03:50:21Z prepare test-c6-normal-mixed-s3003-20261203t065726z
+Mem:           15705        5580        8128         641        2970       10124
+Mem:           15705        5453        8259         638        2965       10251
+Mem:           15705        5599        8444         723        2719       10106
+Mem:           15705        5322        8358         725        3083       10383
+Mem:           15705        5471        8246         697        3175       10233
+Mem:           15705        5518        8191         697        3182       10186
+Mem:           15705        5334        8340         697        3217       10371
+[final-analysis] prepare test-c6-normal-mixed-s3003-20261203t065726z xong
+2026-12-04T03:58:03Z prepare test-c2-healthy-spike-s3004-20261202t114234z
+Mem:           15705        5352        7982         750        3454       10352
+Mem:           15705        5337        7784         750        3668       10368
+Mem:           15705        5754        7321         891        3895        9951
+Mem:           15705        5816        7228         811        3849        9888
+Mem:           15705        5751        7262         807        3877        9954
+Mem:           15705        5912        7078         820        3913        9793
+Mem:           15705        6420        6562         791        3932        9285
+[final-analysis] prepare test-c2-healthy-spike-s3004-20261202t114234z xong
+2026-12-04T04:07:05Z prepare test-c3-healthy-spike-s3004-20261202t133659z
+Mem:           15705        6113        6714         866        4161        9592
+Mem:           15705        5741        6974         712        4034        9963
+Mem:           15705        6354        6316         839        4207        9351
+Mem:           15705        5701        6883         809        4283       10004
+Mem:           15705        5764        6778         913        4410        9941
+Mem:           15705        5714        6815         865        4373        9990
+Mem:           15705        5701        6810         838        4365       10003
+[final-analysis] prepare test-c3-healthy-spike-s3004-20261202t133659z xong
+2026-12-04T04:16:07Z prepare test-c4-healthy-spike-s3004-20261202t153210z
+Mem:           15705        6101        6998         912        3879        9604
+Mem:           15705        5695        7737         929        3535       10009
+Mem:           15705        6513        6950        1273        3848        9191
+Mem:           15705        5662        7760         935        3551       10043
+Mem:           15705        5661        7737         837        3478       10044
+Mem:           15705        5655        7712         810        3481       10050
+Mem:           15705        5691        7480         817        3685       10014
+[final-analysis] prepare test-c4-healthy-spike-s3004-20261202t153210z xong
+2026-12-04T04:24:41Z prepare test-c6-healthy-spike-s3004-20261202t172330z
+Mem:           15705        5668        7274         741        3838       10037
+Mem:           15705        5714        7150         798        3973        9991
+Mem:           15705        5745        7539         830        3585        9960
+Mem:           15705        5578        7787         739        3413       10127
+Mem:           15705        5553        7775         798        3507       10151
+Mem:           15705        5697        7607         802        3536       10007
+Mem:           15705        5490        7806         760        3502       10215
+[final-analysis] prepare test-c6-healthy-spike-s3004-20261202t172330z xong
+2026-12-04T04:33:16Z prepare test-healthy-normal-mixed-s3005-20261203t075830z
+Mem:           15705        6000        7219         702        3521        9705
+[final-analysis] prepare test-healthy-normal-mixed-s3005-20261203t075830z xong
+2026-12-04T04:34:24Z prepare test-healthy-normal-mixed-s3007-20261203t090225z
+Mem:           15705        5519        7663         669        3525       10185
+[final-analysis] prepare test-healthy-normal-mixed-s3007-20261203t090225z xong
+2026-12-04T04:35:35Z prepare test-healthy-normal-mixed-s3008-20261203t101026z
+Mem:           15705        6483        6516         778        3817        9222
+[final-analysis] prepare test-healthy-normal-mixed-s3008-20261203t101026z xong
+2026-12-04T04:36:43Z prepare test-healthy-healthy-spike-s3006-20261203t111804z
+Mem:           15705        5714        7219         742        3848        9991
+[final-analysis] prepare test-healthy-healthy-spike-s3006-20261203t111804z xong
+2026-12-04T04:38:03Z prepare test-healthy-healthy-spike-s3009-20261203t131143z
+Mem:           15705        6544        6332         736        3898        9161
+[final-analysis] prepare test-healthy-healthy-spike-s3009-20261203t131143z xong
+2026-12-04T04:39:30Z prepare test-healthy-healthy-spike-s3010-20261203t150051z
+Mem:           15705        7081        5746         719        3931        8624
+[final-analysis] prepare test-healthy-healthy-spike-s3010-20261203t150051z xong
+2026-12-04T04:40:46Z prepare: xong
+2026-12-04T04:40:46Z check-dataset: exit 0
+2026-12-04T04:40:46Z rca-runs: 16 run
+[final-analysis] E1 fused xong
+[final-analysis] E1 static xong
+[final-analysis] E1 robust_z xong
+[final-analysis] E1 iforest xong
+[final-analysis] RCA rq4-full xong
+[final-analysis] RCA rq4-trace-keep50 xong
+[final-analysis] RCA rq4-trace-keep10 xong
+[final-analysis] RCA rq4-log-no-trace-id xong
+[final-analysis] RCA rq4-drop-m xong
+[final-analysis] RCA rq4-drop-t xong
+[final-analysis] RCA rq4-drop-l xong
+[final-analysis] E5 xong
+[final-analysis] so sánh xong
+[final-analysis] E4 xong; kết quả ở /home/maikhoabach/DATN/wt-frozen-final-test-v1/aiops-platform/training/evaluations/final-test-v1
+2026-12-04T04:42:38Z evaluate: xong

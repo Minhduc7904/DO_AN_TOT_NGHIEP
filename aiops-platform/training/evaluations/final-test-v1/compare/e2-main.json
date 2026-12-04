@@ -1,0 +1,93 @@
+{
+  "schema": "rca-comparison.v1",
+  "primary": "rq4-full-rca-engine",
+  "primary_artifact_id": "rca-eval-3615f2a0417d520d",
+  "final_test": true,
+  "statistics": "computed",
+  "comparisons": {
+    "rq4-full-static-threshold": {
+      "analyst_kind": "static_threshold_baseline",
+      "n_pairs": 16,
+      "primary_only_top1": 4,
+      "other_only_top1": 0,
+      "mcnemar_p": 0.125,
+      "mrr_difference": {
+        "point": 0.225,
+        "ci_low": 0.225,
+        "ci_high": 0.225,
+        "n": 16,
+        "strata_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "status": "ok"
+      },
+      "mcnemar_p_holm": 0.25
+    },
+    "rq4-full-max-anomaly": {
+      "analyst_kind": "rca_engine",
+      "n_pairs": 16,
+      "primary_only_top1": 4,
+      "other_only_top1": 0,
+      "mcnemar_p": 0.125,
+      "mrr_difference": {
+        "point": 0.15625,
+        "ci_low": 0.13541666666666669,
+        "ci_high": 0.16666666666666669,
+        "n": 16,
+        "strata_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "status": "ok"
+      },
+      "mcnemar_p_holm": 0.25
+    },
+    "rq4-full-simplerca": {
+      "analyst_kind": "simplerca_baseline",
+      "n_pairs": 16,
+      "primary_only_top1": 9,
+      "other_only_top1": 0,
+      "mcnemar_p": 0.00390625,
+      "mrr_difference": {
+        "point": 0.4418650793650794,
+        "ci_low": 0.2881944444444445,
+        "ci_high": 0.5631969246031746,
+        "n": 16,
+        "strata_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "status": "ok"
+      },
+      "mcnemar_p_holm": 0.015625
+    },
+    "rq4-full-baro": {
+      "analyst_kind": "baro_baseline",
+      "n_pairs": 16,
+      "primary_only_top1": 9,
+      "other_only_top1": 0,
+      "mcnemar_p": 0.00390625,
+      "mrr_difference": {
+        "point": 0.4290922619047619,
+        "ci_low": 0.30505952380952384,
+        "ci_high": 0.5453125,
+        "n": 16,
+        "strata_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "status": "ok"
+      },
+      "mcnemar_p_holm": 0.015625
+    }
+  }
+}

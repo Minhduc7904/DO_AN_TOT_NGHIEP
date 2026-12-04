@@ -1,0 +1,1296 @@
+{
+  "schema": "final-test-sanity.v1",
+  "dataset_sha256": "2f5d7a162d89c22dc263622290470c92e8c52fe37554ad5506c980ab58673c84",
+  "ground_truth": {
+    "ok": true,
+    "errors": [],
+    "fault_runs": 16,
+    "healthy_runs": 6,
+    "runs": [
+      {
+        "slot_id": "test-c2-normal-mixed-r2",
+        "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+        "case": "C2",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C2",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r2",
+        "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+        "case": "C3",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C3",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r2",
+        "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+        "case": "C4",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C4",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r2",
+        "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+        "case": "C6",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C6",
+        "fault_type": "dependency_unavailable",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c2-normal-mixed-r3",
+        "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+        "case": "C2",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C2",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r3",
+        "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+        "case": "C3",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C3",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r3",
+        "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+        "case": "C4",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C4",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r3",
+        "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+        "case": "C6",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C6",
+        "fault_type": "dependency_unavailable",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c2-normal-mixed-r4",
+        "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+        "case": "C2",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C2",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r4",
+        "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+        "case": "C3",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C3",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r4",
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "case": "C4",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C4",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r4",
+        "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+        "case": "C6",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C6",
+        "fault_type": "dependency_unavailable",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c2-healthy-spike-r5",
+        "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+        "case": "C2",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C2",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c3-healthy-spike-r5",
+        "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+        "case": "C3",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C3",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c4-healthy-spike-r5",
+        "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+        "case": "C4",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C4",
+        "fault_type": "dependency_latency",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-c6-healthy-spike-r5",
+        "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+        "case": "C6",
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "C6",
+        "fault_type": "dependency_unavailable",
+        "raw_verification": true
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-1",
+        "run_id": "test-healthy-normal-mixed-s3005-20261203t075830z",
+        "case": null,
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "healthy",
+        "fault_type": "none",
+        "raw_verification": null
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-2",
+        "run_id": "test-healthy-normal-mixed-s3007-20261203t090225z",
+        "case": null,
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "healthy",
+        "fault_type": "none",
+        "raw_verification": null
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-3",
+        "run_id": "test-healthy-normal-mixed-s3008-20261203t101026z",
+        "case": null,
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "healthy",
+        "fault_type": "none",
+        "raw_verification": null
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-1",
+        "run_id": "test-healthy-healthy-spike-s3006-20261203t111804z",
+        "case": null,
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "healthy",
+        "fault_type": "none",
+        "raw_verification": null
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-2",
+        "run_id": "test-healthy-healthy-spike-s3009-20261203t131143z",
+        "case": null,
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "healthy",
+        "fault_type": "none",
+        "raw_verification": null
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-3",
+        "run_id": "test-healthy-healthy-spike-s3010-20261203t150051z",
+        "case": null,
+        "ground_truth_gate": "valid",
+        "run_status": "valid",
+        "scenario_id": "healthy",
+        "fault_type": "none",
+        "raw_verification": null
+      }
+    ]
+  },
+  "quality": {
+    "ok": true,
+    "errors": [],
+    "check_dataset_errors": [],
+    "runs": [
+      {
+        "slot_id": "test-c2-normal-mixed-r2",
+        "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9910727570302038
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r2",
+        "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9918633034987795
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r2",
+        "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9914950760966875
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r2",
+        "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+        "align_peak": false,
+        "status": "partial",
+        "reasons": [
+          "telemetry_silent:identity"
+        ],
+        "analysis_status": "partial",
+        "analysis_reasons": [
+          "telemetry_silent:identity"
+        ],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9909443725743855
+      },
+      {
+        "slot_id": "test-c2-normal-mixed-r3",
+        "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.991120728249515
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r3",
+        "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9905884096635542
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r3",
+        "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.991252990430622
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r3",
+        "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+        "align_peak": false,
+        "status": "partial",
+        "reasons": [
+          "telemetry_silent:identity"
+        ],
+        "analysis_status": "partial",
+        "analysis_reasons": [
+          "telemetry_silent:identity"
+        ],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9906912442396313
+      },
+      {
+        "slot_id": "test-c2-normal-mixed-r4",
+        "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9932452716901832
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r4",
+        "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9925205684367988
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r4",
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9929450615430802
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r4",
+        "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+        "align_peak": false,
+        "status": "partial",
+        "reasons": [
+          "telemetry_silent:identity"
+        ],
+        "analysis_status": "partial",
+        "analysis_reasons": [
+          "telemetry_silent:identity"
+        ],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9920326107096535
+      },
+      {
+        "slot_id": "test-c2-healthy-spike-r5",
+        "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+        "align_peak": true,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9975319168031591
+      },
+      {
+        "slot_id": "test-c3-healthy-spike-r5",
+        "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+        "align_peak": true,
+        "status": "partial",
+        "reasons": [
+          "duplicates"
+        ],
+        "analysis_status": "partial",
+        "analysis_reasons": [
+          "duplicates"
+        ],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9966452080877686
+      },
+      {
+        "slot_id": "test-c4-healthy-spike-r5",
+        "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+        "align_peak": true,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.997003745318352
+      },
+      {
+        "slot_id": "test-c6-healthy-spike-r5",
+        "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+        "align_peak": true,
+        "status": "partial",
+        "reasons": [
+          "telemetry_silent:identity"
+        ],
+        "analysis_status": "partial",
+        "analysis_reasons": [
+          "telemetry_silent:identity"
+        ],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9969658867264378
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-1",
+        "run_id": "test-healthy-normal-mixed-s3005-20261203t075830z",
+        "align_peak": false,
+        "status": "partial",
+        "reasons": [
+          "duplicates"
+        ],
+        "analysis_status": "partial",
+        "analysis_reasons": [
+          "duplicates"
+        ],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9933864422065234
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-2",
+        "run_id": "test-healthy-normal-mixed-s3007-20261203t090225z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9905660377358491
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-3",
+        "run_id": "test-healthy-normal-mixed-s3008-20261203t101026z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9926640671469169
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-1",
+        "run_id": "test-healthy-healthy-spike-s3006-20261203t111804z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9974273745560513
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-2",
+        "run_id": "test-healthy-healthy-spike-s3009-20261203t131143z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9965804610716065
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-3",
+        "run_id": "test-healthy-healthy-spike-s3010-20261203t150051z",
+        "align_peak": false,
+        "status": "pass",
+        "reasons": [],
+        "analysis_status": "pass",
+        "analysis_reasons": [],
+        "eligible": true,
+        "trace_variants": "full",
+        "coverage": 0.9967478565418116
+      }
+    ]
+  },
+  "pipeline": {
+    "ok": true,
+    "errors": [],
+    "code_commits": [
+      "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+    ],
+    "config_sha256": {
+      "baselines/dataset-v0-w30.json": [
+        "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b"
+      ],
+      "configs/detector-e1-v1.json": [
+        "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c"
+      ],
+      "configs/incident-e1-v1.json": [
+        "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a"
+      ],
+      "configs/rca-e2-v1.json": [
+        "f77d8613edfe1e16fc856c4a8495721af8c0d4aaf9bf58ee4e7131b029c11b2d"
+      ],
+      "configs/rca-engine-dev-v1.json": [
+        "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc"
+      ],
+      "configs/rca-engine-v1.json": [
+        "50f26c535bc713a66c376a6ae915b14bf57feaf1fcb22cee74956cf50fb0d677"
+      ]
+    },
+    "runs": [
+      {
+        "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+        "conditions": {
+          "rq4-full": "completed",
+          "rq4-trace-keep50": "completed",
+          "rq4-trace-keep10": "completed",
+          "rq4-log-no-trace-id": "completed",
+          "rq4-drop-m": "completed",
+          "rq4-drop-t": "completed",
+          "rq4-drop-l": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-healthy-normal-mixed-s3005-20261203t075830z",
+        "conditions": {
+          "rq4-full": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-healthy-normal-mixed-s3007-20261203t090225z",
+        "conditions": {
+          "rq4-full": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-healthy-normal-mixed-s3008-20261203t101026z",
+        "conditions": {
+          "rq4-full": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-healthy-healthy-spike-s3006-20261203t111804z",
+        "conditions": {
+          "rq4-full": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-healthy-healthy-spike-s3009-20261203t131143z",
+        "conditions": {
+          "rq4-full": "completed"
+        },
+        "e5_missing": []
+      },
+      {
+        "run_id": "test-healthy-healthy-spike-s3010-20261203t150051z",
+        "conditions": {
+          "rq4-full": "completed"
+        },
+        "e5_missing": []
+      }
+    ]
+  },
+  "leakage": {
+    "ok": true,
+    "errors": [],
+    "baseline_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "iforest_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "check_leakage_runs": 32,
+    "plans": [
+      {
+        "split": "train",
+        "profile": "normal-mixed",
+        "plan_id": "moodle-normal-mixed-k4-train-v1",
+        "days": [
+          36,
+          42,
+          31,
+          48
+        ]
+      },
+      {
+        "split": "train",
+        "profile": "healthy-spike",
+        "plan_id": "moodle-healthy-spike-k4-train-v1",
+        "days": [
+          39,
+          26,
+          33,
+          20
+        ]
+      },
+      {
+        "split": "validation",
+        "profile": "normal-mixed",
+        "plan_id": "moodle-normal-mixed-k4-validation-v1",
+        "days": [
+          6,
+          52,
+          29,
+          13
+        ]
+      },
+      {
+        "split": "validation",
+        "profile": "healthy-spike",
+        "plan_id": "moodle-healthy-spike-k4-validation-v1",
+        "days": [
+          46,
+          41,
+          19,
+          44
+        ]
+      },
+      {
+        "split": "test",
+        "profile": "normal-mixed",
+        "plan_id": "moodle-normal-mixed-k4-test-v1",
+        "days": [
+          30,
+          43,
+          35,
+          28
+        ]
+      },
+      {
+        "split": "test",
+        "profile": "normal-mixed",
+        "plan_id": "moodle-normal-mixed-k4-test-g2-v1",
+        "days": [
+          58,
+          4,
+          23,
+          21
+        ]
+      },
+      {
+        "split": "test",
+        "profile": "normal-mixed",
+        "plan_id": "moodle-normal-mixed-k4-test-g3-v1",
+        "days": [
+          55,
+          3,
+          34,
+          53
+        ]
+      },
+      {
+        "split": "test",
+        "profile": "healthy-spike",
+        "plan_id": "moodle-healthy-spike-k4-test-v1",
+        "days": [
+          40,
+          32,
+          45,
+          37
+        ]
+      }
+    ]
+  },
+  "realism": {
+    "ok": true,
+    "errors": [],
+    "summary": {
+      "v1_all_passed": 0,
+      "v2_passed": "21/22",
+      "v2_passed_healthy": "6/6",
+      "v2_passed_fault": "15/16"
+    },
+    "runs": [
+      {
+        "slot_id": "test-c2-normal-mixed-r2",
+        "profile": "normal-mixed",
+        "case": "C2",
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r2",
+        "profile": "normal-mixed",
+        "case": "C3",
+        "sessions": 1150,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.646,
+        "v2_tau": 0.986986986986987,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r2",
+        "profile": "normal-mixed",
+        "case": "C4",
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r2",
+        "profile": "normal-mixed",
+        "case": "C6",
+        "sessions": 841,
+        "v1_passed": 4,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "actions_per_session_ks_d",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.647,
+        "v2_tau": 0.988038038038038,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c2-normal-mixed-r3",
+        "profile": "normal-mixed",
+        "case": "C2",
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r3",
+        "profile": "normal-mixed",
+        "case": "C3",
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r3",
+        "profile": "normal-mixed",
+        "case": "C4",
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r3",
+        "profile": "normal-mixed",
+        "case": "C6",
+        "sessions": 841,
+        "v1_passed": 4,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "actions_per_session_ks_d",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.647,
+        "v2_tau": 0.988038038038038,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c2-normal-mixed-r4",
+        "profile": "normal-mixed",
+        "case": "C2",
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c3-normal-mixed-r4",
+        "profile": "normal-mixed",
+        "case": "C3",
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c4-normal-mixed-r4",
+        "profile": "normal-mixed",
+        "case": "C4",
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c6-normal-mixed-r4",
+        "profile": "normal-mixed",
+        "case": "C6",
+        "sessions": 841,
+        "v1_passed": 4,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "actions_per_session_ks_d",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.657,
+        "v2_tau": 0.988038038038038,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c2-healthy-spike-r5",
+        "profile": "healthy-spike",
+        "case": "C2",
+        "sessions": 3746,
+        "v1_passed": 2,
+        "v1_total": 7,
+        "v1_failed": [
+          "actions_per_session_ks_d",
+          "actions_per_session_median_rel",
+          "duration_ks_d",
+          "duration_median_rel",
+          "think_median_rel"
+        ],
+        "v2_score": 1,
+        "v2_tau": 0.9870370370370369,
+        "v2_worst_metric": "actions_per_session_ks_d",
+        "v2_passed": false
+      },
+      {
+        "slot_id": "test-c3-healthy-spike-r5",
+        "profile": "healthy-spike",
+        "case": "C3",
+        "sessions": 3746,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "duration_median_rel",
+          "think_median_rel"
+        ],
+        "v2_score": 0.707,
+        "v2_tau": 0.9870370370370369,
+        "v2_worst_metric": "think_ks_d",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c4-healthy-spike-r5",
+        "profile": "healthy-spike",
+        "case": "C4",
+        "sessions": 3746,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "duration_median_rel",
+          "think_median_rel"
+        ],
+        "v2_score": 0.707,
+        "v2_tau": 0.9870370370370369,
+        "v2_worst_metric": "think_ks_d",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-c6-healthy-spike-r5",
+        "profile": "healthy-spike",
+        "case": "C6",
+        "sessions": 2878,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "duration_median_rel",
+          "think_median_rel"
+        ],
+        "v2_score": 0.711,
+        "v2_tau": 0.988988988988989,
+        "v2_worst_metric": "think_ks_d",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-1",
+        "profile": "normal-mixed",
+        "case": null,
+        "sessions": 1149,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.649,
+        "v2_tau": 0.987987987987988,
+        "v2_worst_metric": "action_mix_jsd",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-2",
+        "profile": "normal-mixed",
+        "case": null,
+        "sessions": 1279,
+        "v1_passed": 4,
+        "v1_total": 7,
+        "v1_failed": [
+          "action_mix_jsd",
+          "duration_ks_d",
+          "duration_median_rel"
+        ],
+        "v2_score": 0.871,
+        "v2_tau": 0.988038038038038,
+        "v2_worst_metric": "think_ks_d",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-healthy-normal-mixed-3",
+        "profile": "normal-mixed",
+        "case": null,
+        "sessions": 1258,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "duration_median_rel",
+          "think_median_rel"
+        ],
+        "v2_score": 0.9475,
+        "v2_tau": 0.988038038038038,
+        "v2_worst_metric": "think_median_rel",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-1",
+        "profile": "healthy-spike",
+        "case": null,
+        "sessions": 3747,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "duration_median_rel",
+          "think_median_rel"
+        ],
+        "v2_score": 0.71,
+        "v2_tau": 0.9870370370370369,
+        "v2_worst_metric": "think_ks_d",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-2",
+        "profile": "healthy-spike",
+        "case": null,
+        "sessions": 3746,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "duration_median_rel",
+          "think_median_rel"
+        ],
+        "v2_score": 0.707,
+        "v2_tau": 0.9870370370370369,
+        "v2_worst_metric": "think_ks_d",
+        "v2_passed": true
+      },
+      {
+        "slot_id": "test-healthy-healthy-spike-3",
+        "profile": "healthy-spike",
+        "case": null,
+        "sessions": 3746,
+        "v1_passed": 5,
+        "v1_total": 7,
+        "v1_failed": [
+          "duration_median_rel",
+          "think_median_rel"
+        ],
+        "v2_score": 0.707,
+        "v2_tau": 0.9870370370370369,
+        "v2_worst_metric": "think_ks_d",
+        "v2_passed": true
+      }
+    ]
+  },
+  "evaluations": {
+    "ok": true,
+    "errors": [],
+    "files": {
+      "e1": 4,
+      "rca": 69,
+      "compare": 9
+    },
+    "rca_runs": 16,
+    "test_runs": 22
+  },
+  "ok": true
+}

@@ -1,0 +1,2767 @@
+{
+  "schema": "rca-variant-comparison.v1",
+  "comparison_config": {
+    "path": "configs/rca-comparison-v1.json",
+    "sha256": "c4786a619f38700b0e6cfb09692a3a9bab5c9508923fb2c858270d4b27000f7b",
+    "rca_comparison_config_version": "rca-comparison.v1"
+  },
+  "method": {
+    "analyst_kind": "simplerca_baseline",
+    "name": "simplerca",
+    "version": "1",
+    "config_ref": "simplerca.v1#simplerca:4415fbb61ad9"
+  },
+  "reference_condition": "rq4-full",
+  "reference_artifact_id": "rca-eval-e88a5b17be51fc36",
+  "final_test": true,
+  "statistics": "computed",
+  "holm_family": {
+    "name": "e3-telemetry",
+    "size": 6,
+    "conditions": [
+      "rq4-drop-l",
+      "rq4-drop-m",
+      "rq4-drop-t",
+      "rq4-log-no-trace-id",
+      "rq4-trace-keep10",
+      "rq4-trace-keep50"
+    ]
+  },
+  "delta_direction": "variant − reference; Top-1/Top-3/MRR: âm là giảm khi suy giảm",
+  "conditions": {
+    "rq4-drop-l": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "n_pairs": 16,
+      "reference": {
+        "top1": 0.4375,
+        "top3": 0.625,
+        "mrr": 0.5581349206349207
+      },
+      "variant": {
+        "top1": 0.3125,
+        "top3": 0.5,
+        "mrr": 0.447718253968254
+      },
+      "reference_side": {
+        "artifact_id": "rca-eval-e88a5b17be51fc36",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 3.5
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-786b233cfec6db21",
+        "rca_coverage": 0.9375,
+        "conditional_average_rank": 3.8666666666666667
+      },
+      "reference_only_top1": 2,
+      "variant_only_top1": 0,
+      "variant_status_counts": {
+        "no_matched_incident": 1,
+        "ranked": 15
+      },
+      "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.033333333333333354
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -0.8333333333333334
+          }
+        },
+        {
+          "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 2,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.033333333333333354
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
+      "delta": {
+        "top1": -0.125,
+        "top3": -0.125,
+        "mrr": -0.11041666666666666
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C3": {
+          "n_pairs": 4,
+          "delta_top1": -0.25,
+          "delta_mrr": -0.2
+        },
+        "C4": {
+          "n_pairs": 4,
+          "delta_top1": -0.25,
+          "delta_mrr": -0.25
+        },
+        "C6": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.008333333333333338
+        }
+      },
+      "mcnemar_p": 0.5,
+      "delta_ci": {
+        "top1": {
+          "point": -0.125,
+          "ci_low": -0.3125,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "top3": {
+          "point": -0.125,
+          "ci_low": -0.3125,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "mrr": {
+          "point": -0.11041666666666666,
+          "ci_low": -0.275,
+          "ci_high": 0.006250000000000004,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        }
+      },
+      "mcnemar_p_holm": 1.0
+    },
+    "rq4-drop-m": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "n_pairs": 16,
+      "reference": {
+        "top1": 0.4375,
+        "top3": 0.625,
+        "mrr": 0.5581349206349207
+      },
+      "variant": {
+        "top1": 0.1875,
+        "top3": 0.3125,
+        "mrr": 0.25
+      },
+      "reference_side": {
+        "artifact_id": "rca-eval-e88a5b17be51fc36",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 3.5
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-42d79c1a2cd496c4",
+        "rca_coverage": 0.3125,
+        "conditional_average_rank": 1.4
+      },
+      "reference_only_top1": 6,
+      "variant_only_top1": 2,
+      "variant_status_counts": {
+        "no_matched_incident": 11,
+        "ranked": 5
+      },
+      "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 2,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 3,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 4,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 5,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": -0.1111111111111111
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 2,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": -0.16666666666666666
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 3,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": -0.14285714285714285
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 4,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 5,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 2,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 3,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": -0.2
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 4,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": -0.14285714285714285
+          }
+        },
+        {
+          "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.33333333333333337
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.5
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666669
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 1.0,
+            "top3": 0.0,
+            "mrr": 0.6666666666666667
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 1.0,
+            "top3": 0.0,
+            "mrr": 0.6666666666666667
+          }
+        }
+      ],
+      "delta": {
+        "top1": -0.25,
+        "top3": -0.3125,
+        "mrr": -0.30813492063492065
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 4,
+          "delta_top1": -0.75,
+          "delta_mrr": -0.75
+        },
+        "C3": {
+          "n_pairs": 4,
+          "delta_top1": -0.25,
+          "delta_mrr": -0.3551587301587302
+        },
+        "C4": {
+          "n_pairs": 4,
+          "delta_top1": -0.5,
+          "delta_mrr": -0.5857142857142857
+        },
+        "C6": {
+          "n_pairs": 4,
+          "delta_top1": 0.5,
+          "delta_mrr": 0.45833333333333337
+        }
+      },
+      "mcnemar_p": 0.2890625,
+      "delta_ci": {
+        "top1": {
+          "point": -0.25,
+          "ci_low": -0.5,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "top3": {
+          "point": -0.3125,
+          "ci_low": -0.5,
+          "ci_high": -0.0625,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "mrr": {
+          "point": -0.3081349206349206,
+          "ci_low": -0.48660714285714285,
+          "ci_high": -0.12618799603174607,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        }
+      },
+      "mcnemar_p_holm": 1.0
+    },
+    "rq4-drop-t": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "n_pairs": 16,
+      "reference": {
+        "top1": 0.4375,
+        "top3": 0.625,
+        "mrr": 0.5581349206349207
+      },
+      "variant": {
+        "top1": 0.3125,
+        "top3": 0.5,
+        "mrr": 0.4456349206349206
+      },
+      "reference_side": {
+        "artifact_id": "rca-eval-e88a5b17be51fc36",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 3.5
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-6c546ebf395d6850",
+        "rca_coverage": 0.9375,
+        "conditional_average_rank": 3.933333333333333
+      },
+      "reference_only_top1": 2,
+      "variant_only_top1": 0,
+      "variant_status_counts": {
+        "no_matched_incident": 1,
+        "ranked": 15
+      },
+      "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.033333333333333354
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -0.8333333333333334
+          }
+        },
+        {
+          "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 2,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
+      "delta": {
+        "top1": -0.125,
+        "top3": -0.125,
+        "mrr": -0.11250000000000004
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C3": {
+          "n_pairs": 4,
+          "delta_top1": -0.25,
+          "delta_mrr": -0.2
+        },
+        "C4": {
+          "n_pairs": 4,
+          "delta_top1": -0.25,
+          "delta_mrr": -0.25
+        },
+        "C6": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      },
+      "mcnemar_p": 0.5,
+      "delta_ci": {
+        "top1": {
+          "point": -0.125,
+          "ci_low": -0.3125,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "top3": {
+          "point": -0.125,
+          "ci_low": -0.3125,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "mrr": {
+          "point": -0.1125,
+          "ci_low": -0.2791666666666667,
+          "ci_high": 0.004166666666666669,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        }
+      },
+      "mcnemar_p_holm": 1.0
+    },
+    "rq4-log-no-trace-id": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "n_pairs": 16,
+      "reference": {
+        "top1": 0.4375,
+        "top3": 0.625,
+        "mrr": 0.5581349206349207
+      },
+      "variant": {
+        "top1": 0.4375,
+        "top3": 0.625,
+        "mrr": 0.5581349206349207
+      },
+      "reference_side": {
+        "artifact_id": "rca-eval-e88a5b17be51fc36",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 3.5
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-5184a518bf64bb1b",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 3.5
+      },
+      "reference_only_top1": 0,
+      "variant_only_top1": 0,
+      "variant_status_counts": {
+        "ranked": 16
+      },
+      "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
+      "delta": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.0
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C3": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C4": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C6": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      },
+      "mcnemar_p": 1.0,
+      "delta_ci": {
+        "top1": {
+          "point": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "top3": {
+          "point": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "mrr": {
+          "point": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        }
+      },
+      "mcnemar_p_holm": 1.0
+    },
+    "rq4-trace-keep10": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "n_pairs": 16,
+      "reference": {
+        "top1": 0.4375,
+        "top3": 0.625,
+        "mrr": 0.5581349206349207
+      },
+      "variant": {
+        "top1": 0.3125,
+        "top3": 0.5,
+        "mrr": 0.4435515873015873
+      },
+      "reference_side": {
+        "artifact_id": "rca-eval-e88a5b17be51fc36",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 3.5
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-358229170f18e21f",
+        "rca_coverage": 0.9375,
+        "conditional_average_rank": 4.0
+      },
+      "reference_only_top1": 2,
+      "variant_only_top1": 0,
+      "variant_status_counts": {
+        "no_matched_incident": 1,
+        "ranked": 15
+      },
+      "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -0.8333333333333334
+          }
+        },
+        {
+          "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 2,
+          "variant_status": "no_matched_incident",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          },
+          "delta": {
+            "top1": -1.0,
+            "top3": -1.0,
+            "mrr": -1.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
+      "delta": {
+        "top1": -0.125,
+        "top3": -0.125,
+        "mrr": -0.11458333333333337
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C3": {
+          "n_pairs": 4,
+          "delta_top1": -0.25,
+          "delta_mrr": -0.20833333333333334
+        },
+        "C4": {
+          "n_pairs": 4,
+          "delta_top1": -0.25,
+          "delta_mrr": -0.25
+        },
+        "C6": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      },
+      "mcnemar_p": 0.5,
+      "delta_ci": {
+        "top1": {
+          "point": -0.125,
+          "ci_low": -0.3125,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "top3": {
+          "point": -0.125,
+          "ci_low": -0.3125,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "mrr": {
+          "point": -0.11458333333333334,
+          "ci_low": -0.28125,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        }
+      },
+      "mcnemar_p_holm": 1.0
+    },
+    "rq4-trace-keep50": {
+      "factor": "telemetry",
+      "method_verified": true,
+      "n_pairs": 16,
+      "reference": {
+        "top1": 0.4375,
+        "top3": 0.625,
+        "mrr": 0.5581349206349207
+      },
+      "variant": {
+        "top1": 0.4375,
+        "top3": 0.625,
+        "mrr": 0.5581349206349207
+      },
+      "reference_side": {
+        "artifact_id": "rca-eval-e88a5b17be51fc36",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 3.5
+      },
+      "variant_side": {
+        "artifact_id": "rca-eval-9134eaf90a05a66a",
+        "rca_coverage": 1.0,
+        "conditional_average_rank": 3.5
+      },
+      "reference_only_top1": 0,
+      "variant_only_top1": 0,
+      "variant_status_counts": {
+        "ranked": 16
+      },
+      "variant_only_runs": [],
+      "pairs": [
+        {
+          "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+          "scenario_id": "C2",
+          "case_id": "C2",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.1111111111111111
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+          "scenario_id": "C3",
+          "case_id": "C3",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "variant": {
+            "top1": 1.0,
+            "top3": 1.0,
+            "mrr": 1.0
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.2
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+          "scenario_id": "C4",
+          "case_id": "C4",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.14285714285714285
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 5,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.16666666666666666
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 2,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 3,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        },
+        {
+          "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+          "scenario_id": "C6",
+          "case_id": "C6",
+          "repeat_index": 4,
+          "variant_status": "ranked",
+          "reference": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "variant": {
+            "top1": 0.0,
+            "top3": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "delta": {
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      ],
+      "delta": {
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.0
+      },
+      "per_case": {
+        "C2": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C3": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C4": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        },
+        "C6": {
+          "n_pairs": 4,
+          "delta_top1": 0.0,
+          "delta_mrr": 0.0
+        }
+      },
+      "mcnemar_p": 1.0,
+      "delta_ci": {
+        "top1": {
+          "point": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "top3": {
+          "point": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        },
+        "mrr": {
+          "point": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 16,
+          "strata_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "status": "ok"
+        }
+      },
+      "mcnemar_p_holm": 1.0
+    }
+  }
+}

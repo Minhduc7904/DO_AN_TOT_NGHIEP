@@ -1,0 +1,178 @@
+{
+  "thresholds": {
+    "jsd": 0.05,
+    "ks_d": 0.1,
+    "median_rel": 0.1
+  },
+  "criteria_v2": {
+    "version": "realism-criteria.v2",
+    "metrics": [
+      "actions_per_session_ks_d",
+      "actions_per_session_median_rel",
+      "duration_ks_d",
+      "duration_median_rel",
+      "think_ks_d",
+      "think_median_rel",
+      "action_mix_jsd"
+    ],
+    "arrivalMetrics": [
+      "hourly_shape_pearson",
+      "peak_to_mean",
+      "dispersion_index",
+      "hurst"
+    ],
+    "draws": 1000,
+    "seed": 20261119,
+    "quantile": 0.95,
+    "timeResolutionMs": 1000,
+    "build_sessions": 24538,
+    "pool_q1": 203.75,
+    "pool_q3": 576,
+    "pool_days": [
+      4,
+      5,
+      6,
+      11,
+      12,
+      13,
+      16,
+      17,
+      18,
+      21,
+      22,
+      23,
+      24,
+      25,
+      28,
+      29,
+      30,
+      31,
+      34,
+      35,
+      36,
+      38,
+      42,
+      43,
+      48,
+      51,
+      52,
+      53,
+      54,
+      58,
+      59
+    ]
+  },
+  "holdout": {
+    "sessions": 9709,
+    "arrival_days": [
+      80,
+      83,
+      60,
+      65
+    ],
+    "arrival_sessions": 1075
+  },
+  "sources": {
+    "test-healthy-normal-mixed-s3008-20261203t101026z": {
+      "run_id": "test-healthy-normal-mixed-s3008-20261203t101026z",
+      "sessions": 1258,
+      "medians": {
+        "actions_per_session": 3,
+        "duration_s": 78.50200000000001,
+        "think_s": 16
+      },
+      "rows": {
+        "actions_per_session_ks_d": 0.06822509591923054,
+        "actions_per_session_median_rel": 0,
+        "duration_ks_d": 0.05323662620409725,
+        "duration_median_rel": 0.20772307692307707,
+        "think_ks_d": 0.08096990690625672,
+        "think_median_rel": 0.14285714285714285,
+        "action_mix_jsd": 0.002118061624597102,
+        "hourly_shape_pearson": 0.8730217547086341,
+        "peak_to_mean": {
+          "source": 7.096979332273451,
+          "reference": 4.018604651162791
+        },
+        "dispersion_index": {
+          "source": 15.287189356539189,
+          "reference": 9.7830599755202
+        },
+        "hurst": {
+          "source": 0.9156304587492398,
+          "reference": 0.9662538515307391
+        }
+      },
+      "checks": {
+        "actions_per_session_ks_d": "đạt",
+        "duration_ks_d": "đạt",
+        "think_ks_d": "đạt",
+        "actions_per_session_median_rel": "đạt",
+        "duration_median_rel": "không đạt",
+        "think_median_rel": "không đạt",
+        "action_mix_jsd": "đạt"
+      },
+      "passed": false,
+      "v2": {
+        "criteria": "realism-criteria.v2",
+        "distances": {
+          "actions_per_session_ks_d": 0.06822509591923054,
+          "actions_per_session_median_rel": 0,
+          "duration_ks_d": 0.05281219251277358,
+          "duration_median_rel": 0.2076923076923077,
+          "think_ks_d": 0.04290008820342728,
+          "think_median_rel": 0.14285714285714285,
+          "action_mix_jsd": 0.002118061624597102
+        },
+        "ranks": {
+          "actions_per_session_ks_d": 0.287,
+          "actions_per_session_median_rel": 0.387,
+          "duration_ks_d": 0.122,
+          "duration_median_rel": 0.1335,
+          "think_ks_d": 0.789,
+          "think_median_rel": 0.9475,
+          "action_mix_jsd": 0.033
+        },
+        "score": 0.9475,
+        "tau": 0.988038038038038,
+        "limits": {
+          "actions_per_session_ks_d": 0.1601827365525995,
+          "actions_per_session_median_rel": 0.3333333333333333,
+          "duration_ks_d": 0.16698603036764106,
+          "duration_median_rel": 0.6615384615384615,
+          "think_ks_d": 0.05270641513492642,
+          "think_median_rel": 0.14285714285714285,
+          "action_mix_jsd": 0.09199006022279758
+        },
+        "passed": true,
+        "arrival": {
+          "hourly_shape_pearson": {
+            "source": 0.8730942084941011,
+            "reference_p025": 0.7439061904700971,
+            "reference_p975": 0.9668305438928837
+          },
+          "peak_to_mean": {
+            "source": 7.096979332273451,
+            "reference_p025": 2.9762045771088363,
+            "reference_p975": 10.57539509034399
+          },
+          "dispersion_index": {
+            "source": 15.287189356539189,
+            "reference_p025": 9.53558152265345,
+            "reference_p975": 29.86467105862051
+          },
+          "hurst": {
+            "source": 0.9156831689592103,
+            "reference_p025": 0.8191556380324433,
+            "reference_p975": 0.986949312526132
+          }
+        }
+      }
+    }
+  },
+  "reference_medians": {
+    "actions_per_session": 3,
+    "duration_s": 65,
+    "think_s": 14
+  }
+}

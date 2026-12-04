@@ -1,0 +1,583 @@
+{
+  "pipeline_version": "pipeline-run.v1",
+  "analysis_id": "rq4-drop-l",
+  "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+  "finished_at": "2026-12-04T03:49:59Z",
+  "status": "completed",
+  "exit_code": 0,
+  "source": "artifact",
+  "options": {
+    "with_baselines": true,
+    "continue_on_quality_fail": true
+  },
+  "code": {
+    "commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+    "dirty": false
+  },
+  "configs": {
+    "configs/detector-e1-v1.json": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "configs/incident-e1-v1.json": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "baselines/dataset-v0-w30.json": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "configs/rca-engine-v1.json": "50f26c535bc713a66c376a6ae915b14bf57feaf1fcb22cee74956cf50fb0d677",
+    "configs/rca-e2-v1.json": "f77d8613edfe1e16fc856c4a8495721af8c0d4aaf9bf58ee4e7131b029c11b2d",
+    "configs/rca-engine-dev-v1.json": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc"
+  },
+  "steps": [
+    {
+      "step": "input",
+      "command": "copy-artifact",
+      "source_artifact_id": "test-c4-normal-mixed-s3003-20261203t054856z--raw--2026-12-03T06:56:41.418701Z--rq4-drop-l",
+      "variant_kind": "degraded",
+      "analysis_variant_id": "rq4-drop-l",
+      "files_sha256": {
+        "metrics": "101f969effe1f782182006838bdc1ce0c48e0470691a923624543be7af63a2ed",
+        "traces": "48bb1723f61b5af7ddc50e623d584f9d649acffc9dd2674300b56f7fd76edd9c"
+      },
+      "query_started_at": "2026-12-03T06:38:36.052000Z",
+      "query_started_at_source": "export_manifest",
+      "exit": 0,
+      "seconds": 0.004
+    },
+    {
+      "step": "quality",
+      "command": "quality",
+      "args": [
+        "quality",
+        "telemetry"
+      ],
+      "exit": 0,
+      "seconds": 20.109,
+      "output": null
+    },
+    {
+      "step": "features",
+      "command": "features",
+      "args": [
+        "features",
+        "telemetry",
+        "--window-s",
+        "30",
+        "--out",
+        "telemetry/features-w30"
+      ],
+      "exit": 0,
+      "seconds": 14.192,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "window_s": 30,
+        "feature_config_version": "feature.v1",
+        "noise_filter_version": "noise.v1",
+        "windows": 192,
+        "service_rows": 2112,
+        "edge_rows": 7296,
+        "queue_rows": 4608,
+        "silent_windows": 0,
+        "query_started_at": "2026-12-03T06:38:36.052000Z",
+        "query_started_at_source": "export_manifest",
+        "windows_cut": 3
+      }
+    },
+    {
+      "step": "apply_baseline",
+      "command": "apply-baseline",
+      "args": [
+        "apply-baseline",
+        "telemetry/features-w30",
+        "--baseline",
+        "baselines/dataset-v0-w30.json"
+      ],
+      "exit": 0,
+      "seconds": 0.167,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "features_manifest_sha256": "c004cf2c1242d59547a909a973593ef0d65c3a99e4cf19c1e2084e5a059c919a",
+        "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+        "baseline_schema": "feature-baseline.v2",
+        "baseline_dataset_id": "dataset-v0",
+        "baseline_fit_runs": [
+          "train-healthy-healthy-spike-s1003-20261123t224223z",
+          "train-healthy-healthy-spike-s1004-20261124t002521z",
+          "train-healthy-normal-mixed-s1001-20261123t102740z",
+          "train-healthy-normal-mixed-s1002-20261123t113109z"
+        ],
+        "feature_config_version": "feature.v1",
+        "noise_filter_version": "noise.v1",
+        "window_s": 30,
+        "baseline_window_s_legacy": false,
+        "rows": {
+          "service": 2112,
+          "edge": 7296,
+          "queue": 4608
+        }
+      }
+    },
+    {
+      "step": "detect",
+      "command": "detect",
+      "args": [
+        "detect",
+        "telemetry/features-w30",
+        "--detector",
+        "fused",
+        "--config",
+        "configs/detector-e1-v1.json",
+        "--out",
+        "telemetry/features-w30/anomalies"
+      ],
+      "exit": 0,
+      "seconds": 0.258,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "detector": "fused",
+        "counts": {
+          "flagged": 87,
+          "below_threshold": 1513,
+          "no_data": 512,
+          "telemetry_silent": 0
+        }
+      }
+    },
+    {
+      "step": "detect",
+      "command": "detect",
+      "args": [
+        "detect",
+        "telemetry/features-w30",
+        "--detector",
+        "static",
+        "--config",
+        "configs/detector-e1-v1.json",
+        "--out",
+        "telemetry/features-w30/anomalies"
+      ],
+      "exit": 0,
+      "seconds": 0.258,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "detector": "static",
+        "counts": {
+          "flagged": 43,
+          "below_threshold": 1557,
+          "no_data": 512,
+          "telemetry_silent": 0
+        }
+      }
+    },
+    {
+      "step": "incidents",
+      "command": "incidents",
+      "args": [
+        "incidents",
+        "telemetry/features-w30/anomalies/anomalies-fused.parquet",
+        "--config",
+        "configs/incident-e1-v1.json"
+      ],
+      "exit": 0,
+      "seconds": 0.057,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "detector": "fused",
+        "incidents": 2,
+        "episodes": 7,
+        "windows": 2112
+      }
+    },
+    {
+      "step": "engine",
+      "command": "rca-engine",
+      "args": [
+        "rca-engine",
+        "--incidents",
+        "telemetry/features-w30/anomalies/incidents-fused.json",
+        "--anomalies",
+        "telemetry/features-w30/anomalies/anomalies-fused.parquet",
+        "--telemetry",
+        "telemetry",
+        "--features",
+        "telemetry/features-w30",
+        "--config",
+        "configs/rca-engine-dev-v1.json",
+        "--out-root",
+        "results",
+        "--variant",
+        "rca-engine",
+        "--weights=A=0.3,T=0.2,P=0.2,E=0.2,V=0.1",
+        "--max-path-length=2"
+      ],
+      "exit": 0,
+      "seconds": 2.312,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "config_ref": "rca-engine-dev.v1#rca-engine:511102e3c526",
+        "incidents": [
+          {
+            "incident_id": "inc-cedaaa3dee6a3c0a",
+            "verdict": "ranked",
+            "reason": null,
+            "top3": [
+              "identity",
+              "notification",
+              "course"
+            ],
+            "seconds": 1.106
+          },
+          {
+            "incident_id": "inc-987237c1f73fca78",
+            "verdict": "ranked",
+            "reason": null,
+            "top3": [
+              "media",
+              "media-worker",
+              "course"
+            ],
+            "seconds": 1.151
+          }
+        ]
+      }
+    },
+    {
+      "step": "baselines",
+      "command": "rca-baselines",
+      "args": [
+        "rca-baselines",
+        "--incidents",
+        "telemetry/features-w30/anomalies/incidents-fused.json",
+        "--telemetry",
+        "telemetry",
+        "--out-root",
+        "results",
+        "--baseline",
+        "max-anomaly",
+        "--anomalies",
+        "telemetry/features-w30/anomalies/anomalies-fused.parquet",
+        "--static-anomalies",
+        "telemetry/features-w30/anomalies/anomalies-static.parquet"
+      ],
+      "exit": 0,
+      "seconds": 0.091,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "baselines": {
+          "max-anomaly": {
+            "incidents": 2,
+            "seconds": 0.004,
+            "config_ref": "rca-baselines.v1#max-anomaly:8c76d8eb2699"
+          }
+        }
+      }
+    },
+    {
+      "step": "baselines",
+      "command": "rca-baselines",
+      "args": [
+        "rca-baselines",
+        "--incidents",
+        "telemetry/features-w30/anomalies/incidents-fused.json",
+        "--telemetry",
+        "telemetry",
+        "--out-root",
+        "results",
+        "--baseline",
+        "earliest-anomaly",
+        "--anomalies",
+        "telemetry/features-w30/anomalies/anomalies-fused.parquet",
+        "--static-anomalies",
+        "telemetry/features-w30/anomalies/anomalies-static.parquet"
+      ],
+      "exit": 0,
+      "seconds": 0.067,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "baselines": {
+          "earliest-anomaly": {
+            "incidents": 2,
+            "seconds": 0.004,
+            "config_ref": "rca-baselines.v1#earliest-anomaly:8c76d8eb2699"
+          }
+        }
+      }
+    },
+    {
+      "step": "baselines",
+      "command": "rca-baselines",
+      "args": [
+        "rca-baselines",
+        "--incidents",
+        "telemetry/features-w30/anomalies/incidents-fused.json",
+        "--telemetry",
+        "telemetry",
+        "--out-root",
+        "results",
+        "--baseline",
+        "static-threshold",
+        "--anomalies",
+        "telemetry/features-w30/anomalies/anomalies-fused.parquet",
+        "--static-anomalies",
+        "telemetry/features-w30/anomalies/anomalies-static.parquet"
+      ],
+      "exit": 0,
+      "seconds": 0.067,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "baselines": {
+          "static-threshold": {
+            "incidents": 2,
+            "seconds": 0.004,
+            "config_ref": "rca-baselines.v1#static-threshold:8c76d8eb2699"
+          }
+        }
+      }
+    },
+    {
+      "step": "baselines",
+      "command": "rca-baselines",
+      "args": [
+        "rca-baselines",
+        "--incidents",
+        "telemetry/features-w30/anomalies/incidents-fused.json",
+        "--telemetry",
+        "telemetry",
+        "--out-root",
+        "results",
+        "--baseline",
+        "graph-aware-simple",
+        "--anomalies",
+        "telemetry/features-w30/anomalies/anomalies-fused.parquet",
+        "--static-anomalies",
+        "telemetry/features-w30/anomalies/anomalies-static.parquet",
+        "--max-path-length=2",
+        "--propagation-weight=0.5"
+      ],
+      "exit": 0,
+      "seconds": 2.185,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "baselines": {
+          "graph-aware-simple": {
+            "incidents": 2,
+            "seconds": 2.123,
+            "config_ref": "rca-baselines.v1#graph-aware-simple:fee3b836b734"
+          }
+        }
+      }
+    },
+    {
+      "step": "baselines",
+      "command": "base-manual-auto",
+      "args": [
+        "base-manual-auto",
+        "--incidents",
+        "telemetry/features-w30/anomalies/incidents-fused.json",
+        "--telemetry",
+        "telemetry",
+        "--out-root",
+        "results",
+        "--variant",
+        "base-manual-auto",
+        "--slow-threshold-ms=1000",
+        "--dominant-fraction=0.5",
+        "--max-traces=10"
+      ],
+      "exit": 0,
+      "seconds": 0.574,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "incidents": [
+          {
+            "incident_id": "inc-cedaaa3dee6a3c0a",
+            "T_base_seconds": 0.2201,
+            "config_ref": "base-manual-auto.v1#base-manual-auto:1e28c5650586",
+            "N_trace": 0,
+            "N_metric_query": 2,
+            "N_log_query": 0
+          },
+          {
+            "incident_id": "inc-987237c1f73fca78",
+            "T_base_seconds": 0.3458,
+            "config_ref": "base-manual-auto.v1#base-manual-auto:1e28c5650586",
+            "N_trace": 3,
+            "N_metric_query": 2,
+            "N_log_query": 0
+          }
+        ]
+      }
+    },
+    {
+      "step": "baselines",
+      "command": "simplerca",
+      "args": [
+        "simplerca",
+        "--incidents",
+        "telemetry/features-w30/anomalies/incidents-fused.json",
+        "--telemetry",
+        "telemetry",
+        "--out-root",
+        "results",
+        "--variant",
+        "simplerca",
+        "--features",
+        "telemetry/features-w30",
+        "--k-sigma=2.0",
+        "--m=3.0",
+        "--reference-seconds=600"
+      ],
+      "exit": 0,
+      "seconds": 0.38,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "incidents": [
+          {
+            "incident_id": "inc-cedaaa3dee6a3c0a",
+            "verdict": "ranked",
+            "top": "identity",
+            "alerts": {
+              "ai": 1,
+              "ai-worker": 2,
+              "course": 5,
+              "identity": 11,
+              "notification": 7,
+              "notification-worker": 1,
+              "scheduler": 1,
+              "scheduler-worker": 5
+            }
+          },
+          {
+            "incident_id": "inc-987237c1f73fca78",
+            "verdict": "ranked",
+            "top": "media-worker",
+            "alerts": {
+              "ai": 1,
+              "ai-worker": 1,
+              "course": 6,
+              "identity": 4,
+              "media": 3,
+              "media-worker": 7,
+              "notification": 4,
+              "notification-worker": 4,
+              "scheduler-worker": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": "baselines",
+      "command": "baro",
+      "args": [
+        "baro",
+        "--incidents",
+        "telemetry/features-w30/anomalies/incidents-fused.json",
+        "--telemetry",
+        "telemetry",
+        "--out-root",
+        "results",
+        "--variant",
+        "baro",
+        "--pre-seconds=600",
+        "--post-seconds=600"
+      ],
+      "exit": 0,
+      "seconds": 14.654,
+      "output": {
+        "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+        "columns": 162,
+        "matrix_seconds": 14.49,
+        "max_rss_mb": 3032.1,
+        "incidents": [
+          {
+            "incident_id": "inc-cedaaa3dee6a3c0a",
+            "verdict": "ranked",
+            "top": "identity"
+          },
+          {
+            "incident_id": "inc-987237c1f73fca78",
+            "verdict": "ranked",
+            "top": "media-worker"
+          }
+        ]
+      }
+    }
+  ],
+  "pinned_configs": {
+    "configs/rca-baselines-v1.json": "e3e47128b00fd0d2f4a4f3fd85c0b08df037a871e57f4f5dce4b4861928c7d82",
+    "configs/base-manual-auto-v1.json": "9ab0f69048999d06063b2eeb5672dffb59ac894779fc84143f9a226ce25da570",
+    "configs/simplerca-v1.json": "f9c68ceb2a6a8aee7d17970e93c4a53c660cae279445a6b53271dd9d840a9c50",
+    "configs/baro-v1.json": "c4a41b8d5e60c047d6e099d8067dbfcecb9ab922a365414a735acf6bc5a603cb",
+    "configs/service-candidates-v1.json": "b95f5b43f9d7256dce019642d0483ac14d0e436bd51f68db89d9e31e5bd0c58b",
+    "configs/owner-map-v1.json": "6672e55da66912431a7c99c7dcd15103320d6ddad57db512a65498ee3745cf93",
+    "configs/graph-v1.json": "46b5736c3024f9d979fdcd00f9ea84714f26b93174f3dc78d5c638d451920fa3",
+    "configs/detector-e1-v1.json": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "configs/incident-e1-v1.json": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "configs/rca-evaluation-v1.json": "b2d66778951c83a500cbe82a82a795dcb5435de1d8dcc15215cb2015d732ad1e",
+    "configs/rca-engine-dev-v1.json": "8d10f85e16d43d5420a18ba04e3da5876e3fb3b6fca28d299fd7c74edc9fe8fc",
+    "configs/rca-candidates-v1.json": "2bd52f82cafe26ee5c3bdabb95d1828ef1840a5329358d1f244538f34bfb1149",
+    "baselines/dataset-v0-w30.json": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "configs/rca-candidates-v2.json": "8bd012d255102cc67d7653f15fe6c0367a444dba7d06c2ab0da4a2a9e9764ec3"
+  },
+  "quality_status": "partial",
+  "unavailable_modalities": [
+    "logs"
+  ],
+  "config_refs": {
+    "rca-engine": "rca-engine-dev.v1#rca-engine:511102e3c526",
+    "max-anomaly": "rca-baselines.v1#max-anomaly:8c76d8eb2699",
+    "earliest-anomaly": "rca-baselines.v1#earliest-anomaly:8c76d8eb2699",
+    "static-threshold": "rca-baselines.v1#static-threshold:8c76d8eb2699",
+    "graph-aware-simple": "rca-baselines.v1#graph-aware-simple:fee3b836b734",
+    "base-manual-auto": "base-manual-auto.v1#base-manual-auto:1e28c5650586",
+    "simplerca": "simplerca.v1#simplerca:4415fbb61ad9",
+    "baro": "baro.v1#baro:3b0945ed1045"
+  },
+  "files_sha256": {
+    "results/baro/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "23b3c6b9e4e1b7c4cb73f20bdfd9c6049abc9492581f67790871141a897a5bbb",
+    "results/baro/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "ca4d75ba41efa8302dd7a380944e0553e293d13f5f3aedf378c936e35697b39b",
+    "results/baro/test-c4-normal-mixed-s3003-20261203t054856z/manifest.json": "bac91d29962628ee826c145e28536f444ba586c26712121a63e32ebce81ea84c",
+    "results/baro/test-c4-normal-mixed-s3003-20261203t054856z/timings.jsonl": "9ad2f963e2d0174b1f5d3957f4320731d2d5b3c1f6cabbbb12f4c1ed0b25991a",
+    "results/base-manual-auto/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "f8a0a924ed5b0e78005e86448b5f0660d39189b92015465be7c14ca57497fa7d",
+    "results/base-manual-auto/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "db7d749d47667bcf7619683ee441d558c50b6c20ee66a79fe2e3c602d44f427f",
+    "results/base-manual-auto/test-c4-normal-mixed-s3003-20261203t054856z/manifest.json": "db6b2b92fe6cde8e7da966f8498740173fa155525fea4e8e698d4c5a648400bb",
+    "results/base-manual-auto/test-c4-normal-mixed-s3003-20261203t054856z/timings.jsonl": "3dc2e7fce60aa027ea1e3c1213355f865e09dd1942186ffc7eb5ce4db5df7ee4",
+    "results/earliest-anomaly/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "9ef16398e5550c4a93bf79318bcd64cbd5bc580309a887fe37ce3b77cd46ce4d",
+    "results/earliest-anomaly/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "085d020e97e5198948e3c4f95786449c44dceb991b37e617846c12ed8d034e54",
+    "results/earliest-anomaly/test-c4-normal-mixed-s3003-20261203t054856z/manifest.json": "d5f84e8212cb3d3a0679648513d25226925e2d5552d8c016b0fa8a0f7b8980df",
+    "results/graph-aware-simple/graphs/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "c8bfd2cc9f5aef7801a6ee664f68d6d05c31987806444b7ea583a80324134dcb",
+    "results/graph-aware-simple/graphs/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "e3caf3963edd605fa3c2a8405944806fe1354b85766333ef760225cfa81f8c35",
+    "results/graph-aware-simple/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "a9c1c5524bb91609b22fd31d5991a04fba777319d247e339ef49823ec0f06470",
+    "results/graph-aware-simple/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "802996a7ba88dd0cbfb85786fd264e01c4c0f6d73de6fd4c5a30603614436515",
+    "results/graph-aware-simple/test-c4-normal-mixed-s3003-20261203t054856z/manifest.json": "d8cbf677a43b0328a4d02c71656fade977b9d51aa37f8ff80905f744c8a1084a",
+    "results/max-anomaly/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "d96426dfe57c6703af0151b11c8824d6c9001d369d293cfdeca60b7bb3082074",
+    "results/max-anomaly/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "f506342ad8999fcb6ce1e1c7355f45fa1180dcd7a947298f3943399b7df8451d",
+    "results/max-anomaly/test-c4-normal-mixed-s3003-20261203t054856z/manifest.json": "5876993149ba85b83be1ae605e517a836e4b920baf69cf3f9ba22eb2353d0eac",
+    "results/rca-engine/graphs/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "c8bfd2cc9f5aef7801a6ee664f68d6d05c31987806444b7ea583a80324134dcb",
+    "results/rca-engine/graphs/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "e3caf3963edd605fa3c2a8405944806fe1354b85766333ef760225cfa81f8c35",
+    "results/rca-engine/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "24bddf7cf46b117959387db009ea062013ce3b48cfb40df225d8f15afceb2953",
+    "results/rca-engine/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "aea3e211e7e7f9c7a3f7827f3ba70a03277d266b8467b291ab17ce40d415afa5",
+    "results/rca-engine/test-c4-normal-mixed-s3003-20261203t054856z/manifest.json": "2a3f7acbc24ff5144879a4787a1e681672ce31fa4c655c29d21a2d880645997e",
+    "results/rca-engine/test-c4-normal-mixed-s3003-20261203t054856z/timings.jsonl": "1e70ae6ae5e396eb0cd247e97d1fb828152e15e599e967c796ca6f6f62ec5e1b",
+    "results/simplerca/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "576dac7d57584add83ea8f9df0239b84c0448fac19f74191b06e9ffd00af5dcb",
+    "results/simplerca/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "4341ef6f31afb2571dc4e79d0436dc23bd432069adabf23e642d89051ba0bded",
+    "results/simplerca/test-c4-normal-mixed-s3003-20261203t054856z/manifest.json": "396193033b92a2a63c0704e5fa6fb39822512bd3f07c0eb370ff814e0c066392",
+    "results/static-threshold/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json": "026ba40285d39a3aed417cddd8756caf47ca27f504274359a440215940e4d882",
+    "results/static-threshold/test-c4-normal-mixed-s3003-20261203t054856z/inc-cedaaa3dee6a3c0a.json": "929ef78aed3d16a50778a7dfc7fc96af1d660584b494984dd5e337771ad57e19",
+    "results/static-threshold/test-c4-normal-mixed-s3003-20261203t054856z/manifest.json": "15ee8edc1e24c458b74ffc9ddea69bbacc9768fc6cf7755f06624a744c8a608c",
+    "summary.json": "b80fcd4048613930eefbc2bcfd80509a594d0f26bd173ad382ff7a62dda58ded",
+    "summary.md": "aaf431c6f9b86d7e8af3598abbe90705d2fdefd27f9a7f6762041ee4c7911139",
+    "telemetry/features-w30/anomalies/anomalies-fused.json": "81fb4f18ac54f0f67ac053e1f7f1d75d1bf409b78fefd90050de6bbd45ebebb3",
+    "telemetry/features-w30/anomalies/anomalies-fused.parquet": "289814ba30db0e5832165f7374c07c8273dbe557e1f04622043819e000a03e91",
+    "telemetry/features-w30/anomalies/anomalies-static.json": "3561c9703b72ab586afee16fea7e3fa1c1f62467efd0230ba58ae587a8157cb4",
+    "telemetry/features-w30/anomalies/anomalies-static.parquet": "491f83279c3f747ce0d447b71339657be96ea4ce33c32ab9a8ced5059872c224",
+    "telemetry/features-w30/anomalies/incidents-fused.json": "fbafa476552cdd0bbe977481d7c333f612aa170f3471ec682a58357ef872e5e2",
+    "telemetry/features-w30/baseline-apply.json": "a3ee603940ddc03288bad91182771489c549f4a0fef169419a7acff722c8c25c",
+    "telemetry/features-w30/edge_windows.parquet": "c5bdd1a02a30f7890199ca772a10d7448ff52836ae6eb8d3ad44e9bf30f477dd",
+    "telemetry/features-w30/edge_windows_z.parquet": "c263f686ddb62bd423d81fd79a3d08993228442dadb14ce5733f71afedf75a77",
+    "telemetry/features-w30/features-manifest.json": "c004cf2c1242d59547a909a973593ef0d65c3a99e4cf19c1e2084e5a059c919a",
+    "telemetry/features-w30/queue_windows.parquet": "818a7fe5a9c334bde4a4118db6500ad915f30656126d88e885065abeeb58a50a",
+    "telemetry/features-w30/queue_windows_z.parquet": "91bca260f69f580cbeb129c9cccad24af4ebc80163ff5d2000c2e97114411e46",
+    "telemetry/features-w30/service_windows.parquet": "332efdfa73b8c2f4ee4f4e605d2bdc2e30376c0872e8ed1be330fc4edb62eebb",
+    "telemetry/features-w30/service_windows_z.parquet": "94cb7513ac402c300b2879b46f5fe11e77183c785b85f3ea6fad3bac57ab1c2a",
+    "telemetry/manifest.json": "752d0aa16f24d3b20fde161e038f0a81fc1a723370e508c983e160bc002bd59c",
+    "telemetry/metrics.parquet": "101f969effe1f782182006838bdc1ce0c48e0470691a923624543be7af63a2ed",
+    "telemetry/quality-report.json": "48543c302b8551ac6e5da11c48ec912207bdcf509f23e164e065bcd062d66e2c",
+    "telemetry/spans.parquet": "48bb1723f61b5af7ddc50e623d584f9d649acffc9dd2674300b56f7fd76edd9c"
+  }
+}
