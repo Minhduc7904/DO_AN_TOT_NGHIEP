@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_freeze-protocol-and-preregister` |
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -60,21 +60,21 @@ Theo [evaluation-protocol-v1](../../../architecture/evaluation-protocol-v1.md) m
 - [x] Freeze manifest phủ mọi mục của protocol mục 6.3; script kiểm sha256 khớp với file trên `main`.
 - [x] Bản đăng ký trước có giả thuyết E1–E5 (hướng, chỉ số chính, phép kiểm, họ Holm), gồm giả thuyết E3 engine so với `base-manual-auto`.
 - [x] Protocol mục 25 đã rà, mục 27 không còn dòng "Còn mở".
-- [ ] `git diff <analysis_code_commit> <merge commit freeze>` chỉ chạm file freeze, tài liệu, script kiểm.
-- [ ] PR freeze đã merge vào `main`, thời điểm merge commit ghi là `frozen_at`; chưa có run test nào trong ledger.
+- [x] `git diff <analysis_code_commit> <merge commit freeze>` chỉ chạm file freeze, tài liệu, script kiểm.
+- [x] PR freeze đã merge vào `main`, thời điểm merge commit ghi là `frozen_at`; chưa có run test nào trong ledger.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#139](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/139).
-- Kết quả review: Chờ review. Đã review ba lượt bằng agent riêng: lượt 1 có 3 must-fix, 10 should-fix (`a2e64e9`); lượt 2 có 2 must-fix, 6 should-fix (`acb80b8`); lượt 3 không còn must-fix, 2 should-fix và nit đã sửa.
+- Kết quả review: Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). Đã review ba lượt bằng agent riêng: lượt 1 có 3 must-fix, 10 should-fix (`a2e64e9`); lượt 2 có 2 must-fix, 6 should-fix (`acb80b8`); lượt 3 không còn must-fix, 2 should-fix và nit đã sửa. CI GitHub đạt trước khi merge. PR #139 được Bách (người phụ trách) merge ngày 02/12/2026 bằng merge commit `599f9a0`; card chuyển `Hoàn thành` trên nhánh task-05.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 02/12/2026 — làm xong, chờ review:
+- Cập nhật gần nhất: 02/12/2026 — đã merge PR #139: **`frozen_at` = 2026-12-02T18:12:52+07:00**, merge commit `599f9a08f1ee998ffcf60f830a30b72f5c905fc0`. `freeze.mjs check --require-external` trên checkout sạch của merge commit: không lỗi, không cảnh báo, ledger chưa có run test (DoD 4, 5). Trước đó cùng ngày — làm xong, chờ review:
   - Freeze manifest [`final-test-freeze-v1.json`](../../../../../aiops-platform/experiments/freeze/final-test-freeze-v1.json) (`final-test-freeze.v1`): `analysis_code_commit` = `7bf5194` (HEAD của `main` sau task-01, 02, 03, 07); mỗi dòng protocol mục 6.3 có sha256 và version của config, tài liệu, file dữ liệu, code chính; giá trị suy từ `dataset-v1` (K 4, R 5, 4 slot cao điểm, seed, kế hoạch, giờ khỏe dự kiến); sha256 của file ngoài Git (2 file phiên Moodle, 4 kế hoạch test, model IForest); danh sách file cố ý không ghim kèm lý do.
   - `freeze.mjs check`: luật lấy từ manifest tại merge commit freeze; pha A (trước freeze chỉ tài liệu và thư mục freeze), pha B (sau freeze chỉ tài liệu, ledger, `run_id` của dataset, kết quả final test, spec run thay); tài liệu đóng băng (bản đăng ký, protocol); working tree; run test phải chạy từ commit freeze với code sạch; artifact chấm phải ghi commit freeze. 7 test trên repo git tạm, gồm test phủ config.
   - Thủ tục phân tích [`final-analysis.sh`](../../../../../aiops-platform/experiments/freeze/final-analysis.sh) (prepare, rca-runs, evaluate) và 4 config ablation E5: chạy E1–E5 bằng lệnh có sẵn tại `analysis_code_commit`; đã chạy thử trọn trên 2 fault run và 1 run khỏe pilot (thoát 0; họ E2 4 phép so, E3 m = 2, E5 m = 5). Lần chạy thử bắt được: BARO cần `uv sync --group baro`; `analyze` không sinh anomaly robust z/iforest và incident static; model IForest cần metadata cạnh file.

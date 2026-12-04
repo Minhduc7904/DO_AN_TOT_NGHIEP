@@ -2,7 +2,7 @@
 
 > **Task:** `task-03_build-test-campaign-manifest` (tuần 19).
 >
-> **Trạng thái:** 02/12/2026, khai báo trước khi chạy; chờ freeze (task-04) và campaign (task-05). Chưa có run test nào. Run pilot cao điểm đã chạy, export trace sửa thành v2 (mục 4).
+> **Trạng thái:** khai báo 02/12/2026 trước khi chạy (task-03); freeze 02/12/2026 (task-04, `frozen_at` 2026-12-02T18:12:52+07:00); campaign test chạy xong 03/12/2026 (task-05), 22/22 slot có run được nhận (mục 6). Run pilot cao điểm đã chạy, export trace sửa thành v2 (mục 4).
 >
 > **Tài liệu liên quan:** [dataset-v0](dataset-v0.md) (train, validation, luật chia ngày); [plan v0.4](../plan/plan-v0.4-24-weeks.md) tuần 19 mục 1–4 (chốt 25/11/2026); [evaluation-protocol-v1](evaluation-protocol-v1.md) mục 5.3, 5.4, 6.1.1 bảng F, 6.3, 8.6. Manifest máy đọc được: [`aiops-platform/experiments/datasets/dataset-v1.json`](../../../aiops-platform/experiments/datasets/dataset-v1.json) (`dataset-manifest.v1`), sinh bằng `aiops-platform/experiments/build-dataset-v1.mjs`; spec của 22 slot test ở `aiops-platform/experiments/specs/dataset-v1/`.
 
@@ -82,4 +82,108 @@ node aiops-platform/experiments/check-dataset.mjs aiops-platform/experiments/dat
 
 Từ task-03, với `dataset-manifest.v1` `check-dataset.mjs` còn báo lỗi khi: case thiếu lần lặp 2..R, slot test trùng cao điểm không ở `healthy-spike`, run khỏe dùng chung seed (với nhau hoặc với fault run); và khi có `--runs-dir`, run test có export trace khác `tempo-export.v2` hoặc lịch `fault.scheduled` trong `faults.jsonl` khác `fault_schedule` của slot. `aiops-training check-leakage --dataset dataset-v1.json` nhận baseline fit trên `dataset-v0` qua `supersedes` (sha256 khớp, phần train giống hệt).
 
-Kết quả 02/12/2026 (đủ file kế hoạch của ba split, `--runs-dir` trỏ tới artifact của 10 run train/validation): không lỗi, không cảnh báo, 10/10 run được nhận (`validation-healthy-healthy-spike` chỉ dùng mẫu trace, `sampled`); `check-leakage` với `dataset-v0.json`, `dataset-v0-w30.json`, `dataset-v0-w60.json` không lỗi; `pending` chỉ có "test chưa chạy: 22/22 slot". `--require-complete` chỉ đạt sau campaign.
+Kết quả 02/12/2026 (đủ file kế hoạch của ba split, `--runs-dir` trỏ tới artifact của 10 run train/validation): không lỗi, không cảnh báo, 10/10 run được nhận (`validation-healthy-healthy-spike` chỉ dùng mẫu trace, `sampled`); `check-leakage` với `dataset-v0.json`, `dataset-v0-w30.json`, `dataset-v0-w60.json` không lỗi; `pending` chỉ có "test chưa chạy: 22/22 slot". `--require-complete` chỉ đạt sau campaign; kết quả sau campaign ở mục 6.4.
+
+## 6. Kết quả campaign test (task-05)
+
+Campaign chạy từ 02/12/2026 11:42Z đến 03/12/2026 16:54Z trên một máy, mỗi lúc một run, sau `frozen_at` (2026-12-02T18:12:52+07:00 = 11:12:52Z, merge commit `599f9a0` của PR #139). Runner chạy từ worktree sạch của merge commit freeze (detached), không chạy từ nhánh task-05. Một script điều phối ngoài repo:
+
+- trước run đầu của mỗi đợt, kiểm HEAD là commit freeze và chạy `freeze.mjs check --allow-test-runs --require-external`; lỗi thì script thoát (mã 3) trước khi chạy slot nào. Kết quả check chỉ còn bản của đợt cuối (`test_runs` 13, không lỗi) vì file bị ghi đè ở mỗi đợt; việc slot đầu của mỗi đợt đã chạy là bằng chứng check đạt;
+- với mỗi slot, chạy runner (`--confirm-reset aiops-lms`), rồi chạy `verify-raw-ground-truth.mjs` ngay sau fault run, trước khi run sau reset stack;
+- ghi `artifacts.trace_check`, `stats.traces` và image của stack.
+
+Script, log điều phối, bảng image và phần chấm tiêu chí khỏe lưu ở [`training/evaluations/final-test-v1/campaign/`](../../../aiops-platform/training/evaluations/final-test-v1/campaign/README.md).
+
+Thứ tự chạy: `test-c2-healthy-spike-r5` trước (xem thống kê export ở cao điểm rồi mới chạy tiếp, mục 4.1), ba slot cao điểm còn lại, 12 slot `normal-mixed`, 6 run khỏe.
+
+**Kết quả: 22/22 slot có run giữ slot đạt** gate thực thi `pass`, `RunGroundTruth` `valid`, chất lượng `pass` hoặc `partial` với lý do được nhận. Theo `eligibility.v1`, cả 22 run đều được nhận và giữ đủ trace (`trace_variants` = `full`). Tập run RCA chung cho E2–E5 (bản đăng ký trước mục 1.1) vì vậy có đủ 16 fault run.
+
+- **Nguồn gốc:** mọi run (kể cả run bị ngắt ở mục 6.2) có `code.commit` = `599f9a08f1ee998ffcf60f830a30b72f5c905fc0` và `code.dirty` = false. `run.started` đầu tiên lúc 11:42:34Z, sau `frozen_at`.
+- **Export trace:** bản export được giữ của mọi run dùng `tempo-export.v2`, `dropped_by_budget` = 0, `search_limit_hit` = 0, không có `fetch_errors`, `not_found`, `parse_errors`, không `aborted`. Độ phủ ứng viên từ 0,991 đến 0,998.
+- **Gate M3:** `verify-raw-ground-truth` đạt ở 16/16 fault run giữ slot.
+- **Lý do `partial`** (đều thuộc loại được nhận ở protocol mục 6.1.1 bảng F):
+  - `telemetry_silent:identity` ở bốn run C6. Khoảng im lặng bắt đầu từ −0,04 s đến +4,96 s so với `fault_start` và kết thúc từ +9,95 s đến +14,94 s so với `fault_end`, nằm trong biên −5 s/+30 s của `eligibility.v1`.
+  - `duplicates` ở `test-c3-healthy-spike-r5` (1/88.526 dòng log trùng) và `test-healthy-normal-mixed-1` (1/27.030 dòng). Metric và span không trùng.
+- **Tiêu chí khỏe** (workload-design-v1 mục 8.4): 6/6 run khỏe đạt, kể cả `test-healthy-normal-mixed-3` (điều kiện của ngoại lệ mức tải nhóm 3, mục 3). Chấm trước mọi output phân tích; cách chấm và giới hạn ở mục 6.5.
+- **Lời gọi lại của export v2** (`search_limit_retries`, bản được giữ): 284 ở `test-c2-healthy-spike-r5` (export v1 sẽ bị cắt ở run này, mục 4.1), 16 ở `test-c6-healthy-spike-r5`, 12–16 ở run `normal-mixed`, 0 ở 5 bản export lại.
+
+| Slot | `run_id` | Bắt đầu, thời lượng (phút, làm tròn xuống) | Gate thực thi / chất lượng / ground truth | Lý do `partial` | Gate M3 | Export trace được giữ | Độ phủ ứng viên | Trace (eligibility.v1) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `test-c2-normal-mixed-r2` | `test-c2-normal-mixed-s3001-20261202t185200z` | 02/12 18:52Z, 63 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,991 | đủ |
+| `test-c3-normal-mixed-r2` | `test-c3-normal-mixed-s3001-20261202t195552z` | 02/12 19:55Z, 62 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,992 | đủ |
+| `test-c4-normal-mixed-r2` | `test-c4-normal-mixed-s3001-20261202t205807z` | 02/12 20:58Z, 63 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,991 | đủ |
+| `test-c6-normal-mixed-r2` | `test-c6-normal-mixed-s3001-20261202t220113z` | 02/12 22:01Z, 62 phút | `pass` / `partial` / `valid` | `telemetry_silent:identity` | đạt | lần 1 | 0,991 | đủ |
+| `test-c2-normal-mixed-r3` | `test-c2-normal-mixed-s3002-20261202t230347z` | 02/12 23:03Z, 65 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,991 | đủ |
+| `test-c3-normal-mixed-r3` | `test-c3-normal-mixed-s3002-20261203t000856z` | 03/12 00:08Z, 63 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,991 | đủ |
+| `test-c4-normal-mixed-r3` | `test-c4-normal-mixed-s3002-20261203t011237z` | 03/12 01:12Z, 65 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,991 | đủ |
+| `test-c6-normal-mixed-r3` | `test-c6-normal-mixed-s3002-20261203t021746z` | 03/12 02:17Z, 61 phút | `pass` / `partial` / `valid` | `telemetry_silent:identity` | đạt | lần 1 | 0,991 | đủ |
+| `test-c2-normal-mixed-r4` | `test-c2-normal-mixed-s3003-20261203t033850z` | 03/12 03:38Z, 63 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,993 | đủ |
+| `test-c3-normal-mixed-r4` | `test-c3-normal-mixed-s3003-20261203t044250z` | 03/12 04:42Z, 66 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,993 | đủ |
+| `test-c4-normal-mixed-r4` | `test-c4-normal-mixed-s3003-20261203t054856z` | 03/12 05:48Z, 68 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,993 | đủ |
+| `test-c6-normal-mixed-r4` | `test-c6-normal-mixed-s3003-20261203t065726z` | 03/12 06:57Z, 61 phút | `pass` / `partial` / `valid` | `telemetry_silent:identity` | đạt | lần 1 | 0,992 | đủ |
+| `test-c2-healthy-spike-r5` | `test-c2-healthy-spike-s3004-20261202t114234z` | 02/12 11:42Z, 114 phút | `pass` / `pass` / `valid` | — | đạt | lần 1 | 0,998 | đủ |
+| `test-c3-healthy-spike-r5` | `test-c3-healthy-spike-s3004-20261202t133659z` | 02/12 13:36Z, 115 phút | `pass` / `partial` / `valid` | `duplicates` | đạt | lần 2 | 0,997 | đủ |
+| `test-c4-healthy-spike-r5` | `test-c4-healthy-spike-s3004-20261202t153210z` | 02/12 15:32Z, 111 phút | `pass` / `pass` / `valid` | — | đạt | lần 2 | 0,997 | đủ |
+| `test-c6-healthy-spike-r5` | `test-c6-healthy-spike-s3004-20261202t172330z` | 02/12 17:23Z, 87 phút | `pass` / `partial` / `valid` | `telemetry_silent:identity` | đạt | lần 1 | 0,997 | đủ |
+| `test-healthy-normal-mixed-1` | `test-healthy-normal-mixed-s3005-20261203t075830z` | 03/12 07:58Z, 63 phút | `pass` / `partial` / `valid` | `duplicates` | — | lần 1 | 0,993 | đủ |
+| `test-healthy-normal-mixed-2` | `test-healthy-normal-mixed-s3007-20261203t090225z` | 03/12 09:02Z, 68 phút | `pass` / `pass` / `valid` | — | — | lần 1 | 0,991 | đủ |
+| `test-healthy-normal-mixed-3` | `test-healthy-normal-mixed-s3008-20261203t101026z` | 03/12 10:10Z, 67 phút | `pass` / `pass` / `valid` | — | — | lần 1 | 0,993 | đủ |
+| `test-healthy-healthy-spike-1` | `test-healthy-healthy-spike-s3006-20261203t111804z` | 03/12 11:18Z, 113 phút | `pass` / `pass` / `valid` | — | — | lần 2 | 0,997 | đủ |
+| `test-healthy-healthy-spike-2` | `test-healthy-healthy-spike-s3009-20261203t131143z` | 03/12 13:11Z, 109 phút | `pass` / `pass` / `valid` | — | — | lần 2 | 0,997 | đủ |
+| `test-healthy-healthy-spike-3` | `test-healthy-healthy-spike-s3010-20261203t150051z` | 03/12 15:00Z, 113 phút | `pass` / `pass` / `valid` | — | — | lần 2 | 0,997 | đủ |
+
+"Export trace được giữ": "lần 1" là export ngay sau run. "lần 2" là bản export lại của bước `trace-recheck` (mục 6.1).
+
+### 6.1. Export trace lần đầu lỗi ở run `healthy-spike`
+
+Ở 5/7 run dùng kế hoạch `healthy-spike` (`test-c3-healthy-spike-r5`, `test-c4-healthy-spike-r5` và ba run khỏe `healthy-spike`), export ngay sau run có modality trace là `error`: một lời gọi tìm kiếm với `limit` 1.000, trên một lát đã chia nhỏ (2–13 s), nhận `HTTP 400` từ Tempo (`TempoError: search …: HTTP 400`). Export bỏ cả modality trace, quality là `fail` (`missing_modality:traces`). Metric và log của các bản này có cùng số dòng với bản được giữ.
+
+**Vị trí lát lỗi:** cả 5 lát nằm trong 22 s cuối của cửa sổ export (từ 1 s sau tới 22 s trước `time_end`), sau khi workload đã kết thúc, và bắt đầu sau lúc export bắt đầu truy vấn (`query_started_at`) từ 6 đến 25 s. Đây không phải đoạn đỉnh tải. Vùng này nằm trong phần đuôi mà feature vẫn cắt (mục 4.1, `windows_cut`). Ở run `normal-mixed`, các lát cuối không chạm `search_limit` nên không bị chia tới lát 2 s.
+
+**Nguyên nhân trực tiếp (log của Tempo):** container Tempo của run cuối (`test-healthy-healthy-spike-3`) còn log. Lúc 15:52:20Z, lời gọi cho lát 15:51:50–15:51:52Z được Tempo ghi là `/api/search?start=1796313110&end=1796313110&limit=1000` (đầu và cuối trùng nhau), `status=400`, `response_size=0`. Trước đó 4 s, lời gọi lại với `limit` 20.000 cho lát 15:51:46–15:51:48Z cũng bị 400 theo cùng kiểu (lỗi của lời gọi lại được nuốt, như thiết kế v2). Đó là 2 lần `status=400` duy nhất trong log của container này. Vì sao Tempo đưa `end` về bằng `start` với lát vừa kết thúc khoảng 30 s chưa kiểm; giả thuyết là phần cắt khoảng truy vấn của query-frontend cho dữ liệu còn ở ingester. Log Tempo của bốn run trước đã mất khi stack bị reset. Container Tempo của run cuối có `RestartCount` 0, `OOMKilled` false.
+
+**Xử lý:** bước `trace-recheck` (task-07) xếp bản đầu vào hạng 2, chờ 600 s rồi export lại trên cùng cửa sổ. Cả 5 bản export lại không lỗi (hạng 0, độ phủ 0,997) và được giữ; bản đầu nằm ở `unused-export/` của run. Mốc cắt feature là mốc sớm nhất, ở các run này là `steps.export.started_at` của runner (`query_started_at_source` = `run_manifest`), sớm hơn `query_started_at` của bản đầu khoảng 1 s. `test-c2-healthy-spike-r5` và `test-c6-healthy-spike-r5` không lỗi ở lần đầu.
+
+**Không sửa code sau freeze** (protocol mục 6.4): luật chọn bản export đã khai báo trước (task-07) và chỉ dựa trên thống kê export. Cải tiến cho sau nghiên cứu: ghi nội dung phản hồi lỗi; không gửi lát kết thúc sau lúc bắt đầu truy vấn, hoặc gọi lại khi gặp 400 ở lát cuối.
+
+### 6.2. Run không giữ slot
+
+| `run_id` | Kết quả | Nguyên nhân | Xử lý |
+| --- | --- | --- | --- |
+| `test-c2-normal-mixed-s3003-20261203t031910z` | `aborted` lúc 03:36:56Z (`k6_exit_128`, `k6_summary_missing`, `fault_schedule_exit_130`); không có `RunGroundTruth` | Phiên terminal điều khiển campaign bị đóng, runner và các tiến trình con bị dừng bằng tín hiệu (`runner.log` ghi k6 thoát do SIGTERM, lịch fault thoát 130). Workload đã chạy 1.015 s; fault **chưa bật** (`fault.aborted`, `activated` false; lịch bật ở giây 1.080). Runner dọn fault và LLM giả lập trước khi thoát. | Thay bằng `test-c2-normal-mixed-s3003-20261203t033850z`, spec [`replacements/test-c2-normal-mixed-r4-rep1.json`](../../../aiops-platform/experiments/specs/dataset-v1/replacements/test-c2-normal-mixed-r4-rep1.json): cùng seed và cấu hình slot, `replacement_for_run_id`. Run bị ngắt ghi trong `replaced_run_ids` của slot. |
+
+- **Đúng mục 8.6:** run bị ngắt fail gate thực thi, và quyết định thay đưa ra trước khi có export hay kết quả nào. Run này đã có workload, nên được thay theo đúng thủ tục (`replacement_for_run_id`, `replaced_run_ids`), không theo luật "hỏng trước khi có workload" của dataset-v0 mục 6.2.
+- **k6 không dừng êm:** k6 thoát ngay, không ghi tóm tắt (`k6_summary_missing`), nên không có `RunGroundTruth`. Thiết kế dừng êm (`docker stop -t 90` để k6 kịp ghi tóm tắt) không áp dụng khi cả nhóm tiến trình bị dừng cùng lúc.
+- **Sai lệch vận hành:** experiments/README dặn chạy dataset trong `tmux`/`screen`; ba đợt đầu chạy như tiến trình con của phiên điều khiển. Từ run thay trở đi, script chạy tách khỏi phiên (`setsid nohup`).
+- **Không ảnh hưởng run khác:** các run đã xong lưu artifact ở thư mục riêng. Mỗi run reset stack (`down --volumes`, `up --build`) và seed lại dữ liệu trước workload; preflight của runner từ chối chạy khi còn container k6 (`runningK6`), và run thay đã qua preflight.
+
+### 6.3. Image của stack
+
+Runner build lại stack ở mỗi run (`up --build`) từ worktree freeze. Image ID của 16 image build tại chỗ khác nhau giữa các run. Ở cả 22 run, mỗi image này chỉ có một giá trị `Created` (01/12/2026) và một giá trị `Size`, phù hợp với việc mọi layer lấy từ build cache; ID đổi có lẽ do metadata của lần build (chưa so từng layer, image cũ đã bị thay ở mỗi run). Bảy image kéo từ registry, ghim tag (Postgres, RabbitMQ, MinIO, MinIO client, Mailpit, Node, Toxiproxy), giữ nguyên ID. ID theo từng slot ở `campaign/images-summary.json`.
+
+### 6.4. Kiểm sau campaign
+
+- `check-dataset.mjs dataset-v1.json --require-complete --runs-dir <runs của worktree freeze> --load-dir <load của worktree freeze>`: không lỗi, `pending` rỗng, 22/22 run test được nhận (`full`). Có 10 cảnh báo, chỉ là "không có artifact" của run train/validation, vì các run này nằm ở worktree khác.
+- `freeze.mjs check --allow-test-runs`:
+  - trên nhánh task-05: không lỗi, `test_runs` 23. Cảnh báo: `dataset-v1.json` đã gắn run (phần khai báo trùng bản freeze), tài liệu sửa sau freeze, file ngoài Git không có trên worktree này.
+  - trên worktree freeze, thêm `--require-external`: không lỗi, không cảnh báo.
+
+### 6.5. Tiêu chí khỏe của run khỏe test
+
+Campaign không chạy kèm `load/tools/sample-docker-stats.mjs` (experiments/README yêu cầu), và Prometheus của mỗi run bị xóa khi run sau reset stack, nên `health-check.mjs` không chạy được. Chấm lại bằng `evaluateHealth` của `load/tools/health.mjs` (code đã freeze) với tín hiệu dựng lại từ artifact của run (`campaign/healthy_signals.py`, `campaign/healthy-criteria.mjs`), ngày 04/12/2026, trước mọi output phát hiện hay RCA trên run test:
+
+- p95 Gateway theo cửa sổ 60 s: tính lại từ `http_server_request_duration_seconds_bucket` trong `metrics.parquet` như truy vấn của `health-check.mjs` (không ngoại suy như `increase` của Prometheus);
+- phản hồi ngoài mong đợi, phiên bỏ ngang, `unexpected_status`, `dropped_iterations`: từ `actions.jsonl`, `sessions.jsonl`, `k6-summary.json`, như `health-check.mjs`;
+- CPU: `process_cpu_time_seconds_total` của 11 service LMS (cửa sổ 60 s), thay cho `docker stats`; không có CPU của Postgres, RabbitMQ, MinIO và stack observability;
+- bộ nhớ: **không chấm được** phần trăm giới hạn. Container LMS không đặt giới hạn bộ nhớ nên tiêu chí này vốn chỉ có tác dụng với container observability (workload-design-v1 mục 8.4). Chỉ kiểm restart (bộ đếm CPU của instance giảm) và khoảng im lặng của telemetry (quality report).
+
+| Run | Pha | p95 Gateway lớn nhất (ngưỡng) | Phản hồi ngoài mong đợi | Phiên bỏ ngang | `dropped_iterations` / `unexpected_status` | CPU service LMS lớn nhất | Restart / im lặng | Kết quả |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `test-healthy-normal-mixed-1` | `normal` | 0,091 s (1 s) | 0,04% | 0,16% | 0 / 0 | 7,5% một core | không / không | đạt |
+| `test-healthy-normal-mixed-2` | `normal` | 0,097 s (1 s) | 0,11% | 0,29% | 0 / 0 | 7,4% một core | không / không | đạt |
+| `test-healthy-normal-mixed-3` | `normal` | 0,115 s (1 s) | 0,07% | 0,15% | 0 / 0 | 8,3% một core | không / không | đạt |
+| `test-healthy-healthy-spike-1` | `deadline` | 0,077 s (2 s) | 0,06% | 0,00% | 0 / 0 | 14,3% một core | không / không | đạt |
+| `test-healthy-healthy-spike-2` | `deadline` | 0,067 s (2 s) | 0,08% | 0,05% | 0 / 0 | 14,9% một core | không / không | đạt |
+| `test-healthy-healthy-spike-3` | `deadline` | 0,067 s (2 s) | 0,09% | 0,05% | 0 / 0 | 15,3% một core | không / không | đạt |
+
+Ngưỡng: phản hồi ngoài mong đợi < 0,5%, phiên bỏ ngang < 1%, `dropped_iterations` và `unexpected_status` bằng 0, CPU không > 80% kéo dài quá 60 s. Sai lệch so với cách chấm đã định (không có `docker stats`, p95 tính lại từ export) được ghi ở đây; mọi tiêu chí còn chấm được đều cách ngưỡng xa.

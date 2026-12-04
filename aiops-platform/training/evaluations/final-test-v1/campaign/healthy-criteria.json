@@ -1,0 +1,537 @@
+{
+  "schema": "final-test-healthy-criteria.v1",
+  "criteria_source": "workload-design-v1 mục 8.4; evaluateHealth của aiops-platform/load/tools/health.mjs",
+  "limits": {
+    "p95_s": {
+      "normal": 1,
+      "deadline": 2
+    },
+    "unexpected_rate": 0.005,
+    "abandoned_share": 0.01,
+    "cpu_perc": 80,
+    "cpu_sustain_s": 60,
+    "mem_perc": 85
+  },
+  "runs": [
+    {
+      "run_id": "test-healthy-normal-mixed-s3005-20261203t075830z",
+      "phase": "normal",
+      "pass": true,
+      "failed": [],
+      "criteria": {
+        "gateway_p95": {
+          "value": 0.09083333333333327,
+          "windows": 48,
+          "limit": 1,
+          "pass": true
+        },
+        "unexpected_rate": {
+          "value": 0.0003775579551461149,
+          "limit": 0.005,
+          "pass": true
+        },
+        "abandoned_share": {
+          "value": 0.001594896331738437,
+          "limit": 0.01,
+          "pass": true
+        },
+        "dropped_iterations": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "cpu_sustained": {
+          "basis": "process_cpu_time_seconds_total của service LMS (thay docker stats)",
+          "cpu_max_perc_60s": {
+            "ai": 0.66,
+            "ai-worker": 0.66,
+            "course": 3.05,
+            "gateway": 4.05,
+            "identity": 6.2,
+            "media": 1.98,
+            "media-worker": 1.24,
+            "notification": 0.79,
+            "notification-worker": 7.55,
+            "scheduler": 0.36,
+            "scheduler-worker": 0.65
+          },
+          "value": [],
+          "pass": true
+        },
+        "memory": {
+          "basis": "không có docker stats: chỉ kiểm restart (bộ đếm CPU giảm) và telemetry im lặng",
+          "restarts": [],
+          "silent_runtimes": [],
+          "perc_of_limit": "không chấm được",
+          "pass": true
+        },
+        "unexpected_status": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        }
+      },
+      "traffic": {
+        "requests": 13243,
+        "unexpected": 5,
+        "unexpected_rate": 0.0003775579551461149,
+        "unexpected_status": 0,
+        "sessions_started": 1254,
+        "abandoned": 2,
+        "abandoned_share": 0.001594896331738437,
+        "unexpected_top": [
+          [
+            "retried 0 PUT /api/v1/student/lessons/:lesson_id/progress",
+            3
+          ],
+          [
+            "failed 401 POST /api/v1/auth/instructor/login",
+            1
+          ],
+          [
+            "failed 401 POST /api/v1/auth/student/login",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "run_id": "test-healthy-normal-mixed-s3007-20261203t090225z",
+      "phase": "normal",
+      "pass": true,
+      "failed": [],
+      "criteria": {
+        "gateway_p95": {
+          "value": 0.09749999999999998,
+          "windows": 48,
+          "limit": 1,
+          "pass": true
+        },
+        "unexpected_rate": {
+          "value": 0.0011065772183415175,
+          "limit": 0.005,
+          "pass": true
+        },
+        "abandoned_share": {
+          "value": 0.002883922134102379,
+          "limit": 0.01,
+          "pass": true
+        },
+        "dropped_iterations": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "cpu_sustained": {
+          "basis": "process_cpu_time_seconds_total của service LMS (thay docker stats)",
+          "cpu_max_perc_60s": {
+            "ai": 0.82,
+            "ai-worker": 0.36,
+            "course": 3.5,
+            "gateway": 4.06,
+            "identity": 5.91,
+            "media": 1.9,
+            "media-worker": 1.21,
+            "notification": 1.04,
+            "notification-worker": 7.38,
+            "scheduler": 0.38,
+            "scheduler-worker": 0.62
+          },
+          "value": [],
+          "pass": true
+        },
+        "memory": {
+          "basis": "không có docker stats: chỉ kiểm restart (bộ đếm CPU giảm) và telemetry im lặng",
+          "restarts": [],
+          "silent_runtimes": [],
+          "perc_of_limit": "không chấm được",
+          "pass": true
+        },
+        "unexpected_status": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        }
+      },
+      "traffic": {
+        "requests": 14459,
+        "unexpected": 16,
+        "unexpected_rate": 0.0011065772183415175,
+        "unexpected_status": 0,
+        "sessions_started": 1387,
+        "abandoned": 4,
+        "abandoned_share": 0.002883922134102379,
+        "unexpected_top": [
+          [
+            "retried 0 PUT /api/v1/student/lessons/:lesson_id/progress",
+            11
+          ],
+          [
+            "failed 401 POST /api/v1/auth/student/login",
+            3
+          ],
+          [
+            "retried 401 GET /api/v1/student/enrollments",
+            1
+          ],
+          [
+            "failed 401 GET /api/v1/student/enrollments",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "run_id": "test-healthy-normal-mixed-s3008-20261203t101026z",
+      "phase": "normal",
+      "pass": true,
+      "failed": [],
+      "criteria": {
+        "gateway_p95": {
+          "value": 0.11499999999999969,
+          "windows": 48,
+          "limit": 1,
+          "pass": true
+        },
+        "unexpected_rate": {
+          "value": 0.0007300238916910008,
+          "limit": 0.005,
+          "pass": true
+        },
+        "abandoned_share": {
+          "value": 0.001467351430667645,
+          "limit": 0.01,
+          "pass": true
+        },
+        "dropped_iterations": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "cpu_sustained": {
+          "basis": "process_cpu_time_seconds_total của service LMS (thay docker stats)",
+          "cpu_max_perc_60s": {
+            "ai": 0.71,
+            "ai-worker": 0.45,
+            "course": 3.56,
+            "gateway": 4.01,
+            "identity": 8.35,
+            "media": 1.95,
+            "media-worker": 1.3,
+            "notification": 1.18,
+            "notification-worker": 6.92,
+            "scheduler": 0.38,
+            "scheduler-worker": 0.63
+          },
+          "value": [],
+          "pass": true
+        },
+        "memory": {
+          "basis": "không có docker stats: chỉ kiểm restart (bộ đếm CPU giảm) và telemetry im lặng",
+          "restarts": [],
+          "silent_runtimes": [],
+          "perc_of_limit": "không chấm được",
+          "pass": true
+        },
+        "unexpected_status": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        }
+      },
+      "traffic": {
+        "requests": 15068,
+        "unexpected": 11,
+        "unexpected_rate": 0.0007300238916910008,
+        "unexpected_status": 0,
+        "sessions_started": 1363,
+        "abandoned": 2,
+        "abandoned_share": 0.001467351430667645,
+        "unexpected_top": [
+          [
+            "retried 0 PUT /api/v1/student/lessons/:lesson_id/progress",
+            7
+          ],
+          [
+            "failed 401 POST /api/v1/auth/admin/login",
+            1
+          ],
+          [
+            "retried 401 GET /api/v1/notifications/me",
+            1
+          ],
+          [
+            "failed 401 GET /api/v1/notifications/me",
+            1
+          ],
+          [
+            "retried 0 PUT /api/v1/student/attempts/:attempt_id/answers",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "run_id": "test-healthy-healthy-spike-s3006-20261203t111804z",
+      "phase": "deadline",
+      "pass": true,
+      "failed": [],
+      "criteria": {
+        "gateway_p95": {
+          "value": 0.07699999999999989,
+          "windows": 48,
+          "limit": 2,
+          "pass": true
+        },
+        "unexpected_rate": {
+          "value": 0.0005927817423223364,
+          "limit": 0.005,
+          "pass": true
+        },
+        "abandoned_share": {
+          "value": 0,
+          "limit": 0.01,
+          "pass": true
+        },
+        "dropped_iterations": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "cpu_sustained": {
+          "basis": "process_cpu_time_seconds_total của service LMS (thay docker stats)",
+          "cpu_max_perc_60s": {
+            "ai": 0.68,
+            "ai-worker": 0.38,
+            "course": 6.36,
+            "gateway": 8.17,
+            "identity": 14.33,
+            "media": 1.88,
+            "media-worker": 1.32,
+            "notification": 1.27,
+            "notification-worker": 6.86,
+            "scheduler": 0.38,
+            "scheduler-worker": 0.64
+          },
+          "value": [],
+          "pass": true
+        },
+        "memory": {
+          "basis": "không có docker stats: chỉ kiểm restart (bộ đếm CPU giảm) và telemetry im lặng",
+          "restarts": [],
+          "silent_runtimes": [],
+          "perc_of_limit": "không chấm được",
+          "pass": true
+        },
+        "unexpected_status": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        }
+      },
+      "traffic": {
+        "requests": 43861,
+        "unexpected": 26,
+        "unexpected_rate": 0.0005927817423223364,
+        "unexpected_status": 0,
+        "sessions_started": 3851,
+        "abandoned": 0,
+        "abandoned_share": 0,
+        "unexpected_top": [
+          [
+            "retried 0 PUT /api/v1/student/lessons/:lesson_id/progress",
+            24
+          ],
+          [
+            "retried 0 POST /api/v1/student/attempts/:attempt_id/submit",
+            1
+          ],
+          [
+            "retried 0 POST /api/v1/auth/refresh",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "run_id": "test-healthy-healthy-spike-s3009-20261203t131143z",
+      "phase": "deadline",
+      "pass": true,
+      "failed": [],
+      "criteria": {
+        "gateway_p95": {
+          "value": 0.06699999999999989,
+          "windows": 48,
+          "limit": 2,
+          "pass": true
+        },
+        "unexpected_rate": {
+          "value": 0.0008390974033337113,
+          "limit": 0.005,
+          "pass": true
+        },
+        "abandoned_share": {
+          "value": 0.0005193456245131135,
+          "limit": 0.01,
+          "pass": true
+        },
+        "dropped_iterations": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "cpu_sustained": {
+          "basis": "process_cpu_time_seconds_total của service LMS (thay docker stats)",
+          "cpu_max_perc_60s": {
+            "ai": 0.81,
+            "ai-worker": 0.55,
+            "course": 6.11,
+            "gateway": 7.63,
+            "identity": 14.93,
+            "media": 1.81,
+            "media-worker": 1.08,
+            "notification": 1.33,
+            "notification-worker": 7.13,
+            "scheduler": 0.35,
+            "scheduler-worker": 0.62
+          },
+          "value": [],
+          "pass": true
+        },
+        "memory": {
+          "basis": "không có docker stats: chỉ kiểm restart (bộ đếm CPU giảm) và telemetry im lặng",
+          "restarts": [],
+          "silent_runtimes": [],
+          "perc_of_limit": "không chấm được",
+          "pass": true
+        },
+        "unexpected_status": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        }
+      },
+      "traffic": {
+        "requests": 44095,
+        "unexpected": 37,
+        "unexpected_rate": 0.0008390974033337113,
+        "unexpected_status": 0,
+        "sessions_started": 3851,
+        "abandoned": 2,
+        "abandoned_share": 0.0005193456245131135,
+        "unexpected_top": [
+          [
+            "retried 0 PUT /api/v1/student/lessons/:lesson_id/progress",
+            30
+          ],
+          [
+            "retried 0 POST /api/v1/student/attempts/:attempt_id/submit",
+            4
+          ],
+          [
+            "failed 401 POST /api/v1/auth/admin/login",
+            1
+          ],
+          [
+            "failed 401 POST /api/v1/auth/student/login",
+            1
+          ],
+          [
+            "retried 0 PUT /api/v1/student/attempts/:attempt_id/answers",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "run_id": "test-healthy-healthy-spike-s3010-20261203t150051z",
+      "phase": "deadline",
+      "pass": true,
+      "failed": [],
+      "criteria": {
+        "gateway_p95": {
+          "value": 0.06699999999999989,
+          "windows": 48,
+          "limit": 2,
+          "pass": true
+        },
+        "unexpected_rate": {
+          "value": 0.0008882208253621208,
+          "limit": 0.005,
+          "pass": true
+        },
+        "abandoned_share": {
+          "value": 0.0005193456245131135,
+          "limit": 0.01,
+          "pass": true
+        },
+        "dropped_iterations": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "cpu_sustained": {
+          "basis": "process_cpu_time_seconds_total của service LMS (thay docker stats)",
+          "cpu_max_perc_60s": {
+            "ai": 0.71,
+            "ai-worker": 0.39,
+            "course": 6.26,
+            "gateway": 7.89,
+            "identity": 15.26,
+            "media": 1.85,
+            "media-worker": 1.31,
+            "notification": 1.31,
+            "notification-worker": 6.85,
+            "scheduler": 0.36,
+            "scheduler-worker": 0.64
+          },
+          "value": [],
+          "pass": true
+        },
+        "memory": {
+          "basis": "không có docker stats: chỉ kiểm restart (bộ đếm CPU giảm) và telemetry im lặng",
+          "restarts": [],
+          "silent_runtimes": [],
+          "perc_of_limit": "không chấm được",
+          "pass": true
+        },
+        "unexpected_status": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        }
+      },
+      "traffic": {
+        "requests": 43908,
+        "unexpected": 39,
+        "unexpected_rate": 0.0008882208253621208,
+        "unexpected_status": 0,
+        "sessions_started": 3851,
+        "abandoned": 2,
+        "abandoned_share": 0.0005193456245131135,
+        "unexpected_top": [
+          [
+            "retried 0 PUT /api/v1/student/lessons/:lesson_id/progress",
+            34
+          ],
+          [
+            "retried 0 POST /api/v1/student/attempts/:attempt_id/submit",
+            2
+          ],
+          [
+            "failed 401 POST /api/v1/auth/admin/login",
+            1
+          ],
+          [
+            "failed 401 POST /api/v1/auth/student/login",
+            1
+          ],
+          [
+            "retried 0 PUT /api/v1/student/attempts/:attempt_id/answers",
+            1
+          ]
+        ]
+      }
+    }
+  ]
+}
