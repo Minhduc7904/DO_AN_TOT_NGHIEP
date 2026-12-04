@@ -4623,7 +4623,7 @@
         {
           "row": 0,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "2/7",
           "refs": [
             "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/checks"
           ],
@@ -4633,7 +4633,7 @@
         {
           "row": 0,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_median_rel",
           "refs": [
             "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/checks"
           ],
@@ -4693,7 +4693,7 @@
         {
           "row": 1,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/checks"
           ],
@@ -4703,7 +4703,7 @@
         {
           "row": 1,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "duration_median_rel, think_median_rel",
           "refs": [
             "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/checks"
           ],
@@ -4763,7 +4763,7 @@
         {
           "row": 2,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/checks"
           ],
@@ -4773,7 +4773,7 @@
         {
           "row": 2,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "duration_median_rel, think_median_rel",
           "refs": [
             "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/checks"
           ],
@@ -4833,7 +4833,7 @@
         {
           "row": 3,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/checks"
           ],
@@ -4843,7 +4843,7 @@
         {
           "row": 3,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "duration_median_rel, think_median_rel",
           "refs": [
             "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/checks"
           ],
@@ -4903,7 +4903,7 @@
         {
           "row": 4,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/checks"
           ],
@@ -4913,7 +4913,7 @@
         {
           "row": 4,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "duration_median_rel, think_median_rel",
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/checks"
           ],
@@ -4973,7 +4973,7 @@
         {
           "row": 5,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/checks"
           ],
@@ -4983,7 +4983,7 @@
         {
           "row": 5,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "duration_median_rel, think_median_rel",
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/checks"
           ],
@@ -5043,7 +5043,7 @@
         {
           "row": 6,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/checks"
           ],
@@ -5053,7 +5053,7 @@
         {
           "row": 6,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "duration_median_rel, think_median_rel",
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/checks"
           ],
@@ -5113,7 +5113,7 @@
         {
           "row": 7,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/checks"
           ],
@@ -5123,7 +5123,7 @@
         {
           "row": 7,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/checks"
           ],
@@ -5183,7 +5183,7 @@
         {
           "row": 8,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/checks"
           ],
@@ -5193,7 +5193,7 @@
         {
           "row": 8,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/checks"
           ],
@@ -5253,7 +5253,7 @@
         {
           "row": 9,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/checks"
           ],
@@ -5263,7 +5263,7 @@
         {
           "row": 9,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/checks"
           ],
@@ -5323,7 +5323,7 @@
         {
           "row": 10,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/checks"
           ],
@@ -5333,7 +5333,7 @@
         {
           "row": 10,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/checks"
           ],
@@ -5393,7 +5393,7 @@
         {
           "row": 11,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/checks"
           ],
@@ -5403,7 +5403,7 @@
         {
           "row": 11,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/checks"
           ],
@@ -5463,7 +5463,7 @@
         {
           "row": 12,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/checks"
           ],
@@ -5473,7 +5473,7 @@
         {
           "row": 12,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/checks"
           ],
@@ -5533,7 +5533,7 @@
         {
           "row": 13,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/checks"
           ],
@@ -5543,7 +5543,7 @@
         {
           "row": 13,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/checks"
           ],
@@ -5603,7 +5603,7 @@
         {
           "row": 14,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/checks"
           ],
@@ -5613,7 +5613,7 @@
         {
           "row": 14,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/checks"
           ],
@@ -5673,7 +5673,7 @@
         {
           "row": 15,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/checks"
           ],
@@ -5683,7 +5683,7 @@
         {
           "row": 15,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/checks"
           ],
@@ -5743,7 +5743,7 @@
         {
           "row": 16,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "4/7",
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/checks"
           ],
@@ -5753,7 +5753,7 @@
         {
           "row": 16,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, actions_per_session_ks_d, duration_median_rel",
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/checks"
           ],
@@ -5813,7 +5813,7 @@
         {
           "row": 17,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "4/7",
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/checks"
           ],
@@ -5823,7 +5823,7 @@
         {
           "row": 17,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, actions_per_session_ks_d, duration_median_rel",
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/checks"
           ],
@@ -5883,7 +5883,7 @@
         {
           "row": 18,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "4/7",
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/checks"
           ],
@@ -5893,7 +5893,7 @@
         {
           "row": 18,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, actions_per_session_ks_d, duration_median_rel",
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/checks"
           ],
@@ -5953,7 +5953,7 @@
         {
           "row": 19,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/checks"
           ],
@@ -5963,7 +5963,7 @@
         {
           "row": 19,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_median_rel",
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/checks"
           ],
@@ -6023,7 +6023,7 @@
         {
           "row": 20,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "4/7",
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/checks"
           ],
@@ -6033,7 +6033,7 @@
         {
           "row": 20,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "action_mix_jsd, duration_ks_d, duration_median_rel",
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/checks"
           ],
@@ -6093,7 +6093,7 @@
         {
           "row": 21,
           "column": "v1: phép đo đạt",
-          "text": "0/7",
+          "text": "5/7",
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/checks"
           ],
@@ -6103,7 +6103,7 @@
         {
           "row": 21,
           "column": "v1: phép đo trượt",
-          "text": "action_mix_jsd, actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_ks_d, think_median_rel",
+          "text": "duration_median_rel, think_median_rel",
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/checks"
           ],

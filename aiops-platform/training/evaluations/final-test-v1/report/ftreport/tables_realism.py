@@ -3,9 +3,12 @@
 
 from __future__ import annotations
 
-from .load import PROFILES, Artifacts
+from .load import PROFILES, ArtifactError, Artifacts
 from .model import Table, cell, derived, label
 
+#: Giá trị `checks.<phép đo>` do `validate-realism.mjs` ghi (`load/tools/realism.mjs`).
+V1_PASS = "đạt"
+V1_STATES = (V1_PASS, "không đạt")
 V1_CHECKS = (
     "action_mix_jsd",
     "actions_per_session_ks_d",
@@ -56,8 +59,11 @@ def per_run(art: Artifacts) -> Table:
     for slot_id, profile, doc, source_id in _sources(art):
         base = ("sources", source_id)
         checks = doc.get(*base, "checks")
-        passed = [name for name in V1_CHECKS if checks.value.get(name) == "pass"]
-        failed = sorted(name for name, state in checks.value.items() if state != "pass")
+        unknown = sorted({state for state in checks.value.values()} - set(V1_STATES))
+        if unknown:
+            raise ArtifactError(f"{doc.rel}: trạng thái phép đo v1 lạ {unknown}")
+        passed = [name for name in V1_CHECKS if checks.value.get(name) == V1_PASS]
+        failed = sorted(name for name, state in checks.value.items() if state != V1_PASS)
         table.add(
             [
                 label(slot_id),

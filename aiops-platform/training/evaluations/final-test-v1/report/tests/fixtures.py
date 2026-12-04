@@ -375,7 +375,7 @@ def variants(conditions: tuple[str, ...], family: str) -> dict[str, Any]:
 
 def realism(slot: dict[str, Any], passed_v2: bool) -> dict[str, Any]:
     checks = {
-        name: "pass" if name != "duration_ks_d" else "fail"
+        name: "đạt" if name != "duration_ks_d" else "không đạt"
         for name in (
             "action_mix_jsd",
             "actions_per_session_ks_d",

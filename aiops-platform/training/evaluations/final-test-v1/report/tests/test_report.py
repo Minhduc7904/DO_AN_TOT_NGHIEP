@@ -218,6 +218,17 @@ def test_realism_counts_by_profile(tree):
     assert first[3].text == "6/7" and first[4].text == "duration_ks_d"
 
 
+def test_realism_rejects_unknown_check_state(tmp_path):
+    root, dataset = fixtures.write_tree(tmp_path / "final-test-v1")
+    path = next((root / "sanity" / "realism").glob("*.json"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    source = next(iter(data["sources"].values()))
+    source["checks"]["think_ks_d"] = "pass"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ArtifactError, match="trạng thái phép đo v1 lạ"):
+        build_tables(Artifacts(root, dataset))
+
+
 # ---------- build, verify, check ----------
 
 
