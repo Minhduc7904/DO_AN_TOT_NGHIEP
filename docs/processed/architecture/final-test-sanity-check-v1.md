@@ -72,7 +72,7 @@ Theo bản đăng ký trước mục 1.3 và `experiments/freeze/README.md` (ph�
 | Baseline z fit trên train | `apply-baseline` của mọi lần `analyze` ghi `baseline_fit_runs` | 4 run train của dataset v0; Isolation Forest cũng fit trên đúng 4 run đó (metadata model) |
 | Feature, baseline theo dataset | `aiops-training check-leakage --dataset dataset-v1.json --baseline baselines/dataset-v0-w30.json --features-subdir telemetry/features-w30` trên 32 run (10 train/validation, 22 test; feature test của `rq4-full`) | không lỗi: không run nào thuộc nhiều split, không cột truth trong feature, cùng version feature và cửa sổ 30 s, mốc thời gian theo `query_started_at` |
 | Không có config chọn sau `frozen_at` | sha256 trong pipeline manifest so với freeze manifest; `freeze.mjs check` (config, code, tài liệu đóng băng không đổi sau freeze) | khớp, không lỗi |
-| Ngày log Moodle không trùng giữa split | Đọc ngày từ chính file kế hoạch (sha256 khớp `dataset-v1.json`), so với `day_split` | mỗi kế hoạch chỉ dùng ngày của split mình; ba split rời nhau; không kế hoạch nào dùng ngày hold-out (60–90); kế hoạch của cả 32 run (sha256 trong `workload-manifest.json`) thuộc đúng split của run |
+| Ngày log Moodle không trùng giữa split | Đọc ngày từ chính file kế hoạch (sha256 khớp `dataset-v1.json`), so với `day_split` | mỗi kế hoạch chỉ dùng ngày của split mình; ba split rời nhau; không kế hoạch nào dùng ngày hold-out (60–90); kế hoạch của cả 32 run (sha256 trong `workload-manifest.json`) thuộc đúng split của run. Ngày test trùng với kế hoạch đã chấm độ thực hoặc đã dùng ở pilot: giới hạn ở mục 6 |
 
 Ngày theo kế hoạch: train `normal-mixed` 36, 42, 31, 48; train `healthy-spike` 39, 26, 33, 20; validation `normal-mixed` 6, 52, 29, 13; validation `healthy-spike` 46, 41, 19, 44; test `normal-mixed` nhóm 1: 30, 43, 35, 28; nhóm 2: 58, 4, 23, 21; nhóm 3: 55, 3, 34, 53; test `healthy-spike` 40, 32, 45, 37.
 
@@ -110,6 +110,18 @@ Chấm traffic học viên của cả 22 run bằng `validate-realism.mjs` của
   - `test-c2-healthy-spike-r5` trượt v2: 1.734/3.747 phiên học viên (46%) kết thúc vì `too_many_errors` (ở run khỏe `healthy-spike`: 0), vì C2 làm cạn pool `course` đúng đoạn cao điểm. Phiên dừng sớm làm lệch số thao tác và thời lượng phiên. Run này vẫn thuộc dataset: độ thực không phải gate của mục 8.6 (bản đăng ký mục 4).
   - Run C6 có ít phiên quan sát được hơn (841 so với 1.149; 2.878 so với 3.746): identity bị pause nên đăng nhập lỗi (`auth_failed`: 309/1.150 phiên học viên ở `test-c6-normal-mixed-r2`, đúng bằng 1.150 − 841). Phiên không có thao tác sau bước đăng nhập rơi khỏi tập quan sát (workload-realism-criteria-v2 mục 4, điểm 3). Phần còn lại vẫn đạt v2.
 - Kết luận "giống thật theo v2" chỉ áp cho traffic học viên, đo trên run khỏe, kèm các giới hạn của workload-realism-report-v1 mục 12. Hai nguồn đơn giản đã đo trước (điểm 1,000 ở cả hai profile), không chạy lại.
+
+**Hậu kiểm 04/12/2026 (sau khi merge PR #142): ngày log trùng với dữ liệu đã xem hoặc đã dùng để phát triển.** Phát hiện khi viết explanations-v2 (README mục 35) và review sau đó; kiểm bằng file kế hoạch và `workload-manifest.json` của run.
+
+- **Độ thực.** Theo định nghĩa ở workload-realism-report-v1 mục 11 (giới hạn "Một số ngày đã được xem trước"), một ngày là "đã xem" nếu nó thuộc một nhóm 4 ngày đã được đo độ thực trước khi đăng ký v2.
+  - Kế hoạch `normal-mixed` test nhóm 1 (ngày 30, 43, 35, 28) có chung ngày 30 và 43 với `moodle-normal-mixed-k4-v1` (ngày 30, 43, 52, 42; chấm ở `r2`, report mục 2, 4, 10).
+  - Kế hoạch `healthy-spike` test (ngày 40, 32, 45, 37) có chung ngày 40 với `moodle-healthy-spike-k4-v1` (ngày 40, 46, 39, 26; đo v1 ở report mục 5).
+  - Vì vậy "chấm trên nhóm ngày chưa ai xem" đúng với 4/4 ngày của nhóm 2 và nhóm 3 (`test-healthy-normal-mixed-2`, `-3`, cả hai đạt v2), 2/4 ngày với 13 run dùng nhóm 1, 3/4 ngày với 7 run `healthy-spike`. Điểm v2 mức kế hoạch của cả ba kế hoạch `normal-mixed` test thì đã biết trước khi chạy (bản đăng ký mục 7 điểm 11).
+- **Nền tải trùng với run dùng để phát triển.** Spec không ghi `plan` thì runner dùng mặc định `moodle-<profile>-k4-v1` (`experiments/lib/spec.mjs`, `planPath`).
+  - Các run pilot (gồm `pilot-c2-normal-mixed-s23-20261120t075709z`, run có output E3 đã xem trước khi đăng ký, bản đăng ký điểm 1) và run demo M4 phát lại `moodle-normal-mixed-k4-v1`; run pilot cao điểm phát lại `moodle-healthy-spike-k4-v1`.
+  - Engine được phát triển trên các run pilot (bản đăng ký điểm 8). Vì vậy 13 run test dùng nhóm 1 phát lại một phần đúng những phiên Moodle đã có trong dữ liệu phát triển: 2/4 ngày; phiên đầu tiên của `pilot-c2-normal-mixed-s23` và `test-c6-normal-mixed-r2` cùng là `user195#13@d30`. 7 run `healthy-spike` trùng 1/4 ngày.
+  - Detector, baseline z và Isolation Forest không fit trên ngày nào của phần test: baseline và model fit trên 4 run train (mục 5), và không cấu hình nào được chọn sau `frozen_at`. Nhưng nền tải của tập test không hoàn toàn mới so với lúc phát triển engine. Seed, `run_id`, thời điểm chạy khác nhau, còn lịch lỗi mặc định và case thì có thể trùng (C2 `normal-mixed` ở pilot và test). Mức ảnh hưởng tới kết quả RCA chưa đo được.
+- **Công bố trước:** bản đăng ký mục 7 điểm 10 đã ghi kế hoạch pilot cao điểm chung ngày 40 với spike test, nhưng ở góc export trace. Việc nhóm 1 trùng ngày 30, 43 và việc nền tải trùng dữ liệu phát triển **chưa có** trong 15 điểm công bố trước. Đây là sai lệch phát hiện sau khi đã có output (chưa đọc kết quả E1–E5), và phải nêu khi viết kết quả ở tuần 20, cả cho độ thực lẫn cho E2–E5.
 
 ## 7. Tái lập
 
