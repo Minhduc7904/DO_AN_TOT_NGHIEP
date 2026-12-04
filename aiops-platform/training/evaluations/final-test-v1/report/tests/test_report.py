@@ -119,7 +119,7 @@ def test_e1_tables_read_pooled_case_delay_and_denominators(tree):
     c3 = next(r for r in tables["e1-delay"].rows if r[0].text == "fused" and r[1].text == "C3")
     assert [c.text for c in c3[2:]] == ["0", "4", "—", "—", "—"]
     denominators = _row(tables["e1-denominators"], "fused")
-    assert denominators[2] == "22" and denominators[4] == "—"
+    assert denominators[2] == "22" and denominators[4] == "không"
     assert "test-c2-normal-mixed-r4: test-c2-old" in denominators[6]
 
 

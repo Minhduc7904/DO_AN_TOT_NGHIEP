@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-final-test-report-renderer` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -75,5 +75,7 @@ Plan v0.4 tuần 20 bàn giao "bảng kết quả chính, plots". Bảng chép t
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 04/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 04/12/2026 — đang thực hiện:
+  - commit `aa4a00b`: gói `ftreport`, `render.py` (build, check, verify), 25 test trên cây artifact dựng tay; commit này có trước mọi output từ artifact thật;
+  - chạy trên artifact thật: 27 bảng, 8 hình; `verify` đọc lại 1.150 ô khớp nguồn. Chưa đọc nội dung bảng (task-02 đến task-04 đọc).
+- Ghi chú/tồn đọng: còn review độc lập, mở PR. Khi khảo sát schema đã lỡ in tập giá trị `verdict` của engine ở `rq4-full` (cả 16 run có xếp hạng); không lộ đúng/sai, không chọn gì theo đó.

@@ -274,7 +274,11 @@ def denominators(art: Artifacts) -> Table:
                 cell("int", doc.get("summary", "n_slots")),
                 derived(str(len(eligible.value)), "đếm", eligible.ref),
                 cell("int", doc.get("summary", "excluded_count")),
-                derived(cell("counts", _ref_of(reasons)).text, "đếm", f"{doc.rel}#/runs"),
+                derived(
+                    cell("counts", _ref_of(reasons)).text if reasons else "không",
+                    "đếm",
+                    f"{doc.rel}#/runs",
+                ),
                 cell("counts", doc.get("summary", "included_by_quality")),
                 derived(
                     "; ".join(
