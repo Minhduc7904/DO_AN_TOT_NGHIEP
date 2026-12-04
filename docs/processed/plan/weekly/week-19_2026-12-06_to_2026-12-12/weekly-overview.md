@@ -7,7 +7,7 @@
 | Tuần | `week-19_2026-12-06_to_2026-12-12` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 19](../../plan-v0.4-24-weeks.md#tuần-19--freeze-protocol-và-campaign-chính) |
 | Mục tiêu tuần | Hoàn tất phần còn thiếu của code phân tích trước freeze (harness đánh giá, soát lỗi engine ở C6); manifest test phiên bản mới (22 run, slot cao điểm `healthy-spike`, 3 run khỏe mỗi profile); freeze protocol và **đăng ký trước** giả thuyết E1–E5, cấu hình detector/RCA/baseline/E3, cách tính CI và kiểm định, commit trước run test đầu tiên; chạy campaign test; chạy pipeline trên toàn bộ run test và sanity check ground truth, chất lượng dữ liệu, leakage |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 02/12/2026 (PR #134), sau khi tuần 18 xong phần task (PR #125–#132, hậu kiểm PR #133); task-01 hoàn thành (PR #135, `baa7284`); task-02 hoàn thành (PR #136, `c16a947`); task-03 hoàn thành (PR #137, `1842ea8`); task-07 (thêm ngày 02/12/2026) hoàn thành (PR #138, `7bf5194`); task-04 hoàn thành (PR #139, merge commit `599f9a0`, `frozen_at` 2026-12-02T18:12:52+07:00); task-05 hoàn thành (PR #141, `f836721`; 22/22 slot được nhận); task-06 hoàn thành (PR #142, `156a330`) |
+| Trạng thái tuần | Hoàn thành phần task (04/12/2026) — bảng task lập ngày 02/12/2026 (PR #134), sau khi tuần 18 xong phần task (PR #125–#132, hậu kiểm PR #133); task-01 hoàn thành (PR #135, `baa7284`); task-02 hoàn thành (PR #136, `c16a947`); task-03 hoàn thành (PR #137, `1842ea8`); task-07 (thêm ngày 02/12/2026) hoàn thành (PR #138, `7bf5194`); task-04 hoàn thành (PR #139, merge commit `599f9a0`, `frozen_at` 2026-12-02T18:12:52+07:00); task-05 hoàn thành (PR #141, `f836721`; 22/22 slot được nhận); task-06 hoàn thành (PR #142, `156a330`); Gate R điều kiện 5 vẫn mở |
 
 > Tuần canonical là 06/12/2026–12/12/2026. Bảng được lập ngày 02/12/2026; task-01 đến task-03 được bắt đầu sớm. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -73,10 +73,19 @@
 
 ## Tiêu chí kết thúc tuần
 
-- [ ] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
-- [ ] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
-- [ ] `frozen_at` (merge commit của PR freeze) có trước `run.started` của run test đầu tiên trong ledger; script sha256 của freeze manifest khớp `main`.
-- [ ] Đủ 22 slot test có run đạt gate, hoặc slot thiếu được ghi lý do theo protocol mục 8.6.
-- [ ] Pipeline đã chạy trên mọi run giữ slot, có evaluation artifact phát hiện và RCA trên artifact đầy đủ và báo cáo sanity check.
-- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có thì chuyển tuần 20.
-- [ ] Tồn đọng và việc chuyển sang tuần 20 (RQ1–RQ6, E1–E5, E8) đã được ghi rõ.
+- [x] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
+- [x] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
+- [x] `frozen_at` (merge commit của PR freeze) có trước `run.started` của run test đầu tiên trong ledger; script sha256 của freeze manifest khớp `main`. `frozen_at` 2026-12-02T11:12:52Z (`599f9a0`); run test đầu tiên `run.started` 11:42:34Z; mọi run test có `code_commit` = `599f9a0`, `code_dirty` = false; `freeze.mjs check --allow-test-runs` không lỗi trên `main` sau task-06, cả với bản `freeze.mjs` của commit freeze ([dataset-v1](../../../architecture/dataset-v1.md) mục 6.4, [sanity check](../../../architecture/final-test-sanity-check-v1.md) mục 2).
+- [x] Đủ 22 slot test có run đạt gate, hoặc slot thiếu được ghi lý do theo protocol mục 8.6. 22/22 slot, một run bị ngắt được thay theo 8.6 cùng seed (task-05, dataset-v1 mục 6.2).
+- [x] Pipeline đã chạy trên mọi run giữ slot, có evaluation artifact phát hiện và RCA trên artifact đầy đủ và báo cáo sanity check. `final-analysis.sh` chạy trọn trên checkout freeze (118/118 `analyze`, tập run RCA 16 fault run, E1–E5 `--final-test`); [sanity check](../../../architecture/final-test-sanity-check-v1.md) đạt ground truth, chất lượng, pipeline, leakage, khung artifact; độ thực v2 21/22 (task-06).
+- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có, chuyển tuần 20.
+- [x] Tồn đọng và việc chuyển sang tuần 20 (RQ1–RQ6, E1–E5, E8) đã được ghi rõ:
+  - **Kết quả E1–E5:** evaluation artifact đã sinh và kiểm khung ở `training/evaluations/final-test-v1/` (task-06) nhưng chưa đọc. Tuần 20 đọc và viết bảng theo đúng luật báo cáo của bản đăng ký (mục 1.3, 2, 6), không chạy lại thủ tục, không viết code chấm mới. Case study C6 (E8) dùng run chọn trước `test-c6-normal-mixed-r2`. Prediction đầy đủ ở `~/DATN/final-analysis-v1/work` (ngoài Git; sha256 ở `final-test-v1/pipeline/predictions-sha256.json`).
+  - **Thời gian chạy (RQ5/E4):** thời gian trong artifact đo lúc máy bận (có hai lần chạy chồng việc ở task-06), không dùng; benchmark runtime chạy lại trên máy rảnh.
+  - **Ngày log trùng dữ liệu đã xem hoặc dữ liệu phát triển** ([sanity check](../../../architecture/final-test-sanity-check-v1.md) mục 6, hậu kiểm 04/12):
+    - kế hoạch test nhóm 1 chung ngày 30, 43 với `moodle-normal-mixed-k4-v1` (đã chấm độ thực ở `r2`, và là nền tải của run pilot phát triển engine, chạy thử E3, demo M4);
+    - spike test chung ngày 40 với `moodle-healthy-spike-k4-v1`.
+    - Detector và baseline không fit trên ngày test, nhưng nền tải của 13 run nhóm 1 trùng một phần dữ liệu phát triển; mức ảnh hưởng chưa đo. Phần nhóm 1 chưa có trong 15 điểm công bố trước (ngày 40 có ở điểm 10, góc export). Tuần 20 phải nêu khi viết kết quả độ thực và E2–E5.
+  - **Từ task-05:** cơ chế khiến Tempo nhận lát cuối với `start` = `end` chưa kiểm; cải tiến export (ghi nội dung phản hồi lỗi, không gửi lát sau lúc bắt đầu truy vấn) để sau nghiên cứu. Tiêu chí khỏe phần bộ nhớ không chấm được; campaign sau phải chạy kèm `sample-docker-stats.mjs`.
+  - **Vận hành:** việc dài chạy bằng `systemd-run --user`; không chạy hai lệnh nặng cùng lúc, kiểm tiến trình cũ đã dừng trước khi chạy lại (task-06 mục 1).
+  - Mang tiếp từ tuần 15–18: export chờ tới `time_end` + 10 s; bộ ngưỡng tĩnh `loose` biên hẹp ở C2/C4; chạy thử trên Windows (dời sau campaign, nay máy đã rảnh); Gate R điều kiện 5.
