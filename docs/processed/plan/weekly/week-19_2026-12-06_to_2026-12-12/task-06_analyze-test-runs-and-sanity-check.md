@@ -56,7 +56,7 @@ Theo plan v0.4 tuần 19 phần B ("chạy pipeline trên toàn bộ run; tính 
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo (ghi số PR trước review).
+- Pull request: #142.
 - Kết quả review: Review độc lập bằng agent (opus): 1 must-fix (sự cố hai tiến trình chồng nhau ở run đầu bị kể sai, chưa chứng minh biến thể E3 đúng), 8 should-fix (kiểm lỏng trong `sanity_check.py`, lập luận "không đọc ground truth", mẫu số phiên học viên, thiếu bước tái lập, tách commit hoàn thành task-05), nit. Đã sửa hết. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
