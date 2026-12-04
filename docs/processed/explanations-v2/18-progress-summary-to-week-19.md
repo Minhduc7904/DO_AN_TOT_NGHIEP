@@ -1,24 +1,24 @@
 # Tổng kết tiến độ tới tuần 19 (dùng cho báo cáo tiến độ)
 
-> **File này giải thích gì:** bức tranh gọn của toàn bộ công việc từ sau báo cáo giữa kỳ tới hết task-04 tuần 19: đã làm gì, theo thứ tự nào, đạt mốc nào, số liệu chính là gì, hai góp ý giữa kỳ đã được trả lời tới đâu, còn gì đang chạy và sắp làm. Cuối file có dàn ý gợi ý cho buổi báo cáo tiến độ và các câu dễ bị hỏi. Chi tiết từng phần nằm ở các file [`12`](12-week-13-15-semi-real-workload.md) → [`17`](17-week-19-freeze-and-preregistration.md).
+> **File này giải thích gì:** bức tranh gọn của toàn bộ công việc từ sau báo cáo giữa kỳ tới hết tuần 19: đã làm gì, theo thứ tự nào, đạt mốc nào, số liệu chính là gì, hai góp ý giữa kỳ đã được trả lời tới đâu, còn gì sắp làm. Cuối file có dàn ý gợi ý cho buổi báo cáo tiến độ và các câu dễ bị hỏi. Chi tiết từng phần nằm ở các file [`12`](12-week-13-15-semi-real-workload.md) → [`17`](17-week-19-freeze-and-preregistration.md), [`19`](19-week-19-test-campaign-and-analysis.md).
 >
-> **Nguồn gốc (canonical):** [`../plan/plan-v0.4-24-weeks.md`](../plan/plan-v0.4-24-weeks.md), tổng quan tuần 13–19 trong [`../plan/weekly/`](../plan/weekly/), lịch sử merge của `main` (PR #73 → #139), [`../architecture/final-test-preregistration-v1.md`](../architecture/final-test-preregistration-v1.md), các báo cáo `workload-realism-report-v1`, `fault-pilot-report-v1`, `dataset-v0`, `detection-validation-report-v1`, `rca-baseline-validation-report-v1`, `rca-engine-validation-report-v1`, `rca-mvp-pilot-report-v1`, `dataset-v1` trong [`../architecture/`](../architecture/).
+> **Nguồn gốc (canonical):** [`../plan/plan-v0.4-24-weeks.md`](../plan/plan-v0.4-24-weeks.md), tổng quan tuần 13–19 trong [`../plan/weekly/`](../plan/weekly/), lịch sử merge của `main` (PR #73 → #142), [`../architecture/final-test-preregistration-v1.md`](../architecture/final-test-preregistration-v1.md), các báo cáo `workload-realism-report-v1`, `fault-pilot-report-v1`, `dataset-v0`, `detection-validation-report-v1`, `rca-baseline-validation-report-v1`, `rca-engine-validation-report-v1`, `rca-mvp-pilot-report-v1`, `dataset-v1`, `final-test-sanity-check-v1` trong [`../architecture/`](../architecture/).
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng.
 >
-> **Trạng thái tại:** 03/12/2026. `main` ở `599f9a0` (merge PR #139, mốc niêm phong). Campaign test (task-05 tuần 19) đang chạy; **chưa có kết quả test nào được phân tích**. Mọi con số dưới đây là của pilot, validation hoặc demo.
+> **Trạng thái tại:** 04/12/2026. `main` ở `156a330` (merge PR #142). Tuần 19 xong phần task: campaign test 22/22 slot (task-05) và chạy thủ tục chấm, soát (task-06). Artifact kết quả test đã sinh nhưng **chưa được đọc**: tuần 20 mới đọc và viết bảng. Mọi con số kết quả dưới đây là của pilot, validation hoặc demo; số của tập test chỉ có số đo vận hành và soát (độ phủ trace, độ thực, tiêu chí khỏe).
 
 ---
 
 ## 1. Một trang tóm tắt
 
 - **Đề tài:** phát hiện bất thường và **hỗ trợ** phân tích nguyên nhân sự cố trong hệ thống microservice, dựa trên telemetry (metric, trace, log) và học máy. Testbed là một LMS thu gọn (7 service + 4 worker) chỉ dùng làm vật thí nghiệm.
-- **Từ 17/11 tới 02/12/2026**, Bách làm một mình (giai đoạn tự bắt kịp) toàn bộ phần việc của tuần 13 → tuần 19 (task-04) trong plan v0.4: **66 PR** (#73 → #139, trừ #79 đã được thay bằng #81) đã merge vào `main`.
+- **Từ 17/11 tới 04/12/2026**, Bách làm một mình (giai đoạn tự bắt kịp) toàn bộ phần việc của tuần 13 → tuần 19 trong plan v0.4: **69 PR** (#73 → #142, trừ #79 đã được thay bằng #81) đã merge vào `main`.
 - **Đã có trọn một dây chuyền chạy được bằng lệnh:** tạo tải bán thực từ log Moodle thật → gây lỗi có đáp án → chạy thí nghiệm tự động → export telemetry → kiểm chất lượng → tính feature → phát hiện bất thường → mở incident → dựng đồ thị phụ thuộc → xếp hạng nghi phạm kèm bằng chứng → chấm điểm so với đáp án và với 7 baseline.
-- **Các mốc:** Gate M3 (workload, lỗi, dataset v0) đạt; Gate M4 (pipeline một lệnh, demo trên 4 run mới từ môi trường sạch) đạt; **niêm phong và đăng ký trước** xong ngày 02/12/2026 (`599f9a0`). Gate R còn điều kiện 5 (Bách tự dựng stack và giải thích W1–W7), không chặn campaign.
+- **Các mốc:** Gate M3 (workload, lỗi, dataset v0) đạt; Gate M4 (pipeline một lệnh, demo trên 4 run mới từ môi trường sạch) đạt; **niêm phong và đăng ký trước** xong ngày 02/12/2026 (`599f9a0`); **campaign test 22/22 slot** xong ngày 03/12 và thủ tục chấm đã chạy ngày 04/12. Gate R còn điều kiện 5 (Bách tự dựng stack và giải thích W1–W7), không chặn campaign.
 - **Số liệu chính (validation và demo, chưa phải kết quả test):** detector bắt 4/4 lỗi trên validation và demo, không báo động giả ở demo; engine xếp đúng nguyên nhân hạng 1 ở 4/4 run validation và 4/4 run demo, **ngang** baseline mô phỏng kỹ sư `base-manual-auto` (cũng 4/4); SimpleRCA 2/4, BARO 1/4 ở demo.
 - **Luận điểm đã đăng ký trước:** khi telemetry đầy đủ, quy trình thủ công đã đủ tìm ra nguyên nhân (báo trung thực); engine có giá trị khi **quan sát bị thiếu** (giả thuyết chính E3: chỉ còn 10% trace hoặc mất hẳn trace), cộng với tính tự động và số thứ phải mở (E4).
-- **Đang chạy:** campaign test 22 run (khoảng 29 giờ máy). Sau đó: chạy pipeline và soát (task-06), rồi tuần 20 phân tích E1–E5 theo đúng thủ tục đã niêm phong.
+- **Đã xong ở cuối tuần 19:** 22 run test (khoảng 29 giờ máy, 22/22 slot đạt, giữ đủ trace), thủ tục chấm đã niêm phong chạy trọn, soát ground truth, chất lượng, lộ đề đều đạt. **Tiếp theo (tuần 20):** đọc artifact E1–E5 và viết bảng theo đúng luật báo cáo đã đăng ký.
 
 ## 2. Dòng thời gian: tuần trong plan và ngày làm thật
 
@@ -34,9 +34,10 @@
 | 17 | 25/11–01/12 | #112–#123 | Quyết định detector; cập nhật kế hoạch campaign test; đồ thị phụ thuộc động; bộ chấm RCA; 7 baseline (gồm `base-manual-auto`, SimpleRCA, BARO); chọn baseline trên validation | [`15`](15-week-17-graph-and-rca-baselines.md) |
 | 18 | 01–02/12 | #124–#133 | 5 thành phần điểm A/T/P/E/V; gộp bằng chứng; ranker; chọn engine trên validation; 6 biến thể suy giảm E3; pipeline một lệnh; **Gate M4** và pilot report | [`16`](16-week-18-rca-engine-and-m4.md) |
 | 19 (task 1–4, 7) | 02/12 | #134–#139 | Hoàn tất code chấm E3/E5; soát P = 0 ở C6; `dataset-v1` 22 run + export trace v2; runner tự kiểm trace; **freeze + đăng ký trước** | [`17`](17-week-19-freeze-and-preregistration.md) |
-| 19 (task 5–6) | từ 02/12 | — | Campaign 22 run đang chạy; task-06 chưa làm | [`17`](17-week-19-freeze-and-preregistration.md) mục 6 |
+| (tài liệu) | 03/12 | #140 | Bộ giải thích explanations-v2 tới task-04 tuần 19 | README |
+| 19 (task 5–6) | 02–04/12 | #141, #142 | Campaign 22 run (22/22 slot, Gate M3 16/16); chạy `final-analysis.sh`, soát ground truth, chất lượng, lộ đề, độ thực | [`19`](19-week-19-test-campaign-and-analysis.md) |
 
-Ảnh chụp sổ ledger lúc viết (03/12/2026, khoảng 10 giờ sáng giờ Việt Nam): run test đầu tiên bắt đầu 02/12 lúc 18:42 (giờ Việt Nam), **sau** mốc niêm phong 18:12; 11 run đã chạy xong, run thứ 12 đang chạy. Đây chỉ là tiến độ chạy, chưa nói gì về kết quả (gate của từng run chưa được soát).
+Sổ ledger: run test đầu tiên bắt đầu 02/12 lúc 18:42 (giờ Việt Nam), **sau** mốc niêm phong 18:12; run cuối xong 03/12 lúc 23:54. Ledger có 23 run test (22 run giữ slot, 1 run bị ngắt đã thay theo luật 8.6).
 
 ## 3. Các mốc (gate) và trạng thái
 
@@ -46,6 +47,7 @@
 | **Gate M3** (cuối tuần 15) | Workload, 4 case tái lập được, ground truth, dataset v0 | **Đạt** (PR #96). Làm theo ngoại lệ một người: 4 run chạy từ worktree sạch, đáp án đối chiếu bằng một script độc lập về code (`verify-raw-ground-truth.mjs`) |
 | **Gate M4** (cuối tuần 18) | Một lệnh từ `run_id` ra xếp hạng + bằng chứng; demo trên run mới | **Đạt** (PR #132): 4 run demo từ clone sạch (5 giờ 12 phút), phát hiện 4/4, engine xếp đúng 4/4 |
 | **Freeze** (tuần 19) | Mọi cấu hình, code, giả thuyết bị khóa trước run test đầu tiên | **Xong**: `frozen_at` = `599f9a0` (02/12/2026 18:12:52 giờ Việt Nam) |
+| **Campaign test và soát** (tuần 19) | 22 run sau `frozen_at` trên đúng commit niêm phong; thủ tục chấm đã khóa; soát ground truth, chất lượng, lộ đề | **Xong** (PR #141, #142): 22/22 slot, Gate M3 16/16, soát đạt |
 | **M5** (cuối tuần 21) | Kết quả đánh giá, kết luận | Chưa tới |
 | **M6** (tuần 23) | Bàn giao | Chưa tới |
 
@@ -74,7 +76,7 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 
 ## 5. Số liệu chính tính tới nay
 
-> Đây là số của **pilot, validation, demo**. Validation chỉ có 4 run lỗi, nên các số này dùng để **chọn cấu hình**, không phải kết quả cuối. Kết quả cuối là của 22 run test, sẽ có sau tuần 20.
+> Đây là số của **pilot, validation, demo**. Validation chỉ có 4 run lỗi, nên các số này dùng để **chọn cấu hình**, không phải kết quả cuối. Kết quả cuối là của 22 run test: đã chấm (artifact ở `evaluations/final-test-v1/`) nhưng chưa đọc, tuần 20 viết bảng.
 
 ### 5.1. Workload bán thực (góp ý giữa kỳ thứ hai)
 
@@ -84,6 +86,7 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 | Phiên học | 34.247 phiên có thao tác; đoạn xây 24.538 phiên, đoạn giữ kín (hold-out, ngày 60–90) 9.709 phiên |
 | Kiểm chứng độ thực v1 (ngưỡng cứng JSD/KS/trung vị) | Bán thực đạt **6/7** tiêu chí; mức 2 thuần 1/7; mức 1 0/7. Tiêu chí trượt duy nhất của bán thực (thời lượng phiên) cũng trượt khi so hai nửa của chính log thật |
 | Kiểm chứng độ thực v2 (so với dao động giữa các nhóm ngày thật, đăng ký trước) | **10/10** run train/validation đạt v2 (0/10 đạt v1) → được viết "giống thật theo v2" kèm 4 giới hạn |
+| Độ thực trên 22 run test (task-06, theo bản đăng ký mục 4) | v2 **21/22** (run khỏe 6/6, run lỗi 15/16), v1 0/22. Run trượt là C2 cao điểm: lỗi làm 46% phiên học viên dừng sớm. Giới hạn mới: kế hoạch test nhóm 1 có 2/4 ngày đã xem ở `r2`, kế hoạch spike test có 1/4 ngày đã xem |
 | Điểm gãy tải | LMS chưa gãy tới ít nhất 5,6 phiên/giây (cận dưới; thứ gãy trước là công cụ đo); profile `normal-mixed` đỉnh 1,18, `healthy-spike` đỉnh 4,3 phiên/giây, nằm dưới giới hạn an toàn |
 
 ### 5.2. Bốn case lỗi sau pilot
@@ -121,12 +124,14 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 - Pipeline phân tích khoảng 1 phút sau khi có telemetry; export từ kho mất 11–15 phút (demo).
 - Chạy lại 8 tổ hợp đã khóa trên validation: 64/64 kết quả **trùng từng byte** (tái lập được).
 - BARO tái lập đúng số đã công bố trên benchmark RCAEval RE2-TT (90 case, độ chính xác hạng 1 là 0,667), chứng tỏ cài đặt BARO đúng.
+- Campaign test: 22 run tuần tự khoảng 29 giờ máy; export trace độ phủ 0,991–0,998; runner tự export lại 5 run cao điểm khi Tempo trả lỗi.
+- Thủ tục chấm trên 22 run: phần `prepare` khoảng 2 giờ 15 phút (118 lần `analyze`), chấm E1–E5 khoảng 2 phút; đo lúc máy bận, chỉ để tham khảo vận hành, không dùng cho RQ5/E4. Chạy lại một run và chấm lại cho kết quả chấm trùng (chỉ khác số đo thời gian, bộ nhớ và sha256 suy từ manifest).
 
 ## 6. Hai góp ý giữa kỳ đã được trả lời tới đâu
 
 | Góp ý | Đã làm | Còn chờ |
 | --- | --- | --- |
-| **"Traffic phải giống người dùng thật"** | Học viên dùng **phiên thật** phát lại từ log Moodle (mức 2+), giảng viên/admin/job dùng mô hình hành vi (mức 2), mức 1 giữ làm mốc. Kiểm chứng bằng hold-out, so ba nguồn tải: bán thực gần log thật nhất (6/7 so với 1/7 và 0/7). Tiêu chí v2 đăng ký trước, 10/10 run đạt | Kiểm độ thực trên 22 run test (task-06). Mức 3 (AI agent đóng vai người dùng) chỉ làm dạng offline, là Stretch, chưa làm |
+| **"Traffic phải giống người dùng thật"** | Học viên dùng **phiên thật** phát lại từ log Moodle (mức 2+), giảng viên/admin/job dùng mô hình hành vi (mức 2), mức 1 giữ làm mốc. Kiểm chứng bằng hold-out, so ba nguồn tải: bán thực gần log thật nhất (6/7 so với 1/7 và 0/7). Tiêu chí v2 đăng ký trước, 10/10 run đạt | Đã kiểm trên 22 run test: v2 21/22, run khỏe 6/6 (task-06). Mức 3 (AI agent đóng vai người dùng) chỉ làm dạng offline, là Stretch, chưa làm |
 | **"Thủ công vẫn tìm ra, AI giúp gì?"** | Không hứa "AI thắng mọi case" (nghiên cứu cho thấy baseline đơn giản rất mạnh). So với 7 baseline, trong đó 2 baseline đã công bố. Validation xác nhận: khi đủ telemetry, `base-manual-auto` cũng đúng 4/4. Vì vậy giả thuyết chính được **đăng ký trước** là E3: engine hơn quy trình thủ công khi quan sát thiếu | Kết quả test của E2, E3, E5 (tuần 20); E4 mô tả; E8 case study C6 |
 
 ## 7. Bộ bằng chứng E1–E8: trạng thái
@@ -142,6 +147,8 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 | E7 | Thử nghiệm người | — | **Không áp dụng** (không tìm được người tham gia hợp lệ) | Ghi là giới hạn |
 | E8 | Case study C6 | MVP | Run đã chọn trước: `test-c6-normal-mixed-r2` | Mô tả |
 
+Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage `599f9a0` (task-06), chưa đọc; chi tiết ở [`19`](19-week-19-test-campaign-and-analysis.md) mục 4.
+
 ## 8. Những quyết định và thay đổi lớn so với kế hoạch
 
 - **Không nén lịch** (Bách quyết 19/11/2026): MVP làm đầy đủ, giữ `R = 5`, không cắt case.
@@ -154,6 +161,7 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 - **Luật quy về chủ sở hữu dùng chung** cho engine và `base-manual-auto` (C3: `ai-llm-provider` → `ai`), để engine không thắng nhờ quy ước.
 - **Bộ test mới `dataset-v1`**: lần lặp 5 của mỗi case đặt lỗi trùng cao điểm `healthy-spike`; 3 run khỏe mỗi profile.
 - **E3 thành giả thuyết chính** của luận điểm "engine hơn thủ công".
+- **Task-06 chạy trọn thủ tục E1–E5** (card ghi không chạy E3/E5): script niêm phong là một khối, tách ra phải sửa sau niêm phong; kết quả để tuần 20 đọc.
 
 ## 9. Điểm yếu và rủi ro sẽ nói thẳng
 
@@ -164,14 +172,14 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 5. **Tự ra đề, tự chấm:** giảm bằng đăng ký trước, baseline đã công bố, tái lập BARO trên RCAEval; vẫn là giới hạn.
 6. **Không có thử nghiệm người** (E7), nên không so được thời gian với người thật; chỉ có E4 và mô tả định tính.
 7. **Gate R điều kiện 5** vẫn mở.
-8. **Rủi ro vận hành:** campaign dài (khoảng 29 giờ máy), RAM máy hạn chế; run hỏng chỉ được thay theo luật đã niêm phong.
+8. **Vận hành:** campaign đã xong (một run bị ngắt, thay theo luật 8.6). Ở task-06 có hai lần chạy chồng việc; đã chạy lại và chứng minh output không đổi, nhưng thời gian đo được không dùng cho RQ5.
+9. **Ngày log trùng dữ liệu phát triển:** kế hoạch test nhóm 1 có 2/4 ngày trùng kế hoạch `moodle-normal-mixed-k4-v1`, vừa đã chấm độ thực ở `r2`, vừa là nền tải của run pilot phát triển engine, chạy thử E3 và demo M4; spike test có 1/4 ngày trùng. Detector và baseline không fit trên ngày test, nhưng nền tải của 13 run test không hoàn toàn mới; mức ảnh hưởng chưa đo. Phần nhóm 1 chưa có trong 15 điểm công bố trước, phải nêu khi viết kết quả ([sanity check](../architecture/final-test-sanity-check-v1.md) mục 6).
 
 ## 10. Việc tiếp theo
 
 | Khi nào | Việc |
 | --- | --- |
-| Tuần 19 (còn lại) | Task-05: chạy xong 22 run, `check-dataset --require-complete`, `freeze.mjs check` sau campaign. Task-06: chạy pipeline đã khóa trên mọi run, soát ground truth, chất lượng, lộ đề, độ thực. Bổ sung hồ sơ hậu kiểm task-04 (card vẫn ghi "Chờ review") |
-| Tuần 20 | Chạy `final-analysis.sh` (prepare → rca-runs → evaluate): E1 mô tả, E2 họ 4, E3 họ 2, E4 mô tả, E5 họ 5; case study C6 (E8) |
+| Tuần 20 | Đọc artifact đã chấm ở task-06 (không chạy lại thủ tục): E1 mô tả, E2 họ 4, E3 họ 2, E4 mô tả, E5 họ 5; case study C6 (E8); benchmark thời gian chạy trên máy rảnh |
 | Tuần 21 (M5) | Phân tích lỗi theo case, kết luận, giới hạn; E6 trên RCAEval nếu còn thời gian (Target) |
 | Tuần 22–23 (M6) | Đóng băng hệ thống, hợp nhất báo cáo, bàn giao |
 | Tuần 24 | Dự phòng |
@@ -180,7 +188,7 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 ## 11. Gợi ý dàn ý buổi báo cáo tiến độ (khoảng 12 slide)
 
 1. **Nhắc lại đề tài và hai góp ý giữa kỳ** (1 slide).
-2. **Lộ trình đã đi**: bảng mục 2 rút gọn, nhấn 66 PR, 3 mốc đã đạt (M3, M4, freeze).
+2. **Lộ trình đã đi**: bảng mục 2 rút gọn, nhấn 69 PR, các mốc đã đạt (M3, M4, freeze, campaign test).
 3. **Kiến trúc dây chuyền**: sơ đồ mục 4.
 4. **Workload bán thực**: log Moodle → phiên → phát lại; số 95,2%; ba nguồn tải so với hold-out (6/7, 1/7, 0/7); vì sao có tiêu chí v2.
 5. **Bốn case lỗi và điều pilot dạy**: bảng mục 5.2 (đặc biệt C6 10–20 giây, C3 job vẫn hoàn tất).
@@ -189,7 +197,7 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 8. **Khoanh vùng nguyên nhân**: 5 thành phần điểm (ví von "thám tử"), bảng mục 5.4, nói thẳng chỗ ngang `base-manual-auto`.
 9. **Vì sao E3 là giả thuyết chính**: thực tế production lấy mẫu trace; khi chỉ còn 10% trace hoặc mất trace, quy trình thủ công dựa trace gặp khó.
 10. **Niêm phong và đăng ký trước**: freeze manifest, kiểm hai pha, tiêu chí đạt/không đạt, 15 điểm công bố trước.
-11. **Đang chạy và sắp tới**: campaign 22 run, tuần 20–23.
+11. **Campaign test đã xong và sắp tới**: 22/22 slot, soát đạt (file 19); tuần 20 đọc kết quả, tuần 21–23.
 12. **Rủi ro và điểm yếu**: mục 9 rút gọn.
 
 ## 12. Câu dễ bị hỏi trong buổi báo cáo
@@ -205,16 +213,16 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 
 ## Tóm tắt
 
-- Từ 17/11 tới 02/12/2026 đã làm xong phần việc tuần 13 → tuần 19 (task 1–4, 7) của plan, 66 PR; đạt Gate M3, Gate M4 và niêm phong (`599f9a0`).
+- Từ 17/11 tới 04/12/2026 đã làm xong phần việc tuần 13 → tuần 19 của plan, 69 PR; đạt Gate M3, Gate M4, niêm phong (`599f9a0`) và campaign test 22/22 slot.
 - Có trọn dây chuyền: tải bán thực từ log Moodle → gây lỗi có đáp án → runner → export, kiểm chất lượng → feature → detector → incident → graph → engine + 7 baseline → bộ chấm.
 - Số validation/demo: phát hiện 4/4; engine 4/4 ngang `base-manual-auto` 4/4; SimpleRCA, BARO thấp hơn. Đây là số để chọn cấu hình, chưa phải kết quả cuối.
 - Giả thuyết chính đã đăng ký: E3 (engine hơn thủ công khi quan sát thiếu). E1, E4 chỉ mô tả; E7 không áp dụng.
-- Campaign 22 run đang chạy; tiếp theo là task-06, rồi tuần 20 phân tích theo thủ tục đã khóa.
+- Campaign 22 run xong, thủ tục chấm đã chạy và soát đạt; artifact E1–E5 chưa đọc. Tuần 20 đọc và viết bảng theo luật đã đăng ký.
 
 ## Câu hỏi tự kiểm tra
 
-1. Ba mốc nào đã đạt tính tới 03/12/2026, và mốc nào còn điều kiện mở?
-   <details><summary>Đáp án</summary>Gate M3, Gate M4 và freeze (niêm phong, <code>599f9a0</code>). Gate R còn điều kiện 5 (Bách tự dựng stack và giải thích W1–W7).</details>
+1. Những mốc nào đã đạt tính tới 04/12/2026, và mốc nào còn điều kiện mở?
+   <details><summary>Đáp án</summary>Gate M3, Gate M4, freeze (niêm phong, <code>599f9a0</code>) và campaign test cùng phần soát (22/22 slot). Gate R còn điều kiện 5 (Bách tự dựng stack và giải thích W1–W7).</details>
 
 2. Vì sao số 4/4 của engine trên validation chưa được coi là kết quả?
    <details><summary>Đáp án</summary>Validation chỉ có 4 run lỗi và đã được dùng để chọn cấu hình; kết quả chính thức phải đo trên tập test chưa dùng, sau khi đã niêm phong.</details>

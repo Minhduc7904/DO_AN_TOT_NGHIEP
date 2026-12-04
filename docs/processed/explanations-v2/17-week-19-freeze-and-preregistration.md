@@ -1,6 +1,6 @@
 # Tuần 19: niêm phong cách chấm, đăng ký trước và chạy "kỳ thi thật"
 
-> **File này giải thích gì:** những gì đã làm ở tuần 19 của plan, tính tới hết task-04 (cộng task-07 được thêm giữa tuần): hoàn tất code chấm trước khi niêm phong (task-01), soát nghi vấn lỗi engine ở C6 (task-02), bộ đề thi thật `dataset-v1` với 22 run và bản export trace v2 (task-03), runner tự kiểm trace sau export (task-07), và bản **đăng ký trước** cùng **freeze manifest** (task-04). Cuối file nói trạng thái task-05 (đang chạy campaign) và task-06 (chưa làm).
+> **File này giải thích gì:** những gì đã làm ở tuần 19 của plan, tính tới hết task-04 (cộng task-07 được thêm giữa tuần): hoàn tất code chấm trước khi niêm phong (task-01), soát nghi vấn lỗi engine ở C6 (task-02), bộ đề thi thật `dataset-v1` với 22 run và bản export trace v2 (task-03), runner tự kiểm trace sau export (task-07), và bản **đăng ký trước** cùng **freeze manifest** (task-04). Task-05 (campaign 22 run) và task-06 (chạy thủ tục chấm, soát) ở file [`19`](19-week-19-test-campaign-and-analysis.md); mục 6 dưới đây chỉ tóm tắt.
 >
 > **Nguồn gốc (canonical):**
 >
@@ -11,7 +11,7 @@
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng. Riêng bản đăng ký trước và evaluation protocol đã **đóng băng** từ `599f9a0`: mọi thay đổi sau đó phải thành phiên bản mới.
 >
-> **Trạng thái tại:** 03/12/2026. Task-01, 02, 03, 07, 04 đã merge vào `main` ngày 02/12/2026 (sớm hơn lịch canonical 06/12–12/12); task-05 đang chạy; task-06 chưa làm.
+> **Trạng thái tại:** 04/12/2026 (mục 0 và 6 cập nhật; các mục khác viết 03/12/2026). Task-01, 02, 03, 07, 04 đã merge vào `main` ngày 02/12/2026 (sớm hơn lịch canonical 06/12–12/12); task-05 merge 04/12 (PR #141), task-06 merge 04/12 (PR #142). Tuần 19 xong phần task.
 
 Đọc trước: [`07-experiment-concepts.md`](07-experiment-concepts.md) mục 9 (campaign, chia dữ liệu), [`14-week-16-anomaly-detection.md`](14-week-16-anomaly-detection.md) (detector `fused`), [`15-week-17-graph-and-rca-baselines.md`](15-week-17-graph-and-rca-baselines.md) (các baseline), [`16-week-18-rca-engine-and-m4.md`](16-week-18-rca-engine-and-m4.md) (engine, biến thể E3).
 
@@ -30,7 +30,7 @@ Tuần 19 là lúc **niêm phong đề thi và barem chấm** trước khi thi t
 ```text
 task-01 ─┐
 task-02 ─┼─► task-07 ─► task-04 (freeze, 599f9a0) ─► task-05 (22 run, ~29 giờ máy) ─► task-06 (chạy pipeline + soát)
-task-03 ─┘     (runner)      ↑ frozen_at                  đang chạy                         chưa làm
+task-03 ─┘     (runner)      ↑ frozen_at                  xong, PR #141                     xong, PR #142 (file 19)
 ```
 
 ---
@@ -257,27 +257,11 @@ Review ba lượt bằng agent riêng; lượt cuối không còn lỗi phải s
 
 ---
 
-## 6. Task-05 và task-06: đang chạy và sắp làm
+## 6. Task-05 và task-06 (chi tiết ở file 19)
 
-### 6.1. Task-05: chạy 22 run (đang chạy)
-
-- Chạy **tuần tự** 22 slot từ checkout sạch tại `599f9a0`; mỗi run khoảng 1,2–1,5 giờ, run `healthy-spike` tới khoảng 2,3 giờ; tổng khoảng **29 giờ máy**.
-- **Một slot cao điểm chạy đầu tiên**, xem kết quả kiểm trace (`artifacts.trace_check`) của nó trước khi chạy tiếp.
-- Sau mỗi run: gate thực thi, `RunGroundTruth`, phiếu chất lượng, `verify-raw-ground-truth` (Gate M3; phải chạy trước run sau vì reset sẽ xóa dữ liệu).
-- Mọi run, kể cả run hỏng, nằm lại trong sổ `ledger.jsonl` (chỉ ghi thêm, không xóa). Run hỏng thay theo mục 8.6, cùng seed.
-- `freeze.mjs check` trước run đầu và sau campaign; `check-dataset.mjs --require-complete` khi xong; kiểm `free -h` trước mỗi run (runner từ chối khi RAM trống dưới 4.000 MB).
-- **Không** phân tích, không đổi cấu hình, không chạy lại run đã đạt gate chỉ vì kết quả xấu.
-
-### 6.2. Task-06: chạy pipeline và soát (chưa làm)
-
-- Chạy pipeline đã khóa (engine và mọi baseline) trên từng run test; chấm phát hiện và RCA trên **dữ liệu đầy đủ**.
-- Soát: ground truth (mọi run lỗi `valid`, Gate M3 đạt, run khỏe không có lỗi), chất lượng (lý do `partial` thuộc loại được nhận; trace ở 4 slot cao điểm), lộ đề (pipeline không đọc đáp án, baseline z fit trên train, không cấu hình nào chọn sau `frozen_at`, ngày log không trùng giữa các tập), độ thực tải của 22 run.
-- **Không** chạy E3/E5 và không viết bảng kết quả RQ: đó là việc tuần 20.
-- Điểm cần để ý: card task-06 ghi thư mục kết quả `evaluations/test-v1/`, nhưng freeze manifest cho phép ghi ở `evaluations/final-test-v1/`. Khi làm task-06 phải theo freeze manifest (pha B chỉ cho ghi đúng đường dẫn đó).
-
-### 6.3. Ghi nhận trạng thái hồ sơ
-
-Trên `main` (03/12/2026), card task-04 và tổng quan tuần 19 vẫn ghi task-04 "Chờ review", hai mục DoD cuối chưa tick, dù PR #139 đã merge (`599f9a0`). Tức là bước ghi nhận hậu kiểm sau merge của task-04 chưa vào `main`. Khi báo cáo tiến độ nên nói "task-04 đã merge", và nhớ bổ sung hồ sơ.
+- **Task-05 (PR #141):** 22 run test chạy tuần tự trên worktree sạch của `599f9a0`, khoảng 29 giờ máy. 22/22 slot có run được nhận, cả 22 giữ đủ trace, Gate M3 đạt 16/16, 6/6 run khỏe đạt tiêu chí khỏe. Hai sự cố được xử lý theo luật đã viết sẵn: Tempo trả 400 ở lát cuối của 5 run cao điểm (runner tự export lại, task-07), và một run bị ngắt (thay cùng seed theo mục 8.6).
+- **Task-06 (PR #142):** chạy trọn `final-analysis.sh` (cả E3/E5, vì script niêm phong là một khối); tập run RCA đủ 16 run lỗi; artifact E1–E5 đã sinh nhưng **chưa đọc**. Soát ground truth, chất lượng, lộ đề đều đạt; độ thực v2 21/22 (run khỏe 6/6). Thư mục kết quả theo freeze manifest (`evaluations/final-test-v1/`).
+- Hồ sơ hậu kiểm task-04 (ghi ở mục 6.3 bản 03/12) đã vào `main` cùng PR #141.
 
 ---
 
@@ -290,7 +274,7 @@ Trên `main` (03/12/2026), card task-04 và tổng quan tuần 19 vẫn ghi task
 - Task-07: runner tự xếp bậc bản export, có vấn đề thì chờ 10 phút và export lại một lần, chọn theo luật viết sẵn.
 - Task-04: freeze manifest 15 nhóm có sha256, kiểm hai pha; bản đăng ký trước: E1, E4 chỉ mô tả; E2 họ 4 baseline; **E3 là giả thuyết chính** (engine hơn `base-manual-auto` khi chỉ còn 10% trace hoặc mất trace); E5 họ 5 ablation; McNemar exact hai phía, Holm; p ≥ 0,05 thì viết "không đủ bằng chứng", cấm viết "ngang".
 - Đã công bố trước 15 điểm yếu/điều đã biết, nổi bật: 16 run lỗi không độc lập; E7 không áp dụng.
-- Task-05 đang chạy 22 run (khoảng 29 giờ máy); task-06 sẽ chạy pipeline và soát, chưa phân tích kết quả.
+- Task-05 chạy xong 22 run (22/22 slot đạt); task-06 chạy thủ tục chấm và soát, artifact E1–E5 đã sinh nhưng chưa đọc (file [`19`](19-week-19-test-campaign-and-analysis.md)).
 
 ## Câu hỏi tự kiểm tra
 

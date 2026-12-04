@@ -13,7 +13,7 @@
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
 >
-> **Trạng thái tại:** viết ngày 17/11/2026 (tuần 16 theo lịch); **cập nhật 03/12/2026**: các PR tuần 13 đã merge (task-05 qua #81 thay #79), tuần 14 → tuần 19 (task 1–4, 7) đã xong, xem mục 5.8 và mục 6. Tổng kết tiến độ chi tiết: [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md).
+> **Trạng thái tại:** viết ngày 17/11/2026 (tuần 16 theo lịch); **cập nhật 03/12/2026, 04/12/2026**: các PR tuần 13 đã merge (task-05 qua #81 thay #79), tuần 14 → tuần 19 đã xong (tuần 19 xong phần task ngày 04/12), xem mục 5.8 và mục 6. Tổng kết tiến độ chi tiết: [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md).
 
 ---
 
@@ -204,7 +204,7 @@ Tuần 1 bắt đầu ngày 02/08/2026. Bảng dưới ghép **số tuần trong
 | 23 | 03/01 – 09/01 | Bàn giao cuối | **M6** |
 | 24 | 10/01 – 16/01 | Dự phòng | |
 
-**Vị trí hiện tại (cập nhật 03/12/2026):** theo lịch đang là tuần 18; công việc đã **đuổi kịp và vượt**: phần code và tài liệu của tuần 19 (task 1–4, 7) đã merge ngày 02/12, campaign test 22 run đang chạy (task-05), tiếp theo là task-06 rồi tuần 20 phân tích. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt.
+**Vị trí hiện tại (cập nhật 04/12/2026):** theo lịch đang là tuần 18; công việc đã **đuổi kịp và vượt**: tuần 19 của plan đã xong phần task ngày 04/12 (niêm phong, campaign test 22/22 slot, chạy thủ tục chấm và soát; file [`19`](19-week-19-test-campaign-and-analysis.md)). Tiếp theo là tuần 20: đọc kết quả E1–E5 và viết bảng. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt.
 
 *Đoạn viết ngày 17/11/2026, giữ để hiểu bối cảnh:* theo lịch lúc đó là **tuần 16**, công việc vừa xong phần **tuần 13 của plan** (PR chưa merge) và Gate R còn điều kiện 5. Việc đang chậm khoảng 3–4 tuần: còn 8 tuần lịch (tuần 17–24) cho khối lượng tuần 13–23 của plan. Nhóm giữ mốc 24 tuần và **làm bù**. Nếu không kịp, plan v0.4 mục 9 có "phương án nén lịch", cắt theo thứ tự và dừng ngay khi đủ:
 
@@ -245,7 +245,7 @@ Kèm theo: bảng chính so với **baseline mạnh đã công bố** SimpleRCA 
 - Plan v0.4 thay v0.3: giữ khung 24 tuần, Gate R, M3–M6; đổi nội dung tuần 13–21.
 - Gate R đạt 5/6, còn điều kiện 5 (Bách tự dựng stack và giải thích W1–W7), làm sau theo ngoại lệ đã ghi.
 - (17/11) Theo lịch đang tuần 16 nhưng công việc mới xong tuần 13 của plan: phải làm bù, có phương án nén lịch (plan v0.4 mục 9).
-- **(Cập nhật 03/12)** Đã làm xong tuần 14 → tuần 19 (task 1–4, 7) của plan; Gate M3, Gate M4 đạt; niêm phong và đăng ký trước ngày 02/12 (`599f9a0`); campaign test 22 run đang chạy. Không nén lịch; E7 không áp dụng. Xem [`18`](18-progress-summary-to-week-19.md).
+- **(Cập nhật 04/12)** Đã làm xong tuần 14 → tuần 19 của plan; Gate M3, Gate M4 đạt; niêm phong và đăng ký trước ngày 02/12 (`599f9a0`); campaign test 22/22 slot và thủ tục chấm đã chạy, kết quả E1–E5 chưa đọc (file [`19`](19-week-19-test-campaign-and-analysis.md)). Không nén lịch; E7 không áp dụng. Xem [`18`](18-progress-summary-to-week-19.md).
 
 ## Câu hỏi tự kiểm tra
 
