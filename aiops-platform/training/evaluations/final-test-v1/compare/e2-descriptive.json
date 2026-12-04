@@ -1,0 +1,72 @@
+{
+  "schema": "rca-comparison.v1",
+  "primary": "rq4-full-rca-engine",
+  "primary_artifact_id": "rca-eval-3615f2a0417d520d",
+  "final_test": true,
+  "statistics": "computed",
+  "comparisons": {
+    "rq4-full-base-manual-auto": {
+      "analyst_kind": "manual_baseline_auto",
+      "n_pairs": 16,
+      "primary_only_top1": 0,
+      "other_only_top1": 0,
+      "mcnemar_p": 1.0,
+      "mrr_difference": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 16,
+        "strata_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "status": "ok"
+      },
+      "mcnemar_p_holm": 1.0
+    },
+    "rq4-full-earliest-anomaly": {
+      "analyst_kind": "rca_engine",
+      "n_pairs": 16,
+      "primary_only_top1": 4,
+      "other_only_top1": 0,
+      "mcnemar_p": 0.125,
+      "mrr_difference": {
+        "point": 0.225,
+        "ci_low": 0.225,
+        "ci_high": 0.225,
+        "n": 16,
+        "strata_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "status": "ok"
+      },
+      "mcnemar_p_holm": 0.375
+    },
+    "rq4-full-graph-aware-simple": {
+      "analyst_kind": "rca_engine",
+      "n_pairs": 16,
+      "primary_only_top1": 4,
+      "other_only_top1": 0,
+      "mcnemar_p": 0.125,
+      "mrr_difference": {
+        "point": 0.16666666666666669,
+        "ci_low": 0.16666666666666669,
+        "ci_high": 0.16666666666666669,
+        "n": 16,
+        "strata_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "status": "ok"
+      },
+      "mcnemar_p_holm": 0.375
+    }
+  }
+}

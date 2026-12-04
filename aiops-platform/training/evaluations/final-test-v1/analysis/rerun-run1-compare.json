@@ -1,0 +1,235 @@
+{
+  "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+  "runs_copy": {
+    "only_old": [],
+    "only_new": [],
+    "identical_bytes": 11,
+    "equivalent": 0,
+    "different_fields": {}
+  },
+  "degraded": {
+    "only_old": [],
+    "only_new": [],
+    "identical_bytes": 15,
+    "equivalent": 12,
+    "different_fields": {}
+  },
+  "pipeline": {
+    "only_old": [],
+    "only_new": [],
+    "identical_bytes": 93,
+    "equivalent": 149,
+    "different_fields": {
+      "rq4-drop-l/pipeline-manifest.json": [
+        "/steps[]/output/incidents[]/T_base_seconds",
+        "/steps[]/output/matrix_seconds",
+        "/steps[]/output/max_rss_mb"
+      ],
+      "rq4-drop-l/results/baro/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds",
+        "[]/matrix_seconds"
+      ],
+      "rq4-drop-l/results/base-manual-auto/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-drop-l/results/graph-aware-simple/graphs/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json": [
+        "/inputs/manifest.json"
+      ],
+      "rq4-drop-l/results/rca-engine/graphs/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json": [
+        "/inputs/manifest.json"
+      ],
+      "rq4-drop-l/results/rca-engine/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-drop-m/pipeline-manifest.json": [
+        "/steps[]/output/max_rss_mb"
+      ],
+      "rq4-drop-t/pipeline-manifest.json": [
+        "/steps[]/output/incidents[]/T_base_seconds",
+        "/steps[]/output/matrix_seconds",
+        "/steps[]/output/max_rss_mb"
+      ],
+      "rq4-drop-t/results/baro/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds",
+        "[]/matrix_seconds"
+      ],
+      "rq4-drop-t/results/base-manual-auto/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-drop-t/results/rca-engine/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-full/pipeline-manifest.json": [
+        "/steps[]/output/incidents[]/T_base_seconds",
+        "/steps[]/output/matrix_seconds",
+        "/steps[]/output/max_rss_mb"
+      ],
+      "rq4-full/results/baro/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds",
+        "[]/matrix_seconds"
+      ],
+      "rq4-full/results/base-manual-auto/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-full/results/rca-engine/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-log-no-trace-id/pipeline-manifest.json": [
+        "/steps[]/output/incidents[]/T_base_seconds",
+        "/steps[]/output/matrix_seconds",
+        "/steps[]/output/max_rss_mb"
+      ],
+      "rq4-log-no-trace-id/results/baro/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds",
+        "[]/matrix_seconds"
+      ],
+      "rq4-log-no-trace-id/results/base-manual-auto/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-log-no-trace-id/results/graph-aware-simple/graphs/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json": [
+        "/inputs/manifest.json"
+      ],
+      "rq4-log-no-trace-id/results/rca-engine/graphs/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json": [
+        "/inputs/manifest.json"
+      ],
+      "rq4-log-no-trace-id/results/rca-engine/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-trace-keep10/pipeline-manifest.json": [
+        "/steps[]/output/incidents[]/T_base_seconds",
+        "/steps[]/output/matrix_seconds",
+        "/steps[]/output/max_rss_mb"
+      ],
+      "rq4-trace-keep10/results/baro/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds",
+        "[]/matrix_seconds"
+      ],
+      "rq4-trace-keep10/results/base-manual-auto/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-trace-keep10/results/graph-aware-simple/graphs/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json": [
+        "/inputs/manifest.json"
+      ],
+      "rq4-trace-keep10/results/rca-engine/graphs/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json": [
+        "/inputs/manifest.json"
+      ],
+      "rq4-trace-keep10/results/rca-engine/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-trace-keep50/pipeline-manifest.json": [
+        "/steps[]/output/incidents[]/T_base_seconds",
+        "/steps[]/output/matrix_seconds",
+        "/steps[]/output/max_rss_mb"
+      ],
+      "rq4-trace-keep50/results/baro/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds",
+        "[]/matrix_seconds"
+      ],
+      "rq4-trace-keep50/results/base-manual-auto/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ],
+      "rq4-trace-keep50/results/graph-aware-simple/graphs/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json": [
+        "/inputs/manifest.json"
+      ],
+      "rq4-trace-keep50/results/rca-engine/graphs/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json": [
+        "/inputs/manifest.json"
+      ],
+      "rq4-trace-keep50/results/rca-engine/test-c2-normal-mixed-s3001-20261202t185200z/timings.jsonl": [
+        "[]/T_base_seconds"
+      ]
+    }
+  },
+  "e5": {
+    "e5-detector-robust-z": {
+      "only_old": [],
+      "only_new": [],
+      "identical_bytes": 0,
+      "equivalent": 2,
+      "different_fields": {
+        "timings.jsonl": [
+          "[]/T_base_seconds"
+        ]
+      }
+    },
+    "e5-evidence-m": {
+      "only_old": [],
+      "only_new": [],
+      "identical_bytes": 0,
+      "equivalent": 2,
+      "different_fields": {
+        "timings.jsonl": [
+          "[]/T_base_seconds"
+        ]
+      }
+    },
+    "e5-evidence-mt": {
+      "only_old": [],
+      "only_new": [],
+      "identical_bytes": 0,
+      "equivalent": 2,
+      "different_fields": {
+        "timings.jsonl": [
+          "[]/T_base_seconds"
+        ]
+      }
+    },
+    "e5-no-graph": {
+      "only_old": [],
+      "only_new": [],
+      "identical_bytes": 0,
+      "equivalent": 2,
+      "different_fields": {
+        "timings.jsonl": [
+          "[]/T_base_seconds"
+        ]
+      }
+    },
+    "e5-no-temporal": {
+      "only_old": [],
+      "only_new": [],
+      "identical_bytes": 0,
+      "equivalent": 2,
+      "different_fields": {
+        "timings.jsonl": [
+          "[]/T_base_seconds"
+        ]
+      }
+    }
+  },
+  "evaluate": {
+    "only_old": [],
+    "only_new": [],
+    "identical_bytes": 0,
+    "equivalent": 75,
+    "different_fields": {
+      "compare/e4-engine.json": [
+        "/runs[]/T_engine_seconds"
+      ],
+      "rca/rq4-drop-l/base-manual-auto.json": [
+        "/runs[]/diagnosis_cost/T_base_seconds",
+        "/summary/diagnosis_cost/C2/t_base_seconds_correct/median"
+      ],
+      "rca/rq4-drop-t/base-manual-auto.json": [
+        "/runs[]/diagnosis_cost/T_base_seconds",
+        "/summary/diagnosis_cost/C2/t_base_seconds_correct/median",
+        "/summary/diagnosis_cost/C2/t_base_seconds_correct/min"
+      ],
+      "rca/rq4-full/base-manual-auto.json": [
+        "/runs[]/diagnosis_cost/T_base_seconds",
+        "/summary/diagnosis_cost/C2/t_base_seconds_correct/median"
+      ],
+      "rca/rq4-log-no-trace-id/base-manual-auto.json": [
+        "/runs[]/diagnosis_cost/T_base_seconds",
+        "/summary/diagnosis_cost/C2/t_base_seconds_correct/min"
+      ],
+      "rca/rq4-trace-keep10/base-manual-auto.json": [
+        "/runs[]/diagnosis_cost/T_base_seconds",
+        "/summary/diagnosis_cost/C2/t_base_seconds_correct/median"
+      ],
+      "rca/rq4-trace-keep50/base-manual-auto.json": [
+        "/runs[]/diagnosis_cost/T_base_seconds",
+        "/summary/diagnosis_cost/C2/t_base_seconds_correct/median"
+      ]
+    }
+  }
+}

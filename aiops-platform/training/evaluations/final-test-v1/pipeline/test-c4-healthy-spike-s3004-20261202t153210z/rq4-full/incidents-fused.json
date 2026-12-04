@@ -1,0 +1,715 @@
+{
+  "schema": "incident-record.v1",
+  "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+  "detector": "fused",
+  "detector_config_version": "detector-e1.v1",
+  "incident_config_version": "incident-e1.v1",
+  "window_seconds": 30,
+  "persistence_windows": 4,
+  "step_seconds": 15,
+  "threshold": 1.769109848484799,
+  "available_after_s": 10.0,
+  "incident_config": {
+    "incident_config_version": "incident-e1.v1",
+    "persistence_windows": 4,
+    "recovery_windows": 3,
+    "merge_gap_seconds": 300.0,
+    "correlation_window_seconds": 300.0,
+    "max_chain_gap_seconds": 120.0
+  },
+  "lineage": {
+    "anomalies_sha256": "d56f541af81ba83f75c2a0e5187178bdf643592eada416cd56298cc72e247457",
+    "anomalies_manifest_sha256": "1925eac4a0369f580aaa498c50ddce4787d0360dd398ab714133639596fc06d5",
+    "incident_config_file_sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "incident_config_sha256": "94f522cd34980ca21af3a003b26a5d4acb9e48c8db96ca9229334d213d61731c",
+    "detector_config_sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "model_sha256": null,
+    "threshold": 1.769109848484799,
+    "features_manifest_sha256": "d4ff8bf1d9b98ed79b53c4c5345d889b518b94d25b5b20641294c3faff9e3205",
+    "feature_config_version": "feature.v1",
+    "noise_filter_version": "noise.v1",
+    "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "baseline_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "model_fit_runs": null
+  },
+  "counts": {
+    "incidents": 1,
+    "episodes": 6,
+    "windows": 2123
+  },
+  "incidents": [
+    {
+      "incident_id": "inc-c2ea5bb70c80de4d",
+      "detected_at": "2026-12-02T16:00:40Z",
+      "estimated_start_time": "2026-12-02T15:59:30Z",
+      "resolved_at": "2026-12-02T16:10:40Z",
+      "open_at_run_end": false,
+      "duration_s": 600.0,
+      "affected_services": [
+        "ai-worker",
+        "gateway",
+        "media",
+        "media-worker"
+      ],
+      "first_symptom": {
+        "service": "media",
+        "signal": "edge.duration_p95",
+        "entity": "media|media-minio",
+        "evidence_key": "edge.duration_p95@media|media-minio",
+        "window_start": "2026-12-02T15:59:15Z",
+        "window_end": "2026-12-02T15:59:45Z",
+        "score": 23.174999999999972,
+        "reason": "threshold"
+      },
+      "trigger_reason": "4 cửa sổ vượt liên tiếp ở media (threshold: edge.duration_p95@media|media-minio)",
+      "peak_score": 108.89374999999998,
+      "peak_score_infinite": false,
+      "episodes": [
+        {
+          "service": "media",
+          "evidence_key": "edge.duration_p95@media|media-minio",
+          "opened_at": "2026-12-02T16:00:40Z",
+          "estimated_start_time": "2026-12-02T15:59:30Z",
+          "resolved_at": "2026-12-02T16:10:40Z"
+        },
+        {
+          "service": "gateway",
+          "evidence_key": "edge.duration_p95@gateway|gateway-identity",
+          "opened_at": "2026-12-02T16:00:55Z",
+          "estimated_start_time": "2026-12-02T15:59:45Z",
+          "resolved_at": "2026-12-02T16:10:40Z"
+        },
+        {
+          "service": "media-worker",
+          "evidence_key": "edge.duration_p95@media-worker|media-minio",
+          "opened_at": "2026-12-02T16:00:55Z",
+          "estimated_start_time": "2026-12-02T15:59:45Z",
+          "resolved_at": "2026-12-02T16:04:55Z"
+        },
+        {
+          "service": "media-worker",
+          "evidence_key": "edge.duration_p95@media-worker|media-minio",
+          "opened_at": "2026-12-02T16:05:55Z",
+          "estimated_start_time": "2026-12-02T16:04:45Z",
+          "resolved_at": "2026-12-02T16:06:40Z"
+        },
+        {
+          "service": "ai-worker",
+          "evidence_key": "edge.duration_p95@ai-worker|ai-worker-media",
+          "opened_at": "2026-12-02T16:07:25Z",
+          "estimated_start_time": "2026-12-02T16:04:30Z",
+          "resolved_at": "2026-12-02T16:09:25Z"
+        },
+        {
+          "service": "media-worker",
+          "evidence_key": "edge.duration_p95@media-worker|media-minio",
+          "opened_at": "2026-12-02T16:08:25Z",
+          "estimated_start_time": "2026-12-02T16:07:15Z",
+          "resolved_at": "2026-12-02T16:10:40Z"
+        }
+      ],
+      "timeline": [
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "media|media-minio",
+          "reason": "threshold",
+          "service": "media",
+          "at": "2026-12-02T15:59:55Z",
+          "window_start": "2026-12-02T15:59:15Z",
+          "window_end": "2026-12-02T15:59:45Z",
+          "score": 23.174999999999972
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-media",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:00:10Z",
+          "window_start": "2026-12-02T15:59:30Z",
+          "window_end": "2026-12-02T16:00:00Z",
+          "score": 67.56874999999997
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:00:10Z",
+          "window_start": "2026-12-02T15:59:30Z",
+          "window_end": "2026-12-02T16:00:00Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "OPEN",
+          "signal": "service.latency_p95",
+          "entity": "media",
+          "reason": "threshold",
+          "service": "media",
+          "at": "2026-12-02T16:00:40Z",
+          "window_start": "2026-12-02T16:00:00Z",
+          "window_end": "2026-12-02T16:00:30Z",
+          "score": 72.59583333333332
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-media",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:00:55Z",
+          "window_start": "2026-12-02T16:00:15Z",
+          "window_end": "2026-12-02T16:00:45Z",
+          "score": 72.56875
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:00:55Z",
+          "window_start": "2026-12-02T16:00:15Z",
+          "window_end": "2026-12-02T16:00:45Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:01:10Z",
+          "window_start": "2026-12-02T16:00:30Z",
+          "window_end": "2026-12-02T16:01:00Z",
+          "score": 0.021134421134421516
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.log_error_rate",
+          "entity": "media",
+          "reason": "below_threshold",
+          "service": "media",
+          "at": "2026-12-02T16:01:10Z",
+          "window_start": "2026-12-02T16:00:30Z",
+          "window_end": "2026-12-02T16:01:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:01:10Z",
+          "window_start": "2026-12-02T16:00:30Z",
+          "window_end": "2026-12-02T16:01:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-media",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:01:25Z",
+          "window_start": "2026-12-02T16:00:45Z",
+          "window_end": "2026-12-02T16:01:15Z",
+          "score": 72.56875
+        },
+        {
+          "state": "OPEN",
+          "signal": "service.latency_p95",
+          "entity": "media",
+          "reason": "threshold",
+          "service": "media",
+          "at": "2026-12-02T16:01:25Z",
+          "window_start": "2026-12-02T16:00:45Z",
+          "window_end": "2026-12-02T16:01:15Z",
+          "score": 72.59583333333332
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:01:40Z",
+          "window_start": "2026-12-02T16:01:00Z",
+          "window_end": "2026-12-02T16:01:30Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:01:55Z",
+          "window_start": "2026-12-02T16:01:15Z",
+          "window_end": "2026-12-02T16:01:45Z",
+          "score": 0.0532828282828283
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.error_rate",
+          "entity": "media",
+          "reason": "below_threshold",
+          "service": "media",
+          "at": "2026-12-02T16:01:55Z",
+          "window_start": "2026-12-02T16:01:15Z",
+          "window_end": "2026-12-02T16:01:45Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:02:10Z",
+          "window_start": "2026-12-02T16:01:30Z",
+          "window_end": "2026-12-02T16:02:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-media",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:02:25Z",
+          "window_start": "2026-12-02T16:01:45Z",
+          "window_end": "2026-12-02T16:02:15Z",
+          "score": 72.56875
+        },
+        {
+          "state": "OPEN",
+          "signal": "service.latency_p95",
+          "entity": "media",
+          "reason": "threshold",
+          "service": "media",
+          "at": "2026-12-02T16:02:25Z",
+          "window_start": "2026-12-02T16:01:45Z",
+          "window_end": "2026-12-02T16:02:15Z",
+          "score": 70.09583333333333
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:02:40Z",
+          "window_start": "2026-12-02T16:02:00Z",
+          "window_end": "2026-12-02T16:02:30Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:03:25Z",
+          "window_start": "2026-12-02T16:02:45Z",
+          "window_end": "2026-12-02T16:03:15Z",
+          "score": 2.891205793294678e-17
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:03:40Z",
+          "window_start": "2026-12-02T16:03:00Z",
+          "window_end": "2026-12-02T16:03:30Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:04:25Z",
+          "window_start": "2026-12-02T16:03:45Z",
+          "window_end": "2026-12-02T16:04:15Z",
+          "score": 0.03884065372829458
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.error_rate",
+          "entity": "media",
+          "reason": "below_threshold",
+          "service": "media",
+          "at": "2026-12-02T16:04:25Z",
+          "window_start": "2026-12-02T16:03:45Z",
+          "window_end": "2026-12-02T16:04:15Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:04:25Z",
+          "window_start": "2026-12-02T16:03:45Z",
+          "window_end": "2026-12-02T16:04:15Z",
+          "score": 0.0
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-worker-media",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-02T16:04:55Z",
+          "window_start": "2026-12-02T16:04:15Z",
+          "window_end": "2026-12-02T16:04:45Z",
+          "score": 32.34166666666666
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-media",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:04:55Z",
+          "window_start": "2026-12-02T16:04:15Z",
+          "window_end": "2026-12-02T16:04:45Z",
+          "score": 77.56875
+        },
+        {
+          "state": "OPEN",
+          "signal": "service.latency_p95",
+          "entity": "media",
+          "reason": "threshold",
+          "service": "media",
+          "at": "2026-12-02T16:04:55Z",
+          "window_start": "2026-12-02T16:04:15Z",
+          "window_end": "2026-12-02T16:04:45Z",
+          "score": 75.0958333333333
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:04:55Z",
+          "window_start": "2026-12-02T16:04:15Z",
+          "window_end": "2026-12-02T16:04:45Z",
+          "score": 0.0
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:05:10Z",
+          "window_start": "2026-12-02T16:04:30Z",
+          "window_end": "2026-12-02T16:05:00Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:05:55Z",
+          "window_start": "2026-12-02T16:05:15Z",
+          "window_end": "2026-12-02T16:05:45Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.error_rate",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:06:10Z",
+          "window_start": "2026-12-02T16:05:30Z",
+          "window_end": "2026-12-02T16:06:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.error_rate",
+          "entity": "media",
+          "reason": "below_threshold",
+          "service": "media",
+          "at": "2026-12-02T16:06:10Z",
+          "window_start": "2026-12-02T16:05:30Z",
+          "window_end": "2026-12-02T16:06:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:06:10Z",
+          "window_start": "2026-12-02T16:05:30Z",
+          "window_end": "2026-12-02T16:06:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-media",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:06:25Z",
+          "window_start": "2026-12-02T16:05:45Z",
+          "window_end": "2026-12-02T16:06:15Z",
+          "score": 30.068749999999987
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "media|media-minio",
+          "reason": "threshold",
+          "service": "media",
+          "at": "2026-12-02T16:06:25Z",
+          "window_start": "2026-12-02T16:05:45Z",
+          "window_end": "2026-12-02T16:06:15Z",
+          "score": 32.34166666666666
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:06:40Z",
+          "window_start": "2026-12-02T16:06:00Z",
+          "window_end": "2026-12-02T16:06:30Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-identity",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:06:55Z",
+          "window_start": "2026-12-02T16:06:15Z",
+          "window_end": "2026-12-02T16:06:45Z",
+          "score": 0.009199134199134224
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.error_rate",
+          "entity": "media",
+          "reason": "below_threshold",
+          "service": "media",
+          "at": "2026-12-02T16:06:55Z",
+          "window_start": "2026-12-02T16:06:15Z",
+          "window_end": "2026-12-02T16:06:45Z",
+          "score": 0.0
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-worker-media",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-02T16:07:25Z",
+          "window_start": "2026-12-02T16:06:45Z",
+          "window_end": "2026-12-02T16:07:15Z",
+          "score": 32.34166666666666
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-media",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:07:25Z",
+          "window_start": "2026-12-02T16:06:45Z",
+          "window_end": "2026-12-02T16:07:15Z",
+          "score": 72.56875
+        },
+        {
+          "state": "OPEN",
+          "signal": "service.latency_p95",
+          "entity": "media",
+          "reason": "threshold",
+          "service": "media",
+          "at": "2026-12-02T16:07:25Z",
+          "window_start": "2026-12-02T16:06:45Z",
+          "window_end": "2026-12-02T16:07:15Z",
+          "score": 65.0958333333333
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:07:40Z",
+          "window_start": "2026-12-02T16:07:00Z",
+          "window_end": "2026-12-02T16:07:30Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.log_error_rate",
+          "entity": "ai-worker",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-02T16:07:55Z",
+          "window_start": "2026-12-02T16:07:15Z",
+          "window_end": "2026-12-02T16:07:45Z",
+          "score": 0.0
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-worker-media",
+          "reason": "threshold",
+          "service": "ai-worker",
+          "at": "2026-12-02T16:08:25Z",
+          "window_start": "2026-12-02T16:07:45Z",
+          "window_end": "2026-12-02T16:08:15Z",
+          "score": 32.34166666666666
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:08:25Z",
+          "window_start": "2026-12-02T16:07:45Z",
+          "window_end": "2026-12-02T16:08:15Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "edge.duration_p95",
+          "entity": "ai-worker|ai-postgres",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-02T16:08:55Z",
+          "window_start": "2026-12-02T16:08:15Z",
+          "window_end": "2026-12-02T16:08:45Z",
+          "score": 0.005107526881720428
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:09:10Z",
+          "window_start": "2026-12-02T16:08:30Z",
+          "window_end": "2026-12-02T16:09:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.trace_error_rate",
+          "entity": "ai-worker",
+          "reason": "below_threshold",
+          "service": "ai-worker",
+          "at": "2026-12-02T16:09:25Z",
+          "window_start": "2026-12-02T16:08:45Z",
+          "window_end": "2026-12-02T16:09:15Z",
+          "score": 0.0
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "media-worker|media-minio",
+          "reason": "threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:09:40Z",
+          "window_start": "2026-12-02T16:09:00Z",
+          "window_end": "2026-12-02T16:09:30Z",
+          "score": 31.50833333333333
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-media",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:10:10Z",
+          "window_start": "2026-12-02T16:09:30Z",
+          "window_end": "2026-12-02T16:10:00Z",
+          "score": 0.002083333333333335
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "edge.duration_p95",
+          "entity": "media|media-postgres",
+          "reason": "below_threshold",
+          "service": "media",
+          "at": "2026-12-02T16:10:10Z",
+          "window_start": "2026-12-02T16:09:30Z",
+          "window_end": "2026-12-02T16:10:00Z",
+          "score": 0.1916666666666667
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:10:10Z",
+          "window_start": "2026-12-02T16:09:30Z",
+          "window_end": "2026-12-02T16:10:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-identity",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T16:10:40Z",
+          "window_start": "2026-12-02T16:10:00Z",
+          "window_end": "2026-12-02T16:10:30Z",
+          "score": 0.020254629629629557
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.latency_p95",
+          "entity": "media",
+          "reason": "below_threshold",
+          "service": "media",
+          "at": "2026-12-02T16:10:40Z",
+          "window_start": "2026-12-02T16:10:00Z",
+          "window_end": "2026-12-02T16:10:30Z",
+          "score": 0.008333333333333456
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.downstream_latency_p95",
+          "entity": "media-worker",
+          "reason": "below_threshold",
+          "service": "media-worker",
+          "at": "2026-12-02T16:10:40Z",
+          "window_start": "2026-12-02T16:10:00Z",
+          "window_end": "2026-12-02T16:10:30Z",
+          "score": 0.0
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-12-04T04:18:43.036321Z"
+}

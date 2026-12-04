@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/maikhoabach/DATN/wt-frozen-final-test-v1/aiops-platform/training
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 21 items
+
+tests/test_detection_harness.py .                                        [  4%]
+tests/test_anomaly.py .                                                  [  9%]
+tests/test_graph.py .                                                    [ 14%]
+tests/test_rca_harness.py .                                              [ 19%]
+tests/test_detection_harness.py .                                        [ 23%]
+tests/test_baseline_leakage.py ................                          [100%]
+
+============================== 21 passed in 2.34s ==============================

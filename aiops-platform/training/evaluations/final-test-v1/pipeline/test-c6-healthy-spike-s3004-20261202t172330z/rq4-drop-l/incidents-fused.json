@@ -1,0 +1,231 @@
+{
+  "schema": "incident-record.v1",
+  "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+  "detector": "fused",
+  "detector_config_version": "detector-e1.v1",
+  "incident_config_version": "incident-e1.v1",
+  "window_seconds": 30,
+  "persistence_windows": 4,
+  "step_seconds": 15,
+  "threshold": 1.769109848484799,
+  "available_after_s": 10.0,
+  "incident_config": {
+    "incident_config_version": "incident-e1.v1",
+    "persistence_windows": 4,
+    "recovery_windows": 3,
+    "merge_gap_seconds": 300.0,
+    "correlation_window_seconds": 300.0,
+    "max_chain_gap_seconds": 120.0
+  },
+  "lineage": {
+    "anomalies_sha256": "255fcae0ad833d53d8847c383686f506459ff90668f8e5b0698dce8eb0d992b1",
+    "anomalies_manifest_sha256": "bfb630c3cc200e60034b62fbde1d9bab7e462f00d00eb713f2726a04fa8a493d",
+    "incident_config_file_sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "incident_config_sha256": "94f522cd34980ca21af3a003b26a5d4acb9e48c8db96ca9229334d213d61731c",
+    "detector_config_sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "model_sha256": null,
+    "threshold": 1.769109848484799,
+    "features_manifest_sha256": "d7fbffe9d8d6dc40289b9ed615b9011d83ceae25b5d3179912ff78b6f3e69178",
+    "feature_config_version": "feature.v1",
+    "noise_filter_version": "noise.v1",
+    "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "baseline_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "model_fit_runs": null
+  },
+  "counts": {
+    "incidents": 1,
+    "episodes": 3,
+    "windows": 2123
+  },
+  "incidents": [
+    {
+      "incident_id": "inc-e15ae0ade8b09a99",
+      "detected_at": "2026-12-02T17:51:55Z",
+      "estimated_start_time": "2026-12-02T17:50:45Z",
+      "resolved_at": "2026-12-02T17:57:10Z",
+      "open_at_run_end": false,
+      "duration_s": 315.0,
+      "affected_services": [
+        "course",
+        "gateway",
+        "identity"
+      ],
+      "first_symptom": {
+        "service": "course",
+        "signal": "edge.duration_p95",
+        "entity": "course|course-identity-token",
+        "evidence_key": "edge.duration_p95@course|course-identity-token",
+        "window_start": "2026-12-02T17:50:30Z",
+        "window_end": "2026-12-02T17:51:00Z",
+        "score": 241.76457956600362,
+        "reason": "threshold"
+      },
+      "trigger_reason": "4 cửa sổ vượt liên tiếp ở course (threshold: edge.duration_p95@course|course-identity-token)",
+      "peak_score": 529.5540928587632,
+      "peak_score_infinite": false,
+      "episodes": [
+        {
+          "service": "course",
+          "evidence_key": "edge.duration_p95@course|course-identity-token",
+          "opened_at": "2026-12-02T17:51:55Z",
+          "estimated_start_time": "2026-12-02T17:50:45Z",
+          "resolved_at": "2026-12-02T17:56:10Z"
+        },
+        {
+          "service": "gateway",
+          "evidence_key": "edge.duration_p95@gateway|gateway-course",
+          "opened_at": "2026-12-02T17:51:55Z",
+          "estimated_start_time": "2026-12-02T17:50:45Z",
+          "resolved_at": "2026-12-02T17:57:10Z"
+        },
+        {
+          "service": "identity",
+          "evidence_key": "telemetry_silent@identity",
+          "opened_at": "2026-12-02T17:52:10Z",
+          "estimated_start_time": "2026-12-02T17:51:00Z",
+          "resolved_at": "2026-12-02T17:57:10Z"
+        }
+      ],
+      "timeline": [
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "course|course-identity-token",
+          "reason": "threshold",
+          "service": "course",
+          "at": "2026-12-02T17:51:10Z",
+          "window_start": "2026-12-02T17:50:30Z",
+          "window_end": "2026-12-02T17:51:00Z",
+          "score": 241.76457956600362
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-identity",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T17:51:10Z",
+          "window_start": "2026-12-02T17:50:30Z",
+          "window_end": "2026-12-02T17:51:00Z",
+          "score": 469.3995576020224
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": null,
+          "entity": null,
+          "reason": "telemetry_silent",
+          "service": "identity",
+          "at": "2026-12-02T17:51:25Z",
+          "window_start": "2026-12-02T17:50:45Z",
+          "window_end": "2026-12-02T17:51:15Z",
+          "score": null
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "course|course-identity-token",
+          "reason": "threshold",
+          "service": "course",
+          "at": "2026-12-02T17:51:55Z",
+          "window_start": "2026-12-02T17:51:15Z",
+          "window_end": "2026-12-02T17:51:45Z",
+          "score": 228.81249999999994
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-identity",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T17:51:55Z",
+          "window_start": "2026-12-02T17:51:15Z",
+          "window_end": "2026-12-02T17:51:45Z",
+          "score": 521.3650388503954
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.latency_p95",
+          "entity": "course",
+          "reason": "below_threshold",
+          "service": "course",
+          "at": "2026-12-02T17:52:10Z",
+          "window_start": "2026-12-02T17:51:30Z",
+          "window_end": "2026-12-02T17:52:00Z",
+          "score": 0.1256116071428573
+        },
+        {
+          "state": "OPEN",
+          "signal": null,
+          "entity": null,
+          "reason": "telemetry_silent",
+          "service": "identity",
+          "at": "2026-12-02T17:52:10Z",
+          "window_start": "2026-12-02T17:51:30Z",
+          "window_end": "2026-12-02T17:52:00Z",
+          "score": null
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.error_rate",
+          "entity": "course",
+          "reason": "below_threshold",
+          "service": "course",
+          "at": "2026-12-02T17:56:10Z",
+          "window_start": "2026-12-02T17:55:30Z",
+          "window_end": "2026-12-02T17:56:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T17:56:40Z",
+          "window_start": "2026-12-02T17:56:00Z",
+          "window_end": "2026-12-02T17:56:30Z",
+          "score": 0.19162262156448248
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "identity",
+          "reason": "below_threshold",
+          "service": "identity",
+          "at": "2026-12-02T17:56:40Z",
+          "window_start": "2026-12-02T17:56:00Z",
+          "window_end": "2026-12-02T17:56:30Z",
+          "score": 0.022341079059829023
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T17:57:10Z",
+          "window_start": "2026-12-02T17:56:30Z",
+          "window_end": "2026-12-02T17:57:00Z",
+          "score": 0.12603187042842176
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.error_rate",
+          "entity": "identity",
+          "reason": "below_threshold",
+          "service": "identity",
+          "at": "2026-12-02T17:57:10Z",
+          "window_start": "2026-12-02T17:56:30Z",
+          "window_end": "2026-12-02T17:57:00Z",
+          "score": 0.0
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-12-04T04:32:28.852576Z"
+}

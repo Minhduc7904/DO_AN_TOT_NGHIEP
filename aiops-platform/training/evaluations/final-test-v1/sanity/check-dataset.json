@@ -1,0 +1,428 @@
+{
+  "dataset_id": "dataset-v1",
+  "slots": 32,
+  "slots_with_run": 32,
+  "errors": [],
+  "warnings": [],
+  "pending": [],
+  "eligibility": [
+    {
+      "slot_id": "train-healthy-normal-mixed-1",
+      "run_id": "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9923784674539962,
+      "accepted": [
+        "truncated_modality:traces"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "train-healthy-normal-mixed-2",
+      "run_id": "train-healthy-normal-mixed-s1002-20261123t113109z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9910451842231185,
+      "accepted": [
+        "truncated_modality:traces"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "train-healthy-healthy-spike-1",
+      "run_id": "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9952678107124285,
+      "accepted": [
+        "truncated_modality:traces"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "train-healthy-healthy-spike-2",
+      "run_id": "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9957035725445266,
+      "accepted": [
+        "truncated_modality:traces"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "validation-healthy-normal-mixed-1",
+      "run_id": "validation-healthy-normal-mixed-s2002-20261123t091816z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9913606911447084,
+      "accepted": [
+        "truncated_modality:traces",
+        "duplicates"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "validation-healthy-healthy-spike-1",
+      "run_id": "validation-healthy-healthy-spike-s2003-20261123t123352z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "sampled",
+      "retention": 0.5249481613690649,
+      "coverage": 0.9953756923398475,
+      "accepted": [
+        "truncated_modality:traces (mẫu do ngân sách, giữ 52.5%)"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "validation-c2-normal-mixed-r1",
+      "run_id": "validation-c2-normal-mixed-s2001-20261123t182901z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9893895125326773,
+      "accepted": [
+        "truncated_modality:traces"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "validation-c3-normal-mixed-r1",
+      "run_id": "validation-c3-normal-mixed-s2001-20261123t193231z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9892654500843429,
+      "accepted": [
+        "truncated_modality:traces"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "validation-c4-normal-mixed-r1",
+      "run_id": "validation-c4-normal-mixed-s2001-20261123t203506z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.990133353888846,
+      "accepted": [
+        "truncated_modality:traces"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "validation-c6-normal-mixed-r1",
+      "run_id": "validation-c6-normal-mixed-s2001-20261123t213759z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.991698706745893,
+      "accepted": [
+        "truncated_modality:traces",
+        "telemetry_silent:identity"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c2-normal-mixed-r2",
+      "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9910727570302038,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c3-normal-mixed-r2",
+      "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9918633034987795,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c4-normal-mixed-r2",
+      "run_id": "test-c4-normal-mixed-s3001-20261202t205807z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9914950760966875,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c6-normal-mixed-r2",
+      "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9909443725743855,
+      "accepted": [
+        "telemetry_silent:identity"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c2-normal-mixed-r3",
+      "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.991120728249515,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c3-normal-mixed-r3",
+      "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9905884096635542,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c4-normal-mixed-r3",
+      "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.991252990430622,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c6-normal-mixed-r3",
+      "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9906912442396313,
+      "accepted": [
+        "telemetry_silent:identity"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c2-normal-mixed-r4",
+      "run_id": "test-c2-normal-mixed-s3003-20261203t033850z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9932452716901832,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c3-normal-mixed-r4",
+      "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9925205684367988,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c4-normal-mixed-r4",
+      "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9929450615430802,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c6-normal-mixed-r4",
+      "run_id": "test-c6-normal-mixed-s3003-20261203t065726z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9920326107096535,
+      "accepted": [
+        "telemetry_silent:identity"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c2-healthy-spike-r5",
+      "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9975319168031591,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c3-healthy-spike-r5",
+      "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9966452080877686,
+      "accepted": [
+        "duplicates"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c4-healthy-spike-r5",
+      "run_id": "test-c4-healthy-spike-s3004-20261202t153210z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.997003745318352,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-c6-healthy-spike-r5",
+      "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9969658867264378,
+      "accepted": [
+        "telemetry_silent:identity"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-healthy-normal-mixed-1",
+      "run_id": "test-healthy-normal-mixed-s3005-20261203t075830z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9933864422065234,
+      "accepted": [
+        "duplicates"
+      ],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-healthy-normal-mixed-2",
+      "run_id": "test-healthy-normal-mixed-s3007-20261203t090225z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9905660377358491,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-healthy-normal-mixed-3",
+      "run_id": "test-healthy-normal-mixed-s3008-20261203t101026z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9926640671469169,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-healthy-healthy-spike-1",
+      "run_id": "test-healthy-healthy-spike-s3006-20261203t111804z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9974273745560513,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-healthy-healthy-spike-2",
+      "run_id": "test-healthy-healthy-spike-s3009-20261203t131143z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9965804610716065,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    },
+    {
+      "slot_id": "test-healthy-healthy-spike-3",
+      "run_id": "test-healthy-healthy-spike-s3010-20261203t150051z",
+      "version": "eligibility.v1",
+      "eligible": true,
+      "trace_variants": "full",
+      "retention": 1,
+      "coverage": 0.9967478565418116,
+      "accepted": [],
+      "trace_exclusions": [],
+      "violations": []
+    }
+  ]
+}

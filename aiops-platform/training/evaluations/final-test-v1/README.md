@@ -1,0 +1,15 @@
+# Final test v1: artifact phân tích
+
+Output của thủ tục phân tích đã đăng ký trước ([final-test-preregistration-v1](../../../../docs/processed/architecture/final-test-preregistration-v1.md) mục 1.3), chạy bằng `experiments/freeze/final-analysis.sh` trên checkout của merge commit freeze `599f9a0` (task-06 tuần 19). Sanity check ở [final-test-sanity-check-v1](../../../../docs/processed/architecture/final-test-sanity-check-v1.md). Đây là đường dẫn được phép sau freeze; `freeze.mjs check` đối chiếu `lineage.analysis_code_commit` của mọi JSON có lineage ở đây.
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `campaign/` | Bằng chứng campaign test (task-05; [README](campaign/README.md)) |
+| `e1/` | `evaluate-detection` của 4 detector (`fused`, `static`, `robust_z`, `iforest`) trên 22 run test |
+| `rca/<điều kiện>/` | `detection.json` (fused, tập run RCA 16 fault run) và `evaluate-rca` của 8 phương pháp; điều kiện `rq4-full` và 6 biến thể E3. `rca/e5-*/`: E5 (4 ablation, engine trên incident robust z) |
+| `compare/` | `compare-rca` (E2: `e2-main`, `e2-descriptive`), `compare-variants` (E3 theo phương pháp, E5), `compare-family` (E3), `e4-engine.json`. Không ghi commit: kiểm lại bằng cách chạy lại lệnh `compare-*` tại commit freeze (đã làm, trùng output) |
+| `pipeline/<run>/<điều kiện>/` | `pipeline-manifest.json` của `analyze` và incident của các detector. `pipeline/predictions-sha256.json`: sha256 của mọi file prediction trong thư mục làm việc (ngoài Git) |
+| `sanity/` | `sanity_check.py` và output `sanity-check.json`; `check-dataset.json`, `rca-runs.txt` (tập run RCA), `check-leakage.json`, `leakage-tests.txt`, `freeze-check.json` (worktree freeze sau khi có output), `realism/` (độ thực từng run) |
+| `analysis/` | Script đã dùng (`setup.sh`, `driver.sh`, `driver-rerun-run1.sh`, `realism.sh`), `test-run-ids.txt` và log; `attempt1/`: log của lần chạy đầu bị chồng tiến trình ([sanity check](../../../../docs/processed/architecture/final-test-sanity-check-v1.md) mục 1) |
+
+Kết quả E1–E5 được đọc và viết thành bảng ở tuần 20, không viết ở đây. Thời gian chạy trong artifact (`T_engine_seconds` của `compare/e4-engine.json`, `timings.jsonl`) đo lúc máy đang bận, không dùng cho RQ5/E4; benchmark runtime chạy lại trên máy rảnh ở tuần 20.

@@ -1,0 +1,179 @@
+{
+  "schema": "incident-record.v1",
+  "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+  "detector": "fused",
+  "detector_config_version": "detector-e1.v1",
+  "incident_config_version": "incident-e1.v1",
+  "window_seconds": 30,
+  "persistence_windows": 4,
+  "step_seconds": 15,
+  "threshold": 1.769109848484799,
+  "available_after_s": 10.0,
+  "incident_config": {
+    "incident_config_version": "incident-e1.v1",
+    "persistence_windows": 4,
+    "recovery_windows": 3,
+    "merge_gap_seconds": 300.0,
+    "correlation_window_seconds": 300.0,
+    "max_chain_gap_seconds": 120.0
+  },
+  "lineage": {
+    "anomalies_sha256": "661e2f49c157dfce268d2c5a5102ba1c9e8793fe4339e8c396a810eb8e4d2e36",
+    "anomalies_manifest_sha256": "de445ebc250e2db6ba5feae5cc66fa241d6cbe1270bd38c07f95542386c485d3",
+    "incident_config_file_sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "incident_config_sha256": "94f522cd34980ca21af3a003b26a5d4acb9e48c8db96ca9229334d213d61731c",
+    "detector_config_sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "model_sha256": null,
+    "threshold": 1.769109848484799,
+    "features_manifest_sha256": "ae6cc0c2973e792af0245df2a85fcc8731e28fddcb88e5a35b788efbb5697209",
+    "feature_config_version": "feature.v1",
+    "noise_filter_version": "noise.v1",
+    "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "baseline_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "model_fit_runs": null
+  },
+  "counts": {
+    "incidents": 1,
+    "episodes": 2,
+    "windows": 2112
+  },
+  "incidents": [
+    {
+      "incident_id": "inc-1db6987f07e74c9a",
+      "detected_at": "2026-12-02T22:21:10Z",
+      "estimated_start_time": "2026-12-02T22:20:00Z",
+      "resolved_at": "2026-12-02T22:26:40Z",
+      "open_at_run_end": false,
+      "duration_s": 330.0,
+      "affected_services": [
+        "gateway",
+        "identity"
+      ],
+      "first_symptom": {
+        "service": "gateway",
+        "signal": "edge.duration_p95",
+        "entity": "gateway|gateway-course",
+        "evidence_key": "edge.duration_p95@gateway|gateway-course",
+        "window_start": "2026-12-02T22:19:45Z",
+        "window_end": "2026-12-02T22:20:15Z",
+        "score": 8.819281226903177,
+        "reason": "threshold"
+      },
+      "trigger_reason": "4 cửa sổ vượt liên tiếp ở gateway (threshold: edge.duration_p95@gateway|gateway-course)",
+      "peak_score": 426.68939393939394,
+      "peak_score_infinite": false,
+      "episodes": [
+        {
+          "service": "gateway",
+          "evidence_key": "edge.duration_p95@gateway|gateway-course",
+          "opened_at": "2026-12-02T22:21:10Z",
+          "estimated_start_time": "2026-12-02T22:20:00Z",
+          "resolved_at": "2026-12-02T22:26:25Z"
+        },
+        {
+          "service": "identity",
+          "evidence_key": "telemetry_silent@identity",
+          "opened_at": "2026-12-02T22:21:40Z",
+          "estimated_start_time": "2026-12-02T22:20:30Z",
+          "resolved_at": "2026-12-02T22:26:40Z"
+        }
+      ],
+      "timeline": [
+        {
+          "state": "SUSPECTED",
+          "signal": "service.log_error_rate",
+          "entity": "gateway",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T22:20:25Z",
+          "window_start": "2026-12-02T22:19:45Z",
+          "window_end": "2026-12-02T22:20:15Z",
+          "score": 8.819281226903177
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": null,
+          "entity": null,
+          "reason": "telemetry_silent",
+          "service": "identity",
+          "at": "2026-12-02T22:20:55Z",
+          "window_start": "2026-12-02T22:20:15Z",
+          "window_end": "2026-12-02T22:20:45Z",
+          "score": null
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-identity",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T22:21:10Z",
+          "window_start": "2026-12-02T22:20:30Z",
+          "window_end": "2026-12-02T22:21:00Z",
+          "score": 415.96632664483803
+        },
+        {
+          "state": "OPEN",
+          "signal": null,
+          "entity": null,
+          "reason": "telemetry_silent",
+          "service": "identity",
+          "at": "2026-12-02T22:21:40Z",
+          "window_start": "2026-12-02T22:21:00Z",
+          "window_end": "2026-12-02T22:21:30Z",
+          "score": null
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T22:25:55Z",
+          "window_start": "2026-12-02T22:25:15Z",
+          "window_end": "2026-12-02T22:25:45Z",
+          "score": 0.17070707070707125
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.downstream_latency_p95",
+          "entity": "identity",
+          "reason": "below_threshold",
+          "service": "identity",
+          "at": "2026-12-02T22:26:10Z",
+          "window_start": "2026-12-02T22:25:30Z",
+          "window_end": "2026-12-02T22:26:00Z",
+          "score": 0.03151011208576999
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T22:26:25Z",
+          "window_start": "2026-12-02T22:25:45Z",
+          "window_end": "2026-12-02T22:26:15Z",
+          "score": 0.13507905138339937
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.downstream_latency_p95",
+          "entity": "identity",
+          "reason": "below_threshold",
+          "service": "identity",
+          "at": "2026-12-02T22:26:40Z",
+          "window_start": "2026-12-02T22:26:00Z",
+          "window_end": "2026-12-02T22:26:30Z",
+          "score": 0.006400462962963029
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-12-04T02:54:22.448320Z"
+}

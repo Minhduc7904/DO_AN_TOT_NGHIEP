@@ -1,0 +1,179 @@
+{
+  "schema": "incident-record.v1",
+  "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+  "detector": "robust_z",
+  "detector_config_version": "detector-e1.v1",
+  "incident_config_version": "incident-e1.v1",
+  "window_seconds": 30,
+  "persistence_windows": 4,
+  "step_seconds": 15,
+  "threshold": 5.0,
+  "available_after_s": 10.0,
+  "incident_config": {
+    "incident_config_version": "incident-e1.v1",
+    "persistence_windows": 4,
+    "recovery_windows": 3,
+    "merge_gap_seconds": 300.0,
+    "correlation_window_seconds": 300.0,
+    "max_chain_gap_seconds": 120.0
+  },
+  "lineage": {
+    "anomalies_sha256": "a393eaa519985444d51860e3567ed14ee4127d8bd34df3025f6946e353270965",
+    "anomalies_manifest_sha256": "9be4b08ece9f970687f4def6a7da47c579cbbe389172830ea72dbf2eedfcc1ee",
+    "incident_config_file_sha256": "63b666a26e08620fd23cf7d91169c8d37fa3ba39babbd63137143509d278223a",
+    "incident_config_sha256": "94f522cd34980ca21af3a003b26a5d4acb9e48c8db96ca9229334d213d61731c",
+    "detector_config_sha256": "79a363b3042c991b787a358af235638ec9659947e9f6d05339bc7de47516691c",
+    "model_sha256": null,
+    "threshold": 5.0,
+    "features_manifest_sha256": "79a340a4d1af25a979d0781fe540dd48f4b7d98844053e72a9a57d62ed788c45",
+    "feature_config_version": "feature.v1",
+    "noise_filter_version": "noise.v1",
+    "baseline_sha256": "08ddaefb4c0e42068693c194f19cf89d38bd356427f1aac24edad216b90d8e5b",
+    "baseline_fit_runs": [
+      "train-healthy-healthy-spike-s1003-20261123t224223z",
+      "train-healthy-healthy-spike-s1004-20261124t002521z",
+      "train-healthy-normal-mixed-s1001-20261123t102740z",
+      "train-healthy-normal-mixed-s1002-20261123t113109z"
+    ],
+    "model_fit_runs": null
+  },
+  "counts": {
+    "incidents": 1,
+    "episodes": 2,
+    "windows": 2123
+  },
+  "incidents": [
+    {
+      "incident_id": "inc-11df18212415ad08",
+      "detected_at": "2026-12-02T12:10:55Z",
+      "estimated_start_time": "2026-12-02T12:09:45Z",
+      "resolved_at": "2026-12-02T12:21:10Z",
+      "open_at_run_end": false,
+      "duration_s": 615.0,
+      "affected_services": [
+        "course",
+        "gateway"
+      ],
+      "first_symptom": {
+        "service": "course",
+        "signal": "edge.duration_p95",
+        "entity": "course|course-postgres",
+        "evidence_key": "edge.duration_p95@course|course-postgres",
+        "window_start": "2026-12-02T12:09:30Z",
+        "window_end": "2026-12-02T12:10:00Z",
+        "score": 245.1502232142857,
+        "reason": "threshold"
+      },
+      "trigger_reason": "4 cửa sổ vượt liên tiếp ở course (threshold: edge.duration_p95@course|course-postgres)",
+      "peak_score": 1735.9999999999998,
+      "peak_score_infinite": false,
+      "episodes": [
+        {
+          "service": "course",
+          "evidence_key": "edge.duration_p95@course|course-postgres",
+          "opened_at": "2026-12-02T12:10:55Z",
+          "estimated_start_time": "2026-12-02T12:09:45Z",
+          "resolved_at": "2026-12-02T12:21:10Z"
+        },
+        {
+          "service": "gateway",
+          "evidence_key": "edge.duration_p95@gateway|gateway-course",
+          "opened_at": "2026-12-02T12:10:55Z",
+          "estimated_start_time": "2026-12-02T12:09:45Z",
+          "resolved_at": "2026-12-02T12:21:10Z"
+        }
+      ],
+      "timeline": [
+        {
+          "state": "SUSPECTED",
+          "signal": "service.latency_p95",
+          "entity": "course",
+          "reason": "threshold",
+          "service": "course",
+          "at": "2026-12-02T12:10:10Z",
+          "window_start": "2026-12-02T12:09:30Z",
+          "window_end": "2026-12-02T12:10:00Z",
+          "score": 245.1502232142857
+        },
+        {
+          "state": "SUSPECTED",
+          "signal": "edge.duration_p95",
+          "entity": "gateway|gateway-course",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T12:10:10Z",
+          "window_start": "2026-12-02T12:09:30Z",
+          "window_end": "2026-12-02T12:10:00Z",
+          "score": 243.2313520408163
+        },
+        {
+          "state": "OPEN",
+          "signal": "edge.duration_p95",
+          "entity": "course|course-postgres",
+          "reason": "threshold",
+          "service": "course",
+          "at": "2026-12-02T12:10:55Z",
+          "window_start": "2026-12-02T12:10:15Z",
+          "window_end": "2026-12-02T12:10:45Z",
+          "score": 999.325462962963
+        },
+        {
+          "state": "OPEN",
+          "signal": "service.log_error_rate",
+          "entity": "gateway",
+          "reason": "threshold",
+          "service": "gateway",
+          "at": "2026-12-02T12:10:55Z",
+          "window_start": "2026-12-02T12:10:15Z",
+          "window_end": "2026-12-02T12:10:45Z",
+          "score": 1350.6666666666665
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.error_rate",
+          "entity": "course",
+          "reason": "below_threshold",
+          "service": "course",
+          "at": "2026-12-02T12:20:40Z",
+          "window_start": "2026-12-02T12:20:00Z",
+          "window_end": "2026-12-02T12:20:30Z",
+          "score": 0.0
+        },
+        {
+          "state": "RECOVERING",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T12:20:40Z",
+          "window_start": "2026-12-02T12:20:00Z",
+          "window_end": "2026-12-02T12:20:30Z",
+          "score": 0.3565304948216358
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.error_rate",
+          "entity": "course",
+          "reason": "below_threshold",
+          "service": "course",
+          "at": "2026-12-02T12:21:10Z",
+          "window_start": "2026-12-02T12:20:30Z",
+          "window_end": "2026-12-02T12:21:00Z",
+          "score": 0.0
+        },
+        {
+          "state": "RESOLVED",
+          "signal": "service.latency_p95",
+          "entity": "gateway",
+          "reason": "below_threshold",
+          "service": "gateway",
+          "at": "2026-12-02T12:21:10Z",
+          "window_start": "2026-12-02T12:20:30Z",
+          "window_end": "2026-12-02T12:21:00Z",
+          "score": 0.20029325513196694
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-12-04T04:06:42.105998Z"
+}
