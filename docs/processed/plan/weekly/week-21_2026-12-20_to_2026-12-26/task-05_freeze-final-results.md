@@ -20,11 +20,14 @@
 Plan v0.4 tuần 21 kết thúc bằng "đóng băng kết quả", và tuần 22 (B) bắt đầu bằng "freeze figures/tables". Task này chốt một gói kết quả mà báo cáo đồ án chỉ được trích từ đó.
 
 - **Manifest `final-results-v1`** (JSON, kèm README), ghi sha256 của:
-  - evaluation artifact `final-test-v1/` (`e1/`, `rca/`, `compare/`, `pipeline/predictions-sha256.json`, `sanity/`);
+  - evaluation artifact `final-test-v1/`: `e1/`, `rca/`, `compare/` (kể cả `e3-remaining/`), `pipeline/` (incident record, `pipeline-manifest.json`, `predictions-sha256.json`), `sanity/`, `campaign/`, `analysis/`;
+  - dataset và ledger của campaign: `experiments/datasets/dataset-v1.json`, `ledger.jsonl`;
   - output renderer (`report/out/` bảng, hình, `index.json`);
   - số đo runtime (`runtime/raw/`, `runtime/summary/`);
-  - dữ liệu case study và error analysis (`case-study-c6/`, `error-analysis/out/`);
-  - tài liệu kết quả: 5 báo cáo tuần 20, 2 báo cáo error analysis, tài liệu findings.
+  - dữ liệu và output của case study và error analysis (`case-study-c6/files/`, `case-study-c6/out/`, `error-analysis/out/`);
+  - tài liệu kết quả: sanity check, 5 báo cáo tuần 20, 2 báo cáo error analysis, tài liệu findings.
+
+  Script (`report/`, `runtime/*.py`, `case-study-c6/*.py`, `error-analysis/*.py`) không vào gói vì chúng sinh output đã băm; lệnh kiểm chạy lại chúng để kiểm khớp. Mục nào ngoài danh sách trên mà báo cáo trích tới thì thêm vào gói hoặc ghi lý do loại trong README.
 
   Manifest ghi thêm commit `main` lúc đóng băng, commit freeze `599f9a0`, và các bản đăng ký, protocol mà kết quả dựa vào.
 - **Lệnh kiểm** (script trong `final-test-v1/`, chỉ thư viện chuẩn):
@@ -33,9 +36,9 @@ Plan v0.4 tuần 21 kết thúc bằng "đóng băng kết quả", và tuần 22
   - thoát khác 0 khi lệch.
 - **Luật sau đóng băng** (ghi trong README và overview):
   - số liệu trong báo cáo đồ án lấy từ gói;
-  - đổi file trong gói phải ra `final-results-v2` kèm lý do và danh sách file đổi;
-  - sửa câu chữ không đổi số trong tài liệu kết quả thì cập nhật sha256 trong cùng PR, ghi rõ là sửa trình bày.
-- **Tag Git** `final-results-v1` trên merge commit: chỉ tạo khi Bách đồng ý trong yêu cầu hiện tại, vì tag là thay đổi ra ngoài repo. Không có đồng ý thì manifest và commit là đủ.
+  - mọi thay đổi file trong gói, kể cả sửa câu chữ, ra manifest phiên bản mới (`final-results-v2`, ...) kèm changelog: file đổi, lý do, có đổi số hay không;
+  - sha256 của phiên bản cũ không bao giờ sửa tại chỗ.
+- **Tag Git** `final-results-v1` trên merge commit: tag là ref dùng chung đẩy lên remote, nên theo luật quyền Git write của `AGENTS.md` chỉ tạo khi Bách đồng ý rõ trong yêu cầu hiện tại. Không có đồng ý thì manifest và commit là đủ.
 
 ### Không thực hiện
 

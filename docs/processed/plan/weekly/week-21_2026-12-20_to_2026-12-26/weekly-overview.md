@@ -18,8 +18,8 @@
 | Mã task | Task | Người phụ trách | Collaborator | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | [task-01_build-error-analysis-replay](task-01_build-error-analysis-replay.md) | Script phát lại có đo: gọi hàm của engine và baseline từ code đã freeze cho một incident, kiểm thứ hạng và điểm trùng prediction đã freeze rồi mới ghi giá trị trung gian (triệu chứng, onset, đường giải thích, thành phần điểm, evidence ứng viên); test trên run C6 của case study | Bách | Không có | Cao | Đã giao |
-| [task-02_analyze-c3-errors](task-02_analyze-c3-errors.md) | Error analysis C3: vì sao engine và `base-manual-auto` xếp `ai` đầu còn bốn baseline điểm bất thường xếp `ai-worker`; vì sao tắt graph làm C3 trượt ở test (khác validation); các run C3 trượt ở `keep10`, `drop-t`; độ trễ phát hiện C3 dao động 149–454 s | Bách | Không có | Cao | Đã giao |
-| [task-03_analyze-c2-c4-c6-and-degradation-errors](task-03_analyze-c2-c4-c6-and-degradation-errors.md) | Error analysis C2, C4, C6 và các điều kiện suy giảm: `test-c4-normal-mixed-r2` không ra incident ở `keep10`, `drop-t`, `drop-l`; `rq4-drop-m` (detector 5/16, engine trượt 2 run C6); SimpleRCA và BARO trượt C6, đúng C4 2/4 và 1/4; kiểm phát hiện về P của C6 ở validation | Bách | Không có | Cao | Đã giao |
+| [task-02_analyze-c3-errors](task-02_analyze-c3-errors.md) | Error analysis C3: vì sao engine và `base-manual-auto` xếp `ai` đầu còn bốn baseline điểm bất thường xếp `ai-worker`; vì sao `e5-no-graph` và `e5-evidence-m` làm C3 trượt ở test (khác validation); các run C3 trượt khi bớt trace (`keep50`, `keep10`, `drop-t`); SimpleRCA và BARO ở C3; độ trễ phát hiện C3 dao động 149–454 s | Bách | Không có | Cao | Đã giao |
+| [task-03_analyze-c2-c4-c6-and-degradation-errors](task-03_analyze-c2-c4-c6-and-degradation-errors.md) | Error analysis C2, C4, C6 và các điều kiện suy giảm: `test-c4-normal-mixed-r2` không ra incident ở `keep10`, `drop-t`, `drop-l`; `rq4-drop-m` (detector 5/16, engine trượt 2 run C6); `base-manual-auto` trượt `test-c6-healthy-spike-r5` ở `drop-t`; SimpleRCA và BARO trượt C6, đúng C4 2/4 và 1/4; kiểm phát hiện về P của C6 ở validation | Bách | Không có | Cao | Đã giao |
 | [task-04_write-findings-limitations-and-gate-m5](task-04_write-findings-limitations-and-gate-m5.md) | Tài liệu findings và limitations của final test v1: câu trả lời RQ1–RQ6 và E1–E5, E8 ở một chỗ (đăng ký tách khỏi khám phá), danh sách giới hạn hợp nhất từ mọi báo cáo, kiểm Gate M5 | Bách | Không có | Cao | Đã giao |
 | [task-05_freeze-final-results](task-05_freeze-final-results.md) | Đóng băng gói kết quả final test v1: manifest sha256 của evaluation artifact, bảng, hình, số đo và tài liệu kết quả; lệnh kiểm; luật thay đổi sau đóng băng | Bách | Không có | Cao | Đã giao |
 
@@ -30,10 +30,11 @@
 - Phụ thuộc:
   - Đầu vào từ tuần 20 trên `main`: các báo cáo [phát hiện](../../../architecture/final-test-detection-report-v1.md), [RCA](../../../architecture/final-test-rca-report-v1.md), [robustness và ablation](../../../architecture/final-test-robustness-ablation-report-v1.md), [runtime](../../../architecture/final-test-runtime-report-v1.md), [case study C6](../../../architecture/final-test-case-study-c6-v1.md); renderer `final-test-v1/report/`, `runtime/`, `case-study-c6/`.
   - Prediction đầy đủ ở `~/DATN/final-analysis-v1/work` (ngoài Git; sha256 ở `final-test-v1/pipeline/predictions-sha256.json`) và worktree freeze `~/DATN/wt-frozen-final-test-v1` (detached `599f9a0`, môi trường `uv sync --frozen --group baro`). Task-01, task-02, task-03 cần cả hai.
-  - Kết thúc tuần 20 (card task-06 `Hoàn thành`, overview tuần 20, explanations-v2 phần tuần 20) làm trước hoặc cùng commit `docs(plan)` đầu nhánh task-01, như tuần 19 (PR #143).
+  - Kết thúc tuần 20 (card task-06 `Hoàn thành`, overview tuần 20, explanations-v2 phần tuần 20) làm ở PR riêng `docs/week-20/close-week-20` trước task-01, như tuần 19 (PR #143).
+  - Task-02 điểm 4 cần log tải của run test: `~/DATN/wt-frozen-final-test-v1/aiops-platform/experiments/runs/<run>/workload/`. Không ghi gì vào worktree freeze.
   - Task-02 và task-03 cần task-01 đã merge. Task-04 cần task-02 và task-03 đã merge. Task-05 làm cuối, sau khi task-04 merge.
 - Rủi ro:
-  - **Sửa sau khi đã xem kết quả:** error analysis không đổi engine, config, giả thuyết, phép kiểm hay tập run (bản đăng ký mục 6, 12). Lỗi cài đặt rõ ràng phát hiện khi phân tích thì ghi lại, xử lý theo bản đăng ký mục 12 và dừng báo cáo phần bị ảnh hưởng; không sửa ngầm.
+  - **Sửa sau khi đã xem kết quả:** error analysis không đổi engine, config, giả thuyết, phép kiểm hay tập run (bản đăng ký mục 6, 12). Lỗi cài đặt rõ ràng phát hiện khi phân tích thì ghi lại, báo Bách và dừng phần bị ảnh hưởng. Bản đăng ký mục 12 (bump version, chạy lại phần bị ảnh hưởng, `final-test-preregistration-v2`) là thay đổi phạm vi do Bách quyết và chặn task-05; không sửa ngầm.
   - **Giải thích dựng lại sai:** case study C6 cho thấy dựng lại giá trị trung gian từ luật và output dễ lệch (review phát hiện bảng cửa sổ lọc khác engine). Error analysis lấy giá trị trung gian từ chính code đã freeze (task-01), sau khi kiểm thứ hạng và điểm trùng prediction đã freeze.
   - **Suy rộng từ ít run:** mỗi case có 4 fault run, 12/16 run dùng cùng kế hoạch tải (công bố trước điểm 14); error analysis mô tả cơ chế trên đúng các run đó, không ước lượng tần suất.
   - **Đường dẫn được phép sau freeze:** như tuần 20, script mới đặt trong `aiops-platform/training/evaluations/final-test-v1/`; không sửa `aiops-platform/training/src`, `pyproject.toml`, `uv.lock`, `.github/`, `agent-resources/`. CI chạy `ruff check .` và `ruff format --check .` trên cả `evaluations/`.
@@ -43,8 +44,14 @@
   - **Phát lại có đo thay cho dựng lại bằng tay.** Engine không ghi giá trị trung gian (a(u), onset, đường giải thích, điểm từng candidate trước chuẩn hóa) vào output. Task-01 viết script gọi hàm của engine và baseline từ worktree freeze trên đúng input đã freeze, kiểm `ranking` và điểm trùng prediction trong `~/DATN/final-analysis-v1/work` trước khi ghi giá trị trung gian. Đây là chạy lại code đã freeze để đọc, không phải đổi phép tính; output trung gian là phân tích khám phá.
   - **Error analysis là phân tích khám phá** (bản đăng ký mục 6): mọi kết luận có nhãn khám phá, không đổi câu trả lời của giả thuyết đăng ký. Mỗi cơ chế nêu bằng chứng (giá trị trung gian, cửa sổ, evidence) và chỗ chưa kiểm được.
   - **Theo case, chia hai task theo khối lượng:** C3 là nơi tập trung lần trượt và khác biệt với validation (bốn baseline, `e5-no-graph`, `keep10`, `drop-t`, độ trễ phát hiện), nên tách riêng; C2, C4, C6 và các điều kiện suy giảm còn lại gộp một task.
-  - **E6 (RCAEval RE2) không làm ở tuần 21.** Chạy engine trên RE2 cần adapter mới (dựng graph, feature, incident từ dữ liệu RE2) trong `aiops-platform/training/src`, ngoài đường dẫn được phép sau freeze, và Gate M5 yêu cầu kết quả đủ "mà không cần thêm tính năng mới". Bước tái lập BARO trên RE2-TT đã có (bản đăng ký mục 8); báo cáo ghi E6 là Target chưa làm. **Thêm case C1, C5, C7** cần campaign mới trên testbed, không làm. **Stretch mức 3 offline** không làm.
-  - **Gói kết quả đóng băng là nguồn duy nhất cho báo cáo tuần 22–23.** Sau task-05, số liệu trong báo cáo chỉ lấy từ gói đã đóng băng; đổi bất kỳ file nào trong gói phải ra phiên bản mới của manifest kèm lý do. Tag Git cho gói chỉ tạo khi Bách đồng ý trong yêu cầu hiện tại.
+  - **E6 (RCAEval RE2) không làm ở tuần 21.** Lý do:
+    - E6 là Target, và quyết định của Bách là "Target chọn lọc";
+    - chạy engine trên RE2 cần adapter và đường dữ liệu mới đáng kể (dựng graph, feature, incident từ dữ liệu RE2);
+    - Gate M5 không cần E6 (dòng M5 của plan v0.4 mục 4 ghi "E6 nếu kịp"); thời gian dành cho error analysis và báo cáo tuần 22–23.
+
+    Bước tái lập BARO trên RE2-TT đã có (bản đăng ký mục 8). Nếu sau này làm E6 thì theo đúng bản đăng ký mục 8: config đã freeze, không tune, báo mô tả. Báo cáo ghi E6 là Target chưa làm. **Thêm case C1, C5, C7** cần campaign mới trên testbed, không làm. **Stretch mức 3 offline** không làm.
+  - **Gói kết quả đóng băng là nguồn duy nhất cho báo cáo tuần 22–23.** Sau task-05, số liệu trong báo cáo chỉ lấy từ gói đã đóng băng; đổi bất kỳ file nào trong gói, kể cả câu chữ, phải ra phiên bản mới của manifest kèm changelog, không sửa sha256 của phiên bản cũ. Tag Git cho gói là ref đẩy lên remote, chỉ tạo khi Bách đồng ý rõ trong yêu cầu hiện tại.
+  - **Không thuộc tuần 21:** freeze code và config hệ thống, clean-machine setup, demo script và recording, tài liệu kiến trúc (tuần 22, phần A); chương phương pháp, thực nghiệm và kết quả của báo cáo đồ án, freeze figures/tables theo chương (tuần 22, phần B).
   - Giai đoạn tự bắt kịp: mọi task do Bách phụ trách, không collaborator; review bằng agent riêng, merge theo ngoại lệ Bách xác nhận (plan v0.4 mục 0.1, dòng "Nhân sự").
   - Tồn đọng mang từ tuần 15–20 (không thành task tuần này):
     - cơ chế Tempo nhận lát cuối với `start` = `end` chưa kiểm; cải tiến export để sau nghiên cứu;
@@ -56,7 +63,7 @@
 
 ## Thứ tự thực hiện đề xuất
 
-1. Kết thúc tuần 20 (card task-06, overview tuần 20, explanations-v2), rồi task-01.
+1. Kết thúc tuần 20 (PR riêng: card task-06, overview tuần 20, explanations-v2), rồi task-01.
 2. Task-02, rồi task-03 (cùng dùng script task-01; chạy tuần tự vì RAM).
 3. Task-04.
 4. Task-05.
@@ -71,4 +78,5 @@
 - [ ] Findings và limitations có một tài liệu; RQ1–RQ6, E1–E5, E8 có câu trả lời dẫn tới bảng hoặc hình; Gate M5 có kết luận.
 - [ ] Gói kết quả đóng băng có manifest sha256 và lệnh kiểm thoát 0 trên `main`.
 - [ ] `freeze.mjs check --allow-test-runs` không lỗi trên `main` sau mọi PR của tuần.
+- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có thì chuyển tuần sau.
 - [ ] Tồn đọng và việc chuyển sang tuần 22 (hợp nhất báo cáo, freeze hệ thống) đã được ghi rõ.

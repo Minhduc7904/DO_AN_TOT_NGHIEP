@@ -23,20 +23,25 @@ C3 là nơi tập trung các lần trượt và khác biệt so với validation
    - evidence và thành phần nào đưa `ai` lên hạng 1;
    - có đúng luật quy bằng chứng dependency về chủ sở hữu như ở validation không (công bố trước điểm 9);
    - có bằng chứng độc lập từ `ai` không.
-2. **Vì sao tắt graph (`e5-no-graph`) làm cả 4 run C3 trượt trên test,** trong khi ở validation engine đúng C3 nhờ E, không do graph ([báo cáo robustness và ablation](../../../architecture/final-test-robustness-ablation-report-v1.md) mục 4). Cần trả lời:
-   - P đóng góp bao nhiêu ở `rq4-full`;
-   - candidate nào lên hạng 1 khi P = 0;
+2. **Vì sao `e5-no-graph` và `e5-evidence-m` cùng làm cả 4 run C3 trượt trên test** (`ai` xuống hạng 2), trong khi ở validation engine đúng C3 nhờ E, không do graph ([báo cáo robustness và ablation](../../../architecture/final-test-robustness-ablation-report-v1.md) mục 4, 6). Cần trả lời:
+   - P và evidence trace, log đóng góp bao nhiêu ở `rq4-full`;
+   - candidate nào lên hạng 1 ở mỗi biến thể;
    - vì sao khác validation.
-3. **Các run C3 trượt ở `rq4-trace-keep10`** (engine trượt lần lặp 3–5) **và `rq4-drop-t`** (cả 4 run, cả engine lẫn `base-manual-auto`; báo cáo robustness mục 3.1, 3.4): thành phần hoặc evidence nào mất khi bớt trace.
+3. **Các run C3 trượt khi bớt trace** (báo cáo robustness mục 2, 3.3, 3.4), gồm các cặp bất đồng đứng sau câu trả lời RQ4:
+   - `rq4-trace-keep10`: engine trượt lần lặp 3–5 (hạng 2); `base-manual-auto` trượt cả 4 run (hạng 4), kể cả lần lặp 2 nơi engine đúng;
+   - `rq4-trace-keep50`: `base-manual-auto` trượt `test-c3-normal-mixed-r2` (hạng 4);
+   - `rq4-drop-t`: cả 4 run, cả engine lẫn `base-manual-auto`.
+
+   Trả lời: thành phần, evidence hay trace nào mất khi bớt trace, ở mỗi phương pháp.
 4. **Độ trễ phát hiện C3 dao động 149, 265, 434 s ở lần lặp 2–4** ([báo cáo phát hiện](../../../architecture/final-test-detection-report-v1.md) mục 3). Kiểm giả thuyết đã ghi: job AI đến muộn như ở validation. Dùng cửa sổ `fused`, ground truth và log tải; không cần script task-01 nếu chỉ đọc cửa sổ.
-5. **BARO đúng C3 ở 2/4 run** (lần lặp 2, 3), trong khi validation và demo đều trượt: điểm của BARO theo service ở các run đúng và sai. Mô tả, ưu tiên thấp hơn bốn điểm trên.
+5. **SimpleRCA và BARO ở C3** ([báo cáo RCA](../../../architecture/final-test-rca-report-v1.md) mục 2.3, bảng `rca-per-run`): SimpleRCA trượt lần lặp 2, 3, 5 (hạng 6, 7, 9); BARO đúng lần lặp 2, 3 (validation và demo đều trượt), trượt lần lặp 4, 5. Mô tả service được xếp trên `ai` và từ tín hiệu nào; ưu tiên thấp hơn bốn điểm trên.
 
 Mỗi điểm trả lời theo dạng:
 - cơ chế quan sát được, kèm giá trị trung gian, cửa sổ hoặc evidence dẫn chứng;
 - chỗ chưa kiểm được;
 - nhãn "phân tích khám phá".
 
-Phát hiện có dấu hiệu lỗi cài đặt thì ghi lại và xử lý theo bản đăng ký mục 12, không sửa ngầm.
+Phát hiện có dấu hiệu lỗi cài đặt thì ghi lại, báo Bách và dừng phần bị ảnh hưởng. Bản đăng ký mục 12 yêu cầu bump version, chạy lại phần bị ảnh hưởng và viết `final-test-preregistration-v2`; đó là thay đổi phạm vi do Bách quyết, và chặn task-05. Không sửa ngầm.
 
 ### Không thực hiện
 
@@ -49,7 +54,7 @@ Phát hiện có dấu hiệu lỗi cài đặt thì ghi lại và xử lý theo
 - Người hoặc phần việc cần phối hợp: không.
 - Rủi ro/giả định:
   - **Bốn run không đủ để ước lượng tần suất cơ chế;** báo cáo mô tả đúng các run này. Run C3 lần lặp 2–4 cùng kế hoạch tải (công bố trước điểm 14).
-  - **Giả thuyết job AI đến muộn cần log tải** (k6) của run. Nếu artifact không có trường cần, ghi là chưa kiểm được.
+  - **Giả thuyết job AI đến muộn cần log tải** của run: `~/DATN/wt-frozen-final-test-v1/aiops-platform/experiments/runs/<run>/workload/{k6-log.jsonl,actions.jsonl}`. Nếu không có trường cần, ghi là chưa kiểm được.
 
 ## Sản phẩm kỳ vọng
 

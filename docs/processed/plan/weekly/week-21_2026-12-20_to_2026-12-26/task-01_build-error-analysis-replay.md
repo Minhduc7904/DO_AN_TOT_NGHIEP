@@ -32,10 +32,16 @@ Case study C6 (task-06 tuần 20) cho thấy dựng lại các giá trị này b
   - **Chạy và đầu vào:**
     - chạy bằng môi trường của worktree freeze (`uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training`), import hàm của engine, baseline và `base-manual-auto` từ code tại `599f9a0`;
     - không sao chép hay sửa logic;
-    - đầu vào là thư mục `work/pipeline/<run>/<điều kiện>/` đã có, cùng config đã freeze, đúng như lệnh của thủ tục đã chạy.
-  - **Kiểm trùng trước khi ghi:** dựng lại `RcaIncidentResult` (hoặc thứ hạng và điểm) cho incident và so với file prediction trong `~/DATN/final-analysis-v1/work`, bằng cách so của `analysis/compare_rerun.py`. Lệch thì dừng, không ghi giá trị trung gian.
+    - đầu vào và đích so sánh là tham số, đúng như lệnh của `experiments/freeze/final-analysis.sh` đã chạy:
+      - điều kiện E3 và `rq4-full`: thư mục `work/pipeline/<run>/<điều kiện>/`, prediction trong `work/pipeline/<run>/<điều kiện>/results/`;
+      - E5: prediction trong `work/e5/<biến thể>/<run>/`, config `experiments/freeze/e5/rca-engine-<biến thể>-v1.json`; `e5-detector-robust-z` dùng incident và anomaly `robust_z`;
+      - cờ engine của thủ tục (`--weights=A=0.3,T=0.2,P=0.2,E=0.2,V=0.1 --max-path-length=2`) lấy từ `final-analysis.sh`, không gõ lại;
+      - run validation C6 (cho task-03 điểm 4): prediction `evaluations/rca-engine-validation-v1/predictions/rca-engine-r1/validation-c6-normal-mixed-s2001-20261123t213759z/inc-d881874e2e09efd1.json`, sinh tại `2459c5c`, không phải `599f9a0`. Nếu phát lại bằng code `599f9a0` không trùng prediction đó, ghi là không so được; không sinh lại anomaly của run validation bằng `prepare`.
+  - **Kiểm trùng trước khi ghi:** dựng lại `RcaIncidentResult` cho incident và so với file prediction đích. Phải trùng chính xác `verdict` và mọi phần tử `ranking[]` (candidate, `score`, `components`); các trường khác so bằng cách của `analysis/compare_rerun.py` (bỏ thời gian, sha256, `*_ref`, `*artifact_id`). Lệch thì dừng, không ghi giá trị trung gian.
+  - **Gọi hàm công khai, không tái dựng thứ tự:** dùng giá trị hàm đã trả về (`run_engine`, `window_rows`, `attribute`), hoặc bọc hàm (`unittest.mock.patch(..., wraps=...)`) để ghi đối số và kết quả; không gọi lại các hàm con theo thứ tự tự dựng.
+  - **Không ghi gì vào worktree freeze:** output chỉ nằm trong `error-analysis/out/` của nhánh task; JSON có `lineage.analysis_code_commit` phải ghi `599f9a0`.
   - **Ghi giá trị trung gian:** JSON cho mỗi (run, điều kiện, phương pháp, incident), gồm:
-    - `ComponentScores` của engine: `symptoms`, `onsets`, `explanations`, `edge_peaks`, `notes`;
+    - `ComponentScores` của engine: `symptoms`, `onsets`, `explanations`, `edge_peaks`, `notes` (đã có trong `EngineRun.scores` mà `run_engine` trả về);
     - cửa sổ trong `window_rows` và candidate nhận từng cửa sổ;
     - điểm từng candidate của các baseline điểm bất thường;
     - với `base-manual-auto`: trace đã chọn, nhánh lỗi/chậm, span kết luận.
@@ -62,7 +68,7 @@ Case study C6 (task-06 tuần 20) cho thấy dựng lại các giá trị này b
   - worktree freeze `~/DATN/wt-frozen-final-test-v1` và `~/DATN/final-analysis-v1/work` còn nguyên (kiểm bằng `runtime/check_index.py`).
 - Người hoặc phần việc cần phối hợp: không.
 - Rủi ro/giả định:
-  - Một số giá trị trung gian chỉ có trong biến cục bộ của hàm, không trả ra ngoài. Khi đó gọi hàm con công khai theo đúng thứ tự của hàm cha và kiểm kết quả cuối vẫn trùng. Nếu không làm được mà không sửa code, ghi giá trị đó là "không lấy được".
+  - Giá trị nào chỉ có trong biến cục bộ, không lấy được bằng giá trị trả về hay bọc hàm mà không sửa code, ghi là "không lấy được".
   - Script đặt trong `final-test-v1/` (đường dẫn được phép sau freeze) và phải qua `ruff` của CI.
 
 ## Sản phẩm kỳ vọng
@@ -76,6 +82,8 @@ Case study C6 (task-06 tuần 20) cho thấy dựng lại các giá trị này b
 
 - [ ] Script dừng khi thứ hạng hoặc điểm phát lại khác prediction đã freeze (test trên dữ liệu dựng tay chứng minh).
 - [ ] Phát lại run C6 case study trùng prediction ở `rq4-full`, `rq4-trace-keep10`, `rq4-drop-t` cho engine và `base-manual-auto`; giá trị trung gian được đối chiếu với mục 3.3 của case study, mọi chỗ khác nhau được ghi lại.
+- [ ] Phát lại một incident C3 trùng prediction ở `rq4-full`, `e5-no-graph`, `e5-evidence-m` (đường E5 chạy được).
+- [ ] Test chạy tay (CI chỉ chạy `tests/` của project): lệnh test ghi trong README, output dán vào PR.
 - [ ] Không file nào ngoài `final-test-v1/` thay đổi; `freeze.mjs check --allow-test-runs` không lỗi; `ruff check .` và `ruff format --check .` đạt.
 - [ ] README ghi lệnh, giới hạn (giá trị không lấy được) và cách kiểm trùng.
 

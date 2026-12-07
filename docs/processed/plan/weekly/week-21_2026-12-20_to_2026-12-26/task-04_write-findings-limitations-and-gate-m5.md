@@ -23,7 +23,7 @@ Kết quả final test v1 hiện nằm ở 5 báo cáo tuần 20 và 2 báo cáo
   - mỗi câu một đoạn ngắn, dẫn tới bảng hoặc hình đã sinh;
   - câu chữ đúng bản đăng ký mục 6 ("không đủ bằng chứng để kết luận khác biệt" khi p Holm ≥ 0,05; E1, E4, runtime chỉ mô tả);
   - tách rõ ba phần: **kết quả đăng ký**, **phân tích mô tả theo plan** (RQ5, RQ6, độ ổn định), **phân tích khám phá** (error analysis).
-- **Findings:** các cơ chế error analysis đã xác nhận, mỗi mục ghi mức bằng chứng (đo trực tiếp, phát lại, hay suy luận) và số run. Gồm phát hiện về P của C6 ở validation (task-03 điểm 4).
+- **Findings:** các cơ chế error analysis đã xác nhận, mỗi mục ghi mức bằng chứng (đo trực tiếp, phát lại, hay suy luận) và số run. Gồm phát hiện về P của C6 ở validation (task-03 điểm 5).
 - **Limitations hợp nhất:** gộp mục giới hạn của mọi báo cáo thành một danh sách không trùng, nhóm theo:
   - dữ liệu và workload: ngày log trùng dữ liệu phát triển, kế hoạch tải dùng chung, run không độc lập;
   - thiết kế đánh giá: 4 run mỗi case, engine phát triển trên cùng bốn case, validation nhỏ, export trace v1/v2;
@@ -31,9 +31,10 @@ Kết quả final test v1 hiện nằm ở 5 báo cáo tuần 20 và 2 báo cáo
   - đo lường: máy dùng chung, ranh giới I/O;
   - phạm vi: E6, C1, C5, C7 không làm.
 
-  Mỗi mục ghi nguồn (tài liệu và mục) và ảnh hưởng tới cách đọc kết quả.
+  Nguồn gồm cả [sanity check](../../../architecture/final-test-sanity-check-v1.md). Mỗi mục ghi nguồn (tài liệu và mục) và ảnh hưởng tới cách đọc kết quả.
 - **Kiểm Gate M5:** "Kết quả đủ trả lời RQ1–RQ6 và E1–E5, E8 mà không cần thêm tính năng mới". Ghi:
   - bảng từng RQ/E, có câu trả lời hay không, nguồn;
+  - đối chiếu cả dòng M5 của bảng mốc plan v0.4 mục 4 ("error analysis hoàn tất; E6 nếu kịp");
   - kết luận gate.
 
   Mục nào thiếu thì ghi và nêu cách xử lý (không thêm tính năng).
@@ -42,7 +43,9 @@ Kết quả final test v1 hiện nằm ở 5 báo cáo tuần 20 và 2 báo cáo
   - thời gian E4 đo lại trên máy rảnh;
   - sửa mô tả luật đo task-05;
   - tiêu chí RQ5 chốt sau E2;
-  - lệch so với card case study.
+  - lệch so với card case study;
+  - các sai lệch ở sanity check mục 1 (task-06 tuần 19 chạy E3/E5 dù card ghi không; lần chạy `attempt1` chồng tiến trình và đã mở log có kết quả hạng 1; đổi đường dẫn output);
+  - ngày log trùng dữ liệu phát triển, mà báo cáo phát hiện, RCA, robustness và sanity check mục 6 ghi là sai lệch phát hiện sau khi đã có output.
 
 ### Không thực hiện
 
@@ -67,7 +70,7 @@ Kết quả final test v1 hiện nằm ở 5 báo cáo tuần 20 và 2 báo cáo
 
 - [ ] RQ1–RQ6, E1–E5, E8 mỗi mục có câu trả lời dẫn tới bảng, hình hoặc mục báo cáo; câu chữ khớp bản đăng ký mục 6.
 - [ ] Ba phần (đăng ký, mô tả theo plan, khám phá) tách rõ; findings ghi mức bằng chứng và số run.
-- [ ] Danh sách limitations hợp nhất có nguồn từng mục và không bỏ sót mục giới hạn nào của các báo cáo nguồn (đối chiếu từng báo cáo).
+- [ ] Danh sách limitations hợp nhất có nguồn từng mục và không bỏ sót mục giới hạn nào của các báo cáo nguồn, kể cả sanity check (đối chiếu từng báo cáo).
 - [ ] Gate M5 có bảng kiểm và kết luận.
 - [ ] Bảng chép từ output script qua lệnh kiểm tương ứng; `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
 
