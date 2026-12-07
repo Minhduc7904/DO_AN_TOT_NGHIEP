@@ -1,0 +1,57 @@
+{
+  "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+  "slot_id": "test-c6-normal-mixed-r2",
+  "incident_id": "inc-1db6987f07e74c9a",
+  "files": {
+    "rq4-drop-t/base-manual-auto.json": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-t/results/base-manual-auto/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+      "sha256": "4a81a03fa5a9a372056b3546c532ff88af244bf6a79e8bb7a3933f9cbf5b698e",
+      "verified_against": "pipeline/predictions-sha256.json"
+    },
+    "rq4-drop-t/rca-engine.json": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-t/results/rca-engine/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+      "sha256": "a7a75207eac1f0d4b32a80c24940346315c4399d8367a785bf33f262b71d9a13",
+      "verified_against": "pipeline/predictions-sha256.json"
+    },
+    "rq4-full/base-manual-auto.json": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-full/results/base-manual-auto/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+      "sha256": "6ee8695fda3ce52ae53d5f550ec3ca583ce7923d297e6f5a43152cfcb3fe7b1c",
+      "verified_against": "pipeline/predictions-sha256.json"
+    },
+    "rq4-full/rca-engine-graph.json": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-full/results/rca-engine/graphs/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+      "sha256": "04ec2f6c5b9dd34971148c7b0f7bb41d735cb31531b7367f97038ae91afd5e80",
+      "verified_against": "pipeline/predictions-sha256.json"
+    },
+    "rq4-full/rca-engine.json": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-full/results/rca-engine/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+      "sha256": "d220b84a8abca2a360378a313135950b26a06fa2c05b49c5145cd453155d881c",
+      "verified_against": "pipeline/predictions-sha256.json"
+    },
+    "rq4-full/anomalies-fused.parquet": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-full/telemetry/features-w30/anomalies/anomalies-fused.parquet",
+      "sha256": "661e2f49c157dfce268d2c5a5102ba1c9e8793fe4339e8c396a810eb8e4d2e36",
+      "verified_against": "rca/rq4-full/rca-engine.json#model.inputs.anomalies_sha256"
+    },
+    "rq4-trace-keep10/base-manual-auto.json": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-trace-keep10/results/base-manual-auto/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+      "sha256": "965645ed02fd5893c9ed47bef238615202e5dd49dbdd270c03081da57536e315",
+      "verified_against": "pipeline/predictions-sha256.json"
+    },
+    "rq4-trace-keep10/rca-engine-graph.json": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-trace-keep10/results/rca-engine/graphs/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+      "sha256": "80f8714ed7acd113783cb77517d2f30f0a9b622f73ab462c0407b672399788b8",
+      "verified_against": "pipeline/predictions-sha256.json"
+    },
+    "rq4-trace-keep10/rca-engine.json": {
+      "source": "pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-trace-keep10/results/rca-engine/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+      "sha256": "8f0f73df5cebf52b903dd74ccf3ae0e6fcd99e8072f7a05302a6bfe1a2a19685",
+      "verified_against": "pipeline/predictions-sha256.json"
+    },
+    "ground-truth.json": {
+      "source": "runs/test-c6-normal-mixed-s3001-20261202t220113z/ground-truth.json",
+      "sha256": "3a41dacd43be4dbb35990ff445f576d2d8c81bbdbdeca8c45b6b41c6151b571d",
+      "verified_against": "rca/rq4-full/detection.json#lineage.run_ground_truth_ref"
+    }
+  }
+}

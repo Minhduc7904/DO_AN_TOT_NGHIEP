@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="452" font-family="sans-serif" font-size="12">
+<rect width="900" height="452" fill="white"/>
+<text x="210" y="24" font-size="14" font-weight="bold">C6 test-c6-normal-mixed-r2: fault, phát hiện và cửa sổ evidence (UTC)</text>
+<text x="200" y="76" text-anchor="end">Fault (ground truth)</text>
+<rect x="383.7" y="64" width="341.4" height="16" fill="#c0392b" fill-opacity="0.75"/>
+<text x="383.7" y="94" fill="#333">container pause identity, 300 s</text>
+<text x="200" y="122" text-anchor="end">Cửa sổ fused đầu tiên</text>
+<rect x="363.6" y="110" width="34.1" height="16" fill="#8a8f98" fill-opacity="0.75"/>
+<text x="363.6" y="140" fill="#333">edge.duration_p95@gateway|gateway-course</text>
+<text x="200" y="168" text-anchor="end">Episode gateway</text>
+<rect x="380.7" y="156" width="438.1" height="16" fill="#2c6fbb" fill-opacity="0.75"/>
+<text x="380.7" y="186" fill="#333">edge.duration_p95@gateway|gateway-course</text>
+<text x="200" y="214" text-anchor="end">Episode identity</text>
+<rect x="414.8" y="202" width="421.0" height="16" fill="#2c6fbb" fill-opacity="0.75"/>
+<text x="414.8" y="232" fill="#333">telemetry_silent@identity</text>
+<text x="200" y="260" text-anchor="end">Incident (fused)</text>
+<rect x="380.7" y="248" width="455.2" height="16" fill="#2c6fbb" fill-opacity="0.75"/>
+<text x="380.7" y="278" fill="#333">estimated_start → resolved</text>
+<line x1="460.3" x2="460.3" y1="244" y2="268" stroke="#2c6fbb" stroke-width="3"/>
+<text x="465.3" y="260" fill="#333">detected_at 22:21:10</text>
+<text x="200" y="306" text-anchor="end">Cửa sổ phân tích của engine</text>
+<rect x="312.4" y="294" width="147.9" height="16" fill="#3c8d5a" fill-opacity="0.75"/>
+<text x="312.4" y="324" fill="#333">evidence, A, T, E, V</text>
+<text x="200" y="352" text-anchor="end">identity im lặng</text>
+<line x1="397.8" x2="397.8" y1="336" y2="360" stroke="#c0392b" stroke-width="3"/>
+<text x="402.8" y="352" fill="#333">telemetry_silent 22:20:15</text>
+<line x1="210" x2="870" y1="392" y2="392" stroke="#333"/>
+<line x1="244.1" x2="244.1" y1="392" y2="397" stroke="#333"/>
+<text x="244.1" y="410" text-anchor="middle">22:18</text>
+<line x1="312.4" x2="312.4" y1="392" y2="397" stroke="#333"/>
+<text x="312.4" y="410" text-anchor="middle">22:19</text>
+<line x1="380.7" x2="380.7" y1="392" y2="397" stroke="#333"/>
+<text x="380.7" y="410" text-anchor="middle">22:20</text>
+<line x1="449.0" x2="449.0" y1="392" y2="397" stroke="#333"/>
+<text x="449.0" y="410" text-anchor="middle">22:21</text>
+<line x1="517.2" x2="517.2" y1="392" y2="397" stroke="#333"/>
+<text x="517.2" y="410" text-anchor="middle">22:22</text>
+<line x1="585.5" x2="585.5" y1="392" y2="397" stroke="#333"/>
+<text x="585.5" y="410" text-anchor="middle">22:23</text>
+<line x1="653.8" x2="653.8" y1="392" y2="397" stroke="#333"/>
+<text x="653.8" y="410" text-anchor="middle">22:24</text>
+<line x1="722.1" x2="722.1" y1="392" y2="397" stroke="#333"/>
+<text x="722.1" y="410" text-anchor="middle">22:25</text>
+<line x1="790.3" x2="790.3" y1="392" y2="397" stroke="#333"/>
+<text x="790.3" y="410" text-anchor="middle">22:26</text>
+<line x1="858.6" x2="858.6" y1="392" y2="397" stroke="#333"/>
+<text x="858.6" y="410" text-anchor="middle">22:27</text>
+<text x="210" y="432" fill="#8a8f98">Graph dựng từ span trong 22:11:10–22:21:10 (600 s trước detected_at); phần đầu nằm trước khung hình.</text>
+</svg>

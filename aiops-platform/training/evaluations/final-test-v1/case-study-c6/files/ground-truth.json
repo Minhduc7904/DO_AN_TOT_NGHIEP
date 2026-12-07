@@ -1,0 +1,195 @@
+{
+  "ground_truth_schema_version": "ground-truth.v1",
+  "scenario_id": "C6",
+  "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+  "repeat_index": 2,
+  "run_start": "2026-12-02T22:02:02.562Z",
+  "run_end": "2026-12-02T22:50:51.727Z",
+  "workload_profile": "moodle-normal-mixed-k4-test-v1",
+  "workload_seed": 3001,
+  "workload_parameters": {
+    "scenario": "profile",
+    "phase": "normal",
+    "sessions_planned": {
+      "students": 1151
+    },
+    "course_map": {
+      "A": "5eed0010-0000-4000-8000-000000000001",
+      "B": "5eed0010-0000-4000-8000-000000000002",
+      "C": "5eed0010-0000-4000-8000-000000000003",
+      "D": "5eed0010-0000-4000-8000-000000000004"
+    }
+  },
+  "workload_start": "2026-12-02T22:02:02.562Z",
+  "workload_end": "2026-12-02T22:50:51.727Z",
+  "fault_id": "FG",
+  "fault_type": "dependency_unavailable",
+  "fault_target": "identity",
+  "fault_target_kind": "service",
+  "fault_intensity": "container pause identity",
+  "fault_parameters": {
+    "case_id": "C6",
+    "injector": "docker",
+    "activate": [
+      [
+        "container",
+        "pause",
+        "identity"
+      ]
+    ],
+    "deactivate": [
+      [
+        "container",
+        "unpause",
+        "identity"
+      ]
+    ],
+    "fault_duration_s": 300,
+    "alignment": null,
+    "requires": [
+      {
+        "container": "aiops-lms-identity-1",
+        "name": "IDENTITY_SERVICE_TOKEN_TTL_SECONDS",
+        "expected": "60",
+        "actual": "60"
+      }
+    ],
+    "IDENTITY_SERVICE_TOKEN_TTL_SECONDS": 60,
+    "manifest_version": "2.0.0"
+  },
+  "fault_start": "2026-12-02T22:20:02.612Z",
+  "fault_end": "2026-12-02T22:25:02.618Z",
+  "root_cause_service": "identity",
+  "root_cause_component": "identity",
+  "expected_symptom": "Đăng nhập lỗi ngay; sau khoảng yên lặng (TTL token dịch vụ) mọi route qua gateway lỗi 504 dù service đích khỏe; identity im lặng.",
+  "expected_propagation_path": [
+    "identity",
+    "gateway-identity-token",
+    "gateway",
+    "<worker>-identity-token"
+  ],
+  "expected_evidence": [
+    {
+      "entity_type": "dependency",
+      "entity_id": "gateway-identity-token",
+      "modality": "metrics",
+      "signal": "lms_dependency_error_count_total{dependency_identity=gateway-identity-token}",
+      "expectation": "tăng sau khoảng yên lặng",
+      "required": true
+    },
+    {
+      "entity_type": "dependency",
+      "entity_id": "gateway-identity-token",
+      "modality": "traces",
+      "signal": "span CLIENT lỗi gateway-identity-token POST /internal/v1/auth/service-token",
+      "expectation": "trace lỗi không có span của service đích",
+      "required": true
+    },
+    {
+      "entity_type": "service",
+      "entity_id": "identity",
+      "modality": "metrics",
+      "signal": "process_cpu_time_seconds_total{service_name=identity}",
+      "expectation": "ngừng tăng → telemetry_silent (giá trị cuối vẫn còn ~5 phút)",
+      "required": true
+    },
+    {
+      "entity_type": "dependency",
+      "entity_id": "gateway-identity-token",
+      "modality": "logs",
+      "signal": "dependency.failure",
+      "expectation": "span_id khớp span CLIENT lỗi",
+      "required": false
+    }
+  ],
+  "expected_symptom_services": [
+    "gateway"
+  ],
+  "expected_symptom_lag": {
+    "min_seconds": 0,
+    "max_seconds": 90,
+    "basis": "IDENTITY_SERVICE_TOKEN_TTL_SECONDS"
+  },
+  "activation_result": "succeeded",
+  "activation_details": {
+    "ts": "2026-12-02T22:20:02.612Z",
+    "event": "fault.activate",
+    "case_id": "C6",
+    "drift_ms": 1,
+    "phase": "activate",
+    "ok": true,
+    "steps": [
+      {
+        "argv": [
+          "container",
+          "pause",
+          "identity"
+        ],
+        "ok": true,
+        "result": {
+          "container": "aiops-lms-identity-1",
+          "state": "paused"
+        }
+      }
+    ]
+  },
+  "deactivation_result": "succeeded",
+  "deactivation_details": {
+    "ts": "2026-12-02T22:25:02.618Z",
+    "event": "fault.deactivate",
+    "case_id": "C6",
+    "reason": "scheduled",
+    "drift_ms": 1,
+    "phase": "deactivate",
+    "ok": true,
+    "steps": [
+      {
+        "argv": [
+          "container",
+          "unpause",
+          "identity"
+        ],
+        "ok": true,
+        "result": {
+          "container": "aiops-lms-identity-1",
+          "state": "running"
+        }
+      }
+    ]
+  },
+  "reset_start": null,
+  "reset_end": null,
+  "reset_result": "not_applicable",
+  "verification_result": "succeeded",
+  "verification_checks": [
+    {
+      "check_name": "root_cause_heartbeat_stopped",
+      "entity_id": "identity",
+      "result": "pass",
+      "observed_value": {
+        "cpu_increase_baseline_s": 5.600700999999999,
+        "cpu_increase_fault_s": 0.0
+      },
+      "expected_condition": "process_cpu_time_seconds_total của identity tăng trước fault, đứng yên khi fault",
+      "checked_at": "2026-12-02T23:03:29.330511Z"
+    },
+    {
+      "check_name": "symptom_observed_within_lag_window",
+      "entity_id": "gateway-identity-token",
+      "result": "pass",
+      "observed_value": {
+        "error_increase": 169.0,
+        "window_end": "2026-12-02T22:21:32.612000Z"
+      },
+      "expected_condition": "lms_dependency_error_count_total{gateway-identity-token} tăng trong cửa sổ trễ",
+      "checked_at": "2026-12-02T23:03:29.330511Z"
+    }
+  ],
+  "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "service_versions": {},
+  "environment_profile": "compose-full+faults",
+  "environment_config_version": null,
+  "invalid_reasons": [],
+  "notes": [],
+  "run_status": "valid"
+}
