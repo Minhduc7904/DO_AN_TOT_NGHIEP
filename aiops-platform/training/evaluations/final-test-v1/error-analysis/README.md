@@ -17,7 +17,7 @@ Case study C6 dựng lại các giá trị này bằng tay và từng lệch (re
 - Kết quả của lệnh ghi vào thư mục tạm và **phải trùng prediction đích** trước khi ghi bất kỳ giá trị trung gian nào. Lệch thì dừng, không ghi gì.
 - Không đổi phép tính: vài hàm được bọc (`unittest.mock.patch.object(..., wraps=...)`) chỉ để ghi đối số và giá trị trả về. Hàm bọc gọi đúng hàm gốc và trả nguyên giá trị của nó.
 - Không tính chỉ số hay kiểm định mới. Lệnh ghi kết quả vào thư mục tạm (thay `--out-root`), không vào thư mục làm việc của thủ tục; không ghi vào worktree freeze (mục cuối).
-- Output là dữ liệu cho phân tích khám phá (task-02, task-03), không đổi kết quả đăng ký.
+- Output là dữ liệu cho phân tích khám phá (task-02, task-03, task-04), không đổi kết quả đăng ký.
 
 ## Lệnh
 
@@ -70,6 +70,16 @@ done
 for r in test-c2-normal-mixed-r2 test-c2-normal-mixed-r3 test-c2-normal-mixed-s3003-20261203t033850z \
          test-c2-healthy-spike-r5; do
   R --target rq4-full --run $r --method rca-engine --method base-manual-auto --method simplerca
+done
+```
+
+Ảnh hưởng của nhiễu ở SimpleRCA theo điều kiện E3 (task-04 tuần 21) chạy thêm SimpleRCA cho mọi fault run có incident matched của 6 điều kiện (98 lệnh; run không matched là miss, không có prediction):
+
+```bash
+for c in rq4-trace-keep50 rq4-trace-keep10 rq4-log-no-trace-id rq4-drop-m rq4-drop-t rq4-drop-l; do
+  for r in $(python3 -c "import json,sys; d=json.load(open('../rca/$c/simplerca.json')); print(*[x['run_id'] for x in d['runs'] if x['matched_incident_id']])"); do
+    R --target $c --run $r --method simplerca
+  done
 done
 ```
 
@@ -189,14 +199,15 @@ Báo cáo: [final-test-error-analysis-c2-c4-c6-v1](../../../../../docs/processed
 
 - `degradation.py` (cần `pyarrow`): incident `fused` (kèm nhãn của `../rca/<điều kiện>/detection.json`) và cửa sổ `fused` trong khoảng fault của 16 fault run ở 7 điều kiện. Thêm cửa sổ `gateway` trước fault của `test-c4-normal-mixed-r2` và bảng feature `edge_windows` của cạnh tới `media-minio` ở C4. Ghi `out/degradation-detector.json`; không gọi code pipeline.
 - `simplerca_noise.py` (cần `pyarrow`): kiểm xấp xỉ cảnh báo metric của SimpleRCA chỉ có do nhiễu dấu phẩy động (luật 2σ so sánh số thực không dung sai; báo cáo mục 5.1). Script **tính lại** luật từ feature 30 s, không phải phát lại:
-  - trước tiên kiểm mỗi cảnh báo đã ghi trong `out/rq4-full/<run>/simplerca/` khớp phép tính lại (cùng thực thể, cùng giá trị kích hoạt) và thứ hạng tính lại khớp artifact; lệch thì dừng;
-  - rồi tính lại với dung sai tương đối 1e-9, ghi cảnh báo chỉ do nhiễu, top-3 và hạng root cause trước và sau vào `out/simplerca-noise.json`.
+  - trước tiên kiểm mỗi cảnh báo đã ghi trong `out/<điều kiện>/<run>/simplerca/` khớp phép tính lại (cùng thực thể, cùng giá trị kích hoạt) và thứ hạng tính lại khớp artifact; lệch thì dừng;
+  - rồi tính lại với dung sai tương đối 1e-9, ghi cảnh báo chỉ do nhiễu, top-3 và hạng root cause trước và sau vào `out/simplerca-noise.json`: `runs` cho `rq4-full`, `conditions` cho 6 điều kiện E3 (thêm ở task-04, sau khi Bách chọn ghi nhiễu thành sai lệch đã đo; báo cáo mục 5.1, bảng `simplerca-noise-e3`).
 
   Mọi file feature đọc từ thư mục làm việc được kiểm sha256 với `pipeline-manifest.json` đã commit, như `degradation.py`.
-- `c246_tables.py` (thư viện chuẩn; dùng chung định dạng và phép kiểm với `c3_tables.py`): sinh 13 bảng của báo cáo, ghi `out/c246-tables.md`, `--check <tài liệu>`. Script dừng khi dữ liệu trái các ghi chú "script kiểm":
+- `c246_tables.py` (thư viện chuẩn; dùng chung định dạng và phép kiểm với `c3_tables.py`): sinh 14 bảng của báo cáo, ghi `out/c246-tables.md`, `--check <tài liệu>`. Script dừng khi dữ liệu trái các ghi chú "script kiểm":
   - cột Kết quả của bảng incident trước fault phải khớp luật gộp của `correlate` (còn mở, `merge_gap`, cửa sổ tương quan); ở `rq4-full` không cửa sổ nào của service đó vượt; số incident trước fault bằng số FP tăng so với `rq4-full`;
   - SimpleRCA không được có cảnh báo `duration_p95` khi thiếu dữ liệu ở một trong hai đoạn;
-  - dashboard dẫn đầu phải là hạng 1 của artifact.
+  - dashboard dẫn đầu phải là hạng 1 của artifact;
+  - ở bảng nhiễu SimpleRCA theo điều kiện, run đổi service hạng 1 không được có root cause ở một trong hai phía, và `rq4-drop-m` không được có cảnh báo metric.
 
 ```bash
 uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training python degradation.py
@@ -224,7 +235,7 @@ uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training
 - `test_ea_case_study.py`: đối chiếu ở mục trên, đọc `out/` đã commit.
 - `test_ea_c3.py`: định dạng số, phép kiểm bảng (bảng đổi, thiếu, thừa), bảng trong báo cáo C3 trùng bảng sinh ra, ghi chú "script kiểm" dừng việc sinh bảng khi dữ liệu trái ghi chú, và chỉ nhận output phát lại bằng code freeze sạch.
 - `test_ea_c246.py`: bảng trong báo cáo C2, C4, C6 trùng bảng sinh ra; các ghi chú "script kiểm" dừng việc sinh bảng khi dữ liệu trái ghi chú.
-- `test_ea_simplerca_noise.py` (cần `pyarrow`): luật tính lại trên chuỗi dựng tay (nhiễu dấu phẩy động vượt khi không dung sai, không vượt khi có; giá trị thật sự lệch vẫn vượt), và sinh lại đúng `out/simplerca-noise.json` (cần thư mục làm việc).
+- `test_ea_simplerca_noise.py` (cần `pyarrow`): luật tính lại trên chuỗi dựng tay (nhiễu dấu phẩy động vượt khi không dung sai, không vượt khi có; giá trị thật sự lệch vẫn vượt); output phủ đúng mọi fault run có incident matched của `rq4-full` và 6 điều kiện E3; sinh lại đúng `out/simplerca-noise.json` (cần thư mục làm việc).
 - `test_ea_degradation.py` (cần `pyarrow`): phần đọc cửa sổ của `degradation.py` trên dữ liệu dựng tay, và sinh lại đúng `out/degradation-detector.json` (cần thư mục làm việc).
 - `test_ea_c3_delay.py` (cần `pyarrow`): `c3_delay.py` trên run dựng tay (job, lời gọi, cửa sổ; dừng khi chuỗi không cho `detected_at` hoặc độ trễ khác artifact), và sinh lại đúng `out/c3-detection-delay.json` (cần thư mục làm việc).
 - `test_ea_replay_frozen.py` (cần môi trường freeze và thư mục làm việc, thiếu thì bỏ qua):

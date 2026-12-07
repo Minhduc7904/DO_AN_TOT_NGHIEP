@@ -76,3 +76,38 @@ def test_dashboard_lead_must_be_artifact_top(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(c246_tables, "values", fake)
     with pytest.raises(c246_tables.TableError, match="dashboard dẫn đầu"):
         c246_tables.manual_c6()
+
+
+def _patch_noise(monkeypatch: pytest.MonkeyPatch, change) -> None:  # noqa: ANN001
+    real = c246_tables._read
+
+    def fake(path: Path) -> dict:
+        data = real(path)
+        if path.name == "simplerca-noise.json":
+            data = copy.deepcopy(data)
+            change(data)
+        return data
+
+    monkeypatch.setattr(c246_tables, "_read", fake)
+
+
+def test_noise_leader_change_must_not_involve_root(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ghi chú "cả hai service hạng 1 đều không phải root cause" là điều kiện dừng."""
+
+    def change(data: dict) -> None:
+        runs = data["conditions"]["rq4-trace-keep10"]
+        run = next(r for r in runs if r["top3_before"][0] != r["root"])
+        run["top3_after"] = [run["root"], *run["top3_after"][1:]]
+
+    _patch_noise(monkeypatch, change)
+    with pytest.raises(c246_tables.TableError, match="root cause"):
+        c246_tables.simplerca_noise_e3()
+
+
+def test_noise_drop_m_must_have_no_metric_alert(monkeypatch: pytest.MonkeyPatch) -> None:
+    def change(data: dict) -> None:
+        data["conditions"]["rq4-drop-m"][0]["metric_alerts"] = 1
+
+    _patch_noise(monkeypatch, change)
+    with pytest.raises(c246_tables.TableError, match="drop-m"):
+        c246_tables.simplerca_noise_e3()

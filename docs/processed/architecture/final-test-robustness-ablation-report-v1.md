@@ -302,11 +302,13 @@ Theo ánh xạ đã chốt ở overview tuần 20 (bản đăng ký mục 2.5, 1
 - **Giới hạn E3 đã biết** (bản đăng ký mục 2.3):
   - Fallback nối async bằng `message_id` không khả thi, vì span PRODUCER không có `message_id`.
   - `rq4-drop-m` làm mất `telemetry_silent:identity` ở C6. Trên test, engine trượt 2/4 run C6 ở `drop-m`; chưa kiểm hai run này có trượt vì mất tín hiệu đó không (error analysis tuần 21).
+    - Bổ sung sau error analysis tuần 21 ([error analysis C2, C4, C6](final-test-error-analysis-c2-c4-c6-v1.md) mục 3; [findings](final-test-findings-v1.md) F8, F9): mất tín hiệu im lặng là một phần lý do; lý do đầy đủ là mất mọi tín hiệu metric quy về `identity`.
   - BARO chỉ dùng metric nên chỉ đổi Top-1 ở `rq4-drop-m` (mục 3.1).
 - **Output E3 trên pilot C2 đã xem trước khi đăng ký** (công bố trước điểm 1): `rq4-drop-m` làm detector không ra incident; `base-manual-auto` vẫn đúng ở `keep10` và `drop-t`. Trên test, C2 lặp lại phần lớn mẫu đó: `base-manual-auto` đúng cả 4 run C2 ở `keep10` và `drop-t`; ở `drop-m`, detector không ra incident ở 3/4 run C2. Giả thuyết và config không đổi theo quan sát này.
 - **C6 và C3 theo validation** (công bố trước điểm 2, 9):
   - Ở C6, P có thể bằng 0, nên `e5-no-graph` có thể không đổi ở C6.
   - Ở validation, engine đúng C3 nhờ luật quy về chủ sở hữu (thành phần E). Trên test, `e5-no-graph` và `e5-evidence-m` làm C3 trượt (mục 4); cơ chế chưa kiểm.
+    - Bổ sung sau error analysis tuần 21: đã kiểm, không khác validation (mục 4; [findings](final-test-findings-v1.md) F2, D9).
 - **Engine phát triển trên pilot cùng bốn case** (công bố trước điểm 8): một số luật được đặt sau khi thấy kết quả baseline trên validation, gồm luật sinh từ pilot C3. Test kiểm khả năng lặp lại trên run mới của đúng bốn case này.
 - **Giới hạn RQ1, RQ2** (bản đăng ký mục 10):
   - Log của worker là `not_instrumented`, nên ablation log chỉ bỏ được log của các service có instrument.

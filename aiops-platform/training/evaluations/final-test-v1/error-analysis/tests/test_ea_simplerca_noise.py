@@ -1,4 +1,4 @@
-"""Test của `simplerca_noise.py` (task-03 tuần 21); cần `pyarrow`.
+"""Test của `simplerca_noise.py` (task-03, task-04 tuần 21); cần `pyarrow`.
 
 Chạy: xem README.md (mục Test).
 """
@@ -40,6 +40,24 @@ def test_missing_reference_or_window_never_hits() -> None:
 
 def test_percentile_interpolates_like_code() -> None:
     assert simplerca_noise.percentile([1.0, 2.0, 3.0, 4.0], 0.5) == 2.5
+
+
+def test_output_covers_every_matched_run_of_e2_and_e3() -> None:
+    """`runs` là `rq4-full`, `conditions` đúng 6 điều kiện E3; mỗi điều kiện có đúng các fault run
+    có incident matched trong artifact SimpleRCA của nó."""
+    committed = json.loads((HERE / "out" / "simplerca-noise.json").read_text("utf-8"))
+    assert list(committed["conditions"]) == list(simplerca_noise.E3)
+    parts = [(simplerca_noise.FULL, committed["runs"]), *committed["conditions"].items()]
+    for condition, runs in parts:
+        artifact = json.loads(
+            (simplerca_noise.FINAL / "rca" / condition / "simplerca.json").read_text("utf-8")
+        )
+        expected = [
+            row["run_id"]
+            for row in artifact["runs"]
+            if row["matched_incident_id"] and row["case_id"] in simplerca_noise.CASES
+        ]
+        assert [run["run_id"] for run in runs] == expected, condition
 
 
 @pytest.mark.skipif(not simplerca_noise.WORK.is_dir(), reason="thiếu ~/DATN/final-analysis-v1/work")

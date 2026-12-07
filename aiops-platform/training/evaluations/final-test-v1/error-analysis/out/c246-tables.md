@@ -182,6 +182,24 @@
 - Nguồn: `error-analysis/out/simplerca-noise.json` (`simplerca_noise.py`).
 <!-- /c246-table:simplerca-noise -->
 
+<!-- c246-table:simplerca-noise-e3 -->
+**SimpleRCA: ảnh hưởng của nhiễu dấu phẩy động theo điều kiện E2, E3**
+
+| Điều kiện | Fault run có incident matched | Cảnh báo metric | Chỉ do nhiễu | Run đổi đúng/sai Top-1 | Run đổi đúng/sai Top-3 | Run đổi service hạng 1 | Hạng root cause: trước → sau khi bỏ nhiễu |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `rq4-full` | 16 | 628 | 25 | 0 | 0 | 2 | test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-trace-keep50` | 16 | 628 | 25 | 0 | 0 | 1 | test-c4-normal-mixed-r3 5 → 4; test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-trace-keep10` | 15 | 584 | 26 | 0 | 0 | 2 | test-c4-normal-mixed-r3 5 → 4; test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-log-no-trace-id` | 16 | 628 | 25 | 0 | 0 | 2 | test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-drop-m` | 5 | 0 | 0 | 0 | 0 | 0 | không |
+| `rq4-drop-t` | 15 | 585 | 26 | 0 | 0 | 1 | test-c4-normal-mixed-r3 5 → 4; test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-drop-l` | 15 | 589 | 26 | 0 | 0 | 2 | test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 5 → 4 |
+
+- Cùng phép tính và dung sai với bảng trước. Run không có incident matched là miss ở mọi phương pháp (end-to-end), không có cảnh báo để xét; `rq4-drop-m` không có feature metric nên không có cảnh báo metric.
+- Run đổi service hạng 1: service xếp đầu khác đi khi bỏ nhiễu; ở mọi run như vậy cả hai service đều không phải root cause (cột đổi đúng/sai Top-1).
+- Nguồn: `runs`, `conditions` của `error-analysis/out/simplerca-noise.json` (`simplerca_noise.py`); cảnh báo đã ghi: `error-analysis/out/<điều kiện>/<run>/simplerca/<incident>.json`.
+<!-- /c246-table:simplerca-noise-e3 -->
+
 <!-- c246-table:baro -->
 **BARO ở C4, C6 (`rq4-full`): cột metric có điểm cao nhất**
 

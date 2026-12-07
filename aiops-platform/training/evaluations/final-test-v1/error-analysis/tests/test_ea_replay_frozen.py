@@ -49,6 +49,24 @@ C3_SLOTS = [
     "test-c3-healthy-spike-r5",
 ]
 ALL_METHODS = list(replay.METHODS)
+#: Điều kiện E3 có phát lại SimpleRCA cho mọi fault run có incident matched (task-04 tuần 21).
+E3 = (
+    "rq4-trace-keep50",
+    "rq4-trace-keep10",
+    "rq4-log-no-trace-id",
+    "rq4-drop-m",
+    "rq4-drop-t",
+    "rq4-drop-l",
+)
+
+
+def _matched_runs(condition: str) -> list[str]:
+    artifact = json.loads(
+        (HERE.parent / "rca" / condition / "simplerca.json").read_text(encoding="utf-8")
+    )
+    return [row["run_id"] for row in artifact["runs"] if row["matched_incident_id"]]
+
+
 #: Mọi lệnh đã sinh `out/` (README.md, mục Lệnh).
 INVOCATIONS = [
     ("rq4-full", "test-c6-normal-mixed-r2", ALL_METHODS),
@@ -63,6 +81,8 @@ INVOCATIONS = [
     ],
     *[("rq4-drop-t", slot, ["rca-engine", "base-manual-auto"]) for slot in C6_SLOTS[1:]],
     *[("rq4-full", slot, ["rca-engine", "base-manual-auto", "simplerca"]) for slot in C2_RUNS],
+    # Ảnh hưởng của nhiễu dấu phẩy động ở SimpleRCA theo điều kiện E3 (task-04 tuần 21).
+    *[(condition, run, ["simplerca"]) for condition in E3 for run in _matched_runs(condition)],
     # Error analysis C3 (task-02 tuần 21).
     ("validation", VALIDATION_C3, ["rca-engine"]),
     *[
