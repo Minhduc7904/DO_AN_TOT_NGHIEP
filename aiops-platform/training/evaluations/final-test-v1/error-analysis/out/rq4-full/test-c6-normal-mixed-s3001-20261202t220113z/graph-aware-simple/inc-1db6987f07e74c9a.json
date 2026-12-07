@@ -1240,8 +1240,8 @@
     0.0
    ]
   ],
-  "node_scores": [
-   {
+  "node_scores": {
+   "scores": {
     "ai": 0.0,
     "ai-worker": 241.3125,
     "course": 0.1209876543209872,
@@ -1254,12 +1254,12 @@
     "scheduler": 0.0,
     "scheduler-worker": 0.0
    },
-   [
+   "affected": [
     "ai-worker",
     "gateway",
     "identity"
    ]
-  ],
+  },
   "propagation": {
    "scores": {
     "identity": 3.129680690428677,

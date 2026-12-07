@@ -1157,6 +1157,17 @@
    "ai-worker": "2026-12-02T20:27:00Z"
   },
   "explaining_arcs": null,
+  "graph_edges": null,
+  "path_consistency": {
+   "tolerance_seconds": {
+    "sync": 15.0,
+    "async": 15.0,
+    "shared-resource": 15.0,
+    "auth": 90.0
+   },
+   "mismatch_factor": 0.5,
+   "no_evidence_factor": 0.0
+  },
   "explanations": {},
   "best_paths": {
    "identity": [],

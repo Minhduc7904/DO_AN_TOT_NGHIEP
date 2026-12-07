@@ -147,3 +147,19 @@ def test_replay_stops_without_writing_when_prediction_differs(
     assert replay.main(args) == 1
     assert message in capsys.readouterr().err
     assert not out.exists() or not any(out.rglob("*"))
+
+
+def test_pipeline_command_must_match_manifest(tmp_path: Path) -> None:
+    """Lệnh dựng lại khác `steps[].args` đã ghi trong `pipeline-manifest.json` thì dừng."""
+    source = replay.DEFAULT_WORK / "pipeline" / C6 / "rq4-full" / "pipeline-manifest.json"
+    manifest = json.loads(source.read_text("utf-8"))
+    engine = next(step for step in manifest["steps"] if step["step"] == "engine")
+    engine["args"] = [
+        arg.replace("--max-path-length=2", "--max-path-length=3") for arg in engine["args"]
+    ]
+    folder = tmp_path / "pipeline" / C6 / "rq4-full"
+    folder.mkdir(parents=True)
+    (folder / "pipeline-manifest.json").write_text(json.dumps(manifest), "utf-8")
+    with pytest.raises(replay.ReplayError, match="khác lệnh đã ghi trong manifest"):
+        replay.pipeline_jobs(tmp_path, C6, "rq4-full", None)
+    assert len(replay.pipeline_jobs(replay.DEFAULT_WORK, C6, "rq4-full", None)) == 8

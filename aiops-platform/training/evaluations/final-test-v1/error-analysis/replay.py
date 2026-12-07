@@ -78,6 +78,7 @@ WINDOW_FIELDS = (
     "top_key",
     "evidence_keys",
 )
+GRAPH_EDGE_FIELDS = ("source", "target", "type", "observed", "design")
 SPAN_FIELDS = (
     "trace_id",
     "span_id",
@@ -117,7 +118,11 @@ class Job:
 
 def _git(root: Path, *args: str) -> str:
     done = subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, check=True
+        # Không lấy khóa tùy chọn (index.lock) trong thư mục git của worktree freeze.
+        ["git", "--no-optional-locks", "-C", str(root), *args],
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return done.stdout
 
@@ -127,13 +132,17 @@ def freeze_root() -> Path:
     import aiops_training
 
     root = Path(aiops_training.__file__).resolve().parents[4]
+    check_freeze(root)
+    return root
+
+
+def check_freeze(root: Path) -> None:
     head = _git(root, "rev-parse", "HEAD").strip()
     if head != FREEZE_COMMIT:
         raise ReplayError(f"aiops_training ở {root} có HEAD {head}, cần {FREEZE_COMMIT}")
     dirty = _git(root, "status", "--porcelain", "--", *FROZEN_PATHS)
     if dirty.strip():
         raise ReplayError(f"{root}: code hoặc config khác commit freeze:\n{dirty}")
-    return root
 
 
 def freeze_snapshot(root: Path) -> str:
@@ -165,6 +174,16 @@ def procedure(freeze: Path) -> dict[str, list[str]]:
         "e5": [*_bash_array(script, "e5_configs"), E5_ROBUST_Z],
         "engine_flags": flags,
     }
+
+
+def pipeline_commit(manifest_path: Path) -> str:
+    """Commit đã sinh output của `analyze` (`code` của `pipeline-manifest.json`); phải là commit
+    freeze với code sạch, như `final-analysis.sh` đã đòi."""
+    manifest = json.loads(manifest_path.read_text("utf-8"))
+    code = manifest.get("code") or {}
+    if code.get("commit") != FREEZE_COMMIT or code.get("dirty") is not False:
+        raise ReplayError(f"{manifest_path}: sinh từ code {code}, cần {FREEZE_COMMIT} sạch")
+    return FREEZE_COMMIT
 
 
 def _value(args: list[str], flag: str) -> str:
@@ -205,15 +224,14 @@ def pipeline_jobs(work: Path, run: str, condition: str, predictions: Path | None
     if relative != ran:
         raise ReplayError(f"{manifest_path}: lệnh dựng lại khác lệnh đã ghi trong manifest")
     out_root = str(analysis.results)
+    commit = pipeline_commit(manifest_path)
     jobs = []
     for args in built:
         method = _method(args)
         variant = method if args[0] == "rca-baselines" else _value(args, "--variant")
         if _value(args, "--out-root") != out_root:
             raise ReplayError(f"{method}: --out-root khác {out_root}")
-        jobs.append(
-            Job(method, variant, args, out_root, predictions or analysis.results, FREEZE_COMMIT)
-        )
+        jobs.append(Job(method, variant, args, out_root, predictions or analysis.results, commit))
     return jobs
 
 
@@ -251,7 +269,9 @@ def e5_jobs(
         "--variant",
         variant,
     ]
-    return [Job(ENGINE, variant, args, str(root), predictions or root, FREEZE_COMMIT)]
+    # Manifest của E5 không ghi commit; E5 chạy trong cùng `prepare_run` với `rq4-full` của run.
+    commit = pipeline_commit(work / "pipeline" / run / FULL / "pipeline-manifest.json")
+    return [Job(ENGINE, variant, args, str(root), predictions or root, commit)]
 
 
 def validation_jobs(
@@ -430,6 +450,19 @@ def engine_values(call: Call) -> dict[str, Any]:
         "symptoms": plain(scores.symptoms),
         "onsets": plain(scores.onsets),
         "explaining_arcs": plain(arcs[0].result) if arcs else None,
+        # Cạnh của graph engine đã dựng (nguồn của mũi tên): loại, đã quan sát hay chỉ thiết kế.
+        "graph_edges": [
+            {name: edge.get(name) for name in GRAPH_EDGE_FIELDS}
+            for edge in (scores.graph or {}).get("edges", [])
+        ]
+        if scores.graph is not None
+        else None,
+        # Dung sai thời gian và hệ số của đường (config đã dùng, `ComponentParams`).
+        "path_consistency": {
+            "tolerance_seconds": plain(config.components.path_tolerance_seconds),
+            "mismatch_factor": config.components.mismatch_factor,
+            "no_evidence_factor": config.components.no_evidence_factor,
+        },
         "explanations": plain(scores.explanations),
         "best_paths": {candidate: scores.best_path(candidate) for candidate in order},
         "edge_peaks": plain(scores.edge_peaks),
@@ -485,7 +518,12 @@ def baseline_values(call: Call) -> dict[str, Any]:
         "windows": windows,
         "scores": plain(call.only("rank").args[0]),
         "ranking": plain(run.ranking),
-        "node_scores": plain(nodes[0].result) if nodes else None,
+        "node_scores": {
+            "scores": plain(nodes[0].result[0]),
+            "affected": plain(nodes[0].result[1]),
+        }
+        if nodes
+        else None,
         "propagation": plain(propagation[0].result) if propagation else None,
         "paths": plain(run.paths),
         "graph_ref": run.graph_ref,
@@ -602,9 +640,10 @@ def resolve_run(name: str, work: Path) -> tuple[str, str | None]:
 
 
 def _placeholders(text: str, places: dict[str, str]) -> str:
+    """Thay tiền tố đường dẫn bằng nhãn khi trùng nguyên thành phần (sau nó là `/` hoặc hết)."""
     for path, label in sorted(places.items(), key=lambda item: -len(item[0])):
-        text = text.replace(path, label)
-    return text.replace(str(Path.home()), "~")
+        text = re.sub(rf"{re.escape(path)}(?=/|$)", label, text)
+    return re.sub(rf"{re.escape(str(Path.home()))}(?=/|$)", "~", text)
 
 
 def _sha256(path: Path) -> str:
@@ -743,7 +782,7 @@ def main(argv: list[str] | None = None) -> int:
         if freeze_snapshot(freeze) != before:
             raise ReplayError(f"{freeze}: trạng thái worktree freeze đổi trong lúc phát lại")
         written = write_outputs(outputs, args.out, force=args.force)
-    except (ReplayError, verify.ReplayMismatch) as error:
+    except (ReplayError, verify.ReplayMismatch, RuntimeError, TypeError) as error:
         print(f"Lỗi: {error}", file=sys.stderr)
         return 1
     print(

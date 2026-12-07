@@ -52,6 +52,14 @@ def test_gateway_explained_by_sync_arc_while_auth_arc_ties(engine: dict[str, Any
     arcs = {(a["source"], a["target"], a["type"]): a["prior"] for a in engine["explaining_arcs"]}
     assert arcs[("identity", "gateway", "auth")] == 1.0
     assert arcs[("identity", "gateway", "sync")] == 1.0
+    tolerance = engine["path_consistency"]["tolerance_seconds"]
+    assert (tolerance["auth"], tolerance["sync"]) == (90.0, 15.0)
+
+
+def test_auth_edges_to_identity_were_observed(engine: dict[str, Any]) -> None:
+    edges = {(e["source"], e["target"], e["type"]): e for e in engine["graph_edges"]}
+    for caller in ("gateway", "ai-worker"):
+        assert edges[(caller, "identity", "auth")]["observed"] is True
 
 
 def _md_rows() -> list[tuple[str, str, str, str]]:
