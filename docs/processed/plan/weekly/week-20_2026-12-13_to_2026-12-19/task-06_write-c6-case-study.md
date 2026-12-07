@@ -49,10 +49,10 @@ Plan v0.4 tuần 20 bàn giao "case study C6 (E8)"; [bản đăng ký](../../../
 
 ## Definition of Done
 
-- [ ] Case study trên đúng slot chọn trước (hoặc slot thay theo luật, có lý do).
-- [ ] Có chuỗi evidence của engine, đường truy vết và số artifact của `base-manual-auto`, giá trị P và giải thích; số khớp báo cáo task-03, task-04.
-- [ ] Mỗi file chép có sha256 khớp `predictions-sha256.json`; bảng E4 (nếu có) khớp output task-01.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
+- [x] Case study trên đúng slot chọn trước (hoặc slot thay theo luật, có lý do).
+- [x] Có chuỗi evidence của engine, đường truy vết và số artifact của `base-manual-auto`, giá trị P và giải thích; số khớp báo cáo task-03, task-04.
+- [x] Mỗi file chép có sha256 khớp `predictions-sha256.json`; bảng E4 (nếu có) khớp output task-01. Kết quả RCA và graph khớp `predictions-sha256.json`; ground truth và anomaly khớp sha256 trong lineage của artifact đã commit (sai lệch ghi ở mục Cập nhật tiến độ). Báo cáo không chép bảng E4; số E4 của run khớp dòng `test-c6-normal-mixed-r2` của bảng `e4-per-run`.
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -65,5 +65,10 @@ Plan v0.4 tuần 20 bàn giao "case study C6 (E8)"; [bản đăng ký](../../../
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 04/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 07/12/2026 — viết case study [final-test-case-study-c6-v1](../../../architecture/final-test-case-study-c6-v1.md) trên đúng slot chọn trước `test-c6-normal-mixed-r2` (run `test-c6-normal-mixed-s3001-20261202t220113z`); dữ liệu và script ở `aiops-platform/training/evaluations/final-test-v1/case-study-c6/`; `collect.py --verify` 0 lỗi; `freeze.mjs check --allow-test-runs` không lỗi.
+- 04/12/2026 — lập card.
+- Ghi chú/tồn đọng: **sai lệch nhỏ so với card** (ghi ở báo cáo mục 9 và README thư mục):
+  - `predictions-sha256.json` chỉ băm thư mục `results/` (prediction), nên `ground-truth.json` được kiểm với `lineage.run_ground_truth_ref` của `rca/rq4-full/detection.json`, và `anomalies-fused.parquet` với `model.inputs.anomalies_sha256` của `rca/rq4-full/rca-engine.json`. Cả hai đều là sha256 đã commit, độc lập với bản chép.
+  - Incident record `fused` không chép lại: bản đã commit ở `final-test-v1/pipeline/<run>/<điều kiện>/` được kiểm với `lineage.incident_artifact_ref` của `detection.json` từng điều kiện.
+  - File chép không giữ cấu trúc `results/` của thư mục làm việc vì `.gitignore` của project bỏ qua `results/`; đặt theo `files/<điều kiện>/<tên ngắn>`, đường dẫn gốc ghi ở `files-sha256.json`.
+- **Phát hiện khi viết (dựng lại từ code, chưa chạy lại engine):** P(`identity`) = 1 ở run này. Theo code đã freeze, mũi tên auth `identity → gateway` (dung sai 90 s) cũng có ở run validation, nên nhận định "P = 1 ở validation mong manh vì nằm đúng biên 15 s" (rca-engine-validation-report-v1 mục 4.1, bản đăng ký mục 7 điểm 2) không đứng vững về phần biên. Không sửa tài liệu đã freeze; ghi cho error analysis tuần 21.

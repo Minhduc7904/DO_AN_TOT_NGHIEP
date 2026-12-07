@@ -177,7 +177,7 @@ def main() -> int:
         f'<text x="{LEFT}" y="{axis_y + 40}" fill="{COLORS["muted"]}">'
         f"Graph dựng từ span trong {escape(graph['window']['start'][11:19])}–"
         f"{escape(graph['window']['end'][11:19])} ({graph['window']['seconds']:.0f} s trước "
-        f"detected_at), nằm ngoài khung hình.</text>"
+        f"detected_at); phần đầu nằm trước khung hình.</text>"
     )
     out.append("</svg>")
     target = HERE / "out" / "timeline.svg"

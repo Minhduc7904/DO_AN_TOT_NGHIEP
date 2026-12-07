@@ -21,7 +21,7 @@
   - một cửa sổ `gateway` có tín hiệu chính là tỉ lệ log lỗi của chính `gateway`;
   - các cửa sổ của `ai-worker`.
 
-  Cả hai đều được giải thích qua mũi tên auth `identity → u`, dung sai 90 s, nên P = 1 không phụ thuộc biên 15 s như ở validation (mục 3.3).
+  Cả hai đều được giải thích qua mũi tên auth `identity → u` (dung sai 90 s), nên P = 1 (mục 3.3). Đọc lại code cũng cho thấy mũi tên auth này đã có ở run validation. Vì vậy nhận định trước freeze rằng P = 1 ở validation "mong manh vì nằm đúng biên dung sai 15 s" không đứng vững về phần biên (dựng lại, ghi cho error analysis tuần 21).
 - **`base-manual-auto`:** cũng kết luận `identity`. Nó mở 5 artifact: 2 truy vấn metric dashboard RED, rồi 3 trace. Mỗi trace bỏ phiếu cho `identity`, và kết luận đúng từ artifact thứ 3.
 - **Đặt cạnh nhau:** hai cách cùng đúng. `base-manual-auto` mở 5 artifact; engine trả sẵn 5 evidence ở hạng 1, gồm cả metric, trace, log. Khớp bảng `e4-per-run` của báo cáo RCA. Không quy đổi thành thời gian của người.
 - **Suy giảm:**
@@ -30,7 +30,7 @@
 - **Giới hạn chính** (mục 8):
   - một run, không suy rộng;
   - mốc xếp hạng hằng cũng đúng ở cả 4 run C6;
-  - kế hoạch tải của run chung ngày log với dữ liệu phát triển;
+  - kế hoạch tải của run chung ngày log với kế hoạch pilot dùng để phát triển engine;
   - phần giải thích P dựng lại từ luật và output, engine không ghi bước trung gian.
 
 ## 1. Chọn run
@@ -61,10 +61,13 @@
   - `detected_at` 22:21:10;
   - `resolved_at` 22:26:40.
 - Độ trễ phát hiện 67,388 s, tính từ `fault_start`.
-- Triệu chứng đầu tiên: cửa sổ 22:19:45–22:20:15 của `gateway`, `edge.duration_p95@gateway|gateway-course`, điểm 8,82. Cửa sổ 30 s này bắt đầu trước `fault_start` 17,6 s nhưng chứa nó.
+- Triệu chứng đầu tiên: cửa sổ 22:19:45–22:20:15 của `gateway`, điểm 8,82. Cửa sổ 30 s này bắt đầu trước `fault_start` 17,6 s nhưng chứa nó.
+  - Incident record ghi `first_symptom.evidence_key` của cửa sổ này là `edge.duration_p95@gateway|gateway-course`. Đó là khóa ở mức episode của detector.
+  - Tín hiệu chính (`top_key`) của chính cửa sổ đó trong `anomalies-fused.parquet` là `service.log_error_rate@gateway`, cũng là tín hiệu ở mục `SUSPECTED` đầu tiên của `timeline` trong incident record.
+  - Luật quy cửa sổ của engine dùng `top_key` này (mục 3.3).
 - Incident mở (`OPEN`) khi có 4 cửa sổ vượt liên tiếp ở `gateway`. Có hai episode:
   - `gateway`: từ 22:20:00 đến 22:26:25;
-  - `identity` im lặng (`telemetry_silent@identity`): từ 22:20:30 đến 22:26:40.
+  - `identity` im lặng (`telemetry_silent@identity`): `estimated_start_time` 22:20:30, `resolved_at` 22:26:40. Cửa sổ im lặng đầu tiên trong `anomalies-fused.parquet` và evidence 1 của engine bắt đầu sớm hơn, lúc 22:20:15.
 
 ![C6 test-c6-normal-mixed-r2: fault, phát hiện và cửa sổ evidence](../../../aiops-platform/training/evaluations/final-test-v1/case-study-c6/out/timeline.svg)
 
@@ -82,7 +85,9 @@ Hình sinh bằng `case-study-c6/timeline.py` từ các file trên. Cửa sổ p
 | 4 | `course` | 0,0002 | 0,0005 | 0,000 | 0,000 | 0,0004 | 0,000 | không | không |
 
 - Điểm = 0,3 A + 0,2 T + 0,2 P + 0,2 E + 0,1 V, trọng số đã freeze (`configs/rca-engine-v1.json`).
-- `ai-worker` đứng thứ 2 vì có cửa sổ vượt ngưỡng của chính nó: lỗi trace và p95 cạnh `ai-worker|ai-worker-identity-token`, tức lỗi khi chính nó gọi `identity` lấy token (mục 3.3). A của nó vì vậy là 0,99. Nhưng E = 0 và P chỉ 0,3, nên điểm thấp hơn nhiều so với `identity`.
+- `ai-worker` đứng thứ 2 vì có cửa sổ vượt ngưỡng của chính nó: lỗi trace và p95 cạnh `ai-worker|ai-worker-identity-token`, tức lỗi khi chính nó gọi `identity` lấy token (mục 3.3).
+  - A = 0,99 là mức trần: khi có candidate im lặng (`identity`, A = 1), điểm hữu hạn lớn nhất được đặt thành 0,99 (giới hạn đã nêu ở rca-engine-validation-report-v1 mục 5).
+  - E = 0 và P chỉ 0,3, nên điểm thấp hơn nhiều so với `identity`.
 - Telemetry quality của run là `partial`, lý do `telemetry_silent:identity`: chính fault làm `identity` im lặng.
 
 ### 3.2. Evidence của hạng 1
@@ -95,7 +100,7 @@ Hình sinh bằng `case-study-c6/timeline.py` từ các file trên. Cửa sổ p
 | 4 | metric | `gateway` | edge.duration_p95 tại gateway\|gateway-identity: 9.732 (z 968), bắt đầu 2026-12-02T22:20:00Z | 22:20:00 |
 | 5 | trace | `gateway` | 115 span CLIENT lỗi của gateway (gateway-identity-token) trong 115 trace; chậm nhất 3002 ms | 22:20:07 |
 
-- Cả 5 evidence đều có `stance` `supports`. Evidence trace và log kèm `trace_id`, `span_id` để mở lại trace và log gốc; evidence metric kèm cửa sổ thời gian và nhãn.
+- Cả 5 evidence đều có `stance` `supports`, mỗi evidence kèm `trace_id` hoặc `span_id` để mở lại trace và log gốc.
 - Đối chiếu với evidence kỳ vọng của ground truth (mục 2.1):
   - **`identity` im lặng:** có (evidence 1).
   - **Span CLIENT lỗi `gateway-identity-token`:** có (evidence 5).
@@ -106,34 +111,31 @@ Hình sinh bằng `case-study-c6/timeline.py` từ các file trên. Cửa sổ p
 
 ### 3.3. Vì sao P(`identity`) = 1
 
-Bản đăng ký mục 7 điểm 2 công bố trước: ở run demo C6, P(`identity`) = 0. Lý do là luật quy cửa sổ: cửa sổ `gateway` có tín hiệu chính (`top_key`) là cạnh tới một candidate thì thuộc về candidate đó, không thành triệu chứng của `gateway`. Nếu không còn triệu chứng nào của service khác, mẫu số của P bằng 0 và P = 0. Ở run này P = 1. Bảng dưới (chép nguyên văn `case-study-c6/out/windows.md`, sinh bằng `windows.py`) liệt kê mọi cửa sổ `fused` vượt ngưỡng hoặc im lặng trong cửa sổ phân tích:
+Bản đăng ký mục 7 điểm 2 công bố trước: ở run demo C6, P(`identity`) = 0. Lý do là luật quy cửa sổ: cửa sổ `gateway` có tín hiệu chính (`top_key`) là cạnh tới một candidate thì thuộc về candidate đó, không thành triệu chứng của `gateway`. Nếu không còn triệu chứng nào của service khác, mẫu số của P bằng 0 và P = 0. Ở run này P = 1. Bảng dưới (chép nguyên văn `case-study-c6/out/windows.md`, sinh bằng `windows.py`) liệt kê mọi cửa sổ `fused` vượt ngưỡng hoặc im lặng mà engine thấy trong cửa sổ phân tích:
 
 <!-- windows.md -->
-**Cửa sổ `fused` vượt ngưỡng hoặc im lặng, bắt đầu trong cửa sổ phân tích 2026-12-02T22:19:00Z–2026-12-02T22:21:10Z (rq4-full)**
+**Cửa sổ `fused` vượt ngưỡng hoặc im lặng mà engine thấy: bắt đầu từ 2026-12-02T22:19:00Z, kết thúc không muộn hơn `detected_at` 2026-12-02T22:21:10Z (rq4-full)**
 
-| Cửa sổ bắt đầu (UTC) | Service | Điểm | Ngưỡng | Im lặng | `top_key` | Thuộc về |
+| Cửa sổ (UTC) | Service | Điểm | Ngưỡng | Im lặng | `top_key` | Thuộc về |
 | --- | --- | --- | --- | --- | --- | --- |
-| 22:19:45 | `gateway` | 8,82 | 1,769 | không | `service.log_error_rate@gateway` | gateway (triệu chứng) |
-| 22:20:00 | `ai-worker` | 5,78 | 1,769 | không | `service.trace_error_rate@ai-worker` | ai-worker |
-| 22:20:00 | `gateway` | 356,77 | 1,769 | không | `edge.duration_p95@gateway\|gateway-identity` | identity |
-| 22:20:15 | `ai-worker` | 166,65 | 1,769 | không | `edge.duration_p95@ai-worker\|ai-worker-identity-token` | ai-worker |
-| 22:20:15 | `gateway` | 409,96 | 1,769 | không | `edge.duration_p95@gateway\|gateway-identity` | identity |
-| 22:20:15 | `identity` | không | 1,769 | có | `telemetry_silent@identity` | identity |
-| 22:20:30 | `ai-worker` | 241,31 | 1,769 | không | `edge.duration_p95@ai-worker\|ai-worker-identity-token` | ai-worker |
-| 22:20:30 | `gateway` | 415,97 | 1,769 | không | `edge.duration_p95@gateway\|gateway-identity` | identity |
-| 22:20:30 | `identity` | không | 1,769 | có | `telemetry_silent@identity` | identity |
-| 22:20:45 | `gateway` | 416,21 | 1,769 | không | `edge.duration_p95@gateway\|gateway-identity` | identity |
-| 22:20:45 | `identity` | không | 1,769 | có | `telemetry_silent@identity` | identity |
-| 22:21:00 | `gateway` | 426,69 | 1,769 | không | `edge.duration_p95@gateway\|gateway-identity` | identity |
-| 22:21:00 | `identity` | không | 1,769 | có | `telemetry_silent@identity` | identity |
+| 22:19:45–22:20:15 | `gateway` | 8,82 | 1,769 | không | `service.log_error_rate@gateway` | gateway (triệu chứng) |
+| 22:20:00–22:20:30 | `ai-worker` | 5,78 | 1,769 | không | `service.trace_error_rate@ai-worker` | ai-worker |
+| 22:20:00–22:20:30 | `gateway` | 356,77 | 1,769 | không | `edge.duration_p95@gateway\|gateway-identity` | identity |
+| 22:20:15–22:20:45 | `ai-worker` | 166,65 | 1,769 | không | `edge.duration_p95@ai-worker\|ai-worker-identity-token` | ai-worker |
+| 22:20:15–22:20:45 | `gateway` | 409,96 | 1,769 | không | `edge.duration_p95@gateway\|gateway-identity` | identity |
+| 22:20:15–22:20:45 | `identity` | không | 1,769 | có | `telemetry_silent@identity` | identity |
+| 22:20:30–22:21:00 | `ai-worker` | 241,31 | 1,769 | không | `edge.duration_p95@ai-worker\|ai-worker-identity-token` | ai-worker |
+| 22:20:30–22:21:00 | `gateway` | 415,97 | 1,769 | không | `edge.duration_p95@gateway\|gateway-identity` | identity |
+| 22:20:30–22:21:00 | `identity` | không | 1,769 | có | `telemetry_silent@identity` | identity |
 
 - Cửa sổ 30 s, bước 15 s. Nguồn: `files/rq4-full/anomalies-fused.parquet`; cửa sổ phân tích: `window` của `files/rq4-full/rca-engine.json`.
-- Cột "Thuộc về" dựng lại theo luật quy cửa sổ của engine; engine không ghi bước này vào output.
+- Cột "Thuộc về" dựng lại bằng luật quy cửa sổ của engine (chép trong `windows.py`); engine không ghi bước này vào output.
 <!-- /windows.md -->
 
 Đọc theo luật P đã ghi trong config (`components.propagation` của `configs/rca-engine-dev-v1.json`):
 
-1. **Cửa sổ thuộc `identity`:** 5 cửa sổ `gateway` có `top_key` là cạnh `gateway|gateway-identity`, cùng 4 cửa sổ im lặng của `identity`. Các cửa sổ này nằm trong A của `identity`, không vào P.
+1. **Cửa sổ thuộc `identity`:** 3 cửa sổ `gateway` có `top_key` là cạnh `gateway|gateway-identity`, cùng 2 cửa sổ im lặng của `identity`. Các cửa sổ này nằm trong A của `identity`, không vào P.
+   - Engine chỉ thấy cửa sổ kết thúc không muộn hơn `detected_at` (`window_rows` của `rca/baselines.py`). Vì vậy các cửa sổ bắt đầu lúc 22:20:45 và 22:21:00 không có trong bảng.
 2. **Triệu chứng của service khác** (mẫu số của P):
    - `gateway`, từ cửa sổ 22:19:45: `top_key` là `service.log_error_rate@gateway`, không phải cạnh, nên không quy được về candidate nào;
    - `ai-worker`, từ cửa sổ 22:20:00: cửa sổ của chính nó, kể cả hai cửa sổ có `top_key` là cạnh `ai-worker|ai-worker-identity-token`. Luật chỉ quy cửa sổ của `gateway`; cửa sổ của một candidate luôn thuộc chính candidate đó.
@@ -141,15 +143,19 @@ Bản đăng ký mục 7 điểm 2 công bố trước: ở run demo C6, P(`iden
    - `gateway → identity` còn có cạnh sync, dung sai 15 s.
 4. **Điều kiện thời gian:** mũi tên chỉ được tính đủ khi onset của `identity` không muộn hơn onset của triệu chứng cộng dung sai.
    - Onset của triệu chứng: `gateway` 22:19:45, `ai-worker` 22:20:00.
-   - Onset của `identity` không muộn hơn cửa sổ đầu tiên thuộc nó (22:20:00), và mọi onset đều không muộn hơn `detected_at` 22:21:10.
-   - Với dung sai 90 s của mũi tên auth, hạn là 22:21:15 cho `gateway` và 22:21:30 cho `ai-worker`; cả hai đều sau `detected_at`. Vì vậy cả hai triệu chứng được giải thích với hệ số 1, P = 1.
+   - Onset của `identity` là thời điểm sớm nhất trong các cửa sổ vượt đã quy về nó và các cạnh thuộc nó (`_onsets` của `components.py`). Vì vậy onset không muộn hơn 22:20:00, cửa sổ `gateway` đầu tiên quy về `identity`.
+   - Mũi tên auth (dung sai 90 s) cho hạn 22:21:15 với `gateway` và 22:21:30 với `ai-worker`, đều sau mọi onset có thể có.
+   - Mũi tên sync `identity → gateway` (dung sai 15 s) cũng đạt: 22:20:00 không muộn hơn 22:19:45 + 15 s.
+   - Cả hai triệu chứng được giải thích với hệ số 1, nên P = 1. Vì P = phần được giải thích chia tổng a(u), P vẫn bằng 1 nếu bỏ cửa sổ `gateway` 22:19:45 và chỉ còn triệu chứng của `ai-worker`.
 5. **Đường lan truyền** ghi ở output là đường đóng góp nhiều nhất vào P: `identity → ai-worker`, vì triệu chứng của `ai-worker` có điểm lớn hơn nhiều (166–241, so với 8,8 của cửa sổ `gateway`).
 
-So với soát trước freeze ([rca-engine-validation-report-v1](rca-engine-validation-report-v1.md) mục 4.1):
-- **Điều kiện để P ≠ 0 giống validation:** phải có triệu chứng không quy về `identity`.
-- **Khác validation ở hai điểm:**
-  - Ngoài cửa sổ `gateway` có tín hiệu chính không phải cạnh, ở đây còn có triệu chứng ở `ai-worker`. Đó là phần `<worker>-identity-token` của đường lan truyền kỳ vọng, khi token dịch vụ của worker hết hạn.
-  - Báo cáo validation tính P = 1 qua mũi tên sync, nằm đúng biên dung sai 15 s. Ở run này mũi tên auth với dung sai 90 s cũng giải thích được, nên P = 1 không phụ thuộc biên 15 s.
+So với soát trước freeze ([rca-engine-validation-report-v1](rca-engine-validation-report-v1.md) mục 4.1; bản đăng ký mục 7 điểm 2):
+- **Điều kiện để P ≠ 0 giống validation:** phải có triệu chứng không quy về `identity`. Ở run demo không có triệu chứng nào như vậy nên P = 0.
+- **Khác validation ở loại triệu chứng:** ngoài một cửa sổ `gateway` có tín hiệu chính không phải cạnh (như validation), run này còn có triệu chứng ở `ai-worker`. Triệu chứng này trùng phần `<worker>-identity-token` của đường lan truyền kỳ vọng; việc nó do token dịch vụ của worker hết hạn là suy luận từ ground truth, không phải số đo.
+- **Phần biên 15 s:** báo cáo validation tính P = 1 qua mũi tên sync nằm đúng biên dung sai 15 s và gọi đó là mong manh.
+  - Theo code đã freeze, mọi cạnh auth `u → identity`, quan sát được hay chỉ có trong thiết kế, đều thành mũi tên `identity → u` (`explaining_arcs` của `paths.py`), và hệ số thời gian lấy dung sai lớn nhất của đường.
+  - Báo cáo validation cũng ghi graph của run validation có cạnh auth `gateway → identity`. Vì vậy ở validation, triệu chứng `gateway` cũng được giải thích qua mũi tên auth dung sai 90 s, và P = 1 không phụ thuộc biên 15 s.
+  - Đây là kết luận dựng lại từ code, không chạy lại engine. Không sửa tài liệu đã freeze; điểm này được ghi lại cho error analysis tuần 21.
 - **Giới hạn của phần giải thích này:** a(u), onset và đường giải thích của từng triệu chứng là giá trị trung gian, engine không ghi vào output. Các bước trên dựng lại từ luật đã ghi, bảng cửa sổ và graph của run. P = 1 cuối cùng là giá trị engine đã ghi.
 
 Tắt graph (`e5-no-graph`) không đổi Top-1 của run này: A, T, E, V vẫn đủ đưa `identity` lên đầu (báo cáo robustness và ablation mục 4). P = 1 ở đây vì vậy không quyết định thứ hạng.
@@ -179,7 +185,7 @@ Tắt graph (`e5-no-graph`) không đổi Top-1 của run này: A, T, E, V vẫn
 | --- | --- | --- |
 | Kết luận | `identity`, hạng 1 (đúng) | `identity`, hạng 1 (đúng) |
 | Cơ chế | `dependency_unavailable` | không có trường này |
-| Những gì người đọc nhận được | 5 evidence ở hạng 1 (2 metric, 2 trace, 1 log), mỗi evidence có tóm tắt, evidence trace và log có `trace_id`/`span_id`; thành phần điểm; đường lan truyền | 5 artifact mở theo thứ tự (2 truy vấn metric, 3 trace); 3 span kết luận |
+| Những gì người đọc nhận được | 5 evidence ở hạng 1 (2 metric, 2 trace, 1 log), mỗi evidence có tóm tắt và `trace_id`/`span_id`; thành phần điểm; đường lan truyền | 5 artifact mở theo thứ tự (2 truy vấn metric, 3 trace); 3 span kết luận |
 | Kết luận đúng từ | trả sẵn | artifact thứ 3 |
 | Modality dùng | metric, trace, log, graph | metric, trace |
 | Thời gian máy (task-05; trung vị 3 lần lặp) | 1,042 s | 0,268 s |
@@ -191,7 +197,7 @@ Tắt graph (`e5-no-graph`) không đổi Top-1 của run này: A, T, E, V vẫn
 
   Hai số không cùng ranh giới I/O ([báo cáo runtime](final-test-runtime-report-v1.md) mục 3), và đều là thời gian máy, không phải thời gian chẩn đoán của người.
 - **Không quy đổi thành thời gian của người** (bản đăng ký mục 2.4, 8). "5 artifact" là số bước một quy trình tự động đã làm, không phải số bước một SRE thật sẽ làm. Thử nghiệm người (E7) không áp dụng.
-- **Hai cách cùng kết luận từ một nguồn tín hiệu:** span lỗi của `gateway` khi gọi `identity`. Engine trả thêm tín hiệu im lặng của `identity` và trace lỗi khi lấy token dịch vụ; `base-manual-auto` không dùng hai tín hiệu này.
+- **Nguồn của hai kết luận khác nhau:** cả hai output đều chứa span lỗi của `gateway` khi gọi `identity`. Nhưng `base-manual-auto` kết luận từ phiếu của chính các span đó, còn điểm của engine đến từ các thành phần: A từ việc `identity` im lặng, E từ z của cạnh `gateway|gateway-identity`, P từ graph. Span chỉ xuất hiện trong danh sách evidence. Engine còn trả thêm tín hiệu im lặng và trace lỗi khi lấy token dịch vụ.
 
 ## 6. Ở `rq4-trace-keep10` và `rq4-drop-t`
 
@@ -220,8 +226,8 @@ Tắt graph (`e5-no-graph`) không đổi Top-1 của run này: A, T, E, V vẫn
 
 - **Một run.** Không suy rộng thành kết luận về engine (bản đăng ký mục 6). Error analysis theo case là việc của tuần 21.
 - **C6 dễ với mốc hằng** (mục 7): thứ tự tie-break đặt `identity` đầu, nên một phương pháp xếp sai lệch ít vẫn có thể đúng Top-1.
-- **Kế hoạch tải chung ngày log với dữ liệu phát triển:** kế hoạch `normal-mixed` test nhóm 1 dùng chung ngày 30 với run pilot C2. Phiên đầu tiên của run này và của pilot C2 cùng là `user195#13@d30` (báo cáo RCA mục 6).
-- **Phần giải thích P (mục 3.3) dựng lại từ luật và output,** không từ giá trị trung gian của engine. Cột "Thuộc về" của bảng cửa sổ áp lại luật quy cửa sổ (`attribute` của `rca/baselines.py`) trong `windows.py`, không gọi code của engine.
+- **Kế hoạch tải chung ngày log với dữ liệu phát triển:** kế hoạch `normal-mixed` test nhóm 1 (kế hoạch của run này) dùng chung ngày 30 và 43 với kế hoạch pilot `moodle-normal-mixed-k4-v1`, nền tải của pilot dùng để phát triển engine. Ví dụ: phiên đầu tiên của run này và của run pilot C2 cùng là `user195#13@d30` (báo cáo RCA mục 6).
+- **Phần giải thích P (mục 3.3) dựng lại từ luật và output,** không từ giá trị trung gian của engine. Cột "Thuộc về" của bảng cửa sổ áp lại luật lọc và quy cửa sổ của engine (`window_rows`, `attribute` của `rca/baselines.py`; `OwnerMap.resolve` của `graph/ownership.py`) bằng bản chép trong `windows.py`, không gọi code của engine.
 - **Đối chiếu evidence với ground truth (mục 3.2) chỉ đọc tên trường;** không có luật chấm evidence đã đăng ký.
 - **Thời gian máy không cùng ranh giới I/O** (mục 5) và không phải thời gian của người.
 

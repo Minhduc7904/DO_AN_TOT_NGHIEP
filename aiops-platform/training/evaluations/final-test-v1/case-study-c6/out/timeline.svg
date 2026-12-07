@@ -45,5 +45,5 @@
 <text x="790.3" y="410" text-anchor="middle">22:26</text>
 <line x1="858.6" x2="858.6" y1="392" y2="397" stroke="#333"/>
 <text x="858.6" y="410" text-anchor="middle">22:27</text>
-<text x="210" y="432" fill="#8a8f98">Graph dựng từ span trong 22:11:10–22:21:10 (600 s trước detected_at), nằm ngoài khung hình.</text>
+<text x="210" y="432" fill="#8a8f98">Graph dựng từ span trong 22:11:10–22:21:10 (600 s trước detected_at); phần đầu nằm trước khung hình.</text>
 </svg>

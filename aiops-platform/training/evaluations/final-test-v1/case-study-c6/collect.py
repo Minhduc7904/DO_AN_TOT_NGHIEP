@@ -136,10 +136,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     local = {local_name(rel) for rel in wanted}
     errors += [f"file thừa: {rel}" for rel in extra if rel not in local]
-    if not args.verify and not errors:
-        (HERE / "files-sha256.json").write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+    text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+    target = HERE / "files-sha256.json"
+    if args.verify:
+        if not target.is_file() or target.read_text(encoding="utf-8") != text:
+            errors.append("files-sha256.json khác danh sách dựng lại")
+    elif not errors:
+        target.write_text(text, encoding="utf-8")
     for error in errors:
         print(f"lỗi: {error}", file=sys.stderr)
     print(
