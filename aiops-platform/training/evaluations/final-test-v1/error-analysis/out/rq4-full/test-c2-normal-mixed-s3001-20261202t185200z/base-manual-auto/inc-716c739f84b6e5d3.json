@@ -1,0 +1,326 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c2-normal-mixed-s3001-20261202t185200z",
+ "slot_id": "test-c2-normal-mixed-r2",
+ "target": "rq4-full",
+ "method": "base-manual-auto",
+ "variant": "base-manual-auto",
+ "incident_id": "inc-716c739f84b6e5d3",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/base-manual-auto/test-c2-normal-mixed-s3001-20261202t185200z/inc-716c739f84b6e5d3.json",
+   "sha256": "9019c3e427592f8304bfca4a7f6436322dcdf1c3e87a0f835e92ffd98254ecff",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "base-manual-auto",
+   "--incidents",
+   "<work>/pipeline/test-c2-normal-mixed-s3001-20261202t185200z/rq4-full/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c2-normal-mixed-s3001-20261202t185200z/rq4-full/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "base-manual-auto",
+   "--slow-threshold-ms=1000",
+   "--dominant-fraction=0.5",
+   "--max-traces=10"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-02T19:09:45Z",
+   "end": "2026-12-02T19:11:55Z"
+  },
+  "unavailable": [],
+  "dashboard": {
+   "ai": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.023125
+   },
+   "course": {
+    "error_ratio": 0.0,
+    "p95_seconds": 2.0290322580645155
+   },
+   "gateway": {
+    "error_ratio": 0.0,
+    "p95_seconds": 1.7338709677419355
+   },
+   "identity": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.04760948905109489
+   },
+   "media": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.02275
+   },
+   "notification": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.004793181818181818
+   },
+   "scheduler": {
+    "error_ratio": null,
+    "p95_seconds": null
+   }
+  },
+  "dashboard_metric": null,
+  "flagged_traces": 98,
+  "trace_order_head": [
+   "81dbc38d3b869ae57b3ad58242603405",
+   "39af54ca5f07c66e80f367cc4e060b23",
+   "a06b5d93f5c9b29f501ca40be4553a83",
+   "29371cc47029f7145a5e3606a1087916",
+   "0b81982196855c2db7776054ba9a4d36",
+   "3b69c04d69cea3f21a737e9158e1be56",
+   "c4e840eba8210cf664bfa210758e7772",
+   "affe59131b0b659335340d03a0557d1c",
+   "41a11059454974022f3928573cf988ad",
+   "edec21227a28937bc993fabc1a358153"
+  ],
+  "examined_traces": [
+   {
+    "trace_id": "81dbc38d3b869ae57b3ad58242603405",
+    "spans": 6,
+    "branch": [
+     {
+      "trace_id": "81dbc38d3b869ae57b3ad58242603405",
+      "span_id": "8f98cd57c888e45e",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "PUT /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 1817.532358,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "81dbc38d3b869ae57b3ad58242603405",
+      "span_id": "c223fff639fb9573",
+      "parent_span_id": "8f98cd57c888e45e",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course PUT",
+      "status": "unset",
+      "duration_ms": 1816.640219,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "81dbc38d3b869ae57b3ad58242603405",
+      "span_id": "e507cfdc9fe9f827",
+      "parent_span_id": "c223fff639fb9573",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "PUT /api/v1/student/lessons/:lesson_id/progress",
+      "status": "unset",
+      "duration_ms": 1815.458108,
+      "dependency_identity": null
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "81dbc38d3b869ae57b3ad58242603405",
+     "span_id": "c223fff639fb9573",
+     "parent_span_id": "8f98cd57c888e45e",
+     "service_name": "gateway",
+     "span_kind": "client",
+     "span_name": "gateway-course PUT",
+     "status": "unset",
+     "duration_ms": 1816.640219,
+     "dependency_identity": "gateway-course"
+    },
+    "voted_for": "course"
+   },
+   {
+    "trace_id": "39af54ca5f07c66e80f367cc4e060b23",
+    "spans": 6,
+    "branch": [
+     {
+      "trace_id": "39af54ca5f07c66e80f367cc4e060b23",
+      "span_id": "0d189b22518d171b",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "PUT /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 1282.461826,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "39af54ca5f07c66e80f367cc4e060b23",
+      "span_id": "cd05e807f7c29ce9",
+      "parent_span_id": "0d189b22518d171b",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course PUT",
+      "status": "unset",
+      "duration_ms": 1281.670143,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "39af54ca5f07c66e80f367cc4e060b23",
+      "span_id": "17854bdc2d879b18",
+      "parent_span_id": "cd05e807f7c29ce9",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "PUT /api/v1/student/lessons/:lesson_id/progress",
+      "status": "unset",
+      "duration_ms": 1280.829937,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "39af54ca5f07c66e80f367cc4e060b23",
+      "span_id": "9173c53aade798bc",
+      "parent_span_id": "17854bdc2d879b18",
+      "service_name": "course",
+      "span_kind": "client",
+      "span_name": "course-postgres lesson-progress.upsert",
+      "status": "unset",
+      "duration_ms": 849.311016,
+      "dependency_identity": "course-postgres"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "39af54ca5f07c66e80f367cc4e060b23",
+     "span_id": "9173c53aade798bc",
+     "parent_span_id": "17854bdc2d879b18",
+     "service_name": "course",
+     "span_kind": "client",
+     "span_name": "course-postgres lesson-progress.upsert",
+     "status": "unset",
+     "duration_ms": 849.311016,
+     "dependency_identity": "course-postgres"
+    },
+    "voted_for": "course"
+   },
+   {
+    "trace_id": "a06b5d93f5c9b29f501ca40be4553a83",
+    "spans": 6,
+    "branch": [
+     {
+      "trace_id": "a06b5d93f5c9b29f501ca40be4553a83",
+      "span_id": "669c59a5aa2c5c51",
+      "parent_span_id": "73e634dc1a10a335",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course PUT",
+      "status": "unset",
+      "duration_ms": 1270.320443,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "a06b5d93f5c9b29f501ca40be4553a83",
+      "span_id": "73e634dc1a10a335",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "PUT /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 1271.089726,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "a06b5d93f5c9b29f501ca40be4553a83",
+      "span_id": "44fe7b85a0762d13",
+      "parent_span_id": "669c59a5aa2c5c51",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "PUT /api/v1/student/lessons/:lesson_id/progress",
+      "status": "unset",
+      "duration_ms": 1269.534119,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "a06b5d93f5c9b29f501ca40be4553a83",
+      "span_id": "21e7e38ef093ab78",
+      "parent_span_id": "44fe7b85a0762d13",
+      "service_name": "course",
+      "span_kind": "client",
+      "span_name": "course-postgres lesson-progress.upsert",
+      "status": "unset",
+      "duration_ms": 871.890727,
+      "dependency_identity": "course-postgres"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "a06b5d93f5c9b29f501ca40be4553a83",
+     "span_id": "21e7e38ef093ab78",
+     "parent_span_id": "44fe7b85a0762d13",
+     "service_name": "course",
+     "span_kind": "client",
+     "span_name": "course-postgres lesson-progress.upsert",
+     "status": "unset",
+     "duration_ms": 871.890727,
+     "dependency_identity": "course-postgres"
+    },
+    "voted_for": "course"
+   }
+  ],
+  "trace_logs": [],
+  "votes": {
+   "course": 3
+  },
+  "touched": [
+   "course"
+  ],
+  "steps": [
+   {
+    "index": 1,
+    "kind": "metric_query",
+    "ref": "red:error_ratio_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 2,
+    "kind": "metric_query",
+    "ref": "red:latency_p95_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 3,
+    "kind": "trace",
+    "ref": "81dbc38d3b869ae57b3ad58242603405",
+    "leader_after": "course"
+   },
+   {
+    "index": 4,
+    "kind": "trace",
+    "ref": "39af54ca5f07c66e80f367cc4e060b23",
+    "leader_after": "course"
+   },
+   {
+    "index": 5,
+    "kind": "trace",
+    "ref": "a06b5d93f5c9b29f501ca40be4553a83",
+    "leader_after": "course"
+   }
+  ],
+  "evidence": {
+   "course": [
+    {
+     "kind": "trace",
+     "service": "gateway",
+     "trace_id": "81dbc38d3b869ae57b3ad58242603405",
+     "span_id": "c223fff639fb9573",
+     "summary": "gateway-course PUT: unset, 1817 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "course",
+     "trace_id": "39af54ca5f07c66e80f367cc4e060b23",
+     "span_id": "9173c53aade798bc",
+     "summary": "course-postgres lesson-progress.upsert: unset, 849 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "course",
+     "trace_id": "a06b5d93f5c9b29f501ca40be4553a83",
+     "span_id": "21e7e38ef093ab78",
+     "summary": "course-postgres lesson-progress.upsert: unset, 872 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    }
+   ]
+  },
+  "fallback": false
+ }
+}

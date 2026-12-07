@@ -1,0 +1,275 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+ "slot_id": "test-c6-normal-mixed-r3",
+ "target": "rq4-drop-m",
+ "method": "base-manual-auto",
+ "variant": "base-manual-auto",
+ "incident_id": "inc-45cb5591149478e2",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/base-manual-auto/test-c6-normal-mixed-s3002-20261203t021746z/inc-45cb5591149478e2.json",
+   "sha256": "46e472d15e24cc6c50de72d458ffd8f1a8dd514f7bb25b9fb50a4c8a5bdf2b86",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "base-manual-auto",
+   "--incidents",
+   "<work>/pipeline/test-c6-normal-mixed-s3002-20261203t021746z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c6-normal-mixed-s3002-20261203t021746z/rq4-drop-m/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "base-manual-auto",
+   "--slow-threshold-ms=1000",
+   "--dominant-fraction=0.5",
+   "--max-traces=10"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-03T02:35:30Z",
+   "end": "2026-12-03T02:37:40Z"
+  },
+  "unavailable": [
+   "metrics"
+  ],
+  "dashboard": {},
+  "dashboard_metric": null,
+  "flagged_traces": 245,
+  "trace_order_head": [
+   "ab869d635c09d59a246d5da7bda2838b",
+   "af2c04b6ae0ece52cd9bc39923791481",
+   "2a3678ab6fe9ddbb1e30b0b7d65e514f",
+   "795660a6283c0eed4c3a763a3b8594bf",
+   "e5f6cdbccbc851df080dac4cbe7908fb",
+   "fd2dff2143570a4e49e831efd19999b6",
+   "b0bb8579ee192fbc80d583bcfaae9728",
+   "1acb03410142a0fe355ec45df32c918e",
+   "7abbbefd6784b1f8580d4e8a8e0e3363",
+   "0b61406163aaee4b3bf08ea6357674da"
+  ],
+  "examined_traces": [
+   {
+    "trace_id": "ab869d635c09d59a246d5da7bda2838b",
+    "spans": 3,
+    "branch": [
+     {
+      "trace_id": "ab869d635c09d59a246d5da7bda2838b",
+      "span_id": "20e10e623a9bf341",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "error",
+      "duration_ms": 5001.871662,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "ab869d635c09d59a246d5da7bda2838b",
+      "span_id": "81d1fc4490e52c69",
+      "parent_span_id": "20e10e623a9bf341",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-identity-token POST /internal/v1/auth/service-token",
+      "status": "error",
+      "duration_ms": 3000.76451,
+      "dependency_identity": "gateway-identity-token"
+     },
+     {
+      "trace_id": "ab869d635c09d59a246d5da7bda2838b",
+      "span_id": "a6ba796fa3a8eb2b",
+      "parent_span_id": "20e10e623a9bf341",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-identity POST",
+      "status": "error",
+      "duration_ms": 5000.95204,
+      "dependency_identity": "gateway-identity"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "ab869d635c09d59a246d5da7bda2838b",
+     "span_id": "a6ba796fa3a8eb2b",
+     "parent_span_id": "20e10e623a9bf341",
+     "service_name": "gateway",
+     "span_kind": "client",
+     "span_name": "gateway-identity POST",
+     "status": "error",
+     "duration_ms": 5000.95204,
+     "dependency_identity": "gateway-identity"
+    },
+    "voted_for": "identity"
+   },
+   {
+    "trace_id": "af2c04b6ae0ece52cd9bc39923791481",
+    "spans": 3,
+    "branch": [
+     {
+      "trace_id": "af2c04b6ae0ece52cd9bc39923791481",
+      "span_id": "dc4c7056280a1ced",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "error",
+      "duration_ms": 5001.767623,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "af2c04b6ae0ece52cd9bc39923791481",
+      "span_id": "08e2fbcc1ae5f662",
+      "parent_span_id": "dc4c7056280a1ced",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-identity-token POST /internal/v1/auth/service-token",
+      "status": "error",
+      "duration_ms": 3000.762013,
+      "dependency_identity": "gateway-identity-token"
+     },
+     {
+      "trace_id": "af2c04b6ae0ece52cd9bc39923791481",
+      "span_id": "ffd907dbc24baa4e",
+      "parent_span_id": "dc4c7056280a1ced",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-identity POST",
+      "status": "error",
+      "duration_ms": 5000.765954,
+      "dependency_identity": "gateway-identity"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "af2c04b6ae0ece52cd9bc39923791481",
+     "span_id": "ffd907dbc24baa4e",
+     "parent_span_id": "dc4c7056280a1ced",
+     "service_name": "gateway",
+     "span_kind": "client",
+     "span_name": "gateway-identity POST",
+     "status": "error",
+     "duration_ms": 5000.765954,
+     "dependency_identity": "gateway-identity"
+    },
+    "voted_for": "identity"
+   },
+   {
+    "trace_id": "2a3678ab6fe9ddbb1e30b0b7d65e514f",
+    "spans": 3,
+    "branch": [
+     {
+      "trace_id": "2a3678ab6fe9ddbb1e30b0b7d65e514f",
+      "span_id": "88f3a8b49a6da549",
+      "parent_span_id": "e7e24e92980ce03d",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-identity-token POST /internal/v1/auth/service-token",
+      "status": "error",
+      "duration_ms": 3000.702053,
+      "dependency_identity": "gateway-identity-token"
+     },
+     {
+      "trace_id": "2a3678ab6fe9ddbb1e30b0b7d65e514f",
+      "span_id": "4e1becb9ca1a723c",
+      "parent_span_id": "e7e24e92980ce03d",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-identity POST",
+      "status": "error",
+      "duration_ms": 5000.725884,
+      "dependency_identity": "gateway-identity"
+     },
+     {
+      "trace_id": "2a3678ab6fe9ddbb1e30b0b7d65e514f",
+      "span_id": "e7e24e92980ce03d",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "error",
+      "duration_ms": 5001.619853,
+      "dependency_identity": null
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "2a3678ab6fe9ddbb1e30b0b7d65e514f",
+     "span_id": "4e1becb9ca1a723c",
+     "parent_span_id": "e7e24e92980ce03d",
+     "service_name": "gateway",
+     "span_kind": "client",
+     "span_name": "gateway-identity POST",
+     "status": "error",
+     "duration_ms": 5000.725884,
+     "dependency_identity": "gateway-identity"
+    },
+    "voted_for": "identity"
+   }
+  ],
+  "trace_logs": [],
+  "votes": {
+   "identity": 3
+  },
+  "touched": [],
+  "steps": [
+   {
+    "index": 1,
+    "kind": "metric_query",
+    "ref": "red:error_ratio_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 2,
+    "kind": "metric_query",
+    "ref": "red:latency_p95_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 3,
+    "kind": "trace",
+    "ref": "ab869d635c09d59a246d5da7bda2838b",
+    "leader_after": "identity"
+   },
+   {
+    "index": 4,
+    "kind": "trace",
+    "ref": "af2c04b6ae0ece52cd9bc39923791481",
+    "leader_after": "identity"
+   },
+   {
+    "index": 5,
+    "kind": "trace",
+    "ref": "2a3678ab6fe9ddbb1e30b0b7d65e514f",
+    "leader_after": "identity"
+   }
+  ],
+  "evidence": {
+   "identity": [
+    {
+     "kind": "trace",
+     "service": "gateway",
+     "trace_id": "ab869d635c09d59a246d5da7bda2838b",
+     "span_id": "a6ba796fa3a8eb2b",
+     "summary": "gateway-identity POST: error, 5001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "gateway",
+     "trace_id": "af2c04b6ae0ece52cd9bc39923791481",
+     "span_id": "ffd907dbc24baa4e",
+     "summary": "gateway-identity POST: error, 5001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "gateway",
+     "trace_id": "2a3678ab6fe9ddbb1e30b0b7d65e514f",
+     "span_id": "4e1becb9ca1a723c",
+     "summary": "gateway-identity POST: error, 5001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    }
+   ]
+  },
+  "fallback": false
+ }
+}

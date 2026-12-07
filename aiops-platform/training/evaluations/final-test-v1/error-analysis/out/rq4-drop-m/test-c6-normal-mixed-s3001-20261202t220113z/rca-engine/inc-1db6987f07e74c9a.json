@@ -1,0 +1,4233 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+ "slot_id": "test-c6-normal-mixed-r2",
+ "target": "rq4-drop-m",
+ "method": "rca-engine",
+ "variant": "rca-engine",
+ "incident_id": "inc-1db6987f07e74c9a",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/rca-engine/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+   "sha256": "7c9ecddc1eacc06892fc54f7a35b0cd874582113e0f852f0a3a941763e5ab83a",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "rca-engine",
+   "--incidents",
+   "<work>/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--anomalies",
+   "<work>/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-m/telemetry/features-w30/anomalies/anomalies-fused.parquet",
+   "--telemetry",
+   "<work>/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-m/telemetry",
+   "--features",
+   "<work>/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-m/telemetry/features-w30",
+   "--config",
+   "<freeze>/aiops-platform/training/configs/rca-engine-dev-v1.json",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "rca-engine",
+   "--weights=A=0.3,T=0.2,P=0.2,E=0.2,V=0.1",
+   "--max-path-length=2"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-02T22:19:00Z",
+   "end": "2026-12-02T22:21:10Z"
+  },
+  "windows": [
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 13.115853658536587,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "gateway",
+    "top_key": "service.log_error_rate@gateway",
+    "evidence_keys": [
+     "service.log_error_rate@gateway",
+     "service.trace_error_rate@gateway"
+    ],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 8.666666666666666,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": "service.trace_error_rate@ai-worker",
+    "evidence_keys": [
+     "service.log_error_rate@ai-worker",
+     "service.trace_error_rate@ai-worker"
+    ],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 64.31007751937985,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "gateway",
+    "top_key": "service.log_error_rate@gateway",
+    "evidence_keys": [
+     "service.log_error_rate@gateway",
+     "service.trace_error_rate@gateway"
+    ],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 8.666666666666666,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": "service.trace_error_rate@ai-worker",
+    "evidence_keys": [
+     "service.log_error_rate@ai-worker",
+     "service.trace_error_rate@ai-worker"
+    ],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 130.71081677704194,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "gateway",
+    "top_key": "service.log_error_rate@gateway",
+    "evidence_keys": [
+     "service.log_error_rate@gateway",
+     "service.trace_error_rate@gateway"
+    ],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.trace_error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 140.27797833935017,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "gateway",
+    "top_key": "service.log_error_rate@gateway",
+    "evidence_keys": [
+     "service.log_error_rate@gateway",
+     "service.trace_error_rate@gateway"
+    ],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   }
+  ],
+  "symptoms": {
+   "ai-worker": {
+    "a": 0.06178208988513438,
+    "onset": "2026-12-02T22:20:00Z"
+   },
+   "gateway": {
+    "a": 1.0,
+    "onset": "2026-12-02T22:19:45Z"
+   }
+  },
+  "onsets": {
+   "identity": null,
+   "course": null,
+   "media": null,
+   "media-worker": null,
+   "notification": null,
+   "notification-worker": null,
+   "scheduler": null,
+   "scheduler-worker": null,
+   "ai": null,
+   "ai-worker": "2026-12-02T22:20:00Z"
+  },
+  "explaining_arcs": [
+   {
+    "source": "ai",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "media",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "ai-worker",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "ai-worker",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "gateway",
+    "type": "sync",
+    "prior": 1.0
+   },
+   {
+    "source": "course",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "media-worker",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "course",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "course",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "ai",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "ai-worker",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "course",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "gateway",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "gateway",
+    "type": "sync",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "media",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "notification",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "notification-worker",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "notification-worker",
+    "type": "sync",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "scheduler",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "identity",
+    "target": "scheduler-worker",
+    "type": "auth",
+    "prior": 1.0
+   },
+   {
+    "source": "identity",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "ai-worker",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "media",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "gateway",
+    "type": "sync",
+    "prior": 1.0
+   },
+   {
+    "source": "media",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "media-worker",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "media",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "course",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "media-worker",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "media",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "media-worker",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "media-worker",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "gateway",
+    "type": "sync",
+    "prior": 1.0
+   },
+   {
+    "source": "notification",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "notification-worker",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "notification",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "notification",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "notification-worker",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "notification-worker",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler",
+    "target": "scheduler-worker",
+    "type": "async",
+    "prior": 0.8
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "ai",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "course",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "identity",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "media",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "notification",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "prior": 0.3
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "scheduler",
+    "type": "async",
+    "prior": 0.8
+   }
+  ],
+  "graph_edges": [
+   {
+    "source": "gateway",
+    "target": "course",
+    "type": "sync",
+    "observed": true,
+    "design": false,
+    "call_count": 562.0,
+    "trace_calls": 562,
+    "count_source": "trace"
+   },
+   {
+    "source": "gateway",
+    "target": "identity",
+    "type": "sync",
+    "observed": true,
+    "design": false,
+    "call_count": 404.0,
+    "trace_calls": 404,
+    "count_source": "trace"
+   },
+   {
+    "source": "gateway",
+    "target": "media",
+    "type": "sync",
+    "observed": true,
+    "design": false,
+    "call_count": 22.0,
+    "trace_calls": 22,
+    "count_source": "trace"
+   },
+   {
+    "source": "gateway",
+    "target": "notification",
+    "type": "sync",
+    "observed": true,
+    "design": false,
+    "call_count": 125.0,
+    "trace_calls": 125,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification-worker",
+    "target": "identity",
+    "type": "sync",
+    "observed": true,
+    "design": false,
+    "call_count": 11.0,
+    "trace_calls": 11,
+    "count_source": "trace"
+   },
+   {
+    "source": "course",
+    "target": "media-worker",
+    "type": "async",
+    "observed": true,
+    "design": false,
+    "call_count": 4.0,
+    "trace_calls": 4,
+    "count_source": "trace"
+   },
+   {
+    "source": "media",
+    "target": "ai-worker",
+    "type": "async",
+    "observed": true,
+    "design": false,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "trace"
+   },
+   {
+    "source": "media",
+    "target": "media-worker",
+    "type": "async",
+    "observed": true,
+    "design": false,
+    "call_count": 3.0,
+    "trace_calls": 3,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification",
+    "target": "notification-worker",
+    "type": "async",
+    "observed": true,
+    "design": false,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification-worker",
+    "target": "notification-worker",
+    "type": "async",
+    "observed": true,
+    "design": false,
+    "call_count": 11.0,
+    "trace_calls": 11,
+    "count_source": "trace"
+   },
+   {
+    "source": "ai-worker",
+    "target": "ai-postgres",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 4.0,
+    "trace_calls": 4,
+    "count_source": "trace"
+   },
+   {
+    "source": "ai-worker",
+    "target": "ai-worker-rabbitmq",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "trace"
+   },
+   {
+    "source": "course",
+    "target": "course-postgres",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 1280.0,
+    "trace_calls": 1280,
+    "count_source": "trace"
+   },
+   {
+    "source": "course",
+    "target": "course-rabbitmq",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 4.0,
+    "trace_calls": 4,
+    "count_source": "trace"
+   },
+   {
+    "source": "identity",
+    "target": "identity-postgres",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 427.0,
+    "trace_calls": 427,
+    "count_source": "trace"
+   },
+   {
+    "source": "media",
+    "target": "media-minio",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 30.0,
+    "trace_calls": 30,
+    "count_source": "trace"
+   },
+   {
+    "source": "media",
+    "target": "media-postgres",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 36.0,
+    "trace_calls": 36,
+    "count_source": "trace"
+   },
+   {
+    "source": "media",
+    "target": "media-rabbitmq",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 4.0,
+    "trace_calls": 4,
+    "count_source": "trace"
+   },
+   {
+    "source": "media-worker",
+    "target": "media-minio",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 6.0,
+    "trace_calls": 6,
+    "count_source": "trace"
+   },
+   {
+    "source": "media-worker",
+    "target": "media-postgres",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 44.0,
+    "trace_calls": 44,
+    "count_source": "trace"
+   },
+   {
+    "source": "media-worker",
+    "target": "media-worker-rabbitmq",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 7.0,
+    "trace_calls": 7,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification",
+    "target": "notification-postgres",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 128.0,
+    "trace_calls": 128,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification",
+    "target": "notification-rabbitmq",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 5.0,
+    "trace_calls": 5,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification-worker",
+    "target": "notification-postgres",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 2064.0,
+    "trace_calls": 2064,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification-worker",
+    "target": "notification-smtp",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 1001.0,
+    "trace_calls": 1001,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification-worker",
+    "target": "notification-worker-rabbitmq",
+    "type": "dependency",
+    "observed": true,
+    "design": false,
+    "call_count": 19.0,
+    "trace_calls": 19,
+    "count_source": "trace"
+   },
+   {
+    "source": "ai",
+    "target": "identity",
+    "type": "auth",
+    "observed": false,
+    "design": true,
+    "call_count": 0.0,
+    "trace_calls": 0,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "identity",
+    "type": "auth",
+    "observed": true,
+    "design": true,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "trace"
+   },
+   {
+    "source": "course",
+    "target": "identity",
+    "type": "auth",
+    "observed": true,
+    "design": true,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "trace"
+   },
+   {
+    "source": "gateway",
+    "target": "identity",
+    "type": "auth",
+    "observed": true,
+    "design": true,
+    "call_count": 156.0,
+    "trace_calls": 156,
+    "count_source": "trace"
+   },
+   {
+    "source": "media",
+    "target": "identity",
+    "type": "auth",
+    "observed": true,
+    "design": true,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification",
+    "target": "identity",
+    "type": "auth",
+    "observed": true,
+    "design": true,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "trace"
+   },
+   {
+    "source": "notification-worker",
+    "target": "identity",
+    "type": "auth",
+    "observed": true,
+    "design": true,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "trace"
+   },
+   {
+    "source": "scheduler",
+    "target": "identity",
+    "type": "auth",
+    "observed": false,
+    "design": true,
+    "call_count": 0.0,
+    "trace_calls": 0,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "identity",
+    "type": "auth",
+    "observed": false,
+    "design": true,
+    "call_count": 0.0,
+    "trace_calls": 0,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "ai-worker",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "course",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "identity",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "media-worker",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "notification-worker",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler",
+    "target": "scheduler-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "ai",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "ai-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "course",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "identity",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "media",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "media-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "notification",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "notification-worker",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   },
+   {
+    "source": "scheduler-worker",
+    "target": "scheduler",
+    "type": "shared-resource",
+    "observed": false,
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
+   }
+  ],
+  "path_consistency": {
+   "tolerance_seconds": {
+    "sync": 15.0,
+    "async": 15.0,
+    "shared-resource": 15.0,
+    "auth": 90.0
+   },
+   "mismatch_factor": 0.5,
+   "no_evidence_factor": 0.0
+  },
+  "explanations": {
+   "identity": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "identity",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "auth"
+     ]
+    },
+    "gateway": {
+     "symptom": "gateway",
+     "value": 0.0,
+     "path": [
+      "identity",
+      "gateway"
+     ],
+     "edge_types": [
+      "sync"
+     ]
+    }
+   },
+   "course": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "course",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "shared-resource"
+     ]
+    },
+    "gateway": {
+     "symptom": "gateway",
+     "value": 0.0,
+     "path": [
+      "course",
+      "gateway"
+     ],
+     "edge_types": [
+      "sync"
+     ]
+    }
+   },
+   "media": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "media",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "async"
+     ]
+    },
+    "gateway": {
+     "symptom": "gateway",
+     "value": 0.0,
+     "path": [
+      "media",
+      "gateway"
+     ],
+     "edge_types": [
+      "sync"
+     ]
+    }
+   },
+   "media-worker": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "media-worker",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "shared-resource"
+     ]
+    }
+   },
+   "notification": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "notification",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "shared-resource"
+     ]
+    },
+    "gateway": {
+     "symptom": "gateway",
+     "value": 0.0,
+     "path": [
+      "notification",
+      "gateway"
+     ],
+     "edge_types": [
+      "sync"
+     ]
+    }
+   },
+   "notification-worker": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "notification-worker",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "shared-resource"
+     ]
+    }
+   },
+   "scheduler": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "scheduler",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "shared-resource"
+     ]
+    }
+   },
+   "scheduler-worker": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "scheduler-worker",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "shared-resource"
+     ]
+    }
+   },
+   "ai": {
+    "ai-worker": {
+     "symptom": "ai-worker",
+     "value": 0.0,
+     "path": [
+      "ai",
+      "ai-worker"
+     ],
+     "edge_types": [
+      "shared-resource"
+     ]
+    }
+   },
+   "ai-worker": {}
+  },
+  "best_paths": {
+   "identity": [],
+   "course": [],
+   "media": [],
+   "media-worker": [],
+   "notification": [],
+   "notification-worker": [],
+   "scheduler": [],
+   "scheduler-worker": [],
+   "ai": [],
+   "ai-worker": []
+  },
+  "edge_peaks": {},
+  "component_notes": {},
+  "graph_ref": "graph.v1/test-c6-normal-mixed-s3001-20261202t220113z/2026-12-02T22:11:10.000Z_2026-12-02T22:21:10.000Z@sha256:4a636c44cf142cb6cecacc20ad653aac3511292fb22eb04ad535b71adf33b326",
+  "components": {
+   "identity": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.6666666666666666
+   },
+   "course": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "media": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "media-worker": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "notification": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "notification-worker": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "scheduler": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "scheduler-worker": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "ai": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "ai-worker": {
+    "A": 1.0,
+    "T": 1.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.3333333333333333
+   }
+  },
+  "combined_scores": {
+   "identity": 0.06666666666666667,
+   "course": 0.0,
+   "media": 0.0,
+   "media-worker": 0.0,
+   "notification": 0.0,
+   "notification-worker": 0.0,
+   "scheduler": 0.0,
+   "scheduler-worker": 0.0,
+   "ai": 0.0,
+   "ai-worker": 0.5333333333333333
+  },
+  "order": [
+   [
+    "ai-worker",
+    0.533333333
+   ],
+   [
+    "identity",
+    0.066666667
+   ],
+   [
+    "course",
+    0.0
+   ],
+   [
+    "media",
+    0.0
+   ],
+   [
+    "media-worker",
+    0.0
+   ],
+   [
+    "notification",
+    0.0
+   ],
+   [
+    "notification-worker",
+    0.0
+   ],
+   [
+    "scheduler",
+    0.0
+   ],
+   [
+    "scheduler-worker",
+    0.0
+   ],
+   [
+    "ai",
+    0.0
+   ]
+  ],
+  "verdict": "ranked",
+  "verdict_reason": null,
+  "evidence": {
+   "identity": {
+    "support": {
+     "metrics": null,
+     "traces": 1.0,
+     "logs": 1.0
+    },
+    "strength": 0.6666666666666666,
+    "missing_modalities": [
+     "metrics"
+    ],
+    "mechanism": null,
+    "component": "identity",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 5
+   },
+   "course": {
+    "support": {
+     "metrics": null,
+     "traces": 0.0,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "metrics"
+    ],
+    "mechanism": null,
+    "component": "course",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "media": {
+    "support": {
+     "metrics": null,
+     "traces": 0.0,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "metrics"
+    ],
+    "mechanism": null,
+    "component": "media",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "media-worker": {
+    "support": {
+     "metrics": null,
+     "traces": 0.0,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "metrics",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "media-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "notification": {
+    "support": {
+     "metrics": null,
+     "traces": 0.0,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "metrics"
+    ],
+    "mechanism": null,
+    "component": "notification",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "notification-worker": {
+    "support": {
+     "metrics": null,
+     "traces": 0.0,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "metrics",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "notification-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "scheduler": {
+    "support": {
+     "metrics": null,
+     "traces": 0.0,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "metrics"
+    ],
+    "mechanism": null,
+    "component": "scheduler",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "scheduler-worker": {
+    "support": {
+     "metrics": null,
+     "traces": 0.0,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "metrics",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "scheduler-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "ai": {
+    "support": {
+     "metrics": null,
+     "traces": 0.0,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "metrics"
+    ],
+    "mechanism": null,
+    "component": "ai",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "ai-worker": {
+    "support": {
+     "metrics": null,
+     "traces": 1.0,
+     "logs": 0.0
+    },
+    "strength": 0.3333333333333333,
+    "missing_modalities": [
+     "metrics"
+    ],
+    "mechanism": "dependency_unavailable",
+    "component": "ai-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   }
+  },
+  "evidence_notes": [
+   "modality không dùng được (V chiết khấu): metrics"
+  ],
+  "availability": {
+   "metrics": "filtered_by_degradation",
+   "traces": "available",
+   "logs": "available"
+  },
+  "evidence_pool": {
+   "metrics": {
+    "ai-worker": [
+     {
+      "signal": "service.trace_error_rate",
+      "modality": "traces",
+      "table": "service",
+      "entity": "ai-worker",
+      "reporter": "ai-worker",
+      "labels": {
+       "service_name": "ai-worker"
+      },
+      "z": 16.666666666666664,
+      "first": "2026-12-02T22:20:00Z"
+     }
+    ]
+   },
+   "metric_peaks": {
+    "ai": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "ai",
+     "reporter": "ai",
+     "labels": {
+      "service_name": "ai"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "ai-worker": {
+     "signal": "service.trace_error_rate",
+     "modality": "traces",
+     "table": "service",
+     "entity": "ai-worker",
+     "reporter": "ai-worker",
+     "labels": {
+      "service_name": "ai-worker"
+     },
+     "z": 16.666666666666664,
+     "first": "2026-12-02T22:20:00Z"
+    },
+    "course": {
+     "signal": "service.trace_error_rate",
+     "modality": "traces",
+     "table": "service",
+     "entity": "course",
+     "reporter": "course",
+     "labels": {
+      "service_name": "course"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "identity": {
+     "signal": "service.trace_error_rate",
+     "modality": "traces",
+     "table": "service",
+     "entity": "identity",
+     "reporter": "identity",
+     "labels": {
+      "service_name": "identity"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "media": {
+     "signal": "service.trace_error_rate",
+     "modality": "traces",
+     "table": "service",
+     "entity": "media",
+     "reporter": "media",
+     "labels": {
+      "service_name": "media"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "media-worker": {
+     "signal": "service.trace_error_rate",
+     "modality": "traces",
+     "table": "service",
+     "entity": "media-worker",
+     "reporter": "media-worker",
+     "labels": {
+      "service_name": "media-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "notification": {
+     "signal": "service.trace_error_rate",
+     "modality": "traces",
+     "table": "service",
+     "entity": "notification",
+     "reporter": "notification",
+     "labels": {
+      "service_name": "notification"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "notification-worker": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "notification-worker",
+     "reporter": "notification-worker",
+     "labels": {
+      "service_name": "notification-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "scheduler": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "scheduler",
+     "reporter": "scheduler",
+     "labels": {
+      "service_name": "scheduler"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "scheduler-worker": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "scheduler-worker",
+     "reporter": "scheduler-worker",
+     "labels": {
+      "service_name": "scheduler-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    }
+   },
+   "trace_groups": {
+    "ai": [
+     {
+      "key": [
+       "ai-worker",
+       "client",
+       "ai-postgres",
+       "unset"
+      ],
+      "traces": 1,
+      "trace_ids": [
+       "a0d8659e5203d205de983e582e981144"
+      ],
+      "count": 1,
+      "first": "2026-12-02T22:20:22.879220Z",
+      "last": "2026-12-02T22:20:22.879220Z",
+      "operations": [
+       "document.fail-exhausted"
+      ],
+      "sample": {
+       "trace_id": "a0d8659e5203d205de983e582e981144",
+       "span_id": "14c3c952b6d0fb21",
+       "service_name": "ai-worker",
+       "span_kind": "client",
+       "span_name": "ai-postgres document.fail-exhausted",
+       "operation_name": "document.fail-exhausted",
+       "duration_ms": 39.220453,
+       "status": "unset",
+       "dependency_identity": "ai-postgres",
+       "end_time": "2026-12-02T22:20:22.879220Z",
+       "threshold_ms": 34.74999999999999
+      }
+     }
+    ],
+    "identity": [
+     {
+      "key": [
+       "gateway",
+       "client",
+       "gateway-identity-token",
+       "error"
+      ],
+      "traces": 115,
+      "trace_ids": [
+       "010ac3a38d8aed940998210a9c6cbe30",
+       "05064fda1694fdd939cd76544a80d8cb",
+       "0a2c45a9066908a4962827344b2081b6",
+       "0b4624e8b08800a60ca6276efb30fa8e",
+       "0bec0418cdfa226f405fb90c41170f99",
+       "0d259577f229b1864f15f7603a59cd0e",
+       "0ddc0b41b7916a8718c29545616f499c",
+       "0f4dab76eab82e1215302de1c8c6126e",
+       "11861f40be43e110934776796e939487",
+       "17f028a75433131231da66e4d68ddd66",
+       "1878298a9646096b5ff75da3e446365b",
+       "189d640936e140a7c740bfd2b24d7c87",
+       "19b3cf34b4e0b0823eeabb275df493af",
+       "1b8cb031e6af5b742a6dd7ae905b0cb9",
+       "1dd008f5338ec5169567d376cff1e8d2",
+       "203270dbefe1372868588b4f73e26fe8",
+       "218f07206d55299702bc969c5e938662",
+       "2244d41135f3bec71d62e61511c39272",
+       "231ba162cbbdd47315b199fa2d1553e6",
+       "23def44c8511c1599acd4e786591f0f4",
+       "243587bde1e7abd6ca9b281e4243b8d2",
+       "2623e1267325cc8b277121a1e8d05469",
+       "2a041e79b3702392db1bb48444b07459",
+       "2a28feaa6d350397b0f77fefcf98de24",
+       "2f1683d28faf81d355a475ead4bc8a1d",
+       "31f0591610b5de36e2cc3f87b66f8088",
+       "326311cdf3d2bf09a7263ecdd8a7f918",
+       "3479d32180f19e13c41798e1a74b7fc7",
+       "35b05cbbbfbc5ecf6deaafcfad3642fe",
+       "395bb7d8d27bcd82590873642fc5a349",
+       "3a2233d117bb82a331711039e9a7479e",
+       "42737028cb1f250225a6a359d460c875",
+       "443601f619a61135a9f92de8fedce29d",
+       "449c989f39df5b73f9a18d09f30af266",
+       "45c6099922311be63e582cb351553a9a",
+       "49240e1c9b220d8a4f89f53b58f19118",
+       "4ad32df82f70ec9e696b0a196863005c",
+       "4b9c453580db85aa4758ef18d204762b",
+       "4ff7c3a217aa6971622096744daab670",
+       "50038e0a2467140ecb06837ecb90a849",
+       "51b6357fa51d211ca1a482aaa261954d",
+       "51d02f5d60d0065fed19f9b8ba8f1c6e",
+       "51eeea92641d817c8f6801754a415942",
+       "55a34f7cc379e85f9060620d7a6a1252",
+       "583e985bba40b8b2ea7d8610968b518d",
+       "5ac33945067cc1547cfd9a40b21b1791",
+       "5b2b0fed99b41d37340b09ededa29280",
+       "5b4fdbad306f19d68ab115c3d44a1add",
+       "5d769c70d245d0052a40194af45b5218",
+       "5e8401033e8222484c515858e3fc8522",
+       "5ed58d33a6a44a153826f38095f64416",
+       "5f542dd711e6bd5d3f5f76e39c9a9964",
+       "5fc1b368f67382eac577a6d930c5ae07",
+       "644cce23555a3c001119fd5ac48b1d4f",
+       "66088216a72709ff042eb38a2f41a718",
+       "6673ef676babb8f47edafae6281b727a",
+       "6a5cf878e23e829b8954f2027340aa30",
+       "6b2030d77267a87a5eeebe8fd83307e9",
+       "6f0530645982ecadaca4f1340d1efdf0",
+       "7165497f000c87f541ebe861baa9bbf6",
+       "76c8290fcf08ddefe40c8cbb90510d76",
+       "7c1e0ecc9f3124436de63d1df2395401",
+       "7c4db1942b43927da305a3e89b1d0026",
+       "8400d2643a0bd5b23cd00105aa039f59",
+       "850750d19f8d28b752119c91255659d1",
+       "862a52fc746d077b995ef8d6d948e468",
+       "86ada0abf02f44f72783dea28a9ed4ba",
+       "891c94bafb40123e30f9e0859fbd6ea8",
+       "8dceadb65f4477cb1fb5679a50d44820",
+       "8e31ea1569fea079c878865f03e32744",
+       "8efa0114a944d69372290eab5abc8303",
+       "91208ec3a5f303e0c07d03e9719c2828",
+       "9e4e087fddd6b33572d92062abe61e09",
+       "a217a9b1829bcdd88345d147f3590be5",
+       "a3c1eb3004347fd23262d72b1cd49455",
+       "a6a9dbfde742fab54e96ac1ee99c1480",
+       "a7ed5835ae536adb8f25a50d39586030",
+       "a96cad49fe3a34d9fa561d5a73fde2ef",
+       "abd46b0618ebd1a6c3fd18e1efabb069",
+       "ad0f4d5d5b954e26dd5a0057d139e2af",
+       "b3c4673b6452c4c547f18d200af73e52",
+       "b585012fd5f12e7688e9cbd12c5138e2",
+       "b6af4cb2656fb1669b2ec691d78a1653",
+       "b70f3b062917b2c6fc622cc412db958f",
+       "b885149a6ed8da00de571a10380df511",
+       "b8c87e62676cf611aff138e0b4dbe0f8",
+       "bba2b0f1227b6244d1ec0690ac722abf",
+       "bd091644f3fd9fad79dfc06e9fe64a2b",
+       "be36473c2bd35a1f12642f0f37afc01c",
+       "bed78c6a7f4f3f2d03c54f8410a590d8",
+       "c35f992886028e624c457412a68470d9",
+       "c703ff6edb5c67aabe74cf44553b8e60",
+       "c775569c9804e2664b46ae286581856d",
+       "c8bc636c8f61e693bd2ba3f5514aa8c6",
+       "d176e3fb37a80b07417c654f5a8dd858",
+       "d67e525a927937383a463efc24530f18",
+       "d6bac282f0fa59bde062258c445b0ea9",
+       "d793ced6b47210784fc250585b7e7141",
+       "da22c4967431c07c80ba105dc03cd269",
+       "deb74f63dc96726e58223ab4ff1002f7",
+       "e1daa3cda2cc9eb693caa7a1490b36f0",
+       "e6f538b071c99316b62dcc4257a9d320",
+       "e7931554cb8c0100b72bb736d34b495f",
+       "e85acf11f7b7eb63e2f289fa96bd7f07",
+       "e85c7f50d500eb0dbba2ff0dc0db535c",
+       "e8a71f37477a88098377a459331ad1ee",
+       "ec2a2678cce75e4425109a0be04d8a13",
+       "ee923623ee75fd5c98cb0930dea9d150",
+       "efff6d3cf72a6010dbcc518679a3fcaa",
+       "f3b37046324944dc1c73b3bb88e5634d",
+       "f7f39e95940f6481f75bcd2987087bc8",
+       "f983527e91e49bffd10e2172edbddb5a",
+       "fa7dc520a3aed76e7dcca64850b75d1d",
+       "fbe42a7d81294e660dd54aee760813f5",
+       "feb7db7a9646713794addff8306de065"
+      ],
+      "count": 115,
+      "first": "2026-12-02T22:20:07.410860Z",
+      "last": "2026-12-02T22:21:09.856152Z",
+      "operations": [
+       "POST /internal/v1/auth/service-token"
+      ],
+      "sample": {
+       "trace_id": "f983527e91e49bffd10e2172edbddb5a",
+       "span_id": "494490eb2daf0912",
+       "service_name": "gateway",
+       "span_kind": "client",
+       "span_name": "gateway-identity-token POST /internal/v1/auth/service-token",
+       "operation_name": "POST /internal/v1/auth/service-token",
+       "duration_ms": 3001.860523,
+       "status": "error",
+       "dependency_identity": "gateway-identity-token",
+       "end_time": "2026-12-02T22:20:07.410860Z",
+       "threshold_ms": 78.75
+      }
+     },
+     {
+      "key": [
+       "gateway",
+       "client",
+       "gateway-identity",
+       "error"
+      ],
+      "traces": 155,
+      "trace_ids": [
+       "01583723264e77b72ed510132c7cd849",
+       "03442661f7ea9f483df69192cff4500b",
+       "03b7cc48d8a11cb82e5eadeaaf8604b2",
+       "046509a62dbbbe509fd09f6cce24eaf8",
+       "04a3a8641d1a32f1ded4d98ebf82c6f8",
+       "0522a9034857222f983cebaa8cdb00b9",
+       "0756ac8fe0e6700544b1294694405460",
+       "08ca4144d8b1e30efb4a3856d426e1ef",
+       "090ebd35075f93cbdff5eda3e953c063",
+       "0950bafcdf098c80672fa76282073674",
+       "0ad613d319646488274262694f59e6e2",
+       "1350d7d9270c049f5b48bede127be6dc",
+       "1551e9f0a6d2a358f84c149729c3caee",
+       "18f81fd2d738203dad9e0ac47e539a09",
+       "1c0df44fdbab379c605b7f4f3ec5c70a",
+       "1ca90d83eb8666898a60b6fa1870acf3",
+       "1d0761a6b7603af43cb05d2d2bf37740",
+       "1e21b7a164f7e6a8cafa3b60e8eebe8d",
+       "1ef4aa7fd2837c612d5fe7c2501e835f",
+       "1f13891a2567a0c27ebd80891212fa93",
+       "236a4c2435fa9b65aabf6f787b1065c8",
+       "25758f86e46bc6dce3abf245764fcce3",
+       "2748396d8929239bbdacac27845b1361",
+       "28158ca492092d5914a6935d499dcf9e",
+       "28da7da04ebaec8e2b80fe9bf5924721",
+       "2d8021809c86c191c3cfb0e550c48c1f",
+       "2ec986ca83d74291d53de6f0dba3ff1a",
+       "2faf2057048a79a20caac84f83c5af17",
+       "2fff2ae65044f54e6062ba3f6a98cab5",
+       "30c0b1ff6d20a867d1259d195f5583c6",
+       "30f9e6e7ba6325ecea10e2c1211898e2",
+       "31f0591610b5de36e2cc3f87b66f8088",
+       "33ad32b46caef52ecda15b25001ddf42",
+       "35b05cbbbfbc5ecf6deaafcfad3642fe",
+       "36baf2eade0d3a44fe86862cc7dbedce",
+       "36eb5174289180c740eb92bd645c8a18",
+       "39a6386b5b9b0588202ae2847c1a0c0f",
+       "3f41a879947bdf127e7befaa817572d6",
+       "41e38abf8560dfc7e368ce4ff36a3d2a",
+       "42162d02fa00c092faa18e855924d0b3",
+       "422e04e558f949e7346b885d62acb61c",
+       "4463c48483a57096b81fdaffda6857c3",
+       "4486e5f1b04ba2f17d45f71399f74ea9",
+       "4a0e277cfe0e2a3a4ab335fda936983b",
+       "4c8fc4f320bf876dd9224d6a897654e1",
+       "4f00fc470c57b8d921bb6ec576f20cb6",
+       "4f76587fbe4d86f3acf5f0bb5dd1889e",
+       "4f8ebc8410095cb2934fc79948110396",
+       "510fc4de8d44c32fb58684d3a1663733",
+       "55eb3041d4aa4a7e757543e80c929d5a",
+       "564642bab032379c494b555e01c0eff1",
+       "5718b0203244e92cdabb9f7fe6cdcc1c",
+       "580570954154b85ed02501920abe2537",
+       "59f5ac427ad4543d0dfa0a5d37380c80",
+       "5a631cf33baa83701689d4ee8e306546",
+       "5b5dac3f4967750b762184c85201eada",
+       "5c5a53f6f8500b09973c686621d9f09d",
+       "5ce3839f064c7a6ce4fed57ce25c0201",
+       "5d370d7eb9b5cec9e6a144049b0a8388",
+       "5dba4f2d1dd942675779942e63fd8252",
+       "5f0a057261fe8c5e1b82864ae1b21937",
+       "5f292b4c739e165c140868717e413833",
+       "5fc1b368f67382eac577a6d930c5ae07",
+       "607708fb9c80e24cb731a89703a17e50",
+       "61938c1ffb9d8b716ab855e15d84b799",
+       "628882c564410d55c7ac1382da3c20f3",
+       "632859214dd11ba8f870afadbabeb61e",
+       "65b6701a014f19fad5ac35623e1f57d5",
+       "66a44ea3d9f9266ce40d2eb6f6bb1f96",
+       "69886759614f793056d238bc30b9040e",
+       "6a7a544f12efb22e375bac9f64c56c82",
+       "6f962b35a33fc97119fd07aaf257ca91",
+       "7346b56e6726593462afe4ed1ef6f636",
+       "795d1c63771ed2d67def72e7ffdc7fea",
+       "79854e6d3d1bb370a032d3c99332f01c",
+       "7994cdd4c04d4577e1030eb1336d4024",
+       "7dbd60999b11b1f4bf998eb27906f2bb",
+       "7faa07c20871134afc554d17af5cd4b6",
+       "80016d25b5a23d630c72dc7333b77914",
+       "820c22b094a788bd780db6dd4ecc0944",
+       "841ad2f81a98d31fd807448d8f71569b",
+       "847878ea68842aa9b5d514b20decc5a1",
+       "84b51aa15d18a9aa885366a3ea4e2e7e",
+       "862a52fc746d077b995ef8d6d948e468",
+       "886ee36437ada8ca005c217fc636cde3",
+       "89012cf68f8a377e0019520d98f1ac2e",
+       "8969f537e3863ab872ab9c30f40346ca",
+       "89a0bcb9f97c05f3ec7d0339ba53a95e",
+       "8d2dae7db006fdb1c20c05fe505fde44",
+       "9082c08e07cb1df10930cd3ce6442fd1",
+       "92ab3420f51a9073479ace40bb50d213",
+       "93fe5e57835b1f0bd527ab8bb3a8ebcb",
+       "97bf8d707b3c6098d6290075511f29f8",
+       "98da2073ddd9f51f36669ce6a9514085",
+       "9cf8ae713a5a1d5cdaf13ef8cb456e57",
+       "9e10ae3f375d9f379a19b0661cf36763",
+       "9ea12a658bf0a983fb1d29dcddfae15a",
+       "9ee168ebae2a5c40b630430d46f1aebd",
+       "a53114890c06385fad8d1a09a9ba9e10",
+       "a63dbbe5a4ba3f15c6670d89e782ad0a",
+       "a8b4bafe81d081f082ae9d57573916a8",
+       "a95e758e3c1cf8840f9e5535e7da5fa8",
+       "a974554ed064aff2b87cf982af620f8e",
+       "aa3fc183a4546d8ea97d3f4e3118e478",
+       "b2272156ace84a425ae94288349cc185",
+       "b32d8b6376b6d2082fc64dd4c5c54939",
+       "b3a73d0416352a0237dfcb240cf17a5a",
+       "b420fb0e40a78c368561e8e3940f0ea3",
+       "b57821b997d9b9f106721e49bc902e5a",
+       "b5d02859adf8e274cb83e9a7c06aa94c",
+       "b883cfbd25f3d145a9c6d069760b81f4",
+       "ba085fcfa2d349013d88f44aad8eb265",
+       "ba1595be6f5ea6cd7a48d15edd83eb91",
+       "ba1a0c3ba6cb04d0d474c79199d1cfd6",
+       "ba4c676fa457d6dbbedd6341aa6e3161",
+       "bba4965d22659a0ddac374861748cbdf",
+       "bdb50a84a25477f6407cb8bf5b8c8d73",
+       "c2243775206842a078f86335bbf677c6",
+       "c2b29d6da51c82422d3b4a950e83b10d",
+       "c9132e7d646682ae9cf8ca6376bbd31c",
+       "c9422fe51ba96e4a22784de1cc66b3eb",
+       "ce3601682904b24c429d014b0fc260c8",
+       "cfb9e32b1c2e20958a642cb30dd72b37",
+       "cfdfa4031c2dd9a896a2ce8a19110127",
+       "d05fbb1dad1b823927a902b5a984ea46",
+       "d0930e71495a0ffb640c27fb3a41e62e",
+       "d1ec56d209cc7b7bf628cc5cdc33ee47",
+       "d3fc845432be3fe9f6544c2e1d7f27b3",
+       "d66a42f29a4902a575ae447361c4331c",
+       "d6ffbbe1307acf856f63a113fd07ab44",
+       "dcd3d613b2c3c21255564476da399e7b",
+       "dd2fa9589c5cbd975ed12a3f8bb75092",
+       "dddb0b83cb3354dbebe4e5fa59c96ef2",
+       "df2055dc2bc5c52e205757a9cebedd8a",
+       "dfef615cc048ed9d8ea8bb2204cdb294",
+       "e2b6050e9d04af72b6b25792b78c8538",
+       "e6f538b071c99316b62dcc4257a9d320",
+       "e9da6216bfbb5ccb959e2787105b6874",
+       "ea463daa09523c0fae886c9b7ea8d1b2",
+       "ee36d1a7fd197b7c0a002c32a4a414a7",
+       "ee84cc286a37154fd696d4a45e9c71c4",
+       "f024ccb36bccaacf0ff55528871795c6",
+       "f11edace9d981385d5c9b372a58945db",
+       "f12ef20000a84327ad3108b9b5292231",
+       "f2d2bacc4cf7a0bdf20dba98204e4d3d",
+       "f45d782ddb94673e2f63aa01a0a9f4a8",
+       "f4a3305386af1bfd118f06c7d45bd886",
+       "f4bb07b6ff3d6485b34acb71fb9ebd6f",
+       "f56b528eb5829bd09aecdbb4aaa90d0b",
+       "f6ed22e0ac172d41f69dff583c27dacd",
+       "f816d90804599731ec2afe20e9ad0403",
+       "f9bbb4f52bc31e6792eb1a81bee51e0f",
+       "fcfe1c47d1c3eeac9b3e656c6982ea46",
+       "fe63f21ea2af2f55d7e99d1663316e2c",
+       "ffcbf6ce5f13917863acfd865a7ab4cd"
+      ],
+      "count": 155,
+      "first": "2026-12-02T22:20:07.563296Z",
+      "last": "2026-12-02T22:21:04.707626Z",
+      "operations": [
+       "POST"
+      ],
+      "sample": {
+       "trace_id": "8969f537e3863ab872ab9c30f40346ca",
+       "span_id": "4ccf5b9483ed0a76",
+       "service_name": "gateway",
+       "span_kind": "client",
+       "span_name": "gateway-identity POST",
+       "operation_name": "POST",
+       "duration_ms": 5001.632293,
+       "status": "error",
+       "dependency_identity": "gateway-identity",
+       "end_time": "2026-12-02T22:20:27.194632Z",
+       "threshold_ms": 77.5
+      }
+     },
+     {
+      "key": [
+       "ai-worker",
+       "client",
+       "ai-worker-identity-token",
+       "error"
+      ],
+      "traces": 1,
+      "trace_ids": [
+       "a0d8659e5203d205de983e582e981144"
+      ],
+      "count": 1,
+      "first": "2026-12-02T22:20:25.883387Z",
+      "last": "2026-12-02T22:20:25.883387Z",
+      "operations": [
+       "POST /internal/v1/auth/service-token"
+      ],
+      "sample": {
+       "trace_id": "a0d8659e5203d205de983e582e981144",
+       "span_id": "1c8d2e9cc0f9bbb6",
+       "service_name": "ai-worker",
+       "span_kind": "client",
+       "span_name": "ai-worker-identity-token POST /internal/v1/auth/service-token",
+       "operation_name": "POST /internal/v1/auth/service-token",
+       "duration_ms": 3002.387658,
+       "status": "error",
+       "dependency_identity": "ai-worker-identity-token",
+       "end_time": "2026-12-02T22:20:25.883387Z",
+       "threshold_ms": 78.75
+      }
+     }
+    ]
+   },
+   "trace_counts": {
+    "ai": 0,
+    "course": 0,
+    "identity": 266,
+    "media": 0,
+    "notification": 0
+   },
+   "log_groups": {
+    "identity": [
+     {
+      "key": [
+       "gateway",
+       "dependency.failure",
+       "gateway-identity-token",
+       "timeout",
+       ""
+      ],
+      "traces": 0,
+      "trace_ids": [],
+      "count": 9,
+      "first": "2026-12-02T22:20:07.411000Z",
+      "last": "2026-12-02T22:21:08.348000Z",
+      "operations": [],
+      "sample": {
+       "timestamp": "2026-12-02T22:20:07.411000Z",
+       "service_name": "gateway",
+       "trace_id": "f983527e91e49bffd10e2172edbddb5a",
+       "span_id": "494490eb2daf0912",
+       "event": "dependency.failure",
+       "error_type": "timeout",
+       "dependency_identity": "gateway-identity-token",
+       "http_status": null,
+       "_referenced": true
+      }
+     },
+     {
+      "key": [
+       "gateway",
+       "dependency.failure",
+       "gateway-identity",
+       "timeout",
+       ""
+      ],
+      "traces": 0,
+      "trace_ids": [],
+      "count": 155,
+      "first": "2026-12-02T22:20:07.564000Z",
+      "last": "2026-12-02T22:21:04.708000Z",
+      "operations": [],
+      "sample": {
+       "timestamp": "2026-12-02T22:20:07.564000Z",
+       "service_name": "gateway",
+       "trace_id": "8d2dae7db006fdb1c20c05fe505fde44",
+       "span_id": "0825df34a13697f2",
+       "event": "dependency.failure",
+       "error_type": "timeout",
+       "dependency_identity": "gateway-identity",
+       "http_status": null,
+       "_referenced": true
+      }
+     },
+     {
+      "key": [
+       "ai-worker",
+       "dependency.failure",
+       "ai-worker-identity-token",
+       "timeout",
+       ""
+      ],
+      "traces": 0,
+      "trace_ids": [],
+      "count": 1,
+      "first": "2026-12-02T22:20:25.883000Z",
+      "last": "2026-12-02T22:20:25.883000Z",
+      "operations": [],
+      "sample": {
+       "timestamp": "2026-12-02T22:20:25.883000Z",
+       "service_name": "ai-worker",
+       "trace_id": "a0d8659e5203d205de983e582e981144",
+       "span_id": "1c8d2e9cc0f9bbb6",
+       "event": "dependency.failure",
+       "error_type": "timeout",
+       "dependency_identity": "ai-worker-identity-token",
+       "http_status": null,
+       "_referenced": true
+      }
+     },
+     {
+      "key": [
+       "gateway",
+       "dependency.failure",
+       "gateway-identity-token",
+       "unavailable",
+       ""
+      ],
+      "traces": 0,
+      "trace_ids": [],
+      "count": 106,
+      "first": "2026-12-02T22:20:30.287000Z",
+      "last": "2026-12-02T22:21:09.856000Z",
+      "operations": [],
+      "sample": {
+       "timestamp": "2026-12-02T22:20:30.287000Z",
+       "service_name": "gateway",
+       "trace_id": "862a52fc746d077b995ef8d6d948e468",
+       "span_id": "bcfd79f9d1417169",
+       "event": "dependency.failure",
+       "error_type": "unavailable",
+       "dependency_identity": "gateway-identity-token",
+       "http_status": null,
+       "_referenced": true
+      }
+     }
+    ]
+   }
+  }
+ }
+}

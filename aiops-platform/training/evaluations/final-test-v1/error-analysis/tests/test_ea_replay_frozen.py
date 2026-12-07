@@ -23,6 +23,25 @@ C6_INCIDENT = "inc-1db6987f07e74c9a"
 C3 = "test-c3-normal-mixed-s3001-20261202t195552z"
 VALIDATION_C6 = "validation-c6-normal-mixed-s2001-20261123t213759z"
 VALIDATION_C3 = "validation-c3-normal-mixed-s2001-20261123t193231z"
+C6_SLOTS = [
+    "test-c6-normal-mixed-r2",
+    "test-c6-normal-mixed-r3",
+    "test-c6-normal-mixed-r4",
+    "test-c6-healthy-spike-r5",
+]
+C4_SLOTS = [
+    "test-c4-normal-mixed-r2",
+    "test-c4-normal-mixed-r3",
+    "test-c4-normal-mixed-r4",
+    "test-c4-healthy-spike-r5",
+]
+#: Slot `test-c2-normal-mixed-r4` là run thay (`-rep1`) nên dùng run_id.
+C2_RUNS = [
+    "test-c2-normal-mixed-r2",
+    "test-c2-normal-mixed-r3",
+    "test-c2-normal-mixed-s3003-20261203t033850z",
+    "test-c2-healthy-spike-r5",
+]
 C3_SLOTS = [
     "test-c3-normal-mixed-r2",
     "test-c3-normal-mixed-r3",
@@ -36,6 +55,14 @@ INVOCATIONS = [
     ("rq4-trace-keep10", "test-c6-normal-mixed-r2", ["rca-engine", "base-manual-auto"]),
     ("rq4-drop-t", "test-c6-normal-mixed-r2", ["rca-engine", "base-manual-auto"]),
     ("validation", VALIDATION_C6, ["rca-engine"]),
+    # Error analysis C2, C4, C6 và suy giảm (task-03 tuần 21).
+    *[("rq4-full", slot, ALL_METHODS) for slot in C6_SLOTS[1:] + C4_SLOTS],
+    *[
+        ("rq4-drop-m", slot, ["rca-engine", "base-manual-auto"])
+        for slot in [*C6_SLOTS, "test-c2-healthy-spike-r5"]
+    ],
+    *[("rq4-drop-t", slot, ["rca-engine", "base-manual-auto"]) for slot in C6_SLOTS[1:]],
+    *[("rq4-full", slot, ["rca-engine", "base-manual-auto", "simplerca"]) for slot in C2_RUNS],
     # Error analysis C3 (task-02 tuần 21).
     ("validation", VALIDATION_C3, ["rca-engine"]),
     *[

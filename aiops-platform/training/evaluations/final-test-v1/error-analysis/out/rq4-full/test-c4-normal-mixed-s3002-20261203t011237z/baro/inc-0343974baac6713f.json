@@ -1,0 +1,83 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c4-normal-mixed-s3002-20261203t011237z",
+ "slot_id": "test-c4-normal-mixed-r3",
+ "target": "rq4-full",
+ "method": "baro",
+ "variant": "baro",
+ "incident_id": "inc-0343974baac6713f",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/baro/test-c4-normal-mixed-s3002-20261203t011237z/inc-0343974baac6713f.json",
+   "sha256": "3af487cad613832ed9121d42220562be7f786ed0eea33700c76c1bdde6bf5c68",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "baro",
+   "--incidents",
+   "<work>/pipeline/test-c4-normal-mixed-s3002-20261203t011237z/rq4-full/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c4-normal-mixed-s3002-20261203t011237z/rq4-full/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "baro",
+   "--pre-seconds=600",
+   "--post-seconds=600"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "window": {
+   "inject_time": 1796261520.0,
+   "pre_start": 1796260920.0,
+   "post_end": 1796261625.000001,
+   "pre_rows": 120,
+   "post_rows": 21,
+   "truncated": false,
+   "excluded": []
+  },
+  "metric_scores": {
+   "ai-worker_cpu": 145.8695981804814,
+   "media_cpu": 37.30994255413108,
+   "media-worker_cpu": 16.928727272729812,
+   "scheduler-worker_cpu": 12.501693958215998,
+   "identity_latency": 11.692307692307748,
+   "course_mem": 11.631598936574271,
+   "notification_cpu": 9.999742950415213,
+   "scheduler_cpu": 9.394660894657271,
+   "course_latency": 7.384615384615382,
+   "course_workload": 6.880000000000001,
+   "course_dep-workload@course-postgres": 6.666666666666667,
+   "notification_workload": 6.4,
+   "notification_dep-workload@notification-postgres": 6.4,
+   "ai_cpu": 5.338573155986218,
+   "course_cpu": 4.543987947116287,
+   "ai_mem": 4.435294117646995,
+   "media-worker_mem": 4.318181818181887,
+   "identity_mem": 4.224489795918412,
+   "identity_dep-workload@identity-postgres": 3.833333333333333,
+   "notification-worker_mem": 3.428571428571424,
+   "identity_workload": 3.2,
+   "ai-worker_mem": 3.024854574299308,
+   "notification_mem": 2.9834710743801773,
+   "identity_cpu": 2.9229287229071503,
+   "media-worker_dep-workload@media-postgres": 2.6,
+   "notification-worker_cpu": 2.512761402931254,
+   "media_mem": 1.2559899117276094,
+   "scheduler-worker_mem": 1.0680628272251276,
+   "media-worker_dep-latency-90@media-postgres": 1.0000000000000002,
+   "notification_latency": 0.9999999999999993,
+   "scheduler_mem": 0.3004694835680626,
+   "identity_dep-latency-90@identity-postgres": 0.20952380952380903,
+   "course_dep-latency-90@course-postgres": 0.09102187397975978,
+   "scheduler-worker_dep-workload@scheduler-postgres": 0.0,
+   "scheduler-worker_dep-latency-90@scheduler-postgres": 0.0,
+   "notification_dep-latency-90@notification-postgres": -0.6000000000000004
+  },
+  "insufficient": false,
+  "reason": null
+ }
+}

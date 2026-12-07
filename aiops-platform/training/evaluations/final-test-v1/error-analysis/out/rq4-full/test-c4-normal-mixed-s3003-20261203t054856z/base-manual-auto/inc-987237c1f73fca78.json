@@ -1,0 +1,298 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+ "slot_id": "test-c4-normal-mixed-r4",
+ "target": "rq4-full",
+ "method": "base-manual-auto",
+ "variant": "base-manual-auto",
+ "incident_id": "inc-987237c1f73fca78",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/base-manual-auto/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json",
+   "sha256": "72475ac9aeb67c6a35ad361d1c3b7c305040f6142c7dee7a988ac77c3a5ecc64",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "base-manual-auto",
+   "--incidents",
+   "<work>/pipeline/test-c4-normal-mixed-s3003-20261203t054856z/rq4-full/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c4-normal-mixed-s3003-20261203t054856z/rq4-full/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "base-manual-auto",
+   "--slow-threshold-ms=1000",
+   "--dominant-fraction=0.5",
+   "--max-traces=10"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-03T06:07:30Z",
+   "end": "2026-12-03T06:10:25Z"
+  },
+  "unavailable": [],
+  "dashboard": {
+   "ai": {
+    "error_ratio": null,
+    "p95_seconds": null
+   },
+   "course": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.020374999999999997
+   },
+   "gateway": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.040111111111111104
+   },
+   "identity": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.04782960199004975
+   },
+   "media": {
+    "error_ratio": 0.0,
+    "p95_seconds": 2.175
+   },
+   "notification": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.004803977272727273
+   },
+   "scheduler": {
+    "error_ratio": null,
+    "p95_seconds": null
+   }
+  },
+  "dashboard_metric": null,
+  "flagged_traces": 3,
+  "trace_order_head": [
+   "0adeceec60efa5c9685e6604954f913b",
+   "89550629a0705bfdab1147044c700a8e",
+   "5ce18c0b41537b36eb3defeda06ca614"
+  ],
+  "examined_traces": [
+   {
+    "trace_id": "0adeceec60efa5c9685e6604954f913b",
+    "spans": 23,
+    "branch": [
+     {
+      "trace_id": "0adeceec60efa5c9685e6604954f913b",
+      "span_id": "f2775c4d8ee3a88f",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 1888.922238,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "0adeceec60efa5c9685e6604954f913b",
+      "span_id": "3bceb18d1eb27160",
+      "parent_span_id": "f2775c4d8ee3a88f",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-media POST",
+      "status": "unset",
+      "duration_ms": 1888.10158,
+      "dependency_identity": "gateway-media"
+     },
+     {
+      "trace_id": "0adeceec60efa5c9685e6604954f913b",
+      "span_id": "d25ce6888ede68ae",
+      "parent_span_id": "3bceb18d1eb27160",
+      "service_name": "media",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/media/:media_id/upload-complete",
+      "status": "unset",
+      "duration_ms": 1887.432338,
+      "dependency_identity": null
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "0adeceec60efa5c9685e6604954f913b",
+     "span_id": "3bceb18d1eb27160",
+     "parent_span_id": "f2775c4d8ee3a88f",
+     "service_name": "gateway",
+     "span_kind": "client",
+     "span_name": "gateway-media POST",
+     "status": "unset",
+     "duration_ms": 1888.10158,
+     "dependency_identity": "gateway-media"
+    },
+    "voted_for": "media"
+   },
+   {
+    "trace_id": "89550629a0705bfdab1147044c700a8e",
+    "spans": 23,
+    "branch": [
+     {
+      "trace_id": "89550629a0705bfdab1147044c700a8e",
+      "span_id": "4a3c64c3d7b51f21",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 1853.96077,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "89550629a0705bfdab1147044c700a8e",
+      "span_id": "a1f7288daeec4e86",
+      "parent_span_id": "4a3c64c3d7b51f21",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-media POST",
+      "status": "unset",
+      "duration_ms": 1853.070727,
+      "dependency_identity": "gateway-media"
+     },
+     {
+      "trace_id": "89550629a0705bfdab1147044c700a8e",
+      "span_id": "e0e75b45ef865f0e",
+      "parent_span_id": "a1f7288daeec4e86",
+      "service_name": "media",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/media/:media_id/upload-complete",
+      "status": "unset",
+      "duration_ms": 1852.306926,
+      "dependency_identity": null
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "89550629a0705bfdab1147044c700a8e",
+     "span_id": "a1f7288daeec4e86",
+     "parent_span_id": "4a3c64c3d7b51f21",
+     "service_name": "gateway",
+     "span_kind": "client",
+     "span_name": "gateway-media POST",
+     "status": "unset",
+     "duration_ms": 1853.070727,
+     "dependency_identity": "gateway-media"
+    },
+    "voted_for": "media"
+   },
+   {
+    "trace_id": "5ce18c0b41537b36eb3defeda06ca614",
+    "spans": 23,
+    "branch": [
+     {
+      "trace_id": "5ce18c0b41537b36eb3defeda06ca614",
+      "span_id": "cdf3570d0f2a48c5",
+      "parent_span_id": "df8b7eec86ec2389",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-media POST",
+      "status": "unset",
+      "duration_ms": 1824.279192,
+      "dependency_identity": "gateway-media"
+     },
+     {
+      "trace_id": "5ce18c0b41537b36eb3defeda06ca614",
+      "span_id": "df8b7eec86ec2389",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 1825.098027,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "5ce18c0b41537b36eb3defeda06ca614",
+      "span_id": "d30e7146bccd0035",
+      "parent_span_id": "cdf3570d0f2a48c5",
+      "service_name": "media",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/media/:media_id/upload-complete",
+      "status": "unset",
+      "duration_ms": 1823.704109,
+      "dependency_identity": null
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "5ce18c0b41537b36eb3defeda06ca614",
+     "span_id": "cdf3570d0f2a48c5",
+     "parent_span_id": "df8b7eec86ec2389",
+     "service_name": "gateway",
+     "span_kind": "client",
+     "span_name": "gateway-media POST",
+     "status": "unset",
+     "duration_ms": 1824.279192,
+     "dependency_identity": "gateway-media"
+    },
+    "voted_for": "media"
+   }
+  ],
+  "trace_logs": [],
+  "votes": {
+   "media": 3
+  },
+  "touched": [
+   "media",
+   "media-worker"
+  ],
+  "steps": [
+   {
+    "index": 1,
+    "kind": "metric_query",
+    "ref": "red:error_ratio_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 2,
+    "kind": "metric_query",
+    "ref": "red:latency_p95_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 3,
+    "kind": "trace",
+    "ref": "0adeceec60efa5c9685e6604954f913b",
+    "leader_after": "media"
+   },
+   {
+    "index": 4,
+    "kind": "trace",
+    "ref": "89550629a0705bfdab1147044c700a8e",
+    "leader_after": "media"
+   },
+   {
+    "index": 5,
+    "kind": "trace",
+    "ref": "5ce18c0b41537b36eb3defeda06ca614",
+    "leader_after": "media"
+   }
+  ],
+  "evidence": {
+   "media": [
+    {
+     "kind": "trace",
+     "service": "gateway",
+     "trace_id": "0adeceec60efa5c9685e6604954f913b",
+     "span_id": "3bceb18d1eb27160",
+     "summary": "gateway-media POST: unset, 1888 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "gateway",
+     "trace_id": "89550629a0705bfdab1147044c700a8e",
+     "span_id": "a1f7288daeec4e86",
+     "summary": "gateway-media POST: unset, 1853 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "gateway",
+     "trace_id": "5ce18c0b41537b36eb3defeda06ca614",
+     "span_id": "cdf3570d0f2a48c5",
+     "summary": "gateway-media POST: unset, 1824 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    }
+   ]
+  },
+  "fallback": false
+ }
+}
