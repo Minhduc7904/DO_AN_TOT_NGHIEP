@@ -21,7 +21,7 @@
 - **E5 (họ `e5-ablation`, m = 5):** không biến thể nào đạt.
   - `e5-evidence-m` và `e5-no-graph`: cùng trượt 4 run C3 (b = 4, c = 0, p Holm 0,6250), không đủ bằng chứng để kết luận khác biệt.
   - `e5-evidence-mt`, `e5-no-temporal`, `e5-detector-robust-z`: không đổi run nào (b = c = 0).
-- **RQ1–RQ4:** cả bốn câu trả lời đều là "không đủ bằng chứng" theo luật của bản đăng ký. Số đo mô tả cho thấy tác động lớn nhất đến từ mất metric (`rq4-drop-m`), qua detector (mục 5).
+- **RQ1–RQ4:** cả bốn câu trả lời đều là "không đủ bằng chứng" theo luật của bản đăng ký. Số đo mô tả cho thấy phần giảm lớn nhất ở điều kiện mất metric (`rq4-drop-m`), đi cùng việc detector không ra incident (mục 3.1, 3.2, 8).
 - **Giới hạn chính** (mục 6): 16 run không độc lập; engine phát triển trên cùng bốn case; output E3 trên pilot C2 đã xem trước khi đăng ký; ngày log trùng dữ liệu phát triển.
 
 ## 1. Dữ liệu, mẫu số và phần chạy bù
@@ -65,7 +65,7 @@ Engine so với `base-manual-auto` ở hai điều kiện của giả thuyết: 
   - `rq4-trace-keep10`: C3 lần lặp 3–5 (engine hạng 2, `base-manual-auto` hạng 4) và `test-c4-normal-mixed-r2`.
   - `rq4-drop-t`: cả 4 run C3 (engine hạng 2, `base-manual-auto` hạng 4) và `test-c4-normal-mixed-r2`.
   - Ở `test-c4-normal-mixed-r2`, detector `fused` của điều kiện không ra incident matched (mục 3.2), nên mọi phương pháp miss.
-- **Chênh lệch MRR** (engine − `base-manual-auto`) là +0,094 [+0,062; +0,156] ở cả hai điều kiện: ở các run C3 cùng trượt, engine xếp `ai` cao hơn. Chênh lệch này không thuộc tiêu chí "đạt", chỉ là chỉ số kèm.
+- **Chênh lệch MRR** (engine − `base-manual-auto`) là +0,094 [+0,062; +0,156] ở cả hai điều kiện. Nó đến từ cặp bất đồng và từ các run C3 cùng trượt, nơi engine xếp `ai` hạng 2 còn `base-manual-auto` xếp hạng 4. Chênh lệch này không thuộc tiêu chí "đạt", chỉ là chỉ số kèm.
 - **p ≥ 0,05 không có nghĩa hai phương pháp chịu suy giảm như nhau** (bản đăng ký mục 6).
 - **Số artifact `base-manual-auto` mở** ở hai điều kiện này: báo cáo task-03 mục 5.1.
 
@@ -176,7 +176,7 @@ Engine so với `base-manual-auto` ở hai điều kiện của giả thuyết: 
 
 - `rq4-trace-keep50` và `rq4-log-no-trace-id` cho detection trùng `rq4-full`.
 - `rq4-trace-keep10`, `rq4-drop-t`, `rq4-drop-l`: 15/16 fault run, FN là `test-c4-normal-mixed-r2`; FP tăng từ 2 lên 5 (`keep10`) hoặc 7 (`drop-t`, `drop-l`).
-- `rq4-drop-m`: 5/16 fault run, recall 0,312. Detector `fused` dựa phần lớn vào metric, nên mất metric làm mất incident ở 11 run. Bản đăng ký mục 7 điểm 1 đã nêu điều này trên pilot C2.
+- `rq4-drop-m`: 5/16 fault run, recall 0,312. Mất metric đi cùng việc `fused` không ra incident ở 11/16 run. Bản đăng ký mục 7 điểm 1 đã nêu điều tương tự trên pilot C2; dry-run pilot ghi phát hiện phụ thuộc metric là hệ quả của `detector-e1.v1` ([`evaluations/e3-pilot-dryrun-v1`](../../../aiops-platform/training/evaluations/e3-pilot-dryrun-v1/README.md)).
 - `e5-detector-robust-z` cho detection trùng `fused` ở mọi chỉ số. Báo cáo phát hiện mục 2.3 cũng ghi robust z và `fused` có độ trễ trùng nhau ở cả 16 run.
 
 ### 3.3. Engine so với `base-manual-auto` ở 4 điều kiện còn lại
@@ -242,7 +242,7 @@ Mô tả, không kiểm định. CI lấy từ phần chạy bù ở mục 1.2.
 - Nguồn: compare/e3-variants-<phương pháp>.json, compare/e5.json: `conditions.<điều kiện>.per_case.<case>` (`n_pairs`, `delta_top1`, `delta_mrr`)
 <!-- /table:e3-e5-per-case -->
 
-- Ở `keep10`, `drop-t`, `drop-l`, mọi thay đổi Top-1 của engine nằm ở C3 và một run C4; của `base-manual-auto` thêm một run C6 ở `drop-t`. Ở `drop-m`, thay đổi có ở cả bốn case, chủ yếu do detector không ra incident.
+- Ở `keep10` và `drop-t`, mọi thay đổi Top-1 của engine nằm ở C3 và một run C4; `base-manual-auto` thêm một run C6 ở `drop-t`. Ở `drop-l`, cả hai chỉ đổi ở một run C4. Ở `drop-m`, thay đổi có ở cả bốn case, chủ yếu do detector không ra incident.
 - Không có CI theo case; bảng chỉ để định vị thay đổi.
 
 ## 4. E5: ablation (đăng ký)
@@ -277,7 +277,7 @@ Bản engine đầy đủ (mốc `rq4-full`) so với từng ablation: McNemar e
 - **So với điều đã biết trước** (bản đăng ký mục 2.5):
   - Đã dự báo `e5-no-graph` có thể không đổi ở C6. Trên test, C6 không đổi.
   - Đã ghi rằng ở validation engine đúng C3 nhờ thành phần E, không do graph. Trên test, tắt graph làm C3 trượt ở cả 4 run. Đây là khác biệt so với mẫu validation; cơ chế để error analysis tuần 21.
-- **`e5-detector-robust-z`** không thuộc RQ1–RQ4. Detection của nó trùng `fused` (mục 3.2) và RCA không đổi; phần phát hiện của detector ở báo cáo task-02.
+- **`e5-detector-robust-z`** không thuộc RQ1–RQ4. Detection của nó trùng `fused` (mục 3.2) và RCA không đổi; dẫn sang RQ6 phần phát hiện ở báo cáo task-02.
 
 ## 5. Trả lời RQ1–RQ4
 
@@ -286,23 +286,27 @@ Theo ánh xạ đã chốt ở overview tuần 20 (bản đăng ký mục 2.5, 1
 - **RQ1 (modality).** Có hai loại số đo khác nhau, đọc riêng:
   - **Ablation evidence của RCA** (cùng detection artifact đầy đủ; bảng `e5-family`): bỏ evidence log (`e5-evidence-mt`) không đổi run nào; chỉ giữ evidence metric (`e5-evidence-m`) làm trượt 4 run C3. Cả hai: không đủ bằng chứng để kết luận khác biệt.
   - **Mất modality end-to-end** (detector và RCA cùng chạy trên telemetry suy giảm; bảng `e3-deltas-rca-engine`, `e3-e5-detection`): mất trace (`rq4-drop-t`) giảm Top-1 của engine 0,312 (5 run: cả 4 run C3 và một run detector không ra incident); mất log (`rq4-drop-l`) giảm 0,062 (chỉ run detector không ra incident). Đây là số đo mô tả của họ `e3-telemetry`, không có kết luận kiểm định.
-  - **Kết luận:** không đủ bằng chứng theo luật đăng ký. Mô tả: trên 16 run này, log gần như không đổi kết quả của engine; mất trace làm trượt C3; mất metric (`rq4-drop-m`, ngoài ánh xạ RQ1) làm detector mất phần lớn incident.
-- **RQ2 (graph).** `e5-no-graph` trượt 4 run C3, b = 4, c = 0, p Holm 0,6250: không đủ bằng chứng để kết luận khác biệt (bảng `e5-family`, hình `e5-delta-top1`). Graph không đổi kết quả ở C2, C4, C6.
+  - **Kết luận:** không đủ bằng chứng theo luật đăng ký. Mô tả trên 16 run này:
+    - bỏ evidence log không đổi hạng 1 ở run nào, và `rq4-drop-l` chỉ đổi ở run detector không ra incident. Điều này không có nghĩa log không đóng góp; ablation log chỉ bỏ được log của các service có instrument (mục 6);
+    - mất trace đi cùng việc C3 trượt;
+    - mất metric (`rq4-drop-m`, ngoài ánh xạ RQ1) đi cùng việc detector không ra incident ở 11/16 run.
+- **RQ2 (graph).** `e5-no-graph` trượt 4 run C3, b = 4, c = 0, p Holm 0,6250: không đủ bằng chứng để kết luận khác biệt (bảng `e5-family`, hình `e5-delta-top1`). Tắt graph không đổi Top-1 ở C2, C4, C6.
 - **RQ3 (temporal).** `e5-no-temporal` không đổi run nào, b = c = 0: không đủ bằng chứng để kết luận khác biệt. Điều này không có nghĩa thành phần T vô ích; trên 16 run này, tắt T không đổi hạng 1 ở run nào.
 - **RQ4 (robustness, E3).** Giả thuyết engine đúng nhiều hơn `base-manual-auto` khi giữ 10% trace hoặc mất trace: không đủ bằng chứng để kết luận khác biệt ở cả hai điều kiện (b = 1, c = 0; bảng `e3-family`).
-  - Mô tả: hai phương pháp suy giảm ở gần như cùng các run, và Top-1 theo điều kiện gần nhau (bảng `e3-deltas-rca-engine`, `e3-deltas-base-manual-auto`, hình `e3-delta-top1`).
+  - Mô tả: hai phương pháp suy giảm ở gần như cùng các run (mục 2). Top-1 của engine và `base-manual-auto` là 0,750 và 0,688 ở `keep10`; 0,688 và 0,625 ở `drop-t` (bảng `e3-deltas-rca-engine`, `e3-deltas-base-manual-auto`, hình `e3-delta-top1`).
   - Ở `rq4-drop-m`, `base-manual-auto` đúng 2 run C6 mà engine trượt (bảng `e3-remaining`).
 
 ## 6. Giới hạn
 
 - **Giới hạn E3 đã biết** (bản đăng ký mục 2.3):
   - Fallback nối async bằng `message_id` không khả thi, vì span PRODUCER không có `message_id`.
-  - `rq4-drop-m` làm mất `telemetry_silent:identity` ở C6. Trên test, engine trượt 2/4 run C6 ở `drop-m`.
+  - `rq4-drop-m` làm mất `telemetry_silent:identity` ở C6. Trên test, engine trượt 2/4 run C6 ở `drop-m`; chưa kiểm hai run này có trượt vì mất tín hiệu đó không (error analysis tuần 21).
   - BARO chỉ dùng metric nên chỉ đổi Top-1 ở `rq4-drop-m` (mục 3.1).
 - **Output E3 trên pilot C2 đã xem trước khi đăng ký** (công bố trước điểm 1): `rq4-drop-m` làm detector không ra incident; `base-manual-auto` vẫn đúng ở `keep10` và `drop-t`. Trên test, C2 lặp lại phần lớn mẫu đó: `base-manual-auto` đúng cả 4 run C2 ở `keep10` và `drop-t`; ở `drop-m`, detector không ra incident ở 3/4 run C2. Giả thuyết và config không đổi theo quan sát này.
 - **C6 và C3 theo validation** (công bố trước điểm 2, 9):
   - Ở C6, P có thể bằng 0, nên `e5-no-graph` có thể không đổi ở C6.
   - Ở validation, engine đúng C3 nhờ luật quy về chủ sở hữu (thành phần E). Trên test, `e5-no-graph` và `e5-evidence-m` làm C3 trượt (mục 4); cơ chế chưa kiểm.
+- **Engine phát triển trên pilot cùng bốn case** (công bố trước điểm 8): một số luật được đặt sau khi thấy kết quả baseline trên validation, gồm luật sinh từ pilot C3. Test kiểm khả năng lặp lại trên run mới của đúng bốn case này.
 - **Giới hạn RQ1, RQ2** (bản đăng ký mục 10):
   - Log của worker là `not_instrumented`, nên ablation log chỉ bỏ được log của các service có instrument.
   - Cạnh `scheduler → scheduler-worker` không cùng trace; graph có thể thiếu cạnh này.
