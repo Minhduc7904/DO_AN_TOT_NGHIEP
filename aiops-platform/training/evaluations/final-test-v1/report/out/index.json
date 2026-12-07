@@ -15844,6 +15844,18 @@
           "derived": "đếm"
         },
         {
+          "row": 0,
+          "column": "Chênh lệch MRR (engine − manual)",
+          "text": "+0,047 [0,000; +0,141]",
+          "refs": [
+            "compare/e3-remaining/rq4-trace-keep50.json#/comparisons/rq4-trace-keep50-base-manual-auto/mrr_difference/point",
+            "compare/e3-remaining/rq4-trace-keep50.json#/comparisons/rq4-trace-keep50-base-manual-auto/mrr_difference/ci_low",
+            "compare/e3-remaining/rq4-trace-keep50.json#/comparisons/rq4-trace-keep50-base-manual-auto/mrr_difference/ci_high"
+          ],
+          "fmt": "ci_signed3",
+          "derived": null
+        },
+        {
           "row": 1,
           "column": "Cặp",
           "text": "16",
@@ -15875,6 +15887,18 @@
           ],
           "fmt": null,
           "derived": "đếm"
+        },
+        {
+          "row": 1,
+          "column": "Chênh lệch MRR (engine − manual)",
+          "text": "0,000 [0,000; 0,000]",
+          "refs": [
+            "compare/e3-remaining/rq4-log-no-trace-id.json#/comparisons/rq4-log-no-trace-id-base-manual-auto/mrr_difference/point",
+            "compare/e3-remaining/rq4-log-no-trace-id.json#/comparisons/rq4-log-no-trace-id-base-manual-auto/mrr_difference/ci_low",
+            "compare/e3-remaining/rq4-log-no-trace-id.json#/comparisons/rq4-log-no-trace-id-base-manual-auto/mrr_difference/ci_high"
+          ],
+          "fmt": "ci_signed3",
+          "derived": null
         },
         {
           "row": 2,
@@ -15910,6 +15934,18 @@
           "derived": "đếm"
         },
         {
+          "row": 2,
+          "column": "Chênh lệch MRR (engine − manual)",
+          "text": "−0,062 [−0,125; 0,000]",
+          "refs": [
+            "compare/e3-remaining/rq4-drop-m.json#/comparisons/rq4-drop-m-base-manual-auto/mrr_difference/point",
+            "compare/e3-remaining/rq4-drop-m.json#/comparisons/rq4-drop-m-base-manual-auto/mrr_difference/ci_low",
+            "compare/e3-remaining/rq4-drop-m.json#/comparisons/rq4-drop-m-base-manual-auto/mrr_difference/ci_high"
+          ],
+          "fmt": "ci_signed3",
+          "derived": null
+        },
+        {
           "row": 3,
           "column": "Cặp",
           "text": "16",
@@ -15941,6 +15977,18 @@
           ],
           "fmt": null,
           "derived": "đếm"
+        },
+        {
+          "row": 3,
+          "column": "Chênh lệch MRR (engine − manual)",
+          "text": "0,000 [0,000; 0,000]",
+          "refs": [
+            "compare/e3-remaining/rq4-drop-l.json#/comparisons/rq4-drop-l-base-manual-auto/mrr_difference/point",
+            "compare/e3-remaining/rq4-drop-l.json#/comparisons/rq4-drop-l-base-manual-auto/mrr_difference/ci_low",
+            "compare/e3-remaining/rq4-drop-l.json#/comparisons/rq4-drop-l-base-manual-auto/mrr_difference/ci_high"
+          ],
+          "fmt": "ci_signed3",
+          "derived": null
         }
       ]
     },
