@@ -4,14 +4,23 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 
 - Folder nằm trong repo (từ task-06 tuần 13), nên nội dung phải khớp code và tài liệu gốc.
 - Đây là tài liệu **giải thích lại**, không phải tài liệu gốc. Khi cần con số hoặc quyết định chính xác, mở tài liệu gốc được dẫn ở đầu mỗi file. Thứ tự tin cậy: code + test thật > bản đăng ký trước và freeze manifest (từ 02/12/2026) > ADR-007 và ADR-006 > plan v0.4 > ADR-001→005 > tài liệu kiến trúc > ghi chú này (chi tiết ở [`11-reading-guide.md`](11-reading-guide.md) mục 1).
-- **Trạng thái của folder: 07/12/2026.** `main` ở `15f5a15` (merge PR #151, bảng task tuần 21). Đã xong phần việc tuần 13 → tuần 20 của plan v0.4: campaign test 22/22 slot, chạy thủ tục chấm, soát, và **đọc kết quả E1–E5, E8** (tuần 20). File 01–11 viết ngày 17/11/2026 (đã thêm banner "Cập nhật 03/12/2026" ở chỗ lỗi thời); file 12–18 viết ngày 03/12/2026, file 19 viết ngày 04/12/2026, file 20 viết ngày 07/12/2026 (18, 01 cập nhật cùng ngày).
+- **Trạng thái của folder: 07/12/2026.** `main` ở `0221db4` (merge PR #157, task-05 tuần 21). Đã xong phần việc tuần 13 → tuần 21 của plan v0.4: campaign test 22/22 slot, chạy thủ tục chấm, soát, **đọc kết quả E1–E5, E8** (tuần 20), **phân tích lỗi, Gate M5 và đóng băng gói kết quả** (tuần 21). File 01–11 viết ngày 17/11/2026 (đã thêm banner "Cập nhật 03/12/2026" ở chỗ lỗi thời); file 12–18 viết ngày 03/12/2026, file 19 viết ngày 04/12/2026, file 20 và 21 viết ngày 07/12/2026 (18, 01 cập nhật cùng ngày).
 
 ## Bộ này gồm hai phần
 
 | Phần | File | Trả lời câu hỏi |
 | --- | --- | --- |
 | **A. Nền tảng và thiết kế** (viết 17/11) | 01 → 11 | Đề tài là gì, testbed v2 thế nào, dữ liệu quan sát ra sao, thuật ngữ thực nghiệm, thiết kế AI/RCA, case và workload **theo thiết kế** |
-| **B. Đã làm gì, đo được gì** (viết 03–07/12) | 12 → 20 | Từng giai đoạn tuần 13 → 20: đã cài gì, quyết định vì sao, số đo thật, kết quả thi thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
+| **B. Đã làm gì, đo được gì** (viết 03–07/12) | 12 → 21 | Từng giai đoạn tuần 13 → 21: đã cài gì, quyết định vì sao, số đo thật, kết quả thi thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
+
+## Có gì mới ngày 07/12/2026 (tuần 21 xong)
+
+| Thay đổi | Đọc ở |
+| --- | --- |
+| Thêm file [`21`](21-week-21-error-analysis-and-freeze.md): **phân tích lỗi** bằng phát lại có đo (C3; C2, C4, C6 và suy giảm), lỗi số học ở SimpleRCA, findings và limitations, **Gate M5 đạt**, gói kết quả đóng băng `final-results-v1` | [`21`](21-week-21-error-analysis-and-freeze.md) |
+| [`18`](18-progress-summary-to-week-19.md) thêm banner sau tuần 21; mục 7, 9 (điểm 4), 10, 11 | [`18`](18-progress-summary-to-week-19.md) |
+| [`01`](01-project-overview.md) mục 6 sửa "vị trí hiện tại"; [`20`](20-week-20-final-test-results.md) câu hỏi 5 và mục 8 trỏ sang file 21 | [`01`](01-project-overview.md), [`20`](20-week-20-final-test-results.md) |
+| Nhóm 4 bên dưới: đóng mục 39; thêm mục 43–46 | Cuối file |
 
 ## Có gì mới ngày 07/12/2026 (tuần 20 xong)
 
@@ -62,7 +71,7 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 | [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md) | Bảng tra tên: `service.name`, `dependency_identity`, queue, metric, mã lỗi, biến môi trường; tên của `faults/`, `load/`, `training/`, `experiments/` | Tra cứu |
 | [`11-reading-guide.md`](11-reading-guide.md) | Lộ trình đọc tài liệu gốc, tài liệu nào đã cũ, thứ tự ưu tiên khi tài liệu mâu thuẫn | Khi cần mở tài liệu gốc |
 
-### Phần B. Đã làm gì, đo được gì (tuần 13 → 19)
+### Phần B. Đã làm gì, đo được gì (tuần 13 → 21)
 
 | File | Tuần plan | Nội dung |
 | --- | --- | --- |
@@ -74,6 +83,7 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 | [`17-week-19-freeze-and-preregistration.md`](17-week-19-freeze-and-preregistration.md) | 19 | Code chấm E3/E5, soát P = 0 ở C6, `dataset-v1` 22 run, export trace v2, runner tự kiểm trace, niêm phong và đăng ký trước, campaign |
 | [`19-week-19-test-campaign-and-analysis.md`](19-week-19-test-campaign-and-analysis.md) | 19 | Campaign test 22 run (sự cố Tempo 400, run bị ngắt và luật 8.6, tiêu chí khỏe), chạy `final-analysis.sh`, soát ground truth, chất lượng, lộ đề, độ thực; sự cố chồng tiến trình và cách chứng minh output không đổi |
 | [`20-week-20-final-test-results.md`](20-week-20-final-test-results.md) | 20 | **Kết quả thi thật:** script sinh bảng, E1 phát hiện, E2 khoanh vùng, E4 chi phí, E3 suy giảm, E5 bỏ từng phần, thời gian chạy và RQ5, case study C6; khác kế hoạch chỗ nào |
+| [`21-week-21-error-analysis-and-freeze.md`](21-week-21-error-analysis-and-freeze.md) | 21 | **Chữa bài:** phát lại có đo, vì sao C3 đúng và các lần trượt khi suy giảm, lỗi số học ở SimpleRCA, findings và 36 giới hạn, Gate M5, gói kết quả đóng băng `final-results-v1` và luật sau đóng băng |
 | [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md) | 13–20 | **Tổng kết tiến độ** cho báo cáo: dòng thời gian, mốc, số liệu, E1–E8, rủi ro, dàn ý slide, câu dễ bị hỏi |
 | [`research-defense/`](research-defense/README.md) | — | Phần nghiên cứu đứng sau ADR-007 kèm tài liệu tham khảo, cho phản biện |
 
@@ -174,7 +184,11 @@ Các chỗ dưới đây là **tài liệu gốc tự mâu thuẫn hoặc hồ s
 | 36 | Tổng quan tuần 18, mục "Quyết định đã chốt", ghi trọng số, `max_path_length`, `edge_type_prior` "vẫn chọn trên validation" | Task-04 tuần 18 và protocol mục 6.1.5: `edge_type_prior` là **luật cố định** khai báo trước, ghi là sai lệch có lý do |
 | 37 | Ledger của 4 run demo M4 ghi `code_dirty = true`, còn `pipeline-manifest.json` ghi `dirty = false` | Tài liệu gốc giải thích: file log nằm ở gốc clone làm Git thấy "bẩn"; code thật không đổi. Nên chuẩn bị câu trả lời nếu hội đồng hỏi |
 | 38 | Card task-06 tuần 19 ghi "không chạy E3/E5" | `final-analysis.sh` đã niêm phong chạy E1–E5 trong một khối; tách ra phải sửa script sau niêm phong. Task-06 chạy trọn, không đọc kết quả; bản đăng ký mục 5 điểm 5 cũng viết "khi task-06 tổng hợp E1–E5" (PR #142) |
-| 39 | `rca-engine-validation-report-v1` mục 4.1 và bản đăng ký mục 7 điểm 2 ghi P(`identity`) = 1 ở validation C6 "mong manh vì nằm đúng biên dung sai 15 s" | Theo code đã niêm phong, mọi cạnh auth `u → identity` thành mũi tên `identity → u` với dung sai 90 s, và báo cáo validation ghi graph có cạnh auth `gateway → identity`; nên phần "đúng biên 15 s" không đứng vững. Dựng lại từ code khi viết case study C6 (PR #150), chưa phát lại; không sửa tài liệu đã niêm phong. **Còn mở**: task-03 tuần 21 kiểm bằng phát lại |
+| 39 | `rca-engine-validation-report-v1` mục 4.1 và bản đăng ký mục 7 điểm 2 ghi P(`identity`) = 1 ở validation C6 "mong manh vì nằm đúng biên dung sai 15 s" | Theo code đã niêm phong, mọi cạnh auth `u → identity` thành mũi tên `identity → u` với dung sai 90 s, và báo cáo validation ghi graph có cạnh auth `gateway → identity`; nên phần "đúng biên 15 s" không đứng vững. Dựng lại từ code khi viết case study C6 (PR #150); không sửa tài liệu đã niêm phong. **Đã kiểm (07/12, PR #155):** phát lại run validation xác nhận P = 1 không phụ thuộc biên 15 s; đường engine ghi là mũi tên sync, mũi tên auth hòa cùng giá trị |
 | 40 | Card task-05 tuần 20, luật đo mục 5: các bước "gồm khởi động Python"; `T_base_seconds` "không gồm I/O" | `analyze` chạy mọi lệnh trong cùng tiến trình (không khởi động lại Python); engine và `base-manual-auto` có đọc file trong khoảng đo. **Đã sửa nhãn** trong báo cáo runtime và card (PR #149); ranh giới và số đo không đổi |
 | 41 | `final-analysis.sh` đã niêm phong không gọi `compare-rca` cho 4 điều kiện E3 ngoài họ giả thuyết, dù bản đăng ký mục 2.3 đòi b, c, CI | **Đã chạy bù** đúng lệnh đã niêm phong (`compare/e3-remaining/`, PR #148), ghi là sai lệch so với thủ tục; p chỉ là mô tả |
 | 42 | Card task-06 tuần 20 ghi mọi file chép phải khớp `predictions-sha256.json` | Index đó chỉ băm thư mục `results/`; ground truth và anomaly được kiểm với sha256 trong lineage của artifact đã commit. **Đã ghi** là sai lệch nhỏ (PR #150) |
+| 43 | Bản đăng ký mục 2.5 ghi ở C3 engine đúng "nhờ thành phần E, không do graph" | Báo cáo validation mục 4 đã tính C3 phụ thuộc **cả E lẫn P** (bỏ P thì `ai` còn 0,44, dưới 0,50 của `ai-worker`). Phát lại xác nhận (PR #154). Không sửa bản đăng ký đã niêm phong; ghi là sai lệch tài liệu (findings D9) và thêm dòng trỏ ở báo cáo robustness mục 4 |
+| 44 | Baseline SimpleRCA (`metric_alert`) so sánh số thực không dung sai trong luật 2σ | Chuỗi "đứng yên" khác ở chữ số cuối có độ lệch chuẩn cỡ 1e-19 nên cửa sổ bình thường cũng thành cảnh báo (25/628). Không đổi đúng/sai Top-1, Top-3 ở 7 điều kiện; ghi là sai lệch đã đo, không chạy lại (findings D12; PR #155, #156) |
+| 45 | Card task-04 tuần 21 ghi "không chạy lại gì" | Để kiểm điều kiện của mục 44, task-04 phát lại SimpleRCA 82 lần ở 6 điều kiện E3 (code niêm phong, trùng prediction); ghi là lệch so với card (findings D13) |
+| 46 | Case study C6 (PR #150) viết triệu chứng `gateway` "được giải thích qua mũi tên auth" | Đường engine ghi lại là mũi tên **sync**; mũi tên auth hòa cùng giá trị. **Đã sửa** case study mục 0, 3.3 (PR #155) |
