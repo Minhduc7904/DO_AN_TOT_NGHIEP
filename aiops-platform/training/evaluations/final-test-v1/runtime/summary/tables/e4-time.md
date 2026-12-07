@@ -2,11 +2,11 @@
 
 | Đại lượng | Nhóm | count | mean | median | min | max |
 | --- | --- | --- | --- | --- | --- | --- |
-| `T_engine` (RCA engine) | mọi incident | 0 | không | không | không | không |
-| `T_engine` (RCA engine) | kết luận đúng | 0 | không | không | không | không |
+| `T_engine` (RCA engine) | mọi incident | 16 | 1,4344 | 1,1968 | 1,0416 | 2,4624 |
+| `T_engine` (RCA engine) | kết luận đúng | 16 | 1,4344 | 1,1968 | 1,0416 | 2,4624 |
 | `T_engine` (RCA engine) | kết luận sai | 0 | không | không | không | không |
-| `T_base` (base-manual-auto) | mọi incident | 0 | không | không | không | không |
-| `T_base` (base-manual-auto) | kết luận đúng | 0 | không | không | không | không |
+| `T_base` (base-manual-auto) | mọi incident | 16 | 0,3468 | 0,3416 | 0,2681 | 0,4861 |
+| `T_base` (base-manual-auto) | kết luận đúng | 16 | 0,3468 | 0,3416 | 0,2681 | 0,4861 |
 | `T_base` (base-manual-auto) | kết luận sai | 0 | không | không | không | không |
 
 - 16 incident matched của tập run RCA (`matched_incident_id` trong `rca/rq4-full/rca-engine.json`), mỗi incident 3 lần lặp.

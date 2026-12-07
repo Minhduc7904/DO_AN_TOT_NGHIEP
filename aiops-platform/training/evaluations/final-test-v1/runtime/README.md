@@ -26,7 +26,7 @@ Mỗi lần đo (`raw/rep<k>/<run>/`):
 - `verify.json`: bước kiểm 2 (`verify_output.py`);
 - `sizes.json`: kích thước artifact (`sizes.py`).
 
-Output đầy đủ của lần đo (prediction, telemetry chép) ở `~/DATN/runtime-bench-v1/out/` ngoài Git.
+Output đầy đủ của lần đo (prediction, telemetry chép) ở `~/DATN/runtime-bench-v1/out/` ngoài Git. `pipeline-manifest.json` chép vào `raw/` có dòng JSON cuối của mỗi lệnh (`steps[].output`), gồm hạng đầu của từng incident; thông tin này đã có trong `../rca/rq4-full/*.json`.
 
 `summarize.py` (chỉ thư viện chuẩn) chỉ tính lần đo có `verify.json` đạt và ghi:
 - `summary/raw-values.csv`: mọi giá trị thô (lần lặp, run, đại lượng, giá trị);
@@ -41,7 +41,7 @@ Ngoài `raw/`, script đọc `../rca/rq4-full/*.json` (chất lượng, incident
 - Trường còn khác chỉ được là số đo của chính lần chạy: `T_base_seconds`, `matrix_seconds`, `max_rss_mb`.
 - Bản tham chiếu có thêm đúng 7 file: incident `static`; anomaly và incident `robust_z`, `iforest`. Vòng `detect` riêng của `final-analysis.sh prepare` sinh các file này sau `analyze`; lần đo chỉ chạy `analyze` nên không có.
 
-Lần khởi động đầu tiên cho thấy hai ngoại lệ này. Bản đầu của script chưa biết ngoại lệ thứ hai nên ghi "lệch". `summarize.py` chỉ tính lần đo có `verify.json` đạt, và trước khi tổng hợp mọi `verify.json` được chạy lại bằng bản hiện tại (README mục "Sự cố").
+Lần khởi động của lần chạy thứ hai (lần chạy đầu dừng trước bước kiểm 2) cho thấy hai ngoại lệ này. Bản đầu của script chưa biết ngoại lệ thứ hai nên ghi "lệch". `summarize.py` chỉ tính lần đo có `verify.json` đạt, và trước khi tổng hợp mọi `verify.json` được chạy lại bằng bản hiện tại (README mục "Sự cố").
 
 ## Sự cố
 

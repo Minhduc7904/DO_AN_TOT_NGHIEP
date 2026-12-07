@@ -52,6 +52,8 @@ LABELS = {
     "earliest-anomaly": "Earliest anomaly",
     "graph-aware-simple": "Graph-aware simple",
 }
+#: Phương pháp ghi `timings.jsonl` tại `599f9a0`.
+TIMED_METHODS = ("rca-engine", "base-manual-auto", "baro")
 #: Bước của protocol mục 19.1 theo `step` trong `pipeline-manifest.json`.
 STAGES = {
     "quality": ("quality",),
@@ -276,6 +278,8 @@ def build(raw: Path, work: Path) -> tuple[dict[str, Any], list[tuple[str, str, s
             for entry in entries:
                 raw_values.append((row["rep"], row["run"], f"T_base:{method}", entry["T_base_seconds"]))
                 per_incident[method].append(entry["T_base_seconds"])
+                if method in e4 and matched.get(row["run"]) == entry["incident_id"]:
+                    e4[method][f"{row['run']}|{entry['incident_id']}"].append(entry["T_base_seconds"])
             # BARO dựng ma trận một lần mỗi run, trước vòng incident, rồi chép cùng giá trị vào
             # mọi dòng: lấy một giá trị mỗi lần đo (`rca/cli.py` `_run_baro` tại `599f9a0`).
             matrix = {entry["matrix_seconds"] for entry in entries if "matrix_seconds" in entry}
@@ -284,8 +288,18 @@ def build(raw: Path, work: Path) -> tuple[dict[str, Any], list[tuple[str, str, s
             for value in matrix:
                 raw_values.append((row["rep"], row["run"], f"matrix:{method}", value))
                 per_incident[f"{method}:matrix_per_run"].append(value)
-                if method in e4 and matched.get(row["run"]) == entry["incident_id"]:
-                    e4[method][f"{row['run']}|{entry['incident_id']}"].append(entry["T_base_seconds"])
+
+    # Kiểm đủ dữ liệu: bảng ghi chú số lượng nên thiếu dữ liệu phải dừng, không in bảng rỗng.
+    reps_seen = {row["rep"] for row in rows}
+    expected_incidents = sum(incident_count(row["steps"]) for row in rows)
+    for method in TIMED_METHODS:
+        if len(per_incident[method]) != expected_incidents:
+            raise ValueError(f"{method}: {len(per_incident[method])} T_base_seconds, cần {expected_incidents}")
+    for method in e4:
+        if set(e4[method]) != {f"{run}|{inc}" for run, inc in matched.items()}:
+            raise ValueError(f"E4 {method}: incident matched thiếu hoặc thừa")
+        if {len(v) for v in e4[method].values()} != {len(reps_seen)}:
+            raise ValueError(f"E4 {method}: số lần lặp mỗi incident khác {len(reps_seen)}")
 
     def e4_summary(method: str, hits: dict[str, Any]) -> dict[str, Any]:
         medians = {key: statistics.median(values) for key, values in e4[method].items()}
@@ -362,7 +376,31 @@ def table(title: str, header: list[str], body: list[list[str]], notes: list[str]
 STAT_HEADER = ["count", "mean", "median", "min", "max"]
 
 
+def assert_notes(summary: dict[str, Any]) -> None:
+    """Ghi chú của bảng viết số lượng thành chữ; dữ liệu khác các số đó thì dừng, không in sai."""
+    per_run = [count for count in summary["incidents_per_run"].values() if count]
+    facts = {
+        "66 lần đo": summary["measurements"] == 66,
+        "16 run có incident: 14 run 1 incident, 2 run 2 incident": sorted(per_run) == [1] * 14 + [2] * 2,
+        "18 incident × 3 lần lặp": all(
+            summary["rca_runtime_per_incident"][m]["count"] == 54 for m in TIMED_METHODS
+        ),
+        "matrix_seconds 16 run × 3 lần lặp": summary["rca_runtime_per_incident"]["baro:matrix_per_run"]["count"] == 48,
+        "E4: 16 incident matched, cả hai đúng 16/16": all(
+            summary["e4"][m]["incidents"] == 16
+            and summary["e4"][m]["median_of_repeats"]["correct"]["count"] == 16
+            and summary["e4"][m]["repeats_per_incident"] == [3]
+            for m in summary["e4"]
+        ),
+        "giải thích trên 16 incident matched": all(e["results"] == 16 for e in summary["explainability"].values()),
+    }
+    wrong = [name for name, ok in facts.items() if not ok]
+    if wrong:
+        raise ValueError(f"ghi chú bảng không còn đúng với dữ liệu: {wrong}")
+
+
 def tables(summary: dict[str, Any]) -> dict[str, str]:
+    assert_notes(summary)
     metrics = summary["metrics"]
     n = summary["measurements"]
     out: dict[str, str] = {}
