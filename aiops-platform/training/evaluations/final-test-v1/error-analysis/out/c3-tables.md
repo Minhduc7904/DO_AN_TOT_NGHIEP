@@ -40,7 +40,7 @@
 | `rq4-trace-keep10` | P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,454; hạng 1 | P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 | P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 | P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 |
 | `rq4-drop-t` | P không (không có graph); V 0,33; 0,434 so với 0,454; hạng 2 | P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 | P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 | P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 |
 
-- A, T, E của `ai` và A, T, E, P của `ai-worker` không đổi giữa các đích ở từng run (script kiểm; giá trị ở bảng trước); chỉ ghi phần đổi. P = 0 hoặc không có thì thành phần góp 0.
+- Ở từng run, giữa các đích: A(`ai`) luôn dưới 0,01; T, E của `ai` và A, T, E của `ai-worker` không đổi; P(`ai-worker`) bằng 0 hoặc không tính được (script kiểm; giá trị ở bảng trước). Chỉ ghi phần đổi. P = 0 hoặc không tính được thì góp 0.
 - `e5-evidence-mt`: bỏ log khỏi evidence, giữ metric và trace.
 - Ở `rq4-trace-keep10` và `rq4-drop-t`, `test-c3-normal-mixed-r4` có incident matched khác `rq4-full` (incident của artifact suy giảm).
 - Nguồn: `error-analysis/out/<đích>/<run>/rca-engine/<incident>.json`.
@@ -99,7 +99,7 @@
 | test-c3-normal-mixed-r4 | 1 | `ai` 10, `course` 8, `ai-worker` 7 | 10 | call_count, cpu_usage, downstream_latency_p95, duration_mean, duration_p95, duration_p99, latency_p50, latency_p95, latency_p99, request_rate | 7 |
 | test-c3-healthy-spike-r5 | 9 | `course` 9, `media` 6, `ai-worker` 6 | 2 | call_count, cpu_usage, duration_mean, duration_p95, duration_p99, latency_p95, latency_p99, memory_usage, request_rate | 10 |
 
-- Điểm SimpleRCA của service là số cảnh báo (một cảnh báo mỗi metric của service). Mọi cảnh báo ở 4 run là metric: luật p95 span vào và luật log không cảnh báo service nào (script kiểm).
+- Điểm SimpleRCA của service là số cảnh báo (một cảnh báo mỗi metric của service). Mọi cảnh báo ở 4 run là metric: luật p95 span vào và luật log không cảnh báo service nào. `ai-worker` không có p95 span vào ở cả đoạn tham chiếu lẫn cửa sổ phân tích (cần ít nhất `min_trace_spans` = 5 span SERVER/CONSUMER mỗi đoạn), và không service nào có log khớp từ khóa (script kiểm).
 - Nguồn: `alerts`, `entry_span_p95_ms`, `error_log_counts` của `error-analysis/out/rq4-full/<run>/simplerca/<incident>.json`; hạng: `rca/rq4-full/simplerca.json`.
 <!-- /c3-table:simplerca -->
 

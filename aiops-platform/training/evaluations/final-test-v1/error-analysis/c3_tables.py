@@ -67,15 +67,18 @@ def artifact_row(condition: str, method: str, run: str) -> dict[str, Any]:
 
 def values(target: str, run: str, method: str, incident: str) -> dict[str, Any]:
     doc = _read(OUT / target / run / method / f"{incident}.json")
-    if doc["lineage"]["analysis_code_commit"] != "599f9a08f1ee998ffcf60f830a30b72f5c905fc0":
-        raise TableError(f"{target}/{run}/{method}: không phải phát lại bằng code freeze")
+    lineage = doc["lineage"]
+    if (
+        lineage["analysis_code_commit"] != "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+        or lineage.get("analysis_code_dirty") is not False
+    ):
+        raise TableError(f"{target}/{run}/{method}: không phải phát lại bằng code freeze sạch")
     return doc["values"]
 
 
 def matched(condition: str, run: str) -> str:
-    """Incident matched của điều kiện (E5 dùng incident của `rq4-full`)."""
-    source = "rq4-full" if condition.startswith("e5-") else condition
-    incident = artifact_row(source, "rca-engine", run)["matched_incident_id"]
+    """Incident matched của điều kiện (artifact RCA của chính điều kiện đó)."""
+    incident = artifact_row(condition, "rca-engine", run)["matched_incident_id"]
     if incident is None:
         raise TableError(f"{condition}/{run}: không có incident matched")
     return incident
@@ -233,7 +236,7 @@ def engine_variants() -> str:
             root, worker = v["components"][ROOT], v["components"][WORKER]
             fixed.setdefault(run, set()).add(
                 (
-                    round(root["A"], 2),
+                    root["A"] < 0.01,
                     root["T"],
                     root["E"],
                     worker["A"],
@@ -258,9 +261,9 @@ def engine_variants() -> str:
         ["Đích", *[code(slot) for slot in SLOTS]],
         rows,
         [
-            "A, T, E của `ai` và A, T, E, P của `ai-worker` không đổi giữa các đích ở từng run "
-            "(script kiểm; giá trị ở bảng trước); chỉ ghi phần đổi. P = 0 hoặc không có thì "
-            "thành phần góp 0.",
+            "Ở từng run, giữa các đích: A(`ai`) luôn dưới 0,01; T, E của `ai` và A, T, E của "
+            "`ai-worker` không đổi; P(`ai-worker`) bằng 0 hoặc không tính được (script kiểm; giá "
+            "trị ở bảng trước). Chỉ ghi phần đổi. P = 0 hoặc không tính được thì góp 0.",
             "`e5-evidence-mt`: bỏ log khỏi evidence, giữ metric và trace.",
             "Ở `rq4-trace-keep10` và `rq4-drop-t`, `test-c3-normal-mixed-r4` có incident matched "
             "khác `rq4-full` (incident của artifact suy giảm).",
@@ -310,17 +313,24 @@ def manual() -> str:
             row = artifact_row(target, "base-manual-auto", run)
             for trace in v["examined_traces"]:
                 span = trace["conclusion_span"] or {}
-                if (span.get("service_name"), span.get("dependency_identity")) != (
-                    WORKER,
-                    "ai-llm-provider",
-                ) or trace["voted_for"] != ROOT:
+                if (
+                    span.get("service_name"),
+                    span.get("span_kind"),
+                    span.get("dependency_identity"),
+                ) != (WORKER, "client", "ai-llm-provider") or trace["voted_for"] != ROOT:
                     raise TableError(f"{target}/{run}: trace {trace['trace_id']} kết luận khác")
                 durations.append(span["duration_ms"] / 1000)
             top = row["candidate_ranking"][0]
             if v["fallback"]:
                 panel = v["dashboard_metric"]
-                shown = {s: m[panel] for s, m in v["dashboard"].items() if m[panel] is not None}
+                shown = {
+                    s: m[panel]
+                    for s, m in v["dashboard"].items()
+                    if m[panel] is not None and s in row["candidate_ranking"]
+                }
                 lead = max(shown, key=lambda s: shown[s])
+                if lead != top:
+                    raise TableError(f"{target}/{run}: dashboard dẫn đầu {lead}, hạng 1 {top}")
                 how = (
                     f"0 trace lỗi/chậm → dashboard `{panel}` ({code(lead)} "
                     f"{num(shown[lead])}, {code(ROOT)} {num(shown.get(ROOT))})"
@@ -406,6 +416,13 @@ def simplerca() -> str:
         top = row["candidate_ranking"][:3]
         if any(item["modality"] != "metrics" for items in v["alerts"].values() for item in items):
             raise TableError(f"{slot}: có cảnh báo không phải metric, ghi chú bảng sai")
+        p95 = v["entry_span_p95_ms"]
+        if (
+            WORKER in p95.get("reference", {})
+            or WORKER in p95.get("analysis", {})
+            or (v["error_log_counts"])
+        ):
+            raise TableError(f"{slot}: ai-worker có p95 span vào hoặc có log, ghi chú bảng sai")
         first = v["alerts"][top[0]]
         rows.append(
             [
@@ -430,8 +447,10 @@ def simplerca() -> str:
         rows,
         [
             "Điểm SimpleRCA của service là số cảnh báo (một cảnh báo mỗi metric của service). Mọi "
-            "cảnh báo ở 4 run là metric: luật p95 span vào và luật log không cảnh báo service nào "
-            "(script kiểm).",
+            "cảnh báo ở 4 run là metric: luật p95 span vào và luật log không cảnh báo service nào. "
+            "`ai-worker` không có p95 span vào ở cả đoạn tham chiếu lẫn cửa sổ phân tích (cần "
+            "ít nhất `min_trace_spans` = 5 span SERVER/CONSUMER mỗi đoạn), và không service nào "
+            "có log khớp từ khóa (script kiểm).",
             "Nguồn: `alerts`, `entry_span_p95_ms`, `error_log_counts` của "
             "`error-analysis/out/rq4-full/<run>/simplerca/<incident>.json`; hạng: "
             "`rca/rq4-full/simplerca.json`.",

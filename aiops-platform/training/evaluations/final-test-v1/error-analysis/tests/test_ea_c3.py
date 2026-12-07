@@ -5,8 +5,11 @@ Chạy: xem README.md (mục Test).
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
@@ -44,3 +47,43 @@ def test_check_reports_changed_missing_and_unknown_tables(tmp_path: Path) -> Non
         "utf-8",
     )
     assert c3_tables.check(doc, tables) == ["extra: không có trong script"]
+
+
+def _patched(monkeypatch, method: str, change) -> None:  # noqa: ANN001
+    real = c3_tables.values
+
+    def fake(target: str, run: str, which: str, incident: str) -> dict:
+        doc = real(target, run, which, incident)
+        if which == method:
+            doc = json.loads(json.dumps(doc))
+            change(doc)
+        return doc
+
+    monkeypatch.setattr(c3_tables, "values", fake)
+
+
+def test_notes_checked_by_script_stop_the_build(monkeypatch) -> None:  # noqa: ANN001
+    """Ghi chú "script kiểm" là điều kiện dừng: dữ liệu trái ghi chú thì không sinh bảng."""
+    _patched(monkeypatch, "rca-engine", lambda v: v["evidence_pool"]["log_groups"].update(ai=[1]))
+    with pytest.raises(c3_tables.TableError, match="nhóm log"):
+        c3_tables.ai_evidence()
+
+
+def test_simplerca_note_requires_no_entry_span_p95_for_ai_worker(monkeypatch) -> None:  # noqa: ANN001
+    _patched(
+        monkeypatch,
+        "simplerca",
+        lambda v: v["entry_span_p95_ms"]["analysis"].update({"ai-worker": 55492.0}),
+    )
+    with pytest.raises(c3_tables.TableError, match="p95 span vào"):
+        c3_tables.simplerca()
+
+
+def test_values_require_clean_freeze_replay(tmp_path, monkeypatch) -> None:  # noqa: ANN001
+    path = tmp_path / "rq4-full" / "r" / "rca-engine" / "inc.json"
+    path.parent.mkdir(parents=True)
+    lineage = {"analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"}
+    path.write_text(json.dumps({"lineage": lineage, "values": {}}), "utf-8")
+    monkeypatch.setattr(c3_tables, "OUT", tmp_path)
+    with pytest.raises(c3_tables.TableError, match="code freeze sạch"):
+        c3_tables.values("rq4-full", "r", "rca-engine", "inc")

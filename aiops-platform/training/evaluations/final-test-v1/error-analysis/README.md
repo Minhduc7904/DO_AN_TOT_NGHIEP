@@ -179,7 +179,7 @@ uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training
   - phần ghi: không ghi file nào khi có file khác nội dung;
   - phần đọc thủ tục: cờ engine lệch `cli_flags` thì dừng.
 - `test_ea_case_study.py`: đối chiếu ở mục trên, đọc `out/` đã commit.
-- `test_ea_c3.py`: định dạng số, phép kiểm bảng (bảng đổi, thiếu, thừa), và bảng trong báo cáo C3 trùng bảng sinh ra.
+- `test_ea_c3.py`: định dạng số, phép kiểm bảng (bảng đổi, thiếu, thừa), bảng trong báo cáo C3 trùng bảng sinh ra, ghi chú "script kiểm" dừng việc sinh bảng khi dữ liệu trái ghi chú, và chỉ nhận output phát lại bằng code freeze sạch.
 - `test_ea_c3_delay.py` (cần `pyarrow`): `c3_delay.py` trên run dựng tay (job, lời gọi, cửa sổ; dừng khi chuỗi không cho `detected_at` hoặc độ trễ khác artifact), và sinh lại đúng `out/c3-detection-delay.json` (cần thư mục làm việc).
 - `test_ea_replay_frozen.py` (cần môi trường freeze và thư mục làm việc, thiếu thì bỏ qua):
   - mọi lệnh ở mục Lệnh sinh lại đúng từng byte các file phát lại trong `out/`, và mọi file phát lại đã commit thuộc một lệnh;

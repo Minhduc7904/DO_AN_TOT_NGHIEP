@@ -21,24 +21,25 @@
 
 1. **Vì sao engine và `base-manual-auto` xếp `ai` đầu, bốn baseline điểm bất thường xếp `ai-worker`.**
    - Mọi cửa sổ `fused` vượt ngưỡng nằm ở `ai-worker`, với tín hiệu chính là độ trễ cạnh `ai-worker → ai-llm-provider`. Luật quy cửa sổ chỉ chuyển cửa sổ của `gateway`, nên cửa sổ này thuộc `ai-worker`; bốn baseline dựa trên điểm cửa sổ vì vậy xếp `ai-worker` đầu.
-   - Engine đưa `ai` lên nhờ luật quy dependency về chủ sở hữu: E = 1 và T = 1 từ chính cạnh đó. Thêm P = 0,8, mũi tên async `ai → ai-worker`.
+   - Engine đưa `ai` lên nhờ luật quy dependency về chủ sở hữu: E = 1 từ chính cạnh đó, T = 1 vì onset của `ai` lấy từ các cạnh do `ai-worker` gọi tới dependency của `ai`. Thêm P = 0,8, mũi tên async `ai → ai-worker`.
    - `base-manual-auto` đi theo span CLIENT chậm của `ai-worker` tới `ai-llm-provider` và quy nó về `ai`.
    - Không có bằng chứng độc lập nào từ chính `ai` (A ≈ 0,001). Đây là đúng cơ chế đã thấy ở validation.
 2. **Vì sao `e5-no-graph` và `e5-evidence-m` làm cả 4 run trượt.**
    - Cả hai làm P(`ai`) về 0. `e5-evidence-m` cũng vậy vì engine chỉ dùng graph khi có modality trace.
    - Không có P, điểm `ai` (0,434–0,454) dưới `ai-worker` (0,454–0,500).
    - Đây **không phải khác biệt so với validation**: báo cáo validation mục 4 đã tính rằng bỏ P thì `ai` còn 0,44, dưới 0,50 của `ai-worker`. Câu "đúng nhờ E, không do graph" của bản đăng ký mục 2.5 tóm tắt sai báo cáo đó (mục 3).
+   - Hai biến thể không cùng cơ chế ở mọi chỗ: `e5-evidence-m` còn mất support trace (V 0,33).
 3. **Vì sao bớt trace làm C3 trượt.**
-   - Cạnh async `ai → ai-worker` chỉ dựa trên 1–3 trace. Bớt trace thì cạnh mất, P tụt về 0,3 qua cạnh thiết kế; mất hẳn trace thì không có P.
+   - Cạnh async `ai → ai-worker` chỉ dựa trên 1–3 trace. Bớt trace thì cạnh mất, P tụt về 0,3 qua cạnh thiết kế; mất hẳn trace thì không có P. Support trace của `ai` cũng về 0 khi còn ít hơn 2 lời gọi chậm.
    - Ở `keep10`, engine trượt r3–r5 với chênh 0,006 điểm. Nó giữ được r2 chỉ nhờ T(`ai-worker`) = 0,77 ở run đó.
    - `base-manual-auto` chỉ có 1–3 trace chậm. Mất hết thì nó lùi về dashboard p95, nơi `identity` cao nhất và `ai` đứng hạng 4.
 4. **Độ trễ phát hiện 149–454 s.**
    - Giả thuyết job AI đến muộn đúng, và cụ thể hơn: triệu chứng chỉ có khi `ai-worker` gọi LLM. Mỗi lời gọi chỉ làm 2 cửa sổ vượt ngưỡng, còn incident cần chuỗi 4 cửa sổ.
    - Độ trễ bằng thời điểm cửa sổ đầu của chuỗi 4 cửa sổ, cộng 85 s (100 s ở r5). Job AI đầu tiên đến ở giây 41, 153, 320 sau khi fault bắt đầu (r2–r4).
-   - Run r5 và run validation chậm hơn vì job đầu tiên chỉ gọi LLM 1 lần.
+   - Run r5 và run validation chậm hơn vì job đầu tiên chỉ gọi LLM 1 lần và không có lời gọi nào khác trong 120 s sau đó (r4 cũng có job đầu gọi 1 lần nhưng job kế đến ngay sau).
 5. **SimpleRCA và BARO.**
    - SimpleRCA đếm metric cảnh báo theo service; nhiễu cảnh báo ở 7–10 service lấn tín hiệu của fault. Nó chỉ đúng ở r4, khi chính `ai` có 10 cảnh báo.
-   - BARO không có cột nào đo độ trễ của `ai-llm-provider`. Nó đúng ở r2, r3 vì `ai_cpu` có điểm cao nhất, và trượt khi `ai-worker_cpu` cao nhất.
+   - Trong điểm của BARO không còn cột độ trễ nào của `ai-llm-provider`. Nó đúng ở r2, r3 vì `ai_cpu` có điểm cao nhất, và trượt khi `ai-worker_cpu` cao nhất; đúng hay trượt không đến từ tín hiệu độ trễ LLM.
 
 **Không thấy dấu hiệu lỗi cài đặt:** mọi hành vi trên khớp luật đã freeze và đã ghi trong config. Phát hiện cần chuyển sang findings (task-04) ở mục 7.
 
@@ -100,10 +101,10 @@
 - **Triệu chứng chỉ ở `ai-worker`.** Mọi cửa sổ `fused` vượt ngưỡng trong cửa sổ phân tích có `top_key` là `edge.duration_p95@ai-worker|ai-llm-provider`. Đó là độ trễ của lời gọi do `ai-worker` báo.
   - Luật quy cửa sổ (`attribute`) chỉ chuyển cửa sổ của `gateway` về candidate phía sau. Cửa sổ của một candidate luôn thuộc chính nó, nên 4 cửa sổ thuộc `ai-worker`.
   - Vì vậy A(`ai-worker`) = 1, còn A(`ai`) chỉ 0,0007–0,0014: các cửa sổ của chính `ai` không vượt ngưỡng.
-  - Bốn baseline dựa trên điểm cửa sổ (Max anomaly, Earliest anomaly, ngưỡng tĩnh, Graph-aware simple) dùng cùng luật quy này, nên xếp `ai-worker` đầu ở cả 4 run. `ai` đứng hạng 10 ở ngưỡng tĩnh và Earliest anomaly, hạng 2–3 ở Max anomaly, hạng 3 ở Graph-aware simple (báo cáo RCA mục 2.3, bảng `e2-per-case`).
+  - Bốn baseline dựa trên điểm cửa sổ (Max anomaly, Earliest anomaly, ngưỡng tĩnh, Graph-aware simple) dùng cùng luật quy này, nên xếp `ai-worker` đầu ở cả 4 run. `ai` đứng hạng 10 ở ngưỡng tĩnh và Earliest anomaly, hạng 2–3 ở Max anomaly, hạng 3 ở Graph-aware simple (báo cáo RCA mục 2.3; hạng từng run ở bảng `rca-per-run`).
 - **Engine đưa `ai` lên nhờ ba thành phần:**
   - **E(`ai`) = 1:** cạnh `ai-worker → ai-llm-provider` có z 999,5. Owner-map quy dependency `ai-llm-provider` về `ai`, nên E thuộc `ai`; `mechanism` là `dependency_latency`, dependency là `ai-llm-provider`.
-  - **T(`ai`) = 1:** onset của `ai` lấy từ chính cạnh đó.
+  - **T(`ai`) = 1:** onset của `ai` là cửa sổ sớm nhất của một cạnh thuộc `ai` có z vượt ngưỡng sàn. Ở r3–r5 đó là cạnh tới `ai-llm-provider`; ở r2 là cạnh `ai-worker → ai-postgres` (z 3,5, cửa sổ 20:15:00), sớm hơn cạnh LLM 45 s (mục 4).
   - **P(`ai`) = 0,8:** mũi tên async `ai → ai-worker` (prior 0,8) giải thích triệu chứng duy nhất là `ai-worker`.
   - **V(`ai`) 0,40–0,53:** metric 1, trace 0,2–0,6, log 0.
 
@@ -113,7 +114,7 @@
 - **Có bằng chứng độc lập từ `ai` không:** không.
   - Mọi metric quy về `ai` là cạnh do `ai-worker` báo: `ai-worker → ai-llm-provider`, và ở r2 thêm `ai-worker → ai-postgres` (z 3,5).
   - Mọi trace quy về `ai` là span CLIENT của `ai-worker`. Không có nhóm log nào.
-  - Cùng tín hiệu độ trễ đó vừa tạo A, T của `ai-worker`, vừa tạo E, T, P và phần lớn V của `ai`.
+  - Cùng tín hiệu độ trễ đó vừa tạo A, T của `ai-worker`, vừa tạo E, P và phần lớn V của `ai`; T của `ai` cũng từ nó, trừ ở r2 (cạnh `ai-postgres` cùng do `ai-worker` gọi).
 
 **Chưa kiểm được:** vì sao trong 4 run, không cửa sổ nào của chính `ai` vượt ngưỡng (API của `ai` chỉ tạo job và trả trạng thái). Phát lại chỉ cho thấy A(`ai`) rất nhỏ, không cho biết `ai` có bị ảnh hưởng thật hay không.
 
@@ -132,7 +133,7 @@
 | `rq4-trace-keep10` | P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,454; hạng 1 | P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 | P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 | P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 |
 | `rq4-drop-t` | P không (không có graph); V 0,33; 0,434 so với 0,454; hạng 2 | P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 | P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 | P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 |
 
-- A, T, E của `ai` và A, T, E, P của `ai-worker` không đổi giữa các đích ở từng run (script kiểm; giá trị ở bảng trước); chỉ ghi phần đổi. P = 0 hoặc không có thì thành phần góp 0.
+- Ở từng run, giữa các đích: A(`ai`) luôn dưới 0,01; T, E của `ai` và A, T, E của `ai-worker` không đổi; P(`ai-worker`) bằng 0 hoặc không tính được (script kiểm; giá trị ở bảng trước). Chỉ ghi phần đổi. P = 0 hoặc không tính được thì góp 0.
 - `e5-evidence-mt`: bỏ log khỏi evidence, giữ metric và trace.
 - Ở `rq4-trace-keep10` và `rq4-drop-t`, `test-c3-normal-mixed-r4` có incident matched khác `rq4-full` (incident của artifact suy giảm).
 - Nguồn: `error-analysis/out/<đích>/<run>/rca-engine/<incident>.json`.
@@ -144,7 +145,7 @@
   - Ở `rq4-full`, P góp 0,2 × 0,8 = 0,16 vào điểm `ai`, trong khi biên của `ai` so với `ai-worker` chỉ 0,107–0,146.
   - Bỏ P, điểm `ai` còn 0,440–0,454 ở `e5-no-graph`, dưới điểm `ai-worker` (0,454–0,500) ở cả 4 run. Ở r2, chênh 0,014.
 - **`e5-evidence-m` cũng làm P = 0:**
-  - Biến thể này bỏ trace và log khỏi evidence. Code engine chỉ dựng graph khi `traces` thuộc tập modality của evidence: ghi chú "ablation modality: không có trace để dựng graph (P = 0)". Graph dựng từ span, nên biến thể không có trace thì không dùng P.
+  - Biến thể này bỏ trace và log khỏi evidence. Code engine chỉ dùng P khi `traces` thuộc tập modality của evidence, theo luật của protocol mục 10.1 (biến thể modality không có trace thì P không được dùng trace): ghi chú "ablation modality: không có trace để dựng graph (P = 0)".
   - V của `ai` còn 0,33 (chỉ metric), điểm 0,434. Vì vậy `e5-evidence-m` trượt đúng như `e5-no-graph`, không phải vì mất item evidence trace.
   - `e5-evidence-mt` giữ trace, bỏ log: không đổi gì, vì log không góp gì ở C3.
 - **Ứng viên hạng 1 ở cả hai biến thể:** `ai-worker`, ở cả 4 run.
@@ -155,14 +156,14 @@
 - **Vì sao "khác validation": không khác.**
   - Bản đăng ký mục 2.5 ghi rằng ở C3 engine đúng "nhờ luật quy bằng chứng dependency về chủ sở hữu (thành phần E), không do graph (mục 0 của báo cáo đó)". Báo cáo robustness mục 4 vì vậy gọi kết quả `e5-no-graph` trên test là khác biệt so với mẫu validation.
   - Nhưng chính báo cáo validation, mục 4 (đoạn C3), đã tính: "bỏ P thì `ai` còn 0,44, bỏ E thì còn 0,40, đều dưới 0,50 của `ai-worker`. Nên kết quả C3 phụ thuộc cả E lẫn P". Nó cũng ghi rằng trên pilot, tắt graph làm `ai-worker` vượt lên đầu.
-  - Phát lại run validation C3 cho P(`ai`) = 0,8 và biên 0,10, như ở test. Vậy test lặp lại đúng cơ chế validation; câu của bản đăng ký là tóm tắt sai.
+  - Phát lại run validation C3 cho P(`ai`) = 0,8 và biên 0,100 (test: 0,107–0,146). Vậy test lặp lại đúng cơ chế validation; câu của bản đăng ký là tóm tắt sai.
   - Không sửa bản đăng ký (tài liệu đã freeze). Kết luận đăng ký của E5 không đổi (b = 4, c = 0, p Holm 0,6250; bảng `e5-family`). Báo cáo robustness mục 4 được ghi thêm một dòng trỏ tới mục này.
 
 **Chưa kiểm được:** không phát lại `e5-no-graph` trên run validation, vì thủ tục validation không chạy E5. Điểm 0,44 là phép tính của báo cáo validation từ thành phần, không phải một lần chạy.
 
 ## 4. Điểm 3: các run C3 trượt khi bớt trace
 
-Báo cáo robustness (bảng `e3-family`, `e3-remaining`, `e3-e5-per-case`):
+Báo cáo robustness mục 2, 3.3 (hạng đọc từ `runs[].predicted_rank` của `rca/<điều kiện>/{rca-engine,base-manual-auto}.json`; b, c ở bảng `e3-family`, `e3-remaining`):
 - `rq4-trace-keep10`: engine trượt r3–r5 (hạng 2); `base-manual-auto` trượt cả 4 run (hạng 4).
 - `rq4-trace-keep50`: `base-manual-auto` trượt r2 (hạng 4).
 - `rq4-drop-t`: cả hai trượt cả 4 run.
@@ -196,14 +197,15 @@ Báo cáo robustness (bảng `e3-family`, `e3-remaining`, `e3-e5-per-case`):
 
 **Cơ chế quan sát được ở engine** (phân tích khám phá; dòng `rq4-trace-*`, `rq4-drop-t` của bảng mục 3):
 
-- **Cạnh async mất trước tiên.** Ở `rq4-full`, cạnh `ai → ai-worker` dựa trên 1, 2, 3, 3 trace (r2–r5). Bớt trace thì cạnh mất: ở `keep50` mất ở r2 (chỉ có 1 trace), ở `keep10` mất ở cả 4 run.
-  - Khi không có cạnh, đường giải thích `ai → ai-worker` đi qua cạnh thiết kế shared-resource (prior 0,3), nên P = 0,3.
-  - Trace chậm của `ai-worker` cũng mất theo, nên support trace của `ai` về 0 và V còn 0,33.
+- **Hai thứ mất theo trace.**
+  - **Cạnh async.** Ở `rq4-full`, cạnh `ai → ai-worker` dựa trên 1, 2, 3, 3 trace (r2–r5). Bớt trace thì cạnh mất: ở `keep50` mất ở r2 (chỉ có 1 trace), ở `keep10` mất ở cả 4 run. Khi không có cạnh, đường giải thích `ai → ai-worker` đi qua cạnh thiết kế shared-resource (prior 0,3), nên P = 0,3.
+  - **Support trace của `ai`.** Engine đếm span chậm vượt mức kỳ vọng (5% số span của thực thể), làm tròn xuống, rồi chia cho 5 (`_traces` của `evidence.py`). Một lời gọi chậm đơn lẻ vì vậy cho 0. Ở `rq4-full`, r2 có 0,2 vì trace duy nhất của nó chứa 2 lời gọi chậm. Ở `keep50` cả 4 run còn trace chậm nhưng support trace về 0 ở r2, r3 (r3 còn 1 trace với 1 lời gọi) và 0,2 ở r4, r5; ở `keep10` về 0 ở cả 4 run. V còn 0,33 khi support trace bằng 0.
 - **`keep50`:** r3–r5 giữ cạnh async (P 0,8) và đúng. r2 còn P 0,3 nhưng vẫn đúng: 0,494 so với 0,454.
 - **`keep10`:** P 0,3 ở cả 4 run, điểm `ai` 0,494.
   - r3–r5 trượt vì `ai-worker` có 0,500, chênh 0,006.
   - r2 giữ hạng 1 vì `ai-worker` chỉ có 0,454, do T(`ai-worker`) = 0,77 ở run này. Onset của `ai` ở r2 là cửa sổ 20:15:00, đến từ cạnh `ai-worker → ai-postgres` (z 3,5), sớm hơn triệu chứng `ai-worker` (20:15:45) 45 s. Lệch đó vượt dung sai 15 s, nên T(`ai-worker`) = 1 − (45 − 15) / 130 = 0,77.
   - Ở r3–r5 onset của `ai` trùng onset triệu chứng, nên T(`ai-worker`) = 1. Đúng hay trượt ở `keep10` vì vậy phụ thuộc vào một tín hiệu cạnh nhỏ không thuộc độ trễ LLM.
+  - Ở r4, `keep10` và `drop-t` có incident matched khác `rq4-full`: `inc-87680369067b4c24`, mở bởi chuỗi trên khóa `edge.duration_p95@ai-worker|ai-worker-media` từ cửa sổ 05:05:15, `detected_at` 05:08:25 (30 s sớm hơn `rq4-full`). Cửa sổ đầu của nó (`top_key` là cạnh `ai-worker → ai-postgres`) thuộc `ai-worker`, nên onset của `ai` và của triệu chứng `ai-worker` cùng là 05:05:15 và T(`ai-worker`) = 1. Cùng loại tín hiệu nhỏ như r2, nhưng ở đây nó không giúp `ai`.
 - **`drop-t`:** không có trace nên không có graph, P không tính được (góp 0). Điểm `ai` 0,434, dưới `ai-worker` ở cả 4 run.
 - **Engine vẫn giữ `ai` ở hạng 2,** vì E(`ai`) = 1 đến từ metric cạnh, không cần trace.
 
@@ -246,16 +248,16 @@ Báo cáo robustness (bảng `e3-family`, `e3-remaining`, `e3-e5-per-case`):
 
 - **Triệu chứng chỉ có khi job AI chạy.**
   - Fault làm `ai-llm-provider` chậm suốt 900 s, nhưng chỉ lời gọi LLM của `ai-worker` mới lộ độ trễ đó. Lời gọi chỉ có khi một phiên instructor tạo job AI (`POST …/ai-jobs`).
-  - Mỗi lời gọi dài khoảng 33 s. Một lời gọi đơn lẻ chỉ làm 2 cửa sổ 30 s (bước 15 s) vượt ngưỡng (r5 giây 189, 204; validation giây 457, 472). Cửa sổ không có lời gọi nào kết thúc thì không có dữ liệu cho khóa này, nên không cắt chuỗi.
+  - Mỗi lời gọi dài khoảng 33 s. Một lời gọi đơn lẻ chỉ làm 2 cửa sổ 30 s (bước 15 s) vượt ngưỡng (r5 giây 189, 204; validation giây 457, 472). Khóa này là histogram độ trễ dependency do `ai-worker` báo; cửa sổ không có lời gọi nào được ghi nhận vào histogram thì không có dữ liệu cho khóa, nên không cắt chuỗi.
 - **Incident cần 4 cửa sổ** trên cùng khóa, hai cửa sổ liên tiếp kết thúc cách nhau không quá 120 s. Vì vậy một lời gọi đơn lẻ không đủ; cần hai lời gọi gần nhau, trong cùng job (2 lời gọi, cùng trace) hoặc ở hai job liền nhau.
   - **r2:** job đầu đến ở giây 41 và gọi LLM 2 lần liên tiếp. Chuỗi bắt đầu ở cửa sổ giây 64, phát hiện ở giây 149.
   - **r3:** job đầu ở giây 153, 2 lời gọi. Chuỗi từ 180, phát hiện ở 265.
   - **r4:** job đầu ở giây 320 chỉ gọi 1 lần, job thứ hai đến ở giây 356, đủ nối chuỗi từ 349. Phát hiện ở 434.
   - **r5:** job đầu ở giây 164 chỉ gọi 1 lần, cho 2 cửa sổ (189, 204). Lời gọi kế bắt đầu ở giây 341; cửa sổ vượt kế tiếp (354) kết thúc sau cửa sổ 204 tới 150 s, quá 120 s, nên chuỗi bắt đầu lại từ 354. Phát hiện ở 454, thêm 15 s vì một cửa sổ không có dữ liệu ở giữa chuỗi.
-  - **Validation:** cùng mẫu với r5. Job đầu ở giây 432 chỉ gọi 1 lần; job sau ở giây 627 gọi 2 lần; phát hiện ở 737.
+  - **Validation:** cùng mẫu với r5. Job đầu ở giây 432 chỉ gọi 1 lần; job sau ở giây 627 gọi 2 lần; phát hiện ở 737. Báo cáo detection validation mục 8.3 ước lời gọi đầu ở khoảng giây 470 từ cuối cửa sổ; span cho thấy nó chạy từ giây 432 tới 465.
 - **Từ cửa sổ đầu của chuỗi tới `detected_at`** là 85 s khi 4 cửa sổ liền nhau (r2–r4, validation): cửa sổ thứ 4 bắt đầu sau 45 s, dài 30 s, cộng 10 s chờ dữ liệu. Ở r5 là 100 s vì chuỗi có một cửa sổ trống.
 - **Vì sao ba lần lặp cùng kế hoạch lại khác nhau:** fault bắt đầu cùng mốc 1080 s sau `workload_start`. Nhưng job AI đầu tiên của cả run đến ở giây 1121, 1233, 1400, do các phiên instructor khác nhau tạo (`instructors-2`, `-10`, `-11`). Không run nào có job AI trước khi fault bắt đầu.
-  - Độ trễ vì vậy do lúc job AI đến và số lời gọi LLM của job quyết định, không do detector.
+  - Độ trễ vì vậy do lúc job AI đến và số lời gọi LLM của job, cộng luật persistence của incident, quyết định; không phải do detector chậm nhận ra tín hiệu (cửa sổ đầu tiên có lời gọi LLM đã vượt ngưỡng).
   - Giả thuyết đã ghi ("job AI đến muộn như ở validation") đúng. Điều kiện cụ thể hơn là phải có hai lời gọi LLM gần nhau.
 
 **Chưa kiểm được:**
@@ -276,7 +278,7 @@ Báo cáo RCA, bảng `rca-per-run`: SimpleRCA trượt r2, r3, r5 (hạng 6, 7,
 | test-c3-normal-mixed-r4 | 1 | `ai` 10, `course` 8, `ai-worker` 7 | 10 | call_count, cpu_usage, downstream_latency_p95, duration_mean, duration_p95, duration_p99, latency_p50, latency_p95, latency_p99, request_rate | 7 |
 | test-c3-healthy-spike-r5 | 9 | `course` 9, `media` 6, `ai-worker` 6 | 2 | call_count, cpu_usage, duration_mean, duration_p95, duration_p99, latency_p95, latency_p99, memory_usage, request_rate | 10 |
 
-- Điểm SimpleRCA của service là số cảnh báo (một cảnh báo mỗi metric của service). Mọi cảnh báo ở 4 run là metric: luật p95 span vào và luật log không cảnh báo service nào (script kiểm).
+- Điểm SimpleRCA của service là số cảnh báo (một cảnh báo mỗi metric của service). Mọi cảnh báo ở 4 run là metric: luật p95 span vào và luật log không cảnh báo service nào. `ai-worker` không có p95 span vào ở cả đoạn tham chiếu lẫn cửa sổ phân tích (cần ít nhất `min_trace_spans` = 5 span SERVER/CONSUMER mỗi đoạn), và không service nào có log khớp từ khóa (script kiểm).
 - Nguồn: `alerts`, `entry_span_p95_ms`, `error_log_counts` của `error-analysis/out/rq4-full/<run>/simplerca/<incident>.json`; hạng: `rca/rq4-full/simplerca.json`.
 <!-- /c3-table:simplerca -->
 
@@ -296,15 +298,15 @@ Báo cáo RCA, bảng `rca-per-run`: SimpleRCA trượt r2, r3, r5 (hạng 6, 7,
 
 **Cơ chế quan sát được** (phân tích khám phá):
 
-- **SimpleRCA** cho mỗi service số metric cảnh báo (luật 3σ hoặc p95 của 600 s tham chiếu).
-  - 7–10 service có cảnh báo, chủ yếu CPU, bộ nhớ, `request_rate`, `call_count`. Service xếp đầu có 8–10 cảnh báo trải trên nhiều loại tín hiệu.
+- **SimpleRCA** cho mỗi service số metric cảnh báo. Luật `either` của tổ hợp đã freeze: một cửa sổ của metric lệch khỏi trung bình quá 2 độ lệch chuẩn (`k_sigma` 2, chọn trên validation) hoặc vượt P95 của 600 s tham chiếu.
+  - 7–10 service có cảnh báo, trải trên CPU, bộ nhớ, `request_rate`, `call_count` và các cột độ trễ cạnh (`duration_mean/p95/p99`). Service xếp đầu có 8–10 cảnh báo trải trên nhiều loại tín hiệu. Config của SimpleRCA đã ghi giới hạn này (`known_limitations` của `simplerca-v1.json`: nhiễu nền 20–30 cảnh báo, service nhiều metric có điểm nền cao).
   - Tín hiệu của fault (`call_count` của cạnh `ai-worker|ai-llm-provider`, `messages_unacked` của hàng đợi job AI) được tính cho `ai-worker`, không cho `ai`. SimpleRCA không quy dependency về chủ sở hữu.
   - `ai` có 2–4 cảnh báo ở r2, r3, r5, nên đứng hạng 6–9. Ở r4, chính `ai` có 10 cảnh báo, gồm `latency_p50/p95/p99` của `ai` và độ trễ cạnh `ai|ai-postgres`, nên lên hạng 1.
-  - Luật p95 span vào và luật log không cảnh báo service nào: độ trễ LLM nằm ở span CLIENT của `ai-worker`, không ở span vào.
+  - Luật p95 span vào và luật log không cảnh báo service nào. Luật span vào cần ít nhất 5 span SERVER/CONSUMER mỗi đoạn (`min_trace_spans`); ở 4 incident, `ai-worker` không có p95 ở cả đoạn tham chiếu lẫn cửa sổ phân tích, nên luật không xét nó. Không service nào có log khớp từ khóa.
 - **BARO** xếp service theo cột metric có điểm cao nhất.
-  - Không cột nào của BARO đo độ trễ `ai-llm-provider`. Chỉ r5 có cột `ai-worker_dep-workload@ai-llm-provider`, điểm 0,2.
+  - Trong `metric_scores` không còn cột độ trễ nào của `ai-llm-provider`; chỉ r5 có cột `ai-worker_dep-workload@ai-llm-provider`, điểm 0,2. Adapter của BARO có dựng cột độ trễ cho dependency (ví dụ `ai-worker_dep-latency-90@ai-postgres` có điểm), nên cột LLM có thể đã bị RCAEval bỏ vì không đổi ở đoạn trước `inject_time`, khi chưa có lời gọi LLM nào (chưa kiểm được).
   - Thứ hạng do cột CPU quyết định: `ai_cpu` cao nhất ở r2, r3 (66,6; 39,7), nên `ai` đúng; `ai-worker_cpu` cao nhất ở r4, r5, nên `ai` hạng 3 và 5.
-  - BARO đúng ở r2, r3 vì CPU của `ai`, không vì tín hiệu của fault.
+  - BARO đúng ở r2, r3 vì CPU của `ai`, không vì tín hiệu độ trễ LLM.
 
 **Chưa kiểm được:**
 - CPU của `ai` tăng ở r2, r3 có do fault không (ví dụ do các phiên instructor hỏi trạng thái job), hay chỉ trùng thời điểm.
@@ -315,11 +317,11 @@ Báo cáo RCA, bảng `rca-per-run`: SimpleRCA trượt r2, r3, r5 (hạng 6, 7,
 Mọi mục dưới đây là phân tích khám phá, không đổi kết luận đăng ký.
 
 - **C3 dựa trên một tín hiệu duy nhất** do `ai-worker` quan sát. Engine và `base-manual-auto` đúng nhờ luật quy dependency về chủ sở hữu; không có bằng chứng độc lập từ `ai`. Bằng chứng: phát lại 4 run test và run validation.
-- **Biên của engine ở C3 là P,** tức mũi tên async `ai → ai-worker` dựa trên 1–3 trace. Mất mũi tên này thì engine trượt C3, dù vì ablation graph, ablation evidence trace, bớt trace hay mất trace. Bằng chứng: phát lại `e5-no-graph`, `e5-evidence-m`, `keep50`, `keep10`, `drop-t`.
+- **Biên của engine ở C3 là P,** tức mũi tên async `ai → ai-worker` dựa trên 1–3 trace. Mất mũi tên này thì engine trượt C3 ở mọi run, trừ r2 ở `keep50` và `keep10` (giữ nhờ T(`ai-worker`) = 0,77), dù vì ablation graph, ablation evidence trace, bớt trace hay mất trace. Bằng chứng: phát lại `e5-no-graph`, `e5-evidence-m`, `keep50`, `keep10`, `drop-t`.
 - **Bản đăng ký mục 2.5 tóm tắt sai báo cáo validation** về C3 ("nhờ E, không do graph"); báo cáo validation mục 4 đã ghi C3 phụ thuộc cả E lẫn P. Đây là sai lệch tài liệu, phát hiện sau khi đã có output. Nó không đổi kết luận E5 (không biến thể nào đạt). Ghi vào mục sai lệch của task-04.
 - **Engine giữ r2 ở `keep10` nhờ một tín hiệu nhỏ không thuộc fault** (cạnh `ai-worker → ai-postgres`, z 3,5, làm T(`ai-worker`) = 0,77). Cặp bất đồng duy nhất của RQ4 ở `keep10` (engine hạng 1, `base-manual-auto` hạng 4) vì vậy không cho thấy engine bền hơn một cách có hệ thống trên C3.
-- **Độ trễ phát hiện C3 do workload quyết định,** cụ thể là thời điểm và số lời gọi LLM của job AI, kết hợp luật persistence 4 cửa sổ, không do detector. Bằng chứng: dòng thời gian của 4 run test và run validation.
-- **SimpleRCA và BARO ở C3:** đúng hay trượt đến từ nhiễu cảnh báo metric hoặc từ CPU, không từ tín hiệu của fault.
+- **Độ trễ phát hiện C3 do workload và luật persistence quyết định:** thời điểm và số lời gọi LLM của job AI, cộng điều kiện chuỗi 4 cửa sổ của incident; không phải do detector chậm nhận ra tín hiệu. Bằng chứng: dòng thời gian của 4 run test và run validation.
+- **SimpleRCA và BARO ở C3:** đúng hay trượt đến từ nhiễu cảnh báo metric hoặc từ CPU, không từ tín hiệu độ trễ LLM.
 
 ## 8. Giới hạn
 

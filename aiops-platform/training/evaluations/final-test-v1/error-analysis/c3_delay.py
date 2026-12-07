@@ -128,7 +128,8 @@ def timeline(
     first = incident["first_symptom"]
     if first["evidence_key"] != KEY:
         raise SystemExit(f"{run}: incident mở bởi {first['evidence_key']}, không phải {KEY}")
-    # Kiểm cách đọc luật: chuỗi từ cửa sổ đầu, cửa sổ thứ 4 kết thúc + 10 s = detected_at.
+    # Kiểm nhất quán (không mô phỏng đủ luật persistence, gap 120 s hay việc cắt chuỗi): 4 cửa sổ
+    # vượt đầu tiên kể từ cửa sổ đầu của incident cho đúng detected_at (cuối cửa sổ thứ 4 + 10 s).
     chain = [w for w in windows if w >= _offset(_time(first["window_start"]), start)][:4]
     if len(chain) != 4 or abs(chain[-1] + 30 + 10 - delay) > 1e-6:
         raise SystemExit(f"{run}: chuỗi {chain} không cho detected_at {delay}")
