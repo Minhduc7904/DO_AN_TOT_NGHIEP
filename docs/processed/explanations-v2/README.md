@@ -4,14 +4,23 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 
 - Folder nằm trong repo (từ task-06 tuần 13), nên nội dung phải khớp code và tài liệu gốc.
 - Đây là tài liệu **giải thích lại**, không phải tài liệu gốc. Khi cần con số hoặc quyết định chính xác, mở tài liệu gốc được dẫn ở đầu mỗi file. Thứ tự tin cậy: code + test thật > bản đăng ký trước và freeze manifest (từ 02/12/2026) > ADR-007 và ADR-006 > plan v0.4 > ADR-001→005 > tài liệu kiến trúc > ghi chú này (chi tiết ở [`11-reading-guide.md`](11-reading-guide.md) mục 1).
-- **Trạng thái của folder: 04/12/2026.** `main` ở `156a330` (merge PR #142). Đã xong phần việc tuần 13 → tuần 19 của plan v0.4, gồm campaign test 22/22 slot và chạy thủ tục chấm, soát; artifact kết quả test đã sinh nhưng **chưa được đọc** (tuần 20). File 01–11 viết ngày 17/11/2026 (đã thêm banner "Cập nhật 03/12/2026" ở chỗ lỗi thời); file 12–18 viết ngày 03/12/2026, file 19 viết ngày 04/12/2026 (17, 18 cập nhật cùng ngày).
+- **Trạng thái của folder: 07/12/2026.** `main` ở `15f5a15` (merge PR #151, bảng task tuần 21). Đã xong phần việc tuần 13 → tuần 20 của plan v0.4: campaign test 22/22 slot, chạy thủ tục chấm, soát, và **đọc kết quả E1–E5, E8** (tuần 20). File 01–11 viết ngày 17/11/2026 (đã thêm banner "Cập nhật 03/12/2026" ở chỗ lỗi thời); file 12–18 viết ngày 03/12/2026, file 19 viết ngày 04/12/2026, file 20 viết ngày 07/12/2026 (18, 01 cập nhật cùng ngày).
 
 ## Bộ này gồm hai phần
 
 | Phần | File | Trả lời câu hỏi |
 | --- | --- | --- |
 | **A. Nền tảng và thiết kế** (viết 17/11) | 01 → 11 | Đề tài là gì, testbed v2 thế nào, dữ liệu quan sát ra sao, thuật ngữ thực nghiệm, thiết kế AI/RCA, case và workload **theo thiết kế** |
-| **B. Đã làm gì, đo được gì** (viết 03–04/12) | 12 → 19 | Từng giai đoạn tuần 13 → 19: đã cài gì, quyết định vì sao, số đo thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
+| **B. Đã làm gì, đo được gì** (viết 03–07/12) | 12 → 20 | Từng giai đoạn tuần 13 → 20: đã cài gì, quyết định vì sao, số đo thật, kết quả thi thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
+
+## Có gì mới ngày 07/12/2026 (tuần 20 xong)
+
+| Thay đổi | Đọc ở |
+| --- | --- |
+| Thêm file [`20`](20-week-20-final-test-results.md): **kết quả thi thật** E1–E5, E8, thời gian chạy và RQ5, cách đọc "không đủ bằng chứng" | [`20`](20-week-20-final-test-results.md) |
+| [`18`](18-progress-summary-to-week-19.md) thêm banner cập nhật sau tuần 20; mục 7 (E1–E8), 9 (rủi ro), 10 (việc tiếp theo) theo kết quả test | [`18`](18-progress-summary-to-week-19.md) |
+| [`01`](01-project-overview.md) mục 6 sửa "vị trí hiện tại" | [`01`](01-project-overview.md) mục 6 |
+| Nhóm 4 bên dưới: cập nhật mục 35; thêm mục 39–42 | Cuối file |
 
 ## Có gì mới ngày 04/12/2026 (tuần 19 xong)
 
@@ -64,7 +73,8 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 | [`16-week-18-rca-engine-and-m4.md`](16-week-18-rca-engine-and-m4.md) | 18 | Engine 5 thành phần điểm, bằng chứng, chọn engine, biến thể suy giảm E3, pipeline một lệnh, Gate M4 |
 | [`17-week-19-freeze-and-preregistration.md`](17-week-19-freeze-and-preregistration.md) | 19 | Code chấm E3/E5, soát P = 0 ở C6, `dataset-v1` 22 run, export trace v2, runner tự kiểm trace, niêm phong và đăng ký trước, campaign |
 | [`19-week-19-test-campaign-and-analysis.md`](19-week-19-test-campaign-and-analysis.md) | 19 | Campaign test 22 run (sự cố Tempo 400, run bị ngắt và luật 8.6, tiêu chí khỏe), chạy `final-analysis.sh`, soát ground truth, chất lượng, lộ đề, độ thực; sự cố chồng tiến trình và cách chứng minh output không đổi |
-| [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md) | 13–19 | **Tổng kết tiến độ** cho báo cáo: dòng thời gian, mốc, số liệu, E1–E8, rủi ro, dàn ý slide, câu dễ bị hỏi |
+| [`20-week-20-final-test-results.md`](20-week-20-final-test-results.md) | 20 | **Kết quả thi thật:** script sinh bảng, E1 phát hiện, E2 khoanh vùng, E4 chi phí, E3 suy giảm, E5 bỏ từng phần, thời gian chạy và RQ5, case study C6; khác kế hoạch chỗ nào |
+| [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md) | 13–20 | **Tổng kết tiến độ** cho báo cáo: dòng thời gian, mốc, số liệu, E1–E8, rủi ro, dàn ý slide, câu dễ bị hỏi |
 | [`research-defense/`](research-defense/README.md) | — | Phần nghiên cứu đứng sau ADR-007 kèm tài liệu tham khảo, cho phản biện |
 
 Mỗi file kết thúc bằng **Tóm tắt** và **Câu hỏi tự kiểm tra** (đáp án ẩn, bấm để mở). Chỗ nào nhắc tới kết quả nghiên cứu đều ghi nguồn dạng "tên ngắn + năm + link" kèm khóa `[L-…]` của [`../plan/literature-matrix-v1.md`](../plan/literature-matrix-v1.md), để dùng lại khi viết báo cáo.
@@ -74,7 +84,7 @@ Mỗi file kết thúc bằng **Tóm tắt** và **Câu hỏi tự kiểm tra** 
 **Cần báo cáo tiến độ gấp** (khoảng 1–2 giờ):
 
 ```text
-18 tổng kết tiến độ → 01 mục 1–3 và 5.8 → 17, 19 (tuần 19) → lướt 12–16 phần "Đọc nhanh trong một phút"
+18 tổng kết tiến độ → 20 (kết quả thi thật) → 01 mục 1–3 và 5.8 → 17, 19 (tuần 19) → lướt 12–16 phần "Đọc nhanh trong một phút"
 ```
 
 **Đọc đầy đủ để hiểu và bảo vệ** (theo đúng thứ tự công việc):
@@ -84,7 +94,7 @@ Phần A (nền):   01 tổng quan → 02 khái niệm → 03 refactor → 04 ki
                 → 06 tự dựng stack + W1–W7 (Gate R, điều kiện 5)
                 → 07 thuật ngữ thực nghiệm → 09 case + workload (thiết kế) → 08 AI/RCA (thiết kế)
 Phần B (đã làm): 12 workload → 13 lỗi, runner, pilot, dataset → 14 phát hiện → 15 graph + baseline
-                → 16 engine + M4 → 17 niêm phong + đăng ký trước → 19 campaign + soát → 18 tổng kết
+                → 16 engine + M4 → 17 niêm phong + đăng ký trước → 19 campaign + soát → 20 kết quả thi thật → 18 tổng kết
 Phản biện:      research-defense/ (đọc sau 17, vì một số kỳ vọng ở đó đã được thay bằng bản đăng ký trước)
 Tra cứu:        10 bảng tên, 11 lộ trình tài liệu gốc
 ```
@@ -160,7 +170,11 @@ Các chỗ dưới đây là **tài liệu gốc tự mâu thuẫn hoặc hồ s
 | 32 | `detection-validation-report-v1.md` mục 9 (giới hạn cuối) và docstring `incident/lifecycle.py` còn ghi gộp incident theo thời gian là "tạm, tuần 17 thay bằng graph" | Quyết định tuần 17 (PR #114): **giữ** gộp chỉ theo thời gian; graph chỉ dùng cho xếp hạng |
 | 33 | Tổng quan tuần 16 trên `main` vẫn ghi "Đang thực hiện" dù 6/6 task đã merge | Chỉ còn Gate R điều kiện 5 mở |
 | 34 | `detector-e1-v1.json` ghi đường dẫn tuyệt đối tới worktree cũ trong `lineage` | Đã công bố trong bản đăng ký trước (điểm 13); không làm sai số |
-| 35 | `workload-realism-report-v1.md` (giới hạn "một số ngày đã được xem trước") chỉ nêu ngày đã xem rơi vào nhóm train/validation | Kế hoạch test `normal-mixed` nhóm 1 (ngày 30, 43, 35, 28) cũng chứa **ngày 30 và 43** của kế hoạch `moodle-normal-mixed-k4-v1` đã chấm độ thực ở `r2`. Không ảnh hưởng detector hay RCA (chúng không học từ ngày test), nhưng câu "ngày chưa ai xem" khi chấm độ thực tập test chỉ đúng với 2/4 ngày của nhóm này. Chưa thấy điểm này trong 15 điểm công bố trước; nên ghi khi viết kết quả độ thực ở task-06 (phát hiện khi viết file 12, cần Bách xác nhận). **Cập nhật 04/12:** đã kiểm lại và ghi vào [sanity check](../architecture/final-test-sanity-check-v1.md) mục 6 (hậu kiểm sau PR #142). Điểm này rộng hơn độ thực: `moodle-normal-mixed-k4-v1` cũng là nền tải mặc định của run pilot (phát triển engine, chạy thử E3) và demo M4, nên 13 run test nhóm 1 phát lại một phần phiên đã có trong dữ liệu phát triển. Spike test chung ngày 40 với `moodle-healthy-spike-k4-v1` (bản đăng ký điểm 10 đã nêu ở góc export). Tuần 20 phải nêu khi viết kết quả độ thực và E2–E5 |
+| 35 | `workload-realism-report-v1.md` (giới hạn "một số ngày đã được xem trước") chỉ nêu ngày đã xem rơi vào nhóm train/validation | Kế hoạch test `normal-mixed` nhóm 1 (ngày 30, 43, 35, 28) cũng chứa **ngày 30 và 43** của kế hoạch `moodle-normal-mixed-k4-v1` đã chấm độ thực ở `r2`. Không ảnh hưởng detector hay RCA (chúng không học từ ngày test), nhưng câu "ngày chưa ai xem" khi chấm độ thực tập test chỉ đúng với 2/4 ngày của nhóm này. Chưa thấy điểm này trong 15 điểm công bố trước; nên ghi khi viết kết quả độ thực ở task-06 (phát hiện khi viết file 12, cần Bách xác nhận). **Cập nhật 04/12:** đã kiểm lại và ghi vào [sanity check](../architecture/final-test-sanity-check-v1.md) mục 6 (hậu kiểm sau PR #142). Điểm này rộng hơn độ thực: `moodle-normal-mixed-k4-v1` cũng là nền tải mặc định của run pilot (phát triển engine, chạy thử E3) và demo M4, nên 13 run test nhóm 1 phát lại một phần phiên đã có trong dữ liệu phát triển. Spike test chung ngày 40 với `moodle-healthy-spike-k4-v1` (bản đăng ký điểm 10 đã nêu ở góc export). Tuần 20 phải nêu khi viết kết quả độ thực và E2–E5. **Cập nhật 07/12:** đã nêu ở mọi báo cáo kết quả tuần 20 (phát hiện, RCA, robustness và ablation, case study); mức ảnh hưởng vẫn chưa đo |
 | 36 | Tổng quan tuần 18, mục "Quyết định đã chốt", ghi trọng số, `max_path_length`, `edge_type_prior` "vẫn chọn trên validation" | Task-04 tuần 18 và protocol mục 6.1.5: `edge_type_prior` là **luật cố định** khai báo trước, ghi là sai lệch có lý do |
 | 37 | Ledger của 4 run demo M4 ghi `code_dirty = true`, còn `pipeline-manifest.json` ghi `dirty = false` | Tài liệu gốc giải thích: file log nằm ở gốc clone làm Git thấy "bẩn"; code thật không đổi. Nên chuẩn bị câu trả lời nếu hội đồng hỏi |
 | 38 | Card task-06 tuần 19 ghi "không chạy E3/E5" | `final-analysis.sh` đã niêm phong chạy E1–E5 trong một khối; tách ra phải sửa script sau niêm phong. Task-06 chạy trọn, không đọc kết quả; bản đăng ký mục 5 điểm 5 cũng viết "khi task-06 tổng hợp E1–E5" (PR #142) |
+| 39 | `rca-engine-validation-report-v1` mục 4.1 và bản đăng ký mục 7 điểm 2 ghi P(`identity`) = 1 ở validation C6 "mong manh vì nằm đúng biên dung sai 15 s" | Theo code đã niêm phong, mọi cạnh auth `u → identity` thành mũi tên `identity → u` với dung sai 90 s, và báo cáo validation ghi graph có cạnh auth `gateway → identity`; nên phần "đúng biên 15 s" không đứng vững. Dựng lại từ code khi viết case study C6 (PR #150), chưa phát lại; không sửa tài liệu đã niêm phong. **Còn mở**: task-03 tuần 21 kiểm bằng phát lại |
+| 40 | Card task-05 tuần 20, luật đo mục 5: các bước "gồm khởi động Python"; `T_base_seconds` "không gồm I/O" | `analyze` chạy mọi lệnh trong cùng tiến trình (không khởi động lại Python); engine và `base-manual-auto` có đọc file trong khoảng đo. **Đã sửa nhãn** trong báo cáo runtime và card (PR #149); ranh giới và số đo không đổi |
+| 41 | `final-analysis.sh` đã niêm phong không gọi `compare-rca` cho 4 điều kiện E3 ngoài họ giả thuyết, dù bản đăng ký mục 2.3 đòi b, c, CI | **Đã chạy bù** đúng lệnh đã niêm phong (`compare/e3-remaining/`, PR #148), ghi là sai lệch so với thủ tục; p chỉ là mô tả |
+| 42 | Card task-06 tuần 20 ghi mọi file chép phải khớp `predictions-sha256.json` | Index đó chỉ băm thư mục `results/`; ground truth và anomaly được kiểm với sha256 trong lineage của artifact đã commit. **Đã ghi** là sai lệch nhỏ (PR #150) |

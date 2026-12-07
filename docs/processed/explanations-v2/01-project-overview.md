@@ -204,7 +204,7 @@ Tuần 1 bắt đầu ngày 02/08/2026. Bảng dưới ghép **số tuần trong
 | 23 | 03/01 – 09/01 | Bàn giao cuối | **M6** |
 | 24 | 10/01 – 16/01 | Dự phòng | |
 
-**Vị trí hiện tại (cập nhật 04/12/2026):** theo lịch đang là tuần 18; công việc đã **đuổi kịp và vượt**: tuần 19 của plan đã xong phần task ngày 04/12 (niêm phong, campaign test 22/22 slot, chạy thủ tục chấm và soát; file [`19`](19-week-19-test-campaign-and-analysis.md)). Tiếp theo là tuần 20: đọc kết quả E1–E5 và viết bảng. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt.
+**Vị trí hiện tại (cập nhật 07/12/2026):** theo lịch đang là tuần 19; công việc đã **vượt lịch**: tuần 20 của plan đã xong phần task ngày 07/12 (đọc kết quả thi thật E1–E5, E8, đo thời gian chạy; file [`20`](20-week-20-final-test-results.md)). Tiếp theo là tuần 21 (bảng task PR #151): phân tích lỗi theo case, findings và limitations, Gate M5, đóng băng gói kết quả. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt.
 
 *Đoạn viết ngày 17/11/2026, giữ để hiểu bối cảnh:* theo lịch lúc đó là **tuần 16**, công việc vừa xong phần **tuần 13 của plan** (PR chưa merge) và Gate R còn điều kiện 5. Việc đang chậm khoảng 3–4 tuần: còn 8 tuần lịch (tuần 17–24) cho khối lượng tuần 13–23 của plan. Nhóm giữ mốc 24 tuần và **làm bù**. Nếu không kịp, plan v0.4 mục 9 có "phương án nén lịch", cắt theo thứ tự và dừng ngay khi đủ:
 

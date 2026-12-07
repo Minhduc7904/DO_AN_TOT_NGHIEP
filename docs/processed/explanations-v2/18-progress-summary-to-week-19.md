@@ -7,6 +7,12 @@
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng.
 >
 > **Trạng thái tại:** 04/12/2026. `main` ở `156a330` (merge PR #142). Tuần 19 xong phần task: campaign test 22/22 slot (task-05) và chạy thủ tục chấm, soát (task-06). Artifact kết quả test đã sinh nhưng **chưa được đọc**: tuần 20 mới đọc và viết bảng. Mọi con số kết quả dưới đây là của pilot, validation hoặc demo; số của tập test chỉ có số đo vận hành và soát (độ phủ trace, độ thực, tiêu chí khỏe).
+>
+> **Cập nhật 07/12/2026 (sau tuần 20):** kết quả thi thật đã đọc và viết theo luật đăng ký (PR #145–#150); chi tiết ở [`20`](20-week-20-final-test-results.md). Mục 7 (E1–E8), 9 (rủi ro) và 10 (việc tiếp theo) đã cập nhật theo kết quả test. Các mục khác giữ ảnh chụp tới hết tuần 19; số "ngang 4/4" ở mục 1, 5 là của validation và demo, **không** phải kết quả test. Kết quả test, viết đúng câu chữ đăng ký:
+> - E1: 4 detector 16/16, 0 báo động giả trên run khỏe; chỉ mô tả.
+> - E2: engine 16/16; **đạt** so với SimpleRCA và BARO; **không đủ bằng chứng** so với ngưỡng tĩnh và Max anomaly (chỉ khác ở 4 run C3). `base-manual-auto` cũng 16/16.
+> - E3, E5: không giả thuyết nào đạt.
+> - E4: `base-manual-auto` mở 3–5 artifact; engine trả sẵn 2–5 evidence; thời gian máy mỗi incident 1,20 s và 0,34 s (trung vị).
 
 ---
 
@@ -149,6 +155,8 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 
 Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage `599f9a0` (task-06), chưa đọc; chi tiết ở [`19`](19-week-19-test-campaign-and-analysis.md) mục 4.
 
+**Sau tuần 20 (07/12/2026):** E1–E5 và E8 đã báo cáo. E2 đạt ở 2/4 phép so (SimpleRCA, BARO); E3 và E5 không đạt; E1, E4 mô tả; E6 không làm ở tuần 21 (Target); E8 case study C6 đã viết. Bảng đầy đủ ở [`20`](20-week-20-final-test-results.md) mục 8.
+
 ## 8. Những quyết định và thay đổi lớn so với kế hoạch
 
 - **Không nén lịch** (Bách quyết 19/11/2026): MVP làm đầy đủ, giữ `R = 5`, không cắt case.
@@ -167,8 +175,8 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 
 1. **Mẫu nhỏ và không độc lập:** 16 run lỗi test, nhiều run dùng cùng kế hoạch phiên và lịch lỗi; p và khoảng tin cậy có thể lạc quan. Đã công bố trước.
 2. **Lực kiểm định thấp:** E3 cần ít nhất 7 cặp bất đồng cùng chiều, E2 và E5 cần 8. Không đạt thì viết "không đủ bằng chứng", không viết "ngang".
-3. **Engine chưa tách được khỏi các baseline mạnh khi đủ telemetry** (validation và demo đều ngang `base-manual-auto`).
-4. **C3 dựa vào một tín hiệu duy nhất**; **P của C6 có thể bằng 0**, nên phép thử "bỏ đồ thị" ở C6 có thể không thấy khác biệt.
+3. **Engine chưa tách được khỏi các baseline mạnh khi đủ telemetry** (validation và demo đều 4/4 như `base-manual-auto`). **Trên test (tuần 20):** engine và `base-manual-auto` cùng 16/16, không có cặp bất đồng; so với ngưỡng tĩnh và Max anomaly chỉ khác ở C3, không đủ bằng chứng; giả thuyết chính E3 không đạt (b = 1, c = 0).
+4. **C3 dựa vào một tín hiệu duy nhất**; **P của C6 có thể bằng 0**, nên phép thử "bỏ đồ thị" ở C6 có thể không thấy khác biệt. **Trên test:** tắt đồ thị không đổi C6 nhưng làm trượt cả 4 run C3 (khác validation); ở run case study C6, P = 1. Cơ chế để tuần 21.
 5. **Tự ra đề, tự chấm:** giảm bằng đăng ký trước, baseline đã công bố, tái lập BARO trên RCAEval; vẫn là giới hạn.
 6. **Không có thử nghiệm người** (E7), nên không so được thời gian với người thật; chỉ có E4 và mô tả định tính.
 7. **Gate R điều kiện 5** vẫn mở.
@@ -179,8 +187,8 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 
 | Khi nào | Việc |
 | --- | --- |
-| Tuần 20 | Đọc artifact đã chấm ở task-06 (không chạy lại thủ tục): E1 mô tả, E2 họ 4, E3 họ 2, E4 mô tả, E5 họ 5; case study C6 (E8); benchmark thời gian chạy trên máy rảnh |
-| Tuần 21 (M5) | Phân tích lỗi theo case, kết luận, giới hạn; E6 trên RCAEval nếu còn thời gian (Target) |
+| Tuần 20 | **Đã xong 07/12/2026** (PR #145–#150): đọc artifact, E1–E5, E8, benchmark thời gian chạy; xem [`20`](20-week-20-final-test-results.md) |
+| Tuần 21 (M5) | Bảng task PR #151: script phát lại có đo, error analysis C3 và C2/C4/C6 + suy giảm, findings và limitations + Gate M5, đóng băng gói kết quả. E6, C1, C5, C7 không làm |
 | Tuần 22–23 (M6) | Đóng băng hệ thống, hợp nhất báo cáo, bàn giao |
 | Tuần 24 | Dự phòng |
 | Bất kỳ lúc nào trước bảo vệ | Gate R điều kiện 5: Bách tự dựng stack theo [`06`](06-stack-and-workflows-guide.md) và tự giải thích W1–W7 |
