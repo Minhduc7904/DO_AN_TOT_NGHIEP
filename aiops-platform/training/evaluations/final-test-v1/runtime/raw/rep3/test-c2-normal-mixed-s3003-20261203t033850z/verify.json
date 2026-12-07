@@ -1,0 +1,34 @@
+{
+  "only_old": [
+    "telemetry/features-w30/anomalies/anomalies-iforest.json",
+    "telemetry/features-w30/anomalies/anomalies-iforest.parquet",
+    "telemetry/features-w30/anomalies/anomalies-robust_z.json",
+    "telemetry/features-w30/anomalies/anomalies-robust_z.parquet",
+    "telemetry/features-w30/anomalies/incidents-iforest.json",
+    "telemetry/features-w30/anomalies/incidents-robust_z.json",
+    "telemetry/features-w30/anomalies/incidents-static.json"
+  ],
+  "only_new": [],
+  "identical_bytes": 16,
+  "equivalent": 22,
+  "different_fields": {
+    "pipeline-manifest.json": [
+      "/steps[]/output/incidents[]/T_base_seconds",
+      "/steps[]/output/matrix_seconds",
+      "/steps[]/output/max_rss_mb"
+    ],
+    "results/baro/test-c2-normal-mixed-s3003-20261203t033850z/timings.jsonl": [
+      "[]/T_base_seconds",
+      "[]/matrix_seconds"
+    ],
+    "results/base-manual-auto/test-c2-normal-mixed-s3003-20261203t033850z/timings.jsonl": [
+      "[]/T_base_seconds"
+    ],
+    "results/rca-engine/test-c2-normal-mixed-s3003-20261203t033850z/timings.jsonl": [
+      "[]/T_base_seconds"
+    ]
+  },
+  "unexpected_fields": {},
+  "unexpected_only_old": [],
+  "ok": true
+}

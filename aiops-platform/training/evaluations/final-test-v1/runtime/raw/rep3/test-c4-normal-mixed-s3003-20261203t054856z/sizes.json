@@ -1,0 +1,17 @@
+{
+  "input_telemetry": 5154246,
+  "output_total": 5721197,
+  "output_telemetry_copy": 5009815,
+  "output_features": 364461,
+  "output_anomalies_and_incidents": 100576,
+  "output_results": {
+    "baro": 17045,
+    "base-manual-auto": 6715,
+    "earliest-anomaly": 7648,
+    "graph-aware-simple": 72899,
+    "max-anomaly": 7630,
+    "rca-engine": 88316,
+    "simplerca": 16404,
+    "static-threshold": 6020
+  }
+}

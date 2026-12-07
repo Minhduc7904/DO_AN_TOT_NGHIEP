@@ -1,0 +1,23 @@
+{
+  "only_old": [
+    "telemetry/features-w30/anomalies/anomalies-iforest.json",
+    "telemetry/features-w30/anomalies/anomalies-iforest.parquet",
+    "telemetry/features-w30/anomalies/anomalies-robust_z.json",
+    "telemetry/features-w30/anomalies/anomalies-robust_z.parquet",
+    "telemetry/features-w30/anomalies/incidents-iforest.json",
+    "telemetry/features-w30/anomalies/incidents-robust_z.json",
+    "telemetry/features-w30/anomalies/incidents-static.json"
+  ],
+  "only_new": [],
+  "identical_bytes": 14,
+  "equivalent": 6,
+  "different_fields": {
+    "pipeline-manifest.json": [
+      "/steps[]/output/matrix_seconds",
+      "/steps[]/output/max_rss_mb"
+    ]
+  },
+  "unexpected_fields": {},
+  "unexpected_only_old": [],
+  "ok": true
+}

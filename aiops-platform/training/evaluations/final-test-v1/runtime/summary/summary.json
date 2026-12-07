@@ -1,0 +1,820 @@
+{
+  "schema": "final-test-runtime-summary.v1",
+  "measurements": 66,
+  "missing": [],
+  "incidents_per_run": {
+    "test-c2-healthy-spike-s3004-20261202t114234z": 1,
+    "test-c2-normal-mixed-s3001-20261202t185200z": 1,
+    "test-c2-normal-mixed-s3002-20261202t230347z": 1,
+    "test-c2-normal-mixed-s3003-20261203t033850z": 1,
+    "test-c3-healthy-spike-s3004-20261202t133659z": 2,
+    "test-c3-normal-mixed-s3001-20261202t195552z": 2,
+    "test-c3-normal-mixed-s3002-20261203t000856z": 1,
+    "test-c3-normal-mixed-s3003-20261203t044250z": 1,
+    "test-c4-healthy-spike-s3004-20261202t153210z": 1,
+    "test-c4-normal-mixed-s3001-20261202t205807z": 1,
+    "test-c4-normal-mixed-s3002-20261203t011237z": 1,
+    "test-c4-normal-mixed-s3003-20261203t054856z": 1,
+    "test-c6-healthy-spike-s3004-20261202t172330z": 1,
+    "test-c6-normal-mixed-s3001-20261202t220113z": 1,
+    "test-c6-normal-mixed-s3002-20261203t021746z": 1,
+    "test-c6-normal-mixed-s3003-20261203t065726z": 1,
+    "test-healthy-healthy-spike-s3006-20261203t111804z": 0,
+    "test-healthy-healthy-spike-s3009-20261203t131143z": 0,
+    "test-healthy-healthy-spike-s3010-20261203t150051z": 0,
+    "test-healthy-normal-mixed-s3005-20261203t075830z": 0,
+    "test-healthy-normal-mixed-s3007-20261203t090225z": 0,
+    "test-healthy-normal-mixed-s3008-20261203t101026z": 0
+  },
+  "metrics": {
+    "detector_inference": {
+      "count": 66,
+      "mean": 0.7072727272727273,
+      "median": 0.7000000000000001,
+      "min": 0.659,
+      "max": 0.843
+    },
+    "feature_extraction": {
+      "count": 66,
+      "mean": 15.420318181818182,
+      "median": 15.072,
+      "min": 14.235,
+      "max": 18.014
+    },
+    "incident_correlation": {
+      "count": 66,
+      "mean": 0.06281818181818181,
+      "median": 0.057,
+      "min": 0.053,
+      "max": 0.091
+    },
+    "load1_before": {
+      "count": 66,
+      "mean": 1.5133333333333332,
+      "median": 1.49,
+      "min": 1.17,
+      "max": 1.98
+    },
+    "major_page_faults": {
+      "count": 66,
+      "mean": 91.0,
+      "median": 8.5,
+      "min": 0.0,
+      "max": 2392.0
+    },
+    "max_rss_mb": {
+      "count": 66,
+      "mean": 3145.8550544507575,
+      "median": 3074.388671875,
+      "min": 3000.34375,
+      "max": 3532.921875
+    },
+    "quality": {
+      "count": 66,
+      "mean": 21.48609090909091,
+      "median": 21.183,
+      "min": 20.116,
+      "max": 24.089
+    },
+    "rca_step:baro": {
+      "count": 48,
+      "mean": 14.848708333333335,
+      "median": 14.7695,
+      "min": 14.152,
+      "max": 16.077
+    },
+    "rca_step:base-manual-auto": {
+      "count": 48,
+      "mean": 0.42450000000000004,
+      "median": 0.352,
+      "min": 0.275,
+      "max": 1.286
+    },
+    "rca_step:earliest-anomaly": {
+      "count": 48,
+      "mean": 0.07397916666666667,
+      "median": 0.067,
+      "min": 0.063,
+      "max": 0.109
+    },
+    "rca_step:graph-aware-simple": {
+      "count": 48,
+      "mean": 1.5037291666666668,
+      "median": 1.0865,
+      "min": 0.945,
+      "max": 4.37
+    },
+    "rca_step:max-anomaly": {
+      "count": 48,
+      "mean": 0.0843125,
+      "median": 0.0895,
+      "min": 0.064,
+      "max": 0.128
+    },
+    "rca_step:rca-engine": {
+      "count": 48,
+      "mean": 1.7698749999999999,
+      "median": 1.286,
+      "min": 1.077,
+      "max": 5.486
+    },
+    "rca_step:simplerca": {
+      "count": 48,
+      "mean": 0.3602916666666667,
+      "median": 0.256,
+      "min": 0.186,
+      "max": 1.324
+    },
+    "rca_step:static-threshold": {
+      "count": 48,
+      "mean": 0.06710416666666667,
+      "median": 0.066,
+      "min": 0.062,
+      "max": 0.099
+    },
+    "rca_step_no_incident:baro": {
+      "count": 18,
+      "mean": 14.848500000000001,
+      "median": 14.6115,
+      "min": 13.974,
+      "max": 16.05
+    },
+    "rca_step_no_incident:base-manual-auto": {
+      "count": 18,
+      "mean": 0.01011111111111111,
+      "median": 0.011,
+      "min": 0.006,
+      "max": 0.014
+    },
+    "rca_step_no_incident:earliest-anomaly": {
+      "count": 18,
+      "mean": 0.06744444444444445,
+      "median": 0.063,
+      "min": 0.059,
+      "max": 0.088
+    },
+    "rca_step_no_incident:graph-aware-simple": {
+      "count": 18,
+      "mean": 0.06316666666666666,
+      "median": 0.062,
+      "min": 0.06,
+      "max": 0.094
+    },
+    "rca_step_no_incident:max-anomaly": {
+      "count": 18,
+      "mean": 0.07388888888888889,
+      "median": 0.0645,
+      "min": 0.061,
+      "max": 0.094
+    },
+    "rca_step_no_incident:rca-engine": {
+      "count": 18,
+      "mean": 0.0615,
+      "median": 0.0645,
+      "min": 0.05,
+      "max": 0.075
+    },
+    "rca_step_no_incident:simplerca": {
+      "count": 18,
+      "mean": 0.006277777777777778,
+      "median": 0.006,
+      "min": 0.006,
+      "max": 0.008
+    },
+    "rca_step_no_incident:static-threshold": {
+      "count": 18,
+      "mean": 0.07655555555555554,
+      "median": 0.07650000000000001,
+      "min": 0.06,
+      "max": 0.112
+    },
+    "system_seconds": {
+      "count": 66,
+      "mean": 7.8100000000000005,
+      "median": 7.765,
+      "min": 6.75,
+      "max": 9.48
+    },
+    "user_seconds": {
+      "count": 66,
+      "mean": 62.52393939393939,
+      "median": 61.31,
+      "min": 57.04,
+      "max": 75.9
+    },
+    "wall_seconds": {
+      "count": 66,
+      "mean": 56.87227272727273,
+      "median": 55.66,
+      "min": 51.63,
+      "max": 69.53
+    }
+  },
+  "rca_runtime_per_incident": {
+    "baro": {
+      "count": 54,
+      "mean": 0.035166666666666666,
+      "median": 0.0338,
+      "min": 0.0259,
+      "max": 0.0639
+    },
+    "baro:matrix_per_run": {
+      "count": 48,
+      "mean": 14.702460416666668,
+      "median": 14.61265,
+      "min": 14.0093,
+      "max": 15.9298
+    },
+    "base-manual-auto": {
+      "count": 54,
+      "mean": 0.3698148148148148,
+      "median": 0.3452,
+      "min": 0.2642,
+      "max": 0.7289
+    },
+    "rca-engine": {
+      "count": 54,
+      "mean": 1.5193722222222221,
+      "median": 1.224,
+      "min": 1.0237,
+      "max": 2.8065
+    }
+  },
+  "e4": {
+    "rca-engine": {
+      "incidents": 0,
+      "repeats_per_incident": [],
+      "median_of_repeats": {
+        "all": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "correct": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "incorrect": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      },
+      "per_incident": {}
+    },
+    "base-manual-auto": {
+      "incidents": 0,
+      "repeats_per_incident": [],
+      "median_of_repeats": {
+        "all": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "correct": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "incorrect": {
+          "count": 0,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      },
+      "per_incident": {}
+    }
+  },
+  "sizes_rep1": {
+    "test-c2-healthy-spike-s3004-20261202t114234z": {
+      "input_telemetry": 13925242,
+      "output_total": 14525189,
+      "output_telemetry_copy": 13771355,
+      "output_features": 398104,
+      "output_anomalies_and_incidents": 94994,
+      "output_results": {
+        "baro": 17566,
+        "base-manual-auto": 6763,
+        "earliest-anomaly": 7631,
+        "graph-aware-simple": 80156,
+        "max-anomaly": 7678,
+        "rca-engine": 95633,
+        "simplerca": 13960,
+        "static-threshold": 7623
+      }
+    },
+    "test-c2-normal-mixed-s3001-20261202t185200z": {
+      "input_telemetry": 5283835,
+      "output_total": 5855793,
+      "output_telemetry_copy": 5139464,
+      "output_features": 364720,
+      "output_anomalies_and_incidents": 91415,
+      "output_results": {
+        "baro": 15653,
+        "base-manual-auto": 6757,
+        "earliest-anomaly": 6549,
+        "graph-aware-simple": 80366,
+        "max-anomaly": 6553,
+        "rca-engine": 96857,
+        "simplerca": 17797,
+        "static-threshold": 6001
+      }
+    },
+    "test-c2-normal-mixed-s3002-20261202t230347z": {
+      "input_telemetry": 5308741,
+      "output_total": 5854664,
+      "output_telemetry_copy": 5165413,
+      "output_features": 361384,
+      "output_anomalies_and_incidents": 90013,
+      "output_results": {
+        "baro": 15601,
+        "base-manual-auto": 6744,
+        "earliest-anomaly": 6003,
+        "graph-aware-simple": 71108,
+        "max-anomaly": 6026,
+        "rca-engine": 87902,
+        "simplerca": 14755,
+        "static-threshold": 6029
+      }
+    },
+    "test-c2-normal-mixed-s3003-20261203t033850z": {
+      "input_telemetry": 5282853,
+      "output_total": 5838164,
+      "output_telemetry_copy": 5138465,
+      "output_features": 364787,
+      "output_anomalies_and_incidents": 93263,
+      "output_results": {
+        "baro": 16175,
+        "base-manual-auto": 6729,
+        "earliest-anomaly": 5999,
+        "graph-aware-simple": 71258,
+        "max-anomaly": 6039,
+        "rca-engine": 88258,
+        "simplerca": 17451,
+        "static-threshold": 6030
+      }
+    },
+    "test-c3-healthy-spike-s3004-20261202t133659z": {
+      "input_telemetry": 13552971,
+      "output_total": 14387267,
+      "output_telemetry_copy": 13395773,
+      "output_features": 405430,
+      "output_anomalies_and_incidents": 91119,
+      "output_results": {
+        "baro": 35065,
+        "base-manual-auto": 13069,
+        "earliest-anomaly": 12166,
+        "graph-aware-simple": 157418,
+        "max-anomaly": 12223,
+        "rca-engine": 187958,
+        "simplerca": 35284,
+        "static-threshold": 12100
+      }
+    },
+    "test-c3-normal-mixed-s3001-20261202t195552z": {
+      "input_telemetry": 5156419,
+      "output_total": 5969284,
+      "output_telemetry_copy": 5010118,
+      "output_features": 369738,
+      "output_anomalies_and_incidents": 93732,
+      "output_results": {
+        "baro": 34139,
+        "base-manual-auto": 11706,
+        "earliest-anomaly": 12154,
+        "graph-aware-simple": 158777,
+        "max-anomaly": 12199,
+        "rca-engine": 189325,
+        "simplerca": 35929,
+        "static-threshold": 12090
+      }
+    },
+    "test-c3-normal-mixed-s3002-20261203t000856z": {
+      "input_telemetry": 5302010,
+      "output_total": 5874607,
+      "output_telemetry_copy": 5156162,
+      "output_features": 369576,
+      "output_anomalies_and_incidents": 92315,
+      "output_results": {
+        "baro": 17031,
+        "base-manual-auto": 6316,
+        "earliest-anomaly": 6088,
+        "graph-aware-simple": 79544,
+        "max-anomaly": 6105,
+        "rca-engine": 94626,
+        "simplerca": 16839,
+        "static-threshold": 6056
+      }
+    },
+    "test-c3-normal-mixed-s3003-20261203t044250z": {
+      "input_telemetry": 5232014,
+      "output_total": 5798929,
+      "output_telemetry_copy": 5087075,
+      "output_features": 366384,
+      "output_anomalies_and_incidents": 90228,
+      "output_results": {
+        "baro": 17024,
+        "base-manual-auto": 6769,
+        "earliest-anomaly": 6088,
+        "graph-aware-simple": 79908,
+        "max-anomaly": 6120,
+        "rca-engine": 94579,
+        "simplerca": 15025,
+        "static-threshold": 6056
+      }
+    },
+    "test-c4-healthy-spike-s3004-20261202t153210z": {
+      "input_telemetry": 13459759,
+      "output_total": 14073830,
+      "output_telemetry_copy": 13303327,
+      "output_features": 403588,
+      "output_anomalies_and_incidents": 107083,
+      "output_results": {
+        "baro": 17564,
+        "base-manual-auto": 6284,
+        "earliest-anomaly": 7638,
+        "graph-aware-simple": 79861,
+        "max-anomaly": 7624,
+        "rca-engine": 96028,
+        "simplerca": 15132,
+        "static-threshold": 6022
+      }
+    },
+    "test-c4-normal-mixed-s3001-20261202t205807z": {
+      "input_telemetry": 5242566,
+      "output_total": 5827054,
+      "output_telemetry_copy": 5097592,
+      "output_features": 367277,
+      "output_anomalies_and_incidents": 97389,
+      "output_results": {
+        "baro": 16569,
+        "base-manual-auto": 6713,
+        "earliest-anomaly": 7650,
+        "graph-aware-simple": 81208,
+        "max-anomaly": 7680,
+        "rca-engine": 97596,
+        "simplerca": 17723,
+        "static-threshold": 6022
+      }
+    },
+    "test-c4-normal-mixed-s3002-20261203t011237z": {
+      "input_telemetry": 5059696,
+      "output_total": 5635789,
+      "output_telemetry_copy": 4915463,
+      "output_features": 363055,
+      "output_anomalies_and_incidents": 99636,
+      "output_results": {
+        "baro": 16060,
+        "base-manual-auto": 6281,
+        "earliest-anomaly": 8193,
+        "graph-aware-simple": 78382,
+        "max-anomaly": 8216,
+        "rca-engine": 94538,
+        "simplerca": 16204,
+        "static-threshold": 6052
+      }
+    },
+    "test-c4-normal-mixed-s3003-20261203t054856z": {
+      "input_telemetry": 5154246,
+      "output_total": 5721197,
+      "output_telemetry_copy": 5009815,
+      "output_features": 364461,
+      "output_anomalies_and_incidents": 100576,
+      "output_results": {
+        "baro": 17045,
+        "base-manual-auto": 6715,
+        "earliest-anomaly": 7648,
+        "graph-aware-simple": 72899,
+        "max-anomaly": 7630,
+        "rca-engine": 88316,
+        "simplerca": 16404,
+        "static-threshold": 6020
+      }
+    },
+    "test-c6-healthy-spike-s3004-20261202t172330z": {
+      "input_telemetry": 10973179,
+      "output_total": 11563985,
+      "output_telemetry_copy": 10825025,
+      "output_features": 380677,
+      "output_anomalies_and_incidents": 91935,
+      "output_results": {
+        "baro": 16540,
+        "base-manual-auto": 6849,
+        "earliest-anomaly": 7671,
+        "graph-aware-simple": 80130,
+        "max-anomaly": 7651,
+        "rca-engine": 98006,
+        "simplerca": 17846,
+        "static-threshold": 7622
+      }
+    },
+    "test-c6-normal-mixed-s3001-20261202t220113z": {
+      "input_telemetry": 4096200,
+      "output_total": 4637497,
+      "output_telemetry_copy": 3960318,
+      "output_features": 341445,
+      "output_anomalies_and_incidents": 85194,
+      "output_results": {
+        "baro": 15538,
+        "base-manual-auto": 6737,
+        "earliest-anomaly": 7677,
+        "graph-aware-simple": 75372,
+        "max-anomaly": 7644,
+        "rca-engine": 90986,
+        "simplerca": 15174,
+        "static-threshold": 7633
+      }
+    },
+    "test-c6-normal-mixed-s3002-20261203t021746z": {
+      "input_telemetry": 4216945,
+      "output_total": 4739673,
+      "output_telemetry_copy": 4080341,
+      "output_features": 345111,
+      "output_anomalies_and_incidents": 86637,
+      "output_results": {
+        "baro": 15588,
+        "base-manual-auto": 6739,
+        "earliest-anomaly": 6042,
+        "graph-aware-simple": 66683,
+        "max-anomaly": 6010,
+        "rca-engine": 82798,
+        "simplerca": 14038,
+        "static-threshold": 6012
+      }
+    },
+    "test-c6-normal-mixed-s3003-20261203t065726z": {
+      "input_telemetry": 4224921,
+      "output_total": 4744442,
+      "output_telemetry_copy": 4087736,
+      "output_features": 343911,
+      "output_anomalies_and_incidents": 85539,
+      "output_results": {
+        "baro": 15547,
+        "base-manual-auto": 6739,
+        "earliest-anomaly": 6077,
+        "graph-aware-simple": 66534,
+        "max-anomaly": 6003,
+        "rca-engine": 82735,
+        "simplerca": 13990,
+        "static-threshold": 6000
+      }
+    },
+    "test-healthy-healthy-spike-s3006-20261203t111804z": {
+      "input_telemetry": 13640904,
+      "output_total": 13987175,
+      "output_telemetry_copy": 13484059,
+      "output_features": 402319,
+      "output_anomalies_and_incidents": 84033,
+      "output_results": {}
+    },
+    "test-healthy-healthy-spike-s3009-20261203t131143z": {
+      "input_telemetry": 13605751,
+      "output_total": 13960215,
+      "output_telemetry_copy": 13445308,
+      "output_features": 413388,
+      "output_anomalies_and_incidents": 84755,
+      "output_results": {}
+    },
+    "test-healthy-healthy-spike-s3010-20261203t150051z": {
+      "input_telemetry": 13376538,
+      "output_total": 13722637,
+      "output_telemetry_copy": 13220602,
+      "output_features": 401207,
+      "output_anomalies_and_incidents": 84066,
+      "output_results": {}
+    },
+    "test-healthy-normal-mixed-s3005-20261203t075830z": {
+      "input_telemetry": 5227449,
+      "output_total": 5544461,
+      "output_telemetry_copy": 5084316,
+      "output_features": 361235,
+      "output_anomalies_and_incidents": 82156,
+      "output_results": {}
+    },
+    "test-healthy-normal-mixed-s3007-20261203t090225z": {
+      "input_telemetry": 5556215,
+      "output_total": 5878656,
+      "output_telemetry_copy": 5411030,
+      "output_features": 368645,
+      "output_anomalies_and_incidents": 82236,
+      "output_results": {}
+    },
+    "test-healthy-normal-mixed-s3008-20261203t101026z": {
+      "input_telemetry": 5872877,
+      "output_total": 6193404,
+      "output_telemetry_copy": 5728469,
+      "output_features": 367618,
+      "output_anomalies_and_incidents": 80573,
+      "output_results": {}
+    }
+  },
+  "telemetry_query_export_seconds": {
+    "per_run": {
+      "test-c2-healthy-spike-s3004-20261202t114234z": 3772.532,
+      "test-c2-normal-mixed-s3001-20261202t185200z": 810.192,
+      "test-c2-normal-mixed-s3002-20261202t230347z": 886.53,
+      "test-c2-normal-mixed-s3003-20261203t033850z": 813.285,
+      "test-c3-healthy-spike-s3004-20261202t133659z": 61.648,
+      "test-c3-normal-mixed-s3001-20261202t195552z": 712.449,
+      "test-c3-normal-mixed-s3002-20261203t000856z": 789.728,
+      "test-c3-normal-mixed-s3003-20261203t044250z": 940.716,
+      "test-c4-healthy-spike-s3004-20261202t153210z": 71.234,
+      "test-c4-normal-mixed-s3001-20261202t205807z": 764.712,
+      "test-c4-normal-mixed-s3002-20261203t011237z": 882.998,
+      "test-c4-normal-mixed-s3003-20261203t054856z": 1085.842,
+      "test-c6-healthy-spike-s3004-20261202t172330z": 2188.441,
+      "test-c6-normal-mixed-s3001-20261202t220113z": 733.681,
+      "test-c6-normal-mixed-s3002-20261203t021746z": 657.281,
+      "test-c6-normal-mixed-s3003-20261203t065726z": 635.842,
+      "test-healthy-healthy-spike-s3006-20261203t111804z": 58.139,
+      "test-healthy-healthy-spike-s3009-20261203t131143z": 62.276,
+      "test-healthy-healthy-spike-s3010-20261203t150051z": 66.899,
+      "test-healthy-normal-mixed-s3005-20261203t075830z": 808.706,
+      "test-healthy-normal-mixed-s3007-20261203t090225z": 1051.428,
+      "test-healthy-normal-mixed-s3008-20261203t101026z": 1022.806
+    },
+    "count": 22,
+    "mean": 858.0620454545456,
+    "median": 799.217,
+    "min": 58.139,
+    "max": 3772.532
+  },
+  "complexity": {
+    "rca-engine": {
+      "overrides": 6,
+      "modality": "điểm fused, z-score feature, trace, log, graph (từ trace)",
+      "own_train_fit": "không",
+      "shared_train_baseline": "điểm fused, thống kê baseline"
+    },
+    "max-anomaly": {
+      "overrides": 0,
+      "modality": "điểm fused",
+      "own_train_fit": "không",
+      "shared_train_baseline": "điểm fused"
+    },
+    "earliest-anomaly": {
+      "overrides": 0,
+      "modality": "điểm fused",
+      "own_train_fit": "không",
+      "shared_train_baseline": "điểm fused"
+    },
+    "static-threshold": {
+      "overrides": 0,
+      "modality": "điểm ngưỡng tĩnh",
+      "own_train_fit": "không",
+      "shared_train_baseline": "không"
+    },
+    "graph-aware-simple": {
+      "overrides": 2,
+      "modality": "điểm fused, graph (từ trace)",
+      "own_train_fit": "không",
+      "shared_train_baseline": "điểm fused"
+    },
+    "base-manual-auto": {
+      "overrides": 3,
+      "modality": "metric, trace, log",
+      "own_train_fit": "không",
+      "shared_train_baseline": "không"
+    },
+    "simplerca": {
+      "overrides": 3,
+      "modality": "feature metric, trace, log",
+      "own_train_fit": "không",
+      "shared_train_baseline": "không"
+    },
+    "baro": {
+      "overrides": 2,
+      "modality": "metric",
+      "own_train_fit": "không",
+      "shared_train_baseline": "không"
+    }
+  },
+  "explainability": {
+    "rca-engine": {
+      "results": 16,
+      "evidence": 16,
+      "propagation_path": 13,
+      "mechanism": 16,
+      "components": 16,
+      "operation_log": 0
+    },
+    "static-threshold": {
+      "results": 16,
+      "evidence": 16,
+      "propagation_path": 0,
+      "mechanism": 0,
+      "components": 0,
+      "operation_log": 0
+    },
+    "max-anomaly": {
+      "results": 16,
+      "evidence": 16,
+      "propagation_path": 0,
+      "mechanism": 0,
+      "components": 0,
+      "operation_log": 0
+    },
+    "simplerca": {
+      "results": 16,
+      "evidence": 16,
+      "propagation_path": 0,
+      "mechanism": 0,
+      "components": 0,
+      "operation_log": 0
+    },
+    "baro": {
+      "results": 16,
+      "evidence": 16,
+      "propagation_path": 0,
+      "mechanism": 0,
+      "components": 0,
+      "operation_log": 0
+    },
+    "base-manual-auto": {
+      "results": 16,
+      "evidence": 16,
+      "propagation_path": 0,
+      "mechanism": 0,
+      "components": 0,
+      "operation_log": 16
+    },
+    "earliest-anomaly": {
+      "results": 16,
+      "evidence": 16,
+      "propagation_path": 0,
+      "mechanism": 0,
+      "components": 0,
+      "operation_log": 0
+    },
+    "graph-aware-simple": {
+      "results": 16,
+      "evidence": 16,
+      "propagation_path": 7,
+      "mechanism": 0,
+      "components": 0,
+      "operation_log": 0
+    }
+  },
+  "quality_rq4_full": {
+    "rca-engine": {
+      "top1": 1.0,
+      "mrr": 1.0,
+      "top1_hits": 16,
+      "n": 16
+    },
+    "static-threshold": {
+      "top1": 0.75,
+      "mrr": 0.775,
+      "top1_hits": 12,
+      "n": 16
+    },
+    "max-anomaly": {
+      "top1": 0.75,
+      "mrr": 0.84375,
+      "top1_hits": 12,
+      "n": 16
+    },
+    "simplerca": {
+      "top1": 0.4375,
+      "mrr": 0.5581349206349207,
+      "top1_hits": 7,
+      "n": 16
+    },
+    "baro": {
+      "top1": 0.4375,
+      "mrr": 0.5709077380952381,
+      "top1_hits": 7,
+      "n": 16
+    },
+    "base-manual-auto": {
+      "top1": 1.0,
+      "mrr": 1.0,
+      "top1_hits": 16,
+      "n": 16
+    },
+    "earliest-anomaly": {
+      "top1": 0.75,
+      "mrr": 0.775,
+      "top1_hits": 12,
+      "n": 16
+    },
+    "graph-aware-simple": {
+      "top1": 0.75,
+      "mrr": 0.8333333333333334,
+      "top1_hits": 12,
+      "n": 16
+    }
+  }
+}

@@ -1,0 +1,2 @@
+{"incident_id": "inc-45e0b0b58573964a", "T_base_seconds": 0.3309, "config_ref": "base-manual-auto.v1#base-manual-auto:1e28c5650586", "N_trace": 1, "N_metric_query": 2, "N_log_query": 0}
+{"incident_id": "inc-958250bac6855d04", "T_base_seconds": 0.3466, "config_ref": "base-manual-auto.v1#base-manual-auto:1e28c5650586", "N_trace": 1, "N_metric_query": 2, "N_log_query": 0}

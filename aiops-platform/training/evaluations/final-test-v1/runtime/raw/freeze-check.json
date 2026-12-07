@@ -1,0 +1,11 @@
+{
+  "errors": [],
+  "warnings": [
+    "campaign: aiops-platform/experiments/datasets/dataset-v1.json đã gắn run (phần khai báo trùng bản freeze)"
+  ],
+  "frozen_at": {
+    "commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+    "time": "2026-12-02T18:12:52+07:00"
+  },
+  "test_runs": 23
+}
