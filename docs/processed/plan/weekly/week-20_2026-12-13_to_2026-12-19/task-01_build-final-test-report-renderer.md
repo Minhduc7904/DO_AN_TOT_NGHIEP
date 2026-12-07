@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-final-test-report-renderer` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -68,14 +68,15 @@ Plan v0.4 tuần 20 bàn giao "bảng kết quả chính, plots". Bảng chép t
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#145](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/145).
+- Kết quả review: review độc lập bằng agent 3 vòng (vòng 1: 2 must-fix, 8 should-fix; vòng 2: 3 should-fix; vòng 3: kiểm tập trung phần sửa), đã sửa hết; không có GitHub APPROVED (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 04/12/2026 — đang thực hiện:
-  - commit `aa4a00b`: gói `ftreport`, `render.py` (build, check, verify), 25 test trên cây artifact dựng tay; commit này có trước mọi output từ artifact thật;
-  - chạy trên artifact thật: 27 bảng, 8 hình; `verify` đọc lại 1.150 ô khớp nguồn. Chưa đọc nội dung bảng (task-02 đến task-04 đọc).
-- Ghi chú/tồn đọng: còn review độc lập, mở PR. Khi khảo sát schema đã lỡ in tập giá trị `verdict` của engine ở `rq4-full` (cả 16 run có xếp hạng); không lộ đúng/sai, không chọn gì theo đó.
+- Cập nhật gần nhất: 07/12/2026 — chờ review (PR #145):
+  - commit `aa4a00b`: gói `ftreport`, `render.py` (build, check, verify), test trên cây artifact dựng tay; commit này có trước mọi output từ artifact thật;
+  - commit `dbb5271`, `ba87cfc`, `0945c21`: sửa theo review (trạng thái độ thực v1, mẫu số ghi run theo lý do, kiểm họ Holm, artifact id và tập run, E4 tách run không ranking, fixture cho mỗi trường một giá trị); 63 test;
+  - chạy trên artifact thật: 29 bảng, 8 hình; `verify` đọc lại 1.384 ô khớp nguồn; `freeze.mjs check --allow-test-runs` không lỗi. Chưa đọc nội dung bảng (task-02 đến task-04 đọc).
+- Ghi chú/tồn đọng: khi khảo sát schema đã lỡ in tập giá trị `verdict` của engine ở `rq4-full` (cả 16 run có xếp hạng); không lộ đúng/sai, không chọn gì theo đó (ghi trong PR).
