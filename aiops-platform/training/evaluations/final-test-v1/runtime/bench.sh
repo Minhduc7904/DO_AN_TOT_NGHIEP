@@ -64,9 +64,11 @@ measure() {
   local result="$out/$run/rq4-full"
   cp "$result/pipeline-manifest.json" "$dir/"
   mkdir -p "$dir/timings"
+  # Chỉ rca-engine, base-manual-auto, baro ghi timings.jsonl (code tại 599f9a0); phương pháp khác
+  # chỉ có thời gian bước trong pipeline-manifest.json.
   for method in "$result"/results/*/; do
     local name; name=$(basename "$method")
-    cp "$method/$run/timings.jsonl" "$dir/timings/$name.jsonl"
+    [[ -f "$method/$run/timings.jsonl" ]] && cp "$method/$run/timings.jsonl" "$dir/timings/$name.jsonl"
   done
   python3 "$here/verify_output.py" "$WORK/pipeline/$run/rq4-full" "$result" >"$dir/verify.json" \
     || log "$label $run: output lệch bản tham chiếu (verify.json)"
