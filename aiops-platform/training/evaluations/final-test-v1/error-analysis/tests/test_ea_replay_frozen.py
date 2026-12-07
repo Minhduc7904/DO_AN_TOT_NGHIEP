@@ -62,7 +62,7 @@ INVOCATIONS = [
         for slot in [*C6_SLOTS, "test-c2-healthy-spike-r5"]
     ],
     *[("rq4-drop-t", slot, ["rca-engine", "base-manual-auto"]) for slot in C6_SLOTS[1:]],
-    *[("rq4-full", slot, ["rca-engine", "base-manual-auto"]) for slot in C2_RUNS],
+    *[("rq4-full", slot, ["rca-engine", "base-manual-auto", "simplerca"]) for slot in C2_RUNS],
     # Error analysis C3 (task-02 tuần 21).
     ("validation", VALIDATION_C3, ["rca-engine"]),
     *[

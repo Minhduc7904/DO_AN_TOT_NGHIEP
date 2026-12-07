@@ -16,16 +16,16 @@
 1. **`test-c4-normal-mixed-r2` mất incident ở `keep10`, `drop-t`, `drop-l`:**
    - Không phải vì detector bỏ sót fault: đợt `media` của fault vẫn mở ở giây 89 như `rq4-full`.
    - Lý do là một đợt `gateway` **trước** fault (độ trễ cạnh `gateway → identity` tăng, giây −311 đến −251) vượt ngưỡng khi thiếu trace hoặc log. Điểm `fused` là trung bình các modality có dữ liệu: đủ ba modality thì metric chia 3 (lớn nhất 1,62, dưới ngưỡng 1,769); thiếu một modality thì chia 2 (lớn nhất 2,42).
-   - Đợt này mở một incident ở giây −226. Đợt của fault mở 255 s sau khi nó kết thúc, trong `merge_gap` 300 s, nên bị gộp vào. Incident gộp có `detected_at` trước fault, nên bị chấm là FP và fault thành FN.
-   - Bốn run khác cũng có đợt `gateway` trước fault khi suy giảm, nhưng cách đợt của fault 315–1020 s, nên vẫn có TP riêng.
+   - Đợt này mở một incident ở giây −226. Đợt của fault mở 255 s sau khi nó kết thúc, trong `merge_gap` 300 s, nên bị gộp vào (ở `keep10` còn đúng biên cửa sổ tương quan 300 s). Incident gộp có `detected_at` trước fault, nên bị chấm là FP và fault thành FN.
+   - Bốn run khác cũng có đợt `gateway` trước fault khi suy giảm (cùng cơ chế, đã đọc cửa sổ), nhưng cách đợt của fault 315–1020 s, nên vẫn có TP riêng. C3 r2 có đợt trước fault giống hệt C4 r2 vì hai run cùng seed 3001; chỉ khác lúc đợt của fault mở (149 so với 89 s).
 2. **`rq4-drop-m`:**
    - Ở mức detector: modality trace và log của `fused` mỗi bên chỉ có một tín hiệu tỉ lệ lỗi; mọi tín hiệu độ trễ là metric. Mất metric thì fault chỉ gây chậm (C2 lần lặp 2–4, C3, C4) không còn cửa sổ vượt nào: điểm `fused` lớn nhất trong khoảng fault là 0. Chỉ fault có log lỗi được phát hiện (4 run C6; C2 r5 ở cao điểm). Cửa sổ im lặng cũng mất, vì im lặng được suy từ counter CPU (metric).
-   - Engine trượt C6 r2, r5: `identity` mất A, T, P, E (im lặng và cạnh `gateway-identity` đều là metric), chỉ còn V, điểm 0,067. Ở r2 `ai-worker`, ở r5 `course` có cửa sổ lỗi của chính nó và vượt lên. Ở r3, r4 engine vẫn đúng chỉ vì không candidate nào khác có điểm.
+   - Engine trượt C6 r2, r5: `identity` mất A, T, P, E (im lặng và cạnh `gateway-identity` đều là metric; cửa sổ log lỗi của chính `identity` chỉ đến sau `detected_at`), chỉ còn V, điểm 0,067. Ở r2 `ai-worker`, ở r5 `course` có cửa sổ lỗi của chính nó và vượt lên. Ở r3, r4 engine đúng chỉ nhờ V (evidence trace và log của chính fault), vì không candidate nào khác có điểm.
    - `base-manual-auto` vẫn đúng vì trace còn đủ.
 3. **`base-manual-auto` trượt `test-c6-healthy-spike-r5` ở `drop-t`:** không có trace nên nó lùi về dashboard. Ở run cao điểm này `course` có tỉ lệ lỗi 0,0063 > 0, nên luật chọn panel `error_ratio` thay cho p95. `identity` đang pause có tỉ lệ lỗi 0, nên `course` lên đầu.
 4. **SimpleRCA, BARO ở C4, C6:**
    - SimpleRCA ở C6: `identity` im lặng chỉ có 3–6 cảnh báo, ít hơn service nhiễu nhất (7–13).
-   - SimpleRCA ở C4: đúng ở r2, r5, khi `media` có gọi `media-minio` trong 600 s tham chiếu. Ở r3, r4 cạnh này không có lời gọi nào trong đoạn tham chiếu, nên luật không cảnh báo nó.
+   - SimpleRCA ở C4: đúng ở r2, r5, khi `media` có 10–11 cảnh báo. Ở r3, r4 `media` chỉ có 3–4: cạnh `media → media-minio` không có lời gọi nào trong 600 s tham chiếu nên luật không xét nó, và các cảnh báo độ trễ của chính `media` cũng không có (chưa kiểm vì sao).
    - BARO: cột CPU hoặc cột của service khác đứng đầu; chỉ đúng C4 r5, nơi `media_latency` lên 438.
 5. **P của C6 ở validation:** phát lại run validation trùng prediction.
    - Đường engine ghi cho triệu chứng `gateway` là mũi tên sync, đúng biên 15 s.
@@ -33,7 +33,9 @@
    - Câu "triệu chứng `gateway` được giải thích qua mũi tên auth" trong case study sai về đường được ghi, nên đã sửa.
 6. **C2:** cả 4 run đúng ở engine và `base-manual-auto` với biên rộng, độ trễ 66–82 s. Điểm khác thường duy nhất: P = 0 ở r3, r4, vì triệu chứng duy nhất là chính `course`.
 
-**Không thấy dấu hiệu lỗi cài đặt:** mọi hành vi trên khớp luật đã freeze. Phát hiện chuyển sang findings ở mục 8.
+7. **Dấu hiệu lỗi cài đặt ở baseline SimpleRCA (báo Bách, mục 5.1):** luật 2σ so sánh số thực không có dung sai. Chuỗi tham chiếu "hằng" nhưng khác nhau ở chữ số cuối có độ lệch chuẩn cỡ 1e-19, nên một cửa sổ bình thường cũng tạo cảnh báo. Tính lại trên 16 run: 25/628 cảnh báo metric chỉ có do nhiễu này. Bỏ chúng không đổi đúng/sai Top-1 ở run nào, nên kết luận đăng ký `e2-main` không đổi; hạng của root cause đổi ở 3 run C6. Không sửa code; việc có coi đây là lỗi cài đặt theo bản đăng ký mục 12 hay không do Bách quyết.
+
+Ngoài mục 7, engine và các baseline còn lại hành xử đúng luật đã freeze. Phát hiện chuyển sang findings ở mục 8.
 
 ## 1. Dữ liệu và cách đọc
 
@@ -98,24 +100,24 @@ Báo cáo robustness mục 3.2 (bảng `e3-e5-detection`): ở `keep10`, `drop-t
 <!-- c246-table:prefault-fp -->
 **Incident mở trước fault ở các điều kiện suy giảm**
 
-| Run | Điều kiện | Đợt đầu: service, khóa | Đợt đầu: mở–kết thúc (giây) | Đợt đầu tiên sau `fault_start` mở lúc | Khoảng cách | Kết quả |
-| --- | --- | --- | --- | --- | --- | --- |
-| test-c3-normal-mixed-r2 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −226–−166 | 149 | 315 | tách, fault vẫn TP |
-| test-c3-normal-mixed-r2 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −226–−166 | 149 | 315 | tách, fault vẫn TP |
-| test-c4-normal-mixed-r2 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −211–−166 | 89 | 255 | gộp, fault thành FN |
-| test-c4-normal-mixed-r2 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −226–−166 | 89 | 255 | gộp, fault thành FN |
-| test-c4-normal-mixed-r2 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −226–−166 | 89 | 255 | gộp, fault thành FN |
-| test-c4-normal-mixed-r4 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −216–−171 | 159 | 330 | tách, fault vẫn TP |
-| test-c4-normal-mixed-r4 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −216–−171 | 159 | 330 | tách, fault vẫn TP |
-| test-c3-healthy-spike-r5 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
-| test-c3-healthy-spike-r5 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
-| test-c3-healthy-spike-r5 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
-| test-c4-healthy-spike-r5 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −938–−893 | 82 | 975 | tách, fault vẫn TP |
-| test-c4-healthy-spike-r5 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −938–−893 | 82 | 975 | tách, fault vẫn TP |
-| test-c4-healthy-spike-r5 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −938–−893 | 82 | 975 | tách, fault vẫn TP |
+| Run | Điều kiện | Đợt đầu: service, khóa | Điểm `fused` lớn nhất của service trong 150 s tới lúc mở: `rq4-full` → điều kiện | Đợt đầu: mở–kết thúc (giây) | Đợt đầu tiên sau `fault_start` mở lúc | Khoảng cách | Kết quả |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| test-c3-normal-mixed-r2 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (5 cửa sổ vượt) | −226–−166 | 149 | 315 | tách, fault vẫn TP |
+| test-c3-normal-mixed-r2 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (5 cửa sổ vượt) | −226–−166 | 149 | 315 | tách, fault vẫn TP |
+| test-c4-normal-mixed-r2 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (4 cửa sổ vượt) | −211–−166 | 89 | 255 | gộp (merge_gap, cửa sổ tương quan), fault thành FN |
+| test-c4-normal-mixed-r2 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (5 cửa sổ vượt) | −226–−166 | 89 | 255 | gộp (merge_gap), fault thành FN |
+| test-c4-normal-mixed-r2 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (5 cửa sổ vượt) | −226–−166 | 89 | 255 | gộp (merge_gap), fault thành FN |
+| test-c4-normal-mixed-r4 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,46 → 2,19 (4 cửa sổ vượt) | −216–−171 | 159 | 330 | tách, fault vẫn TP |
+| test-c4-normal-mixed-r4 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,46 → 2,19 (4 cửa sổ vượt) | −216–−171 | 159 | 330 | tách, fault vẫn TP |
+| test-c3-healthy-spike-r5 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
+| test-c3-healthy-spike-r5 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
+| test-c3-healthy-spike-r5 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
+| test-c4-healthy-spike-r5 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −938–−893 | 82 | 975 | tách, fault vẫn TP |
+| test-c4-healthy-spike-r5 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −938–−893 | 82 | 975 | tách, fault vẫn TP |
+| test-c4-healthy-spike-r5 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −938–−893 | 82 | 975 | tách, fault vẫn TP |
 
-- Đợt sau được gộp vào incident trước khi nó mở không quá `merge_gap_seconds` (300 s) sau khi incident trước kết thúc (`correlate`); script kiểm cột Kết quả khớp luật này.
-- Nguồn: `incidents` của `error-analysis/out/degradation-detector.json`.
+- `correlate` gộp một đợt vào incident trước nếu incident còn mở, hoặc đợt mở không quá `merge_gap_seconds` (300 s) sau lúc kết thúc muộn nhất của incident, hoặc không quá `correlation_window_seconds` (300 s) sau `detected_at` của incident. Script kiểm cột Kết quả khớp luật này, kiểm ở `rq4-full` không cửa sổ nào của service đó vượt trong cùng khoảng, và kiểm số incident trước fault của mỗi điều kiện bằng FP tăng so với `rq4-full` (`summary.pooled.fp` của `rca/<điều kiện>/detection.json`).
+- Nguồn: `incidents`, `prefault_windows` của `error-analysis/out/degradation-detector.json`.
 <!-- /c246-table:prefault-fp -->
 
 **Cơ chế quan sát được** (phân tích khám phá):
@@ -124,25 +126,26 @@ Báo cáo robustness mục 3.2 (bảng `e3-e5-detection`): ở `keep10`, `drop-t
 - **Một đợt trước fault vượt ngưỡng khi thiếu một modality.**
   - Giây −311 đến −251, điểm metric của `gateway` lên 3,75–4,85 (tín hiệu chính là độ trễ cạnh `gateway → identity`), còn trace và log bằng 0.
   - `Fused.score` lấy trung bình có trọng số bằng nhau của các modality có dữ liệu. Đủ ba modality thì điểm là metric chia 3, lớn nhất 1,62, dưới ngưỡng 1,769.
-  - `drop-t`, `drop-l` bỏ hẳn một modality; `keep10` làm một số cửa sổ `gateway` không còn span. Khi đó điểm là metric chia 2, lên 1,88–2,42, và 4–5 cửa sổ liên tiếp vượt ngưỡng. Một đợt `gateway` mở ở giây −226 (`keep10`: −211) và kết thúc ở −166.
+  - `drop-t`, `drop-l` bỏ hẳn một modality. Ở `keep10`, một số cửa sổ `gateway` còn dưới 5 span; feature pipeline để `trace_error_rate` rỗng khi số span dưới `MIN_SPANS_FOR_RATE` (5), và đây là tín hiệu trace duy nhất, nên modality trace không có dữ liệu. Khi đó điểm là metric chia 2, lên 1,88–2,42, và 4–5 cửa sổ liên tiếp vượt ngưỡng. Một đợt `gateway` mở ở giây −226 (`keep10`: −211) và kết thúc ở −166.
 - **Luật gộp đưa đợt của fault vào incident trước fault.**
-  - `correlate` gộp một đợt vào incident trước nếu nó mở không quá `merge_gap_seconds` (300 s) sau khi incident trước kết thúc. Đợt `media` mở ở giây 89, tức 255 s sau giây −166, nên bị gộp.
+  - `correlate` gộp một đợt vào incident trước nếu incident còn mở, hoặc đợt mở không quá `merge_gap_seconds` (300 s) sau lúc incident kết thúc, hoặc không quá `correlation_window_seconds` (300 s) sau `detected_at` của incident. Đợt `media` mở ở giây 89, tức 255 s sau giây −166, nên bị gộp theo `merge_gap`. Ở `keep10` (incident mở ở −211), nó còn đúng biên cửa sổ tương quan: 89 = −211 + 300.
   - Incident gộp có `detected_at` ở giây −226, trước `fault_start`. Luật chấm nhãn nó là `fp_before_fault`, và fault không còn incident nào khác, thành FN.
   - Mọi phương pháp RCA vì vậy miss run này (không có incident matched).
 - **Vì sao run này nhạy hơn ba run C4 kia:**
-  - C4 r4 và C4 r5 (cùng C3 r2, C3 r5) cũng có đợt `gateway` trước fault khi suy giảm, nhưng đợt của fault mở 315–1020 s sau khi đợt đó kết thúc, quá 300 s, nên vẫn có TP riêng.
+  - C4 r4 và C4 r5 (cùng C3 r2, C3 r5) cũng có đợt `gateway` trước fault khi suy giảm, cùng cơ chế: ở `rq4-full` điểm `fused` lớn nhất của `gateway` trong 150 s trước khi mở là 1,46–1,62, dưới ngưỡng; ở điều kiện suy giảm là 2,19–2,42, vượt. Nhưng đợt của fault mở 315–1020 s sau khi đợt đó kết thúc, quá cả hai khoảng 300 s, nên vẫn có TP riêng.
+  - C3 r2 và C4 r2 cùng seed 3001, cùng kế hoạch tải và cùng mốc fault, nên đợt `gateway` trước fault giống hệt (cùng giây, cùng điểm). Chúng chỉ khác ở lúc đợt của fault mở: 149 s ở C3 (job AI đến muộn, error analysis C3 mục 5) so với 89 s ở C4. C3 r5 và C4 r5 (cùng seed 3004) có đợt trước fault ở cùng thời điểm của lịch tải (khoảng giây 590 sau `workload_start`), nhưng fault của hai run bắt đầu ở mốc khác nhau (1200 và 1530 s).
   - C4 r3 không có đợt nào như vậy.
   - Ở C4 r2, đợt tăng độ trễ `gateway → identity` rơi vào khoảng 5 phút trước fault, và fault được thấy nhanh (giây 89).
-  - Đây là trùng thời điểm giữa một biến động trước fault và luật gộp, không phải tính chất của fault C4.
-- **Cùng cơ chế góp phần vào FP tăng** ở ba điều kiện này: mọi incident `fp_before_fault` trong bảng trên chỉ có ở điều kiện suy giảm.
+  - Biến động trước fault vì vậy đến từ lịch tải (cùng seed thì cùng biến động). FN của C4 r2 là trùng thời điểm giữa biến động đó, việc thiếu một modality và luật gộp, không phải tính chất của fault C4.
+- **Cùng cơ chế giải thích toàn bộ FP tăng** ở ba điều kiện này: số incident `fp_before_fault` (3 ở `keep10`, 5 ở `drop-t` và `drop-l`) bằng đúng số FP tăng so với `rq4-full` (2 → 5, 2 → 7; bảng `e3-e5-detection`); script kiểm.
 
 **Chưa kiểm được:**
 - Nguyên nhân độ trễ `gateway → identity` tăng ở giây −311 đến −251 của C4 r2 (trước fault, không thuộc fault).
-- Vì sao `keep10` làm mất span của `gateway` ở các cửa sổ đó; tài liệu chỉ đọc cửa sổ sau khi bớt trace.
+- Trace nào bị bớt ở các cửa sổ `gateway` đó (luật chọn trace của `degrade`); tài liệu chỉ đọc cửa sổ sau khi bớt.
 
 ## 3. Điểm 2: `rq4-drop-m`
 
-Báo cáo robustness mục 3.1, 3.2: detector chỉ ra incident matched ở 5/16 fault run. Engine đúng 3/16, mất thêm `test-c6-normal-mixed-r2` và `test-c6-healthy-spike-r5` (hạng 2); `base-manual-auto` đúng 5/16.
+Báo cáo robustness mục 3.1, 3.2: detector chỉ ra incident matched ở 5/16 fault run (bảng `e3-e5-detection`). Engine đúng 3/16 (bảng `e3-deltas-rca-engine`: Top-1 1,000 → 0,188), mất thêm `test-c6-normal-mixed-r2` và `test-c6-healthy-spike-r5` (hạng 2); `base-manual-auto` đúng 5/16 (bảng `e3-deltas-base-manual-auto`: 1,000 → 0,312).
 
 <!-- c246-table:dropm-detection -->
 **Cửa sổ `fused` trong khoảng fault: `rq4-full` so với `rq4-drop-m`**
@@ -185,7 +188,7 @@ Báo cáo robustness mục 3.1, 3.2: detector chỉ ra incident matched ở 5/16
 <!-- c246-table:dropm-engine -->
 **Engine ở C6: `rq4-full` so với `rq4-drop-m`**
 
-| Slot | Điều kiện | `identity`: A, T, P, E, V; điểm | Hạng `identity` | Hạng 1 (nếu khác) | Cửa sổ vượt hoặc im lặng: số, service, `top_key` → candidate nhận |
+| Slot | Điều kiện | `identity`: A, T, P, E, V; điểm | Hạng `identity` | Hạng 1 (nếu khác) | Cửa sổ vượt hoặc im lặng trong cửa sổ phân tích của engine: số, service, `top_key` → candidate nhận |
 | --- | --- | --- | --- | --- | --- |
 | `test-c6-normal-mixed-r2` | `rq4-full` | A 1,00, T 1,00, P 1,00, E 1,00, V 1,00; 1,000 | 1 | chính `identity` | 2 `ai-worker` `edge.duration_p95@ai-worker\|ai-worker-identity-token` → `ai-worker`; 1 `ai-worker` `service.trace_error_rate@ai-worker` → `ai-worker`; 3 `gateway` `edge.duration_p95@gateway\|gateway-identity` → `identity`; 1 `gateway` `service.log_error_rate@gateway` → không quy; 2 `identity` `telemetry_silent@identity` → `identity` |
 | `test-c6-normal-mixed-r2` | `rq4-drop-m` | A 0,00, T 0,00, P 0,00, E 0,00, V 0,67; 0,067 | 2 | `ai-worker` 0,533 (A 1,00, T 1,00, P 0,00, E 0,00, V 0,33) | 2 `ai-worker` `service.trace_error_rate@ai-worker` → `ai-worker`; 4 `gateway` `service.log_error_rate@gateway` → không quy |
@@ -196,21 +199,36 @@ Báo cáo robustness mục 3.1, 3.2: detector chỉ ra incident matched ở 5/16
 | `test-c6-healthy-spike-r5` | `rq4-full` | A 1,00, T 1,00, P 1,00, E 1,00, V 1,00; 1,000 | 1 | chính `identity` | 3 `course` `edge.duration_p95@course\|course-identity-token` → `course`; 3 `gateway` `edge.duration_p95@gateway\|gateway-identity` → `identity`; 1 `gateway` `service.log_error_rate@gateway` → không quy; 2 `identity` `telemetry_silent@identity` → `identity` |
 | `test-c6-healthy-spike-r5` | `rq4-drop-m` | A 0,00, T 0,00, P 0,00, E 0,00, V 0,67; 0,067 | 2 | `course` 0,767 (A 1,00, T 1,00, P 1,00, E 0,00, V 0,67) | 3 `course` `service.log_error_rate@course` → `course`; 4 `gateway` `service.log_error_rate@gateway` → không quy |
 
+- Cửa sổ phân tích của engine kết thúc ở `detected_at`, nên chỉ gồm vài cửa sổ đầu của khoảng fault (bảng trước đếm cả khoảng fault).
 - Nguồn: `components`, `combined_scores`, `order`, `windows` của `error-analysis/out/<điều kiện>/<run>/rca-engine/<incident>.json`.
 <!-- /c246-table:dropm-engine -->
 
-**Cơ chế ở engine, 4 run C6:**
+<!-- c246-table:dropm-identity -->
+**`rq4-drop-m` ở C6: cửa sổ vượt của `identity` so với `detected_at` (giây từ `fault_start`)**
+
+| Slot | `detected_at` của incident matched | Cửa sổ `identity` vượt (bắt đầu) | Cửa sổ `gateway` vượt (3 cửa sổ đầu) |
+| --- | --- | --- | --- |
+| `test-c6-normal-mixed-r2` | 67 | 282, 297 | 12, 27, 42, … |
+| `test-c6-normal-mixed-r3` | 65 | 280, 295 | 10, 25, 40, … |
+| `test-c6-normal-mixed-r4` | 68 | 283, 298 | 13, 28, 43, … |
+| `test-c6-healthy-spike-r5` | 62 | 277, 292 | 7, 22, 37, … |
+
+- Nguồn: `fault_windows.flagged_by_service`, `incidents` của `error-analysis/out/degradation-detector.json` (`rq4-drop-m`).
+<!-- /c246-table:dropm-identity -->
+
+**Cơ chế ở engine, 4 run C6** (phân tích khám phá):
 
 - **`identity` mất A, T, P, E.**
   - Ở `rq4-full`, A, T của `identity` đến từ cửa sổ im lặng của nó và từ cửa sổ `gateway` có khóa chính là cạnh `gateway-identity` (luật quy cửa sổ chuyển chúng về `identity`). E đến từ metric cạnh.
   - Ở `drop-m` không còn cửa sổ im lặng. Cửa sổ `gateway` chỉ còn khóa `service.log_error_rate@gateway`, không phải khóa cạnh, nên không quy được về candidate nào. Không có metric cạnh nên E = 0.
   - Không có onset, nên T = 0 và mọi đường giải thích nhận hệ số `no_evidence_factor` 0, tức P = 0.
+  - `identity` có cửa sổ log lỗi của chính nó ở `drop-m`, nhưng chúng bắt đầu ở giây 277–298, sau `detected_at` (62–68). Cửa sổ phân tích của engine kết thúc ở `detected_at`, nên không thấy chúng (bảng trên).
   - Chỉ còn V 0,67 từ evidence trace và log, nên điểm `identity` là 0,067.
 - **Trả lời câu hỏi của card:** mất `telemetry_silent:identity` là một phần lý do. Lý do đầy đủ là mất mọi tín hiệu metric quy về `identity`: cửa sổ im lặng, cửa sổ `gateway` có khóa cạnh, và metric cạnh.
 - **Đúng hay trượt tùy candidate khác có cửa sổ lỗi của chính nó hay không:**
   - r2: `ai-worker` có 2 cửa sổ `service.trace_error_rate@ai-worker`, nên A = T = 1, điểm 0,533.
   - r5: `course` có 3 cửa sổ `service.log_error_rate@course` (A = T = 1, P = 1 vì giải thích được triệu chứng `gateway`), điểm 0,767.
-  - r3, r4: không candidate nào khác có cửa sổ, nên `identity` với 0,067 vẫn hạng 1. Đúng ở đây không dựa vào tín hiệu của fault.
+  - r3, r4: không candidate nào khác có cửa sổ, nên `identity` với 0,067 vẫn hạng 1. Đúng ở đây chỉ nhờ V, tức evidence trace và log của chính fault (span lỗi `gateway → gateway-identity`), không nhờ A, T, P, E.
 - **`base-manual-auto` đúng cả 4 run:** trace còn đủ. Nó đọc 3 trace có span lỗi tới `gateway-identity` (r5: `course-identity-token`), và owner-map quy cả hai về `identity` (bảng mục 4).
 
 **Chưa kiểm được:** vì sao chỉ C2 r5 có log lỗi trong khoảng fault. Cao điểm làm độ trễ `course → postgres` gây timeout là giả thuyết, chưa đọc log.
@@ -267,12 +285,12 @@ Báo cáo RCA mục 2.3 (bảng `e2-per-case`, hạng từng run ở `rca-per-ru
 
 | Slot | Đoạn tham chiếu (giây từ `fault_start`) | Cửa sổ phân tích | `media → media-minio` | `media-worker → media-minio` |
 | --- | --- | --- | --- | --- |
-| test-c4-normal-mixed-r2 | −641–−41 | −41–89 | tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 6/7 (0,005, 0,850, 0,912 s); cảnh báo `duration_p95`: có | tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 3/7 (0,005, 0,950 s); cảnh báo `duration_p95`: có |
-| test-c4-normal-mixed-r3 | −626–−26 | −26–149 | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850, 0,912 s); cảnh báo `duration_p95`: không | tham chiếu 0/39 cửa sổ có giá trị; phân tích 2/10 (0,950 s); cảnh báo `duration_p95`: không |
-| test-c4-normal-mixed-r4 | −616–−16 | −16–159 | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850 s); cảnh báo `duration_p95`: không | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,950 s); cảnh báo `duration_p95`: không |
-| test-c4-healthy-spike-r5 | −648–−48 | −48–82 | tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 7/7 (0,005, 0,487, 0,700, 0,850 s); cảnh báo `duration_p95`: có | tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 5/7 (0,005, 0,950 s); cảnh báo `duration_p95`: có |
+| test-c4-normal-mixed-r2 | −641–−41 | −41–89 | tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 6/7 (0,005, 0,850, 0,912 s); cảnh báo `duration_p95` kích hoạt ở `0.9124999999999999` s | tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 3/7 (0,005, 0,950 s); cảnh báo `duration_p95` kích hoạt ở `0.95` s |
+| test-c4-normal-mixed-r3 | −626–−26 | −26–149 | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850, 0,912 s); không có cảnh báo `duration_p95` | tham chiếu 0/39 cửa sổ có giá trị; phân tích 2/10 (0,950 s); không có cảnh báo `duration_p95` |
+| test-c4-normal-mixed-r4 | −616–−16 | −16–159 | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850 s); không có cảnh báo `duration_p95` | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,950 s); không có cảnh báo `duration_p95` |
+| test-c4-healthy-spike-r5 | −648–−48 | −48–82 | tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 7/7 (0,005, 0,487, 0,700, 0,850 s); cảnh báo `duration_p95` kích hoạt ở `0.004749999999999999` s | tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 5/7 (0,005, 0,950 s); cảnh báo `duration_p95` kích hoạt ở `0.95` s |
 
-- Cửa sổ 30 s nằm trọn trong đoạn; giá trị là `duration_p95` khác nhau của các cửa sổ có lời gọi. Luật metric của SimpleRCA không cảnh báo chuỗi không có giá trị ở đoạn tham chiếu hoặc ở cửa sổ phân tích (`rules.metric` của `configs/simplerca-v1.json`); script kiểm không có cảnh báo nào khi thiếu dữ liệu.
+- Cửa sổ 30 s nằm trọn trong đoạn; giá trị là `duration_p95` khác nhau của các cửa sổ có lời gọi. Cảnh báo ghi giá trị của cửa sổ phân tích đầu tiên vượt luật, ở thực thể đầu tiên (theo thứ tự) của (owner, bảng, cột) vượt luật. Luật metric của SimpleRCA không cảnh báo chuỗi không có giá trị ở đoạn tham chiếu hoặc ở cửa sổ phân tích (`rules.metric` của `configs/simplerca-v1.json`); script kiểm không có cảnh báo nào khi thiếu dữ liệu.
 - Nguồn: `minio_edges` của `error-analysis/out/degradation-detector.json` (bảng `edge_windows` của feature 30 s); đoạn và cảnh báo: `windows`, `alerts` của `error-analysis/out/rq4-full/<run>/simplerca/<incident>.json`.
 <!-- /c246-table:simplerca-minio -->
 
@@ -301,10 +319,13 @@ Báo cáo RCA mục 2.3 (bảng `e2-per-case`, hạng từng run ở `rca-per-ru
   - Service nhiều cảnh báo nhất (`course`, `media`, `media-worker`) có 7–13 cảnh báo, nên `identity` đứng hạng 3–6.
   - Log lỗi tập trung ở `gateway` (446–1274 log), nhưng `gateway` không là candidate. Ở r5, `course` có 18 log lỗi, thêm một cảnh báo cho `course`.
 - **SimpleRCA ở C4.**
-  - Đúng ở r2, r5: `media` có 10–11 cảnh báo, gồm `duration_mean/p95/p99` của cạnh `media → media-minio`.
-  - Ở r3, r4 cạnh này **không có lời gọi nào** trong 600 s tham chiếu (0/39 cửa sổ có giá trị). Luật metric của SimpleRCA không cảnh báo chuỗi không có giá trị ở đoạn tham chiếu, nên `media` chỉ còn 3–4 cảnh báo nhiễu và đứng hạng 5, 7.
-  - Ở r2, r5 có lời gọi trong đoạn tham chiếu (2/39 và 19/39 cửa sổ, 0,005 s), nên khi độ trễ lên 0,85–0,95 s thì cảnh báo.
-  - Đúng hay trượt vì vậy phụ thuộc vào việc workload có gọi `media-minio` trong 10 phút trước fault không.
+  - Đúng ở r2, r5: `media` có 10–11 cảnh báo, gồm `duration_mean/p95/p99` của cạnh `media → media-minio`, các cột độ trễ của chính `media` (`latency_p50/p95/p99`, `downstream_latency_p95`) và luật p95 span vào.
+  - Ở r3, r4 `media` chỉ có 3–4 cảnh báo nhiễu, hạng 5, 7. Thiếu hai nhóm:
+    - cạnh `media → media-minio` **không có lời gọi nào** trong 600 s tham chiếu (0/39 cửa sổ có giá trị), và luật metric không cảnh báo chuỗi không có giá trị ở đoạn tham chiếu;
+    - các cảnh báo độ trễ của chính `media` và luật span vào cũng không có (chưa kiểm vì sao).
+  - Cạnh minio không phải yếu tố quyết định ở r2: bỏ 3 cảnh báo của cạnh này, `media` còn 8, vẫn trên `course` và `media-worker` (7).
+  - Ở r5, cảnh báo `duration_p95` của cạnh minio ghi giá trị kích hoạt `0.004749999999999999` s, một cửa sổ bình thường trước fault, lệch khỏi trung bình tham chiếu chỉ do nhiễu dấu phẩy động (mục 5.1). Cửa sổ sau đó có 0,70 s và vẫn vượt luật, nên cảnh báo này không phải chỉ do nhiễu (không nằm trong bảng mục 5.1).
+  - Quan sát: SimpleRCA đúng ở hai run có lời gọi minio trong đoạn tham chiếu và có cảnh báo độ trễ của `media`. Bốn run không đủ để nói yếu tố nào quyết định.
 - **BARO ở C6:** cột đứng đầu là CPU của `ai-worker` (r2, r3), độ trễ `course` (r4) và độ trễ dependency `course → course-identity-token` (r5). Các cột của `identity` có điểm tối đa 3,75, nên nó hạng 7–9.
 - **BARO ở C4:**
   - Chỉ đúng r5, nơi `media_latency` có điểm 438,4.
@@ -312,9 +333,44 @@ Báo cáo RCA mục 2.3 (bảng `e2-per-case`, hạng từng run ở `rca-per-ru
   - Cột độ trễ của `media-minio` chỉ có ở r2, r5, đúng hai run có lời gọi minio trước fault (bảng SimpleRCA ở trên), với điểm thấp (0,75–0,90). Ở r3, r4 không có cột nào của `media-minio`.
 
 **Chưa kiểm được:**
+- Vì sao ở C4 r3, r4 `media` không có cảnh báo độ trễ của chính nó (`latency_p*`, `downstream_latency_p95`, span vào).
 - Vì sao ở r3, r4 BARO không có cột `media-minio`. Có thể cột không đổi trước `inject_time` (không có lời gọi minio) bị RCAEval bỏ, như giả thuyết ở error analysis C3 mục 6; chưa kiểm.
 - Vì sao cột độ trễ `media-minio` ở r2, r5 chỉ có điểm 0,75–0,90 dù độ trễ tăng từ 0,005 s lên 0,85–0,95 s. Thống kê robust bên trong `baro()` không lấy được.
 - Vì sao `media_latency` chỉ tăng mạnh ở run cao điểm.
+
+### 5.1. Dấu hiệu lỗi cài đặt ở SimpleRCA: cảnh báo do nhiễu dấu phẩy động
+
+<!-- c246-table:simplerca-noise -->
+**SimpleRCA (`rq4-full`): cảnh báo metric chỉ có do nhiễu dấu phẩy động**
+
+| Run | Root cause | Cảnh báo chỉ do nhiễu: service, tín hiệu (giá trị kích hoạt) | Top-3: ghi nhận → bỏ cảnh báo nhiễu | Hạng root cause |
+| --- | --- | --- | --- | --- |
+| test-c2-normal-mixed-r2 | `course` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004749999999999999`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`); `media-worker` `downstream_latency_p95@media-worker` (`0.004750000000000001`) | `course`, `media`, `media-worker` → `course`, `media`, `notification-worker` | 1 → 1 |
+| test-c3-normal-mixed-r2 | `ai` | `media` `duration_p95@media\|media-minio` (`0.004749999999999999`); `media` `duration_p99@media\|media-minio` (`0.00495`) | `media`, `media-worker`, `course` → `media-worker`, `course`, `media` | 6 → 6 |
+| test-c2-normal-mixed-r3 | `course` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004750000000000001`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`); `media-worker` `downstream_latency_p95@media-worker` (`0.004750000000000001`) | `course`, `media-worker`, `identity` → `course`, `identity`, `media` | 1 → 1 |
+| test-c4-normal-mixed-r3 | `media` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004749999999999999`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`) | `media-worker`, `identity`, `course` → `identity`, `course`, `media-worker` | 5 → 5 |
+| test-c6-normal-mixed-r3 | `identity` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004750000000000001`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`); `media-worker` `downstream_latency_p95@media-worker` (`0.004750000000000001`) | `course`, `media-worker`, `identity` → `course`, `identity`, `notification` | 3 → 2 |
+| test-c3-normal-mixed-r4 | `ai` | `media` `duration_p95@media\|media-minio` (`0.004750000000000001`); `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004750000000000001`) | `ai`, `course`, `ai-worker` → `ai`, `course`, `ai-worker` | 1 → 1 |
+| test-c6-normal-mixed-r4 | `identity` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004750000000000001`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`); `media-worker` `downstream_latency_p95@media-worker` (`0.004750000000000001`) | `course`, `media-worker`, `identity` → `course`, `identity`, `media-worker` | 3 → 2 |
+| test-c3-healthy-spike-r5 | `ai` | `media` `duration_p95@media\|media-minio` (`0.004749999999999999`); `media` `duration_p99@media\|media-minio` (`0.00495`) | `course`, `media`, `ai-worker` → `course`, `ai-worker`, `media-worker` | 9 → 9 |
+| test-c6-healthy-spike-r5 | `identity` | `media` `duration_p95@media\|media-minio` (`0.004749999999999999`); `media` `duration_p99@media\|media-minio` (`0.00495`); `scheduler-worker` `duration_p95@scheduler-worker\|scheduler-postgres` (`0.00475`); `scheduler-worker` `duration_p99@scheduler-worker\|scheduler-postgres` (`0.0049499999999999995`); `scheduler-worker` `downstream_latency_p95@scheduler-worker` (`0.00475`) | `course`, `media`, `notification-worker` → `course`, `media`, `notification-worker` | 6 → 5 |
+
+- 16 fault run, 628 cảnh báo metric, 25 cảnh báo chỉ do nhiễu; số run đổi đúng/sai ở Top-1 khi bỏ chúng: 0.
+- Tính lại luật metric từ feature 30 s, không phải phát lại; mỗi cảnh báo đã ghi được kiểm khớp phép tính lại (cùng thực thể, cùng giá trị kích hoạt) trước khi so. "Chỉ do nhiễu": không còn vượt khi thêm dung sai tương đối 1e-09.
+- Nguồn: `error-analysis/out/simplerca-noise.json` (`simplerca_noise.py`).
+<!-- /c246-table:simplerca-noise -->
+
+- **Hiện tượng.** `metric_alert` cảnh báo khi `|x − mean| > k_sigma × std` (k_sigma 2) hoặc `x > P95`, so sánh số thực không dung sai. Nhiều chuỗi độ trễ cạnh có giá trị bằng nhau về ý nghĩa (0,00475 s, là bucket của histogram) nhưng khác ở chữ số cuối do phép tính percentile: 0,00475, 0,004749999999999999, 0,004750000000000001. Độ lệch chuẩn của đoạn tham chiếu khi đó cỡ 1e-19, nên một cửa sổ bình thường lệch 1e-18 cũng "vượt 2σ".
+  - Config ghi luật "std = 0 thì mọi giá trị khác mean là vượt" (`rules.metric` của `simplerca-v1.json`). Ý đồ là chuỗi hằng thì mọi thay đổi là bất thường; nhiễu dấu phẩy động làm "khác" xảy ra cả khi không có thay đổi.
+- **Mức ảnh hưởng** (tính lại luật từ feature, không phải phát lại; mỗi cảnh báo đã ghi được kiểm khớp phép tính lại trước):
+  - 25/628 cảnh báo metric trên 16 fault run chỉ có do nhiễu, chủ yếu ở `media`, `media-worker`, `scheduler-worker` (cạnh tới postgres và minio, độ trễ 0,00475 s).
+  - Bỏ chúng, không run nào đổi đúng/sai ở Top-1. Kết luận đăng ký `e2-main` (SimpleRCA: b = 9, c = 0, đạt) không đổi.
+  - Hạng của root cause đổi ở 3 run C6: r3, r4 từ 3 lên 2, r5 từ 6 lên 5. MRR mô tả của SimpleRCA ở C6 vì vậy hơi thấp hơn khi có nhiễu.
+- **Xử lý:** không sửa code, không chạy lại (bản đăng ký mục 6, 12). Theo card, đây là dấu hiệu lỗi cài đặt nên ghi lại và **báo Bách**:
+  - nếu coi là lỗi cài đặt rõ ràng, bản đăng ký mục 12 yêu cầu bump version, chạy lại phần bị ảnh hưởng (SimpleRCA ở E2, E3) và viết `final-test-preregistration-v2`; đó là thay đổi phạm vi và chặn task-05;
+  - nếu coi là giới hạn của luật đơn giản đã đăng ký, ghi vào giới hạn và sai lệch của task-04.
+
+  Phần giải thích SimpleRCA ở mục này đọc số cảnh báo như đã ghi; ước lượng ảnh hưởng ở trên là phân tích khám phá.
 
 ## 6. Điểm 5: P của C6 ở validation
 
@@ -345,8 +401,8 @@ Case study C6 mục 3.3 dựng lại từ code rằng mũi tên auth `identity �
   - **Mức bằng chứng:** giá trị trung gian là phát lại; phần "nếu sync không đạt" là suy theo luật `consistency` của code trên các giá trị đã phát lại, không phải một lần chạy với onset khác.
   - Nhận định của case study (P = 1 ở validation không đứng vững về phần biên) được **xác nhận**. Tài liệu đã freeze (báo cáo validation, bản đăng ký) không sửa.
 - **Case study đúng và sai ở đâu:**
-  - Mọi giá trị case study dựng lại ở mục 3.3 khớp phát lại: task-01 đã đối chiếu `rq4-full`. Các số mục 6 cũng khớp: `keep10` `identity` 1,000, `ai-worker` 0,522 (T 0,824, V 0); `drop-t` `identity` 0,767.
-  - Sai một chỗ: case study viết triệu chứng `gateway` "được giải thích qua mũi tên auth". Đường được ghi là sync, mũi tên auth hòa.
+  - Mọi giá trị số case study dựng lại ở mục 3.3 khớp phát lại: task-01 đã đối chiếu `rq4-full`. Các số mục 6 cũng khớp: `keep10` `identity` 1,000, `ai-worker` 0,522 (T 0,824, V 0); `drop-t` `identity` 0,767.
+  - Sai loại mũi tên: case study viết triệu chứng `gateway` "được giải thích qua mũi tên auth". Đường được ghi là sync, mũi tên auth hòa.
   - Case study đã sửa câu đó ở mục 0 và 3.3, ghi rằng phần dựng lại nay đã kiểm bằng phát lại.
 
 ## 7. Điểm 6: C2
@@ -364,6 +420,8 @@ Case study C6 mục 3.3 dựng lại từ code rằng mũi tên auth `identity �
 - Nguồn: `error-analysis/out/rq4-full/<run>/{rca-engine,base-manual-auto}/<incident>.json`; độ trễ: `detection_delay_s` của `degradation-detector.json`.
 <!-- /c246-table:c2 -->
 
+Phân tích khám phá:
+
 - Cả 4 run đúng ở mọi phương pháp chính (báo cáo RCA, bảng `e2-per-case`).
 - Engine xếp `course` với biên rộng (0,767–1,000 so với hạng 2 ≤ 0,504), `mechanism` `dependency_latency`, component `course-postgres`, khớp ground truth. `base-manual-auto` bỏ 3 phiếu cho `course`.
 - **Điểm khác thường duy nhất:** P(`course`) = 0 ở r3, r4. Ở hai run này triệu chứng duy nhất là chính `course`, nên mẫu số của P (triệu chứng của service khác) bằng 0. `course` vẫn hạng 1 nhờ A, T, E.
@@ -374,19 +432,21 @@ Case study C6 mục 3.3 dựng lại từ code rằng mũi tên auth `identity �
 Mọi mục dưới đây là phân tích khám phá, không đổi kết luận đăng ký.
 
 - **FN của C4 r2 ở `keep10`, `drop-t`, `drop-l` đến từ detector và luật gộp incident, không từ RCA.**
-  - `fused` lấy trung bình các modality có dữ liệu, nên thiếu một modality làm một biến động metric trước fault vượt ngưỡng. Incident mở trước fault rồi hấp thụ đợt của fault theo `merge_gap` 300 s.
-  - Cùng cơ chế góp phần làm FP tăng ở ba điều kiện này. Bằng chứng: incident record và cửa sổ `fused` của 16 run.
+  - `fused` lấy trung bình các modality có dữ liệu, nên thiếu một modality làm một biến động metric trước fault (do lịch tải) vượt ngưỡng. Incident mở trước fault rồi hấp thụ đợt của fault theo `merge_gap` 300 s.
+  - Cùng cơ chế giải thích toàn bộ phần FP tăng ở ba điều kiện này. Bằng chứng: incident record và cửa sổ `fused` của 16 run.
 - **`drop-m` loại bỏ mọi tín hiệu độ trễ và tín hiệu im lặng:** detector chỉ còn tỉ lệ lỗi trace và log, nên mọi fault chỉ gây chậm không được phát hiện. Bằng chứng: bộ tín hiệu trong code và cửa sổ `fused` của 16 run.
-- **Engine ở C6 khi mất metric dựa trên V,** và đúng hay trượt tùy candidate khác có cửa sổ lỗi của chính nó. Đúng ở r3, r4 cũng không đến từ tín hiệu của fault. Bằng chứng: phát lại 4 run C6.
+- **Engine ở C6 khi mất metric chỉ còn V** (evidence trace, log của fault), và đúng hay trượt tùy candidate khác có cửa sổ lỗi của chính nó trong cửa sổ phân tích. Bằng chứng: phát lại 4 run C6.
 - **`base-manual-auto` lùi về dashboard đổi panel theo luật "có candidate có lỗi"** nên trượt ở run cao điểm C6 khi mất trace. Bằng chứng: phát lại 4 run C6.
-- **SimpleRCA ở C4 phụ thuộc vào việc dependency có lời gọi trong đoạn tham chiếu.** Bằng chứng: phát lại và bảng feature.
+- **SimpleRCA ở C4:** đúng ở hai run có lời gọi minio trong đoạn tham chiếu và có cảnh báo độ trễ của `media`; trượt ở hai run không có cả hai (quan sát, chưa tách được yếu tố). Bằng chứng: phát lại và bảng feature.
+- **Dấu hiệu lỗi cài đặt ở SimpleRCA** (nhiễu dấu phẩy động trong luật 2σ; mục 5.1): 25/628 cảnh báo, không đổi Top-1, đổi hạng root cause ở 3 run C6. Chờ Bách quyết xử lý theo bản đăng ký mục 12.
 - **P = 1 của C6 ở validation không phụ thuộc biên 15 s** (xác nhận nhận định của case study); đường được ghi là sync đúng biên, mũi tên auth hòa. Bằng chứng: phát lại run validation; phần phản thực tế là suy theo luật. Chuyển vào mục sai lệch và nhận định trước freeze của task-04.
 
 ## 9. Giới hạn
 
 - **Bốn run mỗi case**, ba cùng kế hoạch tải: mô tả cơ chế trên đúng các run này, không ước lượng tần suất. Kế hoạch `normal-mixed` test nhóm 1 dùng chung ngày log với kế hoạch pilot dùng để phát triển engine (báo cáo RCA mục 6).
 - **Engine phát triển trên pilot cùng bốn case;** luật quy cửa sổ, owner-map và mũi tên auth là luật đã dự kiến.
-- **Mức detector đọc từ dữ liệu, không phát lại detector:** incident record và bảng `anomalies-fused.parquet` là output của thủ tục đã freeze, được đọc nguyên trạng. Cơ chế trung bình modality và luật gộp đọc từ code (`Fused.score`, `correlate`).
+- **Mức detector đọc từ dữ liệu, không phát lại detector:** incident record và bảng `anomalies-fused.parquet` là output của thủ tục đã freeze, được đọc nguyên trạng; mọi file parquet đọc từ thư mục làm việc được kiểm sha256 với `files_sha256` của `pipeline-manifest.json` đã commit. Cơ chế trung bình modality và luật gộp đọc từ code (`Fused.score`, `correlate`).
+- **Ước lượng ảnh hưởng của nhiễu ở SimpleRCA** (mục 5.1) là tính lại luật, không phải phát lại; nó được kiểm khớp từng cảnh báo đã ghi, nhưng phần "bỏ cảnh báo nhiễu" là phản thực tế.
 - **Giá trị không lấy được** (thống kê trong `metric_alert` của SimpleRCA, thống kê robust trong `baro()`, cột bị RCAEval bỏ) ghi ở README của `error-analysis/`.
 
 ## 10. Tái lập

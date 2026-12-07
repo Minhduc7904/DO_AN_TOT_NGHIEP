@@ -14,6 +14,7 @@ Ghi `out/degradation-detector.json`. Cần `pyarrow` (môi trường training):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -56,6 +57,19 @@ def _offset(moment: datetime | str | None, start: datetime) -> float | None:
     return round((moment.astimezone(UTC) - start).total_seconds(), 3)
 
 
+def verified(work: Path, run: str, condition: str, relative: str) -> Path:
+    """File trong thư mục làm việc, sau khi kiểm sha256 với `files_sha256` của
+    `pipeline-manifest.json` đã commit (`../pipeline/<run>/<điều kiện>/`)."""
+    manifest = json.loads(
+        (FINAL / "pipeline" / run / condition / "pipeline-manifest.json").read_text("utf-8")
+    )
+    path = work / "pipeline" / run / condition / relative
+    expected = manifest["files_sha256"].get(relative)
+    if expected is None or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise SystemExit(f"{path}: sha256 khác pipeline-manifest đã commit")
+    return path
+
+
 def _round(value: float | None) -> float | None:
     return None if value is None else round(value, 4)
 
@@ -90,14 +104,18 @@ def incidents(run: str, condition: str, start: datetime, labels: dict[str, str])
 
 
 def _anomalies(work: Path, run: str, condition: str) -> list[dict[str, Any]]:
-    path = work / "pipeline" / run / condition / "telemetry/features-w30/anomalies"
-    return pq.read_table(path / "anomalies-fused.parquet").to_pylist()
+    relative = "telemetry/features-w30/anomalies/anomalies-fused.parquet"
+    return pq.read_table(verified(work, run, condition, relative)).to_pylist()
 
 
 def fault_windows(rows: list[dict[str, Any]], start: datetime, end: datetime) -> dict[str, Any]:
-    """Cửa sổ trong `[fault_start, fault_end]`: số cửa sổ vượt, im lặng, điểm lớn nhất."""
+    """Cửa sổ trong `[fault_start, fault_end]`: số cửa sổ vượt, im lặng, điểm lớn nhất, và giây bắt
+    đầu của các cửa sổ vượt theo service."""
     inside = [r for r in rows if start <= r["window_start"] <= end and not r["warmup"]]
     flagged = [r for r in inside if r["flagged"]]
+    by_service: dict[str, list[float]] = {}
+    for r in sorted(flagged, key=lambda r: (r["service_name"], r["window_start"])):
+        by_service.setdefault(r["service_name"], []).append(_offset(r["window_start"], start))
     scored = [r for r in inside if r["score"] is not None]
     best = max(scored, key=lambda r: r["score"]) if scored else None
     return {
@@ -108,22 +126,39 @@ def fault_windows(rows: list[dict[str, Any]], start: datetime, end: datetime) ->
         "max_service": best["service_name"] if best else None,
         "top_keys": Counter(r["top_key"] for r in flagged).most_common(3),
         "threshold": _round(inside[0]["threshold"]) if inside else None,
+        "flagged_by_service": by_service,
     }
+
+
+def _window(r: dict[str, Any], start: datetime) -> dict[str, Any]:
+    return {
+        "window_s": _offset(r["window_start"], start),
+        "score": _round(r["score"]),
+        "metrics": _round(r["score_metrics"]),
+        "traces": _round(r["score_traces"]),
+        "logs": _round(r["score_logs"]),
+        "flagged": r["flagged"],
+        "top_key": r["top_key"],
+        "missing": list(r["missing_modalities"] or []),
+    }
+
+
+def episode_windows(
+    rows: list[dict[str, Any]], service: str, start: datetime, low: float, high: float
+) -> list[dict[str, Any]]:
+    """Cửa sổ của một service trong `[low, high]` giây tính từ `fault_start`."""
+    lo, hi = (start + timedelta(seconds=s) for s in (low, high))
+    return [
+        _window(r, start)
+        for r in sorted(rows, key=lambda r: r["window_start"])
+        if r["service_name"] == service and lo <= r["window_start"] <= hi
+    ]
 
 
 def gateway_prefault(rows: list[dict[str, Any]], start: datetime) -> list[dict[str, Any]]:
     low, high = (start + timedelta(seconds=s) for s in PREFAULT)
     return [
-        {
-            "window_s": _offset(r["window_start"], start),
-            "score": _round(r["score"]),
-            "metrics": _round(r["score_metrics"]),
-            "traces": _round(r["score_traces"]),
-            "logs": _round(r["score_logs"]),
-            "flagged": r["flagged"],
-            "top_key": r["top_key"],
-            "missing": list(r["missing_modalities"] or []),
-        }
+        _window(r, start)
         for r in sorted(rows, key=lambda r: r["window_start"])
         if r["service_name"] == "gateway" and low <= r["window_start"] <= high
     ]
@@ -131,7 +166,7 @@ def gateway_prefault(rows: list[dict[str, Any]], start: datetime) -> list[dict[s
 
 def minio_edges(work: Path, run: str, start: datetime) -> list[dict[str, Any]]:
     """Cửa sổ 30 s của cạnh `* → media-minio` (bảng feature, không phải điểm bất thường)."""
-    path = work / "pipeline" / run / "rq4-full/telemetry/features-w30/edge_windows.parquet"
+    path = verified(work, run, "rq4-full", "telemetry/features-w30/edge_windows.parquet")
     low, high = (start + timedelta(seconds=s) for s in MINIO_SPAN)
     rows = pq.read_table(path).to_pylist()
     return [
@@ -160,6 +195,7 @@ def build(work: Path) -> dict[str, Any]:
         run = row["run_id"]
         start, end = _time(row["fault_start"]), _time(row["fault_end"])
         conditions = {}
+        full_rows = _anomalies(work, run, "rq4-full")
         for condition, detection in detections.items():
             [entry] = [r for r in detection["runs"] if r["run_id"] == run]
             labels = {item["incident_id"]: item["label"] for item in entry["incidents"]}
@@ -172,6 +208,24 @@ def build(work: Path) -> dict[str, Any]:
             }
             if run == C4_R2:
                 conditions[condition]["gateway_prefault"] = gateway_prefault(anomalies, start)
+            # Mọi incident mở trước fault: cửa sổ của service mở đợt đầu, ở điều kiện và ở rq4-full.
+            prefault = []
+            for item in conditions[condition]["incidents"]:
+                if item["label"] != "fp_before_fault":
+                    continue
+                first = item["episodes"][0]
+                span = (first["opened_s"] - 150.0, first["opened_s"])
+                prefault.append(
+                    {
+                        "incident_id": item["incident_id"],
+                        "service": first["service"],
+                        "condition_windows": episode_windows(
+                            anomalies, first["service"], start, *span
+                        ),
+                        "full_windows": episode_windows(full_rows, first["service"], start, *span),
+                    }
+                )
+            conditions[condition]["prefault_windows"] = prefault
         extra = {"minio_edges": minio_edges(work, run, start)} if row["case_id"] == "C4" else {}
         runs.append(
             {
@@ -188,7 +242,9 @@ def build(work: Path) -> dict[str, Any]:
         "schema": "degradation-detector.v1",
         "note": "Mốc thời gian tính bằng giây từ fault_start. fault_windows: cửa sổ fused có "
         "window_start trong [fault_start, fault_end], bỏ warmup. gateway_prefault: chỉ C4 r2. "
-        "minio_edges: chỉ C4, cửa sổ feature edge_windows của cạnh tới media-minio.",
+        "minio_edges: chỉ C4, cửa sổ feature edge_windows của cạnh tới media-minio. "
+        "prefault_windows: cửa sổ trong 150 s tới lúc mở đợt đầu của mỗi incident fp_before_fault. "
+        "Mọi parquet đọc từ thư mục làm việc đã kiểm sha256 với pipeline-manifest đã commit.",
         "runs": runs,
     }
 

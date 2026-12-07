@@ -47,7 +47,7 @@ def test_prefault_result_must_follow_merge_gap(monkeypatch: pytest.MonkeyPatch) 
                 item["episodes"][0]["resolved_s"] = -400.0
 
     _patch_detector(monkeypatch, change)
-    with pytest.raises(c246_tables.TableError, match="merge_gap"):
+    with pytest.raises(c246_tables.TableError, match="correlate"):
         c246_tables.prefault_fp()
 
 

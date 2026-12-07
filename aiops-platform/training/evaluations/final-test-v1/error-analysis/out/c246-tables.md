@@ -40,24 +40,24 @@
 <!-- c246-table:prefault-fp -->
 **Incident mở trước fault ở các điều kiện suy giảm**
 
-| Run | Điều kiện | Đợt đầu: service, khóa | Đợt đầu: mở–kết thúc (giây) | Đợt đầu tiên sau `fault_start` mở lúc | Khoảng cách | Kết quả |
-| --- | --- | --- | --- | --- | --- | --- |
-| test-c3-normal-mixed-r2 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −226–−166 | 149 | 315 | tách, fault vẫn TP |
-| test-c3-normal-mixed-r2 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −226–−166 | 149 | 315 | tách, fault vẫn TP |
-| test-c4-normal-mixed-r2 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −211–−166 | 89 | 255 | gộp, fault thành FN |
-| test-c4-normal-mixed-r2 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −226–−166 | 89 | 255 | gộp, fault thành FN |
-| test-c4-normal-mixed-r2 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −226–−166 | 89 | 255 | gộp, fault thành FN |
-| test-c4-normal-mixed-r4 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −216–−171 | 159 | 330 | tách, fault vẫn TP |
-| test-c4-normal-mixed-r4 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | −216–−171 | 159 | 330 | tách, fault vẫn TP |
-| test-c3-healthy-spike-r5 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
-| test-c3-healthy-spike-r5 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
-| test-c3-healthy-spike-r5 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
-| test-c4-healthy-spike-r5 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −938–−893 | 82 | 975 | tách, fault vẫn TP |
-| test-c4-healthy-spike-r5 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −938–−893 | 82 | 975 | tách, fault vẫn TP |
-| test-c4-healthy-spike-r5 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | −938–−893 | 82 | 975 | tách, fault vẫn TP |
+| Run | Điều kiện | Đợt đầu: service, khóa | Điểm `fused` lớn nhất của service trong 150 s tới lúc mở: `rq4-full` → điều kiện | Đợt đầu: mở–kết thúc (giây) | Đợt đầu tiên sau `fault_start` mở lúc | Khoảng cách | Kết quả |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| test-c3-normal-mixed-r2 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (5 cửa sổ vượt) | −226–−166 | 149 | 315 | tách, fault vẫn TP |
+| test-c3-normal-mixed-r2 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (5 cửa sổ vượt) | −226–−166 | 149 | 315 | tách, fault vẫn TP |
+| test-c4-normal-mixed-r2 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (4 cửa sổ vượt) | −211–−166 | 89 | 255 | gộp (merge_gap, cửa sổ tương quan), fault thành FN |
+| test-c4-normal-mixed-r2 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (5 cửa sổ vượt) | −226–−166 | 89 | 255 | gộp (merge_gap), fault thành FN |
+| test-c4-normal-mixed-r2 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,62 → 2,42 (5 cửa sổ vượt) | −226–−166 | 89 | 255 | gộp (merge_gap), fault thành FN |
+| test-c4-normal-mixed-r4 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,46 → 2,19 (4 cửa sổ vượt) | −216–−171 | 159 | 330 | tách, fault vẫn TP |
+| test-c4-normal-mixed-r4 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-identity` | 1,46 → 2,19 (4 cửa sổ vượt) | −216–−171 | 159 | 330 | tách, fault vẫn TP |
+| test-c3-healthy-spike-r5 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
+| test-c3-healthy-spike-r5 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
+| test-c3-healthy-spike-r5 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −611–−566 | 454 | 1020 | tách, fault vẫn TP |
+| test-c4-healthy-spike-r5 | `rq4-trace-keep10` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −938–−893 | 82 | 975 | tách, fault vẫn TP |
+| test-c4-healthy-spike-r5 | `rq4-drop-t` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −938–−893 | 82 | 975 | tách, fault vẫn TP |
+| test-c4-healthy-spike-r5 | `rq4-drop-l` | `gateway`, `edge.duration_p95@gateway\|gateway-notification` | 1,62 → 2,42 (4 cửa sổ vượt) | −938–−893 | 82 | 975 | tách, fault vẫn TP |
 
-- Đợt sau được gộp vào incident trước khi nó mở không quá `merge_gap_seconds` (300 s) sau khi incident trước kết thúc (`correlate`); script kiểm cột Kết quả khớp luật này.
-- Nguồn: `incidents` của `error-analysis/out/degradation-detector.json`.
+- `correlate` gộp một đợt vào incident trước nếu incident còn mở, hoặc đợt mở không quá `merge_gap_seconds` (300 s) sau lúc kết thúc muộn nhất của incident, hoặc không quá `correlation_window_seconds` (300 s) sau `detected_at` của incident. Script kiểm cột Kết quả khớp luật này, kiểm ở `rq4-full` không cửa sổ nào của service đó vượt trong cùng khoảng, và kiểm số incident trước fault của mỗi điều kiện bằng FP tăng so với `rq4-full` (`summary.pooled.fp` của `rca/<điều kiện>/detection.json`).
+- Nguồn: `incidents`, `prefault_windows` của `error-analysis/out/degradation-detector.json`.
 <!-- /c246-table:prefault-fp -->
 
 <!-- c246-table:dropm-detection -->
@@ -89,7 +89,7 @@
 <!-- c246-table:dropm-engine -->
 **Engine ở C6: `rq4-full` so với `rq4-drop-m`**
 
-| Slot | Điều kiện | `identity`: A, T, P, E, V; điểm | Hạng `identity` | Hạng 1 (nếu khác) | Cửa sổ vượt hoặc im lặng: số, service, `top_key` → candidate nhận |
+| Slot | Điều kiện | `identity`: A, T, P, E, V; điểm | Hạng `identity` | Hạng 1 (nếu khác) | Cửa sổ vượt hoặc im lặng trong cửa sổ phân tích của engine: số, service, `top_key` → candidate nhận |
 | --- | --- | --- | --- | --- | --- |
 | `test-c6-normal-mixed-r2` | `rq4-full` | A 1,00, T 1,00, P 1,00, E 1,00, V 1,00; 1,000 | 1 | chính `identity` | 2 `ai-worker` `edge.duration_p95@ai-worker\|ai-worker-identity-token` → `ai-worker`; 1 `ai-worker` `service.trace_error_rate@ai-worker` → `ai-worker`; 3 `gateway` `edge.duration_p95@gateway\|gateway-identity` → `identity`; 1 `gateway` `service.log_error_rate@gateway` → không quy; 2 `identity` `telemetry_silent@identity` → `identity` |
 | `test-c6-normal-mixed-r2` | `rq4-drop-m` | A 0,00, T 0,00, P 0,00, E 0,00, V 0,67; 0,067 | 2 | `ai-worker` 0,533 (A 1,00, T 1,00, P 0,00, E 0,00, V 0,33) | 2 `ai-worker` `service.trace_error_rate@ai-worker` → `ai-worker`; 4 `gateway` `service.log_error_rate@gateway` → không quy |
@@ -100,8 +100,22 @@
 | `test-c6-healthy-spike-r5` | `rq4-full` | A 1,00, T 1,00, P 1,00, E 1,00, V 1,00; 1,000 | 1 | chính `identity` | 3 `course` `edge.duration_p95@course\|course-identity-token` → `course`; 3 `gateway` `edge.duration_p95@gateway\|gateway-identity` → `identity`; 1 `gateway` `service.log_error_rate@gateway` → không quy; 2 `identity` `telemetry_silent@identity` → `identity` |
 | `test-c6-healthy-spike-r5` | `rq4-drop-m` | A 0,00, T 0,00, P 0,00, E 0,00, V 0,67; 0,067 | 2 | `course` 0,767 (A 1,00, T 1,00, P 1,00, E 0,00, V 0,67) | 3 `course` `service.log_error_rate@course` → `course`; 4 `gateway` `service.log_error_rate@gateway` → không quy |
 
+- Cửa sổ phân tích của engine kết thúc ở `detected_at`, nên chỉ gồm vài cửa sổ đầu của khoảng fault (bảng trước đếm cả khoảng fault).
 - Nguồn: `components`, `combined_scores`, `order`, `windows` của `error-analysis/out/<điều kiện>/<run>/rca-engine/<incident>.json`.
 <!-- /c246-table:dropm-engine -->
+
+<!-- c246-table:dropm-identity -->
+**`rq4-drop-m` ở C6: cửa sổ vượt của `identity` so với `detected_at` (giây từ `fault_start`)**
+
+| Slot | `detected_at` của incident matched | Cửa sổ `identity` vượt (bắt đầu) | Cửa sổ `gateway` vượt (3 cửa sổ đầu) |
+| --- | --- | --- | --- |
+| `test-c6-normal-mixed-r2` | 67 | 282, 297 | 12, 27, 42, … |
+| `test-c6-normal-mixed-r3` | 65 | 280, 295 | 10, 25, 40, … |
+| `test-c6-normal-mixed-r4` | 68 | 283, 298 | 13, 28, 43, … |
+| `test-c6-healthy-spike-r5` | 62 | 277, 292 | 7, 22, 37, … |
+
+- Nguồn: `fault_windows.flagged_by_service`, `incidents` của `error-analysis/out/degradation-detector.json` (`rq4-drop-m`).
+<!-- /c246-table:dropm-identity -->
 
 <!-- c246-table:manual-c6 -->
 **`base-manual-auto` ở C6 theo điều kiện**
@@ -139,14 +153,34 @@
 
 | Slot | Đoạn tham chiếu (giây từ `fault_start`) | Cửa sổ phân tích | `media → media-minio` | `media-worker → media-minio` |
 | --- | --- | --- | --- | --- |
-| test-c4-normal-mixed-r2 | −641–−41 | −41–89 | tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 6/7 (0,005, 0,850, 0,912 s); cảnh báo `duration_p95`: có | tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 3/7 (0,005, 0,950 s); cảnh báo `duration_p95`: có |
-| test-c4-normal-mixed-r3 | −626–−26 | −26–149 | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850, 0,912 s); cảnh báo `duration_p95`: không | tham chiếu 0/39 cửa sổ có giá trị; phân tích 2/10 (0,950 s); cảnh báo `duration_p95`: không |
-| test-c4-normal-mixed-r4 | −616–−16 | −16–159 | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850 s); cảnh báo `duration_p95`: không | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,950 s); cảnh báo `duration_p95`: không |
-| test-c4-healthy-spike-r5 | −648–−48 | −48–82 | tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 7/7 (0,005, 0,487, 0,700, 0,850 s); cảnh báo `duration_p95`: có | tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 5/7 (0,005, 0,950 s); cảnh báo `duration_p95`: có |
+| test-c4-normal-mixed-r2 | −641–−41 | −41–89 | tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 6/7 (0,005, 0,850, 0,912 s); cảnh báo `duration_p95` kích hoạt ở `0.9124999999999999` s | tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 3/7 (0,005, 0,950 s); cảnh báo `duration_p95` kích hoạt ở `0.95` s |
+| test-c4-normal-mixed-r3 | −626–−26 | −26–149 | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850, 0,912 s); không có cảnh báo `duration_p95` | tham chiếu 0/39 cửa sổ có giá trị; phân tích 2/10 (0,950 s); không có cảnh báo `duration_p95` |
+| test-c4-normal-mixed-r4 | −616–−16 | −16–159 | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850 s); không có cảnh báo `duration_p95` | tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,950 s); không có cảnh báo `duration_p95` |
+| test-c4-healthy-spike-r5 | −648–−48 | −48–82 | tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 7/7 (0,005, 0,487, 0,700, 0,850 s); cảnh báo `duration_p95` kích hoạt ở `0.004749999999999999` s | tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 5/7 (0,005, 0,950 s); cảnh báo `duration_p95` kích hoạt ở `0.95` s |
 
-- Cửa sổ 30 s nằm trọn trong đoạn; giá trị là `duration_p95` khác nhau của các cửa sổ có lời gọi. Luật metric của SimpleRCA không cảnh báo chuỗi không có giá trị ở đoạn tham chiếu hoặc ở cửa sổ phân tích (`rules.metric` của `configs/simplerca-v1.json`); script kiểm không có cảnh báo nào khi thiếu dữ liệu.
+- Cửa sổ 30 s nằm trọn trong đoạn; giá trị là `duration_p95` khác nhau của các cửa sổ có lời gọi. Cảnh báo ghi giá trị của cửa sổ phân tích đầu tiên vượt luật, ở thực thể đầu tiên (theo thứ tự) của (owner, bảng, cột) vượt luật. Luật metric của SimpleRCA không cảnh báo chuỗi không có giá trị ở đoạn tham chiếu hoặc ở cửa sổ phân tích (`rules.metric` của `configs/simplerca-v1.json`); script kiểm không có cảnh báo nào khi thiếu dữ liệu.
 - Nguồn: `minio_edges` của `error-analysis/out/degradation-detector.json` (bảng `edge_windows` của feature 30 s); đoạn và cảnh báo: `windows`, `alerts` của `error-analysis/out/rq4-full/<run>/simplerca/<incident>.json`.
 <!-- /c246-table:simplerca-minio -->
+
+<!-- c246-table:simplerca-noise -->
+**SimpleRCA (`rq4-full`): cảnh báo metric chỉ có do nhiễu dấu phẩy động**
+
+| Run | Root cause | Cảnh báo chỉ do nhiễu: service, tín hiệu (giá trị kích hoạt) | Top-3: ghi nhận → bỏ cảnh báo nhiễu | Hạng root cause |
+| --- | --- | --- | --- | --- |
+| test-c2-normal-mixed-r2 | `course` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004749999999999999`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`); `media-worker` `downstream_latency_p95@media-worker` (`0.004750000000000001`) | `course`, `media`, `media-worker` → `course`, `media`, `notification-worker` | 1 → 1 |
+| test-c3-normal-mixed-r2 | `ai` | `media` `duration_p95@media\|media-minio` (`0.004749999999999999`); `media` `duration_p99@media\|media-minio` (`0.00495`) | `media`, `media-worker`, `course` → `media-worker`, `course`, `media` | 6 → 6 |
+| test-c2-normal-mixed-r3 | `course` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004750000000000001`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`); `media-worker` `downstream_latency_p95@media-worker` (`0.004750000000000001`) | `course`, `media-worker`, `identity` → `course`, `identity`, `media` | 1 → 1 |
+| test-c4-normal-mixed-r3 | `media` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004749999999999999`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`) | `media-worker`, `identity`, `course` → `identity`, `course`, `media-worker` | 5 → 5 |
+| test-c6-normal-mixed-r3 | `identity` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004750000000000001`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`); `media-worker` `downstream_latency_p95@media-worker` (`0.004750000000000001`) | `course`, `media-worker`, `identity` → `course`, `identity`, `notification` | 3 → 2 |
+| test-c3-normal-mixed-r4 | `ai` | `media` `duration_p95@media\|media-minio` (`0.004750000000000001`); `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004750000000000001`) | `ai`, `course`, `ai-worker` → `ai`, `course`, `ai-worker` | 1 → 1 |
+| test-c6-normal-mixed-r4 | `identity` | `media-worker` `duration_p95@media-worker\|media-postgres` (`0.004750000000000001`); `media-worker` `duration_p99@media-worker\|media-postgres` (`0.0049499999999999995`); `media-worker` `downstream_latency_p95@media-worker` (`0.004750000000000001`) | `course`, `media-worker`, `identity` → `course`, `identity`, `media-worker` | 3 → 2 |
+| test-c3-healthy-spike-r5 | `ai` | `media` `duration_p95@media\|media-minio` (`0.004749999999999999`); `media` `duration_p99@media\|media-minio` (`0.00495`) | `course`, `media`, `ai-worker` → `course`, `ai-worker`, `media-worker` | 9 → 9 |
+| test-c6-healthy-spike-r5 | `identity` | `media` `duration_p95@media\|media-minio` (`0.004749999999999999`); `media` `duration_p99@media\|media-minio` (`0.00495`); `scheduler-worker` `duration_p95@scheduler-worker\|scheduler-postgres` (`0.00475`); `scheduler-worker` `duration_p99@scheduler-worker\|scheduler-postgres` (`0.0049499999999999995`); `scheduler-worker` `downstream_latency_p95@scheduler-worker` (`0.00475`) | `course`, `media`, `notification-worker` → `course`, `media`, `notification-worker` | 6 → 5 |
+
+- 16 fault run, 628 cảnh báo metric, 25 cảnh báo chỉ do nhiễu; số run đổi đúng/sai ở Top-1 khi bỏ chúng: 0.
+- Tính lại luật metric từ feature 30 s, không phải phát lại; mỗi cảnh báo đã ghi được kiểm khớp phép tính lại (cùng thực thể, cùng giá trị kích hoạt) trước khi so. "Chỉ do nhiễu": không còn vượt khi thêm dung sai tương đối 1e-09.
+- Nguồn: `error-analysis/out/simplerca-noise.json` (`simplerca_noise.py`).
+<!-- /c246-table:simplerca-noise -->
 
 <!-- c246-table:baro -->
 **BARO ở C4, C6 (`rq4-full`): cột metric có điểm cao nhất**

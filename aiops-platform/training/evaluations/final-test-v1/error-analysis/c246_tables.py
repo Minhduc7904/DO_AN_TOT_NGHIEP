@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from c3_tables import (
+    FINAL,
     OUT,
     TableError,
     _read,
@@ -70,6 +71,7 @@ C4_R2 = C4["test-c4-normal-mixed-r2"]
 DEGRADED = ("rq4-trace-keep10", "rq4-drop-t", "rq4-drop-l")
 #: `merge_gap_seconds`, `correlation_window_seconds` của `configs/incident-e1-v1.json`.
 MERGE_GAP = 300.0
+CORRELATION_WINDOW = 300.0
 VALIDATION_C6 = "validation-c6-normal-mixed-s2001-20261123t213759z"
 
 
@@ -148,14 +150,39 @@ def c4r2_gateway() -> str:
     )
 
 
+def _merge_branches(item: dict[str, Any], opened: float) -> list[str]:
+    """Nhánh của `correlate` gộp một đợt mở lúc `opened` vào incident `item`, xét các đợt của
+    incident mở trước nó: còn mở, `merge_gap` sau lúc kết thúc muộn nhất, cửa sổ tương quan sau
+    `detected_at` của incident."""
+    before = [e for e in item["episodes"] if e["opened_s"] < opened]
+    ends = [e["resolved_s"] for e in before]
+    branches = []
+    if any(end is None for end in ends):
+        branches.append("còn mở")
+    # So theo mili giây: mốc trong file là giây lẻ, còn code so datetime đúng tới micro giây.
+    elif ends and round(opened - max(ends), 3) <= MERGE_GAP:
+        branches.append("merge_gap")
+    if round(opened - item["detected_s"], 3) <= CORRELATION_WINDOW:
+        branches.append("cửa sổ tương quan")
+    return branches
+
+
+def _max_score(windows: list[dict[str, Any]]) -> tuple[float | None, int]:
+    scores = [w["score"] for w in windows if w["score"] is not None]
+    return (max(scores) if scores else None, sum(1 for w in windows if w["flagged"]))
+
+
 def prefault_fp() -> str:
     data = _detector()
     rows = []
+    added: Counter = Counter()
     for row in data["runs"]:
         for condition, entry in row["conditions"].items():
+            evidence = {w["incident_id"]: w for w in entry.get("prefault_windows", [])}
             for item in entry["incidents"]:
                 if item["label"] != "fp_before_fault":
                     continue
+                added[condition] += 1
                 first = item["episodes"][0]
                 later = [
                     e
@@ -165,30 +192,44 @@ def prefault_fp() -> str:
                 ]
                 fault_episode = min(later, key=lambda e: e["opened_s"]) if later else None
                 merged = any(e["opened_s"] >= 0 for e in item["episodes"])
+                branches = _merge_branches(item, fault_episode["opened_s"]) if fault_episode else []
+                if merged != bool(branches):
+                    raise TableError(f"{row['run_id']}/{condition}: gộp không theo `correlate`")
+                windows = evidence[item["incident_id"]]
+                full_max, full_flagged = _max_score(windows["full_windows"])
+                cond_max, cond_flagged = _max_score(windows["condition_windows"])
+                if full_flagged or not cond_flagged:
+                    raise TableError(f"{row['run_id']}/{condition}: rq4-full cũng vượt")
                 gap = (
                     fault_episode["opened_s"] - first["resolved_s"]
                     if fault_episode and first["resolved_s"] is not None
                     else None
                 )
-                if merged != (gap is not None and gap <= MERGE_GAP):
-                    raise TableError(f"{row['run_id']}/{condition}: gộp không theo merge_gap")
                 rows.append(
                     [
                         _slot(row["run_id"], data),
                         code(condition),
                         f"{code(first['service'])}, {code(first['key'])}",
-                        f"{num(item['detected_s'], 0)}–{num(first['resolved_s'], 0)}",
+                        f"{num(full_max, 2)} → {num(cond_max, 2)} ({cond_flagged} cửa sổ vượt)",
+                        f"{num(first['opened_s'], 0)}–{num(first['resolved_s'], 0)}",
                         num(fault_episode["opened_s"], 0) if fault_episode else "không",
                         num(gap, 0),
-                        "gộp, fault thành FN" if merged else "tách, fault vẫn TP",
+                        f"gộp ({', '.join(branches)}), fault thành FN"
+                        if merged
+                        else "tách, fault vẫn TP",
                     ]
                 )
+    for condition, n in added.items():
+        fp = _fp(condition) - _fp("rq4-full")
+        if n != fp:
+            raise TableError(f"{condition}: {n} incident trước fault, FP tăng {fp}")
     return table(
         "Incident mở trước fault ở các điều kiện suy giảm",
         [
             "Run",
             "Điều kiện",
             "Đợt đầu: service, khóa",
+            "Điểm `fused` lớn nhất của service trong 150 s tới lúc mở: `rq4-full` → điều kiện",
             "Đợt đầu: mở–kết thúc (giây)",
             "Đợt đầu tiên sau `fault_start` mở lúc",
             "Khoảng cách",
@@ -196,12 +237,22 @@ def prefault_fp() -> str:
         ],
         rows,
         [
-            "Đợt sau được gộp vào incident trước khi nó mở không quá `merge_gap_seconds` "
-            f"({num(MERGE_GAP, 0)} s) sau khi incident trước kết thúc (`correlate`); script kiểm "
-            "cột Kết quả khớp luật này.",
-            "Nguồn: `incidents` của `error-analysis/out/degradation-detector.json`.",
+            "`correlate` gộp một đợt vào incident trước nếu incident còn mở, hoặc đợt mở không quá "
+            f"`merge_gap_seconds` ({num(MERGE_GAP, 0)} s) sau lúc kết thúc muộn nhất của incident, "
+            f"hoặc không quá `correlation_window_seconds` ({num(CORRELATION_WINDOW, 0)} s) sau "
+            "`detected_at` của incident. Script kiểm cột Kết quả khớp luật này, kiểm ở `rq4-full` "
+            "không cửa sổ nào của service đó vượt trong cùng khoảng, và kiểm số incident trước "
+            "fault của mỗi điều kiện bằng FP tăng so với `rq4-full` (`summary.pooled.fp` của "
+            "`rca/<điều kiện>/detection.json`).",
+            "Nguồn: `incidents`, `prefault_windows` của "
+            "`error-analysis/out/degradation-detector.json`.",
         ],
     )
+
+
+def _fp(condition: str) -> int:
+    detection = _read(FINAL / "rca" / condition / "detection.json")
+    return detection["summary"]["pooled"]["fp"]
 
 
 # --- Điểm 2: drop-m ------------------------------------------------------------------------------
@@ -276,12 +327,98 @@ def dropm_engine() -> str:
             "`identity`: A, T, P, E, V; điểm",
             "Hạng `identity`",
             "Hạng 1 (nếu khác)",
-            "Cửa sổ vượt hoặc im lặng: số, service, `top_key` → candidate nhận",
+            "Cửa sổ vượt hoặc im lặng trong cửa sổ phân tích của engine: số, service, `top_key` → "
+            "candidate nhận",
         ],
         rows,
         [
+            "Cửa sổ phân tích của engine kết thúc ở `detected_at`, nên chỉ gồm vài cửa sổ đầu của "
+            "khoảng fault (bảng trước đếm cả khoảng fault).",
             "Nguồn: `components`, `combined_scores`, `order`, `windows` của "
             "`error-analysis/out/<điều kiện>/<run>/rca-engine/<incident>.json`.",
+        ],
+    )
+
+
+def dropm_identity() -> str:
+    data = _detector()
+    rows = []
+    for slot, run in C6.items():
+        entry = _run(data, run)["conditions"]["rq4-drop-m"]
+        [matched_item] = [
+            i for i in entry["incidents"] if i["incident_id"] == entry["matched_incident_id"]
+        ]
+        flagged = entry["fault_windows"]["flagged_by_service"]
+        rows.append(
+            [
+                code(slot),
+                num(matched_item["detected_s"], 0),
+                ", ".join(num(s, 0) for s in flagged.get("identity", [])) or "không",
+                ", ".join(num(s, 0) for s in flagged.get("gateway", [])[:3]) + ", …",
+            ]
+        )
+    return table(
+        "`rq4-drop-m` ở C6: cửa sổ vượt của `identity` so với `detected_at` "
+        "(giây từ `fault_start`)",
+        [
+            "Slot",
+            "`detected_at` của incident matched",
+            "Cửa sổ `identity` vượt (bắt đầu)",
+            "Cửa sổ `gateway` vượt (3 cửa sổ đầu)",
+        ],
+        rows,
+        [
+            "Nguồn: `fault_windows.flagged_by_service`, `incidents` của "
+            "`error-analysis/out/degradation-detector.json` (`rq4-drop-m`).",
+        ],
+    )
+
+
+def simplerca_noise() -> str:
+    data = _read(OUT / "simplerca-noise.json")
+    rows = []
+    for run in data["runs"]:
+        if not run["noise_only"] and run["root_rank_before"] == run["root_rank_after"]:
+            continue
+        rows.append(
+            [
+                _slot(run["run_id"], _detector()),
+                code(run["root"]),
+                "; ".join(
+                    f"{code(n['owner'])} {code(n['signal'] + '@' + n['entity'])} "
+                    f"(`{n['trigger']!r}`)"
+                    for n in run["noise_only"]
+                ),
+                ", ".join(code(s) for s in run["top3_before"])
+                + " → "
+                + ", ".join(code(s) for s in run["top3_after"]),
+                f"{run['root_rank_before']} → {run['root_rank_after']}",
+            ]
+        )
+    total = sum(r["metric_alerts"] for r in data["runs"])
+    noise = sum(len(r["noise_only"]) for r in data["runs"])
+    flips = [
+        r["run_id"]
+        for r in data["runs"]
+        if (r["root_rank_before"] == 1) != (r["root_rank_after"] == 1)
+    ]
+    return table(
+        "SimpleRCA (`rq4-full`): cảnh báo metric chỉ có do nhiễu dấu phẩy động",
+        [
+            "Run",
+            "Root cause",
+            "Cảnh báo chỉ do nhiễu: service, tín hiệu (giá trị kích hoạt)",
+            "Top-3: ghi nhận → bỏ cảnh báo nhiễu",
+            "Hạng root cause",
+        ],
+        rows,
+        [
+            f"{len(data['runs'])} fault run, {total} cảnh báo metric, {noise} cảnh báo chỉ do "
+            f"nhiễu; số run đổi đúng/sai ở Top-1 khi bỏ chúng: {len(flips)}.",
+            "Tính lại luật metric từ feature 30 s, không phải phát lại; mỗi cảnh báo đã ghi được "
+            'kiểm khớp phép tính lại (cùng thực thể, cùng giá trị kích hoạt) trước khi so. "Chỉ do '
+            f'nhiễu": không còn vượt khi thêm dung sai tương đối {data["tolerance"]:g}.',
+            "Nguồn: `error-analysis/out/simplerca-noise.json` (`simplerca_noise.py`).",
         ],
     )
 
@@ -408,12 +545,14 @@ def simplerca_minio() -> str:
             ]
             with_ref = [w for w in in_ref if w["duration_p95"] is not None]
             with_ana = [w for w in in_ana if w["duration_p95"] is not None]
-            alerted = any(
-                a.get("table") == "edge_windows"
+            hits = [
+                a
+                for a in v["alerts"].get(caller, [])
+                if a.get("table") == "edge_windows"
                 and a.get("entity") == f"{caller}|{dependency}"
                 and a["signal"] == "duration_p95"
-                for a in v["alerts"].get(caller, [])
-            )
+            ]
+            alerted = bool(hits)
             if alerted and not (with_ref and with_ana):
                 raise TableError(f"{run}: cảnh báo {caller}|{dependency} khi thiếu dữ liệu")
             ref_values = _distinct(with_ref)
@@ -423,7 +562,11 @@ def simplerca_minio() -> str:
                 + (f" ({ref_values} s)" if ref_values else "")
                 + f"; phân tích {len(with_ana)}/{len(in_ana)}"
                 + (f" ({ana_values} s)" if ana_values else "")
-                + f"; cảnh báo `duration_p95`: {'có' if alerted else 'không'}"
+                + (
+                    f"; cảnh báo `duration_p95` kích hoạt ở `{hits[0]['value']!r}` s"
+                    if alerted
+                    else "; không có cảnh báo `duration_p95`"
+                )
             )
         rows.append(cells)
     return table(
@@ -438,7 +581,9 @@ def simplerca_minio() -> str:
         rows,
         [
             "Cửa sổ 30 s nằm trọn trong đoạn; giá trị là `duration_p95` khác nhau của các cửa sổ "
-            "có lời gọi. Luật metric của SimpleRCA không cảnh báo chuỗi không có giá trị ở đoạn "
+            "có lời gọi. Cảnh báo ghi giá trị của cửa sổ phân tích đầu tiên vượt luật, ở thực thể "
+            "đầu tiên (theo thứ tự) của (owner, bảng, cột) vượt luật. Luật metric của SimpleRCA "
+            "không cảnh báo chuỗi không có giá trị ở đoạn "
             "tham chiếu hoặc ở cửa sổ phân tích (`rules.metric` của `configs/simplerca-v1.json`); "
             "script kiểm không có cảnh báo nào khi thiếu dữ liệu.",
             "Nguồn: `minio_edges` của `error-analysis/out/degradation-detector.json` (bảng "
@@ -625,9 +770,11 @@ BUILDERS = {
     "prefault-fp": prefault_fp,
     "dropm-detection": dropm_detection,
     "dropm-engine": dropm_engine,
+    "dropm-identity": dropm_identity,
     "manual-c6": manual_c6,
     "simplerca": simplerca_c4_c6,
     "simplerca-minio": simplerca_minio,
+    "simplerca-noise": simplerca_noise,
     "baro": baro_c4_c6,
     "validation-p": validation_p,
     "c2": c2,
