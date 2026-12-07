@@ -59,12 +59,12 @@ Plan v0.4 tuần 20 có "runtime/resource benchmark" (phần A) và RQ5 "trade-o
 
 ## Definition of Done
 
-- [ ] Luật đo và tiêu chí hai cột định tính được commit trước commit đầu tiên chứa số đo và trước khi task-03 merge.
-- [ ] 22 run × 3 lần lặp có số đo, hoặc lần thiếu được ghi lý do; bước kiểm 1 (index sha256) đạt và mọi lần được báo đạt bước kiểm 2 (trùng nội dung).
-- [ ] Có bảng thời gian E4 (`T_engine`, `T_base` từng incident, count/mean/median/min/max, đúng/sai tách riêng) và kích thước artifact (protocol mục 19.3).
-- [ ] Bảng theo bước và phương pháp có count, mean, median, min, max; raw values trong repo; tải máy trước mỗi lần đo được ghi.
-- [ ] Bảng trade-off RQ5 có đủ bốn cột; cột chất lượng khớp báo cáo task-03; báo cáo `final-test-runtime-report-v1.md` có các bảng trên và giới hạn (máy dùng chung, robust z và Isolation Forest không đo).
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
+- [x] Luật đo và tiêu chí hai cột định tính được commit trước commit đầu tiên chứa số đo (`ccebbaf`). Phần "trước khi task-03 merge" không đạt: sai lệch ghi ở mục "Cập nhật tiến độ".
+- [x] 22 run × 3 lần lặp có số đo, hoặc lần thiếu được ghi lý do; bước kiểm 1 (index sha256) đạt và mọi lần được báo đạt bước kiểm 2 (trùng nội dung).
+- [x] Có bảng thời gian E4 (`T_engine`, `T_base` từng incident, count/mean/median/min/max, đúng/sai tách riêng) và kích thước artifact (protocol mục 19.3).
+- [x] Bảng theo bước và phương pháp có count, mean, median, min, max; raw values trong repo; tải máy trước mỗi lần đo được ghi.
+- [x] Bảng trade-off RQ5 có đủ bốn cột; cột chất lượng khớp báo cáo task-03; báo cáo `final-test-runtime-report-v1.md` có các bảng trên và giới hạn (máy dùng chung, robust z và Isolation Forest không đo).
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -77,7 +77,9 @@ Plan v0.4 tuần 20 có "runtime/resource benchmark" (phần A) và RQ5 "trade-o
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — chốt luật đo và tiêu chí hai cột định tính (mục dưới), commit trước mọi số đo.
+- Cập nhật gần nhất: 07/12/2026 — đo xong (lần khởi động và 66 lần đo, 04:49Z–05:55Z, không lần nào bị bỏ; cả 67 lần đạt bước kiểm 2), tổng hợp và viết báo cáo [final-test-runtime-report-v1](../../../architecture/final-test-runtime-report-v1.md).
+- 07/12/2026 — chốt luật đo và tiêu chí hai cột định tính (mục dưới), commit trước mọi số đo.
+- Hai lần chạy đầu của `bench.sh` dừng giữa chừng vì lỗi của script (chép `timings.jsonl` không có; `sizes.py` với run khỏe không có `results/`); cả hai bị bỏ và cả đợt chạy lại từ đầu, giữ đúng một lần khởi động ([README runtime](../../../../../aiops-platform/training/evaluations/final-test-v1/runtime/README.md), mục "Sự cố").
 - Ghi chú/tồn đọng: **sai lệch so với card.** Card yêu cầu chốt tiêu chí hai cột định tính trước khi task-03 merge. Task-03 đã merge (PR #147) trước khi task này bắt đầu, và người viết luật đã đọc kết quả E2 khi viết task-03. Để không chọn tiêu chí theo kết quả, hai tiêu chí dưới chỉ dựa vào config đã freeze, đối số lệnh và các trường có trong output, không dùng Top-1/MRR hay đúng/sai của run nào.
 
 ### Luật đo (chốt 07/12/2026, trước lần đo đầu tiên)
@@ -127,3 +129,11 @@ Plan v0.4 tuần 20 có "runtime/resource benchmark" (phần A) và RQ5 "trade-o
   - `ranking[0].components` (điểm thành phần);
   - `operation_log` (nhật ký thao tác).
   Chỉ báo trường nào có, không chấm điểm.
+
+### Sửa mô tả của luật đo (07/12/2026, sau đợt đo)
+
+Đọc lại code tại `599f9a0` khi viết báo cáo cho thấy hai mô tả ở mục 5 sai. Ranh giới đo (lấy số nào từ đâu) và số đo không đổi; chỉ nhãn được sửa trong báo cáo:
+- `analyze` gọi từng lệnh trong cùng tiến trình (`_cli` của `pipeline/analyze.py`), nên `steps[].seconds` gồm I/O và import lần đầu của lệnh nhưng **không** gồm khởi động Python;
+- `T_base_seconds` của engine (dựng graph từ `spans.parquet`, đọc `edge_windows_z.parquet` trong `compute_components`) và của `base-manual-auto` (đọc metric, span, log trong `run_manual`) **có** đọc file input trong khoảng đo; BARO không (`matrix_seconds`, ghi một lần mỗi run trước vòng incident, mới là phần đọc `metrics.parquet`).
+
+Tiêu chí (b) modality được đọc từ code của từng lệnh thay vì chỉ từ đối số trong `pipeline-manifest.json`, vì đối số chỉ cho thư mục (`--telemetry`), không cho file nào được đọc.
