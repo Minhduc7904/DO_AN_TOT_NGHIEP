@@ -7,6 +7,7 @@ uv run --frozen --project ../../.. python -m pytest -p no:cacheprovider tests
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,12 +35,14 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (tmp_path / "pack/__pycache__/x.pyc").write_bytes(b"\0")
     (tmp_path / "doc.md").write_text("tài liệu", "utf-8")
     (tmp_path / "ref.md").write_text("tham chiếu", "utf-8")
+    (tmp_path / "tool.py").write_text("print('kiểm')", "utf-8")
     (tmp_path / "ledger.jsonl").write_text(
         "".join(json.dumps(line) + "\n" for line in LEDGER_LINES), "utf-8"
     )
     monkeypatch.setattr(fr, "DIRECTORIES", ("pack",))
     monkeypatch.setattr(fr, "FILES", ("doc.md",))
     monkeypatch.setattr(fr, "REFERENCES", ("ref.md",))
+    monkeypatch.setattr(fr, "TOOLS", ("tool.py",))
     monkeypatch.setattr(fr, "LEDGER", "ledger.jsonl")
     return tmp_path
 
@@ -52,8 +55,9 @@ def test_manifest_lists_pack_without_python_cache(repo: Path) -> None:
     manifest = _manifest(repo)
     assert sorted(manifest["files"]) == ["doc.md", "pack/a.json", "pack/sub/b.md"]
     assert list(manifest["references"]) == ["ref.md"]
+    assert list(manifest["tools"]) == ["tool.py"]
     assert manifest["ledger"]["lines"] == 2
-    assert manifest["frozen_code_commit"] == fr.FROZEN_CODE_COMMIT
+    assert manifest["ledger"]["run_ids"] == ["test-a"]
     assert fr.check_hashes(repo, manifest) == []
 
 
@@ -67,6 +71,23 @@ def test_modified_reference_fails(repo: Path) -> None:
     manifest = _manifest(repo)
     (repo / "ref.md").write_text("đã sửa", "utf-8")
     assert fr.check_hashes(repo, manifest) == ["lệch sha256: ref.md"]
+
+
+def test_modified_tool_fails(repo: Path) -> None:
+    """Script kiểm bảng bị sửa (ví dụ cho luôn thoát 0) cũng làm `check` lỗi."""
+    manifest = _manifest(repo)
+    (repo / "tool.py").write_text("raise SystemExit(0)", "utf-8")
+    assert fr.check_hashes(repo, manifest) == ["lệch sha256: tool.py"]
+
+
+def test_missing_directory_fails(repo: Path) -> None:
+    manifest = _manifest(repo)
+    for path in sorted((repo / "pack").rglob("*"), reverse=True):
+        path.unlink() if path.is_file() else path.rmdir()
+    (repo / "pack").rmdir()
+    errors = fr.check_hashes(repo, manifest)
+    assert "thiếu thư mục pack" in errors
+    assert "thiếu: pack/a.json" in errors
 
 
 def test_missing_file_fails(repo: Path) -> None:
@@ -89,6 +110,86 @@ def test_ledger_ignores_new_non_test_lines_but_not_edits(repo: Path) -> None:
     assert fr.check_hashes(repo, manifest) == []
     ledger.write_text(ledger.read_text("utf-8").replace("run.finished", "run.failed"), "utf-8")
     assert fr.check_hashes(repo, manifest) == ["lệch dòng ledger của run test: ledger.jsonl"]
+
+
+def test_ledger_deleted_line_or_new_test_run_fails(repo: Path) -> None:
+    manifest = _manifest(repo)
+    ledger = repo / "ledger.jsonl"
+    lines = ledger.read_text("utf-8").splitlines(keepends=True)
+    ledger.write_text("".join(lines[:-1]), "utf-8")
+    assert fr.check_hashes(repo, manifest) == ["lệch dòng ledger của run test: ledger.jsonl"]
+    ledger.write_text("".join(lines) + json.dumps({"run_id": "test-b"}) + "\n", "utf-8")
+    assert fr.check_hashes(repo, manifest) == ["run test trong ledger đổi: thêm ['test-b'], mất []"]
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+
+@pytest.fixture
+def git_repo(repo: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Repo dựng tay đã commit; manifest nằm ở `results/` (ngoài gói)."""
+    _git(repo, "init", "-q")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "gói")
+    (repo / "results").mkdir()
+    monkeypatch.setattr(fr, "REPO", repo)
+    monkeypatch.setattr(fr, "HERE", repo / "results")
+    return repo
+
+
+def test_build_refuses_dirty_or_uncommitted_pack(git_repo: Path) -> None:
+    (git_repo / "doc.md").write_text("sửa chưa commit", "utf-8")
+    with pytest.raises(fr.FreezeError, match="chưa commit"):
+        fr.build(git_repo, base="HEAD")
+    _git(git_repo, "checkout", "--", "doc.md")
+    (git_repo / "pack/new.json").write_text("{}", "utf-8")
+    with pytest.raises(fr.FreezeError, match="chưa commit"):
+        fr.build(git_repo, base="HEAD")
+
+
+def test_v2_flow_as_documented(git_repo: Path, tmp_path: Path) -> None:
+    """Đúng lệnh của README: build v1, đổi một file, build v2 kèm changelog, check chọn v2."""
+    assert fr.main(["build"]) == 0
+    v1 = git_repo / "results" / "final-results-v1.json"
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=git_repo, capture_output=True, text=True
+    ).stdout.strip()
+    assert json.loads(v1.read_text("utf-8"))["source_commit"] == head
+    assert fr.main(["check", "--hashes-only"]) == 0
+    (git_repo / "doc.md").write_text("tài liệu sửa câu chữ", "utf-8")
+    _git(git_repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "sửa")
+    assert fr.main(["check", "--hashes-only"]) == 1
+    changelog = tmp_path / "thay-doi.json"
+    entry = {
+        "file": "doc.md",
+        "reason": "sửa câu chữ",
+        "numbers_changed": False,
+        "previous_version": "final-results-v1",
+    }
+    changelog.write_text(json.dumps([entry]), "utf-8")
+    command = ["build", "--version", "final-results-v2", "--changelog", str(changelog)]
+    assert fr.main(command) == 0
+    assert fr.latest_manifest(git_repo / "results").name == "final-results-v2.json"
+    assert fr.main(["check", "--hashes-only"]) == 0
+    assert fr.main(["check", "--hashes-only", "--manifest", str(v1)]) == 1
+
+
+@pytest.mark.parametrize(
+    "changelog",
+    [[], [{"file": "doc.md"}], {"file": "doc.md"}],
+)
+def test_v2_changelog_must_be_complete(changelog: object) -> None:
+    with pytest.raises(fr.FreezeError, match="changelog"):
+        fr.validate_changelog("final-results-v2", changelog)
+
+
+def test_build_refuses_empty_base_and_wrong_file_name(git_repo: Path) -> None:
+    assert fr.main(["build", "--base", ""]) == 1
+    other = git_repo / "results" / "khac.json"
+    assert fr.main(["build", "--manifest", str(other)]) == 1
+    assert not other.exists()
+    assert not (git_repo / "results" / "final-results-v1.json").exists()
 
 
 def test_build_refuses_to_overwrite_existing_version(tmp_path: Path) -> None:

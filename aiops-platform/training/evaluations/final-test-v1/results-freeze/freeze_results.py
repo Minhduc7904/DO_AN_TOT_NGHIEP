@@ -1,8 +1,8 @@
 """Đóng băng gói kết quả final test v1 (task-05 tuần 21). Chỉ dùng thư viện chuẩn.
 
-    python3 freeze_results.py build                 # ghi final-results-v1.json (không ghi đè)
-    python3 freeze_results.py check                 # sha256 + lệnh kiểm bảng của tài liệu
+    python3 freeze_results.py check                 # phiên bản mới nhất: sha256 + kiểm bảng
     python3 freeze_results.py check --hashes-only   # chỉ sha256 (không cần thư mục làm việc)
+    python3 freeze_results.py build --version final-results-v2 --changelog thay-doi.json
 
 `check` thoát 0 khi mọi file của gói và mọi tài liệu tham chiếu khớp sha256 của manifest, thư mục
 của gói không có file thừa hay thiếu, các dòng ledger của campaign test không đổi, và các lệnh
@@ -79,10 +79,38 @@ REFERENCES = (
     f"{ARCH}/workload-realism-criteria-v2.md",
     "aiops-platform/training/evaluations/e3-pilot-dryrun-v1/README.md",
 )
-#: Ledger dùng chung còn được ghi thêm sau này; chỉ băm các dòng của run test.
+#: Script của lệnh kiểm bảng (ngoài gói, viết sau `599f9a0`): băm để một script bị sửa cho
+#: "luôn đạt" cũng làm `check` lỗi.
+TOOLS = (
+    f"{FT}/report/render.py",
+    *(
+        f"{FT}/report/ftreport/{name}.py"
+        for name in (
+            "__init__",
+            "build",
+            "figures",
+            "fmt",
+            "load",
+            "model",
+            "svg",
+            "tables_e1",
+            "tables_e3e5",
+            "tables_rca",
+            "tables_realism",
+        )
+    ),
+    f"{FT}/runtime/summarize.py",
+    f"{FT}/case-study-c6/collect.py",
+    f"{FT}/error-analysis/c3_tables.py",
+    f"{FT}/error-analysis/c246_tables.py",
+)
+#: Ledger dùng chung còn được ghi thêm sau này; chỉ băm các dòng của run test. Lọc theo tiền tố
+#: `run_id` vì dòng `run.finished` không có trường `split`.
 LEDGER = "aiops-platform/experiments/ledger.jsonl"
 LEDGER_SELECTOR = "run_id bắt đầu bằng test-"
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
+#: Khóa bắt buộc của mỗi mục changelog (từ v2).
+CHANGELOG_KEYS = {"file", "reason", "numbers_changed", "previous_version"}
 
 
 class FreezeError(Exception):
@@ -114,16 +142,24 @@ def pack_files(repo: Path) -> list[str]:
     return sorted(files)
 
 
-def ledger_digest(repo: Path) -> dict[str, Any]:
+def ledger_digest(repo: Path, path: str | None = None) -> dict[str, Any]:
+    path = path or LEDGER
     lines = [
         line
-        for line in (repo / LEDGER).read_text("utf-8").splitlines()
+        for line in (repo / path).read_text("utf-8").splitlines()
         if line.strip() and str(json.loads(line).get("run_id", "")).startswith("test-")
     ]
     if not lines:
-        raise FreezeError(f"{LEDGER}: không có dòng nào của run test")
+        raise FreezeError(f"{path}: không có dòng nào của run test")
     digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
-    return {"path": LEDGER, "selector": LEDGER_SELECTOR, "lines": len(lines), "sha256": digest}
+    runs = sorted({json.loads(line)["run_id"] for line in lines})
+    return {
+        "path": path,
+        "selector": LEDGER_SELECTOR,
+        "lines": len(lines),
+        "run_ids": runs,
+        "sha256": digest,
+    }
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -151,11 +187,16 @@ def build(
     changelog: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     files = pack_files(repo)
-    missing = [rel for rel in [*files, *REFERENCES] if not (repo / rel).is_file()]
+    missing = [rel for rel in [*files, *REFERENCES, *TOOLS] if not (repo / rel).is_file()]
     if missing:
         raise FreezeError(f"thiếu file: {missing}")
-    source = clean_against(repo, base, [*files, *REFERENCES]) if base else None
-    main = _git(repo, "rev-parse", "origin/main") if base else None
+    source = clean_against(repo, base, [*files, *REFERENCES, *TOOLS]) if base else None
+    main = None
+    if base:
+        try:
+            main = _git(repo, "rev-parse", "--verify", "origin/main")
+        except subprocess.CalledProcessError:
+            main = None
     return {
         "schema": SCHEMA,
         "version": version,
@@ -170,6 +211,7 @@ def build(
         "directories": list(DIRECTORIES),
         "files": {rel: sha256(repo / rel) for rel in files},
         "references": {rel: sha256(repo / rel) for rel in REFERENCES},
+        "tools": {rel: sha256(repo / rel) for rel in TOOLS},
         "ledger": ledger_digest(repo),
         "external": {
             "predictions": f"{FT}/pipeline/predictions-sha256.json",
@@ -181,7 +223,7 @@ def build(
 
 def check_hashes(repo: Path, manifest: dict[str, Any]) -> list[str]:
     errors = []
-    for group in ("files", "references"):
+    for group in ("files", "references", "tools"):
         for rel, digest in manifest[group].items():
             path = repo / rel
             if not path.is_file():
@@ -196,14 +238,45 @@ def check_hashes(repo: Path, manifest: dict[str, Any]) -> list[str]:
             errors.append(str(error))
             continue
         errors += [f"file thừa trong gói: {rel}" for rel in present if rel not in listed]
+    recorded = manifest["ledger"]
     try:
-        ledger = ledger_digest(repo)
+        ledger = ledger_digest(repo, recorded["path"])
     except FreezeError as error:
         errors.append(str(error))
     else:
-        if ledger != manifest["ledger"]:
-            errors.append(f"lệch dòng ledger của run test: {LEDGER}")
+        added = sorted(set(ledger["run_ids"]) - set(recorded["run_ids"]))
+        removed = sorted(set(recorded["run_ids"]) - set(ledger["run_ids"]))
+        if added or removed:
+            errors.append(f"run test trong ledger đổi: thêm {added}, mất {removed}")
+        elif (ledger["lines"], ledger["sha256"]) != (recorded["lines"], recorded["sha256"]):
+            errors.append(f"lệch dòng ledger của run test: {recorded['path']}")
     return errors
+
+
+def latest_manifest(directory: Path | None = None) -> Path:
+    """Manifest có số phiên bản lớn nhất (`final-results-v<n>.json`)."""
+    directory = directory or HERE
+    found = {}
+    for path in directory.glob("final-results-v*.json"):
+        number = path.stem.removeprefix("final-results-v")
+        if number.isdigit():
+            found[int(number)] = path
+    if not found:
+        raise FreezeError(f"không có manifest final-results-v*.json trong {directory}")
+    return found[max(found)]
+
+
+def validate_changelog(version: str, changelog: Any) -> list[dict[str, Any]]:
+    if version == VERSION:
+        if changelog:
+            raise FreezeError(f"{VERSION} không có changelog")
+        return []
+    if not isinstance(changelog, list) or not changelog:
+        raise FreezeError("phiên bản sau v1 cần changelog là danh sách không rỗng")
+    for entry in changelog:
+        if not isinstance(entry, dict) or CHANGELOG_KEYS - set(entry):
+            raise FreezeError(f"mỗi mục changelog cần đủ khóa {sorted(CHANGELOG_KEYS)}")
+    return changelog
 
 
 def document_commands(work: Path) -> list[tuple[str, list[str], Path]]:
@@ -269,7 +342,11 @@ def check_documents(work: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=("build", "check"))
-    parser.add_argument("--manifest", type=Path, default=HERE / f"{VERSION}.json")
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        help="check: mặc định manifest mới nhất; build: mặc định <phiên bản>.json cùng thư mục",
+    )
     parser.add_argument("--version", default=VERSION, help="build: phiên bản manifest")
     parser.add_argument(
         "--base", default="HEAD", help="build: commit chứa đúng nội dung gói (đã commit, sạch)"
@@ -282,18 +359,25 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
-            if args.manifest.exists():
-                raise FreezeError(f"{args.manifest.name} đã có; không ghi đè phiên bản cũ")
-            if args.version != VERSION and args.changelog is None:
-                raise FreezeError("phiên bản sau v1 cần --changelog")
+            target = args.manifest or HERE / f"{args.version}.json"
+            args.manifest = target
+            if target.name != f"{args.version}.json":
+                raise FreezeError(f"tên file manifest phải là {args.version}.json")
+            if not args.version.removeprefix("final-results-v").isdigit():
+                raise FreezeError("phiên bản phải có dạng final-results-v<số>")
+            if target.exists():
+                raise FreezeError(f"{target.name} đã có; không ghi đè phiên bản cũ")
+            if not args.base:
+                raise FreezeError("--base không được rỗng: gói phải trùng một commit sạch")
             changelog = json.loads(args.changelog.read_text("utf-8")) if args.changelog else None
+            changelog = validate_changelog(args.version, changelog)
             manifest = build(REPO, args.base, args.version, changelog)
             args.manifest.write_text(
                 json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
             )
             print(json.dumps({"written": args.manifest.name, "files": len(manifest["files"])}))
             return 0
-        manifest = json.loads(args.manifest.read_text("utf-8"))
+        manifest = json.loads((args.manifest or latest_manifest()).read_text("utf-8"))
         errors = check_hashes(REPO, manifest)
         if not args.hashes_only:
             errors += check_documents(args.work)
@@ -306,6 +390,7 @@ def main(argv: list[str] | None = None) -> int:
                 "manifest": manifest["version"],
                 "files": len(manifest["files"]),
                 "references": len(manifest["references"]),
+                "tools": len(manifest["tools"]),
                 "documents_checked": not args.hashes_only,
                 "errors": errors,
             },
