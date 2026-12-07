@@ -1,7 +1,7 @@
-"""Test của `freeze_results.py` (task-05 tuần 21). Chỉ cần pytest.
+"""Test của `freeze_results.py` (task-05 tuần 21). Chạy bằng môi trường của project (cần pytest).
 
 cd aiops-platform/training/evaluations/final-test-v1/results-freeze
-python3 -m pytest -p no:cacheprovider tests
+uv run --frozen --project ../../.. python -m pytest -p no:cacheprovider tests
 """
 
 from __future__ import annotations

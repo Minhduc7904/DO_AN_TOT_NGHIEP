@@ -44,7 +44,7 @@ Từ thư mục này, chỉ cần Python 3.12 (thư viện chuẩn):
 ```bash
 python3 freeze_results.py check                 # sha256 + lệnh kiểm bảng; cần ~/DATN/final-analysis-v1/work
 python3 freeze_results.py check --hashes-only   # chỉ sha256, chạy được mọi checkout
-python3 -m pytest -p no:cacheprovider tests     # test của script (cần pytest)
+uv run --frozen --project ../../.. python -m pytest -p no:cacheprovider tests   # test của script
 ```
 
 `check` thoát khác 0 khi:
