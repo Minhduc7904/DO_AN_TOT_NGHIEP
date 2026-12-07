@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_freeze-final-results` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -79,5 +79,5 @@ Plan v0.4 tuần 21 kết thúc bằng "đóng băng kết quả", và tuần 22
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — lập card.
+- Cập nhật gần nhất: 07/12/2026 — bắt đầu thực hiện trên nhánh `feat/week-21/task-05-freeze-final-results`.
 - Ghi chú/tồn đọng: Chưa có.
