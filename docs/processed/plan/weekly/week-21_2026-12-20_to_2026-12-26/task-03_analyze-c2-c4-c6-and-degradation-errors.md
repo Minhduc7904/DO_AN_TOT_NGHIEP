@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_analyze-c2-c4-c6-and-degradation-errors` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -80,5 +80,5 @@ Không sửa tài liệu đã freeze (validation report, bản đăng ký). Phá
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — lập card.
+- Cập nhật gần nhất: 07/12/2026 — bắt đầu thực hiện trên nhánh `docs/week-21/task-03-analyze-c2-c4-c6-and-degradation-errors`.
 - Ghi chú/tồn đọng: Chưa có.
