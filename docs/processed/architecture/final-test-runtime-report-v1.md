@@ -264,7 +264,7 @@ RQ5 (plan v0.4): trade-off giữa chất lượng, runtime, độ phức tạp v
   Cột này chỉ đếm trường có mặt, không đánh giá evidence có đúng hay hữu ích không.
 - **Tóm lại**, ở dạng mô tả:
   - so với `base-manual-auto`, engine có bước RCA dài hơn (trung vị 1,29 s so với 0,35 s mỗi run có incident, cùng ranh giới) và đọc thêm điểm bất thường, z-score và graph; output của engine có thêm `mechanism`, điểm thành phần và đường lan truyền;
-  - chất lượng end-to-end của engine bằng `base-manual-auto` trên 16 run test;
+  - về chất lượng end-to-end, engine và `base-manual-auto` cùng đúng 16/16 run test, không có cặp bất đồng; theo bản đăng ký mục 2.2, đây là "không đủ bằng chứng để kết luận khác biệt", không phải "bằng";
   - trên các baseline còn lại, chênh lệch Top-1 xem kết luận E2 ở báo cáo RCA.
 
 ## 7. Giới hạn

@@ -7,7 +7,7 @@
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 20](../../plan-v0.4-24-weeks.md#tuần-20--đánh-giá-rq1rq6-ablation-và-robustness) |
 | Mục tiêu tuần | Đọc evaluation artifact E1–E5 đã sinh ở tuần 19 (`aiops-platform/training/evaluations/final-test-v1/`) và viết kết quả theo đúng luật của [bản đăng ký trước](../../../architecture/final-test-preregistration-v1.md): bảng và hình sinh bằng script từ artifact; báo cáo phát hiện (E1) và độ thực workload của run test; bảng chính RCA (E2), chi phí chẩn đoán (E4), độ ổn định giữa các lần lặp; robustness (E3) và ablation (E5) trả lời RQ1–RQ4; benchmark runtime/tài nguyên trên máy rảnh và trade-off của RQ5; case study C6 (E8) |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 04/12/2026 (PR #144), sau khi tuần 19 xong phần task (task PR #135–#139, #141, #142; explanations-v2 PR #140; kết thúc tuần PR #143) |
+| Trạng thái tuần | Hoàn thành phần task (07/12/2026) — bảng task lập ngày 04/12/2026 (PR #144, `ef19813`), sau khi tuần 19 xong phần task; task-01 hoàn thành (PR #145, `994fd9e`); task-02 hoàn thành (PR #146, `dae6438`); task-03 hoàn thành (PR #147, `bcdc416`); task-04 hoàn thành (PR #148, `b9fd70b`); task-05 hoàn thành (PR #149, `8987035`); task-06 hoàn thành (PR #150, `4e1f799`); bảng task tuần 21 đã lập (PR #151, `15f5a15`); Gate R điều kiện 5 vẫn mở |
 
 > Tuần canonical là 13/12/2026–19/12/2026. Bảng được lập ngày 04/12/2026; task có thể bắt đầu sớm vì mọi đầu vào đã có trên `main`. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -22,7 +22,7 @@
 | [task-03_report-rca-main-table-and-diagnosis-cost](task-03_report-rca-main-table-and-diagnosis-cost.md) | Báo cáo E2 (họ `e2-main`, phần mô tả, mốc random và xếp hạng hằng, theo case), E4 (số artifact của `base-manual-auto` so với evidence của engine) và độ ổn định giữa lần lặp 2–5 | Bách | Không có | Cao | Hoàn thành |
 | [task-04_report-robustness-and-ablation](task-04_report-robustness-and-ablation.md) | Báo cáo E3 (họ `e3-engine-vs-manual`, delta 6 điều kiện suy giảm cho 4 phương pháp) và E5 (họ `e5-ablation`); chạy `compare-rca` đã freeze cho 4 điều kiện E3 mà thủ tục bỏ sót; trả lời RQ1–RQ4 theo ánh xạ của overview | Bách | Không có | Cao | Hoàn thành |
 | [task-05_benchmark-runtime-and-resources](task-05_benchmark-runtime-and-resources.md) | Đo lại thời gian và tài nguyên của pipeline phân tích trên 22 run test khi máy rảnh, kiểm output trùng prediction đã freeze; bảng trade-off RQ5 (chất lượng, runtime, độ phức tạp, khả năng giải thích) | Bách | Không có | Cao | Hoàn thành |
-| [task-06_write-c6-case-study](task-06_write-c6-case-study.md) | Case study C6 (E8) trên run chọn trước `test-c6-normal-mixed-r2`: chuỗi evidence của engine cạnh đường truy vết và số artifact của `base-manual-auto` | Bách | Không có | Cao | Chờ review |
+| [task-06_write-c6-case-study](task-06_write-c6-case-study.md) | Case study C6 (E8) trên run chọn trước `test-c6-normal-mixed-r2`: chuỗi evidence của engine cạnh đường truy vết và số artifact của `base-manual-auto` | Bách | Không có | Cao | Hoàn thành |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
@@ -82,12 +82,17 @@
 
 ## Tiêu chí kết thúc tuần
 
-- [ ] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
-- [ ] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
-- [ ] Có bảng kết quả chính và hình cho E1–E5, sinh từ artifact `final-test-v1/` bằng script, bảng trong báo cáo khớp output script.
-- [ ] Mỗi giả thuyết E2, E3, E5 báo đúng họ Holm, phép kiểm và câu chữ của bản đăng ký mục 6; E1, E4 chỉ mô tả; phân tích khám phá có nhãn riêng.
-- [ ] RQ1–RQ6 mỗi câu có câu trả lời dẫn tới bảng hoặc hình (kể cả câu trả lời "không đủ bằng chứng").
-- [ ] Benchmark runtime/tài nguyên đo trên máy rảnh, output trùng prediction đã freeze; case study C6 (E8) có.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên `main` sau mọi PR của tuần.
-- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có thì chuyển tuần sau.
-- [ ] Tồn đọng và việc chuyển sang tuần 21 (error analysis, findings, limitations, Gate M5) đã được ghi rõ.
+- [x] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
+- [x] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
+- [x] Có bảng kết quả chính và hình cho E1–E5, sinh từ artifact `final-test-v1/` bằng script, bảng trong báo cáo khớp output script. Renderer task-01 (`final-test-v1/report/`, 68 test chạy tay); `render.py check` thoát 0 trên báo cáo [phát hiện](../../../architecture/final-test-detection-report-v1.md), [RCA](../../../architecture/final-test-rca-report-v1.md), [robustness và ablation](../../../architecture/final-test-robustness-ablation-report-v1.md); `summarize.py --check` thoát 0 trên [báo cáo runtime](../../../architecture/final-test-runtime-report-v1.md) (kiểm lại ngày 07/12/2026 trên nhánh kết thúc tuần).
+- [x] Mỗi giả thuyết E2, E3, E5 báo đúng họ Holm, phép kiểm và câu chữ của bản đăng ký mục 6; E1, E4 chỉ mô tả; phân tích khám phá có nhãn riêng. E2 họ `e2-main` (đạt với SimpleRCA và BARO, không đủ bằng chứng với ngưỡng tĩnh và Max anomaly); E3 họ `e3-engine-vs-manual` và E5 họ `e5-ablation`: không đủ bằng chứng để kết luận khác biệt; E3 bốn điều kiện còn lại chạy bù `compare-rca`, ghi là sai lệch so với thủ tục.
+- [x] RQ1–RQ6 mỗi câu có câu trả lời dẫn tới bảng hoặc hình (kể cả câu trả lời "không đủ bằng chứng"): RQ1–RQ4 ở báo cáo robustness và ablation mục 5; RQ5 ở báo cáo runtime mục 6; RQ6 ở báo cáo phát hiện mục 6 và báo cáo RCA mục 7 (kèm độ ổn định giữa lần lặp ở mục 3 của hai báo cáo).
+- [x] Benchmark runtime/tài nguyên đo trên máy rảnh, output trùng prediction đã freeze; case study C6 (E8) có. Benchmark 66 lần đo cộng 1 lần khởi động, cả 67 lần đạt bước kiểm 2 (task-05); [case study C6](../../../architecture/final-test-case-study-c6-v1.md) trên đúng slot chọn trước, `collect.py --verify` 0 lỗi (task-06).
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên `main` sau mọi PR của tuần (kiểm trên `15f5a15` cộng commit card của nhánh kết thúc tuần, 07/12/2026).
+- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có, chuyển tuần 21.
+- [x] Tồn đọng và việc chuyển sang tuần 21 (error analysis, findings, limitations, Gate M5) đã được ghi rõ; bảng task tuần 21 lập ở PR #151:
+  - **Error analysis theo case** (các báo cáo tuần 20 để lại): C3 (kiểm luật quy về chủ sở hữu có phải là thứ đưa `ai` lên đầu trên test không; `e5-no-graph`, `e5-evidence-m` làm trượt cả 4 run, khác validation; các lần trượt khi bớt trace; độ trễ phát hiện 149–454 s; SimpleRCA, BARO); `test-c4-normal-mixed-r2` không có incident ở `keep10`, `drop-t`, `drop-l`; `rq4-drop-m` (detector 5/16, engine trượt 2 run C6); `base-manual-auto` trượt `test-c6-healthy-spike-r5` ở `drop-t`; SimpleRCA và BARO ở C4, C6. Task-02, task-03 tuần 21.
+  - **Phát hiện từ case study C6** (dựng lại từ code, chưa phát lại): mũi tên auth `identity → gateway` (dung sai 90 s) cũng có ở run validation, nên nhận định "P = 1 ở validation mong manh vì đúng biên 15 s" (rca-engine-validation-report-v1 mục 4.1, bản đăng ký mục 7 điểm 2) không đứng vững về phần biên. Không sửa tài liệu đã freeze; task-03 tuần 21 kiểm bằng phát lại.
+  - **Findings, limitations hợp nhất, Gate M5 và đóng băng gói kết quả:** task-04, task-05 tuần 21.
+  - **Thời gian máy:** benchmark task-05 đo trên máy có ứng dụng cá nhân mở và swap gần đầy; toàn lệnh lệch trung vị 1,5 % giữa 3 lần lặp, nhưng không có lần đo đối chứng khi swap trống. Ghi ở giới hạn, không đo lại.
+  - Mang tiếp từ tuần 15–19: cơ chế Tempo nhận lát cuối với `start` = `end`; campaign sau chạy kèm `sample-docker-stats.mjs`; export chờ tới `time_end` + 10 s; bộ ngưỡng tĩnh `loose` biên hẹp ở C2/C4; chạy thử trên Windows; Gate R điều kiện 5; ảnh hưởng của ngày log trùng dữ liệu phát triển chưa đo.

@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_write-c6-case-study` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -59,13 +59,13 @@ Plan v0.4 tuần 20 bàn giao "case study C6 (E8)"; [bản đăng ký](../../../
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#150](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/150).
-- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 2 must-fix (bảng cửa sổ lọc khác engine; so sánh với validation không công bằng), 5 should-fix, 7 nit, đã sửa (`ebc0356`). Vòng 2: 1 must-fix mới về `trace_id`/`span_id` của evidence metric, đã sửa đúng câu đề xuất (`2ff2651`). Chờ Bách duyệt.
+- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 2 must-fix (bảng cửa sổ lọc khác engine; so sánh với validation không công bằng), 5 should-fix, 7 nit, đã sửa (`ebc0356`). Vòng 2: 1 must-fix mới về `trace_id`/`span_id` của evidence metric, đã sửa đúng câu đề xuất (`2ff2651`). Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #150 được merge ngày 07/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #150") bằng merge commit `4e1f799`; card chuyển `Hoàn thành` ở PR kết thúc tuần 20.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — viết case study [final-test-case-study-c6-v1](../../../architecture/final-test-case-study-c6-v1.md) trên đúng slot chọn trước `test-c6-normal-mixed-r2` (run `test-c6-normal-mixed-s3001-20261202t220113z`); dữ liệu và script ở `aiops-platform/training/evaluations/final-test-v1/case-study-c6/`; `collect.py --verify` 0 lỗi; `freeze.mjs check --allow-test-runs` không lỗi.
+- Cập nhật gần nhất: 07/12/2026 — đã merge PR #150 (merge commit `4e1f79956862eb52906b3eec8b1b7d53b263017c`). Trước đó cùng ngày — viết case study [final-test-case-study-c6-v1](../../../architecture/final-test-case-study-c6-v1.md) trên đúng slot chọn trước `test-c6-normal-mixed-r2` (run `test-c6-normal-mixed-s3001-20261202t220113z`); dữ liệu và script ở `aiops-platform/training/evaluations/final-test-v1/case-study-c6/`; `collect.py --verify` 0 lỗi; `freeze.mjs check --allow-test-runs` không lỗi.
 - 04/12/2026 — lập card.
 - Ghi chú/tồn đọng: **sai lệch nhỏ so với card** (ghi ở báo cáo mục 9 và README thư mục):
   - `predictions-sha256.json` chỉ băm thư mục `results/` (prediction), nên `ground-truth.json` được kiểm với `lineage.run_ground_truth_ref` của `rca/rq4-full/detection.json`, và `anomalies-fused.parquet` với `model.inputs.anomalies_sha256` của `rca/rq4-full/rca-engine.json`. Cả hai đều là sha256 đã commit, độc lập với bản chép.

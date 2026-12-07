@@ -204,7 +204,7 @@ Tuần 1 bắt đầu ngày 02/08/2026. Bảng dưới ghép **số tuần trong
 | 23 | 03/01 – 09/01 | Bàn giao cuối | **M6** |
 | 24 | 10/01 – 16/01 | Dự phòng | |
 
-**Vị trí hiện tại (cập nhật 04/12/2026):** theo lịch đang là tuần 18; công việc đã **đuổi kịp và vượt**: tuần 19 của plan đã xong phần task ngày 04/12 (niêm phong, campaign test 22/22 slot, chạy thủ tục chấm và soát; file [`19`](19-week-19-test-campaign-and-analysis.md)). Tiếp theo là tuần 20: đọc kết quả E1–E5 và viết bảng. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt.
+**Vị trí hiện tại (cập nhật 07/12/2026):** theo lịch đang là tuần 19; công việc đã **vượt lịch**: tuần 20 của plan đã xong phần task ngày 07/12 (đọc kết quả thi thật E1–E5, E8, đo thời gian chạy; file [`20`](20-week-20-final-test-results.md)). Tiếp theo là tuần 21 (bảng task PR #151): phân tích lỗi theo case, findings và limitations, Gate M5, đóng băng gói kết quả. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt.
 
 *Đoạn viết ngày 17/11/2026, giữ để hiểu bối cảnh:* theo lịch lúc đó là **tuần 16**, công việc vừa xong phần **tuần 13 của plan** (PR chưa merge) và Gate R còn điều kiện 5. Việc đang chậm khoảng 3–4 tuần: còn 8 tuần lịch (tuần 17–24) cho khối lượng tuần 13–23 của plan. Nhóm giữ mốc 24 tuần và **làm bù**. Nếu không kịp, plan v0.4 mục 9 có "phương án nén lịch", cắt theo thứ tự và dừng ngay khi đủ:
 
@@ -220,6 +220,8 @@ Tuần 1 bắt đầu ngày 02/08/2026. Bảng dưới ghép **số tuần trong
 ## 7. Trả lời góp ý giữa kỳ: ý chính
 
 Phần này tóm tắt lập luận theo ADR-007, chi tiết ở [`08-ai-rca-design.md`](08-ai-rca-design.md) mục 7 và [`09-cases-and-workload.md`](09-cases-and-workload.md) mục 4.
+
+> **Cập nhật 07/12/2026 (kết quả thi thật, file [`20`](20-week-20-final-test-results.md)):** lập luận dưới là lập luận **trước khi có kết quả**. Trên tập test: E1 không phân biệt được detector học máy với ngưỡng tĩnh (cả hai 16/16, 0 báo động giả trên run khỏe); E3 không đạt (b = 1, c = 0, không đủ bằng chứng để kết luận khác biệt); E4 chỉ mô tả; E2 đạt so với SimpleRCA và BARO. Khi trả lời góp ý này phải dùng kết quả đó.
 
 **Góp ý 1, "AI giúp gì khi thủ công vẫn tìm ra":** nhóm **không** lập luận "người không tìm ra", vì ở nhiều case span lỗi của nguyên nhân nằm ngay trong trace. Nhóm cũng **không hứa "AI thắng mọi case"**: nghiên cứu cho thấy baseline đơn giản thường ngang hoặc hơn phương pháp phức tạp (Pham et al. 2024, `[L-Pham2024ASE]`, https://arxiv.org/abs/2408.13729; Fang et al. 2025, `[L-Fang2025]`, https://arxiv.org/abs/2510.04711). Lập luận trung tâm: khi quan sát đầy đủ và tải đơn giản thì người hoặc luật đơn giản đã đủ tìm ra (nhóm báo cáo trung thực điều này); RCA engine tạo giá trị ở bốn chỗ, mỗi chỗ có một bằng chứng đo được:
 
@@ -246,6 +248,7 @@ Kèm theo: bảng chính so với **baseline mạnh đã công bố** SimpleRCA 
 - Gate R đạt 5/6, còn điều kiện 5 (Bách tự dựng stack và giải thích W1–W7), làm sau theo ngoại lệ đã ghi.
 - (17/11) Theo lịch đang tuần 16 nhưng công việc mới xong tuần 13 của plan: phải làm bù, có phương án nén lịch (plan v0.4 mục 9).
 - **(Cập nhật 04/12)** Đã làm xong tuần 14 → tuần 19 của plan; Gate M3, Gate M4 đạt; niêm phong và đăng ký trước ngày 02/12 (`599f9a0`); campaign test 22/22 slot và thủ tục chấm đã chạy, kết quả E1–E5 chưa đọc (file [`19`](19-week-19-test-campaign-and-analysis.md)). Không nén lịch; E7 không áp dụng. Xem [`18`](18-progress-summary-to-week-19.md).
+- **(Cập nhật 07/12)** Tuần 20 đã đọc kết quả thi thật: E2 đạt so với SimpleRCA và BARO, không đủ bằng chứng so với ngưỡng tĩnh và Max anomaly; E3, E5 không đạt; E1, E4 mô tả; case study C6 đã viết (file [`20`](20-week-20-final-test-results.md)). Tuần 21: phân tích lỗi, findings, Gate M5.
 
 ## Câu hỏi tự kiểm tra
 
@@ -256,7 +259,7 @@ Kèm theo: bảng chính so với **baseline mạnh đã công bố** SimpleRCA 
    <details><summary>Đáp án</summary>Engine đưa ra xếp hạng nghi phạm kèm bằng chứng để người vận hành quyết định, không phải tự kết luận thay người. ADR-006 dùng chữ này để thay cách nói "AI là bên truy vết chính" của ADR-002.</details>
 
 3. Nhóm trả lời góp ý "thủ công vẫn tìm ra" bằng lập luận nào, và tránh lập luận nào?
-   <details><summary>Đáp án</summary>Khi quan sát đầy đủ và tải đơn giản thì người hoặc luật đơn giản đã đủ tìm ra (báo cáo trung thực); engine có giá trị ở phát hiện trong nhiễu của tải thật (E1), giữ độ chính xác khi quan sát bị thiếu (E3), giảm công sức chẩn đoán (E4) và chạy tự động, ổn định; so với cả baseline đã công bố SimpleRCA, BARO (E2). Tránh lập luận "người không tìm ra" (ở nhiều case nguyên nhân hiện ngay trong trace) và tránh hứa "AI thắng mọi case" (nghiên cứu cho thấy baseline đơn giản thường ngang SOTA).</details>
+   <details><summary>Đáp án</summary>Khi quan sát đầy đủ và tải đơn giản thì người hoặc luật đơn giản đã đủ tìm ra (báo cáo trung thực); engine có giá trị ở phát hiện trong nhiễu của tải thật (E1), giữ độ chính xác khi quan sát bị thiếu (E3), giảm công sức chẩn đoán (E4) và chạy tự động, ổn định; so với cả baseline đã công bố SimpleRCA, BARO (E2). Tránh lập luận "người không tìm ra" (ở nhiều case nguyên nhân hiện ngay trong trace) và tránh hứa "AI thắng mọi case" (nghiên cứu cho thấy baseline đơn giản thường ngang SOTA). Kết quả test (file 20): E3 và E1 không cho bằng chứng như kỳ vọng; E2 đạt so với SimpleRCA, BARO.</details>
 
 4. Gate R là gì, vì sao gọi là "cổng cứng", và vì sao tuần 13 vẫn bắt đầu khi Gate R mới đạt 5/6?
    <details><summary>Đáp án</summary>Là mốc cuối tuần 12 của plan, xác nhận testbed v2 ổn định và đóng băng (6 điều kiện). "Cổng cứng" nghĩa là chưa đạt thì không bắt đầu việc của tuần 13 trở đi. Tuần 13 bắt đầu theo ngoại lệ Bách xác nhận: điều kiện 5 còn thiếu chỉ kiểm chứng hiểu biết của người làm, không đổi testbed; điều kiện này vẫn phải xong trước khi đóng tuần 13.</details>
