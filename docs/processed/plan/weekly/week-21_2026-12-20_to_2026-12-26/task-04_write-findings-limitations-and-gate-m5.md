@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_write-findings-limitations-and-gate-m5` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -85,5 +85,5 @@ Kết quả final test v1 hiện nằm ở 5 báo cáo tuần 20 và 2 báo cáo
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — lập card.
+- Cập nhật gần nhất: 07/12/2026 — bắt đầu thực hiện trên nhánh `docs/week-21/task-04-write-findings-limitations-and-gate-m5`.
 - Ghi chú/tồn đọng: Chưa có.
