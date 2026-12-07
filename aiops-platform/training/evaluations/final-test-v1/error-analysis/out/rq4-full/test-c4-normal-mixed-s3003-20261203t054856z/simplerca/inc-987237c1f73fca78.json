@@ -1,0 +1,340 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c4-normal-mixed-s3003-20261203t054856z",
+ "slot_id": "test-c4-normal-mixed-r4",
+ "target": "rq4-full",
+ "method": "simplerca",
+ "variant": "simplerca",
+ "incident_id": "inc-987237c1f73fca78",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/simplerca/test-c4-normal-mixed-s3003-20261203t054856z/inc-987237c1f73fca78.json",
+   "sha256": "dc744acddacc0ecfc866b94845855bc3eb43f99cbf0268be7bdfe4b876b2ae6b",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "simplerca",
+   "--incidents",
+   "<work>/pipeline/test-c4-normal-mixed-s3003-20261203t054856z/rq4-full/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c4-normal-mixed-s3003-20261203t054856z/rq4-full/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "simplerca",
+   "--features",
+   "<work>/pipeline/test-c4-normal-mixed-s3003-20261203t054856z/rq4-full/telemetry/features-w30",
+   "--k-sigma=2.0",
+   "--m=3.0",
+   "--reference-seconds=600"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "windows": {
+   "analysis_start": "2026-12-03T06:07:30Z",
+   "end": "2026-12-03T06:10:25Z",
+   "reference_start": "2026-12-03T05:57:30Z",
+   "reference_end": "2026-12-03T06:07:30Z",
+   "reference_seconds": 600.0,
+   "truncated": false,
+   "excluded": []
+  },
+  "alerts": {
+   "ai": [
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "ai",
+     "signal": "memory_usage",
+     "value": 145645568.0
+    }
+   ],
+   "ai-worker": [
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "ai-worker",
+     "signal": "memory_usage",
+     "value": 138985472.0
+    }
+   ],
+   "course": [
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "course|course-postgres",
+     "signal": "call_count",
+     "value": 319.0
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "course",
+     "signal": "cpu_usage",
+     "value": 0.016555866666666693
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "course",
+     "signal": "latency_p99",
+     "value": 0.02476875
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "course",
+     "signal": "memory_usage",
+     "value": 173940736.0
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "course",
+     "signal": "request_rate",
+     "value": 4.566666666666666
+    }
+   ],
+   "identity": [
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "identity|identity-postgres",
+     "signal": "call_count",
+     "value": 80.0
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "identity",
+     "signal": "cpu_usage",
+     "value": 0.035660166666666625
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "identity",
+     "signal": "memory_usage",
+     "value": 149192704.0
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "identity",
+     "signal": "request_rate",
+     "value": 1.8
+    }
+   ],
+   "media": [
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "media|media-identity-jwks",
+     "signal": "call_count",
+     "value": 1.0
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "media",
+     "signal": "cpu_usage",
+     "value": 0.006244933333333336
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "media",
+     "signal": "request_rate",
+     "value": 0.03333333333333333
+    }
+   ],
+   "media-worker": [
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "media-worker|media-minio",
+     "signal": "call_count",
+     "value": 2.0
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "media-worker|media-postgres",
+     "signal": "duration_mean",
+     "value": 0.001209079999988899
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "media-worker|media-postgres",
+     "signal": "duration_p95",
+     "value": 0.00625
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "media-worker|media-postgres",
+     "signal": "duration_p99",
+     "value": 0.0049499999999999995
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "media-worker",
+     "signal": "cpu_usage",
+     "value": 0.0022629666666666697
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "media-worker",
+     "signal": "downstream_latency_p95",
+     "value": 0.625
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "media-worker",
+     "signal": "memory_usage",
+     "value": 161374208.0
+    },
+    {
+     "modality": "traces",
+     "signal": "entry_span_p95_ms",
+     "entity": "media-worker",
+     "value": 944.479699,
+     "reference": 16.228474999999996,
+     "trace_id": "0adeceec60efa5c9685e6604954f913b",
+     "span_id": "23ff4062bb69d5e2"
+    }
+   ],
+   "notification": [
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "notification|notification-postgres",
+     "signal": "call_count",
+     "value": 24.0
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "notification",
+     "signal": "cpu_usage",
+     "value": 0.008170366666666654
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "notification",
+     "signal": "memory_usage",
+     "value": 146038784.0
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "notification",
+     "signal": "request_rate",
+     "value": 0.8
+    }
+   ],
+   "notification-worker": [
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "notification-worker|notification-worker-identity-token",
+     "signal": "call_count",
+     "value": 1.0
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "notification-worker|notification-smtp",
+     "signal": "duration_mean",
+     "value": 0.043120330000064655
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "notification-worker|notification-worker-identity",
+     "signal": "duration_p95",
+     "value": 0.00475
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "notification-worker|notification-smtp",
+     "signal": "duration_p99",
+     "value": 0.04975
+    }
+   ],
+   "scheduler-worker": [
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "scheduler-worker|scheduler-postgres",
+     "signal": "call_count",
+     "value": 147.0
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "scheduler-worker|scheduler-postgres",
+     "signal": "duration_mean",
+     "value": 0.000916802537420034
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "scheduler-worker|scheduler-postgres",
+     "signal": "duration_p95",
+     "value": 0.00475
+    },
+    {
+     "modality": "metrics",
+     "table": "edge_windows",
+     "entity": "scheduler-worker|scheduler-postgres",
+     "signal": "duration_p99",
+     "value": 0.0049896
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "scheduler-worker",
+     "signal": "downstream_latency_p95",
+     "value": 0.00475
+    },
+    {
+     "modality": "metrics",
+     "table": "service_windows",
+     "entity": "scheduler-worker",
+     "signal": "memory_usage",
+     "value": 145055744.0
+    }
+   ]
+  },
+  "insufficient": false,
+  "entry_span_p95_ms": {
+   "reference": {
+    "course": 12.2565066,
+    "gateway": 43.91737864999998,
+    "identity": 46.48303399999999,
+    "notification": 7.613893899999997,
+    "media-worker": 16.228474999999996,
+    "notification-worker": 1072.96088255
+   },
+   "analysis": {
+    "gateway": 42.6269568,
+    "course": 11.974131,
+    "identity": 43.191182899999994,
+    "notification": 2.3860193499999993,
+    "media-worker": 944.479699,
+    "media": 1864.6008202
+   }
+  },
+  "error_log_counts": {}
+ }
+}

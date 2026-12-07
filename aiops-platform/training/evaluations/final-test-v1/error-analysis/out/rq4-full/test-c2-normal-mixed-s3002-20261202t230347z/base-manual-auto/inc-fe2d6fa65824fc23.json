@@ -1,0 +1,338 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c2-normal-mixed-s3002-20261202t230347z",
+ "slot_id": "test-c2-normal-mixed-r3",
+ "target": "rq4-full",
+ "method": "base-manual-auto",
+ "variant": "base-manual-auto",
+ "incident_id": "inc-fe2d6fa65824fc23",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/base-manual-auto/test-c2-normal-mixed-s3002-20261202t230347z/inc-fe2d6fa65824fc23.json",
+   "sha256": "e2f8e0f9e935ff5e9cb17011c80338dcd92dc8c5ff6d8c38eba01e1d0a4b56c8",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "base-manual-auto",
+   "--incidents",
+   "<work>/pipeline/test-c2-normal-mixed-s3002-20261202t230347z/rq4-full/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c2-normal-mixed-s3002-20261202t230347z/rq4-full/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "base-manual-auto",
+   "--slow-threshold-ms=1000",
+   "--dominant-fraction=0.5",
+   "--max-traces=10"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-02T23:21:45Z",
+   "end": "2026-12-02T23:23:55Z"
+  },
+  "unavailable": [],
+  "dashboard": {
+   "ai": {
+    "error_ratio": null,
+    "p95_seconds": null
+   },
+   "course": {
+    "error_ratio": 0.0,
+    "p95_seconds": 2.120945945945945
+   },
+   "gateway": {
+    "error_ratio": 0.0,
+    "p95_seconds": 1.8815909090909089
+   },
+   "identity": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.04757692307692307
+   },
+   "media": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.0235
+   },
+   "notification": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.004750000000000001
+   },
+   "scheduler": {
+    "error_ratio": null,
+    "p95_seconds": null
+   }
+  },
+  "dashboard_metric": null,
+  "flagged_traces": 120,
+  "trace_order_head": [
+   "7e9d88c5a45c3c3f211cfbf7a15bd248",
+   "6d2ef4ff3b315ce4f9337f5ead51d0de",
+   "471554ba08ac7a0486998f92ad73f846",
+   "ee1423856454fd3e7440cffc890c1f32",
+   "253c0b99aae7d19ffeb426e2abb3fbff",
+   "03acf28b3dc1a8941d6f4e46cf22dbdf",
+   "d61c65f8a498dfb8efcbd73ada76e322",
+   "eb279d48b27412d488fbf9a3fb09e583",
+   "f60b81ddefddcdd2a741557de452bf59",
+   "a3482b72259b25c6dbab02bac44ec474"
+  ],
+  "examined_traces": [
+   {
+    "trace_id": "7e9d88c5a45c3c3f211cfbf7a15bd248",
+    "spans": 13,
+    "branch": [
+     {
+      "trace_id": "7e9d88c5a45c3c3f211cfbf7a15bd248",
+      "span_id": "d90926ccc53f1b36",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 2822.934684,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "7e9d88c5a45c3c3f211cfbf7a15bd248",
+      "span_id": "45640b8aae5a2c94",
+      "parent_span_id": "d90926ccc53f1b36",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course POST",
+      "status": "unset",
+      "duration_ms": 2822.060045,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "7e9d88c5a45c3c3f211cfbf7a15bd248",
+      "span_id": "317a96080e087ccf",
+      "parent_span_id": "45640b8aae5a2c94",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/courses/:course_id/lessons/:lesson_id/quizzes",
+      "status": "unset",
+      "duration_ms": 2821.215246,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "7e9d88c5a45c3c3f211cfbf7a15bd248",
+      "span_id": "3ae9409f947da1a4",
+      "parent_span_id": "317a96080e087ccf",
+      "service_name": "course",
+      "span_kind": "client",
+      "span_name": "course-postgres quiz.create",
+      "status": "unset",
+      "duration_ms": 2421.393124,
+      "dependency_identity": "course-postgres"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "7e9d88c5a45c3c3f211cfbf7a15bd248",
+     "span_id": "3ae9409f947da1a4",
+     "parent_span_id": "317a96080e087ccf",
+     "service_name": "course",
+     "span_kind": "client",
+     "span_name": "course-postgres quiz.create",
+     "status": "unset",
+     "duration_ms": 2421.393124,
+     "dependency_identity": "course-postgres"
+    },
+    "voted_for": "course"
+   },
+   {
+    "trace_id": "6d2ef4ff3b315ce4f9337f5ead51d0de",
+    "spans": 13,
+    "branch": [
+     {
+      "trace_id": "6d2ef4ff3b315ce4f9337f5ead51d0de",
+      "span_id": "36de2062240d6c21",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 2811.358497,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "6d2ef4ff3b315ce4f9337f5ead51d0de",
+      "span_id": "c66e7724dc25696e",
+      "parent_span_id": "36de2062240d6c21",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course POST",
+      "status": "unset",
+      "duration_ms": 2810.523246,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "6d2ef4ff3b315ce4f9337f5ead51d0de",
+      "span_id": "f1f1c9849b1dcae2",
+      "parent_span_id": "e84c635209fd5dae",
+      "service_name": "course",
+      "span_kind": "client",
+      "span_name": "course-postgres quiz.create",
+      "status": "unset",
+      "duration_ms": 2399.175513,
+      "dependency_identity": "course-postgres"
+     },
+     {
+      "trace_id": "6d2ef4ff3b315ce4f9337f5ead51d0de",
+      "span_id": "e84c635209fd5dae",
+      "parent_span_id": "c66e7724dc25696e",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/courses/:course_id/lessons/:lesson_id/quizzes",
+      "status": "unset",
+      "duration_ms": 2809.236521,
+      "dependency_identity": null
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "6d2ef4ff3b315ce4f9337f5ead51d0de",
+     "span_id": "f1f1c9849b1dcae2",
+     "parent_span_id": "e84c635209fd5dae",
+     "service_name": "course",
+     "span_kind": "client",
+     "span_name": "course-postgres quiz.create",
+     "status": "unset",
+     "duration_ms": 2399.175513,
+     "dependency_identity": "course-postgres"
+    },
+    "voted_for": "course"
+   },
+   {
+    "trace_id": "471554ba08ac7a0486998f92ad73f846",
+    "spans": 7,
+    "branch": [
+     {
+      "trace_id": "471554ba08ac7a0486998f92ad73f846",
+      "span_id": "8b5302eea93a4938",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "PATCH /api/v1/*path",
+      "status": "unset",
+      "duration_ms": 2245.474486,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "471554ba08ac7a0486998f92ad73f846",
+      "span_id": "f27753b3859607b5",
+      "parent_span_id": "8b5302eea93a4938",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course PATCH",
+      "status": "unset",
+      "duration_ms": 2244.700107,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "471554ba08ac7a0486998f92ad73f846",
+      "span_id": "25ea481f01eef276",
+      "parent_span_id": "f27753b3859607b5",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "PATCH /api/v1/courses/:course_id/lessons/:lesson_id/quizzes/:quiz_id",
+      "status": "unset",
+      "duration_ms": 2243.874285,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "471554ba08ac7a0486998f92ad73f846",
+      "span_id": "be1c4beeb8a8ed56",
+      "parent_span_id": "25ea481f01eef276",
+      "service_name": "course",
+      "span_kind": "client",
+      "span_name": "course-postgres quiz.update",
+      "status": "unset",
+      "duration_ms": 1241.974382,
+      "dependency_identity": "course-postgres"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "471554ba08ac7a0486998f92ad73f846",
+     "span_id": "be1c4beeb8a8ed56",
+     "parent_span_id": "25ea481f01eef276",
+     "service_name": "course",
+     "span_kind": "client",
+     "span_name": "course-postgres quiz.update",
+     "status": "unset",
+     "duration_ms": 1241.974382,
+     "dependency_identity": "course-postgres"
+    },
+    "voted_for": "course"
+   }
+  ],
+  "trace_logs": [],
+  "votes": {
+   "course": 3
+  },
+  "touched": [
+   "course",
+   "media-worker"
+  ],
+  "steps": [
+   {
+    "index": 1,
+    "kind": "metric_query",
+    "ref": "red:error_ratio_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 2,
+    "kind": "metric_query",
+    "ref": "red:latency_p95_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 3,
+    "kind": "trace",
+    "ref": "7e9d88c5a45c3c3f211cfbf7a15bd248",
+    "leader_after": "course"
+   },
+   {
+    "index": 4,
+    "kind": "trace",
+    "ref": "6d2ef4ff3b315ce4f9337f5ead51d0de",
+    "leader_after": "course"
+   },
+   {
+    "index": 5,
+    "kind": "trace",
+    "ref": "471554ba08ac7a0486998f92ad73f846",
+    "leader_after": "course"
+   }
+  ],
+  "evidence": {
+   "course": [
+    {
+     "kind": "trace",
+     "service": "course",
+     "trace_id": "7e9d88c5a45c3c3f211cfbf7a15bd248",
+     "span_id": "3ae9409f947da1a4",
+     "summary": "course-postgres quiz.create: unset, 2421 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "course",
+     "trace_id": "6d2ef4ff3b315ce4f9337f5ead51d0de",
+     "span_id": "f1f1c9849b1dcae2",
+     "summary": "course-postgres quiz.create: unset, 2399 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "course",
+     "trace_id": "471554ba08ac7a0486998f92ad73f846",
+     "span_id": "be1c4beeb8a8ed56",
+     "summary": "course-postgres quiz.update: unset, 1242 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    }
+   ]
+  },
+  "fallback": false
+ }
+}

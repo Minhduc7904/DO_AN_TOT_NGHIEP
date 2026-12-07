@@ -21,7 +21,7 @@
   - một cửa sổ `gateway` có tín hiệu chính là tỉ lệ log lỗi của chính `gateway`;
   - các cửa sổ của `ai-worker`.
 
-  Cả hai đều được giải thích qua mũi tên auth `identity → u` (dung sai 90 s), nên P = 1 (mục 3.3). Đọc lại code cũng cho thấy mũi tên auth này đã có ở run validation. Vì vậy nhận định trước freeze rằng P = 1 ở validation "mong manh vì nằm đúng biên dung sai 15 s" không đứng vững về phần biên (dựng lại, ghi cho error analysis tuần 21).
+  Cả hai được giải thích với hệ số 1, nên P = 1 (mục 3.3): `ai-worker` qua mũi tên auth `identity → ai-worker` (dung sai 90 s); `gateway` qua mũi tên sync `identity → gateway`, đúng biên dung sai 15 s, hòa với mũi tên auth `identity → gateway` cùng giá trị. Mũi tên auth này cũng có ở run validation. Vì vậy nhận định trước freeze rằng P = 1 ở validation "mong manh vì nằm đúng biên dung sai 15 s" không đứng vững về phần biên. Error analysis tuần 21 đã kiểm điều này bằng phát lại ([error analysis C2, C4, C6](final-test-error-analysis-c2-c4-c6-v1.md) mục 6).
 - **`base-manual-auto`:** cũng kết luận `identity`. Nó mở 5 artifact: 2 truy vấn metric dashboard RED, rồi 3 trace. Mỗi trace bỏ phiếu cho `identity`, và kết luận đúng từ artifact thứ 3.
 - **Đặt cạnh nhau:** hai cách cùng đúng. `base-manual-auto` mở 5 artifact; engine trả sẵn 5 evidence ở hạng 1, gồm cả metric, trace, log. Khớp bảng `e4-per-run` của báo cáo RCA. Không quy đổi thành thời gian của người.
 - **Suy giảm:**
@@ -146,6 +146,7 @@ Bản đăng ký mục 7 điểm 2 công bố trước: ở run demo C6, P(`iden
    - Onset của `identity` là thời điểm sớm nhất trong các cửa sổ vượt đã quy về nó và các cạnh thuộc nó (`_onsets` của `components.py`). Vì vậy onset không muộn hơn 22:20:00, cửa sổ `gateway` đầu tiên quy về `identity`.
    - Mũi tên auth (dung sai 90 s) cho hạn 22:21:15 với `gateway` và 22:21:30 với `ai-worker`, đều sau mọi onset có thể có.
    - Mũi tên sync `identity → gateway` (dung sai 15 s) cũng đạt: 22:20:00 không muộn hơn 22:19:45 + 15 s.
+   - **Sửa sau error analysis tuần 21:** đường engine ghi lại cho triệu chứng `gateway` là mũi tên sync này (`edge_types` sync), không phải mũi tên auth. Hai đường cùng giá trị 1 nên hòa, và luật phân xử của `explain` giữ đường gặp trước. P không đổi.
    - Cả hai triệu chứng được giải thích với hệ số 1, nên P = 1. Vì P = phần được giải thích chia tổng a(u), P vẫn bằng 1 nếu bỏ cửa sổ `gateway` 22:19:45 và chỉ còn triệu chứng của `ai-worker`.
 5. **Đường lan truyền** ghi ở output là đường đóng góp nhiều nhất vào P: `identity → ai-worker`, vì triệu chứng của `ai-worker` có điểm lớn hơn nhiều (166–241, so với 8,8 của cửa sổ `gateway`).
 
@@ -154,9 +155,9 @@ So với soát trước freeze ([rca-engine-validation-report-v1](rca-engine-val
 - **Khác validation ở loại triệu chứng:** ngoài một cửa sổ `gateway` có tín hiệu chính không phải cạnh (như validation), run này còn có triệu chứng ở `ai-worker`. Triệu chứng này trùng phần `<worker>-identity-token` của đường lan truyền kỳ vọng; việc nó do token dịch vụ của worker hết hạn là suy luận từ ground truth, không phải số đo.
 - **Phần biên 15 s:** báo cáo validation tính P = 1 qua mũi tên sync nằm đúng biên dung sai 15 s và gọi đó là mong manh.
   - Theo code đã freeze, mọi cạnh auth `u → identity`, quan sát được hay chỉ có trong thiết kế, đều thành mũi tên `identity → u` (`explaining_arcs` của `paths.py`), và hệ số thời gian lấy dung sai lớn nhất của đường.
-  - Báo cáo validation cũng ghi graph của run validation có cạnh auth `gateway → identity`. Vì vậy ở validation, triệu chứng `gateway` cũng được giải thích qua mũi tên auth dung sai 90 s, và P = 1 không phụ thuộc biên 15 s.
-  - Đây là kết luận dựng lại từ code, không chạy lại engine. Không sửa tài liệu đã freeze; điểm này được ghi lại cho error analysis tuần 21.
-- **Giới hạn của phần giải thích này:** a(u), onset và đường giải thích của từng triệu chứng là giá trị trung gian, engine không ghi vào output. Các bước trên dựng lại từ luật đã ghi, bảng cửa sổ và graph của run. P = 1 cuối cùng là giá trị engine đã ghi.
+  - Báo cáo validation cũng ghi graph của run validation có cạnh auth `gateway → identity`. Vì vậy ở validation, mũi tên auth dung sai 90 s cũng giải thích được triệu chứng `gateway` với giá trị 1, và P = 1 không phụ thuộc biên 15 s.
+  - **Kiểm sau error analysis tuần 21:** phát lại run validation (trùng prediction) xác nhận cạnh auth có trong graph, đường được ghi là sync đúng biên 15 s, và mũi tên auth hòa ([error analysis C2, C4, C6](final-test-error-analysis-c2-c4-c6-v1.md) mục 6). Không sửa tài liệu đã freeze.
+- **Giới hạn của phần giải thích này:** a(u), onset và đường giải thích của từng triệu chứng là giá trị trung gian, engine không ghi vào output. Các bước trên dựng lại từ luật đã ghi, bảng cửa sổ và graph của run. P = 1 cuối cùng là giá trị engine đã ghi. Error analysis tuần 21 đã phát lại và đối chiếu các giá trị này: khớp, trừ loại mũi tên của đường tới `gateway` (đã sửa ở trên; README của `error-analysis/`).
 
 Tắt graph (`e5-no-graph`) không đổi Top-1 của run này: A, T, E, V vẫn đủ đưa `identity` lên đầu (báo cáo robustness và ablation mục 4). P = 1 ở đây vì vậy không quyết định thứ hạng.
 
@@ -227,7 +228,7 @@ Tắt graph (`e5-no-graph`) không đổi Top-1 của run này: A, T, E, V vẫn
 - **Một run.** Không suy rộng thành kết luận về engine (bản đăng ký mục 6). Error analysis theo case là việc của tuần 21.
 - **C6 dễ với mốc hằng** (mục 7): thứ tự tie-break đặt `identity` đầu, nên một phương pháp xếp sai lệch ít vẫn có thể đúng Top-1.
 - **Kế hoạch tải chung ngày log với dữ liệu phát triển:** kế hoạch `normal-mixed` test nhóm 1 (kế hoạch của run này) dùng chung ngày 30 và 43 với kế hoạch pilot `moodle-normal-mixed-k4-v1`, nền tải của pilot dùng để phát triển engine. Ví dụ: phiên đầu tiên của run này và của run pilot C2 cùng là `user195#13@d30` (báo cáo RCA mục 6).
-- **Phần giải thích P (mục 3.3) dựng lại từ luật và output,** không từ giá trị trung gian của engine. Cột "Thuộc về" của bảng cửa sổ áp lại luật lọc và quy cửa sổ của engine (`window_rows`, `attribute` của `rca/baselines.py`; `OwnerMap.resolve` của `graph/ownership.py`) bằng bản chép trong `windows.py`, không gọi code của engine.
+- **Phần giải thích P (mục 3.3) dựng lại từ luật và output,** không từ giá trị trung gian của engine. Sau đó error analysis tuần 21 đã kiểm bằng phát lại (mục 3.3). Cột "Thuộc về" của bảng cửa sổ áp lại luật lọc và quy cửa sổ của engine (`window_rows`, `attribute` của `rca/baselines.py`; `OwnerMap.resolve` của `graph/ownership.py`) bằng bản chép trong `windows.py`, không gọi code của engine.
 - **Đối chiếu evidence với ground truth (mục 3.2) chỉ đọc tên trường;** không có luật chấm evidence đã đăng ký.
 - **Thời gian máy không cùng ranh giới I/O** (mục 5) và không phải thời gian của người.
 

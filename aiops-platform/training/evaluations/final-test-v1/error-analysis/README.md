@@ -52,6 +52,27 @@ for r in test-c3-normal-mixed-r2 test-c3-normal-mixed-r3 test-c3-normal-mixed-r4
 done
 ```
 
+Error analysis C2, C4, C6 và suy giảm (task-03 tuần 21) chạy thêm:
+
+```bash
+for r in test-c6-normal-mixed-r3 test-c6-normal-mixed-r4 test-c6-healthy-spike-r5 \
+         test-c4-normal-mixed-r2 test-c4-normal-mixed-r3 test-c4-normal-mixed-r4 test-c4-healthy-spike-r5; do
+  R --target rq4-full --run $r $ALL
+done
+for r in test-c6-normal-mixed-r2 test-c6-normal-mixed-r3 test-c6-normal-mixed-r4 test-c6-healthy-spike-r5 \
+         test-c2-healthy-spike-r5; do
+  R --target rq4-drop-m --run $r --method rca-engine --method base-manual-auto
+done
+for r in test-c6-normal-mixed-r3 test-c6-normal-mixed-r4 test-c6-healthy-spike-r5; do
+  R --target rq4-drop-t --run $r --method rca-engine --method base-manual-auto
+done
+# slot test-c2-normal-mixed-r4 là run thay (-rep1): dùng run_id
+for r in test-c2-normal-mixed-r2 test-c2-normal-mixed-r3 test-c2-normal-mixed-s3003-20261203t033850z \
+         test-c2-healthy-spike-r5; do
+  R --target rq4-full --run $r --method rca-engine --method base-manual-auto
+done
+```
+
 Đây là đúng các lệnh đã sinh file phát lại trong `out/` (`tests/test_ea_replay_frozen.py` liệt kê cùng danh sách và kiểm mọi file đã commit thuộc một lệnh).
 
 - `--target`:
@@ -142,7 +163,7 @@ Theo card, đối chiếu các giá trị case study đã dựng lại với ph�
 
 **Một chỗ khác cách viết:** case study nói triệu chứng `gateway` được giải thích qua mũi tên auth (dung sai 90 s) và mũi tên sync "cũng đạt". Giá trị trung gian cho thấy đường engine ghi lại cho `gateway` là **mũi tên sync** (`edge_types` = `["sync"]`), onset của `identity` đúng biên 22:19:45 + 15 s. Mũi tên auth cho cùng giá trị 1, nên hai đường hòa và luật phân xử của `_best` (giá trị, độ dài, thứ tự node) giữ đường gặp trước.
 
-Không đổi số nào: P vẫn bằng 1. Nếu mũi tên sync không đạt, đường auth với giá trị 1 vẫn được chọn. Câu chữ của case study sửa ở task-03 (điểm 5) nếu cần.
+Không đổi số nào: P vẫn bằng 1. Nếu mũi tên sync không đạt, đường auth với giá trị 1 vẫn được chọn. Case study đã sửa câu này ở task-03 (điểm 5).
 
 Run validation C6 cho thấy cùng mẫu: đường ghi lại cho `gateway` là mũi tên sync, onset của `identity` đúng biên 15 s, và mũi tên auth `identity → gateway` có trong `explaining_arcs`. Kết luận về điểm này là việc của task-03.
 
@@ -160,6 +181,22 @@ Báo cáo: [final-test-error-analysis-c3-v1](../../../../../docs/processed/archi
 uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training python c3_delay.py
 python3 c3_tables.py
 python3 c3_tables.py --check ../../../../../docs/processed/architecture/final-test-error-analysis-c3-v1.md
+```
+
+## Error analysis C2, C4, C6 và suy giảm (task-03 tuần 21)
+
+Báo cáo: [final-test-error-analysis-c2-c4-c6-v1](../../../../../docs/processed/architecture/final-test-error-analysis-c2-c4-c6-v1.md).
+
+- `degradation.py` (cần `pyarrow`): incident `fused` (kèm nhãn của `../rca/<điều kiện>/detection.json`) và cửa sổ `fused` trong khoảng fault của 16 fault run ở 7 điều kiện. Thêm cửa sổ `gateway` trước fault của `test-c4-normal-mixed-r2` và bảng feature `edge_windows` của cạnh tới `media-minio` ở C4. Ghi `out/degradation-detector.json`; không gọi code pipeline.
+- `c246_tables.py` (thư viện chuẩn; dùng chung định dạng và phép kiểm với `c3_tables.py`): sinh 11 bảng của báo cáo, ghi `out/c246-tables.md`, `--check <tài liệu>`. Script dừng khi dữ liệu trái các ghi chú "script kiểm":
+  - cột Kết quả của bảng incident trước fault phải khớp luật `merge_gap`;
+  - SimpleRCA không được có cảnh báo `duration_p95` khi thiếu dữ liệu ở một trong hai đoạn;
+  - dashboard dẫn đầu phải là hạng 1 của artifact.
+
+```bash
+uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training python degradation.py
+python3 c246_tables.py
+python3 c246_tables.py --check ../../../../../docs/processed/architecture/final-test-error-analysis-c2-c4-c6-v1.md
 ```
 
 ## Test
@@ -180,6 +217,8 @@ uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training
   - phần đọc thủ tục: cờ engine lệch `cli_flags` thì dừng.
 - `test_ea_case_study.py`: đối chiếu ở mục trên, đọc `out/` đã commit.
 - `test_ea_c3.py`: định dạng số, phép kiểm bảng (bảng đổi, thiếu, thừa), bảng trong báo cáo C3 trùng bảng sinh ra, ghi chú "script kiểm" dừng việc sinh bảng khi dữ liệu trái ghi chú, và chỉ nhận output phát lại bằng code freeze sạch.
+- `test_ea_c246.py`: bảng trong báo cáo C2, C4, C6 trùng bảng sinh ra; các ghi chú "script kiểm" dừng việc sinh bảng khi dữ liệu trái ghi chú.
+- `test_ea_degradation.py` (cần `pyarrow`): phần đọc cửa sổ của `degradation.py` trên dữ liệu dựng tay, và sinh lại đúng `out/degradation-detector.json` (cần thư mục làm việc).
 - `test_ea_c3_delay.py` (cần `pyarrow`): `c3_delay.py` trên run dựng tay (job, lời gọi, cửa sổ; dừng khi chuỗi không cho `detected_at` hoặc độ trễ khác artifact), và sinh lại đúng `out/c3-detection-delay.json` (cần thư mục làm việc).
 - `test_ea_replay_frozen.py` (cần môi trường freeze và thư mục làm việc, thiếu thì bỏ qua):
   - mọi lệnh ở mục Lệnh sinh lại đúng từng byte các file phát lại trong `out/`, và mọi file phát lại đã commit thuộc một lệnh;

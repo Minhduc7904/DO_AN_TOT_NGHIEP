@@ -1,0 +1,337 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c6-healthy-spike-s3004-20261202t172330z",
+ "slot_id": "test-c6-healthy-spike-r5",
+ "target": "rq4-full",
+ "method": "base-manual-auto",
+ "variant": "base-manual-auto",
+ "incident_id": "inc-68d9411bbb062214",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/base-manual-auto/test-c6-healthy-spike-s3004-20261202t172330z/inc-68d9411bbb062214.json",
+   "sha256": "4192791b6603a9ae118cfce92e47e0b95089a9a83ac67fce2cf98619eaf978d1",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "base-manual-auto",
+   "--incidents",
+   "<work>/pipeline/test-c6-healthy-spike-s3004-20261202t172330z/rq4-full/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c6-healthy-spike-s3004-20261202t172330z/rq4-full/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "base-manual-auto",
+   "--slow-threshold-ms=1000",
+   "--dominant-fraction=0.5",
+   "--max-traces=10"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-02T17:49:30Z",
+   "end": "2026-12-02T17:51:40Z"
+  },
+  "unavailable": [],
+  "dashboard": {
+   "ai": {
+    "error_ratio": null,
+    "p95_seconds": null
+   },
+   "course": {
+    "error_ratio": 0.006276150627615063,
+    "p95_seconds": 0.020506637168141592
+   },
+   "gateway": {
+    "error_ratio": 0.2085181898846495,
+    "p95_seconds": 8.443370165745852
+   },
+   "identity": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.047723214285714285
+   },
+   "media": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.02303125
+   },
+   "notification": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.005687499999999996
+   },
+   "scheduler": {
+    "error_ratio": null,
+    "p95_seconds": null
+   }
+  },
+  "dashboard_metric": null,
+  "flagged_traces": 658,
+  "trace_order_head": [
+   "fbe369c4e54315f704559e79500c82cd",
+   "d581185593317d1a40b0a00c792bb155",
+   "f3107a5d656104f49f52e41209f771e7",
+   "34131029f6e53178b37442e39e3861b7",
+   "afcc2f75effa284a5547c62abf120a0b",
+   "385407bc01c529250f1d026df887f9ec",
+   "e3d50e427aeb1e7998f5d40330faa7a5",
+   "5a9646c831e591ccedf2c10d2d8bf5e3",
+   "98cd378850678dbbccf34a087ea4a9c4",
+   "f8425abdb08e2c70b32707f7ee5cb5db"
+  ],
+  "examined_traces": [
+   {
+    "trace_id": "fbe369c4e54315f704559e79500c82cd",
+    "spans": 6,
+    "branch": [
+     {
+      "trace_id": "fbe369c4e54315f704559e79500c82cd",
+      "span_id": "efa90f776c62f3a7",
+      "parent_span_id": "fcf2eb77e56b9399",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course POST",
+      "status": "error",
+      "duration_ms": 3005.294634,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "fbe369c4e54315f704559e79500c82cd",
+      "span_id": "fcf2eb77e56b9399",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "error",
+      "duration_ms": 3005.980607,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "fbe369c4e54315f704559e79500c82cd",
+      "span_id": "a5bd1cf8df804af0",
+      "parent_span_id": "ca8dee30372e634d",
+      "service_name": "course",
+      "span_kind": "client",
+      "span_name": "course-identity-token POST /internal/v1/auth/service-token",
+      "status": "error",
+      "duration_ms": 3001.496482,
+      "dependency_identity": "course-identity-token"
+     },
+     {
+      "trace_id": "fbe369c4e54315f704559e79500c82cd",
+      "span_id": "ca8dee30372e634d",
+      "parent_span_id": "efa90f776c62f3a7",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/courses/:course_id/lessons/:lesson_id/ai-documents/sync",
+      "status": "error",
+      "duration_ms": 3004.523689,
+      "dependency_identity": null
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "fbe369c4e54315f704559e79500c82cd",
+     "span_id": "a5bd1cf8df804af0",
+     "parent_span_id": "ca8dee30372e634d",
+     "service_name": "course",
+     "span_kind": "client",
+     "span_name": "course-identity-token POST /internal/v1/auth/service-token",
+     "status": "error",
+     "duration_ms": 3001.496482,
+     "dependency_identity": "course-identity-token"
+    },
+    "voted_for": "identity"
+   },
+   {
+    "trace_id": "d581185593317d1a40b0a00c792bb155",
+    "spans": 6,
+    "branch": [
+     {
+      "trace_id": "d581185593317d1a40b0a00c792bb155",
+      "span_id": "34a908e2cbc3ac72",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "GET /api/v1/*path",
+      "status": "error",
+      "duration_ms": 3004.256795,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "d581185593317d1a40b0a00c792bb155",
+      "span_id": "6cf23aaa6d83b6f0",
+      "parent_span_id": "34a908e2cbc3ac72",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course GET",
+      "status": "error",
+      "duration_ms": 3003.396276,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "d581185593317d1a40b0a00c792bb155",
+      "span_id": "144b7c9e1f7b9c72",
+      "parent_span_id": "6cf23aaa6d83b6f0",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "GET /api/v1/courses/:course_id/lessons/:lesson_id/ai-documents",
+      "status": "error",
+      "duration_ms": 3002.828902,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "d581185593317d1a40b0a00c792bb155",
+      "span_id": "70f001053b121f43",
+      "parent_span_id": "144b7c9e1f7b9c72",
+      "service_name": "course",
+      "span_kind": "client",
+      "span_name": "course-identity-token POST /internal/v1/auth/service-token",
+      "status": "error",
+      "duration_ms": 3000.994485,
+      "dependency_identity": "course-identity-token"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "d581185593317d1a40b0a00c792bb155",
+     "span_id": "70f001053b121f43",
+     "parent_span_id": "144b7c9e1f7b9c72",
+     "service_name": "course",
+     "span_kind": "client",
+     "span_name": "course-identity-token POST /internal/v1/auth/service-token",
+     "status": "error",
+     "duration_ms": 3000.994485,
+     "dependency_identity": "course-identity-token"
+    },
+    "voted_for": "identity"
+   },
+   {
+    "trace_id": "f3107a5d656104f49f52e41209f771e7",
+    "spans": 6,
+    "branch": [
+     {
+      "trace_id": "f3107a5d656104f49f52e41209f771e7",
+      "span_id": "318af6bfec542615",
+      "parent_span_id": null,
+      "service_name": "gateway",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/*path",
+      "status": "error",
+      "duration_ms": 3003.851842,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "f3107a5d656104f49f52e41209f771e7",
+      "span_id": "a30be46bb75a9c3b",
+      "parent_span_id": "318af6bfec542615",
+      "service_name": "gateway",
+      "span_kind": "client",
+      "span_name": "gateway-course POST",
+      "status": "error",
+      "duration_ms": 3003.179301,
+      "dependency_identity": "gateway-course"
+     },
+     {
+      "trace_id": "f3107a5d656104f49f52e41209f771e7",
+      "span_id": "94d7b3d0ae0dde64",
+      "parent_span_id": "a30be46bb75a9c3b",
+      "service_name": "course",
+      "span_kind": "server",
+      "span_name": "POST /api/v1/courses/:course_id/lessons/:lesson_id/ai-documents/sync",
+      "status": "error",
+      "duration_ms": 3002.397668,
+      "dependency_identity": null
+     },
+     {
+      "trace_id": "f3107a5d656104f49f52e41209f771e7",
+      "span_id": "030fd92801f321ce",
+      "parent_span_id": "94d7b3d0ae0dde64",
+      "service_name": "course",
+      "span_kind": "client",
+      "span_name": "course-identity-token POST /internal/v1/auth/service-token",
+      "status": "error",
+      "duration_ms": 3000.36684,
+      "dependency_identity": "course-identity-token"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "f3107a5d656104f49f52e41209f771e7",
+     "span_id": "030fd92801f321ce",
+     "parent_span_id": "94d7b3d0ae0dde64",
+     "service_name": "course",
+     "span_kind": "client",
+     "span_name": "course-identity-token POST /internal/v1/auth/service-token",
+     "status": "error",
+     "duration_ms": 3000.36684,
+     "dependency_identity": "course-identity-token"
+    },
+    "voted_for": "identity"
+   }
+  ],
+  "trace_logs": [],
+  "votes": {
+   "identity": 3
+  },
+  "touched": [
+   "course"
+  ],
+  "steps": [
+   {
+    "index": 1,
+    "kind": "metric_query",
+    "ref": "red:error_ratio_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 2,
+    "kind": "metric_query",
+    "ref": "red:latency_p95_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 3,
+    "kind": "trace",
+    "ref": "fbe369c4e54315f704559e79500c82cd",
+    "leader_after": "identity"
+   },
+   {
+    "index": 4,
+    "kind": "trace",
+    "ref": "d581185593317d1a40b0a00c792bb155",
+    "leader_after": "identity"
+   },
+   {
+    "index": 5,
+    "kind": "trace",
+    "ref": "f3107a5d656104f49f52e41209f771e7",
+    "leader_after": "identity"
+   }
+  ],
+  "evidence": {
+   "identity": [
+    {
+     "kind": "trace",
+     "service": "course",
+     "trace_id": "fbe369c4e54315f704559e79500c82cd",
+     "span_id": "a5bd1cf8df804af0",
+     "summary": "course-identity-token POST /internal/v1/auth/service-token: error, 3001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "course",
+     "trace_id": "d581185593317d1a40b0a00c792bb155",
+     "span_id": "70f001053b121f43",
+     "summary": "course-identity-token POST /internal/v1/auth/service-token: error, 3001 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "course",
+     "trace_id": "f3107a5d656104f49f52e41209f771e7",
+     "span_id": "030fd92801f321ce",
+     "summary": "course-identity-token POST /internal/v1/auth/service-token: error, 3000 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    }
+   ]
+  },
+  "fallback": false
+ }
+}
