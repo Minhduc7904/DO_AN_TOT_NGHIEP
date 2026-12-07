@@ -23,7 +23,7 @@
 - **Độ thực traffic học viên:** v1 đạt 0/22 run, v2 đạt 21/22. Run trượt v2 là `test-c2-healthy-spike-r5`, vì fault C2 làm 46% phiên học viên dừng sớm.
 - **Giới hạn chính:**
   - 16 fault run không độc lập (công bố trước điểm 14).
-  - Không có sự kiện báo động giả nào, nên CI suy biến về [0; 0].
+  - Không có báo động giả nào trên run khỏe, nên CI của báo động giả/giờ khỏe và healthy-run FPR suy biến về [0; 0]; CI recall [1; 1] cũng suy biến vì không có FN (mục 2.1, 2.2).
   - Kế hoạch tải test nhóm 1 và spike test chung một số ngày log với dữ liệu đã xem khi phát triển. Điều này chưa có trong công bố trước (mục 5).
 
 ## 1. Dữ liệu và mẫu số
@@ -36,7 +36,7 @@
 - **Chất lượng:** 16 run `pass`, 6 run `partial`. Lý do `partial` đều thuộc bảng F (sanity check mục 4):
   - `telemetry_silent:identity` ở 4 run C6;
   - một dòng log trùng ở `test-c3-healthy-spike-r5` và `test-healthy-normal-mixed-1`.
-- **Trace:** cả 22 run có `trace_variants` = `full`, kể cả 4 slot cao điểm (sanity check mục 4). Vì vậy không có run nào có trace bị loại hay là mẫu, và không phải ghi tên run nào theo luật bảng F hệ quả (c).
+- **Trace:** cả 22 run có `trace_variants` = `full`, kể cả 4 slot cao điểm (sanity check mục 4). Vì vậy không có run nào có trace bị loại hay là mẫu, và không phải ghi tên run nào theo bản đăng ký mục 1.1.
 
 <!-- table:e1-denominators -->
 **E1: mẫu số (protocol mục 20.6)**
@@ -83,7 +83,7 @@ Chỉ số chính (1) của bản đăng ký mục 2.1.
 - Cả bốn detector có 0 incident trên 6 run khỏe: 4,29 giờ evaluation interval, gồm 2,14 giờ `normal-mixed` và 2,15 giờ `healthy-spike`.
 - Cả bốn cũng có 0 báo động giả trong đoạn cao điểm 600 s của 3 run `healthy-spike` (0,5 giờ). Healthy-run FPR 0/6 ở cả bốn.
 - **CI [0; 0] là suy biến, không phải độ chính xác.** Bootstrap lấy mẫu lại theo run. Khi không run nào có sự kiện, mọi mẫu lại đều bằng 0, nên CI không thể hiện được bất định. Số đo chỉ nói rằng trong 4,29 giờ này không có báo động giả nào; nó không nói tỉ lệ thật bằng 0.
-- Hai profile có số đo như nhau ở cả bốn detector. Theo công bố trước điểm 5, 3 run `healthy-spike` dùng chung một kế hoạch phiên, nên chúng không độc lập theo ngày log.
+- Hai profile có số đo như nhau ở cả bốn detector.
 
 ### 2.2. Recall, precision, F1 và báo động giả trên mọi run
 
@@ -130,7 +130,7 @@ Chỉ số kèm của mục 2.1.
 - Nguồn: e1/<detector>.json: `summary.per_case.<case>`
 <!-- /table:e1-per-case -->
 
-- **Phát hiện:** 16/16 fault run ở cả bốn detector, ở mọi case; recall 1,000.
+- **Phát hiện:** 16/16 fault run ở cả bốn detector, ở mọi case; recall 1,000. CI recall [1,000; 1,000] suy biến như ở mục 2.1: mọi fault run được phát hiện, nên mọi mẫu lại đều cho 1; điều đó không có nghĩa recall thật bằng 1.
 - **FP chung của ba detector:** `fused`, ngưỡng tĩnh và robust z có cùng 2 FP. Cả hai đều là `fp_duplicate` ở C3:
   - `test-c3-normal-mixed-r2`: incident thứ hai lúc 20:28:25Z, khoảng 11 phút sau incident được ghép;
   - `test-c3-healthy-spike-r5`: incident thứ hai lúc 14:14:10Z, khoảng 8 phút sau.
@@ -143,7 +143,7 @@ Chỉ số kèm của mục 2.1.
 
 ### 2.3. Độ trễ phát hiện
 
-Chỉ số chính (2) của mục 2.1: `detected_at − fault_start` của fault run matched. Config không có bootstrap cho độ trễ, nên chỉ báo count, mean, median và giá trị từng run.
+Chỉ số chính (2) của mục 2.1: `detected_at − fault_start` của fault run matched; chỉ báo count, mean, median và giá trị từng run.
 
 <!-- table:e1-delay -->
 **E1: độ trễ phát hiện `detected_at − fault_start` (giây) của fault run matched**
@@ -191,8 +191,8 @@ Chỉ số chính (2) của mục 2.1: `detected_at − fault_start` của fault
   - Validation có độ trễ C3 là 737 s, do job AI đến muộn (detection-validation-report-v1 mục 8.3).
 - **Theo detector:**
   - `fused` và robust z có độ trễ trùng nhau ở cả 16 run.
-  - Ngưỡng tĩnh trùng `fused` ở 9/16 run. 7 run còn lại chênh 15–120 s; lớn nhất là `test-c4-normal-mixed-r2`, 88,9 s so với 208,9 s.
-  - Isolation Forest trùng `fused` ở 10/16 run. Chênh 15 s ở 4 run C6 và `test-c4-healthy-spike-r5`; chênh 30 s ở `test-c3-normal-mixed-r4`.
+  - Ngưỡng tĩnh trùng `fused` ở 9/16 run. 7 run còn lại chênh 15–120 s; chênh lớn nhất ở `test-c4-normal-mixed-r2` (`fused` 88,9 s, ngưỡng tĩnh 208,9 s).
+  - Isolation Forest trùng `fused` ở 10/16 run. Chênh 15 s ở 4 run C6 và `test-c4-healthy-spike-r5`; chênh 30 s ở `test-c3-normal-mixed-r4` (`fused` 434,4 s, Isolation Forest 404,4 s).
   - Bảng `e1-per-run` (mục 3) có giá trị từng run. Đây là chênh lệch đo trên 16 run không độc lập (công bố trước điểm 14) và không qua phép kiểm. Vì vậy không kết luận được detector nào phát hiện sớm hơn nói chung.
 - **Theo `align_peak`:** nhóm trùng cao điểm có 4 run, mỗi case 1 run; nhóm không trùng có 12 run, mỗi case 3 run.
   - Median của `fused` là 81,8 s (trùng) và 84,1 s (không trùng). Mean là 170,1 s và 138,7 s.
@@ -200,9 +200,7 @@ Chỉ số chính (2) của mục 2.1: `detected_at − fault_start` của fault
 
 ## 3. Độ ổn định giữa lần lặp (mô tả)
 
-Mô tả theo plan v0.4 tuần 20; không thuộc giả thuyết đăng ký, không kiểm định.
-- Lần lặp 2–4 của mỗi case dùng cùng kế hoạch phiên `normal-mixed` test và cùng lịch fault, chỉ khác seed (3001–3003).
-- Lần lặp 5 ở cao điểm `healthy-spike`, seed 3004 (công bố trước điểm 14).
+Mô tả theo plan v0.4 tuần 20; không thuộc giả thuyết đăng ký, không kiểm định. Lần lặp 2–4 khác nhau chỉ ở seed (3001–3003); lần lặp 5 ở cao điểm `healthy-spike`, seed 3004.
 
 <!-- table:e1-per-run -->
 **E1 theo run: fault run ghi ✓/✗ phát hiện kèm độ trễ (giây); run khỏe ghi số báo động giả**
@@ -238,11 +236,11 @@ Mô tả theo plan v0.4 tuần 20; không thuộc giả thuyết đăng ký, kh�
 <!-- /table:e1-per-run -->
 
 - **Phát hiện ổn định:** mọi fault run được cả bốn detector phát hiện ở mọi lần lặp. Mọi run khỏe có 0 báo động giả ở cả bốn detector.
-- **Độ trễ theo case:**
-  - Dao động ít ở C2 (`fused` 66–82 s) và C6 (62–68 s).
+- **Độ trễ theo case (`fused`):**
+  - Dao động ít ở C2 (66–82 s) và C6 (62–68 s).
   - C4 dao động 82–159 s.
-  - C3 dao động rộng: lần lặp 2, 3, 4 lần lượt 149, 265, 434 s. Ba lần lặp này cùng kế hoạch và lịch fault, nên dao động đó đến từ seed và thời điểm chạy, không đến từ kế hoạch tải. Lần lặp 5 ở cao điểm là 454 s.
-- **Phân tích ở tuần sau:** độ trễ lớn của C3 khớp với nhận xét ở validation rằng job AI đến muộn (mục 8.3 của báo cáo đó). Phân tích nguyên nhân theo case thuộc error analysis tuần 21.
+  - C3 dao động rộng: lần lặp 2, 3, 4 lần lượt 149, 265, 434 s. Ba lần lặp này cùng kế hoạch và lịch fault, chỉ seed và thời điểm chạy khác nhau; nguyên nhân cụ thể để tuần 21. Lần lặp 5 ở cao điểm là 454 s.
+- **Giả thuyết cần kiểm ở error analysis tuần 21:** job AI đến muộn, như ở validation (mục 8.3 của báo cáo đó). Chưa kiểm trên test.
 
 ## 4. Độ thực workload của 22 run test
 
@@ -333,12 +331,14 @@ Bản đăng ký mục 4.
 - **v2: 21/22.** Run khỏe đạt 6/6, kể cả hai kế hoạch `normal-mixed` mới (nhóm 2, nhóm 3).
   - `test-healthy-normal-mixed-3` có điểm 0,948, sát `tau` 0,988 nhất. Run này cũng là điều kiện của ngoại lệ đỉnh tải nhóm 3 (công bố trước điểm 4). Nó đạt tiêu chí khỏe (dataset-v1 mục 6.5).
 - **Run trượt v2:** `test-c2-healthy-spike-r5`, điểm 1,000 so với `tau` 0,987.
-  - Theo sanity check mục 6: 1.734/3.747 phiên học viên (46%) kết thúc vì `too_many_errors`, do C2 làm cạn pool `course` đúng đoạn cao điểm. Phiên dừng sớm làm lệch số thao tác và thời lượng phiên.
+  - Theo sanity check mục 6: 1.734/3.747 phiên học viên (46%) kết thúc vì `too_many_errors`, do C2 làm cạn pool `course` đúng đoạn cao điểm. Phiên dừng sớm làm lệch số thao tác và thời lượng phiên. (3.747 là tổng phiên học viên của run; bảng ghi 3.746 phiên quan sát được.)
   - Điểm này đo tác động của fault lên hành vi phiên, không đo bộ phát tải. Run vẫn thuộc dataset: độ thực không phải gate của mục 8.6.
 - **Run C6 có ít phiên quan sát hơn** (841 so với 1.149 ở `normal-mixed`). Lý do: identity bị pause nên đăng nhập lỗi, và phiên không có thao tác sau đăng nhập rơi khỏi tập quan sát (sanity check mục 6). Ba run C6 `normal-mixed` vẫn đạt v2.
+- **Điểm v2 mức kế hoạch** của ba kế hoạch `normal-mixed` test đã biết (đạt) trước khi chạy (công bố trước điểm 11).
 - **Phạm vi kết luận:**
   - Chỉ cho traffic học viên; giảng viên, admin, job lịch là mức 2 giả định.
-  - Câu "giống thật theo v2" phải kèm các giới hạn ở workload-realism-report-v1 mục 12: nghĩa của v2 với bán thực; chỉ có 2 nhóm ngày độc lập ở mỗi profile; một số ngày đã xem trước. Ở `healthy-spike`, pool tham chiếu chỉ 16 ngày.
+  - Câu "giống thật theo v2" chỉ dùng được khi run đạt v2 và có điểm thấp hơn hai nguồn đơn giản (1,000; bản đăng ký mục 4). 21 run đạt có điểm ≤ 0,948; `test-c2-healthy-spike-r5` có điểm 1,000, bằng nguồn đơn giản.
+  - Câu đó phải kèm đủ bốn giới hạn của từng profile ở workload-realism-report-v1 mục 12: nghĩa của v2 với bán thực; dáng theo giờ của nhóm validation nằm ngoài dải ngày thật (`normal-mixed`) và pool tham chiếu chỉ 16 ngày (`healthy-spike`); một số ngày đã xem trước; chỉ có 2 nhóm ngày độc lập, và phép so với nguồn đơn giản chấm sau khi xem dữ liệu (mỗi nguồn một run).
   - Cộng thêm giới hạn ngày log trùng ở mục 5 dưới đây.
 
 ## 5. Giới hạn
@@ -353,8 +353,8 @@ Bản đăng ký mục 4.
   - 12 fault run `normal-mixed` dùng chung kế hoạch và lịch fault, chỉ khác seed.
   - 4 fault run cao điểm dùng chung kế hoạch và seed 3004.
   - Bootstrap theo run giả định các run độc lập, nên CI của recall, precision, F1 có thể hẹp hơn thực tế. Kết quả đọc trên đúng tập kế hoạch này, không suy rộng theo ngày log.
-- **3 run khỏe `healthy-spike` cùng một kế hoạch phiên** (công bố trước điểm 5): CI theo profile có thể hẹp hơn thực tế. Ở đây không có sự kiện nào, nên CI vốn đã suy biến (mục 2.1).
-- **Không có sự kiện:** báo động giả trên run khỏe và đoạn cao điểm bằng 0 ở cả bốn detector, nên E1 không cho số đo nào phân biệt được các detector ở chỉ số chính (1). Bản đăng ký mục 2.1 đã nêu trước khả năng này.
+- **3 run khỏe `healthy-spike` cùng một kế hoạch phiên** (công bố trước điểm 5): CI gộp của báo động giả trên run khỏe (bootstrap theo run, có tầng profile) có thể hẹp hơn thực tế. Ở đây không có báo động giả nào trên run khỏe, nên CI đó vốn đã suy biến (mục 2.1).
+- **Không có báo động giả trên run khỏe:** báo động giả trên run khỏe và đoạn cao điểm bằng 0 ở cả bốn detector, nên E1 không cho số đo nào phân biệt được các detector ở chỉ số chính (1). Bản đăng ký mục 2.1 đã nêu trước khả năng này.
 - **Export trace khác nhau giữa split** (công bố trước điểm 3):
   - Test export bằng `tempo-export.v2` và cả 22 run giữ trace đầy đủ. Validation export bằng v1, và run validation `healthy-spike` có trace là mẫu 52,5%.
   - Cả bốn detector dùng `service.trace_error_rate`. Vì vậy so sánh với validation (mục 2.2, 2.3) là so giữa hai cách export.
@@ -363,7 +363,7 @@ Bản đăng ký mục 4.
 
 ## 6. Trả lời RQ6, phần phát hiện
 
-RQ6 phần phát hiện hỏi về detector ML so với cảnh báo ngưỡng cố định (plan v0.4 tuần 20, phần A).
+RQ6 phần phát hiện hỏi về detector ML so với cảnh báo ngưỡng cố định (plan v0.4 tuần 20, phần A). Số liệu ở bảng `e1-healthy`, `e1-pooled`, `e1-delay` và hai hình ở mục 2.
 - **Kết quả đo:** trên 22 run test, `fused` và ngưỡng tĩnh `loose` có cùng số đo ở mọi chỉ số đăng ký trừ độ trễ:
   - phát hiện 16/16 fault run;
   - 0 báo động giả trên 4,29 giờ khỏe và 0,5 giờ cao điểm;
@@ -372,7 +372,7 @@ RQ6 phần phát hiện hỏi về detector ML so với cảnh báo ngưỡng c�
 - **Hai detector còn lại:** robust z có số đo trùng `fused` ở mọi chỉ số. Isolation Forest có thêm 2 incident trước khi fault bật, nên `false_alarms_per_hour` là 0,157 [0,000; 0,315].
 - **Giới hạn của câu trả lời:**
   - Không có phép kiểm (bản đăng ký mục 2.1, 11).
-  - Không có sự kiện báo động giả để so ở run khỏe.
+  - Không có báo động giả nào ở run khỏe để so.
   - 16 fault run không độc lập.
   - Vì vậy E1 trên test **không cho đủ thông tin để phân biệt** `fused` với ngưỡng tĩnh ở báo động giả. Khác biệt duy nhất đo được là độ trễ ở 7 run, chỉ đọc qua giá trị từng run.
 - Detector nuôi RCA vẫn là `fused` như đã freeze. Task-03 dẫn tới báo cáo này khi nói về phát hiện ở đầu pipeline RCA.
@@ -389,4 +389,7 @@ uv run --project ../../.. python render.py build    # sinh lại out/ từ artif
 uv run --project ../../.. python render.py check ../../../../../docs/processed/architecture/final-test-detection-report-v1.md
 ```
 
-`check` thoát 0 khi mọi khối bảng trong tài liệu khớp bảng dựng lại từ artifact. Số FP theo nhãn và thời điểm incident ở mục 2.2 đọc từ `e1/<detector>.json` (`runs[].incidents`, `fault_start`); tổng thời gian phơi nhiễm từ `summary.false_alarm_rate.hours`.
+`check` thoát 0 khi mọi khối bảng trong tài liệu khớp bảng dựng lại từ artifact. Phần văn bản không được `check` kiểm:
+- số FP theo nhãn và thời điểm incident ở mục 2.2 đọc từ `e1/<detector>.json` (`runs[].incidents`, `fault_start`);
+- tổng thời gian phơi nhiễm từ `summary.false_alarm_rate.hours`;
+- số run trùng/chênh độ trễ ở mục 2.3 và mục 6 đếm tay từ bảng `e1-per-run`.
