@@ -37,7 +37,22 @@ for t in rq4-full e5-no-graph e5-evidence-m; do R --target $t --run test-c3-norm
 R --target validation --run validation-c6-normal-mixed-s2001-20261123t213759z
 ```
 
-Đây là đúng các lệnh đã sinh `out/` hiện có.
+Error analysis C3 (task-02 tuần 21) chạy thêm:
+
+```bash
+ALL="--method rca-engine --method max-anomaly --method earliest-anomaly --method static-threshold \
+  --method graph-aware-simple --method base-manual-auto --method simplerca --method baro"
+R --target validation --run validation-c3-normal-mixed-s2001-20261123t193231z
+for r in test-c3-normal-mixed-r2 test-c3-normal-mixed-r3 test-c3-normal-mixed-r4 test-c3-healthy-spike-r5; do
+  R --target rq4-full --run $r $ALL          # zsh: ${=ALL}
+  for t in e5-no-graph e5-evidence-m e5-evidence-mt; do R --target $t --run $r; done
+  for c in rq4-trace-keep50 rq4-trace-keep10 rq4-drop-t; do
+    R --target $c --run $r --method rca-engine --method base-manual-auto
+  done
+done
+```
+
+Đây là đúng các lệnh đã sinh file phát lại trong `out/` (`tests/test_ea_replay_frozen.py` liệt kê cùng danh sách và kiểm mọi file đã commit thuộc một lệnh).
 
 - `--target`:
   - điều kiện E3 (`rq4-full`, `rq4-trace-keep50`, `rq4-trace-keep10`, `rq4-log-no-trace-id`, `rq4-drop-m`, `rq4-drop-t`, `rq4-drop-l`);
@@ -79,7 +94,7 @@ Lời gọi ngoài cùng là hàm lệnh gọi cho mỗi incident. Lời gọi b
 
 | Phương pháp | Hàm bọc | Giá trị ghi (`values`) |
 | --- | --- | --- |
-| `rca-engine` | `run_engine` (`rca/engine/cli.py`); `window_rows`, `explaining_arcs` (`components.py`); `_metrics`, `_traces`, `_logs` (`evidence.py`); `rank` (`ranker.py`) | Cửa sổ phân tích. Mọi cửa sổ engine thấy (`window_rows`), mỗi cửa sổ kèm candidate nhận nó (`attribute`). `symptoms` (a(u), onset), `onsets`, cạnh của graph engine đã dựng (`graph_edges`: loại, đã quan sát hay chỉ thiết kế), mũi tên giải thích, dung sai và hệ số của đường (`path_consistency`), đường tốt nhất cho từng cặp (`explanations`: giá trị, đường, loại mũi tên), `best_paths`, `edge_peaks`, ghi chú thành phần. A, T, P, E, V chưa làm tròn (`components`), điểm gộp trước khi xếp (`combined_scores`), `order`, verdict. Evidence từng candidate (support, strength, mechanism, component). Kho evidence trước khi chọn (`evidence_pool`): metric vượt ngưỡng, đỉnh metric, nhóm trace, nhóm log. |
+| `rca-engine` | `run_engine` (`rca/engine/cli.py`); `window_rows`, `explaining_arcs` (`components.py`); `_metrics`, `_traces`, `_logs` (`evidence.py`); `rank` (`ranker.py`) | Cửa sổ phân tích. Mọi cửa sổ engine thấy (`window_rows`), mỗi cửa sổ kèm candidate nhận nó (`attribute`). `symptoms` (a(u), onset), `onsets`, cạnh của graph engine đã dựng (`graph_edges`: loại, đã quan sát hay chỉ thiết kế, số lời gọi và số trace của cạnh), mũi tên giải thích, dung sai và hệ số của đường (`path_consistency`), đường tốt nhất cho từng cặp (`explanations`: giá trị, đường, loại mũi tên), `best_paths`, `edge_peaks`, ghi chú thành phần. A, T, P, E, V chưa làm tròn (`components`), điểm gộp trước khi xếp (`combined_scores`), `order`, verdict. Evidence từng candidate (support, strength, mechanism, component). Kho evidence trước khi chọn (`evidence_pool`): metric vượt ngưỡng, đỉnh metric, nhóm trace, nhóm log. |
 | 4 baseline điểm bất thường | `run_baseline` (`rca/cli.py`); `window_rows`, `rank`, `node_scores`, `propagate` (`baselines.py`) | Cửa sổ và candidate nhận nó (`attribute`; ngưỡng tĩnh: `static_candidates`, candidate → khóa vượt), điểm từng candidate trước khi xếp (`scores`), `ranking`. Graph-aware simple có thêm `node_scores`, kết quả lan truyền và đường. |
 | `base-manual-auto` | `run_manual` (`rca/cli.py`); `trace_order`, `deepest_client`, `slow_path`, `_error_logs` (`manual.py`) | Dashboard RED, số trace có span lỗi/chậm và đầu thứ tự mở. Từng trace đã đọc: số span, các span trên nhánh lỗi/chậm (`slow_path`), span kết luận, candidate được bỏ phiếu. Log lỗi đã đọc theo trace, phiếu, các bước, evidence, và việc có lùi về dashboard hay không (kèm panel dùng). |
 | `simplerca` | `run_simplerca` (`rca/cli.py`); `_p95_by_service`, `_log_hits` (`simplerca.py`) | Cửa sổ tham chiếu và phân tích, cảnh báo từng service (tín hiệu, giá trị). p95 span vào của mọi service ở đoạn tham chiếu và đoạn phân tích. Số log lỗi của mọi service. |
@@ -131,6 +146,22 @@ Không đổi số nào: P vẫn bằng 1. Nếu mũi tên sync không đạt, �
 
 Run validation C6 cho thấy cùng mẫu: đường ghi lại cho `gateway` là mũi tên sync, onset của `identity` đúng biên 15 s, và mũi tên auth `identity → gateway` có trong `explaining_arcs`. Kết luận về điểm này là việc của task-03.
 
+## Error analysis C3 (task-02 tuần 21)
+
+Báo cáo: [final-test-error-analysis-c3-v1](../../../../../docs/processed/architecture/final-test-error-analysis-c3-v1.md).
+
+- `c3_delay.py` (cần `pyarrow`, môi trường training): dòng thời gian phát hiện của 4 run C3 và run validation C3. Script đọc ground truth, log tải (`actions.jsonl`), span `ai-worker → ai-llm-provider`, cửa sổ `fused` và incident record; ghi `out/c3-detection-delay.json`.
+  - Dừng khi độ trễ tính được khác `detection_delay_seconds` của artifact.
+  - Dừng khi chuỗi 4 cửa sổ từ cửa sổ đầu của incident không cho đúng `detected_at`.
+  - Không gọi code pipeline.
+- `c3_tables.py` (thư viện chuẩn): sinh 8 bảng của báo cáo từ `out/` và `../rca/`, ghi `out/c3-tables.md`. `--check <tài liệu>` so bảng trong tài liệu với bảng sinh ra. Các ghi chú bảng nói "script kiểm" là điều kiện script dừng nếu sai.
+
+```bash
+uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training python c3_delay.py
+python3 c3_tables.py
+python3 c3_tables.py --check ../../../../../docs/processed/architecture/final-test-error-analysis-c3-v1.md
+```
+
 ## Test
 
 CI chỉ chạy `tests/` của project, nên test ở đây chạy tay:
@@ -148,8 +179,10 @@ uv run --frozen --project ~/DATN/wt-frozen-final-test-v1/aiops-platform/training
   - phần ghi: không ghi file nào khi có file khác nội dung;
   - phần đọc thủ tục: cờ engine lệch `cli_flags` thì dừng.
 - `test_ea_case_study.py`: đối chiếu ở mục trên, đọc `out/` đã commit.
+- `test_ea_c3.py`: định dạng số, phép kiểm bảng (bảng đổi, thiếu, thừa), và bảng trong báo cáo C3 trùng bảng sinh ra.
+- `test_ea_c3_delay.py` (cần `pyarrow`): `c3_delay.py` trên run dựng tay (job, lời gọi, cửa sổ; dừng khi chuỗi không cho `detected_at` hoặc độ trễ khác artifact), và sinh lại đúng `out/c3-detection-delay.json` (cần thư mục làm việc).
 - `test_ea_replay_frozen.py` (cần môi trường freeze và thư mục làm việc, thiếu thì bỏ qua):
-  - mọi lệnh ở mục Lệnh sinh lại đúng từng byte các file trong `out/`;
+  - mọi lệnh ở mục Lệnh sinh lại đúng từng byte các file phát lại trong `out/`, và mọi file phát lại đã commit thuộc một lệnh;
   - prediction đích bị sửa (điểm, thứ hạng, verdict, thành phần, evidence) hoặc thiếu file thì lệnh thoát 1 và không ghi file nào.
 
 ## Không ghi vào worktree freeze

@@ -22,16 +22,35 @@ C6 = "test-c6-normal-mixed-s3001-20261202t220113z"
 C6_INCIDENT = "inc-1db6987f07e74c9a"
 C3 = "test-c3-normal-mixed-s3001-20261202t195552z"
 VALIDATION_C6 = "validation-c6-normal-mixed-s2001-20261123t213759z"
+VALIDATION_C3 = "validation-c3-normal-mixed-s2001-20261123t193231z"
+C3_SLOTS = [
+    "test-c3-normal-mixed-r2",
+    "test-c3-normal-mixed-r3",
+    "test-c3-normal-mixed-r4",
+    "test-c3-healthy-spike-r5",
+]
 ALL_METHODS = list(replay.METHODS)
 #: Mọi lệnh đã sinh `out/` (README.md, mục Lệnh).
 INVOCATIONS = [
     ("rq4-full", "test-c6-normal-mixed-r2", ALL_METHODS),
     ("rq4-trace-keep10", "test-c6-normal-mixed-r2", ["rca-engine", "base-manual-auto"]),
     ("rq4-drop-t", "test-c6-normal-mixed-r2", ["rca-engine", "base-manual-auto"]),
-    ("rq4-full", "test-c3-normal-mixed-r2", ["rca-engine"]),
-    ("e5-no-graph", "test-c3-normal-mixed-r2", ["rca-engine"]),
-    ("e5-evidence-m", "test-c3-normal-mixed-r2", ["rca-engine"]),
     ("validation", VALIDATION_C6, ["rca-engine"]),
+    # Error analysis C3 (task-02 tuần 21).
+    ("validation", VALIDATION_C3, ["rca-engine"]),
+    *[
+        item
+        for slot in C3_SLOTS
+        for item in [
+            ("rq4-full", slot, ALL_METHODS),
+            ("e5-no-graph", slot, ["rca-engine"]),
+            ("e5-evidence-m", slot, ["rca-engine"]),
+            ("e5-evidence-mt", slot, ["rca-engine"]),
+            ("rq4-trace-keep50", slot, ["rca-engine", "base-manual-auto"]),
+            ("rq4-trace-keep10", slot, ["rca-engine", "base-manual-auto"]),
+            ("rq4-drop-t", slot, ["rca-engine", "base-manual-auto"]),
+        ]
+    ],
 ]
 
 
@@ -82,6 +101,20 @@ def test_replay_reproduces_committed_outputs(
         if name.startswith(f"{target}/{resolved}/") and name.split("/")[2] in methods
     }
     assert set(produced) == expected
+
+
+def test_every_committed_output_has_an_invocation() -> None:
+    """Mọi file phát lại đã commit thuộc một lệnh trong INVOCATIONS (lệnh ghi ở README)."""
+    runs = {}
+    for _target, run, _methods in INVOCATIONS:
+        runs[run] = replay.resolve_run(run, replay.DEFAULT_WORK)[0]
+    covered = {
+        (target, runs[run], method) for target, run, methods in INVOCATIONS for method in methods
+    }
+    committed = {
+        tuple(name.split("/")[:3]) for name in _files(HERE / "out") if name.count("/") == 3
+    }
+    assert committed <= covered, sorted(committed - covered)
 
 
 def _tampered(tmp_path: Path, method: str, edit) -> Path:

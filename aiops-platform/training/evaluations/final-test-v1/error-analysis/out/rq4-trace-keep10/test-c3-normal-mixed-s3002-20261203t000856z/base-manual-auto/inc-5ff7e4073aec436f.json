@@ -1,0 +1,93 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+ "slot_id": "test-c3-normal-mixed-r3",
+ "target": "rq4-trace-keep10",
+ "method": "base-manual-auto",
+ "variant": "base-manual-auto",
+ "incident_id": "inc-5ff7e4073aec436f",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/base-manual-auto/test-c3-normal-mixed-s3002-20261203t000856z/inc-5ff7e4073aec436f.json",
+   "sha256": "39279cb92cb35f0796ace2b66b5099581ececef4e833f6f71610a9e1fae6d617",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "base-manual-auto",
+   "--incidents",
+   "<work>/pipeline/test-c3-normal-mixed-s3002-20261203t000856z/rq4-trace-keep10/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c3-normal-mixed-s3002-20261203t000856z/rq4-trace-keep10/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "base-manual-auto",
+   "--slow-threshold-ms=1000",
+   "--dominant-fraction=0.5",
+   "--max-traces=10"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-03T00:30:00Z",
+   "end": "2026-12-03T00:32:10Z"
+  },
+  "unavailable": [],
+  "dashboard": {
+   "ai": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.01924999999999999
+   },
+   "course": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.020222826086956518
+   },
+   "gateway": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.039382911392405046
+   },
+   "identity": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.04785614525139664
+   },
+   "media": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.022299999999999993
+   },
+   "notification": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.004781666666666667
+   },
+   "scheduler": {
+    "error_ratio": null,
+    "p95_seconds": null
+   }
+  },
+  "dashboard_metric": "p95_seconds",
+  "flagged_traces": 0,
+  "trace_order_head": [],
+  "examined_traces": [],
+  "trace_logs": [],
+  "votes": {},
+  "touched": [],
+  "steps": [
+   {
+    "index": 1,
+    "kind": "metric_query",
+    "ref": "red:error_ratio_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 2,
+    "kind": "metric_query",
+    "ref": "red:latency_p95_by_service",
+    "leader_after": "identity"
+   }
+  ],
+  "evidence": {},
+  "fallback": true
+ }
+}

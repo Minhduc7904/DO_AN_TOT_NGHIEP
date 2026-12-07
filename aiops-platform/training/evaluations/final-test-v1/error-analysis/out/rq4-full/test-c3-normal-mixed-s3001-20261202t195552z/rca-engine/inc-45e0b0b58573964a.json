@@ -1871,931 +1871,1330 @@
     "target": "course",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "metric"
    },
    {
     "source": "ai-worker",
     "target": "media",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "metric"
    },
    {
     "source": "course",
     "target": "ai",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 20.0,
+    "trace_calls": 22,
+    "count_source": "metric"
    },
    {
     "source": "course",
     "target": "media",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 4.0,
+    "trace_calls": 4,
+    "count_source": "metric"
    },
    {
     "source": "gateway",
     "target": "course",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 1348.0,
+    "trace_calls": 1410,
+    "count_source": "metric"
    },
    {
     "source": "gateway",
     "target": "identity",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 554.0,
+    "trace_calls": 576,
+    "count_source": "metric"
    },
    {
     "source": "gateway",
     "target": "media",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 57.0,
+    "trace_calls": 59,
+    "count_source": "metric"
    },
    {
     "source": "gateway",
     "target": "notification",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 274.0,
+    "trace_calls": 283,
+    "count_source": "metric"
    },
    {
     "source": "notification-worker",
     "target": "identity",
     "type": "sync",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 13.0,
+    "trace_calls": 13,
+    "count_source": "metric"
    },
    {
     "source": "ai",
     "target": "ai-worker",
     "type": "async",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "trace"
    },
    {
     "source": "course",
     "target": "media-worker",
     "type": "async",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 11.0,
+    "trace_calls": 11,
+    "count_source": "trace"
    },
    {
     "source": "media",
     "target": "ai-worker",
     "type": "async",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "trace"
    },
    {
     "source": "media",
     "target": "media-worker",
     "type": "async",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 10.0,
+    "trace_calls": 10,
+    "count_source": "trace"
    },
    {
     "source": "notification",
     "target": "notification-worker",
     "type": "async",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 3.0,
+    "trace_calls": 3,
+    "count_source": "trace"
    },
    {
     "source": "notification-worker",
     "target": "notification-worker",
     "type": "async",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 11.0,
+    "trace_calls": 11,
+    "count_source": "trace"
    },
    {
     "source": "ai",
     "target": "ai-postgres",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 25.0,
+    "trace_calls": 27,
+    "count_source": "metric"
    },
    {
     "source": "ai",
     "target": "ai-rabbitmq",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "trace"
    },
    {
     "source": "ai-worker",
     "target": "ai-llm-provider",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "metric"
    },
    {
     "source": "ai-worker",
     "target": "ai-postgres",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 17.0,
+    "trace_calls": 17,
+    "count_source": "metric"
    },
    {
     "source": "ai-worker",
     "target": "ai-worker-rabbitmq",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "trace"
    },
    {
     "source": "course",
     "target": "course-postgres",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 3115.0,
+    "trace_calls": 3255,
+    "count_source": "metric"
    },
    {
     "source": "course",
     "target": "course-rabbitmq",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 11.0,
+    "trace_calls": 11,
+    "count_source": "trace"
    },
    {
     "source": "identity",
     "target": "identity-postgres",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 906.0,
+    "trace_calls": 949,
+    "count_source": "metric"
    },
    {
     "source": "media",
     "target": "media-minio",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 73.0,
+    "trace_calls": 73,
+    "count_source": "metric"
    },
    {
     "source": "media",
     "target": "media-postgres",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 102.0,
+    "trace_calls": 106,
+    "count_source": "metric"
    },
    {
     "source": "media",
     "target": "media-rabbitmq",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 11.0,
+    "trace_calls": 11,
+    "count_source": "trace"
    },
    {
     "source": "media-worker",
     "target": "media-minio",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 20.0,
+    "trace_calls": 20,
+    "count_source": "metric"
    },
    {
     "source": "media-worker",
     "target": "media-postgres",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 125.0,
+    "trace_calls": 135,
+    "count_source": "metric"
    },
    {
     "source": "media-worker",
     "target": "media-worker-rabbitmq",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 21.0,
+    "trace_calls": 21,
+    "count_source": "trace"
    },
    {
     "source": "notification",
     "target": "notification-postgres",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 274.0,
+    "trace_calls": 286,
+    "count_source": "metric"
    },
    {
     "source": "notification",
     "target": "notification-rabbitmq",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 7.0,
+    "trace_calls": 7,
+    "count_source": "trace"
    },
    {
     "source": "notification-worker",
     "target": "notification-postgres",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 2068.0,
+    "trace_calls": 2068,
+    "count_source": "metric"
    },
    {
     "source": "notification-worker",
     "target": "notification-smtp",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 1003.0,
+    "trace_calls": 1003,
+    "count_source": "metric"
    },
    {
     "source": "notification-worker",
     "target": "notification-worker-rabbitmq",
     "type": "dependency",
     "observed": true,
-    "design": false
+    "design": false,
+    "call_count": 21.0,
+    "trace_calls": 21,
+    "count_source": "trace"
    },
    {
     "source": "ai",
     "target": "identity",
     "type": "auth",
     "observed": true,
-    "design": true
+    "design": true,
+    "call_count": 1.0,
+    "trace_calls": 1,
+    "count_source": "metric"
    },
    {
     "source": "ai-worker",
     "target": "identity",
     "type": "auth",
     "observed": true,
-    "design": true
+    "design": true,
+    "call_count": 3.0,
+    "trace_calls": 3,
+    "count_source": "metric"
    },
    {
     "source": "course",
     "target": "identity",
     "type": "auth",
     "observed": true,
-    "design": true
+    "design": true,
+    "call_count": 8.0,
+    "trace_calls": 8,
+    "count_source": "metric"
    },
    {
     "source": "gateway",
     "target": "identity",
     "type": "auth",
     "observed": true,
-    "design": true
+    "design": true,
+    "call_count": 59.0,
+    "trace_calls": 60,
+    "count_source": "metric"
    },
    {
     "source": "media",
     "target": "identity",
     "type": "auth",
     "observed": true,
-    "design": true
+    "design": true,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "metric"
    },
    {
     "source": "notification",
     "target": "identity",
     "type": "auth",
     "observed": true,
-    "design": true
+    "design": true,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "metric"
    },
    {
     "source": "notification-worker",
     "target": "identity",
     "type": "auth",
     "observed": true,
-    "design": true
+    "design": true,
+    "call_count": 2.0,
+    "trace_calls": 2,
+    "count_source": "metric"
    },
    {
     "source": "scheduler",
     "target": "identity",
     "type": "auth",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": 0.0,
+    "trace_calls": 0,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "identity",
     "type": "auth",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": 0.0,
+    "trace_calls": 0,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "ai-worker",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "course",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "identity",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "media-worker",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "notification-worker",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler",
     "target": "scheduler-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "ai",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "ai-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "course",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "identity",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "media",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "media-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "notification",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "notification-worker",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    },
    {
     "source": "scheduler-worker",
     "target": "scheduler",
     "type": "shared-resource",
     "observed": false,
-    "design": true
+    "design": true,
+    "call_count": null,
+    "trace_calls": null,
+    "count_source": null
    }
   ],
   "path_consistency": {
