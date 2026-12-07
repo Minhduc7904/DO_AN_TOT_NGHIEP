@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_report-rca-main-table-and-diagnosis-cost` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -48,22 +48,22 @@ Viết báo cáo RCA trên artifact đầy đủ, phần khoanh vùng và chi ph
 
 ## Definition of Done
 
-- [ ] Mọi bảng trong báo cáo khớp output của task-01 (lệnh `check` thoát 0).
-- [ ] Họ `e2-main` báo đủ n, b, c, p thô, p Holm, CI chênh lệch MRR; câu kết luận đúng bản đăng ký mục 6; mốc random và xếp hạng hằng có mặt.
-- [ ] E4 báo theo case với run đúng/sai/không có chi phí tách riêng; không có số thời gian đo lúc máy bận; sai lệch so với bản đăng ký mục 2.4 được ghi và dẫn sang task-05.
-- [ ] Giới hạn ngày log trùng và công bố trước điểm 8, 9, 14 có trong báo cáo; phần khám phá (nếu có) có nhãn.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
+- [x] Mọi bảng trong báo cáo khớp output của task-01 (lệnh `check` thoát 0).
+- [x] Họ `e2-main` báo đủ n, b, c, p thô, p Holm, CI chênh lệch MRR; câu kết luận đúng bản đăng ký mục 6; mốc random và xếp hạng hằng có mặt.
+- [x] E4 báo theo case với run đúng/sai/không có chi phí tách riêng; không có số thời gian đo lúc máy bận; sai lệch so với bản đăng ký mục 2.4 được ghi và dẫn sang task-05.
+- [x] Giới hạn ngày log trùng và công bố trước điểm 8, 9, 14 có trong báo cáo; phần khám phá (nếu có) có nhãn.
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#147](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/147).
-- Kết quả review: review độc lập bằng agent (opus): vòng 1 có 2 must-fix (khẳng định cơ chế C3 trên test khi chưa kiểm; chưa nêu SimpleRCA lệch mặc định `k_sigma` 2), 5 should-fix và nit; đã sửa. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
+- Kết quả review: Review độc lập bằng agent (opus), 2 vòng: vòng 1 có 2 must-fix (khẳng định cơ chế C3 trên test khi chưa kiểm; chưa nêu SimpleRCA lệch mặc định `k_sigma` 2), 5 should-fix (so với demo M4, điều kiện CI rộng 0, công bố trước điểm 3 và 6, giới hạn ở phần đọc nhanh, câu về độ ổn định) và nit; vòng 2 `APPROVED` trên commit `8b6afa6`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #147 được merge ngày 07/12/2026 theo chỉ thị của Bách (người phụ trách) bằng merge commit `bcdc416`; card chuyển `Hoàn thành` trên nhánh task-04.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — chờ review (PR #147): báo cáo [final-test-rca-report-v1](../../../architecture/final-test-rca-report-v1.md); `render.py check` thoát 0; `freeze.mjs check --allow-test-runs` không lỗi; renderer đổi nhãn cột "Run có chi phí" của `e4-manual-cost`.
+- Cập nhật gần nhất: 07/12/2026 — đã merge PR #147 (merge commit `bcdc416bf8a3ab3288a85df95d1976608d231063`). Trước đó cùng ngày — chờ review (PR #147): báo cáo [final-test-rca-report-v1](../../../architecture/final-test-rca-report-v1.md); `render.py check` thoát 0; `freeze.mjs check --allow-test-runs` không lỗi; renderer đổi nhãn cột "Run có chi phí" của `e4-manual-cost`.
 - Ghi chú/tồn đọng: thời gian E4 (sai lệch so với bản đăng ký mục 2.4) chờ báo cáo runtime của task-05; cơ chế C3 trên test để error analysis tuần 21.
