@@ -14,16 +14,16 @@
 ## 0. Đọc nhanh
 
 - **Đo gì:** lệnh `analyze rq4-full` của thủ tục đã freeze trên 22 run test. Một lần khởi động, rồi 3 lần lặp × 22 run = 66 lần đo, trên máy không chạy container nào. Cả 66 lần đo đều đạt hai bước kiểm (mục 1.3): output trùng nội dung bản tham chiếu, nên số đo là thời gian của đúng phép tính đã cho kết quả ở báo cáo RCA.
-- **Toàn lệnh:** trung vị 55,7 s wall-clock (51,6–69,5 s), peak RSS 3 074 MiB (3 000–3 533 MiB). Hai bước chiếm phần lớn thời gian là kiểm chất lượng (`quality`, 21,2 s) và trích feature (15,1 s). Detector (0,70 s) và gom incident (0,06 s) nhỏ hơn nhiều.
+- **Toàn lệnh:** trung vị 55,7 s wall-clock (51,6–69,5 s), peak RSS 3 074 MiB (3 000–3 533 MiB). Ba phần lớn nhất là kiểm chất lượng (`quality`, 21,2 s), trích feature (15,1 s) và bước RCA của BARO (14,8 s). Detector (0,70 s) và gom incident (0,06 s) nhỏ hơn nhiều.
 - **RCA theo phương pháp, trên run có incident:**
   - BARO 14,8 s mỗi run, gần hết là dựng ma trận metric (14,6 s);
   - engine 1,29 s, Graph-aware simple 1,09 s;
   - `base-manual-auto` 0,35 s, SimpleRCA 0,26 s;
-  - ba baseline điểm bất thường còn lại dưới 0,1 s.
+  - ba baseline điểm bất thường còn lại có trung vị dưới 0,1 s.
 - **E4:** trung vị của mỗi incident matched `T_engine` 1,20 s (1,04–2,46 s), `T_base` của `base-manual-auto` 0,34 s (0,27–0,49 s), trên 16 incident. Cả hai đều kết luận đúng 16/16, nên không có nhóm kết luận sai. Không quy đổi thành thời gian của người.
 - **Trade-off RQ5 (mục 6), chỉ mô tả:**
   - engine và `base-manual-auto` cùng đúng Top-1 16/16;
-  - engine đọc nhiều modality nhất, có nhiều trường giải thích nhất ở hạng 1 và chạy lâu hơn `base-manual-auto` trên mỗi incident;
+  - engine đọc nhiều modality nhất, có nhiều trường giải thích nhất ở hạng 1 và có bước RCA dài hơn `base-manual-auto` (trung vị 1,29 s so với 0,35 s mỗi run có incident, cùng ranh giới gồm I/O);
   - `base-manual-auto` là phương pháp duy nhất ghi nhật ký thao tác;
   - không phương pháp nào có bước fit riêng trên train.
 - **Giới hạn chính** (mục 7): máy dùng chung (ứng dụng cá nhân mở, swap đầy), robust z và Isolation Forest không đo, `rca_runtime_per_incident` chỉ có ở 3 phương pháp, không có peak RSS từng bước, tiêu chí hai cột định tính chốt sau khi tác giả đã thấy E2.
@@ -37,10 +37,10 @@
 
   ```bash
   uv run --frozen aiops-training analyze --telemetry ~/DATN/final-analysis-v1/work/runs/<run>/telemetry \
-    --with-baselines --out-root ~/DATN/runtime-bench-v1/out/<lần>/<run> --analysis-id rq4-full
+    --with-baselines --out-root ~/DATN/runtime-bench-v1/out/<lần> --analysis-id rq4-full
   ```
 
-  Đây là đúng lệnh `rq4-full` của `final-analysis.sh prepare`. Đầu vào là bản chép artifact campaign của task-06 tuần 19.
+  `analyze` tự ghi vào `<out-root>/<run>/rq4-full/`. Đây là đúng lệnh `rq4-full` của `final-analysis.sh prepare`. Đầu vào là bản chép artifact campaign của task-06 tuần 19.
 - Thứ tự: một lần khởi động (run đầu của lần 1, không tính), rồi 3 lần lặp × 22 run. Lần 1 theo tên run tăng dần; lần 2 và lần 3 xoay vòng 7 và 14 vị trí. Cả đợt chạy tuần tự trong một unit `systemd-run --user`.
 - Không lần đo nào bị bỏ (`summary.json`: `missing` rỗng).
 
@@ -134,7 +134,7 @@
 - Nguồn: `raw/rep<k>/<run>/timings/<phương pháp>.jsonl`.
 <!-- /runtime-table:per-incident -->
 
-- Các giá trị lớn nhất của engine (2,3–2,8 s) thuộc các run healthy-spike C2, C3, C4, có `spans.parquet` lớn hơn run normal-mixed; engine dựng graph từ file này trong khoảng đo.
+- Các giá trị lớn nhất của engine (2,3–2,8 s) thuộc các run healthy-spike C2, C3, C4. Các run này có `spans.parquet` lớn hơn run normal-mixed (khoảng 9,3 MiB), và engine dựng graph từ file này trong khoảng đo; đây là liên hệ quan sát được, chưa tách riêng nguyên nhân.
 - Ba con số không cùng ranh giới I/O, nên không so trực tiếp. Muốn so thời gian của mọi phương pháp trên cùng ranh giới, dùng thời gian bước ở mục 2 (cùng ranh giới, gồm I/O).
 
 ## 4. Thời gian E4
@@ -144,11 +144,11 @@
 
 | Đại lượng | Nhóm | count | mean | median | min | max |
 | --- | --- | --- | --- | --- | --- | --- |
-| `T_engine` (RCA engine) | mọi incident | 0 | không | không | không | không |
-| `T_engine` (RCA engine) | kết luận đúng | 0 | không | không | không | không |
+| `T_engine` (RCA engine) | mọi incident | 16 | 1,4344 | 1,1968 | 1,0416 | 2,4624 |
+| `T_engine` (RCA engine) | kết luận đúng | 16 | 1,4344 | 1,1968 | 1,0416 | 2,4624 |
 | `T_engine` (RCA engine) | kết luận sai | 0 | không | không | không | không |
-| `T_base` (base-manual-auto) | mọi incident | 0 | không | không | không | không |
-| `T_base` (base-manual-auto) | kết luận đúng | 0 | không | không | không | không |
+| `T_base` (base-manual-auto) | mọi incident | 16 | 0,3468 | 0,3416 | 0,2681 | 0,4861 |
+| `T_base` (base-manual-auto) | kết luận đúng | 16 | 0,3468 | 0,3416 | 0,2681 | 0,4861 |
 | `T_base` (base-manual-auto) | kết luận sai | 0 | không | không | không | không |
 
 - 16 incident matched của tập run RCA (`matched_incident_id` trong `rca/rq4-full/rca-engine.json`), mỗi incident 3 lần lặp.
@@ -250,10 +250,10 @@ RQ5 (plan v0.4): trade-off giữa chất lượng, runtime, độ phức tạp v
 - **Chất lượng** chép từ artifact `rq4-full`, trùng bảng `e2-methods` của [báo cáo RCA](final-test-rca-report-v1.md#22-top-1-top-3-mrr-của-mọi-phương-pháp-và-mốc). Kiểm định ghép cặp của E2 nằm ở báo cáo đó; bảng này không thêm kết luận nào về khác biệt chất lượng.
 - **Runtime:**
   - trên cùng ranh giới (bước RCA, gồm I/O), engine và Graph-aware simple khoảng 1–1,3 s mỗi run có incident; BARO khoảng 14,8 s; các baseline còn lại dưới 0,4 s;
-  - cả 8 phương pháp đều nhỏ so với các bước chung trước RCA (khoảng 37 s cho kiểm chất lượng, feature, detector và incident).
+  - các bước chung trước RCA (kiểm chất lượng, feature, detector, incident) mất khoảng 37 s mỗi run; bước RCA của 7 phương pháp dưới 1,3 s (trung vị), của BARO 14,8 s.
 - **Độ phức tạp:**
-  - Số tham số chỉ đếm giá trị đã chọn trên validation (`overrides`): engine có 6 (5 trọng số và `max_path_length`).
-  - Engine còn nhiều tham số cố định trong `rca-engine-dev-v1.json` (luật evidence, graph, tie-break), và các baseline cũng có tham số cố định trong config riêng. Theo tiêu chí đã chốt, các tham số cố định này không được đếm, nên cột này đánh giá thấp độ phức tạp cấu hình của mọi phương pháp, nhất là engine.
+  - Số tham số chỉ đếm giá trị đã chọn trên validation (`overrides`): engine có 6 (5 trọng số và `max_path_length`). BARO đếm 2 (`pre_seconds`, `post_seconds`), nhưng luật của tập ứng viên đặt đoạn sau bằng đoạn trước, nên thực chất chỉ một giá trị được chọn.
+  - Engine còn nhiều tham số cố định trong `rca-engine-dev-v1.json` (luật evidence, graph, tie-break), và các baseline cũng có tham số cố định trong config riêng. Cách đếm chỉ `overrides` hẹp hơn tiêu chí (a) đã chốt (đếm mọi giá trị lá của khối phương pháp trừ trường định danh): các trường còn lại của khối là định danh, lineage hoặc lặp lại `overrides` (ghi ở card, mục sửa mô tả). Tham số cố định trong config riêng không được đếm, nên cột này đánh giá thấp độ phức tạp cấu hình của mọi phương pháp.
   - Về modality: engine đọc nhiều modality nhất (điểm bất thường, z-score, trace, log, graph). BARO chỉ đọc metric; ba baseline điểm bất thường chỉ đọc điểm của detector.
 - **Khả năng giải thích:**
   - mọi phương pháp đều có evidence ở hạng 1;
@@ -263,7 +263,7 @@ RQ5 (plan v0.4): trade-off giữa chất lượng, runtime, độ phức tạp v
 
   Cột này chỉ đếm trường có mặt, không đánh giá evidence có đúng hay hữu ích không.
 - **Tóm lại**, ở dạng mô tả:
-  - so với `base-manual-auto`, engine chạy thêm khoảng 0,9 s mỗi incident (trung vị `rca_runtime_per_incident` 1,22 s so với 0,35 s, khác ranh giới I/O ở mục 3) và đọc thêm điểm bất thường, z-score và graph, đổi lại output có thêm `mechanism`, điểm thành phần và đường lan truyền;
+  - so với `base-manual-auto`, engine có bước RCA dài hơn (trung vị 1,29 s so với 0,35 s mỗi run có incident, cùng ranh giới) và đọc thêm điểm bất thường, z-score và graph; output của engine có thêm `mechanism`, điểm thành phần và đường lan truyền;
   - chất lượng end-to-end của engine bằng `base-manual-auto` trên 16 run test;
   - trên các baseline còn lại, chênh lệch Top-1 xem kết luận E2 ở báo cáo RCA.
 
@@ -275,7 +275,7 @@ RQ5 (plan v0.4): trade-off giữa chất lượng, runtime, độ phức tạp v
   - Số đo là mô tả cho máy này, không tổng quát cho máy khác.
 - **Robust z và Isolation Forest không đo.** `analyze` chỉ chạy detector fused và static; hai detector này là bước riêng của thủ tục. RQ5 vì vậy chỉ so phương pháp RCA và các bước chung của pipeline.
 - **`rca_runtime_per_incident` chỉ có ở 3 phương pháp.** Năm phương pháp còn lại không ghi `timings.jsonl` tại `599f9a0`, và sau freeze không sửa code. Ba số có sẵn cũng không cùng ranh giới I/O (mục 3).
-- **Không có peak RSS từng bước.** GNU time chỉ đo cả lệnh; `max_rss_mb` mà một số lệnh in ra là RSS của cả tiến trình `analyze` tới lúc đó, không phải của riêng lệnh đó.
+- **Không có peak RSS từng bước.** GNU time chỉ đo cả lệnh; `max_rss_mb` mà một số lệnh in ra là peak RSS của cả tiến trình `analyze` tới lúc đó, không phải của riêng lệnh đó.
 - **`telemetry_query_export_time` không đo lại** (mục 5): số lấy từ campaign, đo lúc stack chạy.
 - **Tiêu chí hai cột định tính chốt sau khi đã thấy E2.** Card yêu cầu chốt trước khi task-03 merge, nhưng task-03 đã merge (PR #147) trước khi task này bắt đầu, và người viết luật đã đọc kết quả E2.
   - Để giảm chọn tiêu chí theo kết quả, tiêu chí chỉ dùng config đã freeze, đối số lệnh và trường có trong output, không dùng Top-1, MRR hay đúng/sai của run nào.

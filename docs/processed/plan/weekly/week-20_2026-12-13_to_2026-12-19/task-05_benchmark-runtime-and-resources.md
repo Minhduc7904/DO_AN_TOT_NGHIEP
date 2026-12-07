@@ -59,7 +59,7 @@ Plan v0.4 tuần 20 có "runtime/resource benchmark" (phần A) và RQ5 "trade-o
 
 ## Definition of Done
 
-- [x] Luật đo và tiêu chí hai cột định tính được commit trước commit đầu tiên chứa số đo (`ccebbaf`). Phần "trước khi task-03 merge" không đạt: sai lệch ghi ở mục "Cập nhật tiến độ".
+- [ ] Luật đo và tiêu chí hai cột định tính được commit trước commit đầu tiên chứa số đo (`ccebbaf`, đạt). Phần "trước khi task-03 merge" không đạt: sai lệch ghi ở mục "Cập nhật tiến độ".
 - [x] 22 run × 3 lần lặp có số đo, hoặc lần thiếu được ghi lý do; bước kiểm 1 (index sha256) đạt và mọi lần được báo đạt bước kiểm 2 (trùng nội dung).
 - [x] Có bảng thời gian E4 (`T_engine`, `T_base` từng incident, count/mean/median/min/max, đúng/sai tách riêng) và kích thước artifact (protocol mục 19.3).
 - [x] Bảng theo bước và phương pháp có count, mean, median, min, max; raw values trong repo; tải máy trước mỗi lần đo được ghi.
@@ -135,5 +135,9 @@ Plan v0.4 tuần 20 có "runtime/resource benchmark" (phần A) và RQ5 "trade-o
 Đọc lại code tại `599f9a0` khi viết báo cáo cho thấy hai mô tả ở mục 5 sai. Ranh giới đo (lấy số nào từ đâu) và số đo không đổi; chỉ nhãn được sửa trong báo cáo:
 - `analyze` gọi từng lệnh trong cùng tiến trình (`_cli` của `pipeline/analyze.py`), nên `steps[].seconds` gồm I/O và import lần đầu của lệnh nhưng **không** gồm khởi động Python;
 - `T_base_seconds` của engine (dựng graph từ `spans.parquet`, đọc `edge_windows_z.parquet` trong `compute_components`) và của `base-manual-auto` (đọc metric, span, log trong `run_manual`) **có** đọc file input trong khoảng đo; BARO không (`matrix_seconds`, ghi một lần mỗi run trước vòng incident, mới là phần đọc `metrics.parquet`).
+
+Tiêu chí (a) được đếm hẹp hơn chữ đã chốt: chỉ đếm giá trị lá trong `overrides`. Các trường còn lại của khối phương pháp (`config`, `combination_id`, `tie_rank`, `cli_flags`, `analyst_kind`, `evaluation_artifact`, `selection`) là định danh, lineage hoặc lặp lại `overrides` (`cli_flags`), không phải tham số; chữ đã chốt chỉ liệt kê một phần các trường định danh. Báo cáo ghi cách đếm này và việc tham số cố định trong config riêng không được đếm.
+
+Bước kiểm 2 (mục 8) được làm rõ sau lần khởi động của lần chạy thứ hai (commit `5d0b104`, trước lần chạy thứ ba mà mọi số đo lấy từ đó): output chỉ được khác bản tham chiếu ở trường số đo của chính lần chạy (`T_base_seconds`, `matrix_seconds`, `max_rss_mb`) và ở đúng 7 file mà vòng `detect` riêng của `final-analysis.sh` sinh sau `analyze` (bản tham chiếu có, lần đo không có). Không ngoại lệ nào chạm prediction hay kết quả RCA ([README runtime](../../../../../aiops-platform/training/evaluations/final-test-v1/runtime/README.md#bước-kiểm-2)).
 
 Tiêu chí (b) modality được đọc từ code của từng lệnh thay vì chỉ từ đối số trong `pipeline-manifest.json`, vì đối số chỉ cho thư mục (`--telemetry`), không cho file nào được đọc.
