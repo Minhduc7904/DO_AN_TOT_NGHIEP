@@ -21,13 +21,13 @@ Plan v0.4 tuần 21 kết thúc bằng "đóng băng kết quả", và tuần 22
 
 - **Manifest `final-results-v1`** (JSON, kèm README), ghi sha256 của:
   - evaluation artifact `final-test-v1/`: `e1/`, `rca/`, `compare/` (kể cả `e3-remaining/`), `pipeline/` (incident record, `pipeline-manifest.json`, `predictions-sha256.json`), `sanity/`, `campaign/`, `analysis/`;
-  - dataset và ledger của campaign: `experiments/datasets/dataset-v1.json`, `ledger.jsonl`;
+  - dataset của campaign `experiments/datasets/dataset-v1.json`. Ledger dùng chung `experiments/ledger.jsonl` không băm cả file vì mọi lần chạy runner sau này (demo tuần 22) đều thêm dòng; chỉ băm các dòng `split: test` của campaign, hoặc dựa vào bản chụp `campaign/campaign.jsonl` đã có trong gói, chọn một và ghi trong README;
   - output renderer (`report/out/` bảng, hình, `index.json`);
   - số đo runtime (`runtime/raw/`, `runtime/summary/`);
   - dữ liệu và output của case study và error analysis (`case-study-c6/files/`, `case-study-c6/out/`, `error-analysis/out/`);
   - tài liệu kết quả: sanity check, 5 báo cáo tuần 20, 2 báo cáo error analysis, tài liệu findings.
 
-  Script (`report/`, `runtime/*.py`, `case-study-c6/*.py`, `error-analysis/*.py`) không vào gói vì chúng sinh output đã băm; lệnh kiểm chạy lại chúng để kiểm khớp. Mục nào ngoài danh sách trên mà báo cáo trích tới thì thêm vào gói hoặc ghi lý do loại trong README.
+  Script sinh output (`report/`, `runtime/*.py`, `case-study-c6/*.py`, `error-analysis/*.py`) không vào gói vì output của chúng đã băm; lệnh kiểm chạy lại chúng để kiểm khớp. Ba thư mục `analysis/`, `sanity/`, `campaign/` vào gói nguyên thư mục, kể cả script, vì đó là bằng chứng của campaign và thủ tục đã chạy. Mục nào ngoài danh sách trên mà báo cáo trích tới thì thêm vào gói hoặc ghi lý do loại trong README.
 
   Manifest ghi thêm commit `main` lúc đóng băng, commit freeze `599f9a0`, và các bản đăng ký, protocol mà kết quả dựa vào.
 - **Lệnh kiểm** (script trong `final-test-v1/`, chỉ thư viện chuẩn):
