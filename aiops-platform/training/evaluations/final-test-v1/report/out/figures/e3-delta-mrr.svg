@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="608" viewBox="0 0 682 608" font-family="sans-serif" font-size="12">
+<rect width="682" height="608" fill="white"/>
+<text x="16" y="20" font-size="13" font-weight="bold">E3: ΔMRR (biến thể − rq4-full), CI 95%</text>
+<line x1="246.0" y1="34" x2="246.0" y2="568" stroke="#e5e5e5"/>
+<text x="246.0" y="582" text-anchor="middle">-0,89</text>
+<line x1="351.0" y1="34" x2="351.0" y2="568" stroke="#e5e5e5"/>
+<text x="351.0" y="582" text-anchor="middle">-0,65</text>
+<line x1="456.0" y1="34" x2="456.0" y2="568" stroke="#e5e5e5"/>
+<text x="456.0" y="582" text-anchor="middle">-0,41</text>
+<line x1="561.0" y1="34" x2="561.0" y2="568" stroke="#e5e5e5"/>
+<text x="561.0" y="582" text-anchor="middle">-0,17</text>
+<line x1="666.0" y1="34" x2="666.0" y2="568" stroke="#e5e5e5"/>
+<text x="666.0" y="582" text-anchor="middle">0,07</text>
+<text x="456.0" y="600" text-anchor="middle">ΔMRR</text>
+<line x1="636.2" y1="34" x2="636.2" y2="568" stroke="#888" stroke-dasharray="3,3"/>
+<text x="16" y="55.0">RCA engine · rq4-trace-keep50</text>
+<line x1="636.2" y1="51.0" x2="636.2" y2="51.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="636.2" cy="51.0" r="4" fill="#1f4e79"/>
+<text x="16" y="77.0">RCA engine · rq4-trace-keep10</text>
+<line x1="512.5" y1="73.0" x2="608.7" y2="73.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="567.5" cy="73.0" r="4" fill="#1f4e79"/>
+<text x="16" y="99.0">RCA engine · rq4-log-no-trace-id</text>
+<line x1="636.2" y1="95.0" x2="636.2" y2="95.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="636.2" cy="95.0" r="4" fill="#1f4e79"/>
+<text x="16" y="121.0">RCA engine · rq4-drop-m</text>
+<line x1="265.1" y1="117.0" x2="361.3" y2="117.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="306.3" cy="117.0" r="4" fill="#1f4e79"/>
+<text x="16" y="143.0">RCA engine · rq4-drop-t</text>
+<line x1="498.8" y1="139.0" x2="581.2" y2="139.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="553.7" cy="139.0" r="4" fill="#1f4e79"/>
+<text x="16" y="165.0">RCA engine · rq4-drop-l</text>
+<line x1="553.7" y1="161.0" x2="636.2" y2="161.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="608.7" cy="161.0" r="4" fill="#1f4e79"/>
+<text x="16" y="187.0">base-manual-auto · rq4-trace-keep50</text>
+<line x1="574.4" y1="183.0" x2="636.2" y2="183.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="615.6" cy="183.0" r="4" fill="#1f4e79"/>
+<text x="16" y="209.0">base-manual-auto · rq4-trace-keep10</text>
+<line x1="471.3" y1="205.0" x2="553.7" y2="205.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="526.3" cy="205.0" r="4" fill="#1f4e79"/>
+<text x="16" y="231.0">base-manual-auto · rq4-log-no-trace-id</text>
+<line x1="636.2" y1="227.0" x2="636.2" y2="227.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="636.2" cy="227.0" r="4" fill="#1f4e79"/>
+<text x="16" y="253.0">base-manual-auto · rq4-drop-m</text>
+<line x1="306.3" y1="249.0" x2="388.8" y2="249.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="333.8" cy="249.0" r="4" fill="#1f4e79"/>
+<text x="16" y="275.0">base-manual-auto · rq4-drop-t</text>
+<line x1="457.5" y1="271.0" x2="553.7" y2="271.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="512.5" cy="271.0" r="4" fill="#1f4e79"/>
+<text x="16" y="297.0">base-manual-auto · rq4-drop-l</text>
+<line x1="553.7" y1="293.0" x2="636.2" y2="293.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="608.7" cy="293.0" r="4" fill="#1f4e79"/>
+<text x="16" y="319.0">SimpleRCA · rq4-trace-keep50</text>
+<line x1="636.2" y1="315.0" x2="636.2" y2="315.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="636.2" cy="315.0" r="4" fill="#1f4e79"/>
+<text x="16" y="341.0">SimpleRCA · rq4-trace-keep10</text>
+<line x1="512.5" y1="337.0" x2="636.2" y2="337.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="585.8" cy="337.0" r="4" fill="#1f4e79"/>
+<text x="16" y="363.0">SimpleRCA · rq4-log-no-trace-id</text>
+<line x1="636.2" y1="359.0" x2="636.2" y2="359.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="636.2" cy="359.0" r="4" fill="#1f4e79"/>
+<text x="16" y="385.0">SimpleRCA · rq4-drop-m</text>
+<line x1="422.2" y1="381.0" x2="580.7" y2="381.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="500.7" cy="381.0" r="4" fill="#1f4e79"/>
+<text x="16" y="407.0">SimpleRCA · rq4-drop-t</text>
+<line x1="513.4" y1="403.0" x2="638.1" y2="403.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="586.7" cy="403.0" r="4" fill="#1f4e79"/>
+<text x="16" y="429.0">SimpleRCA · rq4-drop-l</text>
+<line x1="515.3" y1="425.0" x2="639.0" y2="425.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="587.7" cy="425.0" r="4" fill="#1f4e79"/>
+<text x="16" y="451.0">BARO · rq4-trace-keep50</text>
+<line x1="636.2" y1="447.0" x2="636.2" y2="447.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="636.2" cy="447.0" r="4" fill="#1f4e79"/>
+<text x="16" y="473.0">BARO · rq4-trace-keep10</text>
+<line x1="630.1" y1="469.0" x2="646.9" y2="469.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="637.7" cy="469.0" r="4" fill="#1f4e79"/>
+<text x="16" y="495.0">BARO · rq4-log-no-trace-id</text>
+<line x1="636.2" y1="491.0" x2="636.2" y2="491.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="636.2" cy="491.0" r="4" fill="#1f4e79"/>
+<text x="16" y="517.0">BARO · rq4-drop-m</text>
+<line x1="330.5" y1="513.0" x2="436.2" y2="513.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="385.1" cy="513.0" r="4" fill="#1f4e79"/>
+<text x="16" y="539.0">BARO · rq4-drop-t</text>
+<line x1="622.5" y1="535.0" x2="645.4" y2="535.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="633.2" cy="535.0" r="4" fill="#1f4e79"/>
+<text x="16" y="561.0">BARO · rq4-drop-l</text>
+<line x1="622.2" y1="557.0" x2="644.8" y2="557.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="632.9" cy="557.0" r="4" fill="#1f4e79"/>
+</svg>

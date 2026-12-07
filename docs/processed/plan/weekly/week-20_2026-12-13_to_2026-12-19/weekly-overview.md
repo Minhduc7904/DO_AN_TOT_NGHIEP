@@ -7,7 +7,7 @@
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 20](../../plan-v0.4-24-weeks.md#tuần-20--đánh-giá-rq1rq6-ablation-và-robustness) |
 | Mục tiêu tuần | Đọc evaluation artifact E1–E5 đã sinh ở tuần 19 (`aiops-platform/training/evaluations/final-test-v1/`) và viết kết quả theo đúng luật của [bản đăng ký trước](../../../architecture/final-test-preregistration-v1.md): bảng và hình sinh bằng script từ artifact; báo cáo phát hiện (E1) và độ thực workload của run test; bảng chính RCA (E2), chi phí chẩn đoán (E4), độ ổn định giữa các lần lặp; robustness (E3) và ablation (E5) trả lời RQ1–RQ4; benchmark runtime/tài nguyên trên máy rảnh và trade-off của RQ5; case study C6 (E8) |
-| Trạng thái tuần | Chưa bắt đầu — bảng task lập ngày 04/12/2026, sau khi tuần 19 xong phần task (task PR #135–#139, #141, #142; explanations-v2 PR #140; kết thúc tuần PR #143) |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 04/12/2026 (PR #144), sau khi tuần 19 xong phần task (task PR #135–#139, #141, #142; explanations-v2 PR #140; kết thúc tuần PR #143) |
 
 > Tuần canonical là 13/12/2026–19/12/2026. Bảng được lập ngày 04/12/2026; task có thể bắt đầu sớm vì mọi đầu vào đã có trên `main`. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -17,7 +17,7 @@
 
 | Mã task | Task | Người phụ trách | Collaborator | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| [task-01_build-final-test-report-renderer](task-01_build-final-test-report-renderer.md) | Script sinh bảng Markdown và hình từ evaluation artifact final test (chỉ đổi dạng trình bày, không tính thống kê mới), viết và test trên dữ liệu dựng tay trước khi chạy trên artifact thật; chế độ kiểm bảng trong báo cáo khớp output | Bách | Không có | Cao | Đã giao |
+| [task-01_build-final-test-report-renderer](task-01_build-final-test-report-renderer.md) | Script sinh bảng Markdown và hình từ evaluation artifact final test (chỉ đổi dạng trình bày, không tính thống kê mới), viết và test trên dữ liệu dựng tay trước khi chạy trên artifact thật; chế độ kiểm bảng trong báo cáo khớp output | Bách | Không có | Cao | Chờ review |
 | [task-02_report-detection-and-test-workload](task-02_report-detection-and-test-workload.md) | Báo cáo E1 (phát hiện của 4 detector, báo động giả trên run khỏe và đoạn cao điểm, độ trễ theo case) và độ thực workload của 22 run test, kèm giới hạn ngày log trùng dữ liệu phát triển | Bách | Không có | Cao | Đã giao |
 | [task-03_report-rca-main-table-and-diagnosis-cost](task-03_report-rca-main-table-and-diagnosis-cost.md) | Báo cáo E2 (họ `e2-main`, phần mô tả, mốc random và xếp hạng hằng, theo case), E4 (số artifact của `base-manual-auto` so với evidence của engine) và độ ổn định giữa lần lặp 2–5 | Bách | Không có | Cao | Đã giao |
 | [task-04_report-robustness-and-ablation](task-04_report-robustness-and-ablation.md) | Báo cáo E3 (họ `e3-engine-vs-manual`, delta 6 điều kiện suy giảm cho 4 phương pháp) và E5 (họ `e5-ablation`); chạy `compare-rca` đã freeze cho 4 điều kiện E3 mà thủ tục bỏ sót; trả lời RQ1–RQ4 theo ánh xạ của overview | Bách | Không có | Cao | Đã giao |

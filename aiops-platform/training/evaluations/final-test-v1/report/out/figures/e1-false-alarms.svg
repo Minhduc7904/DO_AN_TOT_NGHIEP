@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="168" viewBox="0 0 682 168" font-family="sans-serif" font-size="12">
+<rect width="682" height="168" fill="white"/>
+<text x="16" y="20" font-size="13" font-weight="bold">E1: báo động giả mỗi giờ trên 6 run khỏe, CI 95%</text>
+<line x1="246.0" y1="34" x2="246.0" y2="128" stroke="#e5e5e5"/>
+<text x="246.0" y="142" text-anchor="middle">-1,10</text>
+<line x1="351.0" y1="34" x2="351.0" y2="128" stroke="#e5e5e5"/>
+<text x="351.0" y="142" text-anchor="middle">-0,55</text>
+<line x1="456.0" y1="34" x2="456.0" y2="128" stroke="#e5e5e5"/>
+<text x="456.0" y="142" text-anchor="middle">0,00</text>
+<line x1="561.0" y1="34" x2="561.0" y2="128" stroke="#e5e5e5"/>
+<text x="561.0" y="142" text-anchor="middle">0,55</text>
+<line x1="666.0" y1="34" x2="666.0" y2="128" stroke="#e5e5e5"/>
+<text x="666.0" y="142" text-anchor="middle">1,10</text>
+<text x="456.0" y="160" text-anchor="middle">incident / giờ</text>
+<line x1="456.0" y1="34" x2="456.0" y2="128" stroke="#888" stroke-dasharray="3,3"/>
+<text x="16" y="55.0">fused</text>
+<line x1="456.0" y1="51.0" x2="456.0" y2="51.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="456.0" cy="51.0" r="4" fill="#1f4e79"/>
+<text x="16" y="77.0">static</text>
+<line x1="456.0" y1="73.0" x2="456.0" y2="73.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="456.0" cy="73.0" r="4" fill="#1f4e79"/>
+<text x="16" y="99.0">robust_z</text>
+<line x1="456.0" y1="95.0" x2="456.0" y2="95.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="456.0" cy="95.0" r="4" fill="#1f4e79"/>
+<text x="16" y="121.0">iforest</text>
+<line x1="456.0" y1="117.0" x2="456.0" y2="117.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="456.0" cy="117.0" r="4" fill="#1f4e79"/>
+</svg>

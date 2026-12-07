@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="256" viewBox="0 0 682 256" font-family="sans-serif" font-size="12">
+<rect width="682" height="256" fill="white"/>
+<text x="16" y="20" font-size="13" font-weight="bold">E2 (rq4-full): Top-1 end-to-end, CI 95%</text>
+<line x1="246.0" y1="34" x2="246.0" y2="216" stroke="#e5e5e5"/>
+<text x="246.0" y="230" text-anchor="middle">0,28</text>
+<line x1="351.0" y1="34" x2="351.0" y2="216" stroke="#e5e5e5"/>
+<text x="351.0" y="230" text-anchor="middle">0,47</text>
+<line x1="456.0" y1="34" x2="456.0" y2="216" stroke="#e5e5e5"/>
+<text x="456.0" y="230" text-anchor="middle">0,66</text>
+<line x1="561.0" y1="34" x2="561.0" y2="216" stroke="#e5e5e5"/>
+<text x="561.0" y="230" text-anchor="middle">0,85</text>
+<line x1="666.0" y1="34" x2="666.0" y2="216" stroke="#e5e5e5"/>
+<text x="666.0" y="230" text-anchor="middle">1,03</text>
+<text x="456.0" y="248" text-anchor="middle">Top-1</text>
+<text x="16" y="55.0">RCA engine</text>
+<line x1="646.9" y1="51.0" x2="646.9" y2="51.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="646.9" cy="51.0" r="4" fill="#1f4e79"/>
+<text x="16" y="77.0">Ngưỡng tĩnh</text>
+<line x1="508.1" y1="73.0" x2="508.1" y2="73.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="508.1" cy="73.0" r="4" fill="#1f4e79"/>
+<text x="16" y="99.0">Max anomaly</text>
+<line x1="508.1" y1="95.0" x2="508.1" y2="95.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="508.1" cy="95.0" r="4" fill="#1f4e79"/>
+<text x="16" y="121.0">SimpleRCA</text>
+<line x1="265.1" y1="117.0" x2="438.6" y2="117.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="334.5" cy="117.0" r="4" fill="#1f4e79"/>
+<text x="16" y="143.0">BARO</text>
+<line x1="265.1" y1="139.0" x2="438.6" y2="139.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="334.5" cy="139.0" r="4" fill="#1f4e79"/>
+<text x="16" y="165.0">base-manual-auto</text>
+<line x1="646.9" y1="161.0" x2="646.9" y2="161.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="646.9" cy="161.0" r="4" fill="#1f4e79"/>
+<text x="16" y="187.0">Earliest anomaly</text>
+<line x1="508.1" y1="183.0" x2="508.1" y2="183.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="508.1" cy="183.0" r="4" fill="#1f4e79"/>
+<text x="16" y="209.0">Graph-aware simple</text>
+<line x1="508.1" y1="205.0" x2="508.1" y2="205.0" stroke="#1f4e79" stroke-width="2"/>
+<circle cx="508.1" cy="205.0" r="4" fill="#1f4e79"/>
+</svg>
