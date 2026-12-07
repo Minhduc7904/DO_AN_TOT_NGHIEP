@@ -72,7 +72,8 @@ measure() {
   done
   python3 "$here/verify_output.py" "$WORK/pipeline/$run/rq4-full" "$result" >"$dir/verify.json" \
     || log "$label $run: output lệch bản tham chiếu (verify.json)"
-  python3 "$here/sizes.py" "$WORK/runs/$run/telemetry" "$result" >"$dir/sizes.json"
+  python3 "$here/sizes.py" "$WORK/runs/$run/telemetry" "$result" >"$dir/sizes.json" \
+    || log "$label $run: sizes.py lỗi (không dừng đợt đo)"
   log "$label $run xong"
 }
 
