@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_report-robustness-and-ablation` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -47,23 +47,23 @@ Viết báo cáo robustness và ablation (plan v0.4 tuần 20, phần B: RQ1–R
 
 ## Definition of Done
 
-- [ ] Mọi bảng trong báo cáo khớp output của task-01 (lệnh `check` thoát 0).
-- [ ] `compare/e3-remaining/` có output của 4 điều kiện, chạy từ checkout freeze, kèm README ghi lệnh; báo cáo ghi sai lệch so với thủ tục.
-- [ ] Họ `e3-engine-vs-manual` và `e5-ablation` báo đủ n, b, c, p thô, p Holm, CI; câu kết luận đúng bản đăng ký mục 6; p của `e3-telemetry` ghi là mô tả.
-- [ ] RQ1, RQ2, RQ3, RQ4 mỗi câu có câu trả lời dẫn tới bảng hoặc hình; RQ1 tách ablation evidence với mất modality end-to-end.
-- [ ] Các giới hạn và công bố trước liệt kê ở trên có trong báo cáo; phần khám phá (nếu có) có nhãn.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
+- [x] Mọi bảng trong báo cáo khớp output của task-01 (lệnh `check` thoát 0).
+- [x] `compare/e3-remaining/` có output của 4 điều kiện, chạy từ checkout freeze, kèm README ghi lệnh; báo cáo ghi sai lệch so với thủ tục.
+- [x] Họ `e3-engine-vs-manual` và `e5-ablation` báo đủ n, b, c, p thô, p Holm, CI; câu kết luận đúng bản đăng ký mục 6; p của `e3-telemetry` ghi là mô tả.
+- [x] RQ1, RQ2, RQ3, RQ4 mỗi câu có câu trả lời dẫn tới bảng hoặc hình; RQ1 tách ablation evidence với mất modality end-to-end.
+- [x] Các giới hạn và công bố trước liệt kê ở trên có trong báo cáo; phần khám phá (nếu có) có nhãn.
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#148](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/148).
-- Kết quả review: review độc lập bằng agent (opus): vòng 1 `APPROVED`, không có must-fix (đếm lại `runs[]` của 12 điều kiện × 4 phương pháp, khớp; sha256 phần chạy bù khớp), 4 should-fix về câu chữ và README, đã sửa. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
+- Kết quả review: Review độc lập bằng agent (opus), 2 vòng: vòng 1 `APPROVED`, không có must-fix (đếm lại `runs[]` của 12 điều kiện × 4 phương pháp, khớp; sha256 phần chạy bù khớp), 4 should-fix (bỏ khẳng định cơ chế ở `drop-m` và C6, RQ1 không đọc b = c = 0 thành log không đóng góp, RQ4 ghi số thay câu so sánh, README `final-test-v1` nhắc `e3-remaining`) và nit; vòng 2 `APPROVED` trên commit `938bf97`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #148 được merge ngày 07/12/2026 theo chỉ thị của Bách (người phụ trách) bằng merge commit `b9fd70b`; card chuyển `Hoàn thành` trên nhánh task-05.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — chờ review (PR #148): chạy bù `compare-rca` cho 4 điều kiện E3 trên checkout freeze (`compare/e3-remaining/`, README ghi lệnh và sha256); báo cáo [final-test-robustness-ablation-report-v1](../../../architecture/final-test-robustness-ablation-report-v1.md); `render.py check` thoát 0; `freeze.mjs check --allow-test-runs` không lỗi.
+- Cập nhật gần nhất: 07/12/2026 — đã merge PR #148 (merge commit `b9fd70be823cdd69e733644490d27a6f4cdd127f`). Trước đó cùng ngày — chờ review (PR #148): chạy bù `compare-rca` cho 4 điều kiện E3 trên checkout freeze (`compare/e3-remaining/`, README ghi lệnh và sha256); báo cáo [final-test-robustness-ablation-report-v1](../../../architecture/final-test-robustness-ablation-report-v1.md); `render.py check` thoát 0; `freeze.mjs check --allow-test-runs` không lỗi.
 - Ghi chú/tồn đọng: phần chạy bù là sai lệch so với thủ tục đã freeze (ghi trong báo cáo mục 1.2); cơ chế ở C3 (`e5-no-graph`, `e5-evidence-m`) và hai run C6 ở `rq4-drop-m` để error analysis tuần 21.
