@@ -13,5 +13,6 @@ Output của thủ tục phân tích đã đăng ký trước ([final-test-prere
 | `analysis/` | Script đã dùng (`setup.sh`, `driver.sh`, `driver-rerun-run1.sh`, `realism.sh`), `test-run-ids.txt` và log; `attempt1/`: log của lần chạy đầu bị chồng tiến trình ([sanity check](../../../../docs/processed/architecture/final-test-sanity-check-v1.md) mục 1) |
 | `runtime/` | Benchmark runtime và tài nguyên của `analyze rq4-full` trên máy rảnh (task-05 tuần 20; [README](runtime/README.md)): script, số đo thô, tóm tắt |
 | `case-study-c6/` | Case study C6 (task-06 tuần 20; [README](case-study-c6/README.md)): file prediction của `test-c6-normal-mixed-r2` chép nguyên văn, kiểm sha256; script bảng cửa sổ và hình dòng thời gian |
+| `error-analysis/` | Phát lại có đo cho error analysis (task-01 tuần 21; [README](error-analysis/README.md)): chạy lại đúng lệnh engine/baseline bằng code freeze, kiểm trùng prediction đã freeze rồi mới ghi giá trị trung gian vào `out/`; script và test |
 
 Kết quả E1–E5 được đọc và viết thành bảng ở tuần 20, không viết ở đây. Thời gian chạy trong artifact (`T_engine_seconds` của `compare/e4-engine.json`, `timings.jsonl`) đo lúc máy đang bận, không dùng cho RQ5/E4; benchmark runtime chạy lại trên máy rảnh ở tuần 20.

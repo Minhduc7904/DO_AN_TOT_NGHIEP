@@ -1,0 +1,1959 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c6-normal-mixed-s3001-20261202t220113z",
+ "slot_id": "test-c6-normal-mixed-r2",
+ "target": "rq4-drop-t",
+ "method": "rca-engine",
+ "variant": "rca-engine",
+ "incident_id": "inc-1db6987f07e74c9a",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/rca-engine/test-c6-normal-mixed-s3001-20261202t220113z/inc-1db6987f07e74c9a.json",
+   "sha256": "a7a75207eac1f0d4b32a80c24940346315c4399d8367a785bf33f262b71d9a13",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "rca-engine",
+   "--incidents",
+   "<work>/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-t/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--anomalies",
+   "<work>/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-t/telemetry/features-w30/anomalies/anomalies-fused.parquet",
+   "--telemetry",
+   "<work>/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-t/telemetry",
+   "--features",
+   "<work>/pipeline/test-c6-normal-mixed-s3001-20261202t220113z/rq4-drop-t/telemetry/features-w30",
+   "--config",
+   "<freeze>/aiops-platform/training/configs/rca-engine-dev-v1.json",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "rca-engine",
+   "--weights=A=0.3,T=0.2,P=0.2,E=0.2,V=0.1",
+   "--max-path-length=2"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-02T22:19:00Z",
+   "end": "2026-12-02T22:21:10Z"
+  },
+  "windows": [
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.17753496503496516,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.027725694444444456,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.07946428571428583,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:19:00Z",
+    "window_end": "2026-12-02T22:19:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.04926994301994326,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-postgres",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.16704545454545514,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.04576140873015864,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.06875000000000023,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 4.336808689942017e-17,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:19:15Z",
+    "window_end": "2026-12-02T22:19:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.056000712250712376,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-postgres",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.1727272727272723,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.030740400326797424,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 4.336808689942017e-17,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:19:30Z",
+    "window_end": "2026-12-02T22:20:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.08523148148148127,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-postgres",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 9.113068181818182,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "gateway",
+    "top_key": "service.log_error_rate@gateway",
+    "evidence_keys": [
+     "edge.duration_p95@gateway|gateway-course",
+     "service.downstream_latency_p95@gateway",
+     "service.latency_p95@gateway",
+     "service.log_error_rate@gateway"
+    ],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.00721098856209159,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 4.336808689942017e-17,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:19:45Z",
+    "window_end": "2026-12-02T22:20:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.3333333333333333,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.13683862433862443,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-postgres",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 511.5059523809524,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "gateway|gateway-identity",
+    "top_key": "edge.duration_p95@gateway|gateway-identity",
+    "evidence_keys": [
+     "edge.duration_p95@gateway|gateway-course",
+     "edge.duration_p95@gateway|gateway-identity",
+     "edge.duration_p95@gateway|gateway-identity-token",
+     "edge.error_ratio@gateway|gateway-identity",
+     "edge.error_ratio@gateway|gateway-identity-token",
+     "edge.timeout_ratio@gateway|gateway-identity",
+     "edge.timeout_ratio@gateway|gateway-identity-token",
+     "service.downstream_latency_p95@gateway",
+     "service.error_rate@gateway",
+     "service.latency_p95@gateway",
+     "service.log_error_rate@gateway"
+    ],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.009600694444444544,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:20:00Z",
+    "window_end": "2026-12-02T22:20:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 241.64583333333334,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "ai-worker|ai-worker-identity-token",
+    "top_key": "edge.duration_p95@ai-worker|ai-worker-identity-token",
+    "evidence_keys": [
+     "edge.duration_p95@ai-worker|ai-postgres",
+     "edge.duration_p95@ai-worker|ai-worker-identity-token",
+     "edge.error_ratio@ai-worker|ai-worker-identity-token",
+     "edge.timeout_ratio@ai-worker|ai-worker-identity-token",
+     "service.downstream_latency_p95@ai-worker",
+     "service.log_error_rate@ai-worker"
+    ],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.1814814814814808,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-postgres",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 571.5654761904763,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "gateway|gateway-identity",
+    "top_key": "edge.duration_p95@gateway|gateway-identity",
+    "evidence_keys": [
+     "edge.duration_p95@gateway|gateway-course",
+     "edge.duration_p95@gateway|gateway-identity",
+     "edge.duration_p95@gateway|gateway-identity-token",
+     "edge.duration_p95@gateway|gateway-media",
+     "edge.error_ratio@gateway|gateway-identity",
+     "edge.error_ratio@gateway|gateway-identity-token",
+     "edge.timeout_ratio@gateway|gateway-identity",
+     "edge.timeout_ratio@gateway|gateway-identity-token",
+     "service.downstream_latency_p95@gateway",
+     "service.error_rate@gateway",
+     "service.latency_p95@gateway",
+     "service.log_error_rate@gateway"
+    ],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": null,
+    "flagged": true,
+    "silent": true,
+    "warmup": false,
+    "top_signal": null,
+    "top_entity": null,
+    "top_key": "telemetry_silent@identity",
+    "evidence_keys": [
+     "telemetry_silent@identity"
+    ],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.10625000000000025,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 241.3125,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "ai-worker|ai-worker-identity-token",
+    "top_key": "edge.duration_p95@ai-worker|ai-worker-identity-token",
+    "evidence_keys": [
+     "edge.duration_p95@ai-worker|ai-postgres",
+     "edge.duration_p95@ai-worker|ai-worker-identity-token",
+     "edge.error_ratio@ai-worker|ai-worker-identity-token",
+     "edge.timeout_ratio@ai-worker|ai-worker-identity-token",
+     "service.downstream_latency_p95@ai-worker"
+    ],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.11261160714285748,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 574.6715116279069,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "gateway|gateway-identity",
+    "top_key": "edge.duration_p95@gateway|gateway-identity",
+    "evidence_keys": [
+     "edge.duration_p95@gateway|gateway-course",
+     "edge.duration_p95@gateway|gateway-identity",
+     "edge.duration_p95@gateway|gateway-identity-token",
+     "edge.duration_p95@gateway|gateway-media",
+     "edge.error_ratio@gateway|gateway-identity",
+     "edge.error_ratio@gateway|gateway-identity-token",
+     "edge.timeout_ratio@gateway|gateway-identity",
+     "edge.timeout_ratio@gateway|gateway-identity-token",
+     "service.downstream_latency_p95@gateway",
+     "service.error_rate@gateway",
+     "service.latency_p95@gateway",
+     "service.log_error_rate@gateway"
+    ],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": null,
+    "flagged": true,
+    "silent": true,
+    "warmup": false,
+    "top_signal": null,
+    "top_entity": null,
+    "top_key": "telemetry_silent@identity",
+    "evidence_keys": [
+     "telemetry_silent@identity"
+    ],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.10625000000000025,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-02T22:20:30Z",
+    "window_end": "2026-12-02T22:21:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   }
+  ],
+  "symptoms": {
+   "ai-worker": {
+    "a": 0.99,
+    "onset": "2026-12-02T22:20:15Z"
+   },
+   "gateway": {
+    "a": 0.03733537373911544,
+    "onset": "2026-12-02T22:19:45Z"
+   },
+   "identity": {
+    "a": 1.0,
+    "onset": "2026-12-02T22:20:15Z"
+   }
+  },
+  "onsets": {
+   "identity": "2026-12-02T22:20:00Z",
+   "course": null,
+   "media": null,
+   "media-worker": null,
+   "notification": null,
+   "notification-worker": null,
+   "scheduler": null,
+   "scheduler-worker": null,
+   "ai": "2026-12-02T22:20:15Z",
+   "ai-worker": "2026-12-02T22:20:15Z"
+  },
+  "explaining_arcs": null,
+  "graph_edges": null,
+  "path_consistency": {
+   "tolerance_seconds": {
+    "sync": 15.0,
+    "async": 15.0,
+    "shared-resource": 15.0,
+    "auth": 90.0
+   },
+   "mismatch_factor": 0.5,
+   "no_evidence_factor": 0.0
+  },
+  "explanations": {},
+  "best_paths": {
+   "identity": [],
+   "course": [],
+   "media": [],
+   "media-worker": [],
+   "notification": [],
+   "notification-worker": [],
+   "scheduler": [],
+   "scheduler-worker": [],
+   "ai": [],
+   "ai-worker": []
+  },
+  "edge_peaks": {
+   "media": {
+    "caller": "gateway",
+    "identity": "gateway-media",
+    "signal": "edge.duration_p95",
+    "z": 0.13125000000000012,
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z"
+   },
+   "identity": {
+    "caller": "gateway",
+    "identity": "gateway-identity",
+    "signal": "edge.duration_p95",
+    "z": 968.4642857142858,
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z"
+   },
+   "course": {
+    "caller": "course",
+    "identity": "course-postgres",
+    "signal": "edge.duration_p95",
+    "z": 0.3629629629629616,
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z"
+   },
+   "ai": {
+    "caller": "ai-worker",
+    "identity": "ai-postgres",
+    "signal": "edge.duration_p95",
+    "z": 4.025,
+    "window_start": "2026-12-02T22:20:15Z",
+    "window_end": "2026-12-02T22:20:45Z"
+   }
+  },
+  "component_notes": {
+   "P": "không có graph (thiếu telemetry để dựng graph)"
+  },
+  "graph_ref": null,
+  "components": {
+   "identity": {
+    "A": 1.0,
+    "T": 1.0,
+    "P": null,
+    "E": 1.0,
+    "V": 0.6666666666666666
+   },
+   "course": {
+    "A": 0.0007435123717561831,
+    "T": 0.0,
+    "P": null,
+    "E": 0.0003747819804168206,
+    "V": 0.0
+   },
+   "media": {
+    "A": 0.00043529614621950265,
+    "T": 0.0,
+    "P": null,
+    "E": 0.00013552384113286878,
+    "V": 0.0
+   },
+   "media-worker": {
+    "A": 1.776749279645182e-19,
+    "T": 0.0,
+    "P": null,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "notification": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": null,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "notification-worker": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": null,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "scheduler": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": null,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "scheduler-worker": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": null,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "ai": {
+    "A": 0.0,
+    "T": 0.8235294117647058,
+    "P": null,
+    "E": 0.004156064461407973,
+    "V": 0.13416666666666668
+   },
+   "ai-worker": {
+    "A": 0.99,
+    "T": 0.8235294117647058,
+    "P": null,
+    "E": 0.0,
+    "V": 0.0
+   }
+  },
+  "combined_scores": {
+   "identity": 0.7666666666666667,
+   "course": 0.00029801010761021905,
+   "media": 0.00015769361209242455,
+   "media-worker": 5.3302478389355456e-20,
+   "notification": 0.0,
+   "notification-worker": 0.0,
+   "scheduler": 0.0,
+   "scheduler-worker": 0.0,
+   "ai": 0.17895376191188944,
+   "ai-worker": 0.4617058823529412
+  },
+  "order": [
+   [
+    "identity",
+    0.766666667
+   ],
+   [
+    "ai-worker",
+    0.461705882
+   ],
+   [
+    "ai",
+    0.178953762
+   ],
+   [
+    "course",
+    0.00029801
+   ],
+   [
+    "media",
+    0.000157694
+   ],
+   [
+    "media-worker",
+    0.0
+   ],
+   [
+    "notification",
+    0.0
+   ],
+   [
+    "notification-worker",
+    0.0
+   ],
+   [
+    "scheduler",
+    0.0
+   ],
+   [
+    "scheduler-worker",
+    0.0
+   ]
+  ],
+  "verdict": "ranked",
+  "verdict_reason": null,
+  "evidence": {
+   "identity": {
+    "support": {
+     "metrics": 1.0,
+     "traces": null,
+     "logs": 1.0
+    },
+    "strength": 0.6666666666666666,
+    "missing_modalities": [
+     "traces"
+    ],
+    "mechanism": "dependency_unavailable",
+    "component": "identity",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 5
+   },
+   "course": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces"
+    ],
+    "mechanism": null,
+    "component": "course",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "media": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces"
+    ],
+    "mechanism": null,
+    "component": "media",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "media-worker": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "media-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "notification": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces"
+    ],
+    "mechanism": null,
+    "component": "notification",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "notification-worker": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "notification-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "scheduler": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces"
+    ],
+    "mechanism": null,
+    "component": "scheduler",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "scheduler-worker": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "scheduler-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "ai": {
+    "support": {
+     "metrics": 0.4025,
+     "traces": null,
+     "logs": 0.0
+    },
+    "strength": 0.13416666666666668,
+    "missing_modalities": [
+     "traces"
+    ],
+    "mechanism": "dependency_latency",
+    "component": "ai-postgres",
+    "dependency_identity": "ai-postgres",
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "ai-worker": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": 0.0
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces"
+    ],
+    "mechanism": null,
+    "component": "ai-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   }
+  },
+  "evidence_notes": [
+   "modality không dùng được (V chiết khấu): traces"
+  ],
+  "availability": {
+   "metrics": "available",
+   "traces": "filtered_by_degradation",
+   "logs": "available"
+  },
+  "evidence_pool": {
+   "metrics": {
+    "ai": [
+     {
+      "signal": "edge.duration_p95",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "ai-worker|ai-postgres",
+      "reporter": "ai-worker",
+      "labels": {
+       "caller_service": "ai-worker",
+       "dependency_identity": "ai-postgres"
+      },
+      "z": 4.025,
+      "first": "2026-12-02T22:20:15Z"
+     }
+    ],
+    "identity": [
+     {
+      "signal": "telemetry_silent",
+      "modality": "metrics",
+      "table": "service",
+      "entity": "identity",
+      "reporter": "identity",
+      "labels": {
+       "service_name": "identity"
+      },
+      "z": "inf",
+      "first": "2026-12-02T22:20:15Z"
+     },
+     {
+      "signal": "edge.error_ratio",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "gateway|gateway-identity",
+      "reporter": "gateway",
+      "labels": {
+       "caller_service": "gateway",
+       "dependency_identity": "gateway-identity"
+      },
+      "z": 100.0,
+      "first": "2026-12-02T22:20:00Z"
+     },
+     {
+      "signal": "edge.timeout_ratio",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "gateway|gateway-identity",
+      "reporter": "gateway",
+      "labels": {
+       "caller_service": "gateway",
+       "dependency_identity": "gateway-identity"
+      },
+      "z": 100.0,
+      "first": "2026-12-02T22:20:00Z"
+     },
+     {
+      "signal": "edge.duration_p95",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "gateway|gateway-identity",
+      "reporter": "gateway",
+      "labels": {
+       "caller_service": "gateway",
+       "dependency_identity": "gateway-identity"
+      },
+      "z": 968.4642857142858,
+      "first": "2026-12-02T22:20:00Z"
+     },
+     {
+      "signal": "edge.error_ratio",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "gateway|gateway-identity-token",
+      "reporter": "gateway",
+      "labels": {
+       "caller_service": "gateway",
+       "dependency_identity": "gateway-identity-token"
+      },
+      "z": 100.0,
+      "first": "2026-12-02T22:20:00Z"
+     },
+     {
+      "signal": "edge.timeout_ratio",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "gateway|gateway-identity-token",
+      "reporter": "gateway",
+      "labels": {
+       "caller_service": "gateway",
+       "dependency_identity": "gateway-identity-token"
+      },
+      "z": 66.66666666666666,
+      "first": "2026-12-02T22:20:00Z"
+     },
+     {
+      "signal": "edge.duration_p95",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "gateway|gateway-identity-token",
+      "reporter": "gateway",
+      "labels": {
+       "caller_service": "gateway",
+       "dependency_identity": "gateway-identity-token"
+      },
+      "z": 476.375,
+      "first": "2026-12-02T22:20:00Z"
+     },
+     {
+      "signal": "edge.error_ratio",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "ai-worker|ai-worker-identity-token",
+      "reporter": "ai-worker",
+      "labels": {
+       "caller_service": "ai-worker",
+       "dependency_identity": "ai-worker-identity-token"
+      },
+      "z": 100.0,
+      "first": "2026-12-02T22:20:15Z"
+     },
+     {
+      "signal": "edge.timeout_ratio",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "ai-worker|ai-worker-identity-token",
+      "reporter": "ai-worker",
+      "labels": {
+       "caller_service": "ai-worker",
+       "dependency_identity": "ai-worker-identity-token"
+      },
+      "z": 100.0,
+      "first": "2026-12-02T22:20:15Z"
+     },
+     {
+      "signal": "edge.duration_p95",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "ai-worker|ai-worker-identity-token",
+      "reporter": "ai-worker",
+      "labels": {
+       "caller_service": "ai-worker",
+       "dependency_identity": "ai-worker-identity-token"
+      },
+      "z": 482.625,
+      "first": "2026-12-02T22:20:15Z"
+     }
+    ]
+   },
+   "metric_peaks": {
+    "ai": {
+     "signal": "edge.duration_p95",
+     "modality": "metrics",
+     "table": "edge",
+     "entity": "ai-worker|ai-postgres",
+     "reporter": "ai-worker",
+     "labels": {
+      "caller_service": "ai-worker",
+      "dependency_identity": "ai-postgres"
+     },
+     "z": 4.025,
+     "first": "2026-12-02T22:20:15Z"
+    },
+    "ai-worker": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "ai-worker",
+     "reporter": "ai-worker",
+     "labels": {
+      "service_name": "ai-worker"
+     },
+     "z": 0.6666666666666666,
+     "first": "2026-12-02T22:20:00Z"
+    },
+    "course": {
+     "signal": "edge.duration_p95",
+     "modality": "metrics",
+     "table": "edge",
+     "entity": "course|course-postgres",
+     "reporter": "course",
+     "labels": {
+      "caller_service": "course",
+      "dependency_identity": "course-postgres"
+     },
+     "z": 0.3629629629629616,
+     "first": "2026-12-02T22:20:15Z"
+    },
+    "identity": {
+     "signal": "edge.duration_p95",
+     "modality": "metrics",
+     "table": "edge",
+     "entity": "gateway|gateway-identity",
+     "reporter": "gateway",
+     "labels": {
+      "caller_service": "gateway",
+      "dependency_identity": "gateway-identity"
+     },
+     "z": 968.4642857142858,
+     "first": "2026-12-02T22:20:15Z"
+    },
+    "media": {
+     "signal": "service.latency_p95",
+     "modality": "metrics",
+     "table": "service",
+     "entity": "media",
+     "reporter": "media",
+     "labels": {
+      "service_name": "media"
+     },
+     "z": 0.21250000000000052,
+     "first": "2026-12-02T22:20:15Z"
+    },
+    "media-worker": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "media-worker",
+     "reporter": "media-worker",
+     "labels": {
+      "service_name": "media-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "notification": {
+     "signal": "service.error_rate",
+     "modality": "metrics",
+     "table": "service",
+     "entity": "notification",
+     "reporter": "notification",
+     "labels": {
+      "service_name": "notification"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "notification-worker": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "notification-worker",
+     "reporter": "notification-worker",
+     "labels": {
+      "service_name": "notification-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "scheduler": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "scheduler",
+     "reporter": "scheduler",
+     "labels": {
+      "service_name": "scheduler"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    },
+    "scheduler-worker": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "scheduler-worker",
+     "reporter": "scheduler-worker",
+     "labels": {
+      "service_name": "scheduler-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-02T22:19:00Z"
+    }
+   },
+   "trace_groups": {},
+   "trace_counts": {},
+   "log_groups": {
+    "identity": [
+     {
+      "key": [
+       "gateway",
+       "dependency.failure",
+       "gateway-identity-token",
+       "timeout",
+       ""
+      ],
+      "traces": 0,
+      "trace_ids": [],
+      "count": 9,
+      "first": "2026-12-02T22:20:07.411000Z",
+      "last": "2026-12-02T22:21:08.348000Z",
+      "operations": [],
+      "sample": {
+       "timestamp": "2026-12-02T22:20:07.411000Z",
+       "service_name": "gateway",
+       "trace_id": "f983527e91e49bffd10e2172edbddb5a",
+       "span_id": "494490eb2daf0912",
+       "event": "dependency.failure",
+       "error_type": "timeout",
+       "dependency_identity": "gateway-identity-token",
+       "http_status": null,
+       "_referenced": false
+      }
+     },
+     {
+      "key": [
+       "gateway",
+       "dependency.failure",
+       "gateway-identity",
+       "timeout",
+       ""
+      ],
+      "traces": 0,
+      "trace_ids": [],
+      "count": 155,
+      "first": "2026-12-02T22:20:07.564000Z",
+      "last": "2026-12-02T22:21:04.708000Z",
+      "operations": [],
+      "sample": {
+       "timestamp": "2026-12-02T22:20:07.564000Z",
+       "service_name": "gateway",
+       "trace_id": "8d2dae7db006fdb1c20c05fe505fde44",
+       "span_id": "0825df34a13697f2",
+       "event": "dependency.failure",
+       "error_type": "timeout",
+       "dependency_identity": "gateway-identity",
+       "http_status": null,
+       "_referenced": false
+      }
+     },
+     {
+      "key": [
+       "ai-worker",
+       "dependency.failure",
+       "ai-worker-identity-token",
+       "timeout",
+       ""
+      ],
+      "traces": 0,
+      "trace_ids": [],
+      "count": 1,
+      "first": "2026-12-02T22:20:25.883000Z",
+      "last": "2026-12-02T22:20:25.883000Z",
+      "operations": [],
+      "sample": {
+       "timestamp": "2026-12-02T22:20:25.883000Z",
+       "service_name": "ai-worker",
+       "trace_id": "a0d8659e5203d205de983e582e981144",
+       "span_id": "1c8d2e9cc0f9bbb6",
+       "event": "dependency.failure",
+       "error_type": "timeout",
+       "dependency_identity": "ai-worker-identity-token",
+       "http_status": null,
+       "_referenced": false
+      }
+     },
+     {
+      "key": [
+       "gateway",
+       "dependency.failure",
+       "gateway-identity-token",
+       "unavailable",
+       ""
+      ],
+      "traces": 0,
+      "trace_ids": [],
+      "count": 106,
+      "first": "2026-12-02T22:20:30.287000Z",
+      "last": "2026-12-02T22:21:09.856000Z",
+      "operations": [],
+      "sample": {
+       "timestamp": "2026-12-02T22:20:30.287000Z",
+       "service_name": "gateway",
+       "trace_id": "862a52fc746d077b995ef8d6d948e468",
+       "span_id": "bcfd79f9d1417169",
+       "event": "dependency.failure",
+       "error_type": "unavailable",
+       "dependency_identity": "gateway-identity-token",
+       "http_status": null,
+       "_referenced": false
+      }
+     }
+    ]
+   }
+  }
+ }
+}
