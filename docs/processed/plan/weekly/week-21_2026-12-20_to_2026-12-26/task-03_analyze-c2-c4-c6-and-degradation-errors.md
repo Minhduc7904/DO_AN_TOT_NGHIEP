@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_analyze-c2-c4-c6-and-degradation-errors` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -63,22 +63,25 @@ Không sửa tài liệu đã freeze (validation report, bản đăng ký). Phá
 
 ## Definition of Done
 
-- [ ] Sáu điểm trên mỗi điểm có câu trả lời kèm dẫn chứng, hoặc ghi rõ chưa kiểm được và vì sao.
-- [ ] Điểm 5 có kết luận: xác nhận hay bác nhận định của case study, bằng phát lại hay bằng cách thay thế; case study khớp kết quả phát lại.
-- [ ] Mọi giá trị trung gian trích trong báo cáo có trong `error-analysis/out/` và đến từ phát lại đã kiểm trùng prediction.
-- [ ] Kết luận có nhãn khám phá; không câu nào đổi kết luận của giả thuyết đăng ký.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
+- [x] Sáu điểm trên mỗi điểm có câu trả lời kèm dẫn chứng, hoặc ghi rõ chưa kiểm được và vì sao.
+- [x] Điểm 5 có kết luận: xác nhận hay bác nhận định của case study, bằng phát lại hay bằng cách thay thế; case study khớp kết quả phát lại.
+- [x] Mọi giá trị trung gian trích trong báo cáo có trong `error-analysis/out/` và đến từ phát lại đã kiểm trùng prediction.
+- [x] Kết luận có nhãn khám phá; không câu nào đổi kết luận của giả thuyết đăng ký.
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#155](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/155).
+- Kết quả review: review độc lập bằng agent (opus, high): 2 must-fix (cơ chế SimpleRCA ở C4; câu "đúng ở r3, r4 không dựa vào tín hiệu fault" ở `drop-m`), 5 should-fix, 6 nit; đã sửa ở `c57cb78`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — bắt đầu thực hiện trên nhánh `docs/week-21/task-03-analyze-c2-c4-c6-and-degradation-errors`.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 07/12/2026 — mở PR #155. Báo cáo [final-test-error-analysis-c2-c4-c6-v1](../../../architecture/final-test-error-analysis-c2-c4-c6-v1.md); script `degradation.py`, `simplerca_noise.py`, `c246_tables.py` và output phát lại ở `aiops-platform/training/evaluations/final-test-v1/error-analysis/`. `c246_tables.py --check` 0 lỗi; test chạy tay đạt; `freeze.mjs check --allow-test-runs` không lỗi.
+- Ghi chú/tồn đọng:
+  - **Chờ Bách quyết — dấu hiệu lỗi cài đặt ở SimpleRCA** (báo cáo mục 5.1): luật 2σ so sánh số thực không dung sai, nên nhiễu dấu phẩy động tạo cảnh báo. 25/628 cảnh báo chỉ do nhiễu; không đổi đúng/sai Top-1 ở run nào (`e2-main` không đổi); đổi hạng root cause ở 3 run C6. Hai hướng: coi là lỗi cài đặt (bản đăng ký mục 12: bump version, chạy lại, `preregistration-v2`, chặn task-05) hoặc ghi là giới hạn ở task-04. Chưa sửa code.
+  - **Điểm 5:** xác nhận bằng phát lại (không cần cách thay thế). Case study C6 đã sửa mục 0, 3.3, 8 (loại mũi tên của đường tới `gateway`).
+  - **Lệch so với card:** giá trị mức detector (`degradation-detector.json`) đọc từ incident record và parquet đã freeze, không phải phát lại; mọi parquet được kiểm sha256 với `pipeline-manifest.json` đã commit. Ước lượng ảnh hưởng nhiễu ở SimpleRCA là tính lại luật, đã kiểm khớp từng cảnh báo đã ghi.
