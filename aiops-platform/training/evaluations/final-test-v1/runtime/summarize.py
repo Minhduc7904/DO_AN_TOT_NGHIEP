@@ -266,6 +266,44 @@ def export_seconds(work: Path, runs: list[str]) -> dict[str, float]:
     return result
 
 
+#: Đại lượng báo độ ổn định giữa các lần lặp (mục giới hạn "máy dùng chung" của báo cáo).
+STABILITY_METRICS = (
+    "wall_seconds",
+    "quality",
+    "feature_extraction",
+    "rca_step:rca-engine",
+    "rca_step:base-manual-auto",
+    "rca_step:baro",
+)
+#: Ngưỡng "nhiều" major page fault khi so thời gian toàn lệnh của lần đo với trung vị của run.
+MANY_MAJOR_FAULTS = 100
+
+
+def stability(by_run: dict[tuple[str, str], dict[str, float]]) -> dict[str, Any]:
+    """Độ lệch giữa các lần lặp của cùng một run: (max − min) / trung vị, theo phần trăm; và thời
+    gian toàn lệnh của lần đo chia cho trung vị của run, tách theo số major page fault."""
+    spread = {}
+    for metric in STABILITY_METRICS:
+        values = []
+        for (_run, name), reps in sorted(by_run.items()):
+            if name == metric and len(reps) == len(REPS) and statistics.median(reps.values()) > 0:
+                middle = statistics.median(reps.values())
+                values.append((max(reps.values()) - min(reps.values())) / middle * 100)
+        spread[metric] = describe(values)
+    ratio: dict[str, list[float]] = {"many": [], "few": []}
+    for (run, name), walls in sorted(by_run.items()):
+        if name != "wall_seconds":
+            continue
+        middle = statistics.median(walls.values())
+        for rep_name, wall in walls.items():
+            faults = by_run[(run, "major_page_faults")][rep_name]
+            ratio["many" if faults >= MANY_MAJOR_FAULTS else "few"].append(wall / middle)
+    return {
+        "spread_percent": spread,
+        "wall_ratio_to_run_median": {key: describe(vals) for key, vals in ratio.items()},
+    }
+
+
 def build(raw: Path, work: Path) -> tuple[dict[str, Any], list[tuple[str, str, str, float]]]:
     rows, missing = measurements(raw)
     engine_artifact = json.loads(
@@ -287,6 +325,7 @@ def build(raw: Path, work: Path) -> tuple[dict[str, Any], list[tuple[str, str, s
 
     raw_values: list[tuple[str, str, str, float]] = []
     by_metric: dict[str, list[float]] = defaultdict(list)
+    by_run: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
     per_incident: dict[str, list[float]] = defaultdict(list)
     e4: dict[str, dict[str, list[float]]] = {
         "rca-engine": defaultdict(list),
@@ -297,6 +336,7 @@ def build(raw: Path, work: Path) -> tuple[dict[str, Any], list[tuple[str, str, s
         for metric, value in values.items():
             raw_values.append((row["rep"], row["run"], metric, value))
             by_metric[metric].append(value)
+            by_run[(row["run"], metric)][row["rep"]] = value
         for method, entries in row["timings"].items():
             for entry in entries:
                 raw_values.append(
@@ -384,6 +424,7 @@ def build(raw: Path, work: Path) -> tuple[dict[str, Any], list[tuple[str, str, s
         },
         "explainability": explainability(work, matched),
         "quality_rq4_full": quality,
+        "stability": stability(by_run),
     }
     return summary, raw_values
 
@@ -603,6 +644,60 @@ def tables(summary: dict[str, Any]) -> dict[str, str]:
                 "RSS từng lệnh con."
             ),
             "Nguồn: `raw/rep<k>/<run>/time-v.txt`, `env.txt`.",
+        ],
+    )
+
+    stab = summary["stability"]
+    names = {
+        "wall_seconds": "Toàn lệnh `analyze` (wall-clock)",
+        "quality": "`quality`",
+        "feature_extraction": "`feature_extraction_time`",
+        "rca_step:rca-engine": "Bước RCA: RCA engine",
+        "rca_step:base-manual-auto": "Bước RCA: base-manual-auto",
+        "rca_step:baro": "Bước RCA: BARO",
+    }
+    ratio = stab["wall_ratio_to_run_median"]
+    out["stability"] = table(
+        "Độ ổn định giữa 3 lần lặp của cùng một run",
+        ["Đại lượng", "Số run hoặc lần đo", "median", "max"],
+        [
+            [
+                names[m],
+                str(stab["spread_percent"][m]["count"]),
+                num(stab["spread_percent"][m]["median"], 1) + " %",
+                num(stab["spread_percent"][m]["max"], 1) + " %",
+            ]
+            for m in STABILITY_METRICS
+        ]
+        + [
+            [
+                f"Toàn lệnh / trung vị của run, lần đo có ≥ {MANY_MAJOR_FAULTS} major page fault",
+                str(ratio["many"]["count"]),
+                num(ratio["many"]["median"]),
+                num(ratio["many"]["max"]),
+            ],
+            [
+                f"Toàn lệnh / trung vị của run, lần đo có < {MANY_MAJOR_FAULTS} major page fault",
+                str(ratio["few"]["count"]),
+                num(ratio["few"]["median"]),
+                num(ratio["few"]["max"]),
+            ],
+        ],
+        [
+            (
+                "Sáu dòng đầu: với mỗi run, (max − min) / trung vị của 3 lần lặp, theo phần trăm; "
+                "cột median và max lấy trên các run. Bước RCA chỉ tính 16 run có incident."
+            ),
+            (
+                "Hai dòng cuối: thời gian toàn lệnh của từng lần đo chia cho trung vị 3 lần lặp "
+                "của run đó (cột thứ hai là số lần đo), tách theo số major page fault của lần đo "
+                "(`time-v.txt`)."
+            ),
+            (
+                "Chỉ cho biết mức dao động giữa các lần lặp; không có lần đo đối chứng khi swap "
+                "trống, nên không tách được phần chậm đều do tải nền."
+            ),
+            "Nguồn: `summary/raw-values.csv`.",
         ],
     )
 

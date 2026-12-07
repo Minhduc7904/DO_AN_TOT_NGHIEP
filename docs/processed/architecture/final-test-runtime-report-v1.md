@@ -26,7 +26,7 @@
   - engine đọc nhiều modality nhất, có nhiều trường giải thích nhất ở hạng 1 và có bước RCA dài hơn `base-manual-auto` (trung vị 1,29 s so với 0,35 s mỗi run có incident, cùng ranh giới gồm I/O);
   - `base-manual-auto` là phương pháp duy nhất ghi nhật ký thao tác;
   - không phương pháp nào có bước fit riêng trên train.
-- **Giới hạn chính** (mục 7): máy dùng chung (ứng dụng cá nhân mở, swap đầy), robust z và Isolation Forest không đo, `rca_runtime_per_incident` chỉ có ở 3 phương pháp, không có peak RSS từng bước, tiêu chí hai cột định tính chốt sau khi tác giả đã thấy E2.
+- **Giới hạn chính** (mục 7): máy dùng chung (ứng dụng cá nhân mở, swap đầy; toàn lệnh lệch trung vị 1,5 % giữa 3 lần lặp), robust z và Isolation Forest không đo, `rca_runtime_per_incident` chỉ có ở 3 phương pháp, không có peak RSS từng bước, tiêu chí hai cột định tính chốt sau khi tác giả đã thấy E2.
 
 ## 1. Thiết lập đo
 
@@ -271,8 +271,37 @@ RQ5 (plan v0.4): trade-off giữa chất lượng, runtime, độ phức tạp v
 
 - **Máy dùng chung.**
   - Ứng dụng cá nhân vẫn mở; swap 4 GiB gần đầy suốt đợt đo; load average trước khi đo 1,2–2,0.
-  - Biến thiên giữa 3 lần lặp của toàn lệnh có trong `raw-values.csv`, nhưng không tách được phần do tải nền.
   - Số đo là mô tả cho máy này, không tổng quát cho máy khác.
+
+  Bảng dưới cho biết tải nền và swap làm số đo dao động bao nhiêu giữa 3 lần lặp của cùng một run:
+
+<!-- runtime-table:stability -->
+**Độ ổn định giữa 3 lần lặp của cùng một run**
+
+| Đại lượng | Số run hoặc lần đo | median | max |
+| --- | --- | --- | --- |
+| Toàn lệnh `analyze` (wall-clock) | 22 | 1,5 % | 6,3 % |
+| `quality` | 22 | 2,9 % | 9,3 % |
+| `feature_extraction_time` | 22 | 3,2 % | 8,8 % |
+| Bước RCA: RCA engine | 16 | 6,3 % | 45,3 % |
+| Bước RCA: base-manual-auto | 16 | 7,9 % | 21,4 % |
+| Bước RCA: BARO | 16 | 3,9 % | 7,2 % |
+| Toàn lệnh / trung vị của run, lần đo có ≥ 100 major page fault | 16 | 1,000 | 1,043 |
+| Toàn lệnh / trung vị của run, lần đo có < 100 major page fault | 50 | 1,000 | 1,059 |
+
+- Sáu dòng đầu: với mỗi run, (max − min) / trung vị của 3 lần lặp, theo phần trăm; cột median và max lấy trên các run. Bước RCA chỉ tính 16 run có incident.
+- Hai dòng cuối: thời gian toàn lệnh của từng lần đo chia cho trung vị 3 lần lặp của run đó (cột thứ hai là số lần đo), tách theo số major page fault của lần đo (`time-v.txt`).
+- Chỉ cho biết mức dao động giữa các lần lặp; không có lần đo đối chứng khi swap trống, nên không tách được phần chậm đều do tải nền.
+- Nguồn: `summary/raw-values.csv`.
+<!-- /runtime-table:stability -->
+
+  - **Toàn lệnh và các bước dài ổn định:** toàn lệnh lệch trung vị 1,5 % giữa 3 lần lặp, tối đa 6,3 %; `quality` và trích feature lệch tối đa khoảng 9 %. Nếu swap gây chậm thất thường thì các lần lặp sẽ lệch nhau nhiều hơn mức này.
+  - **Lần đo phải đọc đĩa nhiều không chậm hơn:** 16 lần đo có ít nhất 100 major page fault có thời gian toàn lệnh bằng trung vị của run (tỉ lệ trung vị 1,000, tối đa 1,043), như 50 lần đo còn lại (1,000, tối đa 1,059).
+  - **Bước RCA ngắn dao động nhiều hơn:** bước này chỉ khoảng 0,3–1,3 s, nên vài trăm ms chậm đã thành phần trăm lớn.
+    - Mức 45,3 % của engine đến từ một lần lặp: `test-c4-normal-mixed-s3001` lần 3 mất 1,74 s, so với 1,19 s và 1,20 s ở hai lần kia.
+    - Các bảng ở mục 2–4 dùng trung vị, nên một lần chậm như vậy ít ảnh hưởng.
+  - **Phần chưa biết:** không có lần đo đối chứng khi swap trống. Nếu máy chật bộ nhớ làm mọi lần đo chậm đều nhau, 3 lần lặp sẽ không lộ ra điều đó. Vì vậy con số tuyệt đối chỉ đúng cho máy và điều kiện này. Thứ tự giữa các phương pháp khó bị đổi, vì chênh lệch giữa chúng lớn hơn nhiều so với mức dao động trên.
+  - **Peak RSS** là bộ nhớ chính tiến trình đo dùng, nên swap của ứng dụng khác không làm sai con số khoảng 3,0 GiB.
 - **Robust z và Isolation Forest không đo.** `analyze` chỉ chạy detector fused và static; hai detector này là bước riêng của thủ tục. RQ5 vì vậy chỉ so phương pháp RCA và các bước chung của pipeline.
 - **`rca_runtime_per_incident` chỉ có ở 3 phương pháp.** Năm phương pháp còn lại không ghi `timings.jsonl` tại `599f9a0`, và sau freeze không sửa code. Ba số có sẵn cũng không cùng ranh giới I/O (mục 3).
 - **Không có peak RSS từng bước.** GNU time chỉ đo cả lệnh; `max_rss_mb` mà một số lệnh in ra là peak RSS của cả tiến trình `analyze` tới lúc đó, không phải của riêng lệnh đó.
