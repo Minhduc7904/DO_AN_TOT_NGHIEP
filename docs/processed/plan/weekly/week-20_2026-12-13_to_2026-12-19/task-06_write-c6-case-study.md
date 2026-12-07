@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_write-c6-case-study` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -58,8 +58,8 @@ Plan v0.4 tuần 20 bàn giao "case study C6 (E8)"; [bản đăng ký](../../../
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#150](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/150).
+- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 2 must-fix (bảng cửa sổ lọc khác engine; so sánh với validation không công bằng), 5 should-fix, 7 nit, đã sửa (`ebc0356`). Vòng 2: 1 must-fix mới về `trace_id`/`span_id` của evidence metric, đã sửa đúng câu đề xuất (`2ff2651`). Chờ Bách duyệt.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
