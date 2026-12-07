@@ -564,9 +564,10 @@ def realism(slot: dict[str, Any], index: int) -> dict[str, Any]:
                 "checks": checks,
                 "rows": rows,
                 "passed": False,
+                # Điểm v2 là thứ hạng chuẩn hóa trong [0, 1]; run đầu có điểm đúng bằng 1.
                 "v2": {
-                    "score": 990 if index == 0 else 900 + index,
-                    "tau": 950.0,
+                    "score": 1 if index == 0 else round(0.6 + index / 100, 3),
+                    "tau": 0.987,
                     "passed": index != 0,
                 },
             }

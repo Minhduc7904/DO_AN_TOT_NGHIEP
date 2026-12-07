@@ -3,7 +3,7 @@
 
 | Slot | Profile | Phiên | v1: phép đo đạt | v1: phép đo trượt | v1 đạt | v2: điểm | v2: tau | v2 đạt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| test-c2-healthy-spike-r5 | healthy-spike | 3746 | 2/7 | actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_median_rel | ✗ | 1 | 0,987 | ✗ |
+| test-c2-healthy-spike-r5 | healthy-spike | 3746 | 2/7 | actions_per_session_ks_d, actions_per_session_median_rel, duration_ks_d, duration_median_rel, think_median_rel | ✗ | 1,000 | 0,987 | ✗ |
 | test-c3-healthy-spike-r5 | healthy-spike | 3746 | 5/7 | duration_median_rel, think_median_rel | ✗ | 0,707 | 0,987 | ✓ |
 | test-c4-healthy-spike-r5 | healthy-spike | 3746 | 5/7 | duration_median_rel, think_median_rel | ✗ | 0,707 | 0,987 | ✓ |
 | test-c6-healthy-spike-r5 | healthy-spike | 2878 | 5/7 | duration_median_rel, think_median_rel | ✗ | 0,711 | 0,989 | ✓ |

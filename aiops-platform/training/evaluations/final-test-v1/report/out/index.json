@@ -4653,11 +4653,11 @@
         {
           "row": 0,
           "column": "v2: điểm",
-          "text": "1",
+          "text": "1,000",
           "refs": [
             "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -4727,7 +4727,7 @@
           "refs": [
             "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -4797,7 +4797,7 @@
           "refs": [
             "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -4867,7 +4867,7 @@
           "refs": [
             "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -4937,7 +4937,7 @@
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5007,7 +5007,7 @@
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5077,7 +5077,7 @@
           "refs": [
             "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5147,7 +5147,7 @@
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5217,7 +5217,7 @@
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5287,7 +5287,7 @@
           "refs": [
             "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5357,7 +5357,7 @@
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5427,7 +5427,7 @@
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5497,7 +5497,7 @@
           "refs": [
             "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5567,7 +5567,7 @@
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5637,7 +5637,7 @@
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5707,7 +5707,7 @@
           "refs": [
             "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5777,7 +5777,7 @@
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5847,7 +5847,7 @@
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5917,7 +5917,7 @@
           "refs": [
             "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -5987,7 +5987,7 @@
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -6057,7 +6057,7 @@
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {
@@ -6127,7 +6127,7 @@
           "refs": [
             "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/v2/score"
           ],
-          "fmt": "int",
+          "fmt": "num3",
           "derived": null
         },
         {

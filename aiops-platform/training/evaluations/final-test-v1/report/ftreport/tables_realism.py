@@ -98,7 +98,7 @@ def per_run(art: Artifacts) -> Table:
                 derived(f"{len(passed)}/{len(checks.value)}", "đếm", checks.ref),
                 derived(", ".join(failed) or "không", "liệt kê", checks.ref),
                 cell("mark", doc.get(*base, "passed")),
-                cell("int", doc.get(*base, "v2", "score")),
+                cell("num3", doc.get(*base, "v2", "score")),
                 cell("num3", doc.get(*base, "v2", "tau")),
                 cell("mark", doc.get(*base, "v2", "passed")),
             ]
