@@ -1,0 +1,23 @@
+	Command being timed: "uv run --frozen aiops-training analyze --telemetry /home/maikhoabach/DATN/final-analysis-v1/work/runs/test-c3-normal-mixed-s3002-20261203t000856z/telemetry --with-baselines --out-root /home/maikhoabach/DATN/runtime-bench-v1/out/rep2 --analysis-id rq4-full"
+	User time (seconds): 60.79
+	System time (seconds): 8.25
+	Percent of CPU this job got: 125%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:55.05
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3107604
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 2301882
+	Voluntary context switches: 2298
+	Involuntary context switches: 1469
+	Swaps: 0
+	File system inputs: 29920
+	File system outputs: 11704
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

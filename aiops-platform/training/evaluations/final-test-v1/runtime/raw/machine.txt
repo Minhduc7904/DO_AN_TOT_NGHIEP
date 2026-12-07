@@ -1,0 +1,7 @@
+cpu: 12th Gen Intel(R) Core(TM) i5-12400
+cores: 12
+ram: 15Gi
+os: Ubuntu 24.04.5 LTS, kernel 7.0.0-43-generic
+python: Python 3.12.3
+uv: uv 0.12.5 (x86_64-unknown-linux-gnu)
+time: 1.9-0.2build1 (GNU time, /usr/bin/time -v)
