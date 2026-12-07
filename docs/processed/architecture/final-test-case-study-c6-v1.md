@@ -100,7 +100,7 @@ Hình sinh bằng `case-study-c6/timeline.py` từ các file trên. Cửa sổ p
 | 4 | metric | `gateway` | edge.duration_p95 tại gateway\|gateway-identity: 9.732 (z 968), bắt đầu 2026-12-02T22:20:00Z | 22:20:00 |
 | 5 | trace | `gateway` | 115 span CLIENT lỗi của gateway (gateway-identity-token) trong 115 trace; chậm nhất 3002 ms | 22:20:07 |
 
-- Cả 5 evidence đều có `stance` `supports`, mỗi evidence kèm `trace_id` hoặc `span_id` để mở lại trace và log gốc.
+- Cả 5 evidence đều có `stance` `supports`. Evidence trace và log kèm `trace_id`, `span_id` để mở lại trace và log gốc; evidence metric kèm cửa sổ thời gian và nhãn (evidence 4 có thêm baseline và z).
 - Đối chiếu với evidence kỳ vọng của ground truth (mục 2.1):
   - **`identity` im lặng:** có (evidence 1).
   - **Span CLIENT lỗi `gateway-identity-token`:** có (evidence 5).
@@ -185,7 +185,7 @@ Tắt graph (`e5-no-graph`) không đổi Top-1 của run này: A, T, E, V vẫn
 | --- | --- | --- |
 | Kết luận | `identity`, hạng 1 (đúng) | `identity`, hạng 1 (đúng) |
 | Cơ chế | `dependency_unavailable` | không có trường này |
-| Những gì người đọc nhận được | 5 evidence ở hạng 1 (2 metric, 2 trace, 1 log), mỗi evidence có tóm tắt và `trace_id`/`span_id`; thành phần điểm; đường lan truyền | 5 artifact mở theo thứ tự (2 truy vấn metric, 3 trace); 3 span kết luận |
+| Những gì người đọc nhận được | 5 evidence ở hạng 1 (2 metric, 2 trace, 1 log), mỗi evidence có tóm tắt, evidence trace và log có `trace_id`/`span_id`; thành phần điểm; đường lan truyền | 5 artifact mở theo thứ tự (2 truy vấn metric, 3 trace); 3 span kết luận |
 | Kết luận đúng từ | trả sẵn | artifact thứ 3 |
 | Modality dùng | metric, trace, log, graph | metric, trace |
 | Thời gian máy (task-05; trung vị 3 lần lặp) | 1,042 s | 0,268 s |
