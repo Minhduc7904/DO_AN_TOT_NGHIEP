@@ -13,6 +13,8 @@
 > - E2: engine 16/16; **đạt** so với SimpleRCA và BARO; **không đủ bằng chứng để kết luận khác biệt** so với ngưỡng tĩnh và Max anomaly (chỉ khác ở 4 run C3). `base-manual-auto` cũng 16/16.
 > - E3, E5: không giả thuyết nào đạt.
 > - E4: `base-manual-auto` mở 3–5 artifact; engine trả sẵn 2–5 evidence; thời gian máy mỗi incident (trung vị) của engine 1,20 s, của `base-manual-auto` 0,34 s.
+>
+> **Cập nhật 07/12/2026 (sau tuần 21):** phân tích lỗi, findings, Gate M5 và đóng băng gói kết quả đã xong (PR #153–#157); chi tiết ở [`21`](21-week-21-error-analysis-and-freeze.md). Gate M5 **đạt theo kiểm của task-04**, chờ Bách xác nhận riêng. Từ giờ số liệu cho báo cáo chỉ lấy từ gói `final-results-v1`. Mục 7, 9, 10, 11 cập nhật theo tuần 21.
 
 ---
 
@@ -54,7 +56,7 @@ Sổ ledger: run test đầu tiên bắt đầu 02/12 lúc 18:42 (giờ Việt N
 | **Gate M4** (cuối tuần 18) | Một lệnh từ `run_id` ra xếp hạng + bằng chứng; demo trên run mới | **Đạt** (PR #132): 4 run demo từ clone sạch (5 giờ 12 phút), phát hiện 4/4, engine xếp đúng 4/4 |
 | **Freeze** (tuần 19) | Mọi cấu hình, code, giả thuyết bị khóa trước run test đầu tiên | **Xong**: `frozen_at` = `599f9a0` (02/12/2026 18:12:52 giờ Việt Nam) |
 | **Campaign test và soát** (tuần 19) | 22 run sau `frozen_at` trên đúng commit niêm phong; thủ tục chấm đã khóa; soát ground truth, chất lượng, lộ đề | **Xong** (PR #141, #142): 22/22 slot, Gate M3 16/16, soát đạt |
-| **M5** (cuối tuần 21) | Kết quả đánh giá, kết luận | Chưa tới |
+| **M5** (cuối tuần 21) | Kết quả đánh giá, kết luận | **Cập nhật 07/12:** đạt theo kiểm của task-04 tuần 21, chờ Bách xác nhận riêng (file 21) |
 | **M6** (tuần 23) | Bàn giao | Chưa tới |
 
 ## 4. Hệ thống đã có, nhìn từ trên xuống
@@ -157,6 +159,8 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 
 **Sau tuần 20 (07/12/2026):** E1–E5 và E8 đã báo cáo. E2 đạt ở 2/4 phép so (SimpleRCA, BARO); E3 và E5 không đạt; E1, E4 mô tả; E6 không làm ở tuần 21 (Target); E8 case study C6 đã viết. Bảng đầy đủ ở [`20`](20-week-20-final-test-results.md) mục 8.
 
+**Sau tuần 21 (07/12/2026):** các lần trượt của E2, E3, E5 đã có cơ chế hoặc ghi rõ chỗ chưa kiểm được (findings mục 5.2); bằng chứng là phát lại có đo hoặc đo trực tiếp dữ liệu đã niêm phong. Gate M5 đạt theo kiểm của task-04, chờ Bách xác nhận riêng; mọi bằng chứng đóng băng trong gói `final-results-v1`. Bảng ở [`21`](21-week-21-error-analysis-and-freeze.md) mục 7.
+
 ## 8. Những quyết định và thay đổi lớn so với kế hoạch
 
 - **Không nén lịch** (Bách quyết 19/11/2026): MVP làm đầy đủ, giữ `R = 5`, không cắt case.
@@ -176,7 +180,7 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 1. **Mẫu nhỏ và không độc lập:** 16 run lỗi test, nhiều run dùng cùng kế hoạch phiên và lịch lỗi; p và khoảng tin cậy có thể lạc quan. Đã công bố trước.
 2. **Lực kiểm định thấp:** E3 cần ít nhất 7 cặp bất đồng cùng chiều, E2 và E5 cần 8. Không đạt thì viết "không đủ bằng chứng", không viết "ngang".
 3. **Engine chưa tách được khỏi các baseline mạnh khi đủ telemetry** (validation và demo đều 4/4 như `base-manual-auto`). **Trên test (tuần 20):** engine và `base-manual-auto` cùng 16/16, không có cặp bất đồng; so với ngưỡng tĩnh và Max anomaly chỉ khác ở C3, không đủ bằng chứng; giả thuyết chính E3 không đạt (b = 1, c = 0).
-4. **C3 dựa vào một tín hiệu duy nhất**; **P của C6 có thể bằng 0**, nên phép thử "bỏ đồ thị" ở C6 có thể không thấy khác biệt. **Trên test:** tắt đồ thị không đổi C6 nhưng làm trượt cả 4 run C3 (khác validation); ở run case study C6, P = 1. Cơ chế để tuần 21.
+4. **C3 dựa vào một tín hiệu duy nhất**; **P của C6 có thể bằng 0**, nên phép thử "bỏ đồ thị" ở C6 có thể không thấy khác biệt. **Trên test:** tắt đồ thị không đổi C6 nhưng làm trượt cả 4 run C3; ở run case study C6, P = 1. **Tuần 21 đã kiểm** ([`21`](21-week-21-error-analysis-and-freeze.md) mục 2, 3): C3 đúng nhờ cả E lẫn P (không khác validation; bản đăng ký tóm tắt sai), biên của engine ở C3 là một mũi tên dựng từ 1–3 trace; P = 1 của C6 ở validation không phụ thuộc biên 15 s.
 5. **Tự ra đề, tự chấm:** giảm bằng đăng ký trước, baseline đã công bố, tái lập BARO trên RCAEval; vẫn là giới hạn.
 6. **Không có thử nghiệm người** (E7), nên không so được thời gian với người thật; chỉ có E4 và mô tả định tính.
 7. **Gate R điều kiện 5** vẫn mở.
@@ -188,7 +192,7 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 | Khi nào | Việc |
 | --- | --- |
 | Tuần 20 | **Đã xong 07/12/2026** (PR #145–#150): đọc artifact, E1–E5, E8, benchmark thời gian chạy; xem [`20`](20-week-20-final-test-results.md) |
-| Tuần 21 (M5) | Bảng task PR #151: script phát lại có đo, error analysis C3 và C2/C4/C6 + suy giảm, findings và limitations + Gate M5, đóng băng gói kết quả. E6, C1, C5, C7 không làm |
+| Tuần 21 (M5) | **Đã xong 07/12/2026** (PR #153–#157): phát lại có đo, error analysis, findings và limitations, Gate M5 (đạt theo kiểm của task-04), gói `final-results-v1`; xem [`21`](21-week-21-error-analysis-and-freeze.md). E6, C1, C5, C7 không làm |
 | Tuần 22–23 (M6) | Đóng băng hệ thống, hợp nhất báo cáo, bàn giao |
 | Tuần 24 | Dự phòng |
 | Bất kỳ lúc nào trước bảo vệ | Gate R điều kiện 5: Bách tự dựng stack theo [`06`](06-stack-and-workflows-guide.md) và tự giải thích W1–W7 |
@@ -205,7 +209,7 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 8. **Khoanh vùng nguyên nhân**: 5 thành phần điểm (ví von "thám tử"), bảng mục 5.4, nói thẳng chỗ ngang `base-manual-auto`.
 9. **Vì sao E3 là giả thuyết chính**: thực tế production lấy mẫu trace; khi chỉ còn 10% trace hoặc mất trace, quy trình thủ công dựa trace gặp khó.
 10. **Niêm phong và đăng ký trước**: freeze manifest, kiểm hai pha, tiêu chí đạt/không đạt, 15 điểm công bố trước.
-11. **Kết quả thi thật và sắp tới**: 22/22 slot, soát đạt (file 19); kết quả E1–E5, E8 (file 20): E2 đạt với SimpleRCA, BARO; E3, E5 không đạt; tuần 21–23.
+11. **Kết quả thi thật và sắp tới**: 22/22 slot, soát đạt (file 19); kết quả E1–E5, E8 (file 20): E2 đạt với SimpleRCA, BARO; E3, E5 không đạt; phân tích lỗi, Gate M5 và đóng băng kết quả (file 21); tuần 22–23.
 12. **Rủi ro và điểm yếu**: mục 9 rút gọn.
 
 ## 12. Câu dễ bị hỏi trong buổi báo cáo

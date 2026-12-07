@@ -193,6 +193,8 @@ Run chọn trước (không chọn lại theo kết quả): `test-c6-normal-mixe
 | E7 | Không áp dụng |
 | E8 | Đã viết case study C6 trên run chọn trước |
 
+Sau tuần 21: xem [`21`](21-week-21-error-analysis-and-freeze.md) mục 7.
+
 ---
 
 ## Tóm tắt
@@ -220,7 +222,7 @@ Run chọn trước (không chọn lại theo kết quả): `test-c6-normal-mixe
    <details><summary>Đáp án</summary>Bản đăng ký đã yêu cầu báo b, c, CI ở 4 điều kiện đó; chỉ có script niêm phong quên gọi lệnh. Task-04 chạy đúng lệnh đã niêm phong trên artifact có sẵn, không đổi tập run, phương pháp hay config, ghi là sai lệch so với thủ tục, và coi p in ra chỉ là mô tả.</details>
 
 5. Tắt graph làm C3 trượt trên test. Vì sao đó là điểm cần phân tích, không phải kết luận "graph quan trọng"?
-   <details><summary>Đáp án</summary>Giả thuyết E5 không đạt (b = 4, p Holm 0,6250), nên không kết luận được. Hơn nữa ở validation C3 đúng không nhờ graph, nên đây là khác biệt so với mẫu đã biết; cơ chế chưa kiểm và thuộc error analysis tuần 21.</details>
+   <details><summary>Đáp án</summary>Giả thuyết E5 không đạt (b = 4, p Holm 0,6250), nên không kết luận được. Hơn nữa ở validation C3 đúng không nhờ graph, nên đây là khác biệt so với mẫu đã biết; cơ chế chưa kiểm và thuộc error analysis tuần 21. <b>Cập nhật tuần 21:</b> không khác validation; câu "không do graph" của bản đăng ký là tóm tắt sai, báo cáo validation đã ghi C3 phụ thuộc cả E lẫn P (file 21 mục 2).</details>
 
 6. Mốc xếp hạng hằng đúng cả 4 run C6. Điều đó nói gì về case study C6?
    <details><summary>Đáp án</summary>Đúng hạng 1 ở C6 tự nó không chứng tỏ phương pháp dùng dữ liệu quan sát, vì thứ tự cố định đã đặt <code>identity</code> đầu. Giá trị của case study nằm ở chuỗi evidence, cơ chế và đường truy vết mà engine trả ra, không ở chuyện đúng sai.</details>

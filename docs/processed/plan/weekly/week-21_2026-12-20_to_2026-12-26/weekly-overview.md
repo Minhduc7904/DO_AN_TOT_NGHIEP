@@ -7,7 +7,7 @@
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 21](../../plan-v0.4-24-weeks.md#tuần-21--error-analysis-kết-luận-và-đóng-băng-kết-quả) |
 | Mục tiêu tuần | Giải thích các lần trượt và các khác biệt so với validation mà báo cáo tuần 20 để lại cho error analysis, theo case, bằng giá trị trung gian của chính code đã freeze (phát lại có kiểm trùng prediction); tổng hợp findings và limitations của final test v1 vào một tài liệu, trả lời RQ1–RQ6 và kiểm Gate M5; đóng băng gói kết quả (manifest sha256 của artifact, bảng, hình và báo cáo) làm nguồn duy nhất cho báo cáo tuần 22–23 |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 07/12/2026, sau khi cả 6 task tuần 20 đã merge (PR #145–#150); kết thúc tuần 20 đã merge (PR #152); task-01 bắt đầu ngày 07/12/2026 |
+| Trạng thái tuần | Hoàn thành phần task (07/12/2026) — bảng task lập ngày 07/12/2026 (PR #151), sau khi cả 6 task tuần 20 đã merge (PR #145–#150) và kết thúc tuần 20 (PR #152); task-01 hoàn thành (PR #153, `635bec1`); task-02 hoàn thành (PR #154, `a86c14d`); task-03 hoàn thành (PR #155, `3880631`); task-04 hoàn thành (PR #156, `d037dbb`); task-05 hoàn thành (PR #157, `0221db4`); Gate M5 đạt theo kiểm của task-04, chờ Bách xác nhận riêng; Gate R điều kiện 5 vẫn mở |
 
 > Tuần canonical là 20/12/2026–26/12/2026. Bảng được lập ngày 07/12/2026; task có thể bắt đầu sớm vì mọi đầu vào đã có trên `main`. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, Target chọn lọc, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -21,7 +21,7 @@
 | [task-02_analyze-c3-errors](task-02_analyze-c3-errors.md) | Error analysis C3: vì sao engine và `base-manual-auto` xếp `ai` đầu còn bốn baseline điểm bất thường xếp `ai-worker`; vì sao `e5-no-graph` và `e5-evidence-m` làm C3 trượt ở test (khác validation); các run C3 trượt khi bớt trace (`keep50`, `keep10`, `drop-t`); SimpleRCA và BARO ở C3; độ trễ phát hiện C3 dao động 149–454 s | Bách | Không có | Cao | Hoàn thành |
 | [task-03_analyze-c2-c4-c6-and-degradation-errors](task-03_analyze-c2-c4-c6-and-degradation-errors.md) | Error analysis C2, C4, C6 và các điều kiện suy giảm: `test-c4-normal-mixed-r2` không ra incident ở `keep10`, `drop-t`, `drop-l`; `rq4-drop-m` (detector 5/16, engine trượt 2 run C6); `base-manual-auto` trượt `test-c6-healthy-spike-r5` ở `drop-t`; SimpleRCA và BARO trượt C6, đúng C4 2/4 và 1/4; kiểm phát hiện về P của C6 ở validation | Bách | Không có | Cao | Hoàn thành |
 | [task-04_write-findings-limitations-and-gate-m5](task-04_write-findings-limitations-and-gate-m5.md) | Tài liệu findings và limitations của final test v1: câu trả lời RQ1–RQ6 và E1–E5, E8 ở một chỗ (đăng ký tách khỏi khám phá), danh sách giới hạn hợp nhất từ mọi báo cáo, kiểm Gate M5 | Bách | Không có | Cao | Hoàn thành |
-| [task-05_freeze-final-results](task-05_freeze-final-results.md) | Đóng băng gói kết quả final test v1: manifest sha256 của evaluation artifact, bảng, hình, số đo và tài liệu kết quả; lệnh kiểm; luật thay đổi sau đóng băng | Bách | Không có | Cao | Chờ review |
+| [task-05_freeze-final-results](task-05_freeze-final-results.md) | Đóng băng gói kết quả final test v1: manifest sha256 của evaluation artifact, bảng, hình, số đo và tài liệu kết quả; lệnh kiểm; luật thay đổi sau đóng băng | Bách | Không có | Cao | Hoàn thành |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
@@ -72,12 +72,18 @@
 
 ## Tiêu chí kết thúc tuần
 
-- [ ] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
-- [ ] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
-- [ ] Mọi mục báo cáo tuần 20 để cho "error analysis tuần 21" có câu trả lời hoặc ghi rõ chưa kiểm được và vì sao.
-- [ ] Mọi giá trị trung gian dùng trong error analysis đến từ phát lại đã kiểm trùng prediction đã freeze.
-- [ ] Findings và limitations có một tài liệu; RQ1–RQ6, E1–E5, E8 có câu trả lời dẫn tới bảng hoặc hình; Gate M5 có kết luận.
-- [ ] Gói kết quả đóng băng có manifest sha256 và lệnh kiểm thoát 0 trên `main`.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên `main` sau mọi PR của tuần.
-- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có thì chuyển tuần sau.
-- [ ] Tồn đọng và việc chuyển sang tuần 22 (hợp nhất báo cáo, freeze hệ thống) đã được ghi rõ.
+- [x] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
+- [x] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD (5/5 card `Hoàn thành`, PR #153–#157).
+- [x] Mọi mục báo cáo tuần 20 để cho "error analysis tuần 21" có câu trả lời hoặc ghi rõ chưa kiểm được và vì sao: bảng ở [findings](../../../architecture/final-test-findings-v1.md) mục 5.2; các chỗ "cơ chế chưa kiểm" trong báo cáo tuần 20 có dòng "Bổ sung sau error analysis tuần 21" (PR #156).
+- [x] Mọi giá trị trung gian dùng trong error analysis đến từ phát lại đã kiểm trùng prediction đã freeze. Giá trị của engine, baseline và `base-manual-auto` đến từ phát lại (`error-analysis/out/`, test tái lập từng byte). Ba ngoại lệ có ghi: mức detector đọc trực tiếp incident record và parquet đã freeze, kiểm sha256 với `pipeline-manifest.json` (findings D11); dòng thời gian phát hiện C3 (`c3_delay.py`) đọc trực tiếp ground truth, log tải, span và cửa sổ `fused` (findings F5, mức "đo trực tiếp"); ảnh hưởng nhiễu của SimpleRCA là tính lại luật, đã khớp từng cảnh báo phát lại (D11).
+- [x] Findings và limitations có một tài liệu; RQ1–RQ6, E1–E5, E8 có câu trả lời dẫn tới bảng hoặc hình; Gate M5 có kết luận: [final-test-findings-v1](../../../architecture/final-test-findings-v1.md) (14 finding, 36 giới hạn, 15 sai lệch); Gate M5 **đạt** theo kiểm của task-04 (mục 8), PR #156 merge theo chỉ thị của Bách.
+- [x] Gói kết quả đóng băng có manifest sha256 và lệnh kiểm thoát 0 trên `main`: `final-results-v1` (1.321 file), `freeze_results.py check` `errors: []` trên `0221db4`.
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên `main` sau mọi PR của tuần (kiểm trên `0221db4`, 07/12/2026).
+- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có, chuyển tuần 22.
+- [x] Tồn đọng và việc chuyển sang tuần 22 (hợp nhất báo cáo, freeze hệ thống) đã được ghi rõ:
+  - **Tuần 22, phần B:** viết chương phương pháp, thực nghiệm, kết quả và giới hạn; số liệu, bảng, hình chỉ lấy từ gói `final-results-v1` ([README](../../../../../aiops-platform/training/evaluations/final-test-v1/results-freeze/README.md)). Findings mục 2 (đăng ký), 4 (mô tả), 5 (khám phá) giữ tách riêng; giới hạn lấy từ mục 6, sai lệch từ mục 7. Đổi file trong gói thì ra `final-results-v2` kèm changelog.
+  - **Tuần 22, phần A:** freeze code và config hệ thống, clean-machine setup, demo script và recording, tài liệu kiến trúc. Chạy runner cho demo sẽ thêm dòng vào ledger; `freeze_results.py check` chỉ băm dòng của run test nên vẫn đạt.
+  - **Chờ Bách:** xác nhận riêng kết luận Gate M5 (findings mục 8.3 ghi "chờ Bách xác nhận"; PR #156 merge theo chỉ thị của Bách); tag `final-results-v1` (chưa có đồng ý); Gate R điều kiện 5; gửi Đức review protocol và bản đăng ký khi có thể (findings L19; đổi sau review thì ra `final-test-preregistration-v2` và gói `final-results-v2`).
+  - **Quy trình review từ tuần 22:** CI không chạy `freeze_results.py check` (`.github/` không sửa sau freeze); PR chạm `final-test-v1/` hoặc tài liệu kết quả phải chạy tay `check --hashes-only`.
+  - **Giới hạn mang sang báo cáo:** các mục "chưa kiểm được" ở findings mục 5.2; ảnh hưởng của ngày log trùng dữ liệu phát triển chưa đo (L1); protocol và bản đăng ký chưa có xác nhận của Đức (L19).
+  - **Mang tiếp từ tuần 15–20:** cơ chế Tempo nhận lát cuối với `start` = `end`; campaign sau chạy kèm `sample-docker-stats.mjs`; export chờ tới `time_end` + 10 s; bộ ngưỡng tĩnh `loose` biên hẹp ở C2/C4; chạy thử trên Windows.
