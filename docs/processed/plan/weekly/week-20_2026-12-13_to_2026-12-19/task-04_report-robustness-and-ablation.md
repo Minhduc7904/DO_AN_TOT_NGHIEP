@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_report-robustness-and-ablation` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -58,12 +58,12 @@ Viết báo cáo robustness và ablation (plan v0.4 tuần 20, phần B: RQ1–R
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#148](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/148).
+- Kết quả review: review độc lập bằng agent (opus): vòng 1 `APPROVED`, không có must-fix (đếm lại `runs[]` của 12 điều kiện × 4 phương pháp, khớp; sha256 phần chạy bù khớp), 4 should-fix về câu chữ và README, đã sửa. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 04/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 07/12/2026 — chờ review (PR #148): chạy bù `compare-rca` cho 4 điều kiện E3 trên checkout freeze (`compare/e3-remaining/`, README ghi lệnh và sha256); báo cáo [final-test-robustness-ablation-report-v1](../../../architecture/final-test-robustness-ablation-report-v1.md); `render.py check` thoát 0; `freeze.mjs check --allow-test-runs` không lỗi.
+- Ghi chú/tồn đọng: phần chạy bù là sai lệch so với thủ tục đã freeze (ghi trong báo cáo mục 1.2); cơ chế ở C3 (`e5-no-graph`, `e5-evidence-m`) và hai run C6 ở `rq4-drop-m` để error analysis tuần 21.
