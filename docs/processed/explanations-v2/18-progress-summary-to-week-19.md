@@ -10,9 +10,9 @@
 >
 > **Cập nhật 07/12/2026 (sau tuần 20):** kết quả thi thật đã đọc và viết theo luật đăng ký (PR #145–#150); chi tiết ở [`20`](20-week-20-final-test-results.md). Mục 7 (E1–E8), 9 (rủi ro) và 10 (việc tiếp theo) đã cập nhật theo kết quả test. Các mục khác giữ ảnh chụp tới hết tuần 19; số "ngang 4/4" ở mục 1, 5 là của validation và demo, **không** phải kết quả test. Kết quả test, viết đúng câu chữ đăng ký:
 > - E1: 4 detector 16/16, 0 báo động giả trên run khỏe; chỉ mô tả.
-> - E2: engine 16/16; **đạt** so với SimpleRCA và BARO; **không đủ bằng chứng** so với ngưỡng tĩnh và Max anomaly (chỉ khác ở 4 run C3). `base-manual-auto` cũng 16/16.
+> - E2: engine 16/16; **đạt** so với SimpleRCA và BARO; **không đủ bằng chứng để kết luận khác biệt** so với ngưỡng tĩnh và Max anomaly (chỉ khác ở 4 run C3). `base-manual-auto` cũng 16/16.
 > - E3, E5: không giả thuyết nào đạt.
-> - E4: `base-manual-auto` mở 3–5 artifact; engine trả sẵn 2–5 evidence; thời gian máy mỗi incident 1,20 s và 0,34 s (trung vị).
+> - E4: `base-manual-auto` mở 3–5 artifact; engine trả sẵn 2–5 evidence; thời gian máy mỗi incident (trung vị) của engine 1,20 s, của `base-manual-auto` 0,34 s.
 
 ---
 
@@ -138,7 +138,7 @@ Mọi bước có version, cấu hình có sha256, và từ 02/12 đã bị khó
 | Góp ý | Đã làm | Còn chờ |
 | --- | --- | --- |
 | **"Traffic phải giống người dùng thật"** | Học viên dùng **phiên thật** phát lại từ log Moodle (mức 2+), giảng viên/admin/job dùng mô hình hành vi (mức 2), mức 1 giữ làm mốc. Kiểm chứng bằng hold-out, so ba nguồn tải: bán thực gần log thật nhất (6/7 so với 1/7 và 0/7). Tiêu chí v2 đăng ký trước, 10/10 run đạt | Đã kiểm trên 22 run test: v2 21/22, run khỏe 6/6 (task-06). Mức 3 (AI agent đóng vai người dùng) chỉ làm dạng offline, là Stretch, chưa làm |
-| **"Thủ công vẫn tìm ra, AI giúp gì?"** | Không hứa "AI thắng mọi case" (nghiên cứu cho thấy baseline đơn giản rất mạnh). So với 7 baseline, trong đó 2 baseline đã công bố. Validation xác nhận: khi đủ telemetry, `base-manual-auto` cũng đúng 4/4. Vì vậy giả thuyết chính được **đăng ký trước** là E3: engine hơn quy trình thủ công khi quan sát thiếu | Kết quả test của E2, E3, E5 (tuần 20); E4 mô tả; E8 case study C6 |
+| **"Thủ công vẫn tìm ra, AI giúp gì?"** | Không hứa "AI thắng mọi case" (nghiên cứu cho thấy baseline đơn giản rất mạnh). So với 7 baseline, trong đó 2 baseline đã công bố. Validation xác nhận: khi đủ telemetry, `base-manual-auto` cũng đúng 4/4. Vì vậy giả thuyết chính được **đăng ký trước** là E3: engine hơn quy trình thủ công khi quan sát thiếu | **Tuần 20:** trên artifact đầy đủ cả hai 16/16 (không có cặp bất đồng); giả thuyết chính E3 không đạt (b = 1, c = 0); E4 mô tả; case study C6 ([`20`](20-week-20-final-test-results.md)) |
 
 ## 7. Bộ bằng chứng E1–E8: trạng thái
 
@@ -205,12 +205,12 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 8. **Khoanh vùng nguyên nhân**: 5 thành phần điểm (ví von "thám tử"), bảng mục 5.4, nói thẳng chỗ ngang `base-manual-auto`.
 9. **Vì sao E3 là giả thuyết chính**: thực tế production lấy mẫu trace; khi chỉ còn 10% trace hoặc mất trace, quy trình thủ công dựa trace gặp khó.
 10. **Niêm phong và đăng ký trước**: freeze manifest, kiểm hai pha, tiêu chí đạt/không đạt, 15 điểm công bố trước.
-11. **Campaign test đã xong và sắp tới**: 22/22 slot, soát đạt (file 19); tuần 20 đọc kết quả, tuần 21–23.
+11. **Kết quả thi thật và sắp tới**: 22/22 slot, soát đạt (file 19); kết quả E1–E5, E8 (file 20): E2 đạt với SimpleRCA, BARO; E3, E5 không đạt; tuần 21–23.
 12. **Rủi ro và điểm yếu**: mục 9 rút gọn.
 
 ## 12. Câu dễ bị hỏi trong buổi báo cáo
 
-1. **"Engine có hơn cách thủ công không?"** Khi telemetry đầy đủ thì chưa: trên validation và demo cả hai cùng đúng 4/4, vì trace đã nối xuyên hàng đợi và quy trình thủ công mô phỏng kỹ sư làm đúng bài. Nhóm đã đăng ký trước giả thuyết rằng engine hơn khi quan sát bị thiếu (E3); kết quả test sẽ trả lời, thắng hay thua đều báo.
+1. **"Engine có hơn cách thủ công không?"** Khi telemetry đầy đủ thì chưa: trên validation và demo cả hai cùng đúng 4/4, vì trace đã nối xuyên hàng đợi và quy trình thủ công mô phỏng kỹ sư làm đúng bài. Nhóm đã đăng ký trước giả thuyết rằng engine hơn khi quan sát bị thiếu (E3). **Kết quả test (tuần 20):** trên artifact đầy đủ cả hai đúng 16/16; ở 10% trace và mất trace, b = 1, c = 0, nên không đủ bằng chứng để kết luận khác biệt; hai cách trượt gần như ở cùng các run (chủ yếu C3). Báo đúng như vậy.
 2. **"Sao chắc không chỉnh cấu hình sau khi thấy điểm?"** Mọi cấu hình, code phân tích, giả thuyết đã khóa bằng sha256 trước run test đầu tiên; script kiểm được freeze; run test phải chạy trên đúng commit freeze; sổ ledger chỉ ghi thêm.
 3. **"Traffic có thật không?"** Phiên học viên là phiên thật trong log Moodle công khai; đã so với phần log giữ kín, bán thực gần log thật nhất trong ba nguồn tải; ghi rõ giới hạn (một trường, 4 khóa, đã khuếch đại tải).
 4. **"Phần học máy ở đâu?"** Detector không giám sát (Isolation Forest, thống kê robust) học "bình thường" từ run khỏe; ngưỡng và trọng số chọn trên validation theo danh sách ứng viên khai báo trước. Không học có nhãn vì chỉ có 20 run lỗi với 4 đáp án (dễ học thuộc) và quy chế cấm dùng run test để học.

@@ -24,7 +24,7 @@
 
 ## 0. Đọc nhanh trong một phút
 
-Tuần 19 đã "cho thi" và "thu bài". Tuần 20 là **chấm và công bố điểm**, theo đúng barem đã niêm phong. Mọi bảng sinh bằng script từ artifact, không chép tay.
+Tuần 19 đã "cho thi" và "thu bài". Tuần 20 là **chấm và công bố điểm**, theo đúng barem đã niêm phong. Mọi bảng kết quả E1–E5 và bảng runtime sinh bằng script từ artifact, có lệnh kiểm; vài bảng mô tả (bảng đặt cạnh validation của báo cáo RCA, các bảng của case study) là viết tay từ file nguồn.
 
 - **Phát hiện (E1):** cả 4 detector phát hiện 16/16 run lỗi, 0 báo động giả trên 6 run khỏe. Độ trễ 62–454 s, C3 chậm nhất. E1 chỉ mô tả, không có phép kiểm.
 - **Khoanh vùng (E2):** engine đúng hạng 1 ở 16/16 run.
@@ -36,7 +36,7 @@ Tuần 19 đã "cho thi" và "thu bài". Tuần 20 là **chấm và công bố �
   - E5: bỏ graph hoặc chỉ dùng evidence metric làm trượt 4 run C3 (b = 4, p Holm 0,6250).
 - **Chi phí (E4):** `base-manual-auto` mở 3–5 artifact, đúng từ artifact thứ 3; engine trả sẵn 2–5 evidence ở hạng 1. Thời gian máy mỗi incident (đo lại trên máy rảnh): engine trung vị 1,20 s, `base-manual-auto` 0,34 s. Không quy đổi thành thời gian người.
 - **Case study C6 (E8):** engine và `base-manual-auto` cùng đúng. P = 1, không phải 0 như đã cảnh báo trước. Đọc lại code cho thấy nhận định trước freeze về P ở validation không đứng vững về phần biên 15 s; tuần 21 kiểm lại.
-- **Điều cần nói thẳng:** C3 là nơi duy nhất engine khác các baseline mạnh, và ở validation C3 đúng nhờ một luật mà `base-manual-auto` cũng dùng. Mốc xếp hạng hằng cũng đúng cả 4 run C6.
+- **Điều cần nói thẳng:** engine chỉ khác bốn baseline dựa trên điểm bất thường ở C3, và ở validation C3 đúng nhờ một luật mà `base-manual-auto` cũng dùng; trên test cơ chế chưa kiểm. Mốc xếp hạng hằng cũng đúng cả 4 run C6.
 
 ```text
 artifact tuần 19 ─► task-01: script sinh bảng, hình ─► task-02 E1 ─► task-03 E2, E4 ─► task-04 E3, E5 ─► task-05 thời gian ─► task-06 case study C6
@@ -57,7 +57,7 @@ artifact tuần 19 ─► task-01: script sinh bảng, hình ─► task-02 E1 �
 - **Tự dừng khi artifact lạ:** script dừng thay vì in khi artifact khác điều bảng giả định, ví dụ họ Holm khác bản đăng ký, hay số cặp b, c khác số đếm lại.
 - 68 test, chạy tay, vì CI chỉ chạy thư mục `tests/` của project.
 
-**Vì sao quan trọng:** báo cáo không có số chép tay. Ai nghi một ô thì chạy `check` hoặc `verify`.
+**Vì sao quan trọng:** bảng kết quả E1–E5 trong báo cáo không chép tay; ai nghi một ô thì chạy `check` hoặc `verify`. Số trong câu chữ và vài bảng mô tả không nằm trong phạm vi `check`; mục "Tái lập" của mỗi báo cáo ghi rõ phần nào.
 
 ## 2. Task-02: phát hiện (E1) và độ thực tải (PR #146)
 
@@ -71,7 +71,7 @@ artifact tuần 19 ─► task-01: script sinh bảng, hình ─► task-02 E1 �
 
 - **E1 chỉ mô tả** (bản đăng ký mục 2.1): báo cáo không viết detector nào "tốt hơn".
 - **Không phân biệt được `fused` với ngưỡng tĩnh ở báo động giả:** không có báo động giả nào trên run khỏe để so. Khác biệt duy nhất đo được là độ trễ ở 7/16 run (chênh 15–120 s).
-- **CI suy biến:** không có báo động giả và không có run bị bỏ sót, nên CI ra [0; 0] và [1; 1]. Đó không phải độ chính xác thật.
+- **CI suy biến:** không có báo động giả trên run khỏe và không có run bị bỏ sót, nên CI của báo động giả trên run khỏe ra [0; 0] và CI recall ra [1; 1]. Đó không phải độ chính xác thật.
 
 ## 3. Task-03: khoanh vùng (E2), chi phí (E4), độ ổn định (PR #147)
 
@@ -82,17 +82,17 @@ artifact tuần 19 ─► task-01: script sinh bảng, hình ─► task-02 E1 �
 | RCA engine | 16 | không |
 | `base-manual-auto` | 16 | không |
 | Ngưỡng tĩnh, Max anomaly, Earliest anomaly, Graph-aware simple | 12 | cả 4 run C3 (xếp `ai-worker` thay vì `ai`) |
-| SimpleRCA | 7 | C3, C4, cả 4 run C6 |
-| BARO | 7 | C3, C4, cả 4 run C6 |
-| Mốc xếp hạng hằng | 4 | đúng đúng 4 run C6 |
+| SimpleRCA | 7 | 3 run C3, 2 run C4, cả 4 run C6 |
+| BARO | 7 | 2 run C3, 3 run C4, cả 4 run C6 |
+| Mốc xếp hạng hằng | 4 | C2, C3, C4 (chỉ đúng C6) |
 | Mốc random | 0 | |
 
 - **Họ giả thuyết `e2-main` (m = 4):**
   - đạt so với SimpleRCA và BARO;
   - **không đủ bằng chứng để kết luận khác biệt** so với ngưỡng tĩnh và Max anomaly (b = 4, c = 0, p Holm 0,2500).
-- **Engine so với `base-manual-auto`** (mô tả): b = c = 0. Câu đúng là "không có dữ liệu để phân biệt", **không** phải "ngang nhau".
+- **Engine so với `base-manual-auto`** (mô tả): b = c = 0, không có cặp bất đồng nào để phân biệt hai cách. Câu được dùng là "không đủ bằng chứng để kết luận khác biệt"; **không** viết "ngang", "bằng" hay "tương đương".
 - **E4:** `base-manual-auto` mở 3–5 artifact (truy vấn dashboard, trace), kết luận đúng từ artifact thứ 3 ở cả 16 run. Engine trả sẵn 5 evidence ở hạng 1 ở C2, C4, C6, và 2–3 ở C3. Thời gian không lấy từ artifact (đo lúc máy bận) mà từ task-05.
-- **Độ ổn định giữa lần lặp:** engine và `base-manual-auto` đúng ở mọi lần lặp; bốn baseline điểm bất thường cũng ổn định (đúng C2, C4, C6, trượt C3). SimpleRCA và BARO đổi kết quả giữa các lần lặp ở C3, C4, kể cả giữa các lần lặp chỉ khác seed.
+- **Độ ổn định giữa lần lặp:** engine và `base-manual-auto` đúng ở mọi lần lặp; bốn baseline điểm bất thường cũng ổn định (đúng C2, C4, C6, trượt C3). SimpleRCA và BARO đổi kết quả giữa các lần lặp: ở C3 (cả hai) và C4 (SimpleRCA) kể cả giữa các lần lặp chỉ khác seed; BARO ở C4 chỉ đúng ở lần lặp 5 (cao điểm).
 
 ## 4. Task-04: chịu suy giảm (E3) và bỏ từng phần (E5) (PR #148)
 
@@ -106,7 +106,7 @@ artifact tuần 19 ─► task-01: script sinh bảng, hình ─► task-02 E1 �
 | --- | --- | --- | --- | --- | --- |
 | 1,000 | 0,750 | 1,000 | 0,188 | 0,688 | 0,938 |
 
-- `drop-m` (mất metric) giảm mạnh nhất, vì detector chỉ còn ra incident ở 5/16 run.
+- `drop-m` (mất metric) giảm mạnh nhất. Nguồn chính là detector chỉ còn ra incident ở 5/16 run; engine còn trượt thêm 2 run C6 có incident.
 - `drop-l` chỉ mất một run C4, run mà detector không ra incident.
 
 **E5, bỏ từng phần (họ `e5-ablation`, m = 5):** không biến thể nào đạt.
@@ -173,12 +173,12 @@ Run chọn trước (không chọn lại theo kết quả): `test-c6-normal-mixe
 
 | Kế hoạch | Thực tế | Vì sao |
 | --- | --- | --- |
-| Chỉ đọc artifact, không chạy lại gì | Ba ngoại lệ có ghi lý do: chạy bù `compare-rca` cho 4 điều kiện E3 (task-04); chạy lại `analyze` để đo thời gian (task-05); case study chép file prediction | Thủ tục niêm phong quên một lệnh; thời gian tuần 19 đo lúc máy bận |
+| Chỉ đọc artifact, không chạy lại gì | Ba ngoại lệ có ghi lý do: chạy bù `compare-rca` cho 4 điều kiện E3 (task-04); chạy lại `analyze` để đo thời gian (task-05); case study dựng lại luật quy cửa sổ của engine trong `windows.py` để lập bảng cửa sổ (không gọi code engine) | Thủ tục niêm phong quên một lệnh; thời gian tuần 19 đo lúc máy bận |
 | Thời gian E4 lấy từ artifact (bản đăng ký mục 2.4) | Lấy từ benchmark trên máy rảnh | Số trong artifact không đại diện |
 | Tiêu chí hai cột định tính của RQ5 chốt trước khi task-03 merge | Chốt sau, khi đã thấy E2 | Task-03 merge trước khi task-05 bắt đầu; tiêu chí chỉ dùng config và trường output để giảm chọn theo kết quả |
 | Luật đo ghi "gồm khởi động Python" và "`T_base` không gồm đọc file" | Cả hai sai, đã sửa nhãn | Đọc lại code: các bước chạy trong cùng tiến trình; engine và `base-manual-auto` có đọc file trong khoảng đo |
 | Bản đăng ký: P của C6 có thể bằng 0, P = 1 ở validation mong manh | Ở run case study P = 1; nhận định "mong manh vì biên 15 s" không đứng vững | Cạnh auth dung sai 90 s; chuyển tuần 21 kiểm |
-| Ngày log test rời dữ liệu phát triển | 13 run nhóm 1 trùng 2/4 ngày log với kế hoạch pilot | Phát hiện sau khi có output (tuần 19); nêu ở mọi báo cáo tuần 20 |
+| Ngày log test rời dữ liệu phát triển | 13 run nhóm 1 trùng 2/4 ngày log với kế hoạch pilot; 7 run cao điểm trùng 1/4 ngày (ngày 40) | Phát hiện sau khi có output (tuần 19); nêu ở báo cáo phát hiện, RCA, robustness và ablation, case study |
 
 ## 8. Bộ bằng chứng E1–E8 sau tuần 20
 
@@ -197,10 +197,10 @@ Run chọn trước (không chọn lại theo kết quả): `test-c6-normal-mixe
 
 ## Tóm tắt
 
-- Tuần 20 đọc artifact chấm của 22 run test lần đầu và viết kết quả đúng luật đăng ký. Mọi bảng sinh bằng script có lệnh kiểm.
+- Tuần 20 đọc artifact chấm của 22 run test lần đầu và viết kết quả đúng luật đăng ký. Mọi bảng kết quả E1–E5 và runtime sinh bằng script có lệnh kiểm.
 - E1: 4 detector đều 16/16, 0 báo động giả trên run khỏe; không phân biệt được các detector.
 - E2: engine 16/16; đạt so với SimpleRCA, BARO; không đủ bằng chứng so với ngưỡng tĩnh, Max anomaly (chỉ khác ở C3). `base-manual-auto` cũng 16/16.
-- E3, E5: không giả thuyết nào đạt. C3 là nơi các thay đổi xảy ra (bớt trace, bỏ graph, chỉ dùng metric).
+- E3, E5: không giả thuyết nào đạt. Khi bớt trace, bỏ graph hay chỉ dùng metric, các thay đổi tập trung ở C3; mất metric (`drop-m`) đổi ở cả bốn case.
 - E4 và RQ5: `base-manual-auto` mở 3–5 artifact; engine trả sẵn 2–5 evidence; thời gian máy mỗi incident khoảng 1,2 s và 0,34 s.
 - E8: case study C6 cho thấy chuỗi evidence của engine. Nó cũng làm lộ một nhận định trước freeze về P có thể sai về phần biên; chuyển tuần 21 kiểm.
 - Tuần 21: phân tích lỗi theo case (nhất là C3), viết findings và limitations, kiểm Gate M5, đóng băng gói kết quả.
