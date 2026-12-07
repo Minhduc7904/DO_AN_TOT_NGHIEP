@@ -28,7 +28,11 @@
   - `base-manual-auto` mở 3–5 artifact và kết luận đúng từ artifact thứ 3 ở cả 16 run.
   - Engine trả sẵn 5 evidence ở hạng 1 trong C2, C4, C6 và 2–3 evidence ở C3.
   - Không báo thời gian đo trong artifact, vì đo lúc máy bận; đây là sai lệch so với bản đăng ký mục 2.4 (mục 5.3).
-- **Giống mẫu đã biết:** test lặp lại mẫu của validation và demo M4. Engine chỉ khác bốn baseline dựa trên điểm bất thường ở C3, và ở C3 cả engine lẫn `base-manual-auto` đúng nhờ cùng luật quy bằng chứng về chủ sở hữu (công bố trước điểm 9).
+- **Giống mẫu đã biết:** test lặp lại mẫu của validation và demo M4: engine chỉ khác bốn baseline dựa trên điểm bất thường ở C3. Ở validation, engine và `base-manual-auto` đúng C3 nhờ cùng luật quy bằng chứng về chủ sở hữu (công bố trước điểm 9). Trên test cả hai đúng C3 ở mọi run, nhưng cơ chế chưa được kiểm.
+- **Giới hạn chính** (mục 6):
+  - 16 fault run không độc lập (công bố trước điểm 14), nên p và CI có thể lạc quan hơn thực tế.
+  - Engine phát triển trên cùng bốn case; nền tải test chung một số ngày log với dữ liệu phát triển, chưa có trong công bố trước.
+  - CI rộng 0 ở nhiều phương pháp là suy biến của bootstrap, không phải độ chính xác.
 
 ## 1. Dữ liệu và mẫu số
 
@@ -104,6 +108,7 @@ Engine so với từng baseline của họ, ghép cặp theo run: McNemar exact 
   - Bốn cặp bất đồng đều là 4 run C3. Họ có m = 4 nên cần ít nhất 8 cặp bất đồng cùng chiều mới có thể đạt (bản đăng ký mục 3).
   - Bản đăng ký mục 2.2 đã nêu trước tình huống này: nếu test lặp lại mẫu validation, số cặp bất đồng tối đa là 4.
 - **p ≥ 0,05 không có nghĩa engine ngang ngưỡng tĩnh hay Max anomaly** (bản đăng ký mục 6). Nó chỉ nói 16 run này không đủ để kết luận.
+- **SimpleRCA lệch mặc định** (protocol mục 15.2.1; công bố trước điểm 12): SimpleRCA dùng `k_sigma` 2 thay cho mặc định 3, chọn trên validation vì đưa C6 từ hạng 3 lên hạng 1 (Top-1 3/4 so với 2/4; rca-baseline-validation-report-v1 mục 3). Trên test, SimpleRCA trượt C6 ở cả 4 run.
 
 ### 2.2. Top-1, Top-3, MRR của mọi phương pháp và mốc
 
@@ -134,9 +139,9 @@ Engine so với từng baseline của họ, ghép cặp theo run: McNemar exact 
 ![E2: MRR end-to-end theo phương pháp, CI 95%](../../../aiops-platform/training/evaluations/final-test-v1/report/out/figures/e2-mrr.svg)
 
 - **CI có độ rộng 0 là suy biến, không phải chính xác tuyệt đối.**
-  - Bootstrap của `rca-evaluation.v1` lấy mẫu lại theo run trong từng case.
-  - Một phương pháp đúng cả 4 hoặc trượt cả 4 run ở mọi case thì mọi mẫu lại đều cho cùng một giá trị. Đó là trường hợp của engine, `base-manual-auto`, ngưỡng tĩnh, Earliest anomaly, Graph-aware simple, và Top-1, Top-3 của Max anomaly. Khi đó CI chỉ còn một điểm.
-  - CI rộng 0 chỉ phản ánh 16 run này; nó không nói phương pháp sẽ đúng y như vậy trên run khác. Chênh lệch MRR có độ rộng 0 ở mục 2.1 cũng vì lý do đó.
+  - Bootstrap của `rca-evaluation.v1` lấy mẫu lại có hoàn lại theo run trong từng case (`stats.bootstrap_mean_ci`), giữ nguyên số run mỗi case.
+  - Nếu giá trị theo run (hit Top-1, reciprocal rank, hoặc chênh lệch reciprocal rank) giống nhau ở cả 4 run của mọi case, mọi mẫu lại cho cùng một trung bình và CI chỉ còn một điểm. Ví dụ: MRR của ngưỡng tĩnh rộng 0 vì C3 luôn ở hạng 10; MRR của Max anomaly có CI [0,833; 0,865] vì hạng ở C3 đổi giữa 2 và 3.
+  - Vì tầng là case, CI không phản ánh biến thiên giữa các case. CI rộng 0 chỉ mô tả 16 run này; nó không nói phương pháp sẽ đúng y như vậy trên run khác. Chênh lệch MRR có độ rộng 0 ở mục 2.1 cũng vì lý do đó.
 - **Mốc:** xếp hạng hằng đạt 4/16 (đúng cả 4 run C6); random thực 0/16, MRR 0,228, so với kỳ vọng giải tích 0,100 / 0,300 / 0,293.
   - Mọi phương pháp, kể cả SimpleRCA và BARO, có Top-1 và MRR trên cả hai mốc.
 - **Owner-level** (diagnostic phụ, không thuộc giả thuyết nào):
@@ -252,7 +257,8 @@ Mô tả theo plan v0.4 tuần 20; không thuộc giả thuyết đăng ký, kh�
   - SimpleRCA đúng C3 chỉ ở lần lặp 4, C4 ở lần lặp 2 và 5.
   - BARO đúng C3 ở lần lặp 2, 3, và C4 chỉ ở lần lặp 5.
   - Cả hai trượt C6 ở mọi lần lặp.
-  - Với SimpleRCA và BARO, kết quả ở một case không lặp lại giữa các run chỉ khác seed. Một run đơn lẻ vì vậy không đại diện được cho hai phương pháp này.
+  - Ở C3 (cả hai phương pháp) và C4 (SimpleRCA), kết quả đổi giữa lần lặp 2–4, vốn chỉ khác seed. BARO ở C4 chỉ đúng ở lần lặp 5 (cao điểm, khác kế hoạch). Ở C2 và C6, kết quả của cả hai ổn định.
+  - Vì vậy với SimpleRCA và BARO, kết quả của một run đơn lẻ ở C3, C4 có thể khác run khác của cùng case.
 
 ## 4. Đặt cạnh kết quả đã công bố
 
@@ -272,14 +278,19 @@ Nguồn: rca-engine-validation-report-v1 mục 0; rca-baseline-validation-report
 - **Giống:**
   - Engine đúng mọi run, cùng mẫu với `base-manual-auto`.
   - Bốn baseline dựa trên điểm bất thường chỉ trượt ở C3, và xếp `ai-worker` đầu như ở validation.
-- **Khác:**
-  - SimpleRCA và BARO trượt nhiều hơn: SimpleRCA 0/4 ở C6 (validation đúng C6), BARO 1/4 ở C4 (validation đúng C4).
-  - Kết quả của hai phương pháp này đổi giữa các lần lặp (mục 3).
+- **Khác, chỉ ở SimpleRCA và BARO:**
+  - SimpleRCA trượt C6 ở cả 4 run; validation đúng C6, demo M4 cũng trượt C6.
+  - BARO đúng C4 chỉ 1/4 run; validation đúng C4, demo M4 cũng trượt C4.
+  - BARO đúng C3 ở 2/4 run (lần lặp 2, 3), trong khi validation và demo M4 đều trượt C3.
+  - Kết quả của hai phương pháp này đổi giữa các lần lặp (mục 3); validation và demo chỉ có 1 run mỗi case.
 - **C3 không phải bằng chứng năng lực riêng của engine** (công bố trước điểm 9).
   - Ở validation, engine và `base-manual-auto` đúng C3 nhờ cùng luật quy bằng chứng dependency về chủ sở hữu, từ một tín hiệu duy nhất ở `ai-worker`.
   - Trên test, cả hai đúng C3 ở mọi run, còn bốn baseline không dùng luật đó thì xếp `ai-worker` đầu.
-  - Vì vậy 4 cặp bất đồng của engine với ngưỡng tĩnh và Max anomaly đến từ luật quy về chủ sở hữu, không phải từ việc dùng nhiều nguồn bằng chứng. Kiểm cơ chế này trên test thuộc error analysis tuần 21.
+  - Nếu cơ chế giống validation thì 4 cặp bất đồng của engine với ngưỡng tĩnh và Max anomaly đến từ luật quy về chủ sở hữu. Artifact đánh giá chỉ cho thấy ứng viên xếp đầu, chưa cho thấy evidence nào đưa `ai` lên hạng 1; kiểm trên test thuộc error analysis tuần 21.
 - **Engine được phát triển trên pilot cùng bốn case** (công bố trước điểm 8). Một số luật được đặt sau khi thấy kết quả baseline trên validation, gồm luật sinh từ pilot C3.
+- **Hai giới hạn khi đặt cạnh:**
+  - Validation và demo chỉ có 1 run mỗi case (công bố trước điểm 6).
+  - Validation export trace bằng v1, test bằng `tempo-export.v2`, và cả 16 fault run test giữ trace đầy đủ (công bố trước điểm 3). Engine và `base-manual-auto` đều dùng trace, nên so với validation là so giữa hai cách export.
 
 ## 5. E4: chi phí chẩn đoán (chỉ mô tả)
 
@@ -307,7 +318,7 @@ Bản đăng ký mục 2.4: không đặt hướng kiểm định, không quy đ
 
 - Không báo `t_base_seconds_*`: thời gian trong artifact đo lúc máy bận (README final-test-v1); thời gian E4 lấy từ benchmark task-05 tuần 20.
 - Chỉ mô tả, không kiểm định (bản đăng ký mục 2.4).
-- Không có chi phí: eligible fault run thiếu output, không có incident matched hoặc diagnostic_only (`summarize_cost` của harness RCA).
+- Không có chi phí: fault run không bị loại nhưng thiếu output, không có incident matched hoặc diagnostic_only (`summarize_cost` của harness RCA).
 - Nguồn: rca/<điều kiện>/base-manual-auto.json: `summary.diagnosis_cost.<case>` (`runs`, `runs_without_cost`, `correct_runs`, `incorrect_runs`, `artifacts_to_conclusion_correct`, `artifacts_to_conclusion_incorrect`, `correct_at_artifact`)
 <!-- /table:e4-manual-cost -->
 
@@ -380,14 +391,15 @@ Bản đăng ký mục 2.4: không đặt hướng kiểm định, không quy đ
 ## 6. Giới hạn
 
 - **Ngày log trùng với dữ liệu phát triển** (sanity check mục 6, hậu kiểm 04/12/2026):
-  - Engine được phát triển trên các run pilot phát lại kế hoạch `moodle-normal-mixed-k4-v1` (công bố trước điểm 8).
+  - Engine được phát triển trên các run pilot phát lại kế hoạch `moodle-normal-mixed-k4-v1` (công bố trước điểm 8). Demo M4 (mục 4) cũng phát lại kế hoạch này.
   - Kế hoạch `normal-mixed` test nhóm 1, dùng ở 12/16 fault run (lần lặp 2–4), chung ngày 30 và 43 với kế hoạch đó. Phiên đầu tiên của run pilot C2 và của `test-c6-normal-mixed-r2` cùng là `user195#13@d30`.
-  - 4 fault run cao điểm dùng kế hoạch `healthy-spike` test, chung ngày 40 với kế hoạch của run pilot cao điểm.
+  - 4 fault run cao điểm dùng kế hoạch `healthy-spike` test, chung ngày 40 với kế hoạch của run pilot cao điểm. Bản đăng ký mục 7 điểm 10 chỉ ghi ngày 40 ở góc export trace.
   - Seed, `run_id`, thời điểm chạy khác nhau, nhưng case và lịch fault mặc định có thể trùng (C2 `normal-mixed` ở cả pilot lẫn test).
   - Mức ảnh hưởng tới kết quả RCA chưa đo được.
   - Phần trùng của nhóm 1 **không có** trong 15 điểm công bố trước: đây là sai lệch phát hiện sau khi đã có output, trước khi đọc kết quả E1–E5.
 - **Engine phát triển trên cùng bốn case** (công bố trước điểm 8): pilot dùng C2, C3, C4, C6, và một số luật được đặt sau khi thấy kết quả baseline trên validation. Test kiểm khả năng lặp lại trên run mới của đúng bốn case này, không kiểm khả năng tổng quát sang case khác.
-- **C3 dựa vào một tín hiệu** (công bố trước điểm 9): engine và `base-manual-auto` đúng C3 nhờ cùng luật quy về chủ sở hữu (mục 4).
+- **C3 dựa vào một tín hiệu ở validation** (công bố trước điểm 9): ở validation, engine và `base-manual-auto` đúng C3 nhờ cùng luật quy về chủ sở hữu. Trên test cả hai đúng C3 ở mọi run, cơ chế chưa kiểm (mục 4).
+- **Lệch mặc định của SimpleRCA** (công bố trước điểm 12): `k_sigma` 2, chọn trên validation (mục 2.1).
 - **Fault run không độc lập** (công bố trước điểm 14):
   - 12 fault run `normal-mixed` chung kế hoạch và lịch fault, chỉ khác seed.
   - 4 fault run cao điểm chung kế hoạch và seed 3004; C2 và C4 trùng cả lịch.
@@ -404,7 +416,7 @@ RQ6 phần khoanh vùng hỏi engine khoanh vùng service gốc so với các ba
   - So với ngưỡng tĩnh và Max anomaly, không đủ bằng chứng để kết luận khác biệt. Engine chỉ khác hai baseline này ở 4 run C3, dưới mức tối thiểu 8 cặp của họ.
 - **Engine và `base-manual-auto` đúng ở đúng cùng 16 run,** nên artifact đầy đủ không có dữ liệu để phân biệt hai phương pháp. Câu hỏi đó chuyển sang E3 (task-04).
 - **Chi phí, chỉ mô tả:** `base-manual-auto` mở 3–5 artifact, kết luận đúng từ artifact thứ 3. Engine trả 2–5 evidence ở hạng 1. Thời gian đo trên máy rảnh ở báo cáo runtime của task-05.
-- **Đọc kết quả cùng giới hạn ở mục 6:** engine phát triển trên cùng bốn case; C3 dựa vào một luật quy về chủ sở hữu mà `base-manual-auto` cũng dùng; 16 run không độc lập; ngày log trùng dữ liệu phát triển.
+- **Đọc kết quả cùng giới hạn ở mục 6:** engine phát triển trên cùng bốn case; ở validation, C3 đúng nhờ một luật quy về chủ sở hữu mà `base-manual-auto` cũng dùng, còn trên test cơ chế chưa kiểm; 16 run không độc lập; ngày log trùng dữ liệu phát triển.
 
 ## 8. Phần khám phá
 
