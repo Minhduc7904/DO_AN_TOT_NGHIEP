@@ -9,6 +9,7 @@ RT=aiops-platform/training/evaluations/final-test-v1/runtime   # đường dẫn
 systemd-run --user --unit=w20-runtime-bench --collect --setenv=RAW=$RT/raw \
   --setenv=PATH=$PATH --setenv=HOME=$HOME --working-directory=$RT bash $RT/bench.sh
 python3 $RT/summarize.py          # đọc raw/, ghi summary/
+python3 $RT/summarize.py --check docs/processed/architecture/final-test-runtime-report-v1.md
 ```
 
 `bench.sh` chạy theo thứ tự:
@@ -27,6 +28,13 @@ Mỗi lần đo (`raw/rep<k>/<run>/`):
 
 Output đầy đủ của lần đo (prediction, telemetry chép) ở `~/DATN/runtime-bench-v1/out/` ngoài Git.
 
+`summarize.py` (chỉ thư viện chuẩn) chỉ tính lần đo có `verify.json` đạt và ghi:
+- `summary/raw-values.csv`: mọi giá trị thô (lần lặp, run, đại lượng, giá trị);
+- `summary/summary.json`: count, mean, median, min, max và số liệu của bảng trade-off RQ5;
+- `summary/tables/<id>.md`: bảng chép nguyên văn vào báo cáo, giữa marker `<!-- runtime-table:<id> -->`. `--check` dựng lại bảng từ `raw/` và artifact (không đọc `summary/`) rồi so với khối trong tài liệu.
+
+Ngoài `raw/`, script đọc `../rca/rq4-full/*.json` (chất lượng, incident matched, đúng/sai của E4), config đã freeze (số tham số) và `~/DATN/final-analysis-v1/work` (prediction tham chiếu cho cột giải thích, `run-manifest.json` cho thời gian export). Modality và bước fit của từng phương pháp là hằng trong script, kèm nguồn code tại `599f9a0`.
+
 ## Bước kiểm 2
 
 `verify_output.py` so output của lần đo với `work/pipeline/<run>/rq4-full/` bằng `compare()` của `../analysis/compare_rerun.py`. Hai bên phải trùng byte, hoặc trùng nội dung sau khi bỏ trường thời gian, sha256 và ID suy từ mốc thời gian. Có hai ngoại lệ:
@@ -39,4 +47,5 @@ Lần khởi động đầu tiên cho thấy hai ngoại lệ này. Bản đầu
 
 - Lần chạy đầu của `bench.sh` (04:11Z) dừng ở bước chép `timings.jsonl` của lần khởi động, vì bốn baseline điểm bất thường và SimpleRCA không ghi file này. Khi đó chưa có lần đo nào được tính. Đã sửa script (commit `c01d45d`), xóa `raw/` và chạy lại cả đợt từ 04:28Z.
 - Lần chạy thứ hai (04:28Z) dừng sau 17 lần đo của lần lặp 1, ở `sizes.py` của run khỏe đầu tiên: run khỏe không có incident nên `analyze` không tạo `results/`. Đã sửa `sizes.py`, xóa `raw/` và chạy lại cả đợt, để đợt đo liền mạch với đúng một lần khởi động như luật đo.
+- Lần chạy thứ ba (04:49Z–05:55Z) chạy hết: lần khởi động và 66 lần đo, không lần nào bị bỏ. Mọi số đo trong `summary/` lấy từ lần này.
 - `verify_output.py` được sửa (commit `5d0b104`) khi đợt đo đang chạy, để chấp nhận 7 file của bước sau `analyze`. Script được gọi lại cho mỗi lần đo, nên các lần đo sau dùng bản mới. Lần chạy lại cả đợt sau đó dùng bản mới từ đầu; mọi `verify.json` vẫn được chạy lại trước khi tổng hợp.

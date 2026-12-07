@@ -1,12 +1,17 @@
 """Tổng hợp số đo runtime của task-05 tuần 20 từ `raw/` (luật đo: card task-05).
 
     python3 summarize.py [--raw raw] [--out summary] [--work ~/DATN/final-analysis-v1/work]
+    python3 summarize.py --check <tài liệu.md>...
 
 Đọc mỗi lần đo `raw/rep<k>/<run>/` (`pipeline-manifest.json`, `timings/*.jsonl`, `time-v.txt`,
 `env.txt`, `verify.json`, `sizes.json`). Chỉ lần đo có `verify.json` đạt mới được tính. Ghi:
 - `summary/raw-values.csv`: mọi giá trị thô (lần lặp, run, đại lượng, giá trị);
-- `summary/summary.json` và `summary/tables.md`: count, mean, median, min, max theo bước, phương
-  pháp, tài nguyên; thời gian E4; kích thước artifact; thời gian export; bảng trade-off RQ5.
+- `summary/summary.json`: count, mean, median, min, max theo bước, phương pháp, tài nguyên; thời
+  gian E4; kích thước artifact; thời gian export; số liệu của bảng trade-off RQ5;
+- `summary/tables/<id>.md`: bảng Markdown dựng từ `summary.json`.
+
+`--check` dựng lại bảng (không đọc `summary/`) và so với khối giữa `<!-- runtime-table:<id> -->`
+và `<!-- /runtime-table:<id> -->` trong tài liệu; mã thoát 0 là khớp.
 Không kiểm định, không tỉ số giữa phương pháp (protocol mục 19.4).
 """
 
@@ -17,7 +22,9 @@ import csv
 import json
 import re
 import statistics
+import sys
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -35,12 +42,51 @@ METHODS = (
     "earliest-anomaly",
     "graph-aware-simple",
 )
+LABELS = {
+    "rca-engine": "RCA engine",
+    "static-threshold": "Ngưỡng tĩnh",
+    "max-anomaly": "Max anomaly",
+    "simplerca": "SimpleRCA",
+    "baro": "BARO",
+    "base-manual-auto": "base-manual-auto",
+    "earliest-anomaly": "Earliest anomaly",
+    "graph-aware-simple": "Graph-aware simple",
+}
 #: Bước của protocol mục 19.1 theo `step` trong `pipeline-manifest.json`.
 STAGES = {
     "quality": ("quality",),
     "feature_extraction": ("features",),
     "detector_inference": ("apply_baseline", "detect"),
     "incident_correlation": ("incidents",),
+}
+#: Tiêu chí (b), (c) của cột độ phức tạp (card task-05), đọc từ code tại `599f9a0`:
+#: `rca/engine/cli.py`, `rca/engine/evidence.py` (`find_baseline`), `rca/baselines.py`
+#: (`run_baseline`: graph-aware dựng graph từ span), `rca/manual.py` (`run_manual`),
+#: `rca/simplerca.py` (`_metric_series` đọc bảng feature, `_entry_spans`, `_log_hits`),
+#: `rca/baro.py` (`export_matrix` chỉ đọc `metrics.parquet`).
+MODALITY = {
+    "rca-engine": "điểm fused, z-score feature, trace, log, graph (từ trace)",
+    "static-threshold": "điểm ngưỡng tĩnh",
+    "max-anomaly": "điểm fused",
+    "simplerca": "feature metric, trace, log",
+    "baro": "metric",
+    "base-manual-auto": "metric, trace, log",
+    "earliest-anomaly": "điểm fused",
+    "graph-aware-simple": "điểm fused, graph (từ trace)",
+}
+#: Không phương pháp nào fit riêng trên train. Detector chung (`apply-baseline` với baseline fit
+#: trên train) nuôi incident cho mọi phương pháp; engine đọc thêm thống kê của chính baseline đó
+#: (`find_baseline`), Max/Earliest/Graph-aware đọc điểm fused tính từ nó.
+OWN_FIT = {method: "không" for method in METHODS}
+SHARED_BASELINE = {
+    "rca-engine": "điểm fused, thống kê baseline",
+    "static-threshold": "không",
+    "max-anomaly": "điểm fused",
+    "simplerca": "không",
+    "baro": "không",
+    "base-manual-auto": "không",
+    "earliest-anomaly": "điểm fused",
+    "graph-aware-simple": "điểm fused",
 }
 
 
@@ -82,6 +128,7 @@ def parse_time(path: Path) -> dict[str, float]:
         "user_seconds": number("User time (seconds)"),
         "system_seconds": number("System time (seconds)"),
         "max_rss_mb": number("Maximum resident set size (kbytes)") / 1024,
+        "major_page_faults": number("Major (requiring I/O) page faults"),
     }
 
 
@@ -127,14 +174,21 @@ def measurements(raw: Path) -> tuple[list[dict[str, Any]], list[dict[str, str]]]
     return rows, missing
 
 
+def incident_count(steps: list[dict[str, Any]]) -> int:
+    return sum((step.get("output") or {}).get("incidents", 0) for step in steps if step["step"] == "incidents")
+
+
 def stage_seconds(steps: list[dict[str, Any]]) -> dict[str, float]:
+    """Bước chung, và bước RCA của từng phương pháp tách theo run có/không có incident."""
     result = {}
     for stage, names in STAGES.items():
         result[stage] = sum(step["seconds"] for step in steps if step["step"] in names)
+    prefix = "rca_step" if incident_count(steps) else "rca_step_no_incident"
     for step in steps:
         method = method_of(step)
         if method:
-            result[f"rca_step:{method}"] = result.get(f"rca_step:{method}", 0.0) + step["seconds"]
+            key = f"{prefix}:{method}"
+            result[key] = result.get(key, 0.0) + step["seconds"]
     return result
 
 
@@ -146,17 +200,16 @@ def count_leaves(value: Any) -> int:
     return 1
 
 
-def complexity() -> dict[str, dict[str, Any]]:
+def complexity() -> dict[str, int]:
     """Tiêu chí (a) của card: số giá trị lá trong `overrides` của khối phương pháp ở config đã
-    freeze (phần còn lại của khối là định danh: combination_id, tie_rank, config_ref, lineage của
-    lựa chọn). Kèm số lá của file config đầy đủ mà engine nạp (bổ sung, ngoài tiêu chí)."""
+    freeze. Phần còn lại của khối là định danh và lineage (`config`, `combination_id`,
+    `tie_rank`, `config_ref`, `analyst_kind`, `evaluation_artifact`, `selection`), hoặc lặp lại
+    `overrides` (`cli_flags` của engine)."""
     engine = json.loads((CONFIGS / "rca-engine-v1.json").read_text(encoding="utf-8"))["engine"]
     baselines = json.loads((CONFIGS / "rca-e2-v1.json").read_text(encoding="utf-8"))["baselines"]
-    dev = json.loads((CONFIGS.parent / engine["config"]["path"]).read_text(encoding="utf-8"))
-    result = {"rca-engine": {"overrides": count_leaves(engine["overrides"]),
-                             "engine_config_leaves": count_leaves(dev)}}
+    result = {"rca-engine": count_leaves(engine["overrides"])}
     for method, block in baselines.items():
-        result[method] = {"overrides": count_leaves(block.get("overrides", {}))}
+        result[method] = count_leaves(block.get("overrides", {}))
     return result
 
 
@@ -165,8 +218,9 @@ def explainability(work: Path, matched: dict[str, str]) -> dict[str, dict[str, i
     matched ở `rq4-full` (bản tham chiếu `work/predictions/rq4-full`)."""
     result = {}
     for method in METHODS:
-        counts = defaultdict(int)
-        for run_id, incident in matched.items():
+        counts = {key: 0 for key in ("results", "evidence", "propagation_path", "mechanism",
+                                     "components", "operation_log")}
+        for run_id, incident in sorted(matched.items()):
             path = work / "predictions" / "rq4-full" / method / run_id / f"{incident}.json"
             data = json.loads(path.read_text(encoding="utf-8"))
             top = (data.get("ranking") or [{}])[0]
@@ -176,19 +230,23 @@ def explainability(work: Path, matched: dict[str, str]) -> dict[str, dict[str, i
             counts["mechanism"] += top.get("mechanism") is not None
             counts["components"] += bool(top.get("components"))
             counts["operation_log"] += bool(data.get("operation_log"))
-        result[method] = dict(counts)
+        result[method] = counts
     return result
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--raw", type=Path, default=HERE / "raw")
-    parser.add_argument("--out", type=Path, default=HERE / "summary")
-    parser.add_argument("--work", type=Path, default=Path.home() / "DATN/final-analysis-v1/work")
-    args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=True)
+def export_seconds(work: Path, runs: list[str]) -> dict[str, float]:
+    result = {}
+    for run in runs:
+        manifest = json.loads((work / "runs" / run / "run-manifest.json").read_text(encoding="utf-8"))
+        step = manifest["steps"]["export"]
+        start = datetime.fromisoformat(step["started_at"].replace("Z", "+00:00"))
+        end = datetime.fromisoformat(step["finished_at"].replace("Z", "+00:00"))
+        result[run] = (end - start).total_seconds()
+    return result
 
-    rows, missing = measurements(args.raw)
+
+def build(raw: Path, work: Path) -> tuple[dict[str, Any], list[tuple[str, str, str, float]]]:
+    rows, missing = measurements(raw)
     engine_artifact = json.loads((FINAL / "rca/rq4-full/rca-engine.json").read_text(encoding="utf-8"))
     manual_artifact = json.loads(
         (FINAL / "rca/rq4-full/base-manual-auto.json").read_text(encoding="utf-8")
@@ -218,16 +276,16 @@ def main() -> int:
             for entry in entries:
                 raw_values.append((row["rep"], row["run"], f"T_base:{method}", entry["T_base_seconds"]))
                 per_incident[method].append(entry["T_base_seconds"])
-                if "matrix_seconds" in entry:
-                    raw_values.append((row["rep"], row["run"], f"matrix:{method}", entry["matrix_seconds"]))
-                    per_incident[f"{method}:matrix"].append(entry["matrix_seconds"])
+            # BARO dựng ma trận một lần mỗi run, trước vòng incident, rồi chép cùng giá trị vào
+            # mọi dòng: lấy một giá trị mỗi lần đo (`rca/cli.py` `_run_baro` tại `599f9a0`).
+            matrix = {entry["matrix_seconds"] for entry in entries if "matrix_seconds" in entry}
+            if len(matrix) > 1:
+                raise ValueError(f"{row['rep']}/{row['run']}: matrix_seconds khác nhau giữa incident")
+            for value in matrix:
+                raw_values.append((row["rep"], row["run"], f"matrix:{method}", value))
+                per_incident[f"{method}:matrix_per_run"].append(value)
                 if method in e4 and matched.get(row["run"]) == entry["incident_id"]:
                     e4[method][f"{row['run']}|{entry['incident_id']}"].append(entry["T_base_seconds"])
-
-    with (args.out / "raw-values.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["rep", "run", "metric", "value"])
-        writer.writerows(sorted(raw_values))
 
     def e4_summary(method: str, hits: dict[str, Any]) -> dict[str, Any]:
         medians = {key: statistics.median(values) for key, values in e4[method].items()}
@@ -243,15 +301,8 @@ def main() -> int:
 
     first = {row["run"]: row for row in rows if row["rep"] == "rep1"}
     sizes = {run: row["sizes"] for run, row in sorted(first.items())}
-    export = {}
-    for run in sorted({row["run"] for row in rows}):
-        manifest = json.loads((args.work / "runs" / run / "run-manifest.json").read_text())
-        step = manifest["steps"]["export"]
-        from datetime import datetime
-
-        start = datetime.fromisoformat(step["started_at"].replace("Z", "+00:00"))
-        end = datetime.fromisoformat(step["finished_at"].replace("Z", "+00:00"))
-        export[run] = (end - start).total_seconds()
+    export = export_seconds(work, sorted({row["run"] for row in rows}))
+    incidents = {run: incident_count(row["steps"]) for run, row in sorted(first.items())}
 
     quality = {}
     for method in METHODS:
@@ -264,6 +315,7 @@ def main() -> int:
         "schema": "final-test-runtime-summary.v1",
         "measurements": len(rows),
         "missing": missing,
+        "incidents_per_run": incidents,
         "metrics": {metric: describe(values) for metric, values in sorted(by_metric.items())},
         "rca_runtime_per_incident": {m: describe(v) for m, v in sorted(per_incident.items())},
         "e4": {
@@ -272,14 +324,269 @@ def main() -> int:
         },
         "sizes_rep1": sizes,
         "telemetry_query_export_seconds": {"per_run": export, **describe(list(export.values()))},
-        "complexity": complexity(),
-        "explainability": explainability(args.work, matched),
+        "complexity": {
+            method: {"overrides": leaves, "modality": MODALITY[method], "own_train_fit": OWN_FIT[method],
+                     "shared_train_baseline": SHARED_BASELINE[method]}
+            for method, leaves in complexity().items()
+        },
+        "explainability": explainability(work, matched),
         "quality_rq4_full": quality,
     }
+    return summary, raw_values
+
+
+# ---- bảng Markdown ------------------------------------------------------------------------------
+
+
+def num(value: float | None, digits: int = 3) -> str:
+    if value is None:
+        return "không"
+    return f"{value:,.{digits}f}".replace(",", " ").replace(".", ",")
+
+
+def stat_cells(stat: dict[str, Any], digits: int = 3, scale: float = 1.0) -> list[str]:
+    def scaled(key: str) -> float | None:
+        return None if stat[key] is None else stat[key] * scale
+
+    return [str(stat["count"])] + [num(scaled(key), digits) for key in ("mean", "median", "min", "max")]
+
+
+def table(title: str, header: list[str], body: list[list[str]], notes: list[str]) -> str:
+    lines = [f"**{title}**", "", "| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
+    lines += ["| " + " | ".join(row) + " |" for row in body]
+    lines.append("")
+    lines += [f"- {note}" for note in notes]
+    return "\n".join(lines)
+
+
+STAT_HEADER = ["count", "mean", "median", "min", "max"]
+
+
+def tables(summary: dict[str, Any]) -> dict[str, str]:
+    metrics = summary["metrics"]
+    n = summary["measurements"]
+    out: dict[str, str] = {}
+
+    stage_rows = [
+        ("Toàn lệnh `analyze` (wall-clock, GNU time)", "wall_seconds", "có"),
+        ("`quality` (báo riêng)", "quality", "có"),
+        ("`feature_extraction_time` (`features`)", "feature_extraction", "có"),
+        ("`detector_inference_time` (`apply_baseline` + 2 × `detect`)", "detector_inference", "có"),
+        ("`incident_correlation_time` (`incidents`)", "incident_correlation", "có"),
+    ]
+    out["stages"] = table(
+        f"Thời gian theo bước chung (giây; {n} lần đo = 22 run × 3 lần lặp)",
+        ["Bước", "includes_io", *STAT_HEADER],
+        [[label, io, *stat_cells(metrics[key])] for label, key, io in stage_rows],
+        [
+            "Mỗi bước là `perf_counter` quanh một lệnh `aiops-training` mà `analyze` gọi trong cùng tiến trình (`steps[].seconds` của `pipeline-manifest.json`): gồm đọc/ghi file và import lần đầu của lệnh, không gồm khởi động trình thông dịch.",
+            "Toàn lệnh gồm thêm khởi động `uv` và Python, chép đầu vào, các bước RCA (bảng sau) và ghi manifest, tóm tắt.",
+            "Nguồn: `raw/rep<k>/<run>/pipeline-manifest.json`, `time-v.txt`; giá trị thô ở `summary/raw-values.csv`.",
+        ],
+    )
+
+    fault = metrics["rca_step:rca-engine"]["count"]
+    healthy = metrics["rca_step_no_incident:rca-engine"]["count"]
+    out["rca-steps"] = table(
+        f"Thời gian bước RCA theo phương pháp (giây, gồm I/O; {fault} lần đo trên run có incident)",
+        ["Phương pháp", *STAT_HEADER, f"median khi không có incident ({healthy} lần đo)"],
+        [
+            [LABELS[m], *stat_cells(metrics[f"rca_step:{m}"]),
+             num(metrics[f"rca_step_no_incident:{m}"]["median"])]
+            for m in METHODS
+        ],
+        [
+            "Một số mỗi lần đo: tổng thời gian lệnh của phương pháp cho mọi incident của run (16 run fault: 14 run 1 incident, 2 run C3 2 incident). Bốn baseline điểm bất thường chạy qua `rca-baselines --baseline <tên>`.",
+            "Cột cuối: 6 run khỏe không có incident. Lệnh đọc input và incident record rỗng rồi thoát; BARO vẫn dựng ma trận metric trước khi xét incident.",
+            "Lệnh chạy trong tiến trình của `analyze` (không khởi động trình thông dịch mới); lệnh đầu tiên dùng một thư viện chịu thời gian import của thư viện đó.",
+            "Nguồn: `steps[].seconds` của `pipeline-manifest.json`.",
+        ],
+    )
+
+    per = summary["rca_runtime_per_incident"]
+    out["per-incident"] = table(
+        "`rca_runtime_per_incident` (giây)",
+        ["Phương pháp", "includes_io", *STAT_HEADER],
+        [
+            [LABELS["rca-engine"], "đọc một phần input", *stat_cells(per["rca-engine"])],
+            [LABELS["base-manual-auto"], "đọc input", *stat_cells(per["base-manual-auto"])],
+            [LABELS["baro"], "không", *stat_cells(per["baro"], 4)],
+            ["BARO: dựng ma trận metric, một lần mỗi run (`matrix_seconds`)", "đọc input",
+             *stat_cells(per["baro:matrix_per_run"])],
+        ],
+        [
+            "Mỗi giá trị là `T_base_seconds` của một incident trong một lần lặp (18 incident × 3 lần lặp): `perf_counter` quanh phần RCA của incident; không gồm đọc config, incident record và ghi kết quả.",
+            "I/O trong khoảng đo, theo code tại `599f9a0`: engine nạp span, log và bảng z trước vòng incident nhưng dựng graph từ `spans.parquet` và đọc `edge_windows_z.parquet` bên trong (`compute_components`); base-manual-auto đọc `metrics.parquet`, `spans.parquet`, `logs.parquet` bên trong (`run_manual`); BARO xếp hạng trên ma trận đã có trong bộ nhớ.",
+            "BARO dựng ma trận từ `metrics.parquet` một lần mỗi run, trước vòng incident (`matrix_seconds`; chỉ ghi ở 16 run có incident × 3 lần lặp). Run không có incident vẫn dựng ma trận (bảng bước RCA). Năm phương pháp còn lại không ghi `timings.jsonl` tại `599f9a0`.",
+            "Nguồn: `raw/rep<k>/<run>/timings/<phương pháp>.jsonl`.",
+        ],
+    )
+
+    e4_rows = []
+    for method, label in (("rca-engine", "`T_engine` (RCA engine)"), ("base-manual-auto", "`T_base` (base-manual-auto)")):
+        block = summary["e4"][method]
+        for group, name in (("all", "mọi incident"), ("correct", "kết luận đúng"), ("incorrect", "kết luận sai")):
+            e4_rows.append([label, name, *stat_cells(block["median_of_repeats"][group], 4)])
+    out["e4-time"] = table(
+        "Thời gian E4 mỗi incident matched (giây; trung vị 3 lần lặp của mỗi incident)",
+        ["Đại lượng", "Nhóm", *STAT_HEADER],
+        e4_rows,
+        [
+            "16 incident matched của tập run RCA (`matched_incident_id` trong `rca/rq4-full/rca-engine.json`), mỗi incident 3 lần lặp.",
+            "Đúng/sai lấy từ artifact đã freeze: `end_to_end_top1_hit` (engine), `diagnosis_cost.conclusion_correct` (base-manual-auto). Cả hai đúng 16/16 nên nhóm sai rỗng.",
+            "Không quy đổi thành thời gian của người (bản đăng ký mục 2.4). Giá trị từng lần lặp ở `e4.<phương pháp>.per_incident` của `summary/summary.json`.",
+        ],
+    )
+
+    out["resources"] = table(
+        f"Tài nguyên của toàn lệnh `analyze` ({n} lần đo; GNU time 1.9)",
+        ["Đại lượng", *STAT_HEADER],
+        [
+            ["Peak RSS (MiB)", *stat_cells(metrics["max_rss_mb"], 1)],
+            ["CPU user (giây)", *stat_cells(metrics["user_seconds"], 2)],
+            ["CPU system (giây)", *stat_cells(metrics["system_seconds"], 2)],
+            ["Major page fault", *stat_cells(metrics["major_page_faults"], 0)],
+            ["Load average 1 phút trước khi đo", *stat_cells(metrics["load1_before"], 2)],
+        ],
+        [
+            "Peak RSS là `Maximum resident set size` của tiến trình lớn nhất trong cây tiến trình mà GNU time chờ; CPU user + system gồm mọi tiến trình con. Không có peak RSS từng lệnh con.",
+            "Nguồn: `raw/rep<k>/<run>/time-v.txt`, `env.txt`.",
+        ],
+    )
+
+    sizes = summary["sizes_rep1"]
+    mib = 1 / (1024 * 1024)
+    size_rows = [
+        ("Đầu vào: thư mục telemetry của run (gồm feature của campaign)", "input_telemetry"),
+        ("Output `rq4-full`: tổng", "output_total"),
+        ("Output: telemetry chép từ đầu vào (trừ feature mới)", "output_telemetry_copy"),
+        ("Output: feature 30 s", "output_features"),
+        ("Output: anomaly và incident", "output_anomalies_and_incidents"),
+    ]
+    body = [[label, *stat_cells(describe([s[key] for s in sizes.values()]), 3, mib)] for label, key in size_rows]
+    for method in METHODS:
+        values = [s["output_results"][method] for s in sizes.values() if method in s["output_results"]]
+        body.append([f"Output: kết quả {LABELS[method]}", *stat_cells(describe(values), 3, mib)])
+    out["sizes"] = table(
+        "Kích thước artifact theo run (MiB; lần lặp 1)",
+        ["Phần", *STAT_HEADER],
+        body,
+        [
+            "Số byte của file thật (protocol mục 19.3). Kết quả RCA chỉ có ở 16 run có incident; run khỏe không có thư mục `results/`.",
+            "Output trùng nội dung bản tham chiếu `work/pipeline/<run>/rq4-full/` (bước kiểm 2), nên kích thước không đổi giữa các lần lặp.",
+            "Nguồn: `raw/rep1/<run>/sizes.json`.",
+        ],
+    )
+
+    export = summary["telemetry_query_export_seconds"]
+    out["export"] = table(
+        "`telemetry_query_export_time` (giây; 22 run, campaign test)",
+        ["Đại lượng", *STAT_HEADER],
+        [["Bước `export` của runner", *stat_cells({k: export[k] for k in ("count", "mean", "median", "min", "max")}, 1)]],
+        [
+            "`finished_at − started_at` của `steps.export` trong `run-manifest.json` của campaign: truy vấn Prometheus, Tempo, Loki và ghi Parquet lúc stack còn chạy. Không đo lại trên máy rảnh; không cộng vào thời gian phân tích.",
+            "Nguồn: `~/DATN/final-analysis-v1/work/runs/<run>/run-manifest.json` (bản chép artifact campaign); từng run ở `telemetry_query_export_seconds.per_run` của `summary/summary.json`.",
+        ],
+    )
+
+    quality = summary["quality_rq4_full"]
+    complexity_ = summary["complexity"]
+    explain = summary["explainability"]
+    trade = []
+    for m in METHODS:
+        q = quality[m]
+        per_m = per.get(m)
+        e = explain[m]
+        fields = [name for name, key in (("evidence", "evidence"), ("đường lan truyền", "propagation_path"),
+                                          ("mechanism", "mechanism"), ("điểm thành phần", "components"),
+                                          ("nhật ký thao tác", "operation_log")) if e[key]]
+        explain_cell = "; ".join(
+            f"{name} {e[key]}/{e['results']}"
+            for name, key in (("evidence", "evidence"), ("đường lan truyền", "propagation_path"),
+                              ("mechanism", "mechanism"), ("điểm thành phần", "components"),
+                              ("nhật ký thao tác", "operation_log"))
+            if e[key]
+        ) if fields else "chỉ thứ hạng"
+        trade.append([
+            LABELS[m],
+            f"{q['top1_hits']}/{q['n']}",
+            num(q["mrr"]),
+            num(per_m["median"], 4) if per_m else "không ghi",
+            num(metrics[f"rca_step:{m}"]["median"]),
+            str(complexity_[m]["overrides"]),
+            complexity_[m]["modality"],
+            complexity_[m]["own_train_fit"],
+            explain_cell,
+        ])
+    out["tradeoff"] = table(
+        "Trade-off RQ5 theo phương pháp RCA (mô tả, không thuộc giả thuyết đăng ký)",
+        ["Phương pháp", "Top-1 end-to-end", "MRR end-to-end", "`rca_runtime_per_incident` trung vị (giây)",
+         "Bước RCA trung vị mỗi run có incident (giây, gồm I/O)", "Tham số đã chọn (lá `overrides`)",
+         "Modality đọc trực tiếp", "Fit riêng trên train", "Trường giải thích của hạng 1 (trên incident matched)"],
+        trade,
+        [
+            "Chất lượng: `summary.end_to_end` của `rca/rq4-full/<phương pháp>.json` (n = 16 eligible fault run), cùng nguồn với bảng `e2-methods` của báo cáo RCA.",
+            "Runtime: `T_base_seconds` (chỉ 3 phương pháp ghi) và `steps[].seconds` của bước RCA (48 lần đo trên 16 run có incident).",
+            "Tham số: số giá trị lá trong `overrides` của khối phương pháp ở `configs/rca-engine-v1.json` (engine) hoặc `configs/rca-e2-v1.json` (baseline). Tham số cố định trong file config riêng của mỗi phương pháp không được đếm.",
+            "Modality và fit: đọc từ code tại `599f9a0` (ghi nguồn ở `MODALITY` của `summarize.py`). Điểm fused và z-score dùng baseline chung fit trên train của detector; không phương pháp nào có bước fit riêng.",
+            "Giải thích: số `RcaIncidentResult` (trên 16 incident matched) có trường không rỗng: `ranking[0].evidence`, `propagation_path`, `mechanism`, `components`, và `operation_log`. Chỉ đếm trường có mặt, không chấm chất lượng giải thích.",
+        ],
+    )
+    return out
+
+
+# ---- check --------------------------------------------------------------------------------------
+
+
+def check(documents: list[Path], built: dict[str, str]) -> list[str]:
+    errors = []
+    pattern = re.compile(r"<!-- runtime-table:(?P<id>[\w-]+) -->\n(?P<body>.*?)\n<!-- /runtime-table:(?P=id) -->", re.S)
+    for document in documents:
+        text = document.read_text(encoding="utf-8")
+        opened = re.findall(r"<!-- runtime-table:([\w-]+) -->", text)
+        found = {match["id"]: match["body"] for match in pattern.finditer(text)}
+        if not opened:
+            errors.append(f"{document}: không có khối runtime-table nào")
+        for table_id in opened:
+            if table_id not in found:
+                errors.append(f"{document}: khối {table_id} không đóng")
+            elif table_id not in built:
+                errors.append(f"{document}: không có bảng {table_id}")
+            elif found[table_id].strip() != built[table_id].strip():
+                errors.append(f"{document}: khối {table_id} khác bảng dựng lại")
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--raw", type=Path, default=HERE / "raw")
+    parser.add_argument("--out", type=Path, default=HERE / "summary")
+    parser.add_argument("--work", type=Path, default=Path.home() / "DATN/final-analysis-v1/work")
+    parser.add_argument("--check", nargs="+", type=Path, metavar="DOC")
+    args = parser.parse_args(argv)
+
+    summary, raw_values = build(args.raw, args.work)
+    built = tables(summary)
+    if args.check:
+        errors = check(args.check, built)
+        for error in errors:
+            print(f"lỗi: {error}", file=sys.stderr)
+        print(f"check: {len(args.check)} tài liệu, {len(errors)} lỗi")
+        return 1 if errors else 0
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    with (args.out / "raw-values.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["rep", "run", "metric", "value"])
+        writer.writerows(sorted(raw_values))
     (args.out / "summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(json.dumps({"measurements": len(rows), "missing": len(missing)}, ensure_ascii=False))
+    (args.out / "tables").mkdir(exist_ok=True)
+    for table_id, text in built.items():
+        (args.out / "tables" / f"{table_id}.md").write_text(text + "\n", encoding="utf-8")
+    print(json.dumps({"measurements": summary["measurements"], "missing": len(summary["missing"]),
+                      "tables": len(built)}, ensure_ascii=False))
     return 0
 
 
