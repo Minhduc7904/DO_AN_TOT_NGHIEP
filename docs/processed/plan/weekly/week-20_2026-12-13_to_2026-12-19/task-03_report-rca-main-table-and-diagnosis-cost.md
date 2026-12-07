@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_report-rca-main-table-and-diagnosis-cost` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
