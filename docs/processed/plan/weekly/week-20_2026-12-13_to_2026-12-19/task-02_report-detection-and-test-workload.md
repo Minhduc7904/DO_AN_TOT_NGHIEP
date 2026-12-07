@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_report-detection-and-test-workload` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -56,12 +56,12 @@ Viết báo cáo kết quả phát hiện trên test, phần phát hiện của 
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#146](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/146).
+- Kết quả review: review độc lập bằng agent (opus) 2 vòng: vòng 1 có 1 must-fix (đọc nhanh viết không có sự kiện báo động giả, trong khi Isolation Forest có 2), 6 should-fix và nit; vòng 2 `APPROVED`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 04/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 07/12/2026 — chờ review (PR #146): báo cáo [final-test-detection-report-v1](../../../architecture/final-test-detection-report-v1.md); `render.py check` thoát 0; `freeze.mjs check --allow-test-runs` không lỗi; sửa định dạng điểm v2 của renderer (`num3`), test report 68/68.
+- Ghi chú/tồn đọng: không có phần khám phá. Số run trùng/chênh độ trễ và vị trí FP trong văn bản đếm từ artifact, không được `check` kiểm (ghi ở mục 8 của báo cáo).

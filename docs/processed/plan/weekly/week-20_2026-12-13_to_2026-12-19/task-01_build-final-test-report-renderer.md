@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-final-test-report-renderer` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -59,24 +59,24 @@ Plan v0.4 tuần 20 bàn giao "bảng kết quả chính, plots". Bảng chép t
 
 ## Definition of Done
 
-- [ ] Test của script đạt trên fixture dựng tay; commit test và fixture có trước commit chạy trên artifact thật trong lịch sử PR.
-- [ ] Mỗi bảng của danh sách trên (kể cả TP/FP/FN, chỉ số theo case, phần conditional, hạng thô, `excluded_by_reason`, `replaced_runs`) có file output và ghi đường dẫn JSON nguồn; câu chữ kết luận đúng bản đăng ký mục 6.
-- [ ] `check` thoát 0 khi bảng khớp, khác 0 khi một ô bị sửa (có test).
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh; không file nào ngoài đường dẫn được phép bị sửa.
+- [x] Test của script đạt trên fixture dựng tay; commit test và fixture có trước commit chạy trên artifact thật trong lịch sử PR.
+- [x] Mỗi bảng của danh sách trên (kể cả TP/FP/FN, chỉ số theo case, phần conditional, hạng thô, `excluded_by_reason`, `replaced_runs`) có file output và ghi đường dẫn JSON nguồn; câu chữ kết luận đúng bản đăng ký mục 6.
+- [x] `check` thoát 0 khi bảng khớp, khác 0 khi một ô bị sửa (có test).
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh; không file nào ngoài đường dẫn được phép bị sửa.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#145](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/145).
-- Kết quả review: review độc lập bằng agent 3 vòng (vòng 1: 2 must-fix, 8 should-fix; vòng 2: 3 should-fix; vòng 3: kiểm tập trung phần sửa), đã sửa hết; không có GitHub APPROVED (giai đoạn tự bắt kịp).
+- Kết quả review: Review độc lập bằng agent (opus), 4 vòng: vòng 1 có 2 must-fix (trạng thái độ thực v1 so nhầm chuỗi, mẫu số chưa ghi run theo lý do) và 8 should-fix (ghép cặp E3 chưa tính `diagnostic_only`, E4 xếp run không ranking vào nhóm sai, chưa kiểm danh tính họ Holm, fixture trùng giá trị…); vòng 2 có 3 should-fix (mutation chưa bị bắt, `e4-per-run` in 0 cho run không ranking, E2 chưa kiểm artifact id); vòng 3 có 1 should-fix (`e4-per-run` ghi nhầm run `diagnostic_only`); vòng 4 `APPROVED` trên commit `7ec8866`, còn một nit không chặn (kiểm `slot_id` null chưa có test riêng). Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #145 được merge ngày 07/12/2026 theo chỉ thị của Bách (người phụ trách) bằng merge commit `994fd9e`; card chuyển `Hoàn thành` trên nhánh task-02.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — chờ review (PR #145):
+- Cập nhật gần nhất: 07/12/2026 — đã merge PR #145 (merge commit `994fd9eb0fc516aefc154d9e1386c3c498d96c19`); 68 test, 29 bảng, 8 hình, `verify` khớp 1.384 ô. Trước đó cùng ngày — chờ review (PR #145):
   - commit `aa4a00b`: gói `ftreport`, `render.py` (build, check, verify), test trên cây artifact dựng tay; commit này có trước mọi output từ artifact thật;
-  - commit `dbb5271`, `ba87cfc`, `0945c21`: sửa theo review (trạng thái độ thực v1, mẫu số ghi run theo lý do, kiểm họ Holm, artifact id và tập run, E4 tách run không ranking, fixture cho mỗi trường một giá trị); 63 test;
+  - commit `dbb5271`, `ba87cfc`, `0945c21`, `7ec8866`: sửa theo review (trạng thái độ thực v1, mẫu số ghi run theo lý do, kiểm họ Holm, artifact id và tập run, E4 tách run không ranking, fixture cho mỗi trường một giá trị); 68 test;
   - chạy trên artifact thật: 29 bảng, 8 hình; `verify` đọc lại 1.384 ô khớp nguồn; `freeze.mjs check --allow-test-runs` không lỗi. Chưa đọc nội dung bảng (task-02 đến task-04 đọc).
 - Ghi chú/tồn đọng: khi khảo sát schema đã lỡ in tập giá trị `verdict` của engine ở `rq4-full` (cả 16 run có xếp hạng); không lộ đúng/sai, không chọn gì theo đó (ghi trong PR).

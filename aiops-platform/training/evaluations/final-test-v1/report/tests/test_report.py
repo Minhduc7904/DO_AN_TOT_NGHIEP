@@ -715,10 +715,11 @@ def test_realism_counts_by_profile_and_lists_failed_checks(tree):
         "6/7",
         "duration_ks_d",
         "✗",
-        "990",
-        "950,000",
+        "1,000",
+        "0,987",
         "✗",
     ]
+    assert _row(tables["realism-per-run"], "test-c3-healthy-spike-r5")[6] == "0,610"
 
 
 def test_realism_measures_show_values_beside_thresholds(tree, tmp_path):
