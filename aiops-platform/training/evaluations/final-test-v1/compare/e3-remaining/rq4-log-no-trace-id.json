@@ -1,0 +1,30 @@
+{
+  "schema": "rca-comparison.v1",
+  "primary": "rq4-log-no-trace-id-rca-engine",
+  "primary_artifact_id": "rca-eval-0a23d72c612c8dd8",
+  "final_test": true,
+  "statistics": "computed",
+  "comparisons": {
+    "rq4-log-no-trace-id-base-manual-auto": {
+      "analyst_kind": "manual_baseline_auto",
+      "n_pairs": 16,
+      "primary_only_top1": 0,
+      "other_only_top1": 0,
+      "mcnemar_p": 1.0,
+      "mrr_difference": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "n": 16,
+        "strata_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "status": "ok"
+      },
+      "mcnemar_p_holm": 1.0
+    }
+  }
+}
