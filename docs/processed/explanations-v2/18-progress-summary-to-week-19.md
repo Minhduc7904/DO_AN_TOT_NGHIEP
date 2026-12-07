@@ -14,7 +14,7 @@
 > - E3, E5: không giả thuyết nào đạt.
 > - E4: `base-manual-auto` mở 3–5 artifact; engine trả sẵn 2–5 evidence; thời gian máy mỗi incident (trung vị) của engine 1,20 s, của `base-manual-auto` 0,34 s.
 >
-> **Cập nhật 07/12/2026 (sau tuần 21):** phân tích lỗi, findings, Gate M5 và đóng băng gói kết quả đã xong (PR #153–#157); chi tiết ở [`21`](21-week-21-error-analysis-and-freeze.md). Gate M5 **đạt**. Từ giờ số liệu cho báo cáo chỉ lấy từ gói `final-results-v1`. Mục 7, 9, 10, 11 cập nhật theo tuần 21.
+> **Cập nhật 07/12/2026 (sau tuần 21):** phân tích lỗi, findings, Gate M5 và đóng băng gói kết quả đã xong (PR #153–#157); chi tiết ở [`21`](21-week-21-error-analysis-and-freeze.md). Gate M5 **đạt theo kiểm của task-04**, chờ Bách xác nhận riêng. Từ giờ số liệu cho báo cáo chỉ lấy từ gói `final-results-v1`. Mục 7, 9, 10, 11 cập nhật theo tuần 21.
 
 ---
 
@@ -56,7 +56,7 @@ Sổ ledger: run test đầu tiên bắt đầu 02/12 lúc 18:42 (giờ Việt N
 | **Gate M4** (cuối tuần 18) | Một lệnh từ `run_id` ra xếp hạng + bằng chứng; demo trên run mới | **Đạt** (PR #132): 4 run demo từ clone sạch (5 giờ 12 phút), phát hiện 4/4, engine xếp đúng 4/4 |
 | **Freeze** (tuần 19) | Mọi cấu hình, code, giả thuyết bị khóa trước run test đầu tiên | **Xong**: `frozen_at` = `599f9a0` (02/12/2026 18:12:52 giờ Việt Nam) |
 | **Campaign test và soát** (tuần 19) | 22 run sau `frozen_at` trên đúng commit niêm phong; thủ tục chấm đã khóa; soát ground truth, chất lượng, lộ đề | **Xong** (PR #141, #142): 22/22 slot, Gate M3 16/16, soát đạt |
-| **M5** (cuối tuần 21) | Kết quả đánh giá, kết luận | Chưa tới |
+| **M5** (cuối tuần 21) | Kết quả đánh giá, kết luận | **Cập nhật 07/12:** đạt theo kiểm của task-04 tuần 21, chờ Bách xác nhận riêng (file 21) |
 | **M6** (tuần 23) | Bàn giao | Chưa tới |
 
 ## 4. Hệ thống đã có, nhìn từ trên xuống
@@ -159,7 +159,7 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 
 **Sau tuần 20 (07/12/2026):** E1–E5 và E8 đã báo cáo. E2 đạt ở 2/4 phép so (SimpleRCA, BARO); E3 và E5 không đạt; E1, E4 mô tả; E6 không làm ở tuần 21 (Target); E8 case study C6 đã viết. Bảng đầy đủ ở [`20`](20-week-20-final-test-results.md) mục 8.
 
-**Sau tuần 21 (07/12/2026):** các lần trượt của E2, E3, E5 đã có cơ chế (phát lại có đo); Gate M5 đạt; mọi bằng chứng đóng băng trong gói `final-results-v1`. Bảng ở [`21`](21-week-21-error-analysis-and-freeze.md) mục 7.
+**Sau tuần 21 (07/12/2026):** các lần trượt của E2, E3, E5 đã có cơ chế hoặc ghi rõ chỗ chưa kiểm được (findings mục 5.2); bằng chứng là phát lại có đo hoặc đo trực tiếp dữ liệu đã niêm phong. Gate M5 đạt theo kiểm của task-04, chờ Bách xác nhận riêng; mọi bằng chứng đóng băng trong gói `final-results-v1`. Bảng ở [`21`](21-week-21-error-analysis-and-freeze.md) mục 7.
 
 ## 8. Những quyết định và thay đổi lớn so với kế hoạch
 
@@ -192,7 +192,7 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 | Khi nào | Việc |
 | --- | --- |
 | Tuần 20 | **Đã xong 07/12/2026** (PR #145–#150): đọc artifact, E1–E5, E8, benchmark thời gian chạy; xem [`20`](20-week-20-final-test-results.md) |
-| Tuần 21 (M5) | **Đã xong 07/12/2026** (PR #153–#157): phát lại có đo, error analysis, findings và limitations, Gate M5 đạt, gói `final-results-v1`; xem [`21`](21-week-21-error-analysis-and-freeze.md). E6, C1, C5, C7 không làm |
+| Tuần 21 (M5) | **Đã xong 07/12/2026** (PR #153–#157): phát lại có đo, error analysis, findings và limitations, Gate M5 (đạt theo kiểm của task-04), gói `final-results-v1`; xem [`21`](21-week-21-error-analysis-and-freeze.md). E6, C1, C5, C7 không làm |
 | Tuần 22–23 (M6) | Đóng băng hệ thống, hợp nhất báo cáo, bàn giao |
 | Tuần 24 | Dự phòng |
 | Bất kỳ lúc nào trước bảo vệ | Gate R điều kiện 5: Bách tự dựng stack theo [`06`](06-stack-and-workflows-guide.md) và tự giải thích W1–W7 |
