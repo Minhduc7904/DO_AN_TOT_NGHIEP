@@ -72,12 +72,18 @@
 
 ## Tiêu chí kết thúc tuần
 
-- [ ] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
-- [ ] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
-- [ ] Mọi mục báo cáo tuần 20 để cho "error analysis tuần 21" có câu trả lời hoặc ghi rõ chưa kiểm được và vì sao.
-- [ ] Mọi giá trị trung gian dùng trong error analysis đến từ phát lại đã kiểm trùng prediction đã freeze.
-- [ ] Findings và limitations có một tài liệu; RQ1–RQ6, E1–E5, E8 có câu trả lời dẫn tới bảng hoặc hình; Gate M5 có kết luận.
-- [ ] Gói kết quả đóng băng có manifest sha256 và lệnh kiểm thoát 0 trên `main`.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên `main` sau mọi PR của tuần.
-- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có thì chuyển tuần sau.
-- [ ] Tồn đọng và việc chuyển sang tuần 22 (hợp nhất báo cáo, freeze hệ thống) đã được ghi rõ.
+- [x] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
+- [x] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD (5/5 card `Hoàn thành`, PR #153–#157).
+- [x] Mọi mục báo cáo tuần 20 để cho "error analysis tuần 21" có câu trả lời hoặc ghi rõ chưa kiểm được và vì sao: bảng ở [findings](../../../architecture/final-test-findings-v1.md) mục 5.2; các chỗ "cơ chế chưa kiểm" trong báo cáo tuần 20 có dòng "Bổ sung sau error analysis tuần 21" (PR #156).
+- [x] Mọi giá trị trung gian dùng trong error analysis đến từ phát lại đã kiểm trùng prediction đã freeze. Giá trị của engine, baseline và `base-manual-auto` đến từ phát lại (`error-analysis/out/`, test tái lập từng byte). Hai ngoại lệ có ghi: mức detector đọc trực tiếp incident record và parquet đã freeze, kiểm sha256 với `pipeline-manifest.json`; ảnh hưởng nhiễu của SimpleRCA là tính lại luật, đã khớp từng cảnh báo phát lại (findings D11).
+- [x] Findings và limitations có một tài liệu; RQ1–RQ6, E1–E5, E8 có câu trả lời dẫn tới bảng hoặc hình; Gate M5 có kết luận: [final-test-findings-v1](../../../architecture/final-test-findings-v1.md) (14 finding, 36 giới hạn, 15 sai lệch); Gate M5 **đạt** theo kiểm của task-04 (mục 8), PR #156 merge theo chỉ thị của Bách.
+- [x] Gói kết quả đóng băng có manifest sha256 và lệnh kiểm thoát 0 trên `main`: `final-results-v1` (1.321 file), `freeze_results.py check` `errors: []` trên `0221db4`.
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên `main` sau mọi PR của tuần (kiểm trên `0221db4`, 07/12/2026).
+- [ ] Gate R điều kiện 5 có bằng chứng của Bách (đóng ngoại lệ từ tuần 13). Không thuộc task nào; chưa có, chuyển tuần 22.
+- [x] Tồn đọng và việc chuyển sang tuần 22 (hợp nhất báo cáo, freeze hệ thống) đã được ghi rõ:
+  - **Tuần 22, phần B:** viết chương phương pháp, thực nghiệm, kết quả và giới hạn; số liệu, bảng, hình chỉ lấy từ gói `final-results-v1` ([README](../../../../../aiops-platform/training/evaluations/final-test-v1/results-freeze/README.md)). Findings mục 2 (đăng ký), 4 (mô tả), 5 (khám phá) giữ tách riêng; giới hạn lấy từ mục 6, sai lệch từ mục 7. Đổi file trong gói thì ra `final-results-v2` kèm changelog.
+  - **Tuần 22, phần A:** freeze code và config hệ thống, clean-machine setup, demo script và recording, tài liệu kiến trúc. Chạy runner cho demo sẽ thêm dòng vào ledger; `freeze_results.py check` chỉ băm dòng của run test nên vẫn đạt.
+  - **Chờ Bách:** tag `final-results-v1` (chưa có đồng ý); Gate R điều kiện 5.
+  - **Quy trình review từ tuần 22:** CI không chạy `freeze_results.py check` (`.github/` không sửa sau freeze); PR chạm `final-test-v1/` hoặc tài liệu kết quả phải chạy tay `check --hashes-only`.
+  - **Giới hạn mang sang báo cáo:** các mục "chưa kiểm được" ở findings mục 5.2; ảnh hưởng của ngày log trùng dữ liệu phát triển chưa đo (L1); protocol và bản đăng ký chưa có xác nhận của Đức (L19).
+  - **Mang tiếp từ tuần 15–20:** cơ chế Tempo nhận lát cuối với `start` = `end`; campaign sau chạy kèm `sample-docker-stats.mjs`; export chờ tới `time_end` + 10 s; bộ ngưỡng tĩnh `loose` biên hẹp ở C2/C4; chạy thử trên Windows.
