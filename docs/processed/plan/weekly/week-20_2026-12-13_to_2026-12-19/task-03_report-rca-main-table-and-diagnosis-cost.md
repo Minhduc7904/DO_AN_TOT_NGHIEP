@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_report-rca-main-table-and-diagnosis-cost` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -58,12 +58,12 @@ Viết báo cáo RCA trên artifact đầy đủ, phần khoanh vùng và chi ph
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#147](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/147).
+- Kết quả review: review độc lập bằng agent (opus): vòng 1 có 2 must-fix (khẳng định cơ chế C3 trên test khi chưa kiểm; chưa nêu SimpleRCA lệch mặc định `k_sigma` 2), 5 should-fix và nit; đã sửa. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 04/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 07/12/2026 — chờ review (PR #147): báo cáo [final-test-rca-report-v1](../../../architecture/final-test-rca-report-v1.md); `render.py check` thoát 0; `freeze.mjs check --allow-test-runs` không lỗi; renderer đổi nhãn cột "Run có chi phí" của `e4-manual-cost`.
+- Ghi chú/tồn đọng: thời gian E4 (sai lệch so với bản đăng ký mục 2.4) chờ báo cáo runtime của task-05; cơ chế C3 trên test để error analysis tuần 21.

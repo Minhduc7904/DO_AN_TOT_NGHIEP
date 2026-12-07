@@ -13336,7 +13336,7 @@
       "cells": [
         {
           "row": 0,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-full/base-manual-auto.json#/summary/diagnosis_cost/C2/runs"
@@ -13412,7 +13412,7 @@
         },
         {
           "row": 1,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-full/base-manual-auto.json#/summary/diagnosis_cost/C3/runs"
@@ -13488,7 +13488,7 @@
         },
         {
           "row": 2,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-full/base-manual-auto.json#/summary/diagnosis_cost/C4/runs"
@@ -13564,7 +13564,7 @@
         },
         {
           "row": 3,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-full/base-manual-auto.json#/summary/diagnosis_cost/C6/runs"
@@ -13640,7 +13640,7 @@
         },
         {
           "row": 4,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-trace-keep10/base-manual-auto.json#/summary/diagnosis_cost/C2/runs"
@@ -13716,7 +13716,7 @@
         },
         {
           "row": 5,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-trace-keep10/base-manual-auto.json#/summary/diagnosis_cost/C3/runs"
@@ -13792,7 +13792,7 @@
         },
         {
           "row": 6,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "3",
           "refs": [
             "rca/rq4-trace-keep10/base-manual-auto.json#/summary/diagnosis_cost/C4/runs"
@@ -13868,7 +13868,7 @@
         },
         {
           "row": 7,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-trace-keep10/base-manual-auto.json#/summary/diagnosis_cost/C6/runs"
@@ -13944,7 +13944,7 @@
         },
         {
           "row": 8,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-drop-t/base-manual-auto.json#/summary/diagnosis_cost/C2/runs"
@@ -14020,7 +14020,7 @@
         },
         {
           "row": 9,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-drop-t/base-manual-auto.json#/summary/diagnosis_cost/C3/runs"
@@ -14096,7 +14096,7 @@
         },
         {
           "row": 10,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "3",
           "refs": [
             "rca/rq4-drop-t/base-manual-auto.json#/summary/diagnosis_cost/C4/runs"
@@ -14172,7 +14172,7 @@
         },
         {
           "row": 11,
-          "column": "Run",
+          "column": "Run có chi phí",
           "text": "4",
           "refs": [
             "rca/rq4-drop-t/base-manual-auto.json#/summary/diagnosis_cost/C6/runs"
