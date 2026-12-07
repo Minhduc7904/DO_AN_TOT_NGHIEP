@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_analyze-c3-errors` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -65,22 +65,26 @@ Phát hiện có dấu hiệu lỗi cài đặt thì ghi lại, báo Bách và d
 
 ## Definition of Done
 
-- [ ] Năm điểm trên mỗi điểm có câu trả lời kèm dẫn chứng, hoặc ghi rõ chưa kiểm được và vì sao.
-- [ ] Mọi giá trị trung gian trích trong báo cáo có trong `error-analysis/out/` và đến từ phát lại đã kiểm trùng prediction.
-- [ ] Số trích từ báo cáo tuần 20 khớp bảng đã sinh (renderer `check` hoặc trích kèm tên bảng).
-- [ ] Kết luận có nhãn khám phá; không câu nào đổi kết luận của giả thuyết đăng ký.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
+- [x] Năm điểm trên mỗi điểm có câu trả lời kèm dẫn chứng, hoặc ghi rõ chưa kiểm được và vì sao.
+- [x] Mọi giá trị trung gian trích trong báo cáo có trong `error-analysis/out/` và đến từ phát lại đã kiểm trùng prediction.
+- [x] Số trích từ báo cáo tuần 20 khớp bảng đã sinh (renderer `check` hoặc trích kèm tên bảng).
+- [x] Kết luận có nhãn khám phá; không câu nào đổi kết luận của giả thuyết đăng ký.
+- [x] `freeze.mjs check --allow-test-runs` không lỗi trên nhánh.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#154](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/154).
+- Kết quả review: review độc lập bằng agent (opus, high): 3 must-fix về cơ chế (luật 2σ của SimpleRCA, lý do luật span vào không xét `ai-worker`, luật đếm support trace của engine), 7 should-fix, 8 nit; đã sửa ở `26b2a5d`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — lập card.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 07/12/2026 — mở PR #154. Báo cáo [final-test-error-analysis-c3-v1](../../../architecture/final-test-error-analysis-c3-v1.md); script `c3_delay.py`, `c3_tables.py` và output phát lại C3 ở `aiops-platform/training/evaluations/final-test-v1/error-analysis/`. `c3_tables.py --check` 0 lỗi; `render.py check` 0 lỗi; test chạy tay đạt; `freeze.mjs check --allow-test-runs` không lỗi.
+- Ghi chú/tồn đọng:
+  - **Phát hiện chuyển task-04:** câu "ở C3 engine đúng nhờ E, không do graph" của bản đăng ký mục 2.5 tóm tắt sai rca-engine-validation-report-v1 mục 4 (C3 phụ thuộc cả E lẫn P). Không sửa bản đăng ký; kết luận E5 không đổi. Ghi vào mục sai lệch của task-04.
+  - **Ngoài sản phẩm của card:** thêm một dòng trỏ vào báo cáo robustness mục 4 (báo cáo tuần 20, không freeze), vì câu "khác biệt so với mẫu validation" ở đó dựa trên câu sai của bản đăng ký. Hai chỗ khác còn ghi cơ chế chưa kiểm (báo cáo robustness mục 6, báo cáo RCA mục 6) để task-04 cập nhật khi hợp nhất findings.
+  - **Mở rộng script task-01:** `replay.py` ghi thêm `call_count`, `trace_calls`, `count_source` của cạnh graph; các output engine có graph được sinh lại, test tái lập phủ cả output mới.
+  - Không thấy dấu hiệu lỗi cài đặt; không cần báo Bách theo bản đăng ký mục 12.

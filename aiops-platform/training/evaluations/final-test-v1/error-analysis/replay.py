@@ -78,7 +78,16 @@ WINDOW_FIELDS = (
     "top_key",
     "evidence_keys",
 )
-GRAPH_EDGE_FIELDS = ("source", "target", "type", "observed", "design")
+GRAPH_EDGE_FIELDS = (
+    "source",
+    "target",
+    "type",
+    "observed",
+    "design",
+    "call_count",
+    "trace_calls",
+    "count_source",
+)
 SPAN_FIELDS = (
     "trace_id",
     "span_id",

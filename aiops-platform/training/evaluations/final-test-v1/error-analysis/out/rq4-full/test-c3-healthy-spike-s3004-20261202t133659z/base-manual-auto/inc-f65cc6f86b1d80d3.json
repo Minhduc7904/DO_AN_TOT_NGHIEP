@@ -1,0 +1,280 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+ "slot_id": "test-c3-healthy-spike-r5",
+ "target": "rq4-full",
+ "method": "base-manual-auto",
+ "variant": "base-manual-auto",
+ "incident_id": "inc-f65cc6f86b1d80d3",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/base-manual-auto/test-c3-healthy-spike-s3004-20261202t133659z/inc-f65cc6f86b1d80d3.json",
+   "sha256": "59cf217625c295b29dce22e4a98da655a9c9b3a18d1c8ea0f03dc86ca5c456da",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "base-manual-auto",
+   "--incidents",
+   "<work>/pipeline/test-c3-healthy-spike-s3004-20261202t133659z/rq4-full/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c3-healthy-spike-s3004-20261202t133659z/rq4-full/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "base-manual-auto",
+   "--slow-threshold-ms=1000",
+   "--dominant-fraction=0.5",
+   "--max-traces=10"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-02T14:10:15Z",
+   "end": "2026-12-02T14:14:10Z"
+  },
+  "unavailable": [],
+  "dashboard": {
+   "ai": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.011499999999999969
+   },
+   "course": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.015469827586206904
+   },
+   "gateway": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.03573966942148759
+   },
+   "identity": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.04770705521472393
+   },
+   "media": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.020649999999999995
+   },
+   "notification": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.004827407407407407
+   },
+   "scheduler": {
+    "error_ratio": null,
+    "p95_seconds": null
+   }
+  },
+  "dashboard_metric": null,
+  "flagged_traces": 3,
+  "trace_order_head": [
+   "dd5f9598bee73cd44bd61050aad642bf",
+   "c7c5cfde0a6d233bdb11662d52d29707",
+   "db714f22181cd7f9feca907bb49a5aa4"
+  ],
+  "examined_traces": [
+   {
+    "trace_id": "dd5f9598bee73cd44bd61050aad642bf",
+    "spans": 32,
+    "branch": [
+     {
+      "trace_id": "dd5f9598bee73cd44bd61050aad642bf",
+      "span_id": "0b60d63ceb38d651",
+      "parent_span_id": "d70f4a066a1e0ce5",
+      "service_name": "ai-worker",
+      "span_kind": "consumer",
+      "span_name": "ai-worker--run-ai-job-v1 process",
+      "status": "unset",
+      "duration_ms": 63208.774554,
+      "dependency_identity": "ai-worker-rabbitmq"
+     },
+     {
+      "trace_id": "dd5f9598bee73cd44bd61050aad642bf",
+      "span_id": "6f4d227174595905",
+      "parent_span_id": "0b60d63ceb38d651",
+      "service_name": "ai-worker",
+      "span_kind": "client",
+      "span_name": "ai-llm-provider POST chat/completions",
+      "status": "unset",
+      "duration_ms": 32450.021797,
+      "dependency_identity": "ai-llm-provider"
+     },
+     {
+      "trace_id": "dd5f9598bee73cd44bd61050aad642bf",
+      "span_id": "2e55b8f1d4a743c4",
+      "parent_span_id": "0b60d63ceb38d651",
+      "service_name": "ai-worker",
+      "span_kind": "client",
+      "span_name": "ai-llm-provider POST chat/completions",
+      "status": "unset",
+      "duration_ms": 30697.132091,
+      "dependency_identity": "ai-llm-provider"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "dd5f9598bee73cd44bd61050aad642bf",
+     "span_id": "6f4d227174595905",
+     "parent_span_id": "0b60d63ceb38d651",
+     "service_name": "ai-worker",
+     "span_kind": "client",
+     "span_name": "ai-llm-provider POST chat/completions",
+     "status": "unset",
+     "duration_ms": 32450.021797,
+     "dependency_identity": "ai-llm-provider"
+    },
+    "voted_for": "ai"
+   },
+   {
+    "trace_id": "c7c5cfde0a6d233bdb11662d52d29707",
+    "spans": 55,
+    "branch": [
+     {
+      "trace_id": "c7c5cfde0a6d233bdb11662d52d29707",
+      "span_id": "50b8c6973e10e6d1",
+      "parent_span_id": "4d5943388f0715f4",
+      "service_name": "ai-worker",
+      "span_kind": "consumer",
+      "span_name": "ai-worker--run-ai-job-v1 process",
+      "status": "unset",
+      "duration_ms": 32344.125547,
+      "dependency_identity": "ai-worker-rabbitmq"
+     },
+     {
+      "trace_id": "c7c5cfde0a6d233bdb11662d52d29707",
+      "span_id": "7a766ed19cf6cd8b",
+      "parent_span_id": "50b8c6973e10e6d1",
+      "service_name": "ai-worker",
+      "span_kind": "client",
+      "span_name": "ai-llm-provider POST chat/completions",
+      "status": "unset",
+      "duration_ms": 32278.133187,
+      "dependency_identity": "ai-llm-provider"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "c7c5cfde0a6d233bdb11662d52d29707",
+     "span_id": "7a766ed19cf6cd8b",
+     "parent_span_id": "50b8c6973e10e6d1",
+     "service_name": "ai-worker",
+     "span_kind": "client",
+     "span_name": "ai-llm-provider POST chat/completions",
+     "status": "unset",
+     "duration_ms": 32278.133187,
+     "dependency_identity": "ai-llm-provider"
+    },
+    "voted_for": "ai"
+   },
+   {
+    "trace_id": "db714f22181cd7f9feca907bb49a5aa4",
+    "spans": 46,
+    "branch": [
+     {
+      "trace_id": "db714f22181cd7f9feca907bb49a5aa4",
+      "span_id": "0032f5dc2098dffa",
+      "parent_span_id": "d5b605337c2b8680",
+      "service_name": "ai-worker",
+      "span_kind": "consumer",
+      "span_name": "ai-worker--run-ai-job-v1 process",
+      "status": "unset",
+      "duration_ms": 31258.819788,
+      "dependency_identity": "ai-worker-rabbitmq"
+     },
+     {
+      "trace_id": "db714f22181cd7f9feca907bb49a5aa4",
+      "span_id": "a2dfdaf5d8c2a135",
+      "parent_span_id": "0032f5dc2098dffa",
+      "service_name": "ai-worker",
+      "span_kind": "client",
+      "span_name": "ai-llm-provider POST chat/completions",
+      "status": "unset",
+      "duration_ms": 31238.685591,
+      "dependency_identity": "ai-llm-provider"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "db714f22181cd7f9feca907bb49a5aa4",
+     "span_id": "a2dfdaf5d8c2a135",
+     "parent_span_id": "0032f5dc2098dffa",
+     "service_name": "ai-worker",
+     "span_kind": "client",
+     "span_name": "ai-llm-provider POST chat/completions",
+     "status": "unset",
+     "duration_ms": 31238.685591,
+     "dependency_identity": "ai-llm-provider"
+    },
+    "voted_for": "ai"
+   }
+  ],
+  "trace_logs": [],
+  "votes": {
+   "ai": 3
+  },
+  "touched": [
+   "ai",
+   "ai-worker",
+   "course",
+   "identity",
+   "media",
+   "media-worker"
+  ],
+  "steps": [
+   {
+    "index": 1,
+    "kind": "metric_query",
+    "ref": "red:error_ratio_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 2,
+    "kind": "metric_query",
+    "ref": "red:latency_p95_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 3,
+    "kind": "trace",
+    "ref": "dd5f9598bee73cd44bd61050aad642bf",
+    "leader_after": "ai"
+   },
+   {
+    "index": 4,
+    "kind": "trace",
+    "ref": "c7c5cfde0a6d233bdb11662d52d29707",
+    "leader_after": "ai"
+   },
+   {
+    "index": 5,
+    "kind": "trace",
+    "ref": "db714f22181cd7f9feca907bb49a5aa4",
+    "leader_after": "ai"
+   }
+  ],
+  "evidence": {
+   "ai": [
+    {
+     "kind": "trace",
+     "service": "ai-worker",
+     "trace_id": "dd5f9598bee73cd44bd61050aad642bf",
+     "span_id": "6f4d227174595905",
+     "summary": "ai-llm-provider POST chat/completions: unset, 32450 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "ai-worker",
+     "trace_id": "c7c5cfde0a6d233bdb11662d52d29707",
+     "span_id": "7a766ed19cf6cd8b",
+     "summary": "ai-llm-provider POST chat/completions: unset, 32278 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    },
+    {
+     "kind": "trace",
+     "service": "ai-worker",
+     "trace_id": "db714f22181cd7f9feca907bb49a5aa4",
+     "span_id": "a2dfdaf5d8c2a135",
+     "summary": "ai-llm-provider POST chat/completions: unset, 31239 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    }
+   ]
+  },
+  "fallback": false
+ }
+}

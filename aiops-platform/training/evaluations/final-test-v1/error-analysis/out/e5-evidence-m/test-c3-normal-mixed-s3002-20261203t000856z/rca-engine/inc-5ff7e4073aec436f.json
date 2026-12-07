@@ -1,0 +1,1786 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+ "slot_id": "test-c3-normal-mixed-r3",
+ "target": "e5-evidence-m",
+ "method": "rca-engine",
+ "variant": "e5-evidence-m",
+ "incident_id": "inc-5ff7e4073aec436f",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/e5-evidence-m/test-c3-normal-mixed-s3002-20261203t000856z/inc-5ff7e4073aec436f.json",
+   "sha256": "8e0f749f4d9eff96af5a4750b83c62fa8ae319e064baff8d93c23d97233f7293",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "rca-engine",
+   "--incidents",
+   "<work>/pipeline/test-c3-normal-mixed-s3002-20261203t000856z/rq4-full/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--anomalies",
+   "<work>/pipeline/test-c3-normal-mixed-s3002-20261203t000856z/rq4-full/telemetry/features-w30/anomalies/anomalies-fused.parquet",
+   "--telemetry",
+   "<work>/pipeline/test-c3-normal-mixed-s3002-20261203t000856z/rq4-full/telemetry",
+   "--features",
+   "<work>/pipeline/test-c3-normal-mixed-s3002-20261203t000856z/rq4-full/telemetry/features-w30",
+   "--out-root",
+   "<results>",
+   "--config",
+   "<freeze>/aiops-platform/experiments/freeze/e5/rca-engine-e5-evidence-m-v1.json",
+   "--weights=A=0.3,T=0.2,P=0.2,E=0.2,V=0.1",
+   "--max-path-length=2",
+   "--variant",
+   "e5-evidence-m"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-03T00:30:00Z",
+   "end": "2026-12-03T00:32:10Z"
+  },
+  "windows": [
+   {
+    "service": "ai",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.4666666666666666,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.3333333333333333,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "queue.messages_unacked",
+    "top_entity": "ai-worker|ai-worker--run-ai-job-v1",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.4666666666666666,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.12660984848484924,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.0034837962962962787,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.4166666666666666,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.3333333333333333,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "queue.messages_unacked",
+    "top_entity": "ai-worker|ai-worker--run-ai-job-v1",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.39166666666666666,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.10056818181818268,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.004958155270655233,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 2.891205793294678e-17,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-03T00:30:15Z",
+    "window_end": "2026-12-03T00:30:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.5,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "queue.messages_unacked",
+    "top_entity": "ai-worker|ai-worker--run-ai-job-v1",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.08285984848484852,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.001886574074074059,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.06666666666666675,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-03T00:30:30Z",
+    "window_end": "2026-12-03T00:31:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 499.76249999999993,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "ai-worker|ai-llm-provider",
+    "top_key": "edge.duration_p95@ai-worker|ai-llm-provider",
+    "evidence_keys": [
+     "edge.duration_p95@ai-worker|ai-llm-provider",
+     "edge.duration_p95@ai-worker|ai-postgres",
+     "queue.messages_unacked@ai-worker|ai-worker--run-ai-job-v1",
+     "service.downstream_latency_p95@ai-worker"
+    ],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.005226784755770509,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-postgres",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.08390151515151553,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.008831018518518547,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.06250000000000003,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 2.891205793294678e-17,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 333.17499999999995,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "ai-worker|ai-llm-provider",
+    "top_key": "edge.duration_p95@ai-worker|ai-llm-provider",
+    "evidence_keys": [
+     "edge.duration_p95@ai-worker|ai-llm-provider",
+     "edge.duration_p95@ai-worker|ai-postgres",
+     "queue.messages_unacked@ai-worker|ai-worker--run-ai-job-v1",
+     "service.downstream_latency_p95@ai-worker"
+    ],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.0025711218464842013,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "course",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.08505892255892313,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.012082204155374846,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-03T00:31:00Z",
+    "window_end": "2026-12-03T00:31:30Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.3416666666666664,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 333.17499999999995,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "ai-worker|ai-llm-provider",
+    "top_key": "edge.duration_p95@ai-worker|ai-llm-provider",
+    "evidence_keys": [
+     "edge.duration_p95@ai-worker|ai-llm-provider",
+     "edge.duration_p95@ai-worker|ai-postgres",
+     "queue.messages_unacked@ai-worker|ai-worker--run-ai-job-v1",
+     "service.downstream_latency_p95@ai-worker"
+    ],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.3416666666666664,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.09799465240641717,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.0141147244805781,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   },
+   {
+    "service": "ai",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.3416666666666664,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "ai"
+   },
+   {
+    "service": "ai-worker",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 499.76249999999993,
+    "flagged": true,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "ai-worker|ai-llm-provider",
+    "top_key": "edge.duration_p95@ai-worker|ai-llm-provider",
+    "evidence_keys": [
+     "edge.duration_p95@ai-worker|ai-llm-provider",
+     "edge.duration_p95@ai-worker|ai-postgres",
+     "queue.messages_unacked@ai-worker|ai-worker--run-ai-job-v1",
+     "service.downstream_latency_p95@ai-worker"
+    ],
+    "attributed_to": "ai-worker"
+   },
+   {
+    "service": "course",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.3416666666666664,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "edge.duration_p95",
+    "top_entity": "course|course-ai",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "course"
+   },
+   {
+    "service": "gateway",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.10213068181818204,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "gateway",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": null
+   },
+   {
+    "service": "identity",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.0157407407407407,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.latency_p95",
+    "top_entity": "identity",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "identity"
+   },
+   {
+    "service": "media",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "media",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media"
+   },
+   {
+    "service": "media-worker",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 2.891205793294678e-17,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "media-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "media-worker"
+   },
+   {
+    "service": "notification",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.error_rate",
+    "top_entity": "notification",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification"
+   },
+   {
+    "service": "notification-worker",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "notification-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "notification-worker"
+   },
+   {
+    "service": "scheduler",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.log_error_rate",
+    "top_entity": "scheduler",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler"
+   },
+   {
+    "service": "scheduler-worker",
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z",
+    "score": 0.0,
+    "flagged": false,
+    "silent": false,
+    "warmup": false,
+    "top_signal": "service.downstream_latency_p95",
+    "top_entity": "scheduler-worker",
+    "top_key": null,
+    "evidence_keys": [],
+    "attributed_to": "scheduler-worker"
+   }
+  ],
+  "symptoms": {
+   "ai-worker": {
+    "a": 1.0,
+    "onset": "2026-12-03T00:30:45Z"
+   }
+  },
+  "onsets": {
+   "identity": null,
+   "course": null,
+   "media": null,
+   "media-worker": null,
+   "notification": null,
+   "notification-worker": null,
+   "scheduler": null,
+   "scheduler-worker": null,
+   "ai": "2026-12-03T00:30:45Z",
+   "ai-worker": "2026-12-03T00:30:45Z"
+  },
+  "explaining_arcs": null,
+  "graph_edges": null,
+  "path_consistency": {
+   "tolerance_seconds": {
+    "sync": 15.0,
+    "async": 15.0,
+    "shared-resource": 15.0,
+    "auth": 90.0
+   },
+   "mismatch_factor": 0.5,
+   "no_evidence_factor": 0.0
+  },
+  "explanations": {},
+  "best_paths": {
+   "identity": [],
+   "course": [],
+   "media": [],
+   "media-worker": [],
+   "notification": [],
+   "notification-worker": [],
+   "scheduler": [],
+   "scheduler-worker": [],
+   "ai": [],
+   "ai-worker": []
+  },
+  "edge_peaks": {
+   "ai": {
+    "caller": "ai-worker",
+    "identity": "ai-llm-provider",
+    "signal": "edge.duration_p95",
+    "z": 999.525,
+    "window_start": "2026-12-03T00:30:45Z",
+    "window_end": "2026-12-03T00:31:15Z"
+   },
+   "media": {
+    "caller": "course",
+    "identity": "course-media",
+    "signal": "edge.duration_p95",
+    "z": 0.4499999999999998,
+    "window_start": "2026-12-03T00:30:00Z",
+    "window_end": "2026-12-03T00:30:30Z"
+   },
+   "course": {
+    "caller": "gateway",
+    "identity": "gateway-course",
+    "signal": "edge.duration_p95",
+    "z": 0.07036764705882319,
+    "window_start": "2026-12-03T00:31:15Z",
+    "window_end": "2026-12-03T00:31:45Z"
+   },
+   "identity": {
+    "caller": "gateway",
+    "identity": "gateway-identity",
+    "signal": "edge.duration_p95",
+    "z": 0.06640624999999997,
+    "window_start": "2026-12-03T00:31:30Z",
+    "window_end": "2026-12-03T00:32:00Z"
+   }
+  },
+  "component_notes": {
+   "P": "ablation modality: không có trace để dựng graph (P = 0)"
+  },
+  "graph_ref": null,
+  "components": {
+   "identity": {
+    "A": 3.14964422915699e-05,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 6.643780795878039e-05,
+    "V": 0.0
+   },
+   "course": {
+    "A": 0.0009337768773500746,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 7.040108757542152e-05,
+    "V": 0.0
+   },
+   "media": {
+    "A": 0.00013339669676429655,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.00045021385157950004,
+    "V": 0.0
+   },
+   "media-worker": {
+    "A": 5.785159537369608e-20,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "notification": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "notification-worker": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "scheduler": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "scheduler-worker": {
+    "A": 0.0,
+    "T": 0.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   },
+   "ai": {
+    "A": 0.0009337768773500746,
+    "T": 1.0,
+    "P": 0.0,
+    "E": 1.0,
+    "V": 0.3333333333333333
+   },
+   "ai-worker": {
+    "A": 1.0,
+    "T": 1.0,
+    "P": 0.0,
+    "E": 0.0,
+    "V": 0.0
+   }
+  },
+  "combined_scores": {
+   "identity": 2.2736494279227052e-05,
+   "course": 0.0002942132807201067,
+   "media": 0.00013006177934518897,
+   "media-worker": 1.7355478612108823e-20,
+   "notification": 0.0,
+   "notification-worker": 0.0,
+   "scheduler": 0.0,
+   "scheduler-worker": 0.0,
+   "ai": 0.43361346639653836,
+   "ai-worker": 0.5
+  },
+  "order": [
+   [
+    "ai-worker",
+    0.5
+   ],
+   [
+    "ai",
+    0.433613466
+   ],
+   [
+    "course",
+    0.000294213
+   ],
+   [
+    "media",
+    0.000130062
+   ],
+   [
+    "identity",
+    2.2736e-05
+   ],
+   [
+    "media-worker",
+    0.0
+   ],
+   [
+    "notification",
+    0.0
+   ],
+   [
+    "notification-worker",
+    0.0
+   ],
+   [
+    "scheduler",
+    0.0
+   ],
+   [
+    "scheduler-worker",
+    0.0
+   ]
+  ],
+  "verdict": "ranked",
+  "verdict_reason": null,
+  "evidence": {
+   "identity": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "identity",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "course": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "course",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "media": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "media",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "media-worker": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "media-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "notification": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "notification",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "notification-worker": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "notification-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "scheduler": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "scheduler",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "scheduler-worker": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "scheduler-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "ai": {
+    "support": {
+     "metrics": 1.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.3333333333333333,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": "dependency_latency",
+    "component": "ai-llm-provider",
+    "dependency_identity": "ai-llm-provider",
+    "propagation_path": [],
+    "selected_items": 1
+   },
+   "ai-worker": {
+    "support": {
+     "metrics": 0.0,
+     "traces": null,
+     "logs": null
+    },
+    "strength": 0.0,
+    "missing_modalities": [
+     "traces",
+     "logs"
+    ],
+    "mechanism": null,
+    "component": "ai-worker",
+    "dependency_identity": null,
+    "propagation_path": [],
+    "selected_items": 1
+   }
+  },
+  "evidence_notes": [
+   "ablation modality (không dùng theo config): traces, logs"
+  ],
+  "availability": {
+   "metrics": "available",
+   "traces": "available",
+   "logs": "available"
+  },
+  "evidence_pool": {
+   "metrics": {
+    "ai": [
+     {
+      "signal": "edge.duration_p95",
+      "modality": "metrics",
+      "table": "edge",
+      "entity": "ai-worker|ai-llm-provider",
+      "reporter": "ai-worker",
+      "labels": {
+       "caller_service": "ai-worker",
+       "dependency_identity": "ai-llm-provider"
+      },
+      "z": 999.525,
+      "first": "2026-12-03T00:30:45Z"
+     }
+    ]
+   },
+   "metric_peaks": {
+    "ai": {
+     "signal": "edge.duration_p95",
+     "modality": "metrics",
+     "table": "edge",
+     "entity": "ai-worker|ai-llm-provider",
+     "reporter": "ai-worker",
+     "labels": {
+      "caller_service": "ai-worker",
+      "dependency_identity": "ai-llm-provider"
+     },
+     "z": 999.525,
+     "first": "2026-12-03T00:30:45Z"
+    },
+    "ai-worker": {
+     "signal": "queue.messages_unacked",
+     "modality": "metrics",
+     "table": "queue",
+     "entity": "ai-worker|ai-worker--run-ai-job-v1",
+     "reporter": "ai-worker",
+     "labels": {
+      "consumer_service": "ai-worker",
+      "queue": "ai-worker--run-ai-job-v1"
+     },
+     "z": 1.0,
+     "first": "2026-12-03T00:30:00Z"
+    },
+    "course": {
+     "signal": "service.latency_p95",
+     "modality": "metrics",
+     "table": "service",
+     "entity": "course",
+     "reporter": "course",
+     "labels": {
+      "service_name": "course"
+     },
+     "z": 0.08331144957983219,
+     "first": "2026-12-03T00:31:30Z"
+    },
+    "identity": {
+     "signal": "edge.duration_p95",
+     "modality": "metrics",
+     "table": "edge",
+     "entity": "gateway|gateway-identity",
+     "reporter": "gateway",
+     "labels": {
+      "caller_service": "gateway",
+      "dependency_identity": "gateway-identity"
+     },
+     "z": 0.06640624999999997,
+     "first": "2026-12-03T00:31:30Z"
+    },
+    "media": {
+     "signal": "edge.duration_p95",
+     "modality": "metrics",
+     "table": "edge",
+     "entity": "course|course-media",
+     "reporter": "course",
+     "labels": {
+      "caller_service": "course",
+      "dependency_identity": "course-media"
+     },
+     "z": 0.4499999999999998,
+     "first": "2026-12-03T00:30:00Z"
+    },
+    "media-worker": {
+     "signal": "service.trace_error_rate",
+     "modality": "traces",
+     "table": "service",
+     "entity": "media-worker",
+     "reporter": "media-worker",
+     "labels": {
+      "service_name": "media-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-03T00:30:00Z"
+    },
+    "notification": {
+     "signal": "service.error_rate",
+     "modality": "metrics",
+     "table": "service",
+     "entity": "notification",
+     "reporter": "notification",
+     "labels": {
+      "service_name": "notification"
+     },
+     "z": 0.0,
+     "first": "2026-12-03T00:30:00Z"
+    },
+    "notification-worker": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "notification-worker",
+     "reporter": "notification-worker",
+     "labels": {
+      "service_name": "notification-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-03T00:30:00Z"
+    },
+    "scheduler": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "scheduler",
+     "reporter": "scheduler",
+     "labels": {
+      "service_name": "scheduler"
+     },
+     "z": 0.0,
+     "first": "2026-12-03T00:30:00Z"
+    },
+    "scheduler-worker": {
+     "signal": "service.log_error_rate",
+     "modality": "logs",
+     "table": "service",
+     "entity": "scheduler-worker",
+     "reporter": "scheduler-worker",
+     "labels": {
+      "service_name": "scheduler-worker"
+     },
+     "z": 0.0,
+     "first": "2026-12-03T00:30:00Z"
+    }
+   },
+   "trace_groups": {
+    "ai": [
+     {
+      "key": [
+       "ai-worker",
+       "client",
+       "ai-llm-provider",
+       "unset"
+      ],
+      "traces": 2,
+      "trace_ids": [
+       "229b26a843423af9b0eb33a2504bb147",
+       "bf5c0fc48a4507cda83ced3ae63a6788"
+      ],
+      "count": 3,
+      "first": "2026-12-03T00:30:51.828314Z",
+      "last": "2026-12-03T00:32:04.186262Z",
+      "operations": [
+       "POST chat/completions"
+      ],
+      "sample": {
+       "trace_id": "229b26a843423af9b0eb33a2504bb147",
+       "span_id": "f6f79cc08813e4e4",
+       "service_name": "ai-worker",
+       "span_kind": "client",
+       "span_name": "ai-llm-provider POST chat/completions",
+       "operation_name": "POST chat/completions",
+       "duration_ms": 34847.262487,
+       "status": "unset",
+       "dependency_identity": "ai-llm-provider",
+       "end_time": "2026-12-03T00:32:04.186262Z",
+       "threshold_ms": 34.74999999999999
+      }
+     }
+    ],
+    "course": [
+     {
+      "key": [
+       "course",
+       "server",
+       "",
+       "unset"
+      ],
+      "traces": 2,
+      "trace_ids": [
+       "229b26a843423af9b0eb33a2504bb147",
+       "31c794ef0a0bce7a620d3ab3b4b72bb9"
+      ],
+      "count": 2,
+      "first": "2026-12-03T00:30:01.544371Z",
+      "last": "2026-12-03T00:31:28.842100Z",
+      "operations": [],
+      "sample": {
+       "trace_id": "31c794ef0a0bce7a620d3ab3b4b72bb9",
+       "span_id": "01690e6dcf1054b0",
+       "service_name": "course",
+       "span_kind": "server",
+       "span_name": "POST /api/v1/courses/:course_id/lessons/:lesson_id/ai-documents/sync",
+       "operation_name": null,
+       "duration_ms": 98.371913,
+       "status": "unset",
+       "dependency_identity": null,
+       "end_time": "2026-12-03T00:30:01.544371Z",
+       "threshold_ms": 49.99776785714285
+      }
+     },
+     {
+      "key": [
+       "gateway",
+       "client",
+       "gateway-course",
+       "unset"
+      ],
+      "traces": 2,
+      "trace_ids": [
+       "229b26a843423af9b0eb33a2504bb147",
+       "31c794ef0a0bce7a620d3ab3b4b72bb9"
+      ],
+      "count": 2,
+      "first": "2026-12-03T00:30:01.544048Z",
+      "last": "2026-12-03T00:31:28.842769Z",
+      "operations": [
+       "POST"
+      ],
+      "sample": {
+       "trace_id": "31c794ef0a0bce7a620d3ab3b4b72bb9",
+       "span_id": "5a8857184b426d4a",
+       "service_name": "gateway",
+       "span_kind": "client",
+       "span_name": "gateway-course POST",
+       "operation_name": "POST",
+       "duration_ms": 99.048338,
+       "status": "unset",
+       "dependency_identity": "gateway-course",
+       "end_time": "2026-12-03T00:30:01.544048Z",
+       "threshold_ms": 50.23749999999999
+      }
+     }
+    ]
+   },
+   "trace_counts": {
+    "ai": 2,
+    "course": 0,
+    "identity": 0,
+    "media": 0,
+    "notification": 0
+   },
+   "log_groups": {}
+  }
+ }
+}

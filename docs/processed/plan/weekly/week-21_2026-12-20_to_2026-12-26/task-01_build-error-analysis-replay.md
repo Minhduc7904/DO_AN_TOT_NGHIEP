@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-error-analysis-replay` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -92,13 +92,13 @@ Case study C6 (task-06 tuần 20) cho thấy dựng lại các giá trị này b
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#153](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/153).
-- Kết quả review: review độc lập bằng agent (opus, high): không có lỗi tính đúng; góp ý nhỏ (câu chữ README về giá trị không lấy được, bảng đối chiếu ghi "Có" cho dung sai và cờ đã quan sát chưa kiểm, thiếu test nhánh chặn, `--no-optional-locks`, vài nit) đã sửa ở `ce082dd`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
+- Kết quả review: review độc lập bằng agent (opus, high): không có lỗi tính đúng; góp ý nhỏ (câu chữ README về giá trị không lấy được, bảng đối chiếu ghi "Có" cho dung sai và cờ đã quan sát chưa kiểm, thiếu test nhánh chặn, `--no-optional-locks`, vài nit) đã sửa ở `ce082dd`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #153 được merge ngày 07/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #153") bằng merge commit `635bec1`; card chuyển `Hoàn thành` ở commit đầu nhánh task-02.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — mở PR #153. Script, test, README và giá trị trung gian ở `aiops-platform/training/evaluations/final-test-v1/error-analysis/`. Mọi phép phát lại trùng prediction đã freeze: C6 case study ở `rq4-full` (8 phương pháp), `rq4-trace-keep10`, `rq4-drop-t` (engine, `base-manual-auto`); C3 `test-c3-normal-mixed-r2` (2 incident) ở `rq4-full`, `e5-no-graph`, `e5-evidence-m`; run validation C6 (code `599f9a0` trùng prediction sinh tại `2459c5c`). 47 test chạy tay đạt; `freeze.mjs check --allow-test-runs` không lỗi; ruff đạt.
+- Cập nhật gần nhất: 07/12/2026 — đã merge PR #153 (merge commit `635bec17afcea78e9a7ce84eef94766ebb06ae09`). Trước đó cùng ngày — mở PR #153. Script, test, README và giá trị trung gian ở `aiops-platform/training/evaluations/final-test-v1/error-analysis/`. Mọi phép phát lại trùng prediction đã freeze: C6 case study ở `rq4-full` (8 phương pháp), `rq4-trace-keep10`, `rq4-drop-t` (engine, `base-manual-auto`); C3 `test-c3-normal-mixed-r2` (2 incident) ở `rq4-full`, `e5-no-graph`, `e5-evidence-m`; run validation C6 (code `599f9a0` trùng prediction sinh tại `2459c5c`). 47 test chạy tay đạt; `freeze.mjs check --allow-test-runs` không lỗi; ruff đạt.
 - Ghi chú/tồn đọng:
   - **Đối chiếu case study mục 3.3:** mọi giá trị khớp. Một chỗ khác cách viết, không đổi số: đường engine ghi lại cho triệu chứng `gateway` là mũi tên sync (đúng biên 15 s), mũi tên auth cùng giá trị 1 nên hòa và không thay. Run validation C6 cùng mẫu. Câu chữ case study và kết luận về P ở validation để task-03 điểm 5.
   - **Lệch nhỏ so với card:** ngoài `final-test-v1/` chỉ card này và overview tuần 21 đổi (trạng thái theo quy trình); sửa nhầm "task-03 điểm 4" thành "điểm 5". Giá trị không lấy được hoặc chưa ghi liệt kê ở README.

@@ -1,0 +1,296 @@
+{
+ "schema": "c3-detection-delay.v1",
+ "key": "edge.duration_p95@ai-worker|ai-llm-provider",
+ "note": "Mốc thời gian tính bằng giây từ fault_start. Lời gọi LLM và job AI chỉ lấy tới detected_at; cửa sổ là cửa sổ ai-worker vượt ngưỡng có KEY trong evidence_keys.",
+ "runs": [
+  {
+   "label": "test-c3-normal-mixed-r2",
+   "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+   "incident_id": "inc-45e0b0b58573964a",
+   "fault_start": "2026-12-02T20:14:40.939000Z",
+   "fault_end": "2026-12-02T20:29:40.912000Z",
+   "detected_at": "2026-12-02T20:17:10Z",
+   "detection_delay_s": 149.061,
+   "workload_profile": "moodle-normal-mixed-k4-test-v1",
+   "workload_seed": 3001,
+   "fault_after_workload_start_s": 1080.029,
+   "first_job_after_workload_start_s": 1120.78,
+   "first_job_session": "instructors-2",
+   "first_symptom_window_s": 64.061,
+   "trigger_reason": "4 cửa sổ vượt liên tiếp ở ai-worker (threshold: edge.duration_p95@ai-worker|ai-llm-provider)",
+   "ai_job_posts": [
+    {
+     "at_s": 40.751,
+     "status": 202
+    },
+    {
+     "at_s": 126.382,
+     "status": 202
+    }
+   ],
+   "llm_calls": [
+    {
+     "start_s": 41.283,
+     "end_s": 74.423,
+     "duration_s": 33.1,
+     "trace": "f22c46f7"
+    },
+    {
+     "start_s": 74.43,
+     "end_s": 107.07,
+     "duration_s": 32.6,
+     "trace": "f22c46f7"
+    },
+    {
+     "start_s": 126.461,
+     "end_s": 161.306,
+     "duration_s": 34.8,
+     "trace": "5871d616"
+    }
+   ],
+   "flagged_windows_s": [
+    64.061,
+    79.061,
+    94.061,
+    109.061,
+    139.061
+   ]
+  },
+  {
+   "label": "test-c3-normal-mixed-r3",
+   "run_id": "test-c3-normal-mixed-s3002-20261203t000856z",
+   "incident_id": "inc-5ff7e4073aec436f",
+   "fault_start": "2026-12-03T00:27:45.055000Z",
+   "fault_end": "2026-12-03T00:42:45.032000Z",
+   "detected_at": "2026-12-03T00:32:10Z",
+   "detection_delay_s": 264.945,
+   "workload_profile": "moodle-normal-mixed-k4-test-v1",
+   "workload_seed": 3002,
+   "fault_after_workload_start_s": 1080.026,
+   "first_job_after_workload_start_s": 1233.052,
+   "first_job_session": "instructors-10",
+   "first_symptom_window_s": 179.945,
+   "trigger_reason": "4 cửa sổ vượt liên tiếp ở ai-worker (threshold: edge.duration_p95@ai-worker|ai-llm-provider)",
+   "ai_job_posts": [
+    {
+     "at_s": 153.026,
+     "status": 202
+    },
+    {
+     "at_s": 223.788,
+     "status": 202
+    }
+   ],
+   "llm_calls": [
+    {
+     "start_s": 153.635,
+     "end_s": 186.773,
+     "duration_s": 33.1,
+     "trace": "bf5c0fc4"
+    },
+    {
+     "start_s": 186.791,
+     "end_s": 219.429,
+     "duration_s": 32.6,
+     "trace": "bf5c0fc4"
+    },
+    {
+     "start_s": 224.284,
+     "end_s": 259.131,
+     "duration_s": 34.8,
+     "trace": "229b26a8"
+    }
+   ],
+   "flagged_windows_s": [
+    179.945,
+    194.945,
+    209.945,
+    224.945,
+    254.945
+   ]
+  },
+  {
+   "label": "test-c3-normal-mixed-r4",
+   "run_id": "test-c3-normal-mixed-s3003-20261203t044250z",
+   "incident_id": "inc-248c07bf088df67a",
+   "fault_start": "2026-12-03T05:01:40.597000Z",
+   "fault_end": "2026-12-03T05:16:40.570000Z",
+   "detected_at": "2026-12-03T05:08:55Z",
+   "detection_delay_s": 434.403,
+   "workload_profile": "moodle-normal-mixed-k4-test-v1",
+   "workload_seed": 3003,
+   "fault_after_workload_start_s": 1080.032,
+   "first_job_after_workload_start_s": 1400.473,
+   "first_job_session": "instructors-11",
+   "first_symptom_window_s": 349.403,
+   "trigger_reason": "4 cửa sổ vượt liên tiếp ở ai-worker (threshold: edge.duration_p95@ai-worker|ai-llm-provider)",
+   "ai_job_posts": [
+    {
+     "at_s": 320.441,
+     "status": 202
+    },
+    {
+     "at_s": 355.804,
+     "status": 202
+    },
+    {
+     "at_s": 386.56,
+     "status": 202
+    }
+   ],
+   "llm_calls": [
+    {
+     "start_s": 320.952,
+     "end_s": 354.091,
+     "duration_s": 33.1,
+     "trace": "895df8dc"
+    },
+    {
+     "start_s": 355.98,
+     "end_s": 388.619,
+     "duration_s": 32.6,
+     "trace": "e6e0943f"
+    },
+    {
+     "start_s": 387.059,
+     "end_s": 421.903,
+     "duration_s": 34.8,
+     "trace": "8218d3fc"
+    },
+    {
+     "start_s": 388.625,
+     "end_s": 421.691,
+     "duration_s": 33.1,
+     "trace": "e6e0943f"
+    }
+   ],
+   "flagged_windows_s": [
+    349.403,
+    364.403,
+    379.403,
+    394.403,
+    409.403,
+    424.403
+   ]
+  },
+  {
+   "label": "test-c3-healthy-spike-r5",
+   "run_id": "test-c3-healthy-spike-s3004-20261202t133659z",
+   "incident_id": "inc-6456d58eed3b5ed3",
+   "fault_start": "2026-12-02T13:58:35.537000Z",
+   "fault_end": "2026-12-02T14:13:35.512000Z",
+   "detected_at": "2026-12-02T14:06:10Z",
+   "detection_delay_s": 454.463,
+   "workload_profile": "moodle-healthy-spike-k4-test-v1",
+   "workload_seed": 3004,
+   "fault_after_workload_start_s": 1200.027,
+   "first_job_after_workload_start_s": 1364.032,
+   "first_job_session": "instructors-16",
+   "first_symptom_window_s": 354.463,
+   "trigger_reason": "4 cửa sổ vượt liên tiếp ở ai-worker (threshold: edge.duration_p95@ai-worker|ai-llm-provider)",
+   "ai_job_posts": [
+    {
+     "at_s": 164.005,
+     "status": 202
+    },
+    {
+     "at_s": 341.302,
+     "status": 202
+    },
+    {
+     "at_s": 382.243,
+     "status": 202
+    }
+   ],
+   "llm_calls": [
+    {
+     "start_s": 164.109,
+     "end_s": 197.248,
+     "duration_s": 33.1,
+     "trace": "094feed0"
+    },
+    {
+     "start_s": 341.499,
+     "end_s": 374.14,
+     "duration_s": 32.6,
+     "trace": "75275391"
+    },
+    {
+     "start_s": 382.545,
+     "end_s": 417.391,
+     "duration_s": 34.8,
+     "trace": "0f0f5dab"
+    },
+    {
+     "start_s": 417.399,
+     "end_s": 450.465,
+     "duration_s": 33.1,
+     "trace": "0f0f5dab"
+    }
+   ],
+   "flagged_windows_s": [
+    189.463,
+    204.463,
+    354.463,
+    369.463,
+    399.463,
+    414.463,
+    444.463
+   ]
+  },
+  {
+   "label": "validation-c3",
+   "run_id": "validation-c3-normal-mixed-s2001-20261123t193231z",
+   "incident_id": "inc-2ea74abaf606e3bf",
+   "fault_start": "2026-11-23T19:51:08.452000Z",
+   "fault_end": "2026-11-23T20:06:08.428000Z",
+   "detected_at": "2026-11-23T20:03:25Z",
+   "detection_delay_s": 736.548,
+   "workload_profile": "moodle-normal-mixed-k4-validation-v1",
+   "workload_seed": 2001,
+   "fault_after_workload_start_s": 1080.028,
+   "first_job_after_workload_start_s": 1512.098,
+   "first_job_session": "instructors-11",
+   "first_symptom_window_s": 651.548,
+   "trigger_reason": "4 cửa sổ vượt liên tiếp ở ai-worker (threshold: edge.duration_p95@ai-worker|ai-llm-provider)",
+   "ai_job_posts": [
+    {
+     "at_s": 432.07,
+     "status": 202
+    },
+    {
+     "at_s": 627.069,
+     "status": 202
+    }
+   ],
+   "llm_calls": [
+    {
+     "start_s": 432.349,
+     "end_s": 465.488,
+     "duration_s": 33.1,
+     "trace": "f00fb639"
+    },
+    {
+     "start_s": 627.304,
+     "end_s": 659.944,
+     "duration_s": 32.6,
+     "trace": "69c0c20f"
+    },
+    {
+     "start_s": 659.95,
+     "end_s": 694.796,
+     "duration_s": 34.8,
+     "trace": "69c0c20f"
+    }
+   ],
+   "flagged_windows_s": [
+    456.548,
+    471.548,
+    651.548,
+    666.548,
+    681.548,
+    696.548
+   ]
+  }
+ ]
+}

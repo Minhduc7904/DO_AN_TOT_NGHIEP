@@ -1,0 +1,171 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+ "slot_id": "test-c3-normal-mixed-r2",
+ "target": "rq4-trace-keep50",
+ "method": "base-manual-auto",
+ "variant": "base-manual-auto",
+ "incident_id": "inc-958250bac6855d04",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/base-manual-auto/test-c3-normal-mixed-s3001-20261202t195552z/inc-958250bac6855d04.json",
+   "sha256": "e2310fc214a331c434ee089d3fcedbbeb23c046e79038eb8cd364c8336e6de4c",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "base-manual-auto",
+   "--incidents",
+   "<work>/pipeline/test-c3-normal-mixed-s3001-20261202t195552z/rq4-trace-keep50/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c3-normal-mixed-s3001-20261202t195552z/rq4-trace-keep50/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "base-manual-auto",
+   "--slow-threshold-ms=1000",
+   "--dominant-fraction=0.5",
+   "--max-traces=10"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "analysis_window": {
+   "start": "2026-12-02T20:26:15Z",
+   "end": "2026-12-02T20:28:25Z"
+  },
+  "unavailable": [],
+  "dashboard": {
+   "ai": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.005999999999999997
+   },
+   "course": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.01983333333333333
+   },
+   "gateway": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.03802152317880793
+   },
+   "identity": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.04762212643678161
+   },
+   "media": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.0225625
+   },
+   "notification": {
+    "error_ratio": 0.0,
+    "p95_seconds": 0.004782312925170068
+   },
+   "scheduler": {
+    "error_ratio": null,
+    "p95_seconds": null
+   }
+  },
+  "dashboard_metric": null,
+  "flagged_traces": 1,
+  "trace_order_head": [
+   "a2a994197a9b5dfcb9a294c35e5b3d3a"
+  ],
+  "examined_traces": [
+   {
+    "trace_id": "a2a994197a9b5dfcb9a294c35e5b3d3a",
+    "spans": 38,
+    "branch": [
+     {
+      "trace_id": "a2a994197a9b5dfcb9a294c35e5b3d3a",
+      "span_id": "6f8ee1e98255c068",
+      "parent_span_id": "b9d1c8a5e6e400cd",
+      "service_name": "ai-worker",
+      "span_kind": "consumer",
+      "span_name": "ai-worker--run-ai-job-v1 process",
+      "status": "unset",
+      "duration_ms": 63031.934211,
+      "dependency_identity": "ai-worker-rabbitmq"
+     },
+     {
+      "trace_id": "a2a994197a9b5dfcb9a294c35e5b3d3a",
+      "span_id": "684a48097e1ffd1e",
+      "parent_span_id": "6f8ee1e98255c068",
+      "service_name": "ai-worker",
+      "span_kind": "client",
+      "span_name": "ai-llm-provider POST chat/completions",
+      "status": "unset",
+      "duration_ms": 32279.698044,
+      "dependency_identity": "ai-llm-provider"
+     },
+     {
+      "trace_id": "a2a994197a9b5dfcb9a294c35e5b3d3a",
+      "span_id": "2b9d724ff49b60d1",
+      "parent_span_id": "6f8ee1e98255c068",
+      "service_name": "ai-worker",
+      "span_kind": "client",
+      "span_name": "ai-llm-provider POST chat/completions",
+      "status": "unset",
+      "duration_ms": 30695.647483,
+      "dependency_identity": "ai-llm-provider"
+     }
+    ],
+    "conclusion_span": {
+     "trace_id": "a2a994197a9b5dfcb9a294c35e5b3d3a",
+     "span_id": "684a48097e1ffd1e",
+     "parent_span_id": "6f8ee1e98255c068",
+     "service_name": "ai-worker",
+     "span_kind": "client",
+     "span_name": "ai-llm-provider POST chat/completions",
+     "status": "unset",
+     "duration_ms": 32279.698044,
+     "dependency_identity": "ai-llm-provider"
+    },
+    "voted_for": "ai"
+   }
+  ],
+  "trace_logs": [],
+  "votes": {
+   "ai": 1
+  },
+  "touched": [
+   "ai",
+   "ai-worker",
+   "course",
+   "identity",
+   "media"
+  ],
+  "steps": [
+   {
+    "index": 1,
+    "kind": "metric_query",
+    "ref": "red:error_ratio_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 2,
+    "kind": "metric_query",
+    "ref": "red:latency_p95_by_service",
+    "leader_after": null
+   },
+   {
+    "index": 3,
+    "kind": "trace",
+    "ref": "a2a994197a9b5dfcb9a294c35e5b3d3a",
+    "leader_after": "ai"
+   }
+  ],
+  "evidence": {
+   "ai": [
+    {
+     "kind": "trace",
+     "service": "ai-worker",
+     "trace_id": "a2a994197a9b5dfcb9a294c35e5b3d3a",
+     "span_id": "684a48097e1ffd1e",
+     "summary": "ai-llm-provider POST chat/completions: unset, 32280 ms (span CLIENT sâu nhất trên nhánh lỗi/chậm)"
+    }
+   ]
+  },
+  "fallback": false
+ }
+}

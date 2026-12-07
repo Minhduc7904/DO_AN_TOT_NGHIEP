@@ -277,6 +277,7 @@ Bản engine đầy đủ (mốc `rq4-full`) so với từng ablation: McNemar e
 - **So với điều đã biết trước** (bản đăng ký mục 2.5):
   - Đã dự báo `e5-no-graph` có thể không đổi ở C6. Trên test, C6 không đổi.
   - Đã ghi rằng ở validation engine đúng C3 nhờ thành phần E, không do graph. Trên test, tắt graph làm C3 trượt ở cả 4 run. Đây là khác biệt so với mẫu validation; cơ chế để error analysis tuần 21.
+  - **Bổ sung sau error analysis tuần 21** ([error analysis C3](final-test-error-analysis-c3-v1.md) mục 3; phân tích khám phá): không có khác biệt cơ chế. Báo cáo validation mục 4 đã tính rằng bỏ P thì `ai` xuống dưới `ai-worker`, tức C3 phụ thuộc cả E lẫn P. Câu "không do graph" của bản đăng ký mục 2.5 tóm tắt sai báo cáo đó. Phát lại run validation C3 cho cùng P = 0,8 và biên 0,100 (test: 0,107–0,146). Kết luận đăng ký của E5 không đổi.
 - **`e5-detector-robust-z`** không thuộc RQ1–RQ4. Detection của nó trùng `fused` (mục 3.2) và RCA không đổi; dẫn sang RQ6 phần phát hiện ở báo cáo task-02.
 
 ## 5. Trả lời RQ1–RQ4
