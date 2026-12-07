@@ -73,7 +73,7 @@ for r in test-c2-normal-mixed-r2 test-c2-normal-mixed-r3 test-c2-normal-mixed-s3
 done
 ```
 
-Ảnh hưởng của nhiễu ở SimpleRCA theo điều kiện E3 (task-04 tuần 21) chạy thêm SimpleRCA cho mọi fault run có incident matched của 6 điều kiện (98 lệnh; run không matched là miss, không có prediction):
+Ảnh hưởng của nhiễu ở SimpleRCA theo điều kiện E3 (task-04 tuần 21) chạy thêm SimpleRCA cho mọi fault run có incident matched của 6 điều kiện (82 lệnh, 102 file vì mỗi lệnh ghi mọi incident của run; run không matched là miss, không có prediction):
 
 ```bash
 for c in rq4-trace-keep50 rq4-trace-keep10 rq4-log-no-trace-id rq4-drop-m rq4-drop-t rq4-drop-l; do
