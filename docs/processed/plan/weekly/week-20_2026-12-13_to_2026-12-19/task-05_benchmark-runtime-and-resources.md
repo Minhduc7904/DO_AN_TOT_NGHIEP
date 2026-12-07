@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_benchmark-runtime-and-resources` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -70,8 +70,8 @@ Plan v0.4 tuần 20 có "runtime/resource benchmark" (phần A) và RQ5 "trade-o
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#149](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/149).
+- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 1 must-fix (bảng E4 rỗng) và 6 should-fix, đã sửa; vòng 2: không còn vấn đề. Chờ Bách duyệt.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
