@@ -60,6 +60,12 @@ class ArtifactError(ValueError):
     pass
 
 
+def require(condition: bool, message: str) -> None:
+    """Artifact không đúng điều renderer giả định (họ Holm, tập run, schema) thì dừng, không in."""
+    if not condition:
+        raise ArtifactError(message)
+
+
 def _escape(token: str) -> str:
     return token.replace("~", "~0").replace("/", "~1")
 
@@ -114,9 +120,11 @@ class Artifacts:
         self._cache: dict[str, Doc | None] = {}
         self.dataset = json.loads(dataset.read_text(encoding="utf-8"))
         self.slots: dict[str, dict[str, Any]] = {}
+        self.by_slot_id: dict[str, dict[str, Any]] = {}
         for slot in self.dataset.get("slots", []):
             if slot.get("split") != "test":
                 continue
+            self.by_slot_id[str(slot["slot_id"])] = slot
             for run_id in [slot.get("run_id"), *slot.get("replaced_run_ids", [])]:
                 if run_id:
                     self.slots[run_id] = slot
@@ -135,14 +143,41 @@ class Artifacts:
             )
         return self._cache[rel]
 
+    def lines(self, rel: str) -> list[str]:
+        """Dòng không rỗng của một file văn bản (danh sách run) trong gốc artifact."""
+        path = self.root / rel
+        if not path.is_file():
+            raise ArtifactError(f"thiếu file {rel} trong {self.root}")
+        lines = path.read_text(encoding="utf-8").splitlines()
+        return [line.strip() for line in lines if line.strip()]
+
     def realism_files(self) -> list[str]:
         folder = self.root / "sanity" / "realism"
         return sorted(f"sanity/realism/{path.name}" for path in folder.glob("*.json"))
 
-    def slot_of(self, run_id: str) -> dict[str, Any]:
-        if run_id not in self.slots:
-            raise ArtifactError(f"run {run_id} không có trong slot test của dataset")
-        return self.slots[run_id]
+    def slot_of(self, run_id: str | None, slot_id: str | None = None) -> dict[str, Any]:
+        """Slot test theo `run_id` (gồm run bị thay); không có `run_id` thì theo `slot_id`."""
+        if run_id is not None:
+            if run_id not in self.slots:
+                raise ArtifactError(f"run {run_id} không có trong slot test của dataset")
+            slot = self.slots[run_id]
+            require(
+                slot_id is None or str(slot["slot_id"]) == slot_id,
+                f"run {run_id} thuộc slot {slot['slot_id']}, artifact ghi {slot_id}",
+            )
+            return slot
+        if slot_id is None or slot_id not in self.by_slot_id:
+            raise ArtifactError(f"không tra được slot test (run None, slot {slot_id})")
+        return self.by_slot_id[slot_id]
 
     def slot_id(self, run_id: str) -> str:
         return str(self.slot_of(run_id)["slot_id"])
+
+
+def run_positions(doc: Doc) -> dict[str, int]:
+    """`run_id` → vị trí trong `runs` của artifact; trùng `run_id` là lỗi."""
+    positions: dict[str, int] = {}
+    for index, run in enumerate(doc.value("runs")):
+        require(run["run_id"] not in positions, f"{doc.rel}: trùng run {run['run_id']}")
+        positions[run["run_id"]] = index
+    return positions

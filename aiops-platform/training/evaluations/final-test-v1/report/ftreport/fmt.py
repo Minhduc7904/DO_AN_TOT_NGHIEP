@@ -10,6 +10,7 @@ from collections.abc import Callable
 from typing import Any
 
 MISSING = "—"
+MINUS = "−"
 ALPHA = 0.05
 
 PASS = "đạt"
@@ -23,9 +24,10 @@ def _is_number(value: Any) -> bool:
 
 
 def _decimal(value: float, digits: int) -> str:
+    """Dấu phẩy thập phân, dấu trừ U+2212 (cùng ký hiệu với tiêu đề `biến thể − mốc`)."""
     text = f"{value:.{digits}f}"
-    if text.startswith("-") and float(text) == 0:
-        text = text[1:]
+    if text.startswith("-"):
+        text = text[1:] if float(text) == 0 else MINUS + text[1:]
     return text.replace(".", ",")
 
 
@@ -45,13 +47,18 @@ def sec1(value: Any) -> str:
     return num(value, 1)
 
 
-def signed3(value: Any) -> str:
+def signed(value: Any, digits: int = 3) -> str:
+    """Có dấu `+`/`−`; số làm tròn về 0 thì không dấu."""
     if not _is_number(value):
         return MISSING
-    text = _decimal(float(value), 3)
-    if text.startswith("-") or float(text.replace(",", ".")) == 0:
+    text = _decimal(float(value), digits)
+    if text.startswith(MINUS) or text == _decimal(0.0, digits):
         return text
     return "+" + text
+
+
+def signed3(value: Any) -> str:
+    return signed(value, 3)
 
 
 def integer(value: Any) -> str:
@@ -81,7 +88,11 @@ def pvalue(value: Any) -> str:
         return MISSING
     if value < 0.0001:
         return "<0,0001"
-    return _decimal(float(value), 4)
+    text = _decimal(float(value), 4)
+    if text == _decimal(ALPHA, 4) and value != ALPHA:
+        # Làm tròn 4 chữ số ra đúng 0,0500 thì không thấy p ở phía nào của α: ghi 6 chữ số.
+        return _decimal(float(value), 6)
+    return text
 
 
 def _ci(point: Any, low: Any, high: Any, point_fmt: Callable[[Any], str]) -> str:
@@ -117,6 +128,18 @@ def counts(mapping: Any) -> str:
     return "; ".join(f"{key} {integer(mapping[key])}" for key in sorted(mapping))
 
 
+def run_lists(mapping: Any) -> str:
+    """`{"lý do": ["run-a", "run-b"]}` → `lý do (2): run-a, run-b`; rỗng là `không`."""
+    if not isinstance(mapping, dict):
+        return MISSING
+    if not mapping:
+        return "không"
+    return "; ".join(
+        f"{key} ({len(mapping[key])}): {', '.join(map(str, mapping[key]))}"
+        for key in sorted(mapping)
+    )
+
+
 def conclusion(p_holm: Any, b: Any, c: Any) -> str:
     """Câu kết luận của một giả thuyết trong họ đăng ký (bản đăng ký mục 1.3, 6).
 
@@ -146,5 +169,6 @@ FORMATTERS: dict[str, Callable[..., str]] = {
     "hits": hits,
     "seconds_list": seconds_list,
     "counts": counts,
+    "run_lists": run_lists,
     "conclusion": conclusion,
 }

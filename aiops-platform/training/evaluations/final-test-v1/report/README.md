@@ -13,7 +13,11 @@ uv run --project ../../.. python render.py check <tài liệu.md>...   # so kh�
 ```
 
 - `check`: tài liệu báo cáo chép bảng nguyên văn từ `out/tables/<id>.md`, gồm hai marker `<!-- table:<id> -->` và `<!-- /table:<id> -->`. Lệnh dựng lại bảng từ artifact (không đọc `out/`) và báo lỗi khi một khối khác output, khi id không tồn tại, khi marker không đóng, hoặc khi tài liệu không có khối nào. Mã thoát 0 là khớp.
-- `verify`: mỗi ô lấy trực tiếp từ JSON có `refs` (`<file>#<JSON pointer>`) và `fmt` trong `out/index.json`; lệnh đọc lại giá trị và định dạng lại. Ô ghép hoặc tổng hợp (`derived`) chỉ được kiểm nguồn còn đọc được; phép tổng hợp được test trên dữ liệu dựng tay.
+- `verify`: mỗi ô lấy trực tiếp từ JSON có `refs` (`<file>#<JSON pointer>`) và `fmt` trong `out/index.json`; lệnh đọc lại giá trị và định dạng lại. Giới hạn:
+  - Chỉ đọc lại đúng `refs` mà code đã gắn cho ô. Code đọc nhầm trường (ví dụ gắn `ci_high` vào cột CI dưới) thì `verify` vẫn khớp; lỗi loại này chỉ test bắt được (fixture cho mỗi trường một giá trị khác nhau).
+  - Ô ghép hoặc tổng hợp (`derived`: đếm, trung vị, hiệu số) chỉ được kiểm là nguồn còn đọc được, không tính lại; phép tổng hợp được test trên dữ liệu dựng tay.
+  - Không so `out/index.json` với `out/tables/*.md`. Muốn biết `out/` có khớp code và artifact hiện tại không: chạy `build` rồi `git diff --exit-code out/` (không đổi gì là khớp).
+- Renderer dừng với lỗi thay vì in khi artifact không đúng điều bảng giả định: họ Holm khác đăng ký (tên, số giả thuyết, điều kiện, phương pháp hai phía, `evaluation_artifact_id` của phía chính/mốc), họ đăng ký thiếu p Holm, tập run giữa các phương pháp hoặc so với `sanity/rca-runs.txt` lệch nhau, trạng thái phép đo độ thực lạ.
 - Test (không chạy trong CI vì CI chỉ chạy `tests/` của project, và `.github/` nằm ngoài đường dẫn được phép sau freeze): `cd aiops-platform/training && uv run pytest evaluations/final-test-v1/report/tests`.
 
 ## Bảng nào lấy từ đâu
@@ -21,8 +25,9 @@ uv run --project ../../.. python render.py check <tài liệu.md>...   # so kh�
 | Bảng | Nguồn |
 | --- | --- |
 | `e1-pooled`, `e1-healthy`, `e1-per-case`, `e1-delay`, `e1-per-run`, `e1-denominators` | `e1/<detector>.json` (4 detector) |
-| `realism-per-run`, `realism-summary` | `sanity/realism/<run>.json` (`validate-realism.mjs`) |
+| `realism-per-run`, `realism-measures`, `realism-summary` | `sanity/realism/<run>.json` (`validate-realism.mjs`) |
 | `e2-methods`, `e2-conditional`, `e2-per-case`, `rca-per-run`, `rca-denominators` | `rca/rq4-full/<phương pháp>.json` (mốc random và xếp hạng hằng: `references` của `rca-engine.json`) |
+| `rca-run-set` | `sanity/rca-runs.txt`, `rca/<điều kiện>/detection.json` |
 | `e2-main`, `e2-descriptive` | `compare/e2-main.json`, `compare/e2-descriptive.json` |
 | `e4-manual-cost`, `e4-engine-evidence`, `e4-per-run` | `rca/<điều kiện>/base-manual-auto.json` (`diagnosis_cost`), `compare/e4-engine.json`. Không báo thời gian (đo lúc máy bận) |
 | `e3-family` | `compare/e3-family.json` |
@@ -36,4 +41,4 @@ Hình (`out/figures/`): Top-1 và MRR của E2 kèm CI; ΔTop-1, ΔMRR của E3 
 
 ## Thứ tự làm
 
-Code và test (fixture dựng tay ở `tests/fixtures.py`, số giả theo schema của harness tại commit freeze) được commit trước khi chạy trên artifact thật. Bố cục bảng không đổi theo kết quả.
+Code và test (fixture dựng tay ở `tests/fixtures.py`, số giả theo schema của harness tại commit freeze) được commit trước khi chạy trên artifact thật. Sau lần chạy thật đầu tiên chỉ sửa cách trình bày và kiểm tra theo review (ô rỗng ghi `không` thay cho `—`; trạng thái độ thực v1 so theo chuỗi `đạt` của `realism.mjs`; thêm cột mẫu số, kiểm họ Holm và tập run); không đổi bảng nào theo giá trị kết quả.

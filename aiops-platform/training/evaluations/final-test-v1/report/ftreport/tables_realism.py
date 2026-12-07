@@ -3,12 +3,16 @@
 
 from __future__ import annotations
 
-from .load import PROFILES, ArtifactError, Artifacts
+from .fmt import num
+from .load import PROFILES, ArtifactError, Artifacts, require
 from .model import Table, cell, derived, label
 
-#: Giá trị `checks.<phép đo>` do `validate-realism.mjs` ghi (`load/tools/realism.mjs`).
+#: Giá trị `checks.<phép đo>` do `validate-realism.mjs` ghi (`verdict` trong
+#: `load/tools/realism.mjs`): `n/a` khi số đo không tính được.
 V1_PASS = "đạt"
-V1_STATES = (V1_PASS, "không đạt")
+V1_FAIL = "không đạt"
+V1_NA = "n/a"
+V1_STATES = (V1_PASS, V1_FAIL, V1_NA)
 V1_CHECKS = (
     "action_mix_jsd",
     "actions_per_session_ks_d",
@@ -18,6 +22,16 @@ V1_CHECKS = (
     "think_ks_d",
     "think_median_rel",
 )
+#: Khóa ngưỡng (`thresholds` của file độ thực, ADR-007 mục 2) của từng phép đo v1.
+V1_THRESHOLD_KEY = {
+    "action_mix_jsd": "jsd",
+    "actions_per_session_ks_d": "ks_d",
+    "actions_per_session_median_rel": "median_rel",
+    "duration_ks_d": "ks_d",
+    "duration_median_rel": "median_rel",
+    "think_ks_d": "ks_d",
+    "think_median_rel": "median_rel",
+}
 
 
 def _sources(art: Artifacts):
@@ -26,16 +40,19 @@ def _sources(art: Artifacts):
     for rel in art.realism_files():
         doc = art.doc(rel)
         for source_id, source in doc.value("sources").items():
-            slot = art.slot_of(source.get("run_id") or source_id)
+            # `validate-realism` đặt khóa theo run; thiếu `run_id` thì khóa là run hoặc slot.
+            run_id = source.get("run_id") or (source_id if source_id in art.slots else None)
+            slot = art.slot_of(run_id, slot_id=None if run_id else source_id)
             items.append((slot["slot_id"], slot.get("profile"), doc, source_id))
     return sorted(items, key=lambda item: (item[1] or "", item[0]))
 
 
 def per_run(art: Artifacts) -> Table:
+    items = _sources(art)
     table = Table(
         "realism-per-run",
-        "Độ thực traffic học viên của 22 run test: v1 (ngưỡng ADR-007) và v2 (thứ hạng so với"
-        " 1.000 nhóm ngày tham chiếu)",
+        f"Độ thực traffic học viên của {len(items)} run test: v1 (ngưỡng ADR-007) và v2 (thứ"
+        " hạng so với nhóm ngày tham chiếu)",
         [
             "Slot",
             "Profile",
@@ -54,16 +71,25 @@ def per_run(art: Artifacts) -> Table:
         notes=[
             "Chỉ cho traffic học viên; giảng viên, admin, job lịch là mức 2 giả định (bản đăng ký"
             " mục 4).",
+            "Phép đo trượt ghi tên; `n/a` là không tính được số đo (không tính là đạt).",
         ],
     )
-    for slot_id, profile, doc, source_id in _sources(art):
+    for slot_id, profile, doc, source_id in items:
         base = ("sources", source_id)
         checks = doc.get(*base, "checks")
         unknown = sorted({state for state in checks.value.values()} - set(V1_STATES))
         if unknown:
             raise ArtifactError(f"{doc.rel}: trạng thái phép đo v1 lạ {unknown}")
-        passed = [name for name in V1_CHECKS if checks.value.get(name) == V1_PASS]
-        failed = sorted(name for name, state in checks.value.items() if state != V1_PASS)
+        require(
+            set(checks.value) == set(V1_CHECKS),
+            f"{doc.rel}: tập phép đo v1 {sorted(checks.value)} khác {sorted(V1_CHECKS)}",
+        )
+        passed = [name for name in V1_CHECKS if checks.value[name] == V1_PASS]
+        failed = [
+            name if checks.value[name] == V1_FAIL else f"{name} ({V1_NA})"
+            for name in sorted(checks.value)
+            if checks.value[name] != V1_PASS
+        ]
         table.add(
             [
                 label(slot_id),
@@ -104,4 +130,36 @@ def summary(art: Artifacts) -> Table:
     return table
 
 
-TABLES = (per_run, summary)
+def measures(art: Artifacts) -> Table:
+    """Số đo v1 từng run (`rows.<phép đo>`) cạnh ngưỡng chốt trước (`thresholds`)."""
+    items = _sources(art)
+    require(bool(items), "không có file độ thực trong sanity/realism/")
+    thresholds = items[0][2].get("thresholds")
+    for _slot, _profile, doc, _id in items:
+        require(
+            doc.value("thresholds") == thresholds.value,
+            f"{doc.rel}: ngưỡng khác {items[0][2].rel}",
+        )
+    columns = ["Slot", "Profile"]
+    for name in V1_CHECKS:
+        limit = thresholds.value[V1_THRESHOLD_KEY[name]]
+        columns.append(f"{name} (|x| < {num(limit, 2)})")
+    table = Table(
+        "realism-measures",
+        "Độ thực v1: số đo từng run so với hold-out, cạnh ngưỡng ADR-007",
+        columns,
+        sources=[
+            "sanity/realism/<run>.json: `sources.<id>.rows.<phép đo>`; ngưỡng: `thresholds`"
+            f" ({thresholds.ref})"
+        ],
+        notes=["Đạt khi trị tuyệt đối của số đo nhỏ hơn ngưỡng (`verdict` của realism.mjs)."],
+    )
+    for slot_id, profile, doc, source_id in items:
+        row = [label(slot_id), label(profile)]
+        for name in V1_CHECKS:
+            row.append(cell("num3", doc.get("sources", source_id, "rows", name, default=None)))
+        table.add(row)
+    return table
+
+
+TABLES = (per_run, measures, summary)

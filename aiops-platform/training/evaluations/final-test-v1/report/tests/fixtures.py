@@ -1,6 +1,7 @@
 """Cây `final-test-v1/` dựng tay (số giả) theo schema của harness tại commit freeze.
 
-Không chép từ artifact thật: mọi số là giá trị chọn để test kiểm đúng trường và đúng câu chữ.
+Không chép từ artifact thật: mọi số là giá trị chọn để test kiểm đúng trường và đúng câu chữ. Các
+trường cạnh nhau mang giá trị khác nhau, để đọc nhầm trường thì test thấy số sai.
 """
 
 from __future__ import annotations
@@ -30,11 +31,23 @@ E3 = (
     "rq4-drop-l",
 )
 E5 = ("e5-evidence-m", "e5-evidence-mt", "e5-no-graph", "e5-no-temporal", "e5-detector-robust-z")
+V1_CHECKS = (
+    "action_mix_jsd",
+    "actions_per_session_ks_d",
+    "actions_per_session_median_rel",
+    "duration_ks_d",
+    "duration_median_rel",
+    "think_ks_d",
+    "think_median_rel",
+)
+#: Run của engine ở rq4-full: insufficient_evidence (có incident, không ranking), không matched.
+INSUFFICIENT_RUN = ("C4", 3)
+UNMATCHED_RUN = ("C4", 4)
 
 
 def fault_slots() -> list[dict[str, Any]]:
     slots = []
-    for repeat in (2, 3, 4, 5):
+    for repeat in (5, 4, 3, 2):
         for index, case in enumerate(CASES):
             profile = "healthy-spike" if repeat == 5 else "normal-mixed"
             slots.append(
@@ -46,7 +59,7 @@ def fault_slots() -> list[dict[str, Any]]:
                     "repeat_index": repeat,
                     "align_peak": repeat == 5,
                     "run_id": f"test-{case.lower()}-run{repeat}{index}",
-                    "replaced_run_ids": [],
+                    "replaced_run_ids": ["test-c2-old"] if (case, repeat) == ("C2", 4) else [],
                 }
             )
     return slots
@@ -54,7 +67,7 @@ def fault_slots() -> list[dict[str, Any]]:
 
 def healthy_slots() -> list[dict[str, Any]]:
     slots = []
-    for profile in ("normal-mixed", "healthy-spike"):
+    for profile in ("healthy-spike", "normal-mixed"):
         for number in (1, 2, 3):
             slots.append(
                 {
@@ -62,7 +75,7 @@ def healthy_slots() -> list[dict[str, Any]]:
                     "split": "test",
                     "profile": profile,
                     "case": None,
-                    "repeat_index": 0,
+                    "repeat_index": None,
                     "align_peak": False,
                     "run_id": f"test-healthy-{profile}-run{number}",
                     "replaced_run_ids": [],
@@ -75,10 +88,37 @@ def ci(point: float | None, low: float | None = None, high: float | None = None)
     return {"point": point, "ci_low": low, "ci_high": high, "n": 16, "strata_sizes": [4] * 4}
 
 
-def detection_artifact(detector: str, offset: float = 0.0) -> dict[str, Any]:
-    faults, healthy = fault_slots(), healthy_slots()
+def _delay(values: list[float], runs: int) -> dict[str, Any]:
+    """Khối độ trễ của `runs` fault run, trong đó `values` là độ trễ của run phát hiện được."""
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if not ordered:
+        median = None
+    elif len(ordered) % 2:
+        median = ordered[middle]
+    else:
+        median = (ordered[middle - 1] + ordered[middle]) / 2
+    return {
+        "count": len(values),
+        "fn": runs - len(values),
+        "mean_seconds": round(sum(values) / len(values), 4) if values else None,
+        "median_seconds": median,
+        "values_seconds": values,
+    }
+
+
+def detection_artifact(detector: str, offset: int = 0, *, fault_only: bool = False) -> dict:
+    """Detection artifact; `fault_only` cho tập run RCA (16 fault run, không run khỏe)."""
+    faults, healthy = fault_slots(), [] if fault_only else healthy_slots()
     runs = []
+    values_by_case: dict[str, list[float]] = {case: [] for case in CASES}
+    by_peak: dict[bool, list[float]] = {True: [], False: []}
     for slot in faults:
+        detected = slot["case"] != "C3"
+        lag = 20.0 + 10 * CASES.index(slot["case"]) + slot["repeat_index"] ** 2 + offset
+        if detected:
+            values_by_case[slot["case"]].append(lag)
+            by_peak[slot["align_peak"]].append(lag)
         runs.append(
             {
                 "run_id": slot["run_id"],
@@ -87,12 +127,12 @@ def detection_artifact(detector: str, offset: float = 0.0) -> dict[str, Any]:
                 "align_peak": slot["align_peak"],
                 "inclusion_status": "eligible",
                 "exclusion_reasons": [],
-                "detected": slot["case"] != "C3",
-                "detection_delay_seconds": None if slot["case"] == "C3" else 30.0 + offset,
+                "detected": detected,
+                "detection_delay_seconds": lag if detected else None,
                 "false_alarms": 0,
             }
         )
-    for slot in healthy:
+    for number, slot in enumerate(healthy):
         runs.append(
             {
                 "run_id": slot["run_id"],
@@ -103,46 +143,33 @@ def detection_artifact(detector: str, offset: float = 0.0) -> dict[str, Any]:
                 "exclusion_reasons": [],
                 "detected": False,
                 "detection_delay_seconds": None,
-                "false_alarms": 1 if slot["profile"] == "healthy-spike" else 0,
+                "false_alarms": number + 1 if slot["profile"] == "healthy-spike" else 0,
             }
         )
+    tp, fn = 12 - offset, 4 + offset
+    fp = 3 + 3 * offset
     pooled = {
-        "n_runs": 22,
+        "n_runs": len(runs),
         "n_fault_runs": 16,
-        "n_healthy_runs": 6,
-        "n_incidents": 15,
-        "tp": 12,
-        "fp": 3,
-        "fn": 4,
-        "precision": 0.8,
-        "recall": 0.75,
-        "f1": 0.774,
+        "n_healthy_runs": len(healthy),
+        "n_incidents": tp + fp,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": round(tp / (tp + fp), 4),
+        "recall": round(tp / 16, 4),
+        "f1": round(2 * tp / (2 * tp + fp + fn), 4),
     }
-    delay = {
-        "count": 12,
-        "fn": 4,
-        "mean_seconds": 30.0 + offset,
-        "median_seconds": 30.0 + offset,
-        "values_seconds": [30.0 + offset] * 12,
-    }
-    by_case = {
-        case: (
-            {**delay, "count": 0, "fn": 4, "mean_seconds": None, "median_seconds": None}
-            | {"values_seconds": []}
-            if case == "C3"
-            else {**delay, "count": 4, "fn": 0, "values_seconds": [30.0 + offset] * 4}
-        )
-        for case in CASES
-    }
+    every = [value for case in CASES for value in values_by_case[case]]
     stats = {
-        name: {"point": value, "ci_low": value / 2, "ci_high": min(1.0, value * 1.5)}
+        name: {"point": value, "ci_low": round(value * 0.5, 4), "ci_high": round(value * 1.25, 4)}
         for name, value in (
-            ("recall", 0.75),
-            ("precision", 0.8),
-            ("f1", 0.774),
-            ("false_alarms_per_hour", 0.25),
-            ("fp_per_healthy_hour", 0.7),
-            ("healthy_run_fpr", 0.5),
+            ("recall", pooled["recall"]),
+            ("precision", pooled["precision"]),
+            ("f1", pooled["f1"]),
+            ("false_alarms_per_hour", 0.25 + offset / 100),
+            ("fp_per_healthy_hour", 0.7 + offset / 100),
+            ("healthy_run_fpr", 0.5 + offset / 100),
         )
     }
     return {
@@ -150,64 +177,65 @@ def detection_artifact(detector: str, offset: float = 0.0) -> dict[str, Any]:
         "split": "test",
         "final_test": True,
         "detector": detector,
-        "detector_config_version": "detector-e1.v1",
+        "detector_config_version": f"detector-{detector}.v1",
         "incident_config_version": "incident-e1.v1",
         "summary": {
             "pooled": pooled,
             "per_case": {
                 case: {
                     "n_fault_runs": 4,
-                    "tp": 0 if case == "C3" else 4,
-                    "fp": 0,
-                    "fn": 4 if case == "C3" else 0,
-                    "precision": None if case == "C3" else 1.0,
-                    "recall": 0.0 if case == "C3" else 1.0,
-                    "f1": None if case == "C3" else 1.0,
+                    "tp": 0 if case == "C3" else 4 - index % 2,
+                    "fp": index,
+                    "fn": 4 if case == "C3" else index % 2,
+                    "precision": None if case == "C3" else round(0.9 - index / 20, 4),
+                    "recall": 0.0 if case == "C3" else round(0.8 - index / 20, 4),
+                    "f1": None if case == "C3" else round(0.7 - index / 20, 4),
                 }
-                for case in CASES
+                for index, case in enumerate(CASES)
             },
             "healthy": {
-                "n_runs": 6,
+                "n_runs": len(healthy),
                 "n_runs_with_fp": 3,
                 "healthy_run_fpr": 0.5,
-                "fp_incidents": 3,
+                "fp_incidents": 6,
                 "hours": 4.3,
-                "fp_per_healthy_hour": 0.7,
+                "fp_per_healthy_hour": 1.395,
                 "by_profile": {
                     "normal-mixed": {
                         "n_runs": 3,
                         "n_runs_with_fp": 0,
                         "fp_incidents": 0,
-                        "hours": 2.15,
+                        "hours": 2.1,
                         "fp_per_healthy_hour": 0.0,
                     },
                     "healthy-spike": {
                         "n_runs": 3,
-                        "n_runs_with_fp": 3,
-                        "fp_incidents": 3,
-                        "hours": 2.15,
-                        "fp_per_healthy_hour": 1.395,
+                        "n_runs_with_fp": 2,
+                        "fp_incidents": 6,
+                        "hours": 2.2,
+                        "fp_per_healthy_hour": 2.727,
                     },
                 },
             },
             "peak": {
-                "healthy-spike": {"n_runs": 3, "false_alarms": 2, "hours": 0.5, "per_hour": 4.0}
+                "healthy-spike": {"n_runs": 3, "false_alarms": 5, "hours": 0.5, "per_hour": 10.0}
             },
             "detection_delay": {
-                **delay,
-                "by_case": by_case,
+                **_delay(every, 16),
+                "by_case": {case: _delay(values_by_case[case], 4) for case in CASES},
                 "by_align_peak": {
-                    "false": {**delay, "count": 9},
-                    "true": {**delay, "count": 3, "values_seconds": [30.0 + offset] * 3},
+                    "false": _delay(by_peak[False], 12),
+                    "true": _delay(by_peak[True], 4),
                 },
             },
             "K": 4,
-            "R": {case: 5 for case in CASES},
-            "n_slots": 22,
-            "eligible_run_ids": [run["run_id"] for run in runs],
-            "included_by_quality": {"pass": 20, "partial": 2},
+            "R": {case: 5 + index for index, case in enumerate(CASES)},
+            "n_slots": len(runs),
+            "eligible_run_ids": sorted(run["run_id"] for run in runs),
+            "included_by_quality": {"pass": len(runs) - 2, "partial": 2},
             "excluded_count": 0,
-            "replaced_runs": {"test-c2-normal-mixed-r4": ["test-c2-old"]},
+            "excluded_by_reason": {},
+            "replaced_runs": {} if fault_only else {"test-c2-normal-mixed-r4": ["test-c2-old"]},
         },
         "bootstrap": {"statistics": stats},
         "runs": runs,
@@ -215,19 +243,36 @@ def detection_artifact(detector: str, offset: float = 0.0) -> dict[str, Any]:
     }
 
 
-def _hit(method: str, case: str, condition: str) -> bool:
-    """Luật giả: engine đúng mọi run trừ C6 ở drop-t; baseline sai ở C3; manual sai ở keep10."""
+def _hit(method: str, case: str, repeat: int, condition: str) -> bool:
+    """Luật giả: mỗi điều kiện E3 cho b, c khác nhau giữa engine và base-manual-auto."""
     if method == "rca-engine":
+        if condition == "rq4-full" and (case, repeat) in (INSUFFICIENT_RUN, UNMATCHED_RUN):
+            return False
+        if condition == "rq4-drop-m" and (case, repeat) == ("C2", 2):
+            return False
         return not (condition == "rq4-drop-t" and case == "C6")
     if method == "base-manual-auto":
+        if condition == "rq4-trace-keep50":
+            return case not in ("C2", "C3")
         return condition != "rq4-trace-keep10"
     return case != "C3"
 
 
+def artifact_id(method: str, condition: str) -> str:
+    return f"rca-eval-{condition}-{method}"
+
+
 def rca_artifact(method: str, condition: str) -> dict[str, Any]:
+    method_index = METHODS.index(method)
     runs = []
     for slot in fault_slots():
-        hit = _hit(method, slot["case"], condition)
+        key = (slot["case"], slot["repeat_index"])
+        hit = _hit(method, slot["case"], slot["repeat_index"], condition)
+        engine_full = method == "rca-engine" and condition == "rq4-full"
+        unmatched = engine_full and key == UNMATCHED_RUN
+        insufficient = engine_full and key == INSUFFICIENT_RUN
+        ranked = not (unmatched or insufficient)
+        verdict = None if unmatched else ("insufficient_evidence" if insufficient else "ranked")
         run = {
             "run_id": slot["run_id"],
             "slot_id": None,
@@ -235,69 +280,96 @@ def rca_artifact(method: str, condition: str) -> dict[str, Any]:
             "repeat_index": slot["repeat_index"],
             "inclusion_status": "eligible",
             "exclusion_reasons": [],
+            "matched_incident_id": None if unmatched else f"inc-{slot['run_id']}",
+            "verdict": verdict,
+            "ranking_produced": ranked,
             "end_to_end_top1_hit": hit,
-            "predicted_rank": 1 if hit else 3,
+            "predicted_rank": (1 if hit else 2 + method_index) if ranked else None,
         }
         if method == "base-manual-auto":
             run["diagnosis_cost"] = {
-                "N_trace": 2,
+                "N_trace": 2 + slot["repeat_index"],
                 "N_metric_query": 1,
                 "N_log_query": 0,
-                "N_total": 3,
+                "N_total": 3 + slot["repeat_index"],
                 "T_base_seconds": 0.5,
                 "conclusion_correct": hit,
-                "correct_at_artifact": 3 if hit else None,
+                "correct_at_artifact": 2 + slot["repeat_index"] if hit else None,
             }
         runs.append(run)
-    top1 = sum(run["end_to_end_top1_hit"] for run in runs) / 16
-    end_to_end = {"n": 16, "top1": top1, "top3": 1.0, "mrr": top1, "top1_hits": round(top1 * 16)}
+    hits = sum(run["end_to_end_top1_hit"] for run in runs)
+    top1 = hits / 16
+    end_to_end = {
+        "n": 16,
+        "top1": top1,
+        "top3": round(min(1.0, top1 + 0.0625), 4),
+        "mrr": round(top1 + 0.03, 4),
+        "top1_hits": hits,
+    }
     coverage = {
         "eligible_fault_runs": 16,
-        "matched_detected_runs": 16,
-        "rca_output_runs": 16,
-        "insufficient_evidence_runs": 0,
-        "rca_output_missing_runs": 0,
+        "matched_detected_runs": 15,
+        "rca_output_runs": 13,
+        "insufficient_evidence_runs": 1,
+        "rca_output_missing_runs": 1,
         "diagnostic_only_runs": 0,
-        "rca_coverage": 1.0,
+        "rca_coverage": 0.8125,
+    }
+    per_case = {
+        case: {
+            "end_to_end": {"n": 4, "top1_hits": 4 - index, "mrr": round(0.9 - index / 10, 4)},
+        }
+        for index, case in enumerate(CASES)
     }
     summary: dict[str, Any] = {
         "n_runs": 16,
         "n_fault_runs": 16,
         "excluded_count": 0,
+        "excluded_by_reason": {},
+        "diagnostic_only_count": 0,
+        "diagnostic_only_by_reason": {},
         "coverage": coverage,
         "end_to_end": end_to_end,
-        "conditional": {**end_to_end, "average_rank": 1.5},
-        "owner_level": {"n": 16, "top1_hits": 15, "top1": 0.9375},
-        "per_case": {case: {"end_to_end": {"n": 4, "top1_hits": 4, "mrr": 1.0}} for case in CASES},
+        "conditional": {**end_to_end, "n": 13, "average_rank": 1.5 + method_index / 10},
+        "owner_level": {"n": 13, "top1_hits": 11, "top3_hits": 12, "top1": 0.846},
+        "per_case": per_case,
     }
     if method == "base-manual-auto":
         summary["diagnosis_cost"] = {
             case: {
                 "runs": 4,
-                "runs_without_cost": 0,
-                "correct_runs": 4,
-                "incorrect_runs": 0,
-                "correct_at_artifact": {"n": 4, "median": 3.0, "min": 3, "max": 3},
-                "artifacts_to_conclusion_correct": {"n": 4, "median": 3.0, "min": 3, "max": 4},
+                "runs_without_cost": index,
+                "correct_runs": 3,
+                "incorrect_runs": 1,
+                "correct_at_artifact": {"n": 3, "median": 3.0, "min": 2, "max": 5},
+                "artifacts_to_conclusion_correct": {"n": 3, "median": 4.0, "min": 3, "max": 6},
                 "artifacts_to_conclusion_incorrect": {
-                    "n": 0,
-                    "median": None,
-                    "min": None,
-                    "max": None,
+                    "n": 1 if case != "C6" else 0,
+                    "median": 7.0 if case != "C6" else None,
+                    "min": 7 if case != "C6" else None,
+                    "max": 8 if case != "C6" else None,
                 },
-                "t_base_seconds_correct": {"n": 4, "median": 0.5, "min": 0.4, "max": 0.6},
+                "t_base_seconds_correct": {"n": 3, "median": 0.5, "min": 0.4, "max": 0.6},
             }
-            for case in CASES
+            for index, case in enumerate(CASES)
         }
     artifact: dict[str, Any] = {
         "schema": "rca-evaluation-artifact.v1",
         "final_test": True,
-        "model": {"name": method, "version": f"{method}.v1"},
+        "analysis_variant_id": f"{condition}-{method}",
+        "evaluation_artifact_id": artifact_id(method, condition),
+        "evaluation_config_version": "rca-evaluation.v1",
+        "candidate_set_version": "service-candidates.v1",
+        "model": {"name": method, "version": "1", "config_ref": f"{method}.v1#{method}:abc"},
         "statistics": {
             "variant": {
                 scope: {
-                    metric: ci(top1, top1 - 0.1, min(1.0, top1 + 0.1))
-                    for metric in ("top1", "top3", "mrr")
+                    metric: ci(point, round(point - 0.1, 4), round(min(1.0, point + 0.05), 4))
+                    for metric, point in (
+                        ("top1", end_to_end["top1"]),
+                        ("top3", end_to_end["top3"]),
+                        ("mrr", end_to_end["mrr"]),
+                    )
                 }
                 for scope in ("end_to_end", "conditional")
             }
@@ -306,61 +378,87 @@ def rca_artifact(method: str, condition: str) -> dict[str, Any]:
         "runs": runs,
     }
     if method == "rca-engine":
-        reference = {
-            "end_to_end": {"n": 16, "top1": 0.125, "top3": 0.3125, "mrr": 0.3, "top1_hits": 2},
-            "coverage": coverage,
-        }
+
+        def reference(top1_hits: int) -> dict[str, Any]:
+            return {
+                "end_to_end": {
+                    "n": 16,
+                    "top1": top1_hits / 16,
+                    "top3": 0.3125,
+                    "mrr": 0.3,
+                    "top1_hits": top1_hits,
+                },
+                "coverage": coverage,
+                "per_case": {
+                    case: {"end_to_end": {"n": 4, "top1_hits": index, "mrr": 0.1 + index / 100}}
+                    for index, case in enumerate(CASES)
+                },
+            }
+
         artifact["references"] = {
             "random_ranking_reference": {
-                **reference,
+                **reference(2),
                 "expectation": {"top1": 0.1, "top3": 0.3, "mrr": 0.2929, "average_rank": 5.5},
             },
-            "constant_ranking_reference": reference,
+            "constant_ranking_reference": reference(3),
         }
     return artifact
 
 
-def comparison(key_prefix: str, rows: dict[str, tuple[int, int, int, float, float]]) -> dict:
-    """`rows`: tên → (n_pairs, b, c, p, p_holm) theo schema `rca-comparison.v1`."""
+def comparison(
+    condition: str, rows: dict[str, tuple[int, int, int, float, float]], *, primary: str = ""
+) -> dict:
+    """`rows`: tên phương pháp → (n_pairs, b, c, p, p_holm) theo schema `rca-comparison.v1`."""
     return {
         "schema": "rca-comparison.v1",
+        "primary": f"{condition}-rca-engine",
+        "primary_artifact_id": primary or artifact_id("rca-engine", condition),
         "final_test": True,
         "comparisons": {
-            f"{key_prefix}-{name}": {
+            f"{condition}-{name}": {
                 "n_pairs": n,
                 "primary_only_top1": b,
                 "other_only_top1": c,
                 "mcnemar_p": p,
                 "mcnemar_p_holm": p_holm,
                 "mrr_difference": {
-                    "point": 0.25,
-                    "ci_low": 0.05,
-                    "ci_high": 0.45,
+                    "point": 0.25 + index / 100,
+                    "ci_low": 0.05 + index / 100,
+                    "ci_high": 0.45 + index / 100,
                     "n": n,
                     "strata_sizes": [4] * 4,
                     "status": "ok",
                 },
             }
-            for name, (n, b, c, p, p_holm) in rows.items()
+            for index, (name, (n, b, c, p, p_holm)) in enumerate(rows.items())
         },
     }
 
 
-def variants(conditions: tuple[str, ...], family: str) -> dict[str, Any]:
+def variants(method: str, conditions: tuple[str, ...], family: str) -> dict[str, Any]:
     body = {}
     for index, condition in enumerate(conditions):
         body[condition] = {
             "n_pairs": 16,
             "reference": {"top1": 1.0, "top3": 1.0, "mrr": 1.0},
-            "variant": {"top1": 0.75, "top3": 1.0, "mrr": 0.8},
-            "reference_side": {"rca_coverage": 1.0, "conditional_average_rank": 1.0},
+            "variant": {"top1": 0.75, "top3": 0.875, "mrr": 0.8},
+            "reference_side": {"rca_coverage": 1.0, "conditional_average_rank": 1.25},
             "variant_side": {"rca_coverage": 0.875, "conditional_average_rank": 1.5},
             "reference_only_top1": 4 + index,
             "variant_only_top1": 0,
             "variant_status_counts": {"ranked": 14, "insufficient_evidence": 2},
-            "delta_ci": {metric: ci(-0.25, -0.45, -0.05) for metric in ("top1", "top3", "mrr")},
+            "delta_ci": {
+                "top1": ci(-0.25, -0.45, -0.05),
+                "top3": ci(-0.125, -0.3, 0.0),
+                "mrr": ci(-0.2, -0.35, -0.04),
+            },
             "per_case": {
-                case: {"n_pairs": 4, "delta_top1": -0.25, "delta_mrr": -0.2} for case in CASES
+                case: {
+                    "n_pairs": 4,
+                    "delta_top1": -0.25 * (case_index + 1) / 4,
+                    "delta_mrr": -0.1 - case_index / 100,
+                }
+                for case_index, case in enumerate(CASES)
             },
             "mcnemar_p": 0.0625,
             "mcnemar_p_holm": 0.125 if index else 0.008,
@@ -368,34 +466,78 @@ def variants(conditions: tuple[str, ...], family: str) -> dict[str, Any]:
     return {
         "schema": "rca-variant-comparison.v1",
         "final_test": True,
-        "holm_family": {"name": family, "size": len(conditions)},
+        "method": {"analyst_kind": "x", "name": method, "version": "1"},
+        "reference_condition": "rq4-full",
+        "reference_artifact_id": artifact_id(method, "rq4-full"),
+        "holm_family": {"name": family, "size": len(conditions), "conditions": sorted(conditions)},
         "conditions": body,
     }
 
 
-def realism(slot: dict[str, Any], passed_v2: bool) -> dict[str, Any]:
-    checks = {
-        name: "đạt" if name != "duration_ks_d" else "không đạt"
-        for name in (
-            "action_mix_jsd",
-            "actions_per_session_ks_d",
-            "actions_per_session_median_rel",
-            "duration_ks_d",
-            "duration_median_rel",
-            "think_ks_d",
-            "think_median_rel",
-        )
-    }
-    return {
-        "sources": {
-            slot["slot_id"]: {
-                "run_id": slot["run_id"],
-                "sessions": 400,
-                "checks": checks,
-                "passed": False,
-                "v2": {"score": 900 if passed_v2 else 990, "tau": 950.0, "passed": passed_v2},
-            }
+def family_artifact() -> dict[str, Any]:
+    rows = comparison(
+        "x", {"keep10": (16, 16, 0, 0.00003, 0.00006), "drop-t": (16, 0, 4, 0.125, 0.125)}
+    )["comparisons"]
+    hypotheses = {}
+    for key, condition, row in (
+        ("e3-trace-keep10", "rq4-trace-keep10", rows["x-keep10"]),
+        ("e3-drop-t", "rq4-drop-t", rows["x-drop-t"]),
+    ):
+        hypotheses[key] = {
+            **row,
+            "condition": condition,
+            "primary": "rca-engine",
+            "other": "base-manual-auto",
+            "primary_artifact_id": artifact_id("rca-engine", condition),
+            "other_artifact_id": artifact_id("base-manual-auto", condition),
         }
+    return {
+        "schema": "rca-comparison-family.v1",
+        "family": "e3-engine-vs-manual",
+        "final_test": True,
+        "holm_family_size": 2,
+        "hypotheses": hypotheses,
+    }
+
+
+def e4_engine() -> dict[str, Any]:
+    runs = []
+    for slot in fault_slots():
+        key = (slot["case"], slot["repeat_index"])
+        row = {"run_id": slot["run_id"], "case_id": slot["case"]}
+        if key == UNMATCHED_RUN:
+            row["incident_id"] = None
+        else:
+            row["incident_id"] = f"inc-{slot['run_id']}"
+            row["evidence_top1"] = 0 if key == INSUFFICIENT_RUN else 2 + slot["repeat_index"]
+            row["T_engine_seconds"] = 9.0
+        runs.append(row)
+    return {"schema": "e4-engine-cost.v1", "source": "x", "runs": runs, "not_counted": []}
+
+
+def realism(slot: dict[str, Any], index: int) -> dict[str, Any]:
+    checks = {name: "không đạt" if name == "duration_ks_d" else "đạt" for name in V1_CHECKS}
+    rows: dict[str, Any] = {
+        name: round(0.01 * (number + 1) + index / 1000, 4) for number, name in enumerate(V1_CHECKS)
+    }
+    rows["duration_ks_d"] = 0.2
+    rows.update(hurst={"source": 0.7, "reference": 0.8})
+    return {
+        "thresholds": {"jsd": 0.05, "ks_d": 0.1, "median_rel": 0.1},
+        "sources": {
+            slot["run_id"]: {
+                "run_id": slot["run_id"],
+                "sessions": 400 + index,
+                "checks": checks,
+                "rows": rows,
+                "passed": False,
+                "v2": {
+                    "score": 990 if index == 0 else 900 + index,
+                    "tau": 950.0,
+                    "passed": index != 0,
+                },
+            }
+        },
     }
 
 
@@ -414,19 +556,28 @@ def write_tree(root: Path, *, e3_remaining: dict[str, dict] | None = None) -> tu
         encoding="utf-8",
     )
     for offset, detector in enumerate(DETECTORS):
-        put(f"e1/{detector}.json", detection_artifact(detector, float(offset)))
+        put(f"e1/{detector}.json", detection_artifact(detector, offset))
     for condition in ("rq4-full", *E3):
-        put(f"rca/{condition}/detection.json", detection_artifact("fused"))
+        put(f"rca/{condition}/detection.json", detection_artifact("fused", fault_only=True))
         for method in METHODS:
             put(f"rca/{condition}/{method}.json", rca_artifact(method, condition))
-    put("rca/e5-detector-robust-z/detection.json", detection_artifact("robust_z", 5.0))
+    for condition in E5:
+        put(f"rca/{condition}/rca-engine.json", rca_artifact("rca-engine", condition))
+    put(
+        "rca/e5-detector-robust-z/detection.json",
+        detection_artifact("robust_z", 2, fault_only=True),
+    )
+    (root / "sanity").mkdir(parents=True, exist_ok=True)
+    (root / "sanity" / "rca-runs.txt").write_text(
+        "".join(f"{slot['run_id']}\n" for slot in fault_slots()), encoding="utf-8"
+    )
     put(
         "compare/e2-main.json",
         comparison(
             "rq4-full",
             {
                 "static-threshold": (16, 9, 1, 0.02, 0.01),
-                "max-anomaly": (16, 1, 9, 0.02, 0.01),
+                "max-anomaly": (16, 1, 9, 0.021, 0.011),
                 "simplerca": (16, 4, 0, 0.125, 0.25),
                 "baro": (16, 0, 0, 1.0, 1.0),
             },
@@ -437,49 +588,19 @@ def write_tree(root: Path, *, e3_remaining: dict[str, dict] | None = None) -> tu
         comparison(
             "rq4-full",
             {
-                "base-manual-auto": (16, 0, 0, 1.0, 1.0),
+                "base-manual-auto": (16, 2, 1, 1.0, 1.0),
                 "earliest-anomaly": (16, 4, 0, 0.125, 0.25),
-                "graph-aware-simple": (16, 4, 0, 0.125, 0.25),
+                "graph-aware-simple": (16, 5, 0, 0.0625, 0.25),
             },
         ),
     )
-    family = comparison(
-        "x", {"keep10": (16, 16, 0, 0.00003, 0.00006), "drop-t": (16, 0, 4, 0.125, 0.125)}
-    )["comparisons"]
-    put(
-        "compare/e3-family.json",
-        {
-            "schema": "rca-comparison-family.v1",
-            "family": "e3-engine-vs-manual",
-            "final_test": True,
-            "hypotheses": {
-                "e3-trace-keep10": family["x-keep10"],
-                "e3-drop-t": family["x-drop-t"],
-            },
-        },
-    )
+    put("compare/e3-family.json", family_artifact())
     for method in ("rca-engine", "base-manual-auto", "simplerca", "baro"):
-        put(f"compare/e3-variants-{method}.json", variants(E3, "e3-telemetry"))
-    put("compare/e5.json", variants(E5, "e5-ablation"))
-    put(
-        "compare/e4-engine.json",
-        {
-            "schema": "e4-engine-cost.v1",
-            "runs": [
-                {
-                    "run_id": slot["run_id"],
-                    "case_id": slot["case"],
-                    "incident_id": "inc-1",
-                    "evidence_top1": 2 + slot["repeat_index"],
-                    "T_engine_seconds": 9.0,
-                }
-                for slot in fault_slots()
-            ],
-            "not_counted": [],
-        },
-    )
+        put(f"compare/e3-variants-{method}.json", variants(method, E3, "e3-telemetry"))
+    put("compare/e5.json", variants("rca-engine", E5, "e5-ablation"))
+    put("compare/e4-engine.json", e4_engine())
     for index, slot in enumerate(fault_slots() + healthy_slots()):
-        put(f"sanity/realism/{slot['run_id']}.json", realism(slot, passed_v2=index != 0))
+        put(f"sanity/realism/{slot['run_id']}.json", realism(slot, index))
     for condition, data in (e3_remaining or {}).items():
         put(f"compare/e3-remaining/{condition}.json", data)
     return root, dataset

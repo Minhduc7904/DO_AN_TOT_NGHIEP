@@ -1,5 +1,5 @@
 <!-- table:e1-healthy -->
-**E1: báo động giả trên 6 run khỏe test và đoạn cao điểm 600 s**
+**E1: báo động giả trên 6 run khỏe test và đoạn cao điểm healthy-spike**
 
 | Detector | Báo động giả/giờ khỏe (gộp) | Healthy-run FPR (gộp) | normal-mixed: incident FP / giờ | normal-mixed: run có FP | healthy-spike: incident FP / giờ | healthy-spike: run có FP | Cao điểm healthy-spike: báo động giả / giờ |
 | --- | --- | --- | --- | --- | --- | --- | --- |

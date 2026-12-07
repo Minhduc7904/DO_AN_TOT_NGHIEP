@@ -53,6 +53,7 @@ def e5_deltas(art: Artifacts, metric: str) -> str:
 
 
 def e1_false_alarms(art: Artifacts) -> str:
+    n_healthy = art.doc(f"e1/{DETECTORS[0]}.json").value("summary", "healthy", "n_runs")
     rows = [
         _interval(
             detector,
@@ -63,7 +64,7 @@ def e1_false_alarms(art: Artifacts) -> str:
         for detector in DETECTORS
     ]
     return dot_whisker(
-        "E1: báo động giả mỗi giờ trên 6 run khỏe, CI 95%",
+        f"E1: báo động giả mỗi giờ trên {n_healthy} run khỏe, CI 95%",
         "incident / giờ",
         rows,
         include_zero=True,

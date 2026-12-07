@@ -9,11 +9,50 @@ from __future__ import annotations
 import statistics
 
 from .fmt import integer, num
-from .load import CASES, FULL, METHOD_NAMES, METHODS, Artifacts, Doc
-from .model import Cell, Table, cell, derived, label
+from .load import (
+    CASES,
+    E3_CONDITIONS,
+    E5_CONDITIONS,
+    FULL,
+    METHOD_NAMES,
+    METHODS,
+    ArtifactError,
+    Artifacts,
+    Doc,
+    require,
+    run_positions,
+)
+from .model import Cell, Ref, Table, cell, derived, label
 
 E2_MAIN = ("static-threshold", "max-anomaly", "simplerca", "baro")
 E2_DESCRIPTIVE = ("base-manual-auto", "earliest-anomaly", "graph-aware-simple")
+PRIMARY = f"{FULL}-rca-engine"
+#: Mọi thư mục `rca/<điều kiện>/` của campaign (E2, E3, E5).
+RCA_CONDITIONS = (FULL, *E3_CONDITIONS, *E5_CONDITIONS)
+#: Điều kiện có detection artifact riêng; ablation E5 khác dùng lại detection của `rq4-full`.
+DETECTION_CONDITIONS = (FULL, *E3_CONDITIONS, "e5-detector-robust-z")
+RUN_SET = "sanity/rca-runs.txt"
+
+
+def fault_rows(doc: Doc) -> dict[str, int]:
+    """Vị trí của fault run được chấm (`eligible` hoặc `diagnostic_only`), như
+    `harness.eligible_fault_rows` của code đã freeze."""
+    positions = run_positions(doc)
+    return {
+        run_id: index
+        for run_id, index in positions.items()
+        if doc.value("runs", index, "case_id", default=None) is not None
+        and doc.value("runs", index, "inclusion_status") in ("eligible", "diagnostic_only")
+    }
+
+
+def registered_statistics(doc: Doc, key: str, p_holm: Ref, b: Ref, c: Ref) -> None:
+    """Họ đăng ký phải có p Holm và b, c nguyên; thiếu thì dừng, không in "chưa có thống kê"."""
+    if not isinstance(p_holm.value, int | float) or isinstance(p_holm.value, bool):
+        raise ArtifactError(f"{doc.rel}: {key} thiếu mcnemar_p_holm của họ đăng ký")
+    for ref in (b, c):
+        if not isinstance(ref.value, int) or isinstance(ref.value, bool):
+            raise ArtifactError(f"{doc.rel}: {key} có số cặp bất đồng không nguyên ({ref.ref})")
 
 
 def _stat(doc: Doc, scope: str, metric: str) -> Cell:
@@ -39,7 +78,8 @@ def methods(art: Artifacts, condition: str = FULL) -> Table:
             "MRR",
             "rca_coverage",
             "insufficient_evidence",
-            "Owner-level Top-1 (phụ)",
+            "Owner-level Top-1 (conditional, phụ)",
+            "Owner-level Top-3 (conditional, phụ)",
         ],
         sources=[
             f"rca/{condition}/<phương pháp>.json: `summary.end_to_end`,"
@@ -49,7 +89,8 @@ def methods(art: Artifacts, condition: str = FULL) -> Table:
         notes=[
             "End-to-end: không có incident matched, không có output hoặc insufficient_evidence là"
             " miss, reciprocal rank 0 (protocol mục 18.6).",
-            "Owner-level là diagnostic phụ, không thuộc giả thuyết nào (bản đăng ký mục 9).",
+            "Owner-level là diagnostic phụ, không thuộc giả thuyết nào (bản đăng ký mục 9); mẫu số"
+            " là run conditional (incident matched có ranking), không phải mọi eligible fault run.",
         ],
     )
     for method in METHODS:
@@ -71,6 +112,11 @@ def methods(art: Artifacts, condition: str = FULL) -> Table:
                 cell(
                     "hits",
                     doc.get("summary", "owner_level", "top1_hits"),
+                    doc.get("summary", "owner_level", "n"),
+                ),
+                cell(
+                    "hits",
+                    doc.get("summary", "owner_level", "top3_hits"),
                     doc.get("summary", "owner_level", "n"),
                 ),
             ]
@@ -95,6 +141,7 @@ def methods(art: Artifacts, condition: str = FULL) -> Table:
                     engine.get("references", key, "coverage", "insufficient_evidence_runs"),
                 ),
                 label("—"),
+                label("—"),
             ]
         )
     expectation = ("references", "random_ranking_reference", "expectation")
@@ -106,6 +153,7 @@ def methods(art: Artifacts, condition: str = FULL) -> Table:
             cell("num3", engine.get(*expectation, "top1", default=None)),
             cell("num3", engine.get(*expectation, "top3", default=None)),
             cell("num3", engine.get(*expectation, "mrr", default=None)),
+            label("—"),
             label("—"),
             label("—"),
             label("—"),
@@ -140,6 +188,15 @@ def conditional(art: Artifacts) -> Table:
     return table
 
 
+def _check_comparison(doc: Doc, others: tuple[str, ...]) -> None:
+    """`compare-rca` của E2: đúng phương pháp chính và đúng tập so sánh (họ Holm của artifact)."""
+    require(doc.value("schema") == "rca-comparison.v1", f"{doc.rel}: schema lạ")
+    require(doc.value("primary") == PRIMARY, f"{doc.rel}: primary khác {PRIMARY}")
+    expected = {f"{FULL}-{method}" for method in others}
+    found = set(doc.value("comparisons"))
+    require(found == expected, f"{doc.rel}: tập so sánh {sorted(found)} khác {sorted(expected)}")
+
+
 def _comparison_rows(table: Table, doc: Doc, others: tuple[str, ...], registered: bool) -> None:
     for method in others:
         key = f"{FULL}-{method}"
@@ -161,6 +218,7 @@ def _comparison_rows(table: Table, doc: Doc, others: tuple[str, ...], registered
         )
         if registered:
             p_holm = doc.get(*base, "mcnemar_p_holm", default=None)
+            registered_statistics(doc, key, p_holm, b, c)
             row += [
                 cell("p", doc.get(*base, "mcnemar_p", default=None)),
                 cell("p", p_holm),
@@ -174,9 +232,11 @@ def _comparison_rows(table: Table, doc: Doc, others: tuple[str, ...], registered
 
 def e2_main(art: Artifacts) -> Table:
     doc = art.doc("compare/e2-main.json")
+    _check_comparison(doc, E2_MAIN)
     table = Table(
         "e2-main",
-        "E2 (đăng ký): họ `e2-main`, m = 4 — RCA engine so với từng baseline, Top-1 end-to-end",
+        f"E2 (đăng ký): họ `e2-main`, m = {len(doc.value('comparisons'))} — RCA engine so với"
+        " từng baseline, Top-1 end-to-end",
         [
             "Baseline",
             "Cặp",
@@ -203,6 +263,7 @@ def e2_main(art: Artifacts) -> Table:
 
 def e2_descriptive(art: Artifacts) -> Table:
     doc = art.doc("compare/e2-descriptive.json")
+    _check_comparison(doc, E2_DESCRIPTIVE)
     table = Table(
         "e2-descriptive",
         "E2 (mô tả): RCA engine so với base-manual-auto, Earliest anomaly, Graph-aware simple",
@@ -229,14 +290,22 @@ def per_case(art: Artifacts) -> Table:
         "e2-per-case",
         f"E2 theo case: Top-1 đúng / n và MRR end-to-end ({FULL})",
         columns,
-        sources=[f"rca/{FULL}/<phương pháp>.json: `summary.per_case.<case>.end_to_end`"],
+        sources=[
+            f"rca/{FULL}/<phương pháp>.json: `summary.per_case.<case>.end_to_end`; mốc:"
+            " `references.<mốc>.per_case.<case>.end_to_end` của `rca-engine.json`"
+        ],
         notes=["Không có CI theo case trong artifact."],
     )
-    for method in METHODS:
-        doc = art.doc(f"rca/{FULL}/{method}.json")
-        row = [label(METHOD_NAMES[method])]
+    engine = art.doc(f"rca/{FULL}/rca-engine.json")
+    rows = [(METHOD_NAMES[m], art.doc(f"rca/{FULL}/{m}.json"), ("summary",)) for m in METHODS]
+    rows += [
+        ("Random (mốc)", engine, ("references", "random_ranking_reference")),
+        ("Xếp hạng hằng (mốc)", engine, ("references", "constant_ranking_reference")),
+    ]
+    for name, doc, prefix in rows:
+        row = [label(name)]
         for case in CASES:
-            base = ("summary", "per_case", case, "end_to_end")
+            base = (*prefix, "per_case", case, "end_to_end")
             top1 = doc.get(*base, "top1_hits", default=None)
             n = doc.get(*base, "n", default=None)
             mrr = doc.get(*base, "mrr", default=None)
@@ -254,12 +323,11 @@ def per_case(art: Artifacts) -> Table:
 
 
 def _run_order(art: Artifacts, doc: Doc) -> list[tuple[int, dict]]:
-    """Vị trí trong `runs` của mọi fault run eligible, xếp theo case rồi lần lặp."""
+    """Vị trí trong `runs` của mọi fault run được chấm, xếp theo case rồi lần lặp."""
     items = []
-    for index, run in enumerate(doc.value("runs")):
-        if run.get("case_id") is None:
-            continue
-        slot = art.slot_of(run["run_id"])
+    for run_id, index in fault_rows(doc).items():
+        run = doc.value("runs", index)
+        slot = art.slot_of(run_id, slot_id=run.get("slot_id"))
         items.append((slot.get("case") or "", slot.get("repeat_index") or 0, index, run))
     return [(index, run) for _case, _repeat, index, run in sorted(items, key=lambda x: x[:3])]
 
@@ -281,6 +349,13 @@ def per_run(art: Artifacts, condition: str = FULL) -> Table:
         ],
     )
     docs = {method: art.doc(f"rca/{condition}/{method}.json") for method in METHODS}
+    positions = {method: run_positions(doc) for method, doc in docs.items()}
+    reference = set(fault_rows(docs["rca-engine"]))
+    for doc in docs.values():
+        require(
+            set(fault_rows(doc)) == reference,
+            f"{doc.rel}: tập fault run được chấm khác rca-engine.json",
+        )
     for _index, run in _run_order(art, docs["rca-engine"]):
         run_id = run["run_id"]
         slot = art.slot_of(run_id)
@@ -292,12 +367,7 @@ def per_run(art: Artifacts, condition: str = FULL) -> Table:
         ]
         for method in METHODS:
             doc = docs[method]
-            position = next(
-                (i for i, item in enumerate(doc.value("runs")) if item["run_id"] == run_id), None
-            )
-            if position is None:
-                row.append(label("không có"))
-                continue
+            position = positions[method][run_id]
             hit = doc.get("runs", position, "end_to_end_top1_hit")
             rank = doc.get("runs", position, "predicted_rank", default=None)
             row.append(
@@ -318,33 +388,90 @@ def denominators(art: Artifacts) -> Table:
             "Run",
             "Fault run",
             "Bị loại",
+            "Loại theo lý do",
             "Eligible",
             "Matched",
             "Có output",
+            "insufficient_evidence",
             "Thiếu output",
             "Chỉ diagnostic",
+            "Diagnostic theo lý do",
             "Version",
         ],
         sources=[
             f"rca/{FULL}/<phương pháp>.json: `summary.n_runs`, `summary.n_fault_runs`,"
-            " `summary.excluded_count`, `summary.coverage`, `model.version`"
+            " `summary.excluded_count`, `summary.excluded_by_reason`, `summary.coverage`,"
+            " `summary.diagnostic_only_by_reason`, `model.config_ref`,"
+            " `evaluation_config_version`, `candidate_set_version`"
+        ],
+        notes=[
+            "Theo lý do ghi `lý do (số run): tên run`. Version ghi config phương pháp; config"
+            " đánh giá; tập ứng viên.",
         ],
     )
     for method in METHODS:
         doc = art.doc(f"rca/{FULL}/{method}.json")
         coverage = ("summary", "coverage")
+        versions = [
+            doc.get("model", "config_ref"),
+            doc.get("evaluation_config_version"),
+            doc.get("candidate_set_version"),
+        ]
         table.add(
             [
                 label(METHOD_NAMES[method]),
                 cell("int", doc.get("summary", "n_runs")),
                 cell("int", doc.get("summary", "n_fault_runs")),
                 cell("int", doc.get("summary", "excluded_count")),
+                cell("run_lists", doc.get("summary", "excluded_by_reason")),
                 cell("int", doc.get(*coverage, "eligible_fault_runs")),
                 cell("int", doc.get(*coverage, "matched_detected_runs")),
                 cell("int", doc.get(*coverage, "rca_output_runs")),
+                cell("int", doc.get(*coverage, "insufficient_evidence_runs")),
                 cell("int", doc.get(*coverage, "rca_output_missing_runs")),
                 cell("int", doc.get(*coverage, "diagnostic_only_runs")),
-                cell("text", doc.get("model", "version", default=None)),
+                cell("run_lists", doc.get("summary", "diagnostic_only_by_reason")),
+                derived(
+                    "; ".join(str(item.value) for item in versions),
+                    "ghép",
+                    *(item.ref for item in versions),
+                ),
+            ]
+        )
+    return table
+
+
+def run_set(art: Artifacts) -> Table:
+    """Tập run của RCA (16 fault run, `sanity/rca-runs.txt`) và mẫu số phía phát hiện của nó."""
+    listed = art.lines(RUN_SET)
+    table = Table(
+        "rca-run-set",
+        "RCA: tập run và mẫu số phía phát hiện theo điều kiện (detection artifact của tập run RCA)",
+        ["Điều kiện", "Slot", "Run eligible", "Loại theo lý do", "Run bị thay", "K", "R theo case"],
+        sources=[
+            f"Tập run: {RUN_SET} ({len(listed)} run, phải trùng `runs[].run_id` của"
+            " rca-engine.json mọi điều kiện và của detection.json);"
+            " rca/<điều kiện>/detection.json: `summary.n_slots`, `summary.eligible_run_ids`,"
+            " `summary.excluded_by_reason`, `summary.replaced_runs`, `summary.K`, `summary.R`"
+        ],
+    )
+    for condition in RCA_CONDITIONS:
+        engine = art.doc(f"rca/{condition}/rca-engine.json")
+        require(set(run_positions(engine)) == set(listed), f"{engine.rel}: tập run khác {RUN_SET}")
+    for condition in DETECTION_CONDITIONS:
+        detection = art.doc(f"rca/{condition}/detection.json")
+        found = set(run_positions(detection))
+        require(found == set(listed), f"{detection.rel}: tập run khác {RUN_SET}")
+        eligible = detection.get("summary", "eligible_run_ids")
+        table.add(
+            [
+                label(condition),
+                cell("int", detection.get("summary", "n_slots")),
+                derived(str(len(eligible.value)), "đếm", eligible.ref),
+                cell("run_lists", detection.get("summary", "excluded_by_reason")),
+                cell("run_lists", detection.get("summary", "replaced_runs")),
+                cell("int", detection.get("summary", "K")),
+                cell("counts", detection.get("summary", "R")),
             ]
         )
     return table
@@ -415,47 +542,77 @@ def manual_cost(art: Artifacts) -> Table:
 
 
 def engine_evidence(art: Artifacts) -> Table:
-    """E4 phía engine: số evidence của `ranking[0]` (`e4-engine.json`), tách run đúng/sai Top-1."""
+    """E4 phía engine: số evidence của `ranking[0]` (`e4-engine.json`), tách theo kết quả Top-1."""
     e4 = art.doc("compare/e4-engine.json")
     engine = art.doc(f"rca/{FULL}/rca-engine.json")
-    hit_of = {run["run_id"]: run.get("end_to_end_top1_hit") for run in engine.value("runs")}
+    positions = run_positions(engine)
     table = Table(
         "e4-engine-evidence",
         "E4: số evidence engine trả sẵn ở hạng 1 (incident matched) theo case, trung vị (min–max)",
-        ["Case", "Run có incident matched", "Engine đúng Top-1", "Engine sai Top-1", "Không đếm"],
+        [
+            "Case",
+            "Run eligible",
+            "Engine đúng Top-1",
+            "Engine sai Top-1",
+            "Không có ranking",
+            "Không có incident matched",
+            "Không eligible",
+        ],
         sources=[
-            "compare/e4-engine.json: `runs[].evidence_top1`, `not_counted`;"
-            f" đúng/sai: rca/{FULL}/rca-engine.json `runs[].end_to_end_top1_hit`"
+            "compare/e4-engine.json: `runs[].evidence_top1`, `.incident_id`, `not_counted`;"
+            f" kết quả: rca/{FULL}/rca-engine.json `runs[].end_to_end_top1_hit`,"
+            " `.ranking_produced`, `.verdict`"
         ],
         notes=[
             "Đếm `ranking[0].evidence`, không dùng `evidence_count` của artifact (bản đăng ký"
             " mục 11). Không báo `T_engine_seconds` (đo lúc máy bận).",
+            "Không có ranking: incident matched nhưng engine trả insufficient_evidence hoặc không"
+            " có output (script E4 ghi 0 evidence); tách riêng, không tính vào đúng/sai.",
         ],
     )
-    not_counted = len(e4.value("not_counted"))
+    refs = (f"{e4.rel}#/runs", f"{engine.rel}#/runs")
     for case in CASES:
-        right, wrong, without = [], [], 0
+        right: list[int] = []
+        wrong: list[int] = []
+        no_ranking: dict[str, int] = {}
+        unmatched = eligible = 0
         for run in e4.value("runs"):
             if run.get("case_id") != case:
                 continue
-            if run.get("evidence_top1") is None:
-                without += 1
-            elif hit_of.get(run["run_id"]):
+            eligible += 1
+            require(run["run_id"] in positions, f"{e4.rel}: run {run['run_id']} thiếu ở engine")
+            outcome = engine.value("runs", positions[run["run_id"]])
+            if not run.get("incident_id"):
+                require("evidence_top1" not in run, f"{e4.rel}: run không matched có evidence")
+                unmatched += 1
+            elif not outcome.get("ranking_produced"):
+                verdict = outcome.get("verdict") or "không có output"
+                no_ranking[verdict] = no_ranking.get(verdict, 0) + 1
+            elif outcome.get("end_to_end_top1_hit"):
                 right.append(run["evidence_top1"])
             else:
                 wrong.append(run["evidence_top1"])
+        not_counted = [
+            item
+            for item in e4.value("not_counted")
+            if art.slot_of(item["run_id"]).get("case") == case
+        ]
+        no_ranking_text = (
+            f"{sum(no_ranking.values())} ("
+            + ", ".join(f"{key} {no_ranking[key]}" for key in sorted(no_ranking))
+            + ")"
+            if no_ranking
+            else "0"
+        )
         table.add(
             [
                 label(case),
-                derived(str(len(right) + len(wrong)), "đếm", f"{e4.rel}#/runs"),
-                derived(f"{len(right)} run: {_spread(right)}", "trung vị", f"{e4.rel}#/runs"),
-                derived(f"{len(wrong)} run: {_spread(wrong)}", "trung vị", f"{e4.rel}#/runs"),
-                derived(
-                    f"{without} không matched; {not_counted} không eligible",
-                    "đếm",
-                    f"{e4.rel}#/runs",
-                    f"{e4.rel}#/not_counted",
-                ),
+                derived(str(eligible), "đếm", *refs),
+                derived(f"{len(right)} run: {_spread(right)}", "trung vị", *refs),
+                derived(f"{len(wrong)} run: {_spread(wrong)}", "trung vị", *refs),
+                derived(no_ranking_text, "đếm", *refs),
+                derived(str(unmatched), "đếm", *refs),
+                derived(str(len(not_counted)), "đếm", f"{e4.rel}#/not_counted"),
             ]
         )
     return table
@@ -511,6 +668,7 @@ TABLES = (
     per_case,
     per_run,
     denominators,
+    run_set,
     manual_cost,
     engine_evidence,
     cost_per_run,

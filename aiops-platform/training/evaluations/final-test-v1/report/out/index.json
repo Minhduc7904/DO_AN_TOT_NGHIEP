@@ -96,7 +96,7 @@
         },
         {
           "row": 0,
-          "column": "Báo động giả/giờ",
+          "column": "Báo động giả/giờ (mọi run)",
           "text": "0,000 [0,000; 0,000]",
           "refs": [
             "e1/fused.json#/bootstrap/statistics/false_alarms_per_hour/point",
@@ -194,7 +194,7 @@
         },
         {
           "row": 1,
-          "column": "Báo động giả/giờ",
+          "column": "Báo động giả/giờ (mọi run)",
           "text": "0,000 [0,000; 0,000]",
           "refs": [
             "e1/static.json#/bootstrap/statistics/false_alarms_per_hour/point",
@@ -292,7 +292,7 @@
         },
         {
           "row": 2,
-          "column": "Báo động giả/giờ",
+          "column": "Báo động giả/giờ (mọi run)",
           "text": "0,000 [0,000; 0,000]",
           "refs": [
             "e1/robust_z.json#/bootstrap/statistics/false_alarms_per_hour/point",
@@ -390,7 +390,7 @@
         },
         {
           "row": 3,
-          "column": "Báo động giả/giờ",
+          "column": "Báo động giả/giờ (mọi run)",
           "text": "0,157 [0,000; 0,315]",
           "refs": [
             "e1/iforest.json#/bootstrap/statistics/false_alarms_per_hour/point",
@@ -403,7 +403,7 @@
       ]
     },
     "e1-healthy": {
-      "title": "E1: báo động giả trên 6 run khỏe test và đoạn cao điểm 600 s",
+      "title": "E1: báo động giả trên 6 run khỏe test và đoạn cao điểm healthy-spike",
       "file": "tables/e1-healthy.md",
       "sources": [
         "e1/<detector>.json: `summary.healthy`, `summary.healthy.by_profile`, `summary.peak`, `bootstrap.statistics.fp_per_healthy_hour`, `bootstrap.statistics.healthy_run_fpr`"
@@ -3287,50 +3287,6 @@
         {
           "row": 0,
           "column": "fused",
-          "text": "✓ 81,6",
-          "refs": [
-            "e1/fused.json#/runs/12/detected",
-            "e1/fused.json#/runs/12/detection_delay_seconds"
-          ],
-          "fmt": null,
-          "derived": "ghép"
-        },
-        {
-          "row": 0,
-          "column": "static",
-          "text": "✓ 81,6",
-          "refs": [
-            "e1/static.json#/runs/12/detected",
-            "e1/static.json#/runs/12/detection_delay_seconds"
-          ],
-          "fmt": null,
-          "derived": "ghép"
-        },
-        {
-          "row": 0,
-          "column": "robust_z",
-          "text": "✓ 81,6",
-          "refs": [
-            "e1/robust_z.json#/runs/12/detected",
-            "e1/robust_z.json#/runs/12/detection_delay_seconds"
-          ],
-          "fmt": null,
-          "derived": "ghép"
-        },
-        {
-          "row": 0,
-          "column": "iforest",
-          "text": "✓ 81,6",
-          "refs": [
-            "e1/iforest.json#/runs/12/detected",
-            "e1/iforest.json#/runs/12/detection_delay_seconds"
-          ],
-          "fmt": null,
-          "derived": "ghép"
-        },
-        {
-          "row": 1,
-          "column": "fused",
           "text": "✓ 66,2",
           "refs": [
             "e1/fused.json#/runs/0/detected",
@@ -3340,7 +3296,7 @@
           "derived": "ghép"
         },
         {
-          "row": 1,
+          "row": 0,
           "column": "static",
           "text": "✓ 81,2",
           "refs": [
@@ -3351,7 +3307,7 @@
           "derived": "ghép"
         },
         {
-          "row": 1,
+          "row": 0,
           "column": "robust_z",
           "text": "✓ 66,2",
           "refs": [
@@ -3362,7 +3318,7 @@
           "derived": "ghép"
         },
         {
-          "row": 1,
+          "row": 0,
           "column": "iforest",
           "text": "✓ 66,2",
           "refs": [
@@ -3373,7 +3329,7 @@
           "derived": "ghép"
         },
         {
-          "row": 2,
+          "row": 1,
           "column": "fused",
           "text": "✓ 79,2",
           "refs": [
@@ -3384,7 +3340,7 @@
           "derived": "ghép"
         },
         {
-          "row": 2,
+          "row": 1,
           "column": "static",
           "text": "✓ 79,2",
           "refs": [
@@ -3395,7 +3351,7 @@
           "derived": "ghép"
         },
         {
-          "row": 2,
+          "row": 1,
           "column": "robust_z",
           "text": "✓ 79,2",
           "refs": [
@@ -3406,7 +3362,7 @@
           "derived": "ghép"
         },
         {
-          "row": 2,
+          "row": 1,
           "column": "iforest",
           "text": "✓ 79,2",
           "refs": [
@@ -3417,7 +3373,7 @@
           "derived": "ghép"
         },
         {
-          "row": 3,
+          "row": 2,
           "column": "fused",
           "text": "✓ 75,1",
           "refs": [
@@ -3428,7 +3384,7 @@
           "derived": "ghép"
         },
         {
-          "row": 3,
+          "row": 2,
           "column": "static",
           "text": "✓ 75,1",
           "refs": [
@@ -3439,7 +3395,7 @@
           "derived": "ghép"
         },
         {
-          "row": 3,
+          "row": 2,
           "column": "robust_z",
           "text": "✓ 75,1",
           "refs": [
@@ -3450,7 +3406,7 @@
           "derived": "ghép"
         },
         {
-          "row": 3,
+          "row": 2,
           "column": "iforest",
           "text": "✓ 75,1",
           "refs": [
@@ -3461,51 +3417,51 @@
           "derived": "ghép"
         },
         {
-          "row": 4,
+          "row": 3,
           "column": "fused",
-          "text": "✓ 454,5",
+          "text": "✓ 81,6",
           "refs": [
-            "e1/fused.json#/runs/13/detected",
-            "e1/fused.json#/runs/13/detection_delay_seconds"
+            "e1/fused.json#/runs/12/detected",
+            "e1/fused.json#/runs/12/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
-          "row": 4,
+          "row": 3,
           "column": "static",
-          "text": "✓ 454,5",
+          "text": "✓ 81,6",
           "refs": [
-            "e1/static.json#/runs/13/detected",
-            "e1/static.json#/runs/13/detection_delay_seconds"
+            "e1/static.json#/runs/12/detected",
+            "e1/static.json#/runs/12/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
-          "row": 4,
+          "row": 3,
           "column": "robust_z",
-          "text": "✓ 454,5",
+          "text": "✓ 81,6",
           "refs": [
-            "e1/robust_z.json#/runs/13/detected",
-            "e1/robust_z.json#/runs/13/detection_delay_seconds"
+            "e1/robust_z.json#/runs/12/detected",
+            "e1/robust_z.json#/runs/12/detection_delay_seconds"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 3,
+          "column": "iforest",
+          "text": "✓ 81,6",
+          "refs": [
+            "e1/iforest.json#/runs/12/detected",
+            "e1/iforest.json#/runs/12/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
           "row": 4,
-          "column": "iforest",
-          "text": "✓ 454,5",
-          "refs": [
-            "e1/iforest.json#/runs/13/detected",
-            "e1/iforest.json#/runs/13/detection_delay_seconds"
-          ],
-          "fmt": null,
-          "derived": "ghép"
-        },
-        {
-          "row": 5,
           "column": "fused",
           "text": "✓ 149,1",
           "refs": [
@@ -3516,7 +3472,7 @@
           "derived": "ghép"
         },
         {
-          "row": 5,
+          "row": 4,
           "column": "static",
           "text": "✓ 149,1",
           "refs": [
@@ -3527,7 +3483,7 @@
           "derived": "ghép"
         },
         {
-          "row": 5,
+          "row": 4,
           "column": "robust_z",
           "text": "✓ 149,1",
           "refs": [
@@ -3538,7 +3494,7 @@
           "derived": "ghép"
         },
         {
-          "row": 5,
+          "row": 4,
           "column": "iforest",
           "text": "✓ 149,1",
           "refs": [
@@ -3549,7 +3505,7 @@
           "derived": "ghép"
         },
         {
-          "row": 6,
+          "row": 5,
           "column": "fused",
           "text": "✓ 264,9",
           "refs": [
@@ -3560,7 +3516,7 @@
           "derived": "ghép"
         },
         {
-          "row": 6,
+          "row": 5,
           "column": "static",
           "text": "✓ 264,9",
           "refs": [
@@ -3571,7 +3527,7 @@
           "derived": "ghép"
         },
         {
-          "row": 6,
+          "row": 5,
           "column": "robust_z",
           "text": "✓ 264,9",
           "refs": [
@@ -3582,7 +3538,7 @@
           "derived": "ghép"
         },
         {
-          "row": 6,
+          "row": 5,
           "column": "iforest",
           "text": "✓ 264,9",
           "refs": [
@@ -3593,7 +3549,7 @@
           "derived": "ghép"
         },
         {
-          "row": 7,
+          "row": 6,
           "column": "fused",
           "text": "✓ 434,4",
           "refs": [
@@ -3604,7 +3560,7 @@
           "derived": "ghép"
         },
         {
-          "row": 7,
+          "row": 6,
           "column": "static",
           "text": "✓ 434,4",
           "refs": [
@@ -3615,7 +3571,7 @@
           "derived": "ghép"
         },
         {
-          "row": 7,
+          "row": 6,
           "column": "robust_z",
           "text": "✓ 434,4",
           "refs": [
@@ -3626,7 +3582,7 @@
           "derived": "ghép"
         },
         {
-          "row": 7,
+          "row": 6,
           "column": "iforest",
           "text": "✓ 404,4",
           "refs": [
@@ -3637,51 +3593,51 @@
           "derived": "ghép"
         },
         {
-          "row": 8,
+          "row": 7,
           "column": "fused",
-          "text": "✓ 82,1",
+          "text": "✓ 454,5",
           "refs": [
-            "e1/fused.json#/runs/14/detected",
-            "e1/fused.json#/runs/14/detection_delay_seconds"
+            "e1/fused.json#/runs/13/detected",
+            "e1/fused.json#/runs/13/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
-          "row": 8,
+          "row": 7,
           "column": "static",
-          "text": "✓ 97,1",
+          "text": "✓ 454,5",
           "refs": [
-            "e1/static.json#/runs/14/detected",
-            "e1/static.json#/runs/14/detection_delay_seconds"
+            "e1/static.json#/runs/13/detected",
+            "e1/static.json#/runs/13/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
-          "row": 8,
+          "row": 7,
           "column": "robust_z",
-          "text": "✓ 82,1",
+          "text": "✓ 454,5",
           "refs": [
-            "e1/robust_z.json#/runs/14/detected",
-            "e1/robust_z.json#/runs/14/detection_delay_seconds"
+            "e1/robust_z.json#/runs/13/detected",
+            "e1/robust_z.json#/runs/13/detection_delay_seconds"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 7,
+          "column": "iforest",
+          "text": "✓ 454,5",
+          "refs": [
+            "e1/iforest.json#/runs/13/detected",
+            "e1/iforest.json#/runs/13/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
           "row": 8,
-          "column": "iforest",
-          "text": "✓ 97,1",
-          "refs": [
-            "e1/iforest.json#/runs/14/detected",
-            "e1/iforest.json#/runs/14/detection_delay_seconds"
-          ],
-          "fmt": null,
-          "derived": "ghép"
-        },
-        {
-          "row": 9,
           "column": "fused",
           "text": "✓ 88,9",
           "refs": [
@@ -3692,7 +3648,7 @@
           "derived": "ghép"
         },
         {
-          "row": 9,
+          "row": 8,
           "column": "static",
           "text": "✓ 208,9",
           "refs": [
@@ -3703,7 +3659,7 @@
           "derived": "ghép"
         },
         {
-          "row": 9,
+          "row": 8,
           "column": "robust_z",
           "text": "✓ 88,9",
           "refs": [
@@ -3714,7 +3670,7 @@
           "derived": "ghép"
         },
         {
-          "row": 9,
+          "row": 8,
           "column": "iforest",
           "text": "✓ 88,9",
           "refs": [
@@ -3725,7 +3681,7 @@
           "derived": "ghép"
         },
         {
-          "row": 10,
+          "row": 9,
           "column": "fused",
           "text": "✓ 148,6",
           "refs": [
@@ -3736,7 +3692,7 @@
           "derived": "ghép"
         },
         {
-          "row": 10,
+          "row": 9,
           "column": "static",
           "text": "✓ 148,6",
           "refs": [
@@ -3747,7 +3703,7 @@
           "derived": "ghép"
         },
         {
-          "row": 10,
+          "row": 9,
           "column": "robust_z",
           "text": "✓ 148,6",
           "refs": [
@@ -3758,7 +3714,7 @@
           "derived": "ghép"
         },
         {
-          "row": 10,
+          "row": 9,
           "column": "iforest",
           "text": "✓ 148,6",
           "refs": [
@@ -3769,7 +3725,7 @@
           "derived": "ghép"
         },
         {
-          "row": 11,
+          "row": 10,
           "column": "fused",
           "text": "✓ 158,6",
           "refs": [
@@ -3780,7 +3736,7 @@
           "derived": "ghép"
         },
         {
-          "row": 11,
+          "row": 10,
           "column": "static",
           "text": "✓ 188,6",
           "refs": [
@@ -3791,7 +3747,7 @@
           "derived": "ghép"
         },
         {
-          "row": 11,
+          "row": 10,
           "column": "robust_z",
           "text": "✓ 158,6",
           "refs": [
@@ -3802,7 +3758,7 @@
           "derived": "ghép"
         },
         {
-          "row": 11,
+          "row": 10,
           "column": "iforest",
           "text": "✓ 158,6",
           "refs": [
@@ -3813,51 +3769,51 @@
           "derived": "ghép"
         },
         {
-          "row": 12,
+          "row": 11,
           "column": "fused",
-          "text": "✓ 62,4",
+          "text": "✓ 82,1",
           "refs": [
-            "e1/fused.json#/runs/15/detected",
-            "e1/fused.json#/runs/15/detection_delay_seconds"
+            "e1/fused.json#/runs/14/detected",
+            "e1/fused.json#/runs/14/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
-          "row": 12,
+          "row": 11,
           "column": "static",
-          "text": "✓ 77,4",
+          "text": "✓ 97,1",
           "refs": [
-            "e1/static.json#/runs/15/detected",
-            "e1/static.json#/runs/15/detection_delay_seconds"
+            "e1/static.json#/runs/14/detected",
+            "e1/static.json#/runs/14/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
-          "row": 12,
+          "row": 11,
           "column": "robust_z",
-          "text": "✓ 62,4",
+          "text": "✓ 82,1",
           "refs": [
-            "e1/robust_z.json#/runs/15/detected",
-            "e1/robust_z.json#/runs/15/detection_delay_seconds"
+            "e1/robust_z.json#/runs/14/detected",
+            "e1/robust_z.json#/runs/14/detection_delay_seconds"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 11,
+          "column": "iforest",
+          "text": "✓ 97,1",
+          "refs": [
+            "e1/iforest.json#/runs/14/detected",
+            "e1/iforest.json#/runs/14/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
         },
         {
           "row": 12,
-          "column": "iforest",
-          "text": "✓ 77,4",
-          "refs": [
-            "e1/iforest.json#/runs/15/detected",
-            "e1/iforest.json#/runs/15/detection_delay_seconds"
-          ],
-          "fmt": null,
-          "derived": "ghép"
-        },
-        {
-          "row": 13,
           "column": "fused",
           "text": "✓ 67,4",
           "refs": [
@@ -3868,7 +3824,7 @@
           "derived": "ghép"
         },
         {
-          "row": 13,
+          "row": 12,
           "column": "static",
           "text": "✓ 82,4",
           "refs": [
@@ -3879,7 +3835,7 @@
           "derived": "ghép"
         },
         {
-          "row": 13,
+          "row": 12,
           "column": "robust_z",
           "text": "✓ 67,4",
           "refs": [
@@ -3890,7 +3846,7 @@
           "derived": "ghép"
         },
         {
-          "row": 13,
+          "row": 12,
           "column": "iforest",
           "text": "✓ 82,4",
           "refs": [
@@ -3901,7 +3857,7 @@
           "derived": "ghép"
         },
         {
-          "row": 14,
+          "row": 13,
           "column": "fused",
           "text": "✓ 64,6",
           "refs": [
@@ -3912,7 +3868,7 @@
           "derived": "ghép"
         },
         {
-          "row": 14,
+          "row": 13,
           "column": "static",
           "text": "✓ 79,6",
           "refs": [
@@ -3923,7 +3879,7 @@
           "derived": "ghép"
         },
         {
-          "row": 14,
+          "row": 13,
           "column": "robust_z",
           "text": "✓ 64,6",
           "refs": [
@@ -3934,7 +3890,7 @@
           "derived": "ghép"
         },
         {
-          "row": 14,
+          "row": 13,
           "column": "iforest",
           "text": "✓ 79,6",
           "refs": [
@@ -3945,7 +3901,7 @@
           "derived": "ghép"
         },
         {
-          "row": 15,
+          "row": 14,
           "column": "fused",
           "text": "✓ 67,5",
           "refs": [
@@ -3956,7 +3912,7 @@
           "derived": "ghép"
         },
         {
-          "row": 15,
+          "row": 14,
           "column": "static",
           "text": "✓ 67,5",
           "refs": [
@@ -3967,7 +3923,7 @@
           "derived": "ghép"
         },
         {
-          "row": 15,
+          "row": 14,
           "column": "robust_z",
           "text": "✓ 67,5",
           "refs": [
@@ -3978,12 +3934,56 @@
           "derived": "ghép"
         },
         {
-          "row": 15,
+          "row": 14,
           "column": "iforest",
           "text": "✓ 82,5",
           "refs": [
             "e1/iforest.json#/runs/11/detected",
             "e1/iforest.json#/runs/11/detection_delay_seconds"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 15,
+          "column": "fused",
+          "text": "✓ 62,4",
+          "refs": [
+            "e1/fused.json#/runs/15/detected",
+            "e1/fused.json#/runs/15/detection_delay_seconds"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 15,
+          "column": "static",
+          "text": "✓ 77,4",
+          "refs": [
+            "e1/static.json#/runs/15/detected",
+            "e1/static.json#/runs/15/detection_delay_seconds"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 15,
+          "column": "robust_z",
+          "text": "✓ 62,4",
+          "refs": [
+            "e1/robust_z.json#/runs/15/detected",
+            "e1/robust_z.json#/runs/15/detection_delay_seconds"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 15,
+          "column": "iforest",
+          "text": "✓ 77,4",
+          "refs": [
+            "e1/iforest.json#/runs/15/detected",
+            "e1/iforest.json#/runs/15/detection_delay_seconds"
           ],
           "fmt": null,
           "derived": "ghép"
@@ -4234,7 +4234,7 @@
       "title": "E1: mẫu số (protocol mục 20.6)",
       "file": "tables/e1-denominators.md",
       "sources": [
-        "e1/<detector>.json: `summary.n_slots`, `summary.eligible_run_ids`, `summary.excluded_count`, `runs[].exclusion_reasons`, `summary.included_by_quality`, `summary.replaced_runs`, `summary.K`, `summary.R`, `detector_config_version`, `incident_config_version`"
+        "e1/<detector>.json: `summary.n_slots`, `summary.eligible_run_ids`, `summary.excluded_count`, `summary.excluded_by_reason`, `summary.included_by_quality`, `summary.replaced_runs`, `summary.K`, `summary.R`, `detector_config_version`, `incident_config_version`"
       ],
       "cells": [
         {
@@ -4272,10 +4272,10 @@
           "column": "Loại theo lý do",
           "text": "không",
           "refs": [
-            "e1/fused.json#/runs"
+            "e1/fused.json#/summary/excluded_by_reason"
           ],
-          "fmt": null,
-          "derived": "đếm"
+          "fmt": "run_lists",
+          "derived": null
         },
         {
           "row": 0,
@@ -4290,12 +4290,12 @@
         {
           "row": 0,
           "column": "Run bị thay",
-          "text": "test-c2-normal-mixed-r4: test-c2-normal-mixed-s3003-20261203t031910z",
+          "text": "test-c2-normal-mixed-r4 (1): test-c2-normal-mixed-s3003-20261203t031910z",
           "refs": [
             "e1/fused.json#/summary/replaced_runs"
           ],
-          "fmt": null,
-          "derived": "ghép"
+          "fmt": "run_lists",
+          "derived": null
         },
         {
           "row": 0,
@@ -4363,10 +4363,10 @@
           "column": "Loại theo lý do",
           "text": "không",
           "refs": [
-            "e1/static.json#/runs"
+            "e1/static.json#/summary/excluded_by_reason"
           ],
-          "fmt": null,
-          "derived": "đếm"
+          "fmt": "run_lists",
+          "derived": null
         },
         {
           "row": 1,
@@ -4381,12 +4381,12 @@
         {
           "row": 1,
           "column": "Run bị thay",
-          "text": "test-c2-normal-mixed-r4: test-c2-normal-mixed-s3003-20261203t031910z",
+          "text": "test-c2-normal-mixed-r4 (1): test-c2-normal-mixed-s3003-20261203t031910z",
           "refs": [
             "e1/static.json#/summary/replaced_runs"
           ],
-          "fmt": null,
-          "derived": "ghép"
+          "fmt": "run_lists",
+          "derived": null
         },
         {
           "row": 1,
@@ -4454,10 +4454,10 @@
           "column": "Loại theo lý do",
           "text": "không",
           "refs": [
-            "e1/robust_z.json#/runs"
+            "e1/robust_z.json#/summary/excluded_by_reason"
           ],
-          "fmt": null,
-          "derived": "đếm"
+          "fmt": "run_lists",
+          "derived": null
         },
         {
           "row": 2,
@@ -4472,12 +4472,12 @@
         {
           "row": 2,
           "column": "Run bị thay",
-          "text": "test-c2-normal-mixed-r4: test-c2-normal-mixed-s3003-20261203t031910z",
+          "text": "test-c2-normal-mixed-r4 (1): test-c2-normal-mixed-s3003-20261203t031910z",
           "refs": [
             "e1/robust_z.json#/summary/replaced_runs"
           ],
-          "fmt": null,
-          "derived": "ghép"
+          "fmt": "run_lists",
+          "derived": null
         },
         {
           "row": 2,
@@ -4545,10 +4545,10 @@
           "column": "Loại theo lý do",
           "text": "không",
           "refs": [
-            "e1/iforest.json#/runs"
+            "e1/iforest.json#/summary/excluded_by_reason"
           ],
-          "fmt": null,
-          "derived": "đếm"
+          "fmt": "run_lists",
+          "derived": null
         },
         {
           "row": 3,
@@ -4563,12 +4563,12 @@
         {
           "row": 3,
           "column": "Run bị thay",
-          "text": "test-c2-normal-mixed-r4: test-c2-normal-mixed-s3003-20261203t031910z",
+          "text": "test-c2-normal-mixed-r4 (1): test-c2-normal-mixed-s3003-20261203t031910z",
           "refs": [
             "e1/iforest.json#/summary/replaced_runs"
           ],
-          "fmt": null,
-          "derived": "ghép"
+          "fmt": "run_lists",
+          "derived": null
         },
         {
           "row": 3,
@@ -4604,7 +4604,7 @@
       ]
     },
     "realism-per-run": {
-      "title": "Độ thực traffic học viên của 22 run test: v1 (ngưỡng ADR-007) và v2 (thứ hạng so với 1.000 nhóm ngày tham chiếu)",
+      "title": "Độ thực traffic học viên của 22 run test: v1 (ngưỡng ADR-007) và v2 (thứ hạng so với nhóm ngày tham chiếu)",
       "file": "tables/realism-per-run.md",
       "sources": [
         "sanity/realism/<run>.json: `sources.<id>.checks`, `.passed`, `.sessions`, `.v2.score`, `.v2.tau`, `.v2.passed`"
@@ -6152,6 +6152,1555 @@
         }
       ]
     },
+    "realism-measures": {
+      "title": "Độ thực v1: số đo từng run so với hold-out, cạnh ngưỡng ADR-007",
+      "file": "tables/realism-measures.md",
+      "sources": [
+        "sanity/realism/<run>.json: `sources.<id>.rows.<phép đo>`; ngưỡng: `thresholds` (sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/thresholds)"
+      ],
+      "cells": [
+        {
+          "row": 0,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,022",
+          "refs": [
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,346",
+          "refs": [
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "−0,667",
+          "refs": [
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,351",
+          "refs": [
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−1,000",
+          "refs": [
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,086",
+          "refs": [
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,143",
+          "refs": [
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,006",
+          "refs": [
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,055",
+          "refs": [
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,039",
+          "refs": [
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,215",
+          "refs": [
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,086",
+          "refs": [
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,143",
+          "refs": [
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,006",
+          "refs": [
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,055",
+          "refs": [
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,039",
+          "refs": [
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,215",
+          "refs": [
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,143",
+          "refs": [
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,009",
+          "refs": [
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,060",
+          "refs": [
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,047",
+          "refs": [
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,200",
+          "refs": [
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,088",
+          "refs": [
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,143",
+          "refs": [
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,006",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,056",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,040",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,215",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,089",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,143",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,006",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,055",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,039",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,215",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,086",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,143",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,006",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,055",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,039",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,215",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,088",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,143",
+          "refs": [
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,082",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 8,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 8,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 8,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 8,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 8,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 8,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 8,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 9,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 9,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 9,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 9,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 9,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 9,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,080",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 9,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 10,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 10,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 10,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 10,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 10,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 10,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,079",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 10,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 11,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 11,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 11,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 11,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 11,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 11,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,079",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 11,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 12,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 12,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 12,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 12,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 12,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 12,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 12,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 13,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 13,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 13,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 13,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 13,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 13,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 13,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 14,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 14,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 14,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 14,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 14,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 14,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 14,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 15,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 15,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 15,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 15,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 15,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 15,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 15,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 16,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 16,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,108",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 16,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 16,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,100",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 16,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 16,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,078",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 16,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 17,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 17,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,108",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 17,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 17,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,100",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 17,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 17,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,080",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 17,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 18,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 18,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,107",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 18,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 18,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,099",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 18,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 18,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,082",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 18,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 19,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,087",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 19,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 19,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 19,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,084",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 19,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,338",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 19,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,080",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 19,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 20,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,089",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 20,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,099",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 20,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 20,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,124",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 20,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "−0,523",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 20,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,060",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 20,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 21,
+          "column": "action_mix_jsd (|x| < 0,05)",
+          "text": "0,002",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/action_mix_jsd"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 21,
+          "column": "actions_per_session_ks_d (|x| < 0,10)",
+          "text": "0,068",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/actions_per_session_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 21,
+          "column": "actions_per_session_median_rel (|x| < 0,10)",
+          "text": "0,000",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/actions_per_session_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 21,
+          "column": "duration_ks_d (|x| < 0,10)",
+          "text": "0,053",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/duration_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 21,
+          "column": "duration_median_rel (|x| < 0,10)",
+          "text": "0,208",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/duration_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 21,
+          "column": "think_ks_d (|x| < 0,10)",
+          "text": "0,081",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/think_ks_d"
+          ],
+          "fmt": "num3",
+          "derived": null
+        },
+        {
+          "row": 21,
+          "column": "think_median_rel (|x| < 0,10)",
+          "text": "0,143",
+          "refs": [
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/think_median_rel"
+          ],
+          "fmt": "num3",
+          "derived": null
+        }
+      ]
+    },
     "realism-summary": {
       "title": "Độ thực theo profile: số run đạt v1, v2",
       "file": "tables/realism-summary.md",
@@ -6460,10 +8009,21 @@
         },
         {
           "row": 0,
-          "column": "Owner-level Top-1 (phụ)",
+          "column": "Owner-level Top-1 (conditional, phụ)",
           "text": "16/16",
           "refs": [
             "rca/rq4-full/rca-engine.json#/summary/owner_level/top1_hits",
+            "rca/rq4-full/rca-engine.json#/summary/owner_level/n"
+          ],
+          "fmt": "hits",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "Owner-level Top-3 (conditional, phụ)",
+          "text": "16/16",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/summary/owner_level/top3_hits",
             "rca/rq4-full/rca-engine.json#/summary/owner_level/n"
           ],
           "fmt": "hits",
@@ -6548,10 +8108,21 @@
         },
         {
           "row": 1,
-          "column": "Owner-level Top-1 (phụ)",
+          "column": "Owner-level Top-1 (conditional, phụ)",
           "text": "16/16",
           "refs": [
             "rca/rq4-full/static-threshold.json#/summary/owner_level/top1_hits",
+            "rca/rq4-full/static-threshold.json#/summary/owner_level/n"
+          ],
+          "fmt": "hits",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "Owner-level Top-3 (conditional, phụ)",
+          "text": "16/16",
+          "refs": [
+            "rca/rq4-full/static-threshold.json#/summary/owner_level/top3_hits",
             "rca/rq4-full/static-threshold.json#/summary/owner_level/n"
           ],
           "fmt": "hits",
@@ -6636,10 +8207,21 @@
         },
         {
           "row": 2,
-          "column": "Owner-level Top-1 (phụ)",
+          "column": "Owner-level Top-1 (conditional, phụ)",
           "text": "16/16",
           "refs": [
             "rca/rq4-full/max-anomaly.json#/summary/owner_level/top1_hits",
+            "rca/rq4-full/max-anomaly.json#/summary/owner_level/n"
+          ],
+          "fmt": "hits",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "Owner-level Top-3 (conditional, phụ)",
+          "text": "16/16",
+          "refs": [
+            "rca/rq4-full/max-anomaly.json#/summary/owner_level/top3_hits",
             "rca/rq4-full/max-anomaly.json#/summary/owner_level/n"
           ],
           "fmt": "hits",
@@ -6724,10 +8306,21 @@
         },
         {
           "row": 3,
-          "column": "Owner-level Top-1 (phụ)",
+          "column": "Owner-level Top-1 (conditional, phụ)",
           "text": "9/16",
           "refs": [
             "rca/rq4-full/simplerca.json#/summary/owner_level/top1_hits",
+            "rca/rq4-full/simplerca.json#/summary/owner_level/n"
+          ],
+          "fmt": "hits",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "Owner-level Top-3 (conditional, phụ)",
+          "text": "14/16",
+          "refs": [
+            "rca/rq4-full/simplerca.json#/summary/owner_level/top3_hits",
             "rca/rq4-full/simplerca.json#/summary/owner_level/n"
           ],
           "fmt": "hits",
@@ -6812,10 +8405,21 @@
         },
         {
           "row": 4,
-          "column": "Owner-level Top-1 (phụ)",
+          "column": "Owner-level Top-1 (conditional, phụ)",
           "text": "10/16",
           "refs": [
             "rca/rq4-full/baro.json#/summary/owner_level/top1_hits",
+            "rca/rq4-full/baro.json#/summary/owner_level/n"
+          ],
+          "fmt": "hits",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "Owner-level Top-3 (conditional, phụ)",
+          "text": "12/16",
+          "refs": [
+            "rca/rq4-full/baro.json#/summary/owner_level/top3_hits",
             "rca/rq4-full/baro.json#/summary/owner_level/n"
           ],
           "fmt": "hits",
@@ -6900,10 +8504,21 @@
         },
         {
           "row": 5,
-          "column": "Owner-level Top-1 (phụ)",
+          "column": "Owner-level Top-1 (conditional, phụ)",
           "text": "16/16",
           "refs": [
             "rca/rq4-full/base-manual-auto.json#/summary/owner_level/top1_hits",
+            "rca/rq4-full/base-manual-auto.json#/summary/owner_level/n"
+          ],
+          "fmt": "hits",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "Owner-level Top-3 (conditional, phụ)",
+          "text": "16/16",
+          "refs": [
+            "rca/rq4-full/base-manual-auto.json#/summary/owner_level/top3_hits",
             "rca/rq4-full/base-manual-auto.json#/summary/owner_level/n"
           ],
           "fmt": "hits",
@@ -6988,10 +8603,21 @@
         },
         {
           "row": 6,
-          "column": "Owner-level Top-1 (phụ)",
+          "column": "Owner-level Top-1 (conditional, phụ)",
           "text": "16/16",
           "refs": [
             "rca/rq4-full/earliest-anomaly.json#/summary/owner_level/top1_hits",
+            "rca/rq4-full/earliest-anomaly.json#/summary/owner_level/n"
+          ],
+          "fmt": "hits",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "Owner-level Top-3 (conditional, phụ)",
+          "text": "16/16",
+          "refs": [
+            "rca/rq4-full/earliest-anomaly.json#/summary/owner_level/top3_hits",
             "rca/rq4-full/earliest-anomaly.json#/summary/owner_level/n"
           ],
           "fmt": "hits",
@@ -7076,10 +8702,21 @@
         },
         {
           "row": 7,
-          "column": "Owner-level Top-1 (phụ)",
+          "column": "Owner-level Top-1 (conditional, phụ)",
           "text": "16/16",
           "refs": [
             "rca/rq4-full/graph-aware-simple.json#/summary/owner_level/top1_hits",
+            "rca/rq4-full/graph-aware-simple.json#/summary/owner_level/n"
+          ],
+          "fmt": "hits",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "Owner-level Top-3 (conditional, phụ)",
+          "text": "16/16",
+          "refs": [
+            "rca/rq4-full/graph-aware-simple.json#/summary/owner_level/top3_hits",
             "rca/rq4-full/graph-aware-simple.json#/summary/owner_level/n"
           ],
           "fmt": "hits",
@@ -8160,7 +9797,7 @@
       "title": "E2 theo case: Top-1 đúng / n và MRR end-to-end (rq4-full)",
       "file": "tables/e2-per-case.md",
       "sources": [
-        "rca/rq4-full/<phương pháp>.json: `summary.per_case.<case>.end_to_end`"
+        "rca/rq4-full/<phương pháp>.json: `summary.per_case.<case>.end_to_end`; mốc: `references.<mốc>.per_case.<case>.end_to_end` của `rca-engine.json`"
       ],
       "cells": [
         {
@@ -8543,6 +10180,102 @@
             "rca/rq4-full/graph-aware-simple.json#/summary/per_case/C6/end_to_end/top1_hits",
             "rca/rq4-full/graph-aware-simple.json#/summary/per_case/C6/end_to_end/n",
             "rca/rq4-full/graph-aware-simple.json#/summary/per_case/C6/end_to_end/mrr"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 8,
+          "column": "C2: Top-1 / MRR",
+          "text": "0/4; 0,252",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C2/end_to_end/top1_hits",
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C2/end_to_end/n",
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C2/end_to_end/mrr"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 8,
+          "column": "C3: Top-1 / MRR",
+          "text": "0/4; 0,123",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C3/end_to_end/top1_hits",
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C3/end_to_end/n",
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C3/end_to_end/mrr"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 8,
+          "column": "C4: Top-1 / MRR",
+          "text": "0/4; 0,306",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C4/end_to_end/top1_hits",
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C4/end_to_end/n",
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C4/end_to_end/mrr"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 8,
+          "column": "C6: Top-1 / MRR",
+          "text": "0/4; 0,230",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C6/end_to_end/top1_hits",
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C6/end_to_end/n",
+            "rca/rq4-full/rca-engine.json#/references/random_ranking_reference/per_case/C6/end_to_end/mrr"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 9,
+          "column": "C2: Top-1 / MRR",
+          "text": "0/4; 0,500",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C2/end_to_end/top1_hits",
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C2/end_to_end/n",
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C2/end_to_end/mrr"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 9,
+          "column": "C3: Top-1 / MRR",
+          "text": "0/4; 0,111",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C3/end_to_end/top1_hits",
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C3/end_to_end/n",
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C3/end_to_end/mrr"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 9,
+          "column": "C4: Top-1 / MRR",
+          "text": "0/4; 0,333",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C4/end_to_end/top1_hits",
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C4/end_to_end/n",
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C4/end_to_end/mrr"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        },
+        {
+          "row": 9,
+          "column": "C6: Top-1 / MRR",
+          "text": "4/4; 1,000",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C6/end_to_end/top1_hits",
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C6/end_to_end/n",
+            "rca/rq4-full/rca-engine.json#/references/constant_ranking_reference/per_case/C6/end_to_end/mrr"
           ],
           "fmt": null,
           "derived": "ghép"
@@ -9970,7 +11703,7 @@
       "title": "RCA: mẫu số và độ phủ (rq4-full)",
       "file": "tables/rca-denominators.md",
       "sources": [
-        "rca/rq4-full/<phương pháp>.json: `summary.n_runs`, `summary.n_fault_runs`, `summary.excluded_count`, `summary.coverage`, `model.version`"
+        "rca/rq4-full/<phương pháp>.json: `summary.n_runs`, `summary.n_fault_runs`, `summary.excluded_count`, `summary.excluded_by_reason`, `summary.coverage`, `summary.diagnostic_only_by_reason`, `model.config_ref`, `evaluation_config_version`, `candidate_set_version`"
       ],
       "cells": [
         {
@@ -10005,6 +11738,16 @@
         },
         {
           "row": 0,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 0,
           "column": "Eligible",
           "text": "16",
           "refs": [
@@ -10035,6 +11778,16 @@
         },
         {
           "row": 0,
+          "column": "insufficient_evidence",
+          "text": "0",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/summary/coverage/insufficient_evidence_runs"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 0,
           "column": "Thiếu output",
           "text": "0",
           "refs": [
@@ -10055,13 +11808,25 @@
         },
         {
           "row": 0,
-          "column": "Version",
-          "text": "1",
+          "column": "Diagnostic theo lý do",
+          "text": "không",
           "refs": [
-            "rca/rq4-full/rca-engine.json#/model/version"
+            "rca/rq4-full/rca-engine.json#/summary/diagnostic_only_by_reason"
           ],
-          "fmt": "text",
+          "fmt": "run_lists",
           "derived": null
+        },
+        {
+          "row": 0,
+          "column": "Version",
+          "text": "rca-engine-dev.v1#rca-engine:511102e3c526; rca-evaluation.v1; service-candidates.v1",
+          "refs": [
+            "rca/rq4-full/rca-engine.json#/model/config_ref",
+            "rca/rq4-full/rca-engine.json#/evaluation_config_version",
+            "rca/rq4-full/rca-engine.json#/candidate_set_version"
+          ],
+          "fmt": null,
+          "derived": "ghép"
         },
         {
           "row": 1,
@@ -10091,6 +11856,16 @@
             "rca/rq4-full/static-threshold.json#/summary/excluded_count"
           ],
           "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/static-threshold.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
           "derived": null
         },
         {
@@ -10125,6 +11900,16 @@
         },
         {
           "row": 1,
+          "column": "insufficient_evidence",
+          "text": "0",
+          "refs": [
+            "rca/rq4-full/static-threshold.json#/summary/coverage/insufficient_evidence_runs"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 1,
           "column": "Thiếu output",
           "text": "0",
           "refs": [
@@ -10145,13 +11930,25 @@
         },
         {
           "row": 1,
-          "column": "Version",
-          "text": "1",
+          "column": "Diagnostic theo lý do",
+          "text": "không",
           "refs": [
-            "rca/rq4-full/static-threshold.json#/model/version"
+            "rca/rq4-full/static-threshold.json#/summary/diagnostic_only_by_reason"
           ],
-          "fmt": "text",
+          "fmt": "run_lists",
           "derived": null
+        },
+        {
+          "row": 1,
+          "column": "Version",
+          "text": "rca-baselines.v1#static-threshold:8c76d8eb2699; rca-evaluation.v1; service-candidates.v1",
+          "refs": [
+            "rca/rq4-full/static-threshold.json#/model/config_ref",
+            "rca/rq4-full/static-threshold.json#/evaluation_config_version",
+            "rca/rq4-full/static-threshold.json#/candidate_set_version"
+          ],
+          "fmt": null,
+          "derived": "ghép"
         },
         {
           "row": 2,
@@ -10181,6 +11978,16 @@
             "rca/rq4-full/max-anomaly.json#/summary/excluded_count"
           ],
           "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/max-anomaly.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
           "derived": null
         },
         {
@@ -10215,6 +12022,16 @@
         },
         {
           "row": 2,
+          "column": "insufficient_evidence",
+          "text": "0",
+          "refs": [
+            "rca/rq4-full/max-anomaly.json#/summary/coverage/insufficient_evidence_runs"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 2,
           "column": "Thiếu output",
           "text": "0",
           "refs": [
@@ -10235,13 +12052,25 @@
         },
         {
           "row": 2,
-          "column": "Version",
-          "text": "1",
+          "column": "Diagnostic theo lý do",
+          "text": "không",
           "refs": [
-            "rca/rq4-full/max-anomaly.json#/model/version"
+            "rca/rq4-full/max-anomaly.json#/summary/diagnostic_only_by_reason"
           ],
-          "fmt": "text",
+          "fmt": "run_lists",
           "derived": null
+        },
+        {
+          "row": 2,
+          "column": "Version",
+          "text": "rca-baselines.v1#max-anomaly:8c76d8eb2699; rca-evaluation.v1; service-candidates.v1",
+          "refs": [
+            "rca/rq4-full/max-anomaly.json#/model/config_ref",
+            "rca/rq4-full/max-anomaly.json#/evaluation_config_version",
+            "rca/rq4-full/max-anomaly.json#/candidate_set_version"
+          ],
+          "fmt": null,
+          "derived": "ghép"
         },
         {
           "row": 3,
@@ -10271,6 +12100,16 @@
             "rca/rq4-full/simplerca.json#/summary/excluded_count"
           ],
           "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/simplerca.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
           "derived": null
         },
         {
@@ -10305,6 +12144,16 @@
         },
         {
           "row": 3,
+          "column": "insufficient_evidence",
+          "text": "0",
+          "refs": [
+            "rca/rq4-full/simplerca.json#/summary/coverage/insufficient_evidence_runs"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 3,
           "column": "Thiếu output",
           "text": "0",
           "refs": [
@@ -10325,13 +12174,25 @@
         },
         {
           "row": 3,
-          "column": "Version",
-          "text": "1",
+          "column": "Diagnostic theo lý do",
+          "text": "không",
           "refs": [
-            "rca/rq4-full/simplerca.json#/model/version"
+            "rca/rq4-full/simplerca.json#/summary/diagnostic_only_by_reason"
           ],
-          "fmt": "text",
+          "fmt": "run_lists",
           "derived": null
+        },
+        {
+          "row": 3,
+          "column": "Version",
+          "text": "simplerca.v1#simplerca:4415fbb61ad9; rca-evaluation.v1; service-candidates.v1",
+          "refs": [
+            "rca/rq4-full/simplerca.json#/model/config_ref",
+            "rca/rq4-full/simplerca.json#/evaluation_config_version",
+            "rca/rq4-full/simplerca.json#/candidate_set_version"
+          ],
+          "fmt": null,
+          "derived": "ghép"
         },
         {
           "row": 4,
@@ -10361,6 +12222,16 @@
             "rca/rq4-full/baro.json#/summary/excluded_count"
           ],
           "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/baro.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
           "derived": null
         },
         {
@@ -10395,6 +12266,16 @@
         },
         {
           "row": 4,
+          "column": "insufficient_evidence",
+          "text": "0",
+          "refs": [
+            "rca/rq4-full/baro.json#/summary/coverage/insufficient_evidence_runs"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 4,
           "column": "Thiếu output",
           "text": "0",
           "refs": [
@@ -10415,13 +12296,25 @@
         },
         {
           "row": 4,
-          "column": "Version",
-          "text": "1",
+          "column": "Diagnostic theo lý do",
+          "text": "không",
           "refs": [
-            "rca/rq4-full/baro.json#/model/version"
+            "rca/rq4-full/baro.json#/summary/diagnostic_only_by_reason"
           ],
-          "fmt": "text",
+          "fmt": "run_lists",
           "derived": null
+        },
+        {
+          "row": 4,
+          "column": "Version",
+          "text": "baro.v1#baro:3b0945ed1045; rca-evaluation.v1; service-candidates.v1",
+          "refs": [
+            "rca/rq4-full/baro.json#/model/config_ref",
+            "rca/rq4-full/baro.json#/evaluation_config_version",
+            "rca/rq4-full/baro.json#/candidate_set_version"
+          ],
+          "fmt": null,
+          "derived": "ghép"
         },
         {
           "row": 5,
@@ -10451,6 +12344,16 @@
             "rca/rq4-full/base-manual-auto.json#/summary/excluded_count"
           ],
           "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/base-manual-auto.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
           "derived": null
         },
         {
@@ -10485,6 +12388,16 @@
         },
         {
           "row": 5,
+          "column": "insufficient_evidence",
+          "text": "0",
+          "refs": [
+            "rca/rq4-full/base-manual-auto.json#/summary/coverage/insufficient_evidence_runs"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 5,
           "column": "Thiếu output",
           "text": "0",
           "refs": [
@@ -10505,13 +12418,25 @@
         },
         {
           "row": 5,
-          "column": "Version",
-          "text": "1",
+          "column": "Diagnostic theo lý do",
+          "text": "không",
           "refs": [
-            "rca/rq4-full/base-manual-auto.json#/model/version"
+            "rca/rq4-full/base-manual-auto.json#/summary/diagnostic_only_by_reason"
           ],
-          "fmt": "text",
+          "fmt": "run_lists",
           "derived": null
+        },
+        {
+          "row": 5,
+          "column": "Version",
+          "text": "base-manual-auto.v1#base-manual-auto:1e28c5650586; rca-evaluation.v1; service-candidates.v1",
+          "refs": [
+            "rca/rq4-full/base-manual-auto.json#/model/config_ref",
+            "rca/rq4-full/base-manual-auto.json#/evaluation_config_version",
+            "rca/rq4-full/base-manual-auto.json#/candidate_set_version"
+          ],
+          "fmt": null,
+          "derived": "ghép"
         },
         {
           "row": 6,
@@ -10541,6 +12466,16 @@
             "rca/rq4-full/earliest-anomaly.json#/summary/excluded_count"
           ],
           "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/earliest-anomaly.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
           "derived": null
         },
         {
@@ -10575,6 +12510,16 @@
         },
         {
           "row": 6,
+          "column": "insufficient_evidence",
+          "text": "0",
+          "refs": [
+            "rca/rq4-full/earliest-anomaly.json#/summary/coverage/insufficient_evidence_runs"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 6,
           "column": "Thiếu output",
           "text": "0",
           "refs": [
@@ -10595,13 +12540,25 @@
         },
         {
           "row": 6,
-          "column": "Version",
-          "text": "1",
+          "column": "Diagnostic theo lý do",
+          "text": "không",
           "refs": [
-            "rca/rq4-full/earliest-anomaly.json#/model/version"
+            "rca/rq4-full/earliest-anomaly.json#/summary/diagnostic_only_by_reason"
           ],
-          "fmt": "text",
+          "fmt": "run_lists",
           "derived": null
+        },
+        {
+          "row": 6,
+          "column": "Version",
+          "text": "rca-baselines.v1#earliest-anomaly:8c76d8eb2699; rca-evaluation.v1; service-candidates.v1",
+          "refs": [
+            "rca/rq4-full/earliest-anomaly.json#/model/config_ref",
+            "rca/rq4-full/earliest-anomaly.json#/evaluation_config_version",
+            "rca/rq4-full/earliest-anomaly.json#/candidate_set_version"
+          ],
+          "fmt": null,
+          "derived": "ghép"
         },
         {
           "row": 7,
@@ -10631,6 +12588,16 @@
             "rca/rq4-full/graph-aware-simple.json#/summary/excluded_count"
           ],
           "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/graph-aware-simple.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
           "derived": null
         },
         {
@@ -10665,6 +12632,16 @@
         },
         {
           "row": 7,
+          "column": "insufficient_evidence",
+          "text": "0",
+          "refs": [
+            "rca/rq4-full/graph-aware-simple.json#/summary/coverage/insufficient_evidence_runs"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 7,
           "column": "Thiếu output",
           "text": "0",
           "refs": [
@@ -10685,12 +12662,513 @@
         },
         {
           "row": 7,
-          "column": "Version",
-          "text": "1",
+          "column": "Diagnostic theo lý do",
+          "text": "không",
           "refs": [
-            "rca/rq4-full/graph-aware-simple.json#/model/version"
+            "rca/rq4-full/graph-aware-simple.json#/summary/diagnostic_only_by_reason"
           ],
-          "fmt": "text",
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "Version",
+          "text": "rca-baselines.v1#graph-aware-simple:fee3b836b734; rca-evaluation.v1; service-candidates.v1",
+          "refs": [
+            "rca/rq4-full/graph-aware-simple.json#/model/config_ref",
+            "rca/rq4-full/graph-aware-simple.json#/evaluation_config_version",
+            "rca/rq4-full/graph-aware-simple.json#/candidate_set_version"
+          ],
+          "fmt": null,
+          "derived": "ghép"
+        }
+      ]
+    },
+    "rca-run-set": {
+      "title": "RCA: tập run và mẫu số phía phát hiện theo điều kiện (detection artifact của tập run RCA)",
+      "file": "tables/rca-run-set.md",
+      "sources": [
+        "Tập run: sanity/rca-runs.txt (16 run, phải trùng `runs[].run_id` của rca-engine.json mọi điều kiện và của detection.json); rca/<điều kiện>/detection.json: `summary.n_slots`, `summary.eligible_run_ids`, `summary.excluded_by_reason`, `summary.replaced_runs`, `summary.K`, `summary.R`"
+      ],
+      "cells": [
+        {
+          "row": 0,
+          "column": "Slot",
+          "text": "16",
+          "refs": [
+            "rca/rq4-full/detection.json#/summary/n_slots"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "Run eligible",
+          "text": "16",
+          "refs": [
+            "rca/rq4-full/detection.json#/summary/eligible_run_ids"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 0,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/detection.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "Run bị thay",
+          "text": "không",
+          "refs": [
+            "rca/rq4-full/detection.json#/summary/replaced_runs"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "K",
+          "text": "4",
+          "refs": [
+            "rca/rq4-full/detection.json#/summary/K"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 0,
+          "column": "R theo case",
+          "text": "C2 4; C3 4; C4 4; C6 4",
+          "refs": [
+            "rca/rq4-full/detection.json#/summary/R"
+          ],
+          "fmt": "counts",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "Slot",
+          "text": "16",
+          "refs": [
+            "rca/rq4-trace-keep50/detection.json#/summary/n_slots"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "Run eligible",
+          "text": "16",
+          "refs": [
+            "rca/rq4-trace-keep50/detection.json#/summary/eligible_run_ids"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 1,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-trace-keep50/detection.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "Run bị thay",
+          "text": "không",
+          "refs": [
+            "rca/rq4-trace-keep50/detection.json#/summary/replaced_runs"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "K",
+          "text": "4",
+          "refs": [
+            "rca/rq4-trace-keep50/detection.json#/summary/K"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "R theo case",
+          "text": "C2 4; C3 4; C4 4; C6 4",
+          "refs": [
+            "rca/rq4-trace-keep50/detection.json#/summary/R"
+          ],
+          "fmt": "counts",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "Slot",
+          "text": "16",
+          "refs": [
+            "rca/rq4-trace-keep10/detection.json#/summary/n_slots"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "Run eligible",
+          "text": "16",
+          "refs": [
+            "rca/rq4-trace-keep10/detection.json#/summary/eligible_run_ids"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 2,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-trace-keep10/detection.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "Run bị thay",
+          "text": "không",
+          "refs": [
+            "rca/rq4-trace-keep10/detection.json#/summary/replaced_runs"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "K",
+          "text": "4",
+          "refs": [
+            "rca/rq4-trace-keep10/detection.json#/summary/K"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 2,
+          "column": "R theo case",
+          "text": "C2 4; C3 4; C4 4; C6 4",
+          "refs": [
+            "rca/rq4-trace-keep10/detection.json#/summary/R"
+          ],
+          "fmt": "counts",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "Slot",
+          "text": "16",
+          "refs": [
+            "rca/rq4-log-no-trace-id/detection.json#/summary/n_slots"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "Run eligible",
+          "text": "16",
+          "refs": [
+            "rca/rq4-log-no-trace-id/detection.json#/summary/eligible_run_ids"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 3,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-log-no-trace-id/detection.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "Run bị thay",
+          "text": "không",
+          "refs": [
+            "rca/rq4-log-no-trace-id/detection.json#/summary/replaced_runs"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "K",
+          "text": "4",
+          "refs": [
+            "rca/rq4-log-no-trace-id/detection.json#/summary/K"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "R theo case",
+          "text": "C2 4; C3 4; C4 4; C6 4",
+          "refs": [
+            "rca/rq4-log-no-trace-id/detection.json#/summary/R"
+          ],
+          "fmt": "counts",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "Slot",
+          "text": "16",
+          "refs": [
+            "rca/rq4-drop-m/detection.json#/summary/n_slots"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "Run eligible",
+          "text": "16",
+          "refs": [
+            "rca/rq4-drop-m/detection.json#/summary/eligible_run_ids"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 4,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-drop-m/detection.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "Run bị thay",
+          "text": "không",
+          "refs": [
+            "rca/rq4-drop-m/detection.json#/summary/replaced_runs"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "K",
+          "text": "4",
+          "refs": [
+            "rca/rq4-drop-m/detection.json#/summary/K"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 4,
+          "column": "R theo case",
+          "text": "C2 4; C3 4; C4 4; C6 4",
+          "refs": [
+            "rca/rq4-drop-m/detection.json#/summary/R"
+          ],
+          "fmt": "counts",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "Slot",
+          "text": "16",
+          "refs": [
+            "rca/rq4-drop-t/detection.json#/summary/n_slots"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "Run eligible",
+          "text": "16",
+          "refs": [
+            "rca/rq4-drop-t/detection.json#/summary/eligible_run_ids"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 5,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-drop-t/detection.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "Run bị thay",
+          "text": "không",
+          "refs": [
+            "rca/rq4-drop-t/detection.json#/summary/replaced_runs"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "K",
+          "text": "4",
+          "refs": [
+            "rca/rq4-drop-t/detection.json#/summary/K"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 5,
+          "column": "R theo case",
+          "text": "C2 4; C3 4; C4 4; C6 4",
+          "refs": [
+            "rca/rq4-drop-t/detection.json#/summary/R"
+          ],
+          "fmt": "counts",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "Slot",
+          "text": "16",
+          "refs": [
+            "rca/rq4-drop-l/detection.json#/summary/n_slots"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "Run eligible",
+          "text": "16",
+          "refs": [
+            "rca/rq4-drop-l/detection.json#/summary/eligible_run_ids"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 6,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/rq4-drop-l/detection.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "Run bị thay",
+          "text": "không",
+          "refs": [
+            "rca/rq4-drop-l/detection.json#/summary/replaced_runs"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "K",
+          "text": "4",
+          "refs": [
+            "rca/rq4-drop-l/detection.json#/summary/K"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 6,
+          "column": "R theo case",
+          "text": "C2 4; C3 4; C4 4; C6 4",
+          "refs": [
+            "rca/rq4-drop-l/detection.json#/summary/R"
+          ],
+          "fmt": "counts",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "Slot",
+          "text": "16",
+          "refs": [
+            "rca/e5-detector-robust-z/detection.json#/summary/n_slots"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "Run eligible",
+          "text": "16",
+          "refs": [
+            "rca/e5-detector-robust-z/detection.json#/summary/eligible_run_ids"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 7,
+          "column": "Loại theo lý do",
+          "text": "không",
+          "refs": [
+            "rca/e5-detector-robust-z/detection.json#/summary/excluded_by_reason"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "Run bị thay",
+          "text": "không",
+          "refs": [
+            "rca/e5-detector-robust-z/detection.json#/summary/replaced_runs"
+          ],
+          "fmt": "run_lists",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "K",
+          "text": "4",
+          "refs": [
+            "rca/e5-detector-robust-z/detection.json#/summary/K"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "R theo case",
+          "text": "C2 4; C3 4; C4 4; C6 4",
+          "refs": [
+            "rca/e5-detector-robust-z/detection.json#/summary/R"
+          ],
+          "fmt": "counts",
           "derived": null
         }
       ]
@@ -11620,15 +14098,16 @@
       "title": "E4: số evidence engine trả sẵn ở hạng 1 (incident matched) theo case, trung vị (min–max)",
       "file": "tables/e4-engine-evidence.md",
       "sources": [
-        "compare/e4-engine.json: `runs[].evidence_top1`, `not_counted`; đúng/sai: rca/rq4-full/rca-engine.json `runs[].end_to_end_top1_hit`"
+        "compare/e4-engine.json: `runs[].evidence_top1`, `.incident_id`, `not_counted`; kết quả: rca/rq4-full/rca-engine.json `runs[].end_to_end_top1_hit`, `.ranking_produced`, `.verdict`"
       ],
       "cells": [
         {
           "row": 0,
-          "column": "Run có incident matched",
+          "column": "Run eligible",
           "text": "4",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "đếm"
@@ -11638,7 +14117,8 @@
           "column": "Engine đúng Top-1",
           "text": "4 run: 5,0 (5–5)",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "trung vị"
@@ -11648,17 +14128,39 @@
           "column": "Engine sai Top-1",
           "text": "0 run: —",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "trung vị"
         },
         {
           "row": 0,
-          "column": "Không đếm",
-          "text": "0 không matched; 0 không eligible",
+          "column": "Không có ranking",
+          "text": "0",
           "refs": [
             "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 0,
+          "column": "Không có incident matched",
+          "text": "0",
+          "refs": [
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 0,
+          "column": "Không eligible",
+          "text": "0",
+          "refs": [
             "compare/e4-engine.json#/not_counted"
           ],
           "fmt": null,
@@ -11666,10 +14168,11 @@
         },
         {
           "row": 1,
-          "column": "Run có incident matched",
+          "column": "Run eligible",
           "text": "4",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "đếm"
@@ -11679,7 +14182,8 @@
           "column": "Engine đúng Top-1",
           "text": "4 run: 2,0 (2–3)",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "trung vị"
@@ -11689,17 +14193,39 @@
           "column": "Engine sai Top-1",
           "text": "0 run: —",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "trung vị"
         },
         {
           "row": 1,
-          "column": "Không đếm",
-          "text": "0 không matched; 0 không eligible",
+          "column": "Không có ranking",
+          "text": "0",
           "refs": [
             "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 1,
+          "column": "Không có incident matched",
+          "text": "0",
+          "refs": [
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 1,
+          "column": "Không eligible",
+          "text": "0",
+          "refs": [
             "compare/e4-engine.json#/not_counted"
           ],
           "fmt": null,
@@ -11707,10 +14233,11 @@
         },
         {
           "row": 2,
-          "column": "Run có incident matched",
+          "column": "Run eligible",
           "text": "4",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "đếm"
@@ -11720,7 +14247,8 @@
           "column": "Engine đúng Top-1",
           "text": "4 run: 5,0 (5–5)",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "trung vị"
@@ -11730,17 +14258,39 @@
           "column": "Engine sai Top-1",
           "text": "0 run: —",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "trung vị"
         },
         {
           "row": 2,
-          "column": "Không đếm",
-          "text": "0 không matched; 0 không eligible",
+          "column": "Không có ranking",
+          "text": "0",
           "refs": [
             "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 2,
+          "column": "Không có incident matched",
+          "text": "0",
+          "refs": [
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 2,
+          "column": "Không eligible",
+          "text": "0",
+          "refs": [
             "compare/e4-engine.json#/not_counted"
           ],
           "fmt": null,
@@ -11748,10 +14298,11 @@
         },
         {
           "row": 3,
-          "column": "Run có incident matched",
+          "column": "Run eligible",
           "text": "4",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "đếm"
@@ -11761,7 +14312,8 @@
           "column": "Engine đúng Top-1",
           "text": "4 run: 5,0 (5–5)",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "trung vị"
@@ -11771,17 +14323,39 @@
           "column": "Engine sai Top-1",
           "text": "0 run: —",
           "refs": [
-            "compare/e4-engine.json#/runs"
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
           ],
           "fmt": null,
           "derived": "trung vị"
         },
         {
           "row": 3,
-          "column": "Không đếm",
-          "text": "0 không matched; 0 không eligible",
+          "column": "Không có ranking",
+          "text": "0",
           "refs": [
             "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 3,
+          "column": "Không có incident matched",
+          "text": "0",
+          "refs": [
+            "compare/e4-engine.json#/runs",
+            "rca/rq4-full/rca-engine.json#/runs"
+          ],
+          "fmt": null,
+          "derived": "đếm"
+        },
+        {
+          "row": 3,
+          "column": "Không eligible",
+          "text": "0",
+          "refs": [
             "compare/e4-engine.json#/not_counted"
           ],
           "fmt": null,
@@ -13354,7 +15928,7 @@
         {
           "row": 1,
           "column": "ΔTop-1",
-          "text": "-0,250 [-0,375; -0,125]",
+          "text": "−0,250 [−0,375; −0,125]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/delta_ci/top1/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/delta_ci/top1/ci_low",
@@ -13366,7 +15940,7 @@
         {
           "row": 1,
           "column": "ΔTop-3",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/delta_ci/top3/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/delta_ci/top3/ci_low",
@@ -13378,7 +15952,7 @@
         {
           "row": 1,
           "column": "ΔMRR",
-          "text": "-0,156 [-0,281; -0,062]",
+          "text": "−0,156 [−0,281; −0,062]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/delta_ci/mrr/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/delta_ci/mrr/ci_low",
@@ -13568,7 +16142,7 @@
         {
           "row": 3,
           "column": "ΔTop-1",
-          "text": "-0,812 [-0,938; -0,625]",
+          "text": "−0,812 [−0,938; −0,625]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/delta_ci/top1/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/delta_ci/top1/ci_low",
@@ -13580,7 +16154,7 @@
         {
           "row": 3,
           "column": "ΔTop-3",
-          "text": "-0,688 [-0,750; -0,562]",
+          "text": "−0,688 [−0,750; −0,562]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/delta_ci/top3/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/delta_ci/top3/ci_low",
@@ -13592,7 +16166,7 @@
         {
           "row": 3,
           "column": "ΔMRR",
-          "text": "-0,750 [-0,844; -0,625]",
+          "text": "−0,750 [−0,844; −0,625]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/delta_ci/mrr/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/delta_ci/mrr/ci_low",
@@ -13675,7 +16249,7 @@
         {
           "row": 4,
           "column": "ΔTop-1",
-          "text": "-0,312 [-0,438; -0,250]",
+          "text": "−0,312 [−0,438; −0,250]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/delta_ci/top1/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/delta_ci/top1/ci_low",
@@ -13687,7 +16261,7 @@
         {
           "row": 4,
           "column": "ΔTop-3",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/delta_ci/top3/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/delta_ci/top3/ci_low",
@@ -13699,7 +16273,7 @@
         {
           "row": 4,
           "column": "ΔMRR",
-          "text": "-0,188 [-0,312; -0,125]",
+          "text": "−0,188 [−0,312; −0,125]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/delta_ci/mrr/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/delta_ci/mrr/ci_low",
@@ -13782,7 +16356,7 @@
         {
           "row": 5,
           "column": "ΔTop-1",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-l/delta_ci/top1/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-l/delta_ci/top1/ci_low",
@@ -13794,7 +16368,7 @@
         {
           "row": 5,
           "column": "ΔTop-3",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-l/delta_ci/top3/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-l/delta_ci/top3/ci_low",
@@ -13806,7 +16380,7 @@
         {
           "row": 5,
           "column": "ΔMRR",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-l/delta_ci/mrr/point",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-l/delta_ci/mrr/ci_low",
@@ -13898,7 +16472,7 @@
         {
           "row": 0,
           "column": "ΔTop-1",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep50/delta_ci/top1/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep50/delta_ci/top1/ci_low",
@@ -13910,7 +16484,7 @@
         {
           "row": 0,
           "column": "ΔTop-3",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep50/delta_ci/top3/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep50/delta_ci/top3/ci_low",
@@ -13922,7 +16496,7 @@
         {
           "row": 0,
           "column": "ΔMRR",
-          "text": "-0,047 [-0,141; 0,000]",
+          "text": "−0,047 [−0,141; 0,000]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep50/delta_ci/mrr/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep50/delta_ci/mrr/ci_low",
@@ -14005,7 +16579,7 @@
         {
           "row": 1,
           "column": "ΔTop-1",
-          "text": "-0,312 [-0,438; -0,250]",
+          "text": "−0,312 [−0,438; −0,250]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/delta_ci/top1/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/delta_ci/top1/ci_low",
@@ -14017,7 +16591,7 @@
         {
           "row": 1,
           "column": "ΔTop-3",
-          "text": "-0,312 [-0,438; -0,250]",
+          "text": "−0,312 [−0,438; −0,250]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/delta_ci/top3/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/delta_ci/top3/ci_low",
@@ -14029,7 +16603,7 @@
         {
           "row": 1,
           "column": "ΔMRR",
-          "text": "-0,250 [-0,375; -0,188]",
+          "text": "−0,250 [−0,375; −0,188]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/delta_ci/mrr/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/delta_ci/mrr/ci_low",
@@ -14219,7 +16793,7 @@
         {
           "row": 3,
           "column": "ΔTop-1",
-          "text": "-0,688 [-0,750; -0,562]",
+          "text": "−0,688 [−0,750; −0,562]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/delta_ci/top1/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/delta_ci/top1/ci_low",
@@ -14231,7 +16805,7 @@
         {
           "row": 3,
           "column": "ΔTop-3",
-          "text": "-0,688 [-0,750; -0,562]",
+          "text": "−0,688 [−0,750; −0,562]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/delta_ci/top3/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/delta_ci/top3/ci_low",
@@ -14243,7 +16817,7 @@
         {
           "row": 3,
           "column": "ΔMRR",
-          "text": "-0,688 [-0,750; -0,562]",
+          "text": "−0,688 [−0,750; −0,562]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/delta_ci/mrr/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/delta_ci/mrr/ci_low",
@@ -14326,7 +16900,7 @@
         {
           "row": 4,
           "column": "ΔTop-1",
-          "text": "-0,375 [-0,562; -0,250]",
+          "text": "−0,375 [−0,562; −0,250]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/delta_ci/top1/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/delta_ci/top1/ci_low",
@@ -14338,7 +16912,7 @@
         {
           "row": 4,
           "column": "ΔTop-3",
-          "text": "-0,312 [-0,438; -0,250]",
+          "text": "−0,312 [−0,438; −0,250]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/delta_ci/top3/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/delta_ci/top3/ci_low",
@@ -14350,7 +16924,7 @@
         {
           "row": 4,
           "column": "ΔMRR",
-          "text": "-0,281 [-0,406; -0,188]",
+          "text": "−0,281 [−0,406; −0,188]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/delta_ci/mrr/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/delta_ci/mrr/ci_low",
@@ -14433,7 +17007,7 @@
         {
           "row": 5,
           "column": "ΔTop-1",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-l/delta_ci/top1/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-l/delta_ci/top1/ci_low",
@@ -14445,7 +17019,7 @@
         {
           "row": 5,
           "column": "ΔTop-3",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-l/delta_ci/top3/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-l/delta_ci/top3/ci_low",
@@ -14457,7 +17031,7 @@
         {
           "row": 5,
           "column": "ΔMRR",
-          "text": "-0,062 [-0,188; 0,000]",
+          "text": "−0,062 [−0,188; 0,000]",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-l/delta_ci/mrr/point",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-l/delta_ci/mrr/ci_low",
@@ -14656,7 +17230,7 @@
         {
           "row": 1,
           "column": "ΔTop-1",
-          "text": "-0,125 [-0,312; 0,000]",
+          "text": "−0,125 [−0,312; 0,000]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/delta_ci/top1/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/delta_ci/top1/ci_low",
@@ -14668,7 +17242,7 @@
         {
           "row": 1,
           "column": "ΔTop-3",
-          "text": "-0,125 [-0,312; 0,000]",
+          "text": "−0,125 [−0,312; 0,000]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/delta_ci/top3/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/delta_ci/top3/ci_low",
@@ -14680,7 +17254,7 @@
         {
           "row": 1,
           "column": "ΔMRR",
-          "text": "-0,115 [-0,281; 0,000]",
+          "text": "−0,115 [−0,281; 0,000]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/delta_ci/mrr/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/delta_ci/mrr/ci_low",
@@ -14870,7 +17444,7 @@
         {
           "row": 3,
           "column": "ΔTop-1",
-          "text": "-0,250 [-0,500; 0,000]",
+          "text": "−0,250 [−0,500; 0,000]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/delta_ci/top1/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/delta_ci/top1/ci_low",
@@ -14882,7 +17456,7 @@
         {
           "row": 3,
           "column": "ΔTop-3",
-          "text": "-0,312 [-0,500; -0,062]",
+          "text": "−0,312 [−0,500; −0,062]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/delta_ci/top3/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/delta_ci/top3/ci_low",
@@ -14894,7 +17468,7 @@
         {
           "row": 3,
           "column": "ΔMRR",
-          "text": "-0,308 [-0,487; -0,126]",
+          "text": "−0,308 [−0,487; −0,126]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/delta_ci/mrr/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/delta_ci/mrr/ci_low",
@@ -14977,7 +17551,7 @@
         {
           "row": 4,
           "column": "ΔTop-1",
-          "text": "-0,125 [-0,312; 0,000]",
+          "text": "−0,125 [−0,312; 0,000]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/delta_ci/top1/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/delta_ci/top1/ci_low",
@@ -14989,7 +17563,7 @@
         {
           "row": 4,
           "column": "ΔTop-3",
-          "text": "-0,125 [-0,312; 0,000]",
+          "text": "−0,125 [−0,312; 0,000]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/delta_ci/top3/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/delta_ci/top3/ci_low",
@@ -15001,7 +17575,7 @@
         {
           "row": 4,
           "column": "ΔMRR",
-          "text": "-0,113 [-0,279; +0,004]",
+          "text": "−0,113 [−0,279; +0,004]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/delta_ci/mrr/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/delta_ci/mrr/ci_low",
@@ -15084,7 +17658,7 @@
         {
           "row": 5,
           "column": "ΔTop-1",
-          "text": "-0,125 [-0,312; 0,000]",
+          "text": "−0,125 [−0,312; 0,000]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/delta_ci/top1/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/delta_ci/top1/ci_low",
@@ -15096,7 +17670,7 @@
         {
           "row": 5,
           "column": "ΔTop-3",
-          "text": "-0,125 [-0,312; 0,000]",
+          "text": "−0,125 [−0,312; 0,000]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/delta_ci/top3/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/delta_ci/top3/ci_low",
@@ -15108,7 +17682,7 @@
         {
           "row": 5,
           "column": "ΔMRR",
-          "text": "-0,110 [-0,275; +0,006]",
+          "text": "−0,110 [−0,275; +0,006]",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/delta_ci/mrr/point",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/delta_ci/mrr/ci_low",
@@ -15331,7 +17905,7 @@
         {
           "row": 1,
           "column": "ΔMRR",
-          "text": "+0,003 [-0,014; +0,024]",
+          "text": "+0,003 [−0,014; +0,024]",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-trace-keep10/delta_ci/mrr/point",
             "compare/e3-variants-baro.json#/conditions/rq4-trace-keep10/delta_ci/mrr/ci_low",
@@ -15521,7 +18095,7 @@
         {
           "row": 3,
           "column": "ΔTop-1",
-          "text": "-0,438 [-0,625; -0,312]",
+          "text": "−0,438 [−0,625; −0,312]",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/delta_ci/top1/point",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/delta_ci/top1/ci_low",
@@ -15533,7 +18107,7 @@
         {
           "row": 3,
           "column": "ΔTop-3",
-          "text": "-0,625 [-0,750; -0,438]",
+          "text": "−0,625 [−0,750; −0,438]",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/delta_ci/top3/point",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/delta_ci/top3/ci_low",
@@ -15545,7 +18119,7 @@
         {
           "row": 3,
           "column": "ΔMRR",
-          "text": "-0,571 [-0,695; -0,455]",
+          "text": "−0,571 [−0,695; −0,455]",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/delta_ci/mrr/point",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/delta_ci/mrr/ci_low",
@@ -15652,7 +18226,7 @@
         {
           "row": 4,
           "column": "ΔMRR",
-          "text": "-0,007 [-0,031; +0,021]",
+          "text": "−0,007 [−0,031; +0,021]",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-t/delta_ci/mrr/point",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-t/delta_ci/mrr/ci_low",
@@ -15759,7 +18333,7 @@
         {
           "row": 5,
           "column": "ΔMRR",
-          "text": "-0,008 [-0,032; +0,019]",
+          "text": "−0,008 [−0,032; +0,019]",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-l/delta_ci/mrr/point",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-l/delta_ci/mrr/ci_low",
@@ -15851,7 +18425,7 @@
         {
           "row": 0,
           "column": "ΔTop-1",
-          "text": "-0,250 [-0,250; -0,250]",
+          "text": "−0,250 [−0,250; −0,250]",
           "refs": [
             "compare/e5.json#/conditions/e5-evidence-m/delta_ci/top1/point",
             "compare/e5.json#/conditions/e5-evidence-m/delta_ci/top1/ci_low",
@@ -15875,7 +18449,7 @@
         {
           "row": 0,
           "column": "ΔMRR",
-          "text": "-0,125 [-0,125; -0,125]",
+          "text": "−0,125 [−0,125; −0,125]",
           "refs": [
             "compare/e5.json#/conditions/e5-evidence-m/delta_ci/mrr/point",
             "compare/e5.json#/conditions/e5-evidence-m/delta_ci/mrr/ci_low",
@@ -16113,7 +18687,7 @@
         {
           "row": 2,
           "column": "ΔTop-1",
-          "text": "-0,250 [-0,250; -0,250]",
+          "text": "−0,250 [−0,250; −0,250]",
           "refs": [
             "compare/e5.json#/conditions/e5-no-graph/delta_ci/top1/point",
             "compare/e5.json#/conditions/e5-no-graph/delta_ci/top1/ci_low",
@@ -16137,7 +18711,7 @@
         {
           "row": 2,
           "column": "ΔMRR",
-          "text": "-0,125 [-0,125; -0,125]",
+          "text": "−0,125 [−0,125; −0,125]",
           "refs": [
             "compare/e5.json#/conditions/e5-no-graph/delta_ci/mrr/point",
             "compare/e5.json#/conditions/e5-no-graph/delta_ci/mrr/ci_low",
@@ -16554,7 +19128,7 @@
         {
           "row": 1,
           "column": "C3",
-          "text": "-0,750 / -0,375 (n 4)",
+          "text": "−0,750 / −0,375 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/per_case/C3/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/per_case/C3/delta_mrr",
@@ -16566,7 +19140,7 @@
         {
           "row": 1,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/per_case/C4/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-trace-keep10/per_case/C4/delta_mrr",
@@ -16638,7 +19212,7 @@
         {
           "row": 3,
           "column": "C2",
-          "text": "-0,750 / -0,750 (n 4)",
+          "text": "−0,750 / −0,750 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/per_case/C2/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/per_case/C2/delta_mrr",
@@ -16650,7 +19224,7 @@
         {
           "row": 3,
           "column": "C3",
-          "text": "-1,000 / -1,000 (n 4)",
+          "text": "−1,000 / −1,000 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/per_case/C3/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/per_case/C3/delta_mrr",
@@ -16662,7 +19236,7 @@
         {
           "row": 3,
           "column": "C4",
-          "text": "-1,000 / -1,000 (n 4)",
+          "text": "−1,000 / −1,000 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/per_case/C4/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/per_case/C4/delta_mrr",
@@ -16674,7 +19248,7 @@
         {
           "row": 3,
           "column": "C6",
-          "text": "-0,500 / -0,250 (n 4)",
+          "text": "−0,500 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/per_case/C6/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-m/per_case/C6/delta_mrr",
@@ -16698,7 +19272,7 @@
         {
           "row": 4,
           "column": "C3",
-          "text": "-1,000 / -0,500 (n 4)",
+          "text": "−1,000 / −0,500 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/per_case/C3/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/per_case/C3/delta_mrr",
@@ -16710,7 +19284,7 @@
         {
           "row": 4,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/per_case/C4/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-t/per_case/C4/delta_mrr",
@@ -16758,7 +19332,7 @@
         {
           "row": 5,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-l/per_case/C4/delta_top1",
             "compare/e3-variants-rca-engine.json#/conditions/rq4-drop-l/per_case/C4/delta_mrr",
@@ -16794,7 +19368,7 @@
         {
           "row": 6,
           "column": "C3",
-          "text": "-0,250 / -0,188 (n 4)",
+          "text": "−0,250 / −0,188 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep50/per_case/C3/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep50/per_case/C3/delta_mrr",
@@ -16842,7 +19416,7 @@
         {
           "row": 7,
           "column": "C3",
-          "text": "-1,000 / -0,750 (n 4)",
+          "text": "−1,000 / −0,750 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/per_case/C3/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/per_case/C3/delta_mrr",
@@ -16854,7 +19428,7 @@
         {
           "row": 7,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/per_case/C4/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-trace-keep10/per_case/C4/delta_mrr",
@@ -16926,7 +19500,7 @@
         {
           "row": 9,
           "column": "C2",
-          "text": "-0,750 / -0,750 (n 4)",
+          "text": "−0,750 / −0,750 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/per_case/C2/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/per_case/C2/delta_mrr",
@@ -16938,7 +19512,7 @@
         {
           "row": 9,
           "column": "C3",
-          "text": "-1,000 / -1,000 (n 4)",
+          "text": "−1,000 / −1,000 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/per_case/C3/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/per_case/C3/delta_mrr",
@@ -16950,7 +19524,7 @@
         {
           "row": 9,
           "column": "C4",
-          "text": "-1,000 / -1,000 (n 4)",
+          "text": "−1,000 / −1,000 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/per_case/C4/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-m/per_case/C4/delta_mrr",
@@ -16986,7 +19560,7 @@
         {
           "row": 10,
           "column": "C3",
-          "text": "-1,000 / -0,750 (n 4)",
+          "text": "−1,000 / −0,750 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/per_case/C3/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/per_case/C3/delta_mrr",
@@ -16998,7 +19572,7 @@
         {
           "row": 10,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/per_case/C4/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/per_case/C4/delta_mrr",
@@ -17010,7 +19584,7 @@
         {
           "row": 10,
           "column": "C6",
-          "text": "-0,250 / -0,125 (n 4)",
+          "text": "−0,250 / −0,125 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/per_case/C6/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-t/per_case/C6/delta_mrr",
@@ -17046,7 +19620,7 @@
         {
           "row": 11,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-l/per_case/C4/delta_top1",
             "compare/e3-variants-base-manual-auto.json#/conditions/rq4-drop-l/per_case/C4/delta_mrr",
@@ -17130,7 +19704,7 @@
         {
           "row": 13,
           "column": "C3",
-          "text": "-0,250 / -0,208 (n 4)",
+          "text": "−0,250 / −0,208 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/per_case/C3/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/per_case/C3/delta_mrr",
@@ -17142,7 +19716,7 @@
         {
           "row": 13,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/per_case/C4/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-trace-keep10/per_case/C4/delta_mrr",
@@ -17214,7 +19788,7 @@
         {
           "row": 15,
           "column": "C2",
-          "text": "-0,750 / -0,750 (n 4)",
+          "text": "−0,750 / −0,750 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/per_case/C2/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/per_case/C2/delta_mrr",
@@ -17226,7 +19800,7 @@
         {
           "row": 15,
           "column": "C3",
-          "text": "-0,250 / -0,355 (n 4)",
+          "text": "−0,250 / −0,355 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/per_case/C3/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/per_case/C3/delta_mrr",
@@ -17238,7 +19812,7 @@
         {
           "row": 15,
           "column": "C4",
-          "text": "-0,500 / -0,586 (n 4)",
+          "text": "−0,500 / −0,586 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/per_case/C4/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-m/per_case/C4/delta_mrr",
@@ -17274,7 +19848,7 @@
         {
           "row": 16,
           "column": "C3",
-          "text": "-0,250 / -0,200 (n 4)",
+          "text": "−0,250 / −0,200 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/per_case/C3/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/per_case/C3/delta_mrr",
@@ -17286,7 +19860,7 @@
         {
           "row": 16,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/per_case/C4/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-t/per_case/C4/delta_mrr",
@@ -17322,7 +19896,7 @@
         {
           "row": 17,
           "column": "C3",
-          "text": "-0,250 / -0,200 (n 4)",
+          "text": "−0,250 / −0,200 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/per_case/C3/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/per_case/C3/delta_mrr",
@@ -17334,7 +19908,7 @@
         {
           "row": 17,
           "column": "C4",
-          "text": "-0,250 / -0,250 (n 4)",
+          "text": "−0,250 / −0,250 (n 4)",
           "refs": [
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/per_case/C4/delta_top1",
             "compare/e3-variants-simplerca.json#/conditions/rq4-drop-l/per_case/C4/delta_mrr",
@@ -17430,7 +20004,7 @@
         {
           "row": 19,
           "column": "C4",
-          "text": "0,000 / -0,028 (n 4)",
+          "text": "0,000 / −0,028 (n 4)",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-trace-keep10/per_case/C4/delta_top1",
             "compare/e3-variants-baro.json#/conditions/rq4-trace-keep10/per_case/C4/delta_mrr",
@@ -17502,7 +20076,7 @@
         {
           "row": 21,
           "column": "C2",
-          "text": "-1,000 / -1,000 (n 4)",
+          "text": "−1,000 / −1,000 (n 4)",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/per_case/C2/delta_top1",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/per_case/C2/delta_mrr",
@@ -17514,7 +20088,7 @@
         {
           "row": 21,
           "column": "C3",
-          "text": "-0,500 / -0,633 (n 4)",
+          "text": "−0,500 / −0,633 (n 4)",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/per_case/C3/delta_top1",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/per_case/C3/delta_mrr",
@@ -17526,7 +20100,7 @@
         {
           "row": 21,
           "column": "C4",
-          "text": "-0,250 / -0,528 (n 4)",
+          "text": "−0,250 / −0,528 (n 4)",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/per_case/C4/delta_top1",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/per_case/C4/delta_mrr",
@@ -17538,7 +20112,7 @@
         {
           "row": 21,
           "column": "C6",
-          "text": "0,000 / -0,123 (n 4)",
+          "text": "0,000 / −0,123 (n 4)",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/per_case/C6/delta_top1",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-m/per_case/C6/delta_mrr",
@@ -17574,7 +20148,7 @@
         {
           "row": 22,
           "column": "C4",
-          "text": "0,000 / -0,069 (n 4)",
+          "text": "0,000 / −0,069 (n 4)",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-t/per_case/C4/delta_top1",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-t/per_case/C4/delta_mrr",
@@ -17622,7 +20196,7 @@
         {
           "row": 23,
           "column": "C4",
-          "text": "0,000 / -0,069 (n 4)",
+          "text": "0,000 / −0,069 (n 4)",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-l/per_case/C4/delta_top1",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-l/per_case/C4/delta_mrr",
@@ -17634,7 +20208,7 @@
         {
           "row": 23,
           "column": "C6",
-          "text": "0,000 / -0,003 (n 4)",
+          "text": "0,000 / −0,003 (n 4)",
           "refs": [
             "compare/e3-variants-baro.json#/conditions/rq4-drop-l/per_case/C6/delta_top1",
             "compare/e3-variants-baro.json#/conditions/rq4-drop-l/per_case/C6/delta_mrr",
@@ -17658,7 +20232,7 @@
         {
           "row": 24,
           "column": "C3",
-          "text": "-1,000 / -0,500 (n 4)",
+          "text": "−1,000 / −0,500 (n 4)",
           "refs": [
             "compare/e5.json#/conditions/e5-evidence-m/per_case/C3/delta_top1",
             "compare/e5.json#/conditions/e5-evidence-m/per_case/C3/delta_mrr",
@@ -17754,7 +20328,7 @@
         {
           "row": 26,
           "column": "C3",
-          "text": "-1,000 / -0,500 (n 4)",
+          "text": "−1,000 / −0,500 (n 4)",
           "refs": [
             "compare/e5.json#/conditions/e5-no-graph/per_case/C3/delta_top1",
             "compare/e5.json#/conditions/e5-no-graph/per_case/C3/delta_mrr",
@@ -17914,6 +20488,16 @@
         },
         {
           "row": 0,
+          "column": "FP",
+          "text": "2",
+          "refs": [
+            "rca/rq4-full/detection.json#/summary/pooled/fp"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 0,
           "column": "FN",
           "text": "0",
           "refs": [
@@ -17957,6 +20541,17 @@
         },
         {
           "row": 0,
+          "column": "Độ trễ trung bình, giây (Δ)",
+          "text": "146,6 (0,0)",
+          "refs": [
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds",
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds"
+          ],
+          "fmt": null,
+          "derived": "hiệu số"
+        },
+        {
+          "row": 0,
           "column": "Độ trễ trung vị, giây (Δ)",
           "text": "81,8 (0,0)",
           "refs": [
@@ -17982,6 +20577,16 @@
           "text": "16",
           "refs": [
             "rca/rq4-trace-keep50/detection.json#/summary/pooled/tp"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 1,
+          "column": "FP",
+          "text": "2",
+          "refs": [
+            "rca/rq4-trace-keep50/detection.json#/summary/pooled/fp"
           ],
           "fmt": "int",
           "derived": null
@@ -18031,6 +20636,17 @@
         },
         {
           "row": 1,
+          "column": "Độ trễ trung bình, giây (Δ)",
+          "text": "146,6 (0,0)",
+          "refs": [
+            "rca/rq4-trace-keep50/detection.json#/summary/detection_delay/mean_seconds",
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds"
+          ],
+          "fmt": null,
+          "derived": "hiệu số"
+        },
+        {
+          "row": 1,
           "column": "Độ trễ trung vị, giây (Δ)",
           "text": "81,8 (0,0)",
           "refs": [
@@ -18062,6 +20678,16 @@
         },
         {
           "row": 2,
+          "column": "FP",
+          "text": "5",
+          "refs": [
+            "rca/rq4-trace-keep10/detection.json#/summary/pooled/fp"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 2,
           "column": "FN",
           "text": "1",
           "refs": [
@@ -18073,7 +20699,7 @@
         {
           "row": 2,
           "column": "Recall (Δ)",
-          "text": "0,938 (-0,062)",
+          "text": "0,938 (−0,062)",
           "refs": [
             "rca/rq4-trace-keep10/detection.json#/summary/pooled/recall",
             "rca/rq4-full/detection.json#/summary/pooled/recall"
@@ -18084,7 +20710,7 @@
         {
           "row": 2,
           "column": "Precision (Δ)",
-          "text": "0,750 (-0,139)",
+          "text": "0,750 (−0,139)",
           "refs": [
             "rca/rq4-trace-keep10/detection.json#/summary/pooled/precision",
             "rca/rq4-full/detection.json#/summary/pooled/precision"
@@ -18095,7 +20721,7 @@
         {
           "row": 2,
           "column": "F1 (Δ)",
-          "text": "0,833 (-0,108)",
+          "text": "0,833 (−0,108)",
           "refs": [
             "rca/rq4-trace-keep10/detection.json#/summary/pooled/f1",
             "rca/rq4-full/detection.json#/summary/pooled/f1"
@@ -18105,8 +20731,19 @@
         },
         {
           "row": 2,
+          "column": "Độ trễ trung bình, giây (Δ)",
+          "text": "148,4 (+1,8)",
+          "refs": [
+            "rca/rq4-trace-keep10/detection.json#/summary/detection_delay/mean_seconds",
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds"
+          ],
+          "fmt": null,
+          "derived": "hiệu số"
+        },
+        {
+          "row": 2,
           "column": "Độ trễ trung vị, giây (Δ)",
-          "text": "81,6 (-0,3)",
+          "text": "81,6 (−0,3)",
           "refs": [
             "rca/rq4-trace-keep10/detection.json#/summary/detection_delay/median_seconds",
             "rca/rq4-full/detection.json#/summary/detection_delay/median_seconds"
@@ -18130,6 +20767,16 @@
           "text": "16",
           "refs": [
             "rca/rq4-log-no-trace-id/detection.json#/summary/pooled/tp"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 3,
+          "column": "FP",
+          "text": "2",
+          "refs": [
+            "rca/rq4-log-no-trace-id/detection.json#/summary/pooled/fp"
           ],
           "fmt": "int",
           "derived": null
@@ -18179,6 +20826,17 @@
         },
         {
           "row": 3,
+          "column": "Độ trễ trung bình, giây (Δ)",
+          "text": "146,6 (0,0)",
+          "refs": [
+            "rca/rq4-log-no-trace-id/detection.json#/summary/detection_delay/mean_seconds",
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds"
+          ],
+          "fmt": null,
+          "derived": "hiệu số"
+        },
+        {
+          "row": 3,
           "column": "Độ trễ trung vị, giây (Δ)",
           "text": "81,8 (0,0)",
           "refs": [
@@ -18210,6 +20868,16 @@
         },
         {
           "row": 4,
+          "column": "FP",
+          "text": "0",
+          "refs": [
+            "rca/rq4-drop-m/detection.json#/summary/pooled/fp"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 4,
           "column": "FN",
           "text": "11",
           "refs": [
@@ -18221,7 +20889,7 @@
         {
           "row": 4,
           "column": "Recall (Δ)",
-          "text": "0,312 (-0,688)",
+          "text": "0,312 (−0,688)",
           "refs": [
             "rca/rq4-drop-m/detection.json#/summary/pooled/recall",
             "rca/rq4-full/detection.json#/summary/pooled/recall"
@@ -18243,7 +20911,7 @@
         {
           "row": 4,
           "column": "F1 (Δ)",
-          "text": "0,476 (-0,465)",
+          "text": "0,476 (−0,465)",
           "refs": [
             "rca/rq4-drop-m/detection.json#/summary/pooled/f1",
             "rca/rq4-full/detection.json#/summary/pooled/f1"
@@ -18253,8 +20921,19 @@
         },
         {
           "row": 4,
+          "column": "Độ trễ trung bình, giây (Δ)",
+          "text": "68,7 (−77,9)",
+          "refs": [
+            "rca/rq4-drop-m/detection.json#/summary/detection_delay/mean_seconds",
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds"
+          ],
+          "fmt": null,
+          "derived": "hiệu số"
+        },
+        {
+          "row": 4,
           "column": "Độ trễ trung vị, giây (Δ)",
-          "text": "67,4 (-14,4)",
+          "text": "67,4 (−14,4)",
           "refs": [
             "rca/rq4-drop-m/detection.json#/summary/detection_delay/median_seconds",
             "rca/rq4-full/detection.json#/summary/detection_delay/median_seconds"
@@ -18284,6 +20963,16 @@
         },
         {
           "row": 5,
+          "column": "FP",
+          "text": "7",
+          "refs": [
+            "rca/rq4-drop-t/detection.json#/summary/pooled/fp"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 5,
           "column": "FN",
           "text": "1",
           "refs": [
@@ -18295,7 +20984,7 @@
         {
           "row": 5,
           "column": "Recall (Δ)",
-          "text": "0,938 (-0,062)",
+          "text": "0,938 (−0,062)",
           "refs": [
             "rca/rq4-drop-t/detection.json#/summary/pooled/recall",
             "rca/rq4-full/detection.json#/summary/pooled/recall"
@@ -18306,7 +20995,7 @@
         {
           "row": 5,
           "column": "Precision (Δ)",
-          "text": "0,682 (-0,207)",
+          "text": "0,682 (−0,207)",
           "refs": [
             "rca/rq4-drop-t/detection.json#/summary/pooled/precision",
             "rca/rq4-full/detection.json#/summary/pooled/precision"
@@ -18317,7 +21006,7 @@
         {
           "row": 5,
           "column": "F1 (Δ)",
-          "text": "0,789 (-0,152)",
+          "text": "0,789 (−0,152)",
           "refs": [
             "rca/rq4-drop-t/detection.json#/summary/pooled/f1",
             "rca/rq4-full/detection.json#/summary/pooled/f1"
@@ -18327,8 +21016,19 @@
         },
         {
           "row": 5,
+          "column": "Độ trễ trung bình, giây (Δ)",
+          "text": "148,4 (+1,8)",
+          "refs": [
+            "rca/rq4-drop-t/detection.json#/summary/detection_delay/mean_seconds",
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds"
+          ],
+          "fmt": null,
+          "derived": "hiệu số"
+        },
+        {
+          "row": 5,
           "column": "Độ trễ trung vị, giây (Δ)",
-          "text": "81,6 (-0,3)",
+          "text": "81,6 (−0,3)",
           "refs": [
             "rca/rq4-drop-t/detection.json#/summary/detection_delay/median_seconds",
             "rca/rq4-full/detection.json#/summary/detection_delay/median_seconds"
@@ -18358,6 +21058,16 @@
         },
         {
           "row": 6,
+          "column": "FP",
+          "text": "7",
+          "refs": [
+            "rca/rq4-drop-l/detection.json#/summary/pooled/fp"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 6,
           "column": "FN",
           "text": "1",
           "refs": [
@@ -18369,7 +21079,7 @@
         {
           "row": 6,
           "column": "Recall (Δ)",
-          "text": "0,938 (-0,062)",
+          "text": "0,938 (−0,062)",
           "refs": [
             "rca/rq4-drop-l/detection.json#/summary/pooled/recall",
             "rca/rq4-full/detection.json#/summary/pooled/recall"
@@ -18380,7 +21090,7 @@
         {
           "row": 6,
           "column": "Precision (Δ)",
-          "text": "0,682 (-0,207)",
+          "text": "0,682 (−0,207)",
           "refs": [
             "rca/rq4-drop-l/detection.json#/summary/pooled/precision",
             "rca/rq4-full/detection.json#/summary/pooled/precision"
@@ -18391,7 +21101,7 @@
         {
           "row": 6,
           "column": "F1 (Δ)",
-          "text": "0,789 (-0,152)",
+          "text": "0,789 (−0,152)",
           "refs": [
             "rca/rq4-drop-l/detection.json#/summary/pooled/f1",
             "rca/rq4-full/detection.json#/summary/pooled/f1"
@@ -18401,8 +21111,19 @@
         },
         {
           "row": 6,
+          "column": "Độ trễ trung bình, giây (Δ)",
+          "text": "149,4 (+2,8)",
+          "refs": [
+            "rca/rq4-drop-l/detection.json#/summary/detection_delay/mean_seconds",
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds"
+          ],
+          "fmt": null,
+          "derived": "hiệu số"
+        },
+        {
+          "row": 6,
           "column": "Độ trễ trung vị, giây (Δ)",
-          "text": "81,6 (-0,3)",
+          "text": "81,6 (−0,3)",
           "refs": [
             "rca/rq4-drop-l/detection.json#/summary/detection_delay/median_seconds",
             "rca/rq4-full/detection.json#/summary/detection_delay/median_seconds"
@@ -18426,6 +21147,16 @@
           "text": "16",
           "refs": [
             "rca/e5-detector-robust-z/detection.json#/summary/pooled/tp"
+          ],
+          "fmt": "int",
+          "derived": null
+        },
+        {
+          "row": 7,
+          "column": "FP",
+          "text": "2",
+          "refs": [
+            "rca/e5-detector-robust-z/detection.json#/summary/pooled/fp"
           ],
           "fmt": "int",
           "derived": null
@@ -18469,6 +21200,17 @@
           "refs": [
             "rca/e5-detector-robust-z/detection.json#/summary/pooled/f1",
             "rca/rq4-full/detection.json#/summary/pooled/f1"
+          ],
+          "fmt": null,
+          "derived": "hiệu số"
+        },
+        {
+          "row": 7,
+          "column": "Độ trễ trung bình, giây (Δ)",
+          "text": "146,6 (0,0)",
+          "refs": [
+            "rca/e5-detector-robust-z/detection.json#/summary/detection_delay/mean_seconds",
+            "rca/rq4-full/detection.json#/summary/detection_delay/mean_seconds"
           ],
           "fmt": null,
           "derived": "hiệu số"

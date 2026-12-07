@@ -1,5 +1,5 @@
 <!-- table:realism-per-run -->
-**Độ thực traffic học viên của 22 run test: v1 (ngưỡng ADR-007) và v2 (thứ hạng so với 1.000 nhóm ngày tham chiếu)**
+**Độ thực traffic học viên của 22 run test: v1 (ngưỡng ADR-007) và v2 (thứ hạng so với nhóm ngày tham chiếu)**
 
 | Slot | Profile | Phiên | v1: phép đo đạt | v1: phép đo trượt | v1 đạt | v2: điểm | v2: tau | v2 đạt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,5 +27,6 @@
 | test-healthy-normal-mixed-3 | normal-mixed | 1258 | 5/7 | duration_median_rel, think_median_rel | ✗ | 0,948 | 0,988 | ✓ |
 
 - Chỉ cho traffic học viên; giảng viên, admin, job lịch là mức 2 giả định (bản đăng ký mục 4).
+- Phép đo trượt ghi tên; `n/a` là không tính được số đo (không tính là đạt).
 - Nguồn: sanity/realism/<run>.json: `sources.<id>.checks`, `.passed`, `.sessions`, `.v2.score`, `.v2.tau`, `.v2.passed`
 <!-- /table:realism-per-run -->

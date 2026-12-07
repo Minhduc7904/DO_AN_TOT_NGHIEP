@@ -7,7 +7,7 @@ code đã freeze cho 4 điều kiện thủ tục bỏ sót; task-04 tuần 20 s
 
 from __future__ import annotations
 
-from .fmt import integer, num
+from .fmt import MISSING, integer, num, signed
 from .load import (
     CASES,
     E3_CONDITIONS,
@@ -20,11 +20,67 @@ from .load import (
     ArtifactError,
     Artifacts,
     Doc,
+    require,
 )
 from .model import Table, cell, derived, label
+from .tables_rca import fault_rows, registered_statistics
 
 #: Khóa giả thuyết trong `rca-comparison.v1` theo điều kiện.
 E3_HYPOTHESES = {"rq4-trace-keep10": "e3-trace-keep10", "rq4-drop-t": "e3-drop-t"}
+E3_FAMILY = "e3-engine-vs-manual"
+#: Họ Holm mà `compare-variants` ghi cho từng file (bản đăng ký mục 2.3, 2.5).
+VARIANT_FAMILIES = {"e3-telemetry": E3_CONDITIONS, "e5-ablation": E5_CONDITIONS}
+
+
+def _artifact_id(art: Artifacts, condition: str, method: str) -> str:
+    return art.doc(f"rca/{condition}/{method}.json").value("evaluation_artifact_id")
+
+
+def _check_family(art: Artifacts, doc: Doc) -> int:
+    """`compare-family` của E3: đúng họ, đúng giả thuyết, đúng hai phía; trả m."""
+    require(doc.value("schema") == "rca-comparison-family.v1", f"{doc.rel}: schema lạ")
+    require(doc.value("family") == E3_FAMILY, f"{doc.rel}: family khác {E3_FAMILY}")
+    hypotheses = doc.value("hypotheses")
+    require(
+        set(hypotheses) == set(E3_HYPOTHESES.values()),
+        f"{doc.rel}: tập giả thuyết {sorted(hypotheses)} khác đăng ký",
+    )
+    size = doc.value("holm_family_size")
+    require(size == len(hypotheses), f"{doc.rel}: holm_family_size {size} khác số giả thuyết")
+    for condition, key in E3_HYPOTHESES.items():
+        entry = hypotheses[key]
+        require(
+            (entry.get("condition"), entry.get("primary"), entry.get("other"))
+            == (condition, "rca-engine", "base-manual-auto"),
+            f"{doc.rel}: {key} không phải rca-engine so với base-manual-auto ở {condition}",
+        )
+        for side, method in (("primary", "rca-engine"), ("other", "base-manual-auto")):
+            require(
+                entry.get(f"{side}_artifact_id") == _artifact_id(art, condition, method),
+                f"{doc.rel}: {key}.{side}_artifact_id khác rca/{condition}/{method}.json",
+            )
+    return size
+
+
+def _check_variants(art: Artifacts, doc: Doc, method: str, family: str) -> int:
+    """`compare-variants`: đúng phương pháp, đúng mốc rq4-full, đúng họ Holm; trả m."""
+    require(doc.value("schema") == "rca-variant-comparison.v1", f"{doc.rel}: schema lạ")
+    require(doc.value("method", "name") == method, f"{doc.rel}: method.name khác {method}")
+    require(doc.value("reference_condition") == FULL, f"{doc.rel}: mốc khác {FULL}")
+    require(
+        doc.value("reference_artifact_id") == _artifact_id(art, FULL, method),
+        f"{doc.rel}: reference_artifact_id khác rca/{FULL}/{method}.json",
+    )
+    holm = doc.value("holm_family")
+    conditions = VARIANT_FAMILIES[family]
+    require(holm.get("name") == family, f"{doc.rel}: họ Holm {holm.get('name')} khác {family}")
+    require(
+        holm.get("size") == len(conditions)
+        and set(holm.get("conditions", [])) == set(conditions)
+        and set(doc.value("conditions")) == set(conditions),
+        f"{doc.rel}: tập điều kiện của họ {family} khác đăng ký",
+    )
+    return int(holm["size"])
 
 
 def _ci_cell(doc: Doc, *base: str | int):
@@ -38,9 +94,10 @@ def _ci_cell(doc: Doc, *base: str | int):
 
 def e3_family(art: Artifacts) -> Table:
     doc = art.doc("compare/e3-family.json")
+    size = _check_family(art, doc)
     table = Table(
         "e3-family",
-        "E3 (đăng ký, giả thuyết chính): họ `e3-engine-vs-manual`, m = 2 — RCA engine so với"
+        f"E3 (đăng ký, giả thuyết chính): họ `{E3_FAMILY}`, m = {size} — RCA engine so với"
         " base-manual-auto, Top-1 end-to-end",
         [
             "Điều kiện",
@@ -66,6 +123,7 @@ def e3_family(art: Artifacts) -> Table:
         b = doc.get(*base, "primary_only_top1")
         c = doc.get(*base, "other_only_top1")
         p_holm = doc.get(*base, "mcnemar_p_holm", default=None)
+        registered_statistics(doc, E3_HYPOTHESES[condition], p_holm, b, c)
         table.add(
             [
                 label(condition),
@@ -82,31 +140,28 @@ def e3_family(art: Artifacts) -> Table:
 
 
 def _counted_pairs(art: Artifacts, condition: str) -> tuple[int, int, int, str, str]:
-    """(cặp, b, c) đếm từ `end_to_end_top1_hit` từng run của engine và base-manual-auto."""
+    """(cặp, b, c) đếm từ `end_to_end_top1_hit` như `harness.paired_methods` của code đã freeze:
+    fault run `eligible` hoặc `diagnostic_only`, hai phía phải cùng tập run."""
     engine = art.doc(f"rca/{condition}/rca-engine.json")
     manual = art.doc(f"rca/{condition}/base-manual-auto.json")
-    theirs = {
-        run["run_id"]: run.get("end_to_end_top1_hit")
-        for run in manual.value("runs")
-        if run.get("case_id") is not None and run.get("inclusion_status") == "eligible"
-    }
-    pairs = b = c = 0
-    for run in engine.value("runs"):
-        if run.get("case_id") is None or run.get("inclusion_status") != "eligible":
-            continue
-        if run["run_id"] not in theirs:
-            raise ArtifactError(f"{condition}: run {run['run_id']} thiếu ở base-manual-auto")
-        pairs += 1
-        mine, other = bool(run.get("end_to_end_top1_hit")), bool(theirs[run["run_id"]])
+    mine_rows, their_rows = fault_rows(engine), fault_rows(manual)
+    if set(mine_rows) != set(their_rows):
+        raise ArtifactError(
+            f"{condition}: tập fault run được chấm của rca-engine và base-manual-auto khác nhau"
+        )
+    b = c = 0
+    for run_id in sorted(mine_rows):
+        mine = bool(engine.value("runs", mine_rows[run_id], "end_to_end_top1_hit"))
+        other = bool(manual.value("runs", their_rows[run_id], "end_to_end_top1_hit"))
         b += mine and not other
         c += other and not mine
-    return pairs, b, c, f"{engine.rel}#/runs", f"{manual.rel}#/runs"
+    return len(mine_rows), b, c, f"{engine.rel}#/runs", f"{manual.rel}#/runs"
 
 
 def e3_remaining(art: Artifacts) -> Table:
     table = Table(
         "e3-remaining",
-        "E3 (mô tả): RCA engine so với base-manual-auto ở 4 điều kiện còn lại",
+        f"E3 (mô tả): RCA engine so với base-manual-auto ở {len(E3_REMAINING)} điều kiện còn lại",
         [
             "Điều kiện",
             "Cặp",
@@ -131,6 +186,16 @@ def e3_remaining(art: Artifacts) -> Table:
         if doc is None:
             mrr = label("chưa có")
         else:
+            require(doc.value("schema") == "rca-comparison.v1", f"{doc.rel}: schema lạ")
+            require(
+                doc.value("primary") == f"{condition}-rca-engine"
+                and doc.value("primary_artifact_id") == _artifact_id(art, condition, "rca-engine"),
+                f"{doc.rel}: phương pháp chính không phải rca/{condition}/rca-engine.json",
+            )
+            require(
+                set(doc.value("comparisons")) == {f"{condition}-base-manual-auto"},
+                f"{doc.rel}: chỉ được so với {condition}-base-manual-auto",
+            )
             base = ("comparisons", f"{condition}-base-manual-auto")
             checks = (("n_pairs", pairs), ("primary_only_top1", b), ("other_only_top1", c))
             for key, counted in checks:
@@ -177,6 +242,9 @@ def _variants_table(table: Table, doc: Doc, conditions: tuple[str, ...], registe
             cell("p", doc.get(*base, "mcnemar_p_holm", default=None)),
         ]
         if registered:
+            registered_statistics(
+                doc, condition, doc.get(*base, "mcnemar_p_holm", default=None), b, c
+            )
             row += [
                 derived(
                     f"{num(doc.value(*base, 'reference_side', 'rca_coverage'))} → "
@@ -214,6 +282,7 @@ def e3_deltas(art: Artifacts) -> list[Table]:
     tables = []
     for method in E3_METHODS:
         doc = art.doc(f"compare/e3-variants-{method}.json")
+        size = _check_variants(art, doc, method, "e3-telemetry")
         table = Table(
             f"e3-deltas-{method}",
             f"E3 (mô tả): {METHOD_NAMES[method]}, biến thể − {FULL} (Top-1/Top-3/MRR"
@@ -225,8 +294,8 @@ def e3_deltas(art: Artifacts) -> list[Table]:
                 " `mcnemar_p_holm`, `variant_status_counts`)"
             ],
             notes=[
-                "Họ `e3-telemetry` (m = 6) chỉ mô tả: p không dùng cho kết luận (bản đăng ký"
-                " mục 2.3). Delta âm là giảm khi suy giảm.",
+                f"Họ `e3-telemetry` (m = {size}) chỉ mô tả: p không dùng cho kết luận (bản đăng"
+                " ký mục 2.3). Delta âm là giảm khi suy giảm.",
             ],
         )
         _variants_table(table, doc, E3_CONDITIONS, registered=False)
@@ -236,9 +305,10 @@ def e3_deltas(art: Artifacts) -> list[Table]:
 
 def e5_family(art: Artifacts) -> Table:
     doc = art.doc("compare/e5.json")
+    size = _check_variants(art, doc, "rca-engine", "e5-ablation")
     table = Table(
         "e5-family",
-        "E5 (đăng ký): họ `e5-ablation`, m = 5 — bản engine đầy đủ so với từng ablation",
+        f"E5 (đăng ký): họ `e5-ablation`, m = {size} — bản engine đầy đủ so với từng ablation",
         [
             "Biến thể",
             *_DELTA_COLUMNS,
@@ -301,8 +371,8 @@ def per_case_deltas(art: Artifacts) -> Table:
     return table
 
 
-def _delay_median(doc: Doc):
-    return doc.get("summary", "detection_delay", "median_seconds", default=None)
+def _delay(doc: Doc, key: str):
+    return doc.get("summary", "detection_delay", key, default=None)
 
 
 def detection_deltas(art: Artifacts) -> Table:
@@ -315,10 +385,12 @@ def detection_deltas(art: Artifacts) -> Table:
             "Điều kiện",
             "Fault run",
             "TP",
+            "FP",
             "FN",
             "Recall (Δ)",
             "Precision (Δ)",
             "F1 (Δ)",
+            "Độ trễ trung bình, giây (Δ)",
             "Độ trễ trung vị, giây (Δ)",
         ],
         sources=[
@@ -334,23 +406,25 @@ def detection_deltas(art: Artifacts) -> Table:
             label(condition),
             cell("int", doc.get("summary", "pooled", "n_fault_runs")),
             cell("int", doc.get("summary", "pooled", "tp")),
+            cell("int", doc.get("summary", "pooled", "fp")),
             cell("int", doc.get("summary", "pooled", "fn")),
         ]
         for metric in ("recall", "precision", "f1"):
             mine = doc.get("summary", "pooled", metric, default=None)
             base = reference.get("summary", "pooled", metric, default=None)
             row.append(_with_delta(mine, base, 3))
-        row.append(_with_delta(_delay_median(doc), _delay_median(reference), 1))
+        for key in ("mean_seconds", "median_seconds"):
+            row.append(_with_delta(_delay(doc, key), _delay(reference, key), 1))
         table.add(row)
     return table
 
 
 def _with_delta(mine, base, digits: int):
+    """`giá trị (hiệu so với rq4-full)`; thiếu một phía thì hiệu là `—`."""
     if mine.value is None or base.value is None:
-        delta = "—"
+        delta = MISSING
     else:
-        value = mine.value - base.value
-        delta = ("+" if value > 0 else "") + num(value, digits)
+        delta = signed(mine.value - base.value, digits)
     return derived(f"{num(mine.value, digits)} ({delta})", "hiệu số", mine.ref, base.ref)
 
 

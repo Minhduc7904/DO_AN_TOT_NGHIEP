@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .fmt import integer
-from .load import CASES, DETECTORS, PROFILES, Artifacts
+from .load import CASES, DETECTORS, PROFILES, Artifacts, require, run_positions
 from .model import Table, cell, derived, label
 
 SOURCE = "e1/<detector>.json"
@@ -37,10 +37,14 @@ def pooled(art: Artifacts) -> Table:
             "Recall",
             "Precision",
             "F1",
-            "Báo động giả/giờ",
+            "Báo động giả/giờ (mọi run)",
         ],
         sources=[f"{SOURCE}: `summary.pooled`, `bootstrap.statistics.<chỉ số>`"],
-        notes=["Chỉ mô tả: không kết luận detector nào tốt hơn (bản đăng ký mục 2.1)."],
+        notes=[
+            "Chỉ mô tả: không kết luận detector nào tốt hơn (bản đăng ký mục 2.1).",
+            "Báo động giả/giờ (mọi run) là `false_alarms_per_hour`: báo động giả trên tổng giờ"
+            " giám sát của cả fault run lẫn run khỏe; số trên giờ khỏe ở bảng `e1-healthy`.",
+        ],
     )
     for detector in DETECTORS:
         doc = art.doc(f"e1/{detector}.json")
@@ -67,9 +71,10 @@ def healthy(art: Artifacts) -> Table:
     for profile in PROFILES:
         columns += [f"{profile}: incident FP / giờ", f"{profile}: run có FP"]
     columns += ["Cao điểm healthy-spike: báo động giả / giờ"]
+    n_healthy = art.doc(f"e1/{DETECTORS[0]}.json").value("summary", "healthy", "n_runs")
     table = Table(
         "e1-healthy",
-        "E1: báo động giả trên 6 run khỏe test và đoạn cao điểm 600 s",
+        f"E1: báo động giả trên {integer(n_healthy)} run khỏe test và đoạn cao điểm healthy-spike",
         columns,
         sources=[
             f"{SOURCE}: `summary.healthy`, `summary.healthy.by_profile`, `summary.peak`,"
@@ -199,26 +204,32 @@ def per_run(art: Artifacts) -> Table:
         ],
     )
     docs = {detector: art.doc(f"e1/{detector}.json") for detector in DETECTORS}
+    positions = {detector: run_positions(doc) for detector, doc in docs.items()}
+    for detector in DETECTORS[1:]:
+        require(
+            set(positions[detector]) == set(positions[DETECTORS[0]]),
+            f"e1/{detector}.json: tập run khác e1/{DETECTORS[0]}.json",
+        )
     first = docs[DETECTORS[0]]
     order = []
     for index, run in enumerate(first.value("runs")):
         slot = art.slot_of(run["run_id"])
-        order.append(
-            (slot.get("case") or "~", slot.get("profile"), slot.get("repeat_index"), index, run)
-        )
-    for case, profile, repeat, _index, run in sorted(order, key=lambda item: item[:4]):
+        case = slot.get("case")
+        # Fault run theo case rồi lần lặp (2→5); run khỏe xếp cuối, theo profile rồi slot.
+        key = (case is None, case or "", slot.get("repeat_index") or 0, slot.get("profile") or "")
+        order.append((key, str(slot["slot_id"]), index, run, slot))
+    for _key, slot_id, _index, run, slot in sorted(order, key=lambda item: item[:3]):
         run_id = run["run_id"]
+        case = slot.get("case")
         row = [
-            label(art.slot_id(run_id)),
-            label(case if case != "~" else f"khỏe ({profile})"),
-            label(repeat),
+            label(slot_id),
+            label(case if case is not None else f"khỏe ({slot.get('profile')})"),
+            label(slot.get("repeat_index")),
             label("có" if run.get("align_peak") else "không"),
         ]
         for detector in DETECTORS:
             doc = docs[detector]
-            position = next(
-                (i for i, item in enumerate(doc.value("runs")) if item["run_id"] == run_id), None
-            )
+            position = positions[detector].get(run_id)
             if position is None:
                 row.append(label("không có"))
                 continue
@@ -254,43 +265,26 @@ def denominators(art: Artifacts) -> Table:
         ],
         sources=[
             f"{SOURCE}: `summary.n_slots`, `summary.eligible_run_ids`, `summary.excluded_count`,"
-            " `runs[].exclusion_reasons`, `summary.included_by_quality`, `summary.replaced_runs`,"
-            " `summary.K`, `summary.R`, `detector_config_version`, `incident_config_version`"
+            " `summary.excluded_by_reason`, `summary.included_by_quality`,"
+            " `summary.replaced_runs`, `summary.K`, `summary.R`, `detector_config_version`,"
+            " `incident_config_version`"
         ],
+        notes=["Loại theo lý do và run bị thay ghi `lý do/slot (số run): tên run`."],
     )
     for detector in DETECTORS:
         doc = art.doc(f"e1/{detector}.json")
-        reasons: dict[str, int] = {}
-        for run in doc.value("runs"):
-            if run.get("inclusion_status") != "eligible":
-                for reason in run.get("exclusion_reasons") or ["không ghi lý do"]:
-                    reasons[reason] = reasons.get(reason, 0) + 1
         eligible = doc.get("summary", "eligible_run_ids")
-        replaced = doc.get("summary", "replaced_runs", default={})
-        r_values = doc.get("summary", "R", default={})
         table.add(
             [
                 label(detector),
                 cell("int", doc.get("summary", "n_slots")),
                 derived(str(len(eligible.value)), "đếm", eligible.ref),
                 cell("int", doc.get("summary", "excluded_count")),
-                derived(
-                    cell("counts", _ref_of(reasons)).text if reasons else "không",
-                    "đếm",
-                    f"{doc.rel}#/runs",
-                ),
+                cell("run_lists", doc.get("summary", "excluded_by_reason")),
                 cell("counts", doc.get("summary", "included_by_quality")),
-                derived(
-                    "; ".join(
-                        f"{slot}: {', '.join(runs)}"
-                        for slot, runs in sorted(replaced.value.items())
-                    )
-                    or "không",
-                    "ghép",
-                    replaced.ref,
-                ),
+                cell("run_lists", doc.get("summary", "replaced_runs")),
                 cell("int", doc.get("summary", "K")),
-                cell("counts", r_values),
+                cell("counts", doc.get("summary", "R")),
                 derived(
                     ", ".join(
                         str(doc.value(key))
@@ -303,12 +297,6 @@ def denominators(art: Artifacts) -> Table:
             ]
         )
     return table
-
-
-def _ref_of(value):
-    from .model import Ref
-
-    return Ref(value, None)
 
 
 TABLES = (pooled, healthy, per_case, delay, per_run, denominators)
