@@ -68,7 +68,7 @@ Plan v0.4 tuần 20 bàn giao "bảng kết quả chính, plots". Bảng chép t
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: #145.
+- Pull request: [#145](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/145).
 - Kết quả review: Review độc lập bằng agent (opus), 4 vòng: vòng 1 có 2 must-fix (trạng thái độ thực v1 so nhầm chuỗi, mẫu số chưa ghi run theo lý do) và 8 should-fix (ghép cặp E3 chưa tính `diagnostic_only`, E4 xếp run không ranking vào nhóm sai, chưa kiểm danh tính họ Holm, fixture trùng giá trị…); vòng 2 có 3 should-fix (mutation chưa bị bắt, `e4-per-run` in 0 cho run không ranking, E2 chưa kiểm artifact id); vòng 3 có 1 should-fix (`e4-per-run` ghi nhầm run `diagnostic_only`); vòng 4 `APPROVED` trên commit `7ec8866`, còn một nit không chặn (kiểm `slot_id` null chưa có test riêng). Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #145 được merge ngày 07/12/2026 theo chỉ thị của Bách (người phụ trách) bằng merge commit `994fd9e`; card chuyển `Hoàn thành` trên nhánh task-02.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
