@@ -199,6 +199,7 @@ def _slot_positions(doc: Doc) -> dict[str, int]:
     """`slot_id` → vị trí trong `runs` (run chưa thu thập không có `run_id` nhưng có slot)."""
     positions: dict[str, int] = {}
     for index, run in enumerate(doc.value("runs")):
+        require(run.get("slot_id") is not None, f"{doc.rel}: run thứ {index} không có slot_id")
         slot_id = str(run["slot_id"])
         require(slot_id not in positions, f"{doc.rel}: trùng slot {slot_id}")
         positions[slot_id] = index
@@ -231,6 +232,12 @@ def per_run(art: Artifacts) -> Table:
             set(positions[detector]) == set(positions[DETECTORS[0]]),
             f"e1/{detector}.json: tập slot khác e1/{DETECTORS[0]}.json",
         )
+        for slot_id, index in positions[detector].items():
+            first = docs[DETECTORS[0]].value("runs", positions[DETECTORS[0]][slot_id], "run_id")
+            require(
+                docs[detector].value("runs", index, "run_id") == first,
+                f"e1/{detector}.json: slot {slot_id} chấm run khác e1/{DETECTORS[0]}.json",
+            )
     order = []
     for index, run in enumerate(docs[DETECTORS[0]].value("runs")):
         slot = art.slot_of(run.get("run_id"), slot_id=str(run["slot_id"]))

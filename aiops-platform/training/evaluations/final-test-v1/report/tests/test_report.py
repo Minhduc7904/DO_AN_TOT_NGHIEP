@@ -102,6 +102,7 @@ def test_measure_shows_which_side_of_threshold_when_rounding_hides_it():
     assert fmt.measure(0.05, 0.1) == "0,050"
     assert fmt.measure(0.09996, 0.1) == "0,099960"
     assert fmt.measure(-0.1, 0.1) == f"{M}0,100"
+    assert fmt.measure(-0.09996, 0.1) == f"{M}0,099960"
     assert fmt.measure(None, 0.1) == fmt.MISSING
 
 
@@ -368,6 +369,28 @@ def test_e4_per_run_reads_cost_and_evidence(tree):
     assert _row(table, "test-c4-normal-mixed-r4")[-1] == "không có incident matched"
 
 
+def test_e4_per_run_marks_runs_not_counted_by_e4_script(tmp_path):
+    run_id = _run_id("C3", 3)
+    root, dataset = fixtures.write_tree(tmp_path / "final-test-v1")
+    for method in ("rca-engine", "base-manual-auto"):
+        _edit(
+            root,
+            f"rca/rq4-full/{method}.json",
+            lambda d: _run(d, run_id).update(inclusion_status="diagnostic_only"),
+        )
+
+    def move(data):
+        data["runs"] = [run for run in data["runs"] if run["run_id"] != run_id]
+        data["not_counted"].append({"run_id": run_id, "inclusion_status": "diagnostic_only"})
+
+    _edit(root, "compare/e4-engine.json", move)
+    table = tables_rca.cost_per_run(Artifacts(root, dataset))
+    assert _row(table, "test-c3-normal-mixed-r3")[-1] == "không tính ở E4 (diagnostic_only)"
+    _edit(root, "compare/e4-engine.json", lambda d: d.update(not_counted=[]))
+    with pytest.raises(ArtifactError, match="thiếu run"):
+        tables_rca.cost_per_run(Artifacts(root, dataset))
+
+
 # ---------- E3, E5 ----------
 
 
@@ -464,6 +487,26 @@ def test_e3_deltas_read_descriptive_family_with_status_counts(tree):
             "compare/e5.json",
             lambda d: d["conditions"]["e5-no-graph"]["variant_side"].update(artifact_id="x"),
             "variant_side.artifact_id",
+        ),
+        (
+            "compare/e3-variants-simplerca.json",
+            lambda d: d["conditions"]["rq4-drop-m"]["reference_side"].update(artifact_id="x"),
+            "reference_side.artifact_id",
+        ),
+        (
+            "rca/rq4-drop-m/detection.json",
+            lambda d: d.update(detector="static"),
+            "detector khác fused",
+        ),
+        (
+            "rca/e5-detector-robust-z/detection.json",
+            lambda d: d.update(detector="fused"),
+            "detector khác robust_z",
+        ),
+        (
+            "e1/iforest.json",
+            lambda d: d["runs"][0].update(run_id="test-khác"),
+            "chấm run khác|không có trong slot test",
         ),
     ],
 )

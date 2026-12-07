@@ -660,9 +660,19 @@ def engine_evidence(art: Artifacts) -> Table:
     return table
 
 
-def _engine_evidence_text(e4_run: dict | None, outcome: dict) -> str | None:
-    """Ô evidence của engine khi không có ranking; None khi có ranking (in số `evidence_top1`)."""
-    if e4_run is None or not e4_run.get("incident_id"):
+def _engine_evidence_text(
+    e4_run: dict | None, not_counted: dict | None, outcome: dict
+) -> str | None:
+    """Ô evidence của engine khi không in được số; None khi có ranking (in `evidence_top1`).
+
+    Script E4 đưa run engine không eligible (kể cả `diagnostic_only`) vào `not_counted` và không đọc
+    incident của chúng, nên các run đó ghi trạng thái, không ghi "không có incident matched".
+    """
+    if e4_run is None:
+        if not_counted is None:
+            raise ArtifactError(f"compare/e4-engine.json: thiếu run {outcome.get('run_id')}")
+        return f"không tính ở E4 ({not_counted.get('inclusion_status') or 'không ghi trạng thái'})"
+    if not e4_run.get("incident_id"):
         return "không có incident matched"
     if not outcome.get("ranking_produced"):
         return f"không có ranking ({outcome.get('verdict') or 'không có output'})"
@@ -675,6 +685,7 @@ def cost_per_run(art: Artifacts) -> Table:
     engine_positions = run_positions(engine)
     e4 = art.doc("compare/e4-engine.json")
     evidence = {run["run_id"]: index for index, run in enumerate(e4.value("runs"))}
+    skipped = {item["run_id"]: index for index, item in enumerate(e4.value("not_counted"))}
     table = Table(
         "e4-per-run",
         f"E4 theo run ({FULL}): artifact base-manual-auto mở và evidence engine trả sẵn",
@@ -705,13 +716,18 @@ def cost_per_run(art: Artifacts) -> Table:
         e4_run = None if position is None else e4.value("runs", position)
         require(run_id in engine_positions, f"{engine.rel}: thiếu run {run_id}")
         outcome = engine.value("runs", engine_positions[run_id])
-        reason = _engine_evidence_text(e4_run, outcome)
+        skip = skipped.get(run_id)
+        reason = _engine_evidence_text(
+            e4_run, None if skip is None else e4.value("not_counted", skip), outcome
+        )
         if reason is None:
             evidence_cell = cell("int", e4.get("runs", position, "evidence_top1"))
         else:
             refs = [f"{engine.rel}#/runs/{engine_positions[run_id]}"]
             if position is not None:
                 refs.append(f"{e4.rel}#/runs/{position}")
+            if skip is not None:
+                refs.append(f"{e4.rel}#/not_counted/{skip}")
             evidence_cell = derived(reason, "lý do", *refs)
         table.add(
             [
