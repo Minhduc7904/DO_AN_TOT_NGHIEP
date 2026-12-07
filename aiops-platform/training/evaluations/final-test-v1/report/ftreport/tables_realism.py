@@ -157,7 +157,8 @@ def measures(art: Artifacts) -> Table:
     for slot_id, profile, doc, source_id in items:
         row = [label(slot_id), label(profile)]
         for name in V1_CHECKS:
-            row.append(cell("num3", doc.get("sources", source_id, "rows", name, default=None)))
+            value = doc.get("sources", source_id, "rows", name, default=None)
+            row.append(cell("measure", value, doc.get("thresholds", V1_THRESHOLD_KEY[name])))
         table.add(row)
     return table
 

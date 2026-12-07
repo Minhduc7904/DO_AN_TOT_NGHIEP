@@ -128,6 +128,18 @@ def counts(mapping: Any) -> str:
     return "; ".join(f"{key} {integer(mapping[key])}" for key in sorted(mapping))
 
 
+def measure(value: Any, limit: Any) -> str:
+    """Số đo độ thực cạnh ngưỡng `|x| < limit`: làm tròn 3 chữ số ra đúng bằng ngưỡng mà số
+    thật khác ngưỡng thì ghi 6 chữ số, để thấy số nằm phía nào của ngưỡng."""
+    near = (
+        _is_number(value)
+        and _is_number(limit)
+        and num3(abs(value)) == num3(limit)
+        and abs(value) != limit
+    )
+    return num(value, 6) if near else num3(value)
+
+
 def run_lists(mapping: Any) -> str:
     """`{"lý do": ["run-a", "run-b"]}` → `lý do (2): run-a, run-b`; rỗng là `không`."""
     if not isinstance(mapping, dict):
@@ -170,5 +182,6 @@ FORMATTERS: dict[str, Callable[..., str]] = {
     "seconds_list": seconds_list,
     "counts": counts,
     "run_lists": run_lists,
+    "measure": measure,
     "conclusion": conclusion,
 }

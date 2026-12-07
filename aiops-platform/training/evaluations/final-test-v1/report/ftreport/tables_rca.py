@@ -9,6 +9,7 @@ from __future__ import annotations
 import statistics
 
 from .fmt import integer, num
+from .fmt import text as fmt_text
 from .load import (
     CASES,
     E3_CONDITIONS,
@@ -44,6 +45,37 @@ def fault_rows(doc: Doc) -> dict[str, int]:
         if doc.value("runs", index, "case_id", default=None) is not None
         and doc.value("runs", index, "inclusion_status") in ("eligible", "diagnostic_only")
     }
+
+
+def counted_pairs(
+    art: Artifacts, condition: str, other: str, primary: str = "rca-engine"
+) -> tuple[int, int, int, str, str]:
+    """(cặp, b, c) đếm từ `end_to_end_top1_hit` như `harness.paired_methods` của code đã freeze:
+    fault run `eligible` hoặc `diagnostic_only`, hai phía phải cùng tập run."""
+    mine_doc = art.doc(f"rca/{condition}/{primary}.json")
+    their_doc = art.doc(f"rca/{condition}/{other}.json")
+    mine_rows, their_rows = fault_rows(mine_doc), fault_rows(their_doc)
+    if set(mine_rows) != set(their_rows):
+        raise ArtifactError(
+            f"{condition}: tập fault run được chấm của {primary} và {other} khác nhau"
+        )
+    b = c = 0
+    for run_id in sorted(mine_rows):
+        mine = bool(mine_doc.value("runs", mine_rows[run_id], "end_to_end_top1_hit"))
+        theirs = bool(their_doc.value("runs", their_rows[run_id], "end_to_end_top1_hit"))
+        b += mine and not theirs
+        c += theirs and not mine
+    return len(mine_rows), b, c, f"{mine_doc.rel}#/runs", f"{their_doc.rel}#/runs"
+
+
+def check_counts(doc: Doc, base: tuple[str, ...], pairs: int, b: int, c: int) -> None:
+    """Số cặp, b, c trong output `compare-*` phải bằng số đếm lại từ `runs` của hai artifact."""
+    for key, counted in (("n_pairs", pairs), ("primary_only_top1", b), ("other_only_top1", c)):
+        found = doc.value(*base, key)
+        require(
+            found == counted,
+            f"{doc.rel}: {'/'.join(base)}/{key} = {found} khác số đếm từ artifact ({counted})",
+        )
 
 
 def registered_statistics(doc: Doc, key: str, p_holm: Ref, b: Ref, c: Ref) -> None:
@@ -188,13 +220,23 @@ def conditional(art: Artifacts) -> Table:
     return table
 
 
-def _check_comparison(doc: Doc, others: tuple[str, ...]) -> None:
-    """`compare-rca` của E2: đúng phương pháp chính và đúng tập so sánh (họ Holm của artifact)."""
+def _check_comparison(art: Artifacts, doc: Doc, others: tuple[str, ...]) -> None:
+    """`compare-rca` của E2: đúng phương pháp chính (cả artifact id), đúng tập so sánh (họ Holm
+    của artifact), số cặp và b, c khớp số đếm lại từ `runs` của hai phía."""
     require(doc.value("schema") == "rca-comparison.v1", f"{doc.rel}: schema lạ")
+    require(doc.value("final_test") is True, f"{doc.rel}: final_test không phải true")
     require(doc.value("primary") == PRIMARY, f"{doc.rel}: primary khác {PRIMARY}")
+    engine = art.doc(f"rca/{FULL}/rca-engine.json")
+    require(
+        doc.value("primary_artifact_id") == engine.value("evaluation_artifact_id"),
+        f"{doc.rel}: primary_artifact_id khác {engine.rel}",
+    )
     expected = {f"{FULL}-{method}" for method in others}
     found = set(doc.value("comparisons"))
     require(found == expected, f"{doc.rel}: tập so sánh {sorted(found)} khác {sorted(expected)}")
+    for method in others:
+        pairs, b, c, _mine, _theirs = counted_pairs(art, FULL, method)
+        check_counts(doc, ("comparisons", f"{FULL}-{method}"), pairs, b, c)
 
 
 def _comparison_rows(table: Table, doc: Doc, others: tuple[str, ...], registered: bool) -> None:
@@ -232,7 +274,7 @@ def _comparison_rows(table: Table, doc: Doc, others: tuple[str, ...], registered
 
 def e2_main(art: Artifacts) -> Table:
     doc = art.doc("compare/e2-main.json")
-    _check_comparison(doc, E2_MAIN)
+    _check_comparison(art, doc, E2_MAIN)
     table = Table(
         "e2-main",
         f"E2 (đăng ký): họ `e2-main`, m = {len(doc.value('comparisons'))} — RCA engine so với"
@@ -263,7 +305,7 @@ def e2_main(art: Artifacts) -> Table:
 
 def e2_descriptive(art: Artifacts) -> Table:
     doc = art.doc("compare/e2-descriptive.json")
-    _check_comparison(doc, E2_DESCRIPTIVE)
+    _check_comparison(art, doc, E2_DESCRIPTIVE)
     table = Table(
         "e2-descriptive",
         "E2 (mô tả): RCA engine so với base-manual-auto, Earliest anomaly, Graph-aware simple",
@@ -413,9 +455,9 @@ def denominators(art: Artifacts) -> Table:
         doc = art.doc(f"rca/{FULL}/{method}.json")
         coverage = ("summary", "coverage")
         versions = [
-            doc.get("model", "config_ref"),
-            doc.get("evaluation_config_version"),
-            doc.get("candidate_set_version"),
+            doc.get("model", "config_ref", default=None),
+            doc.get("evaluation_config_version", default=None),
+            doc.get("candidate_set_version", default=None),
         ]
         table.add(
             [
@@ -432,7 +474,7 @@ def denominators(art: Artifacts) -> Table:
                 cell("int", doc.get(*coverage, "diagnostic_only_runs")),
                 cell("run_lists", doc.get("summary", "diagnostic_only_by_reason")),
                 derived(
-                    "; ".join(str(item.value) for item in versions),
+                    "; ".join(fmt_text(item.value) for item in versions),
                     "ghép",
                     *(item.ref for item in versions),
                 ),
@@ -618,8 +660,19 @@ def engine_evidence(art: Artifacts) -> Table:
     return table
 
 
+def _engine_evidence_text(e4_run: dict | None, outcome: dict) -> str | None:
+    """Ô evidence của engine khi không có ranking; None khi có ranking (in số `evidence_top1`)."""
+    if e4_run is None or not e4_run.get("incident_id"):
+        return "không có incident matched"
+    if not outcome.get("ranking_produced"):
+        return f"không có ranking ({outcome.get('verdict') or 'không có output'})"
+    return None
+
+
 def cost_per_run(art: Artifacts) -> Table:
     manual = art.doc(f"rca/{FULL}/base-manual-auto.json")
+    engine = art.doc(f"rca/{FULL}/rca-engine.json")
+    engine_positions = run_positions(engine)
     e4 = art.doc("compare/e4-engine.json")
     evidence = {run["run_id"]: index for index, run in enumerate(e4.value("runs"))}
     table = Table(
@@ -637,24 +690,39 @@ def cost_per_run(art: Artifacts) -> Table:
         ],
         sources=[
             f"rca/{FULL}/base-manual-auto.json: `runs[].diagnosis_cost`;"
-            " compare/e4-engine.json: `runs[].evidence_top1`"
+            " compare/e4-engine.json: `runs[].evidence_top1`, `.incident_id`;"
+            f" rca/{FULL}/rca-engine.json: `runs[].ranking_produced`, `.verdict`"
+        ],
+        notes=[
+            "Run engine không trả ranking ghi lý do thay cho số (script E4 ghi 0 evidence cho"
+            " các run này; bảng `e4-engine-evidence` cũng tách riêng).",
         ],
     )
     for index, run in _run_order(art, manual):
+        run_id = run["run_id"]
         base = ("runs", index, "diagnosis_cost")
-        position = evidence.get(run["run_id"])
+        position = evidence.get(run_id)
+        e4_run = None if position is None else e4.value("runs", position)
+        require(run_id in engine_positions, f"{engine.rel}: thiếu run {run_id}")
+        outcome = engine.value("runs", engine_positions[run_id])
+        reason = _engine_evidence_text(e4_run, outcome)
+        if reason is None:
+            evidence_cell = cell("int", e4.get("runs", position, "evidence_top1"))
+        else:
+            refs = [f"{engine.rel}#/runs/{engine_positions[run_id]}"]
+            if position is not None:
+                refs.append(f"{e4.rel}#/runs/{position}")
+            evidence_cell = derived(reason, "lý do", *refs)
         table.add(
             [
-                label(art.slot_id(run["run_id"])),
+                label(art.slot_id(run_id)),
                 cell("int", manual.get(*base, "N_trace", default=None)),
                 cell("int", manual.get(*base, "N_metric_query", default=None)),
                 cell("int", manual.get(*base, "N_log_query", default=None)),
                 cell("int", manual.get(*base, "N_total", default=None)),
                 cell("mark", manual.get(*base, "conclusion_correct", default=None)),
                 cell("int", manual.get(*base, "correct_at_artifact", default=None)),
-                cell("int", e4.get("runs", position, "evidence_top1", default=None))
-                if position is not None
-                else label("—"),
+                evidence_cell,
             ]
         )
     return table

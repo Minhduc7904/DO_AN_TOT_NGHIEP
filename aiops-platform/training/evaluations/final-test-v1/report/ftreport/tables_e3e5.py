@@ -17,13 +17,12 @@ from .load import (
     E5_CONDITIONS,
     FULL,
     METHOD_NAMES,
-    ArtifactError,
     Artifacts,
     Doc,
     require,
 )
 from .model import Table, cell, derived, label
-from .tables_rca import fault_rows, registered_statistics
+from .tables_rca import check_counts, counted_pairs, registered_statistics
 
 #: Khóa giả thuyết trong `rca-comparison.v1` theo điều kiện.
 E3_HYPOTHESES = {"rq4-trace-keep10": "e3-trace-keep10", "rq4-drop-t": "e3-drop-t"}
@@ -80,6 +79,17 @@ def _check_variants(art: Artifacts, doc: Doc, method: str, family: str) -> int:
         and set(doc.value("conditions")) == set(conditions),
         f"{doc.rel}: tập điều kiện của họ {family} khác đăng ký",
     )
+    reference_id = _artifact_id(art, FULL, method)
+    for condition in conditions:
+        base = ("conditions", condition)
+        require(
+            doc.value(*base, "reference_side", "artifact_id") == reference_id,
+            f"{doc.rel}: {condition}.reference_side.artifact_id khác rca/{FULL}/{method}.json",
+        )
+        require(
+            doc.value(*base, "variant_side", "artifact_id") == _artifact_id(art, condition, method),
+            f"{doc.rel}: {condition}.variant_side.artifact_id khác rca/{condition}/{method}.json",
+        )
     return int(holm["size"])
 
 
@@ -139,25 +149,6 @@ def e3_family(art: Artifacts) -> Table:
     return table
 
 
-def _counted_pairs(art: Artifacts, condition: str) -> tuple[int, int, int, str, str]:
-    """(cặp, b, c) đếm từ `end_to_end_top1_hit` như `harness.paired_methods` của code đã freeze:
-    fault run `eligible` hoặc `diagnostic_only`, hai phía phải cùng tập run."""
-    engine = art.doc(f"rca/{condition}/rca-engine.json")
-    manual = art.doc(f"rca/{condition}/base-manual-auto.json")
-    mine_rows, their_rows = fault_rows(engine), fault_rows(manual)
-    if set(mine_rows) != set(their_rows):
-        raise ArtifactError(
-            f"{condition}: tập fault run được chấm của rca-engine và base-manual-auto khác nhau"
-        )
-    b = c = 0
-    for run_id in sorted(mine_rows):
-        mine = bool(engine.value("runs", mine_rows[run_id], "end_to_end_top1_hit"))
-        other = bool(manual.value("runs", their_rows[run_id], "end_to_end_top1_hit"))
-        b += mine and not other
-        c += other and not mine
-    return len(mine_rows), b, c, f"{engine.rel}#/runs", f"{manual.rel}#/runs"
-
-
 def e3_remaining(art: Artifacts) -> Table:
     table = Table(
         "e3-remaining",
@@ -181,7 +172,7 @@ def e3_remaining(art: Artifacts) -> Table:
         ],
     )
     for condition in E3_REMAINING:
-        pairs, b, c, engine_ref, manual_ref = _counted_pairs(art, condition)
+        pairs, b, c, engine_ref, manual_ref = counted_pairs(art, condition, "base-manual-auto")
         doc = art.optional(f"compare/e3-remaining/{condition}.json")
         if doc is None:
             mrr = label("chưa có")
@@ -197,13 +188,7 @@ def e3_remaining(art: Artifacts) -> Table:
                 f"{doc.rel}: chỉ được so với {condition}-base-manual-auto",
             )
             base = ("comparisons", f"{condition}-base-manual-auto")
-            checks = (("n_pairs", pairs), ("primary_only_top1", b), ("other_only_top1", c))
-            for key, counted in checks:
-                if doc.value(*base, key) != counted:
-                    raise ArtifactError(
-                        f"{doc.rel}: {key} = {doc.value(*base, key)} khác số đếm từ artifact"
-                        f" ({counted})"
-                    )
+            check_counts(doc, base, pairs, b, c)
             mrr = _ci_cell(doc, *base, "mrr_difference")
         table.add(
             [
@@ -402,6 +387,8 @@ def detection_deltas(art: Artifacts) -> Table:
     reference = art.doc(f"rca/{FULL}/detection.json")
     for condition in (FULL, *E3_CONDITIONS, "e5-detector-robust-z"):
         doc = art.doc(f"rca/{condition}/detection.json")
+        expected = "robust_z" if condition == "e5-detector-robust-z" else "fused"
+        require(doc.value("detector") == expected, f"{doc.rel}: detector khác {expected}")
         row = [
             label(condition),
             cell("int", doc.get("summary", "pooled", "n_fault_runs")),

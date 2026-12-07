@@ -17,7 +17,7 @@ uv run --project ../../.. python render.py check <tài liệu.md>...   # so kh�
   - Chỉ đọc lại đúng `refs` mà code đã gắn cho ô. Code đọc nhầm trường (ví dụ gắn `ci_high` vào cột CI dưới) thì `verify` vẫn khớp; lỗi loại này chỉ test bắt được (fixture cho mỗi trường một giá trị khác nhau).
   - Ô ghép hoặc tổng hợp (`derived`: đếm, trung vị, hiệu số) chỉ được kiểm là nguồn còn đọc được, không tính lại; phép tổng hợp được test trên dữ liệu dựng tay.
   - Không so `out/index.json` với `out/tables/*.md`. Muốn biết `out/` có khớp code và artifact hiện tại không: chạy `build` rồi `git diff --exit-code out/` (không đổi gì là khớp).
-- Renderer dừng với lỗi thay vì in khi artifact không đúng điều bảng giả định: họ Holm khác đăng ký (tên, số giả thuyết, điều kiện, phương pháp hai phía, `evaluation_artifact_id` của phía chính/mốc), họ đăng ký thiếu p Holm, tập run giữa các phương pháp hoặc so với `sanity/rca-runs.txt` lệch nhau, trạng thái phép đo độ thực lạ.
+- Renderer dừng với lỗi thay vì in khi artifact không đúng điều bảng giả định: họ Holm khác đăng ký (tên, số giả thuyết, điều kiện, phương pháp hai phía, `evaluation_artifact_id` của phía chính/mốc/biến thể), số cặp và b, c của `compare-rca` (E2, E3 còn lại) khác số đếm lại từ `runs` của hai artifact, họ đăng ký thiếu p Holm, trường `detector` khác tên file, tập run giữa các phương pháp hoặc so với `sanity/rca-runs.txt` lệch nhau, trạng thái phép đo độ thực lạ.
 - Test (không chạy trong CI vì CI chỉ chạy `tests/` của project, và `.github/` nằm ngoài đường dẫn được phép sau freeze): `cd aiops-platform/training && uv run pytest evaluations/final-test-v1/report/tests`.
 
 ## Bảng nào lấy từ đâu

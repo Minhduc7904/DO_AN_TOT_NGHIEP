@@ -27,5 +27,6 @@
 | test-healthy-normal-mixed-3 | khỏe (normal-mixed) | 0 | không | 0 | 0 | 0 | 0 |
 
 - Lần lặp 2–4 của normal-mixed cùng kế hoạch phiên và lịch fault, chỉ khác seed; lần lặp 5 ở cao điểm healthy-spike (công bố trước điểm 14). Mô tả theo plan v0.4 tuần 20.
-- Nguồn: e1/<detector>.json: `runs[].detected`, `.detection_delay_seconds`, `.false_alarms`
+- Run không eligible ghi `bị loại` kèm lý do, không chấm.
+- Nguồn: e1/<detector>.json: `runs[].detected`, `.detection_delay_seconds`, `.false_alarms`, `.inclusion_status`, `.exclusion_reasons`
 <!-- /table:e1-per-run -->

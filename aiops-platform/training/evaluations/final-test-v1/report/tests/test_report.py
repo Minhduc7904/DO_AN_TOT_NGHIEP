@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPORT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import fixtures  # noqa: E402
-from ftreport import fmt  # noqa: E402
+from ftreport import fmt, tables_rca  # noqa: E402
 from ftreport.build import build_tables, check_documents, verify_index, write  # noqa: E402
 from ftreport.load import ArtifactError, Artifacts  # noqa: E402
 
@@ -98,6 +98,13 @@ def test_pvalue_shows_which_side_of_alpha_when_rounding_hides_it():
     assert fmt.pvalue(0.05004) == "0,050040"
 
 
+def test_measure_shows_which_side_of_threshold_when_rounding_hides_it():
+    assert fmt.measure(0.05, 0.1) == "0,050"
+    assert fmt.measure(0.09996, 0.1) == "0,099960"
+    assert fmt.measure(-0.1, 0.1) == f"{M}0,100"
+    assert fmt.measure(None, 0.1) == fmt.MISSING
+
+
 def test_run_lists_name_runs_by_reason():
     assert fmt.run_lists({}) == "không"
     assert fmt.run_lists({"b": ["r3"], "a": ["r1", "r2"]}) == "a (2): r1, r2; b (1): r3"
@@ -128,8 +135,8 @@ def test_e2_main_reads_family_and_writes_registered_wording(tree):
     assert _row(table, "Ngưỡng tĩnh") == [
         "Ngưỡng tĩnh",
         "16",
-        "9",
-        "1",
+        "4",
+        "2",
         "0,0200",
         "0,0100",
         "+0,250 [+0,050; +0,450]",
@@ -138,7 +145,7 @@ def test_e2_main_reads_family_and_writes_registered_wording(tree):
     assert _row(table, "Max anomaly")[1:] == [
         "16",
         "1",
-        "9",
+        "2",
         "0,0210",
         "0,0110",
         "+0,260 [+0,060; +0,460]",
@@ -157,10 +164,9 @@ def test_e2_main_reads_family_and_writes_registered_wording(tree):
             lambda d: d["comparisons"]["rq4-full-baro"].update(mcnemar_p_holm=None),
             "thiếu mcnemar_p_holm",
         ),
-        (
-            lambda d: d["comparisons"]["rq4-full-baro"].update(other_only_top1=None),
-            "không nguyên",
-        ),
+        (lambda d: d["comparisons"]["rq4-full-baro"].update(other_only_top1=1), "khác số đếm"),
+        (lambda d: d.update(primary_artifact_id="rca-eval-cũ"), "primary_artifact_id"),
+        (lambda d: d.update(final_test=False), "final_test"),
     ],
 )
 def test_e2_main_refuses_wrong_family_or_missing_statistics(tmp_path, change, message):
@@ -177,8 +183,8 @@ def test_descriptive_tables_have_no_conclusion_or_p(tree):
     assert "p McNemar" not in tables["e2-descriptive"].columns
     assert _row(tables["e2-descriptive"], "base-manual-auto")[1:] == [
         "16",
-        "2",
         "1",
+        "2",
         "+0,250 [+0,050; +0,450]",
     ]
 
@@ -189,9 +195,17 @@ def test_rca_methods_include_owner_level_references_and_expectation(tree):
     assert "Owner-level Top-3 (conditional, phụ)" in table.columns
     engine = _row(table, "RCA engine")
     # 2 run engine trượt ở rq4-full (insufficient_evidence, không matched): 14/16.
-    assert engine[1:4] == ["16", "14/16", "0,875 [0,775; 0,925]"]
-    assert engine[5] == "0,905 [0,805; 0,955]"
-    assert engine[7:] == ["1", "11/13", "12/13"]
+    assert engine[1:] == [
+        "16",
+        "14/16",
+        "0,875 [0,775; 0,925]",
+        "0,925 [0,825; 0,975]",
+        "0,905 [0,805; 0,955]",
+        "0,750",
+        "2",
+        "11/13",
+        "12/13",
+    ]
     assert _row(table, "Random (mốc)")[2] == "2/16"
     assert _row(table, "Xếp hạng hằng (mốc)")[2] == "3/16"
     assert _row(table, "Random (kỳ vọng giải tích)")[3:6] == ["0,100", "0,300", "0,293"]
@@ -212,9 +226,13 @@ def test_method_without_results_renders_dashes(tmp_path):
 
 def test_e2_conditional_reads_conditional_scope(tree):
     table = _tables(tree)["e2-conditional"]
-    engine = _row(table, "RCA engine")
-    assert engine[1:3] == ["13", "0,875 [0,775; 0,925]"]
-    assert engine[4:] == ["0,905 [0,805; 0,955]", "1,50"]
+    assert _row(table, "RCA engine")[1:] == [
+        "13",
+        "0,875 [0,775; 0,925]",
+        "0,925 [0,825; 0,975]",
+        "0,905 [0,805; 0,955]",
+        "1,50",
+    ]
     assert _row(table, "BARO")[-1] == "1,90"
 
 
@@ -245,27 +263,25 @@ def test_rca_per_run_orders_by_case_then_repeat_and_marks_hits(tree):
     assert insufficient[4] == "✗ —"
 
 
-def test_rca_denominators_list_reasons_and_versions(tmp_path):
-    def mark(data):
-        data["summary"]["diagnostic_only_by_reason"] = {"window_outside": ["test-c3-run51"]}
-        data["summary"]["excluded_by_reason"] = {"quality_fail": ["test-c2-run50"]}
-
-    art = _edited(tmp_path, "rca/rq4-full/rca-engine.json", mark)
-    row = _row(_tables(art)["rca-denominators"], "RCA engine")
+def test_rca_denominators_list_reasons_and_versions(tree, tmp_path):
+    row = _row(_tables(tree)["rca-denominators"], "RCA engine")
     assert row[1:] == [
-        "16",
-        "16",
-        "0",
-        "quality_fail (1): test-c2-run50",
+        "18",
+        "17",
+        "1",
+        "quality_fail (1): test-old-run",
         "16",
         "15",
-        "13",
+        "12",
+        "2",
         "1",
-        "1",
-        "0",
-        "window_outside (1): test-c3-run51",
+        "3",
+        "window_outside (3): test-d1, test-d2, test-d3",
         "rca-engine.v1#rca-engine:abc; rca-evaluation.v1; service-candidates.v1",
     ]
+    art = _edited(tmp_path, "rca/rq4-full/baro.json", lambda d: d.update(model=None))
+    version = _row(_tables(art)["rca-denominators"], "BARO")[-1]
+    assert version == "—; rca-evaluation.v1; service-candidates.v1"
 
 
 def test_rca_run_set_rows_and_mismatch(tree, tmp_path):
@@ -327,26 +343,29 @@ def test_e4_engine_separates_right_wrong_no_ranking_unmatched_and_not_eligible(t
             {"run_id": _run_id("C6", 3), "inclusion_status": "excluded"}
         ),
     )
-    table = _tables(Artifacts(root, dataset))["e4-engine-evidence"]
-    # C4: r5, r2 đúng (evidence 7, 4); r3 insufficient_evidence; r4 không matched.
+    # Gọi thẳng bảng E4: sửa kết quả engine làm b, c của E2 lệch (build_tables sẽ dừng đúng).
+    table = tables_rca.engine_evidence(Artifacts(root, dataset))
+    # C4: r5, r2 đúng (evidence 15, 12); r3 insufficient_evidence; r4 không matched.
     assert _row(table, "C4")[1:] == [
         "4",
-        "2 run: 5,5 (4–7)",
+        "2 run: 13,5 (12–15)",
         "0 run: —",
         "1 (insufficient_evidence 1)",
         "1",
         "0",
     ]
-    # C6: r2 sai (evidence 4); not_counted chỉ tính cho C6.
-    assert _row(table, "C6")[2:4] == ["3 run: 6,0 (5–7)", "1 run: 4,0 (4–4)"]
+    # C6: r2 sai (evidence 12); not_counted chỉ tính cho C6.
+    assert _row(table, "C6")[2:4] == ["3 run: 14,0 (13–15)", "1 run: 12,0 (12–12)"]
     assert _row(table, "C6")[-1] == "1" and _row(table, "C2")[-1] == "0"
 
 
 def test_e4_per_run_reads_cost_and_evidence(tree):
     table = _tables(tree)["e4-per-run"]
-    assert _row(table, "test-c2-normal-mixed-r2")[1:] == ["4", "1", "0", "5", "✓", "4", "4"]
-    assert _row(table, "test-c4-normal-mixed-r3")[-1] == "0"
-    assert _row(table, "test-c4-normal-mixed-r4")[-1] == "—"
+    assert _row(table, "test-c2-normal-mixed-r3")[1:] == ["6", "1", "2", "9", "✓", "8", "13"]
+    # base-manual-auto trượt C2 r2 ở rq4-full: không có artifact kết luận đúng.
+    assert _row(table, "test-c2-normal-mixed-r2")[5:] == ["✗", "—", "12"]
+    assert _row(table, "test-c4-normal-mixed-r3")[-1] == "không có ranking (insufficient_evidence)"
+    assert _row(table, "test-c4-normal-mixed-r4")[-1] == "không có incident matched"
 
 
 # ---------- E3, E5 ----------
@@ -355,9 +374,25 @@ def test_e4_per_run_reads_cost_and_evidence(tree):
 def test_e3_family_and_e5_use_their_own_families(tree):
     tables = _tables(tree)
     assert "m = 2" in tables["e3-family"].title and "m = 5" in tables["e5-family"].title
-    keep10 = _row(tables["e3-family"], "rq4-trace-keep10")
-    assert keep10[2:4] == ["16", "0"] and keep10[5] == "<0,0001" and keep10[-1] == fmt.PASS
-    assert _row(tables["e3-family"], "rq4-drop-t")[-1] == fmt.NOT_ENOUGH
+    assert _row(tables["e3-family"], "rq4-trace-keep10")[1:] == [
+        "16",
+        "12",
+        "1",
+        "0,0030",
+        "0,0060",
+        "+0,250 [+0,050; +0,450]",
+        fmt.PASS,
+    ]
+    # p thô < 0,05 nhưng p Holm ≥ 0,05: phải đọc p Holm (đọc p thô sẽ ra ngược hướng).
+    assert _row(tables["e3-family"], "rq4-drop-t")[1:] == [
+        "16",
+        "0",
+        "4",
+        "0,0300",
+        "0,0600",
+        "+0,260 [+0,060; +0,460]",
+        fmt.NOT_ENOUGH,
+    ]
     assert _row(tables["e5-family"], "e5-evidence-m")[1:] == [
         "16",
         "1,000 → 0,750",
@@ -366,13 +401,30 @@ def test_e3_family_and_e5_use_their_own_families(tree):
         f"{M}0,200 [{M}0,350; {M}0,040]",
         "4",
         "0",
-        "0,0625",
+        "0,0016",
         "0,0080",
         "1,000 → 0,875",
         "1,25 → 1,50",
         fmt.PASS,
     ]
     assert _row(tables["e5-family"], "e5-evidence-mt")[-1] == fmt.NOT_ENOUGH
+
+
+def test_e3_deltas_read_descriptive_family_with_status_counts(tree):
+    table = _tables(tree)["e3-deltas-baro"]
+    assert [row[0].text for row in table.rows] == list(fixtures.E3)
+    assert _row(table, "rq4-trace-keep50")[1:] == [
+        "16",
+        "1,000 → 0,750",
+        f"{M}0,250 [{M}0,450; {M}0,050]",
+        f"{M}0,125 [{M}0,300; 0,000]",
+        f"{M}0,200 [{M}0,350; {M}0,040]",
+        "4",
+        "0",
+        "0,0016",
+        "0,0080",
+        "insufficient_evidence 2; ranked 14",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -402,6 +454,16 @@ def test_e3_family_and_e5_use_their_own_families(tree):
             "compare/e5.json",
             lambda d: d["conditions"]["e5-no-graph"].update(mcnemar_p_holm=None),
             "thiếu mcnemar_p_holm",
+        ),
+        (
+            "compare/e5.json",
+            lambda d: d["conditions"]["e5-no-graph"].update(reference_only_top1=4.0),
+            "không nguyên",
+        ),
+        (
+            "compare/e5.json",
+            lambda d: d["conditions"]["e5-no-graph"]["variant_side"].update(artifact_id="x"),
+            "variant_side.artifact_id",
         ),
     ],
 )
@@ -551,6 +613,29 @@ def test_e1_per_run_orders_repeats_and_puts_healthy_last(tree):
     assert _row(table, "test-c2-normal-mixed-r2")[4] == "✓ 24,0"
     assert _row(table, "test-healthy-healthy-spike-2")[1] == "khỏe (healthy-spike)"
     assert _row(table, "test-healthy-healthy-spike-2")[4] == "2"
+
+
+def test_e1_per_run_marks_excluded_and_runs_without_run_id(tmp_path):
+    excluded, missing = _run_id("C2", 3), _run_id("C3", 2)
+    root, dataset = fixtures.write_tree(tmp_path / "final-test-v1")
+    _edit(
+        root,
+        "e1/fused.json",
+        lambda d: _run(d, excluded).update(
+            inclusion_status="excluded", exclusion_reasons=["quality_fail"], detected=None
+        ),
+    )
+    for detector in fixtures.DETECTORS:
+        _edit(root, f"e1/{detector}.json", lambda d: _run(d, missing).update(run_id=None))
+    table = _tables(Artifacts(root, dataset))["e1-per-run"]
+    assert _row(table, "test-c2-normal-mixed-r3")[4:6] == ["bị loại (quality_fail)", "✓ 30,0"]
+    assert _row(table, "test-c3-normal-mixed-r2")[4] == "✗ —"
+
+
+def test_detector_field_must_match_file(tmp_path):
+    art = _edited(tmp_path, "e1/static.json", lambda d: d.update(detector="fused"))
+    with pytest.raises(ArtifactError, match="detector khác"):
+        build_tables(art)
 
 
 def test_e1_denominators_and_excluded_reason(tree, tmp_path):

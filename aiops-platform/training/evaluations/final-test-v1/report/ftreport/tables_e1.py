@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 from .fmt import integer
-from .load import CASES, DETECTORS, PROFILES, Artifacts, require, run_positions
+from .load import CASES, DETECTORS, PROFILES, Artifacts, Doc, require
 from .model import Table, cell, derived, label
 
 SOURCE = "e1/<detector>.json"
+
+
+def _e1(art: Artifacts, detector: str) -> Doc:
+    """`e1/<detector>.json`; trường `detector` phải trùng tên file (nhãn cột lấy từ tên file)."""
+    doc = art.doc(f"e1/{detector}.json")
+    require(doc.value("detector") == detector, f"{doc.rel}: detector khác {detector}")
+    return doc
 
 
 def _ci(doc, name: str):
@@ -47,7 +54,7 @@ def pooled(art: Artifacts) -> Table:
         ],
     )
     for detector in DETECTORS:
-        doc = art.doc(f"e1/{detector}.json")
+        doc = _e1(art, detector)
         pooled_path = ("summary", "pooled")
         table.add(
             [
@@ -71,7 +78,7 @@ def healthy(art: Artifacts) -> Table:
     for profile in PROFILES:
         columns += [f"{profile}: incident FP / giờ", f"{profile}: run có FP"]
     columns += ["Cao điểm healthy-spike: báo động giả / giờ"]
-    n_healthy = art.doc(f"e1/{DETECTORS[0]}.json").value("summary", "healthy", "n_runs")
+    n_healthy = _e1(art, DETECTORS[0]).value("summary", "healthy", "n_runs")
     table = Table(
         "e1-healthy",
         f"E1: báo động giả trên {integer(n_healthy)} run khỏe test và đoạn cao điểm healthy-spike",
@@ -86,7 +93,7 @@ def healthy(art: Artifacts) -> Table:
         ],
     )
     for detector in DETECTORS:
-        doc = art.doc(f"e1/{detector}.json")
+        doc = _e1(art, detector)
         row = [
             label(detector),
             cell("ci3", *_ci(doc, "fp_per_healthy_hour")),
@@ -135,7 +142,7 @@ def per_case(art: Artifacts) -> Table:
         notes=["Không có CI theo case trong artifact."],
     )
     for detector in DETECTORS:
-        doc = art.doc(f"e1/{detector}.json")
+        doc = _e1(art, detector)
         for case in CASES:
             base = ("summary", "per_case", case)
             table.add(
@@ -171,7 +178,7 @@ def delay(art: Artifacts) -> Table:
         ("Trùng cao điểm", ("by_align_peak", "true")),
     ]
     for detector in DETECTORS:
-        doc = art.doc(f"e1/{detector}.json")
+        doc = _e1(art, detector)
         for name, sub in groups:
             base = ("summary", "detection_delay", *sub)
             table.add(
@@ -188,6 +195,16 @@ def delay(art: Artifacts) -> Table:
     return table
 
 
+def _slot_positions(doc: Doc) -> dict[str, int]:
+    """`slot_id` → vị trí trong `runs` (run chưa thu thập không có `run_id` nhưng có slot)."""
+    positions: dict[str, int] = {}
+    for index, run in enumerate(doc.value("runs")):
+        slot_id = str(run["slot_id"])
+        require(slot_id not in positions, f"{doc.rel}: trùng slot {slot_id}")
+        positions[slot_id] = index
+    return positions
+
+
 def per_run(art: Artifacts) -> Table:
     """Ma trận theo run: phát hiện và độ trễ (fault run), số báo động giả (run khỏe)."""
     columns = ["Slot", "Case", "Lần lặp", "Cao điểm"]
@@ -196,53 +213,59 @@ def per_run(art: Artifacts) -> Table:
         "e1-per-run",
         "E1 theo run: fault run ghi ✓/✗ phát hiện kèm độ trễ (giây); run khỏe ghi số báo động giả",
         columns,
-        sources=[f"{SOURCE}: `runs[].detected`, `.detection_delay_seconds`, `.false_alarms`"],
+        sources=[
+            f"{SOURCE}: `runs[].detected`, `.detection_delay_seconds`, `.false_alarms`,"
+            " `.inclusion_status`, `.exclusion_reasons`"
+        ],
         notes=[
             "Lần lặp 2–4 của normal-mixed cùng kế hoạch phiên và lịch fault, chỉ khác seed;"
             " lần lặp 5 ở cao điểm healthy-spike (công bố trước điểm 14)."
             " Mô tả theo plan v0.4 tuần 20.",
+            "Run không eligible ghi `bị loại` kèm lý do, không chấm.",
         ],
     )
-    docs = {detector: art.doc(f"e1/{detector}.json") for detector in DETECTORS}
-    positions = {detector: run_positions(doc) for detector, doc in docs.items()}
+    docs = {detector: _e1(art, detector) for detector in DETECTORS}
+    positions = {detector: _slot_positions(doc) for detector, doc in docs.items()}
     for detector in DETECTORS[1:]:
         require(
             set(positions[detector]) == set(positions[DETECTORS[0]]),
-            f"e1/{detector}.json: tập run khác e1/{DETECTORS[0]}.json",
+            f"e1/{detector}.json: tập slot khác e1/{DETECTORS[0]}.json",
         )
-    first = docs[DETECTORS[0]]
     order = []
-    for index, run in enumerate(first.value("runs")):
-        slot = art.slot_of(run["run_id"])
+    for index, run in enumerate(docs[DETECTORS[0]].value("runs")):
+        slot = art.slot_of(run.get("run_id"), slot_id=str(run["slot_id"]))
         case = slot.get("case")
         # Fault run theo case rồi lần lặp (2→5); run khỏe xếp cuối, theo profile rồi slot.
         key = (case is None, case or "", slot.get("repeat_index") or 0, slot.get("profile") or "")
-        order.append((key, str(slot["slot_id"]), index, run, slot))
-    for _key, slot_id, _index, run, slot in sorted(order, key=lambda item: item[:3]):
-        run_id = run["run_id"]
+        order.append((key, str(slot["slot_id"]), index, slot))
+    for _key, slot_id, _index, slot in sorted(order, key=lambda item: item[:3]):
         case = slot.get("case")
         row = [
             label(slot_id),
             label(case if case is not None else f"khỏe ({slot.get('profile')})"),
             label(slot.get("repeat_index")),
-            label("có" if run.get("align_peak") else "không"),
+            label("có" if slot.get("align_peak") else "không"),
         ]
         for detector in DETECTORS:
             doc = docs[detector]
-            position = positions[detector].get(run_id)
-            if position is None:
-                row.append(label("không có"))
-                continue
-            if run.get("case_id") is None:
+            position = positions[detector][slot_id]
+            run = doc.value("runs", position)
+            if run.get("inclusion_status") != "eligible":
+                reasons = ", ".join(run.get("exclusion_reasons") or []) or "không ghi lý do"
+                row.append(derived(f"bị loại ({reasons})", "lý do", f"{doc.rel}#/runs/{position}"))
+            elif case is None:
                 row.append(cell("int", doc.get("runs", position, "false_alarms")))
-                continue
-            hit = doc.get("runs", position, "detected")
-            lag = doc.get("runs", position, "detection_delay_seconds", default=None)
-            row.append(
-                derived(
-                    f"{cell('mark', hit).text} {cell('sec1', lag).text}", "ghép", hit.ref, lag.ref
+            else:
+                hit = doc.get("runs", position, "detected")
+                lag = doc.get("runs", position, "detection_delay_seconds", default=None)
+                row.append(
+                    derived(
+                        f"{cell('mark', hit).text} {cell('sec1', lag).text}",
+                        "ghép",
+                        hit.ref,
+                        lag.ref,
+                    )
                 )
-            )
         table.add(row)
     return table
 
@@ -272,7 +295,7 @@ def denominators(art: Artifacts) -> Table:
         notes=["Loại theo lý do và run bị thay ghi `lý do/slot (số run): tên run`."],
     )
     for detector in DETECTORS:
-        doc = art.doc(f"e1/{detector}.json")
+        doc = _e1(art, detector)
         eligible = doc.get("summary", "eligible_run_ids")
         table.add(
             [

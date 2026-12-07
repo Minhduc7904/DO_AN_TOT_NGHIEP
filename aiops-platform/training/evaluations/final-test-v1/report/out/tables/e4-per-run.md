@@ -20,5 +20,6 @@
 | test-c6-normal-mixed-r4 | 3 | 2 | 0 | 5 | ✓ | 3 | 5 |
 | test-c6-healthy-spike-r5 | 3 | 2 | 0 | 5 | ✓ | 3 | 5 |
 
-- Nguồn: rca/rq4-full/base-manual-auto.json: `runs[].diagnosis_cost`; compare/e4-engine.json: `runs[].evidence_top1`
+- Run engine không trả ranking ghi lý do thay cho số (script E4 ghi 0 evidence cho các run này; bảng `e4-engine-evidence` cũng tách riêng).
+- Nguồn: rca/rq4-full/base-manual-auto.json: `runs[].diagnosis_cost`; compare/e4-engine.json: `runs[].evidence_top1`, `.incident_id`; rca/rq4-full/rca-engine.json: `runs[].ranking_produced`, `.verdict`
 <!-- /table:e4-per-run -->

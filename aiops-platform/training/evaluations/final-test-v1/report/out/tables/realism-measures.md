@@ -19,8 +19,8 @@
 | test-c4-normal-mixed-r2 | normal-mixed | 0,087 | 0,081 | 0,000 | 0,084 | −0,338 | 0,081 | 0,000 |
 | test-c4-normal-mixed-r3 | normal-mixed | 0,087 | 0,081 | 0,000 | 0,084 | −0,338 | 0,084 | 0,000 |
 | test-c4-normal-mixed-r4 | normal-mixed | 0,087 | 0,081 | 0,000 | 0,084 | −0,338 | 0,084 | 0,000 |
-| test-c6-normal-mixed-r2 | normal-mixed | 0,087 | 0,108 | 0,000 | 0,100 | −0,338 | 0,078 | 0,000 |
-| test-c6-normal-mixed-r3 | normal-mixed | 0,087 | 0,108 | 0,000 | 0,100 | −0,338 | 0,080 | 0,000 |
+| test-c6-normal-mixed-r2 | normal-mixed | 0,087 | 0,108 | 0,000 | 0,099871 | −0,338 | 0,078 | 0,000 |
+| test-c6-normal-mixed-r3 | normal-mixed | 0,087 | 0,108 | 0,000 | 0,099871 | −0,338 | 0,080 | 0,000 |
 | test-c6-normal-mixed-r4 | normal-mixed | 0,087 | 0,107 | 0,000 | 0,099 | −0,338 | 0,082 | 0,000 |
 | test-healthy-normal-mixed-1 | normal-mixed | 0,087 | 0,081 | 0,000 | 0,084 | −0,338 | 0,080 | 0,000 |
 | test-healthy-normal-mixed-2 | normal-mixed | 0,089 | 0,099 | 0,000 | 0,124 | −0,523 | 0,060 | 0,000 |

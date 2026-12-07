@@ -3281,7 +3281,7 @@
       "title": "E1 theo run: fault run ghi ✓/✗ phát hiện kèm độ trễ (giây); run khỏe ghi số báo động giả",
       "file": "tables/e1-per-run.md",
       "sources": [
-        "e1/<detector>.json: `runs[].detected`, `.detection_delay_seconds`, `.false_alarms`"
+        "e1/<detector>.json: `runs[].detected`, `.detection_delay_seconds`, `.false_alarms`, `.inclusion_status`, `.exclusion_reasons`"
       ],
       "cells": [
         {
@@ -6164,9 +6164,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,022",
           "refs": [
-            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/action_mix_jsd"
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/action_mix_jsd",
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6174,9 +6175,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,346",
           "refs": [
-            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6184,9 +6186,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "−0,667",
           "refs": [
-            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6194,9 +6197,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,351",
           "refs": [
-            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/duration_ks_d"
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/duration_ks_d",
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6204,9 +6208,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−1,000",
           "refs": [
-            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/duration_median_rel"
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/duration_median_rel",
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6214,9 +6219,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,086",
           "refs": [
-            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/think_ks_d"
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/think_ks_d",
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6224,9 +6230,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,143",
           "refs": [
-            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/think_median_rel"
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/sources/test-c2-healthy-spike-s3004-20261202t114234z/rows/think_median_rel",
+            "sanity/realism/test-c2-healthy-spike-s3004-20261202t114234z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6234,9 +6241,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,006",
           "refs": [
-            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/action_mix_jsd"
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/action_mix_jsd",
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6244,9 +6252,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,055",
           "refs": [
-            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6254,9 +6263,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6264,9 +6274,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,039",
           "refs": [
-            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/duration_ks_d"
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/duration_ks_d",
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6274,9 +6285,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,215",
           "refs": [
-            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/duration_median_rel"
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/duration_median_rel",
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6284,9 +6296,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,086",
           "refs": [
-            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/think_ks_d"
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/think_ks_d",
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6294,9 +6307,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,143",
           "refs": [
-            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/think_median_rel"
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/sources/test-c3-healthy-spike-s3004-20261202t133659z/rows/think_median_rel",
+            "sanity/realism/test-c3-healthy-spike-s3004-20261202t133659z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6304,9 +6318,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,006",
           "refs": [
-            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/action_mix_jsd"
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/action_mix_jsd",
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6314,9 +6329,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,055",
           "refs": [
-            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6324,9 +6340,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6334,9 +6351,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,039",
           "refs": [
-            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/duration_ks_d"
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/duration_ks_d",
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6344,9 +6362,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,215",
           "refs": [
-            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/duration_median_rel"
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/duration_median_rel",
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6354,9 +6373,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/think_ks_d"
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/think_ks_d",
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6364,9 +6384,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,143",
           "refs": [
-            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/think_median_rel"
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/sources/test-c4-healthy-spike-s3004-20261202t153210z/rows/think_median_rel",
+            "sanity/realism/test-c4-healthy-spike-s3004-20261202t153210z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6374,9 +6395,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,009",
           "refs": [
-            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/action_mix_jsd"
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/action_mix_jsd",
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6384,9 +6406,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,060",
           "refs": [
-            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6394,9 +6417,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6404,9 +6428,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,047",
           "refs": [
-            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/duration_ks_d"
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/duration_ks_d",
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6414,9 +6439,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,200",
           "refs": [
-            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/duration_median_rel"
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/duration_median_rel",
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6424,9 +6450,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,088",
           "refs": [
-            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/think_ks_d"
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/think_ks_d",
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6434,9 +6461,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,143",
           "refs": [
-            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/think_median_rel"
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/sources/test-c6-healthy-spike-s3004-20261202t172330z/rows/think_median_rel",
+            "sanity/realism/test-c6-healthy-spike-s3004-20261202t172330z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6444,9 +6472,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,006",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/action_mix_jsd"
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/action_mix_jsd",
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6454,9 +6483,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,056",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6464,9 +6494,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6474,9 +6505,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,040",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/duration_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/duration_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6484,9 +6516,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,215",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/duration_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/duration_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6494,9 +6527,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,089",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/think_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/think_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6504,9 +6538,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,143",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/think_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/sources/test-healthy-healthy-spike-s3006-20261203t111804z/rows/think_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3006-20261203t111804z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6514,9 +6549,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,006",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/action_mix_jsd"
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/action_mix_jsd",
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6524,9 +6560,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,055",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6534,9 +6571,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6544,9 +6582,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,039",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/duration_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/duration_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6554,9 +6593,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,215",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/duration_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/duration_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6564,9 +6604,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,086",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/think_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/think_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6574,9 +6615,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,143",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/think_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/sources/test-healthy-healthy-spike-s3009-20261203t131143z/rows/think_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3009-20261203t131143z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6584,9 +6626,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,006",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/action_mix_jsd"
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/action_mix_jsd",
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6594,9 +6637,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,055",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6604,9 +6648,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6614,9 +6659,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,039",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/duration_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/duration_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6624,9 +6670,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,215",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/duration_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/duration_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6634,9 +6681,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,088",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/think_ks_d"
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/think_ks_d",
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6644,9 +6692,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,143",
           "refs": [
-            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/think_median_rel"
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/sources/test-healthy-healthy-spike-s3010-20261203t150051z/rows/think_median_rel",
+            "sanity/realism/test-healthy-healthy-spike-s3010-20261203t150051z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6654,9 +6703,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/action_mix_jsd"
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/action_mix_jsd",
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6664,9 +6714,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6674,9 +6725,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6684,9 +6736,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/duration_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/duration_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6694,9 +6747,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/duration_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/duration_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6704,9 +6758,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,082",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/think_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/think_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6714,9 +6769,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/think_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/sources/test-c2-normal-mixed-s3001-20261202t185200z/rows/think_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3001-20261202t185200z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6724,9 +6780,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/action_mix_jsd"
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/action_mix_jsd",
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6734,9 +6791,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6744,9 +6802,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6754,9 +6813,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/duration_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/duration_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6764,9 +6824,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/duration_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/duration_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6774,9 +6835,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/think_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/think_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6784,9 +6846,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/think_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/sources/test-c2-normal-mixed-s3002-20261202t230347z/rows/think_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3002-20261202t230347z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6794,9 +6857,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/action_mix_jsd"
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/action_mix_jsd",
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6804,9 +6868,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6814,9 +6879,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6824,9 +6890,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/duration_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/duration_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6834,9 +6901,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/duration_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/duration_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6844,9 +6912,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,080",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/think_ks_d"
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/think_ks_d",
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6854,9 +6923,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/think_median_rel"
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/sources/test-c2-normal-mixed-s3003-20261203t033850z/rows/think_median_rel",
+            "sanity/realism/test-c2-normal-mixed-s3003-20261203t033850z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6864,9 +6934,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/action_mix_jsd"
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/action_mix_jsd",
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6874,9 +6945,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6884,9 +6956,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6894,9 +6967,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/duration_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/duration_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6904,9 +6978,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/duration_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/duration_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6914,9 +6989,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,079",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/think_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/think_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6924,9 +7000,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/think_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/sources/test-c3-normal-mixed-s3001-20261202t195552z/rows/think_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3001-20261202t195552z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6934,9 +7011,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/action_mix_jsd"
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/action_mix_jsd",
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6944,9 +7022,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6954,9 +7033,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6964,9 +7044,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/duration_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/duration_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6974,9 +7055,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/duration_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/duration_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6984,9 +7066,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,079",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/think_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/think_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -6994,9 +7077,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/think_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/sources/test-c3-normal-mixed-s3002-20261203t000856z/rows/think_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3002-20261203t000856z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7004,9 +7088,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/action_mix_jsd"
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/action_mix_jsd",
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7014,9 +7099,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7024,9 +7110,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7034,9 +7121,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/duration_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/duration_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7044,9 +7132,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/duration_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/duration_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7054,9 +7143,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/think_ks_d"
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/think_ks_d",
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7064,9 +7154,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/think_median_rel"
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/sources/test-c3-normal-mixed-s3003-20261203t044250z/rows/think_median_rel",
+            "sanity/realism/test-c3-normal-mixed-s3003-20261203t044250z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7074,9 +7165,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/action_mix_jsd"
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/action_mix_jsd",
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7084,9 +7176,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7094,9 +7187,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7104,9 +7198,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/duration_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/duration_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7114,9 +7209,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/duration_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/duration_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7124,9 +7220,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/think_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/think_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7134,9 +7231,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/think_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/sources/test-c4-normal-mixed-s3001-20261202t205807z/rows/think_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3001-20261202t205807z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7144,9 +7242,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/action_mix_jsd"
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/action_mix_jsd",
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7154,9 +7253,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7164,9 +7264,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7174,9 +7275,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/duration_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/duration_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7184,9 +7286,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/duration_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/duration_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7194,9 +7297,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/think_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/think_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7204,9 +7308,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/think_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/sources/test-c4-normal-mixed-s3002-20261203t011237z/rows/think_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3002-20261203t011237z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7214,9 +7319,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/action_mix_jsd"
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/action_mix_jsd",
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7224,9 +7330,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7234,9 +7341,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7244,9 +7352,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/duration_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/duration_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7254,9 +7363,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/duration_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/duration_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7264,9 +7374,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/think_ks_d"
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/think_ks_d",
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7274,9 +7385,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/think_median_rel"
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/sources/test-c4-normal-mixed-s3003-20261203t054856z/rows/think_median_rel",
+            "sanity/realism/test-c4-normal-mixed-s3003-20261203t054856z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7284,9 +7396,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/action_mix_jsd"
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/action_mix_jsd",
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7294,9 +7407,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,108",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7304,19 +7418,21 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
           "row": 16,
           "column": "duration_ks_d (|x| < 0,10)",
-          "text": "0,100",
+          "text": "0,099871",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/duration_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/duration_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7324,9 +7440,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/duration_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/duration_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7334,9 +7451,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,078",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/think_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/think_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7344,9 +7462,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/think_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/sources/test-c6-normal-mixed-s3001-20261202t220113z/rows/think_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3001-20261202t220113z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7354,9 +7473,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/action_mix_jsd"
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/action_mix_jsd",
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7364,9 +7484,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,108",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7374,19 +7495,21 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
           "row": 17,
           "column": "duration_ks_d (|x| < 0,10)",
-          "text": "0,100",
+          "text": "0,099871",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/duration_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/duration_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7394,9 +7517,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/duration_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/duration_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7404,9 +7528,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,080",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/think_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/think_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7414,9 +7539,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/think_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/sources/test-c6-normal-mixed-s3002-20261203t021746z/rows/think_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3002-20261203t021746z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7424,9 +7550,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/action_mix_jsd"
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/action_mix_jsd",
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7434,9 +7561,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,107",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7444,9 +7572,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7454,9 +7583,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,099",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/duration_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/duration_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7464,9 +7594,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/duration_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/duration_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7474,9 +7605,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,082",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/think_ks_d"
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/think_ks_d",
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7484,9 +7616,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/think_median_rel"
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/sources/test-c6-normal-mixed-s3003-20261203t065726z/rows/think_median_rel",
+            "sanity/realism/test-c6-normal-mixed-s3003-20261203t065726z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7494,9 +7627,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,087",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/action_mix_jsd"
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/action_mix_jsd",
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7504,9 +7638,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7514,9 +7649,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7524,9 +7660,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,084",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/duration_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/duration_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7534,9 +7671,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,338",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/duration_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/duration_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7544,9 +7682,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,080",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/think_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/think_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7554,9 +7693,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/think_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/sources/test-healthy-normal-mixed-s3005-20261203t075830z/rows/think_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3005-20261203t075830z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7564,9 +7704,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,089",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/action_mix_jsd"
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/action_mix_jsd",
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7574,9 +7715,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,099",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7584,9 +7726,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7594,9 +7737,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,124",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/duration_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/duration_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7604,9 +7748,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "−0,523",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/duration_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/duration_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7614,9 +7759,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,060",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/think_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/think_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7624,9 +7770,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/think_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/sources/test-healthy-normal-mixed-s3007-20261203t090225z/rows/think_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3007-20261203t090225z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7634,9 +7781,10 @@
           "column": "action_mix_jsd (|x| < 0,05)",
           "text": "0,002",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/action_mix_jsd"
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/action_mix_jsd",
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/thresholds/jsd"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7644,9 +7792,10 @@
           "column": "actions_per_session_ks_d (|x| < 0,10)",
           "text": "0,068",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/actions_per_session_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/actions_per_session_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7654,9 +7803,10 @@
           "column": "actions_per_session_median_rel (|x| < 0,10)",
           "text": "0,000",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/actions_per_session_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/actions_per_session_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7664,9 +7814,10 @@
           "column": "duration_ks_d (|x| < 0,10)",
           "text": "0,053",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/duration_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/duration_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7674,9 +7825,10 @@
           "column": "duration_median_rel (|x| < 0,10)",
           "text": "0,208",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/duration_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/duration_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7684,9 +7836,10 @@
           "column": "think_ks_d (|x| < 0,10)",
           "text": "0,081",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/think_ks_d"
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/think_ks_d",
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/thresholds/ks_d"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         },
         {
@@ -7694,9 +7847,10 @@
           "column": "think_median_rel (|x| < 0,10)",
           "text": "0,143",
           "refs": [
-            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/think_median_rel"
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/sources/test-healthy-normal-mixed-s3008-20261203t101026z/rows/think_median_rel",
+            "sanity/realism/test-healthy-normal-mixed-s3008-20261203t101026z.json#/thresholds/median_rel"
           ],
-          "fmt": "num3",
+          "fmt": "measure",
           "derived": null
         }
       ]
@@ -14367,7 +14521,7 @@
       "title": "E4 theo run (rq4-full): artifact base-manual-auto mở và evidence engine trả sẵn",
       "file": "tables/e4-per-run.md",
       "sources": [
-        "rca/rq4-full/base-manual-auto.json: `runs[].diagnosis_cost`; compare/e4-engine.json: `runs[].evidence_top1`"
+        "rca/rq4-full/base-manual-auto.json: `runs[].diagnosis_cost`; compare/e4-engine.json: `runs[].evidence_top1`, `.incident_id`; rca/rq4-full/rca-engine.json: `runs[].ranking_produced`, `.verdict`"
       ],
       "cells": [
         {

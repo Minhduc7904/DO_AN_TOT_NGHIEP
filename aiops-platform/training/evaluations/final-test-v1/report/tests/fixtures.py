@@ -243,6 +243,28 @@ def detection_artifact(detector: str, offset: int = 0, *, fault_only: bool = Fal
     }
 
 
+#: Run mỗi baseline trượt Top-1 (mọi điều kiện), để b, c của E2 khác nhau giữa các baseline.
+BASELINE_MISSES = {
+    "static-threshold": lambda case, repeat: case == "C3",
+    "max-anomaly": lambda case, repeat: (case, repeat) == ("C2", 2),
+    "simplerca": lambda case, repeat: case == "C3" or (case, repeat) == ("C6", 5),
+    "baro": lambda case, repeat: (case, repeat) in (INSUFFICIENT_RUN, UNMATCHED_RUN),
+    "earliest-anomaly": lambda case, repeat: case in ("C2", "C3"),
+    "graph-aware-simple": lambda case, repeat: case == "C6",
+}
+#: (n_pairs, b, c) của engine so với từng phương pháp ở rq4-full, đếm tay từ `_hit`
+#: (engine trượt C4 r3, C4 r4).
+E2_COUNTS = {
+    "static-threshold": (16, 4, 2),
+    "max-anomaly": (16, 1, 2),
+    "simplerca": (16, 5, 2),
+    "baro": (16, 0, 0),
+    "base-manual-auto": (16, 1, 2),
+    "earliest-anomaly": (16, 8, 2),
+    "graph-aware-simple": (16, 4, 2),
+}
+
+
 def _hit(method: str, case: str, repeat: int, condition: str) -> bool:
     """Luật giả: mỗi điều kiện E3 cho b, c khác nhau giữa engine và base-manual-auto."""
     if method == "rca-engine":
@@ -252,10 +274,12 @@ def _hit(method: str, case: str, repeat: int, condition: str) -> bool:
             return False
         return not (condition == "rq4-drop-t" and case == "C6")
     if method == "base-manual-auto":
+        if condition == "rq4-full":
+            return (case, repeat) != ("C2", 2)
         if condition == "rq4-trace-keep50":
             return case not in ("C2", "C3")
         return condition != "rq4-trace-keep10"
-    return case != "C3"
+    return not BASELINE_MISSES[method](case, repeat)
 
 
 def artifact_id(method: str, condition: str) -> str:
@@ -288,13 +312,13 @@ def rca_artifact(method: str, condition: str) -> dict[str, Any]:
         }
         if method == "base-manual-auto":
             run["diagnosis_cost"] = {
-                "N_trace": 2 + slot["repeat_index"],
+                "N_trace": 2 * slot["repeat_index"],
                 "N_metric_query": 1,
-                "N_log_query": 0,
-                "N_total": 3 + slot["repeat_index"],
+                "N_log_query": 2,
+                "N_total": 2 * slot["repeat_index"] + 3,
                 "T_base_seconds": 0.5,
                 "conclusion_correct": hit,
-                "correct_at_artifact": 2 + slot["repeat_index"] if hit else None,
+                "correct_at_artifact": 2 * slot["repeat_index"] + 2 if hit else None,
             }
         runs.append(run)
     hits = sum(run["end_to_end_top1_hit"] for run in runs)
@@ -302,18 +326,18 @@ def rca_artifact(method: str, condition: str) -> dict[str, Any]:
     end_to_end = {
         "n": 16,
         "top1": top1,
-        "top3": round(min(1.0, top1 + 0.0625), 4),
+        "top3": round(min(1.0, top1 + 0.05), 4),
         "mrr": round(top1 + 0.03, 4),
         "top1_hits": hits,
     }
     coverage = {
         "eligible_fault_runs": 16,
         "matched_detected_runs": 15,
-        "rca_output_runs": 13,
-        "insufficient_evidence_runs": 1,
+        "rca_output_runs": 12,
+        "insufficient_evidence_runs": 2,
         "rca_output_missing_runs": 1,
-        "diagnostic_only_runs": 0,
-        "rca_coverage": 0.8125,
+        "diagnostic_only_runs": 3,
+        "rca_coverage": 0.75,
     }
     per_case = {
         case: {
@@ -322,12 +346,12 @@ def rca_artifact(method: str, condition: str) -> dict[str, Any]:
         for index, case in enumerate(CASES)
     }
     summary: dict[str, Any] = {
-        "n_runs": 16,
-        "n_fault_runs": 16,
-        "excluded_count": 0,
-        "excluded_by_reason": {},
-        "diagnostic_only_count": 0,
-        "diagnostic_only_by_reason": {},
+        "n_runs": 18,
+        "n_fault_runs": 17,
+        "excluded_count": 1,
+        "excluded_by_reason": {"quality_fail": ["test-old-run"]},
+        "diagnostic_only_count": 3,
+        "diagnostic_only_by_reason": {"window_outside": ["test-d1", "test-d2", "test-d3"]},
         "coverage": coverage,
         "end_to_end": end_to_end,
         "conditional": {**end_to_end, "n": 13, "average_rank": 1.5 + method_index / 10},
@@ -442,8 +466,16 @@ def variants(method: str, conditions: tuple[str, ...], family: str) -> dict[str,
             "n_pairs": 16,
             "reference": {"top1": 1.0, "top3": 1.0, "mrr": 1.0},
             "variant": {"top1": 0.75, "top3": 0.875, "mrr": 0.8},
-            "reference_side": {"rca_coverage": 1.0, "conditional_average_rank": 1.25},
-            "variant_side": {"rca_coverage": 0.875, "conditional_average_rank": 1.5},
+            "reference_side": {
+                "artifact_id": artifact_id(method, "rq4-full"),
+                "rca_coverage": 1.0,
+                "conditional_average_rank": 1.25,
+            },
+            "variant_side": {
+                "artifact_id": artifact_id(method, condition),
+                "rca_coverage": 0.875,
+                "conditional_average_rank": 1.5,
+            },
             "reference_only_top1": 4 + index,
             "variant_only_top1": 0,
             "variant_status_counts": {"ranked": 14, "insufficient_evidence": 2},
@@ -460,7 +492,7 @@ def variants(method: str, conditions: tuple[str, ...], family: str) -> dict[str,
                 }
                 for case_index, case in enumerate(CASES)
             },
-            "mcnemar_p": 0.0625,
+            "mcnemar_p": 0.03 if index else 0.0016,
             "mcnemar_p_holm": 0.125 if index else 0.008,
         }
     return {
@@ -475,9 +507,10 @@ def variants(method: str, conditions: tuple[str, ...], family: str) -> dict[str,
 
 
 def family_artifact() -> dict[str, Any]:
-    rows = comparison(
-        "x", {"keep10": (16, 16, 0, 0.00003, 0.00006), "drop-t": (16, 0, 4, 0.125, 0.125)}
-    )["comparisons"]
+    # p thô và p Holm nằm hai phía 0,05 ở drop-t: đọc nhầm p thô thì kết luận thành ngược hướng.
+    rows = comparison("x", {"keep10": (16, 12, 1, 0.003, 0.006), "drop-t": (16, 0, 4, 0.03, 0.06)})[
+        "comparisons"
+    ]
     hypotheses = {}
     for key, condition, row in (
         ("e3-trace-keep10", "rq4-trace-keep10", rows["x-keep10"]),
@@ -509,7 +542,7 @@ def e4_engine() -> dict[str, Any]:
             row["incident_id"] = None
         else:
             row["incident_id"] = f"inc-{slot['run_id']}"
-            row["evidence_top1"] = 0 if key == INSUFFICIENT_RUN else 2 + slot["repeat_index"]
+            row["evidence_top1"] = 0 if key == INSUFFICIENT_RUN else 10 + slot["repeat_index"]
             row["T_engine_seconds"] = 9.0
         runs.append(row)
     return {"schema": "e4-engine-cost.v1", "source": "x", "runs": runs, "not_counted": []}
@@ -576,10 +609,13 @@ def write_tree(root: Path, *, e3_remaining: dict[str, dict] | None = None) -> tu
         comparison(
             "rq4-full",
             {
-                "static-threshold": (16, 9, 1, 0.02, 0.01),
-                "max-anomaly": (16, 1, 9, 0.021, 0.011),
-                "simplerca": (16, 4, 0, 0.125, 0.25),
-                "baro": (16, 0, 0, 1.0, 1.0),
+                name: (*E2_COUNTS[name], p, p_holm)
+                for name, p, p_holm in (
+                    ("static-threshold", 0.02, 0.01),
+                    ("max-anomaly", 0.021, 0.011),
+                    ("simplerca", 0.125, 0.25),
+                    ("baro", 1.0, 1.0),
+                )
             },
         ),
     )
@@ -588,9 +624,12 @@ def write_tree(root: Path, *, e3_remaining: dict[str, dict] | None = None) -> tu
         comparison(
             "rq4-full",
             {
-                "base-manual-auto": (16, 2, 1, 1.0, 1.0),
-                "earliest-anomaly": (16, 4, 0, 0.125, 0.25),
-                "graph-aware-simple": (16, 5, 0, 0.0625, 0.25),
+                name: (*E2_COUNTS[name], p, p_holm)
+                for name, p, p_holm in (
+                    ("base-manual-auto", 1.0, 1.0),
+                    ("earliest-anomaly", 0.125, 0.25),
+                    ("graph-aware-simple", 0.0625, 0.25),
+                )
             },
         ),
     )
