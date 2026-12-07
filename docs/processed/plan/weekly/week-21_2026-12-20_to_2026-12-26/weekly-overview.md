@@ -7,7 +7,7 @@
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 21](../../plan-v0.4-24-weeks.md#tuần-21--error-analysis-kết-luận-và-đóng-băng-kết-quả) |
 | Mục tiêu tuần | Giải thích các lần trượt và các khác biệt so với validation mà báo cáo tuần 20 để lại cho error analysis, theo case, bằng giá trị trung gian của chính code đã freeze (phát lại có kiểm trùng prediction); tổng hợp findings và limitations của final test v1 vào một tài liệu, trả lời RQ1–RQ6 và kiểm Gate M5; đóng băng gói kết quả (manifest sha256 của artifact, bảng, hình và báo cáo) làm nguồn duy nhất cho báo cáo tuần 22–23 |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 07/12/2026, sau khi cả 6 task tuần 20 đã merge (PR #145–#150); kết thúc tuần 20 đã merge (PR #152); task-01 bắt đầu ngày 07/12/2026 |
+| Trạng thái tuần | Hoàn thành phần task (07/12/2026) — bảng task lập ngày 07/12/2026 (PR #151), sau khi cả 6 task tuần 20 đã merge (PR #145–#150) và kết thúc tuần 20 (PR #152); task-01 hoàn thành (PR #153, `635bec1`); task-02 hoàn thành (PR #154, `a86c14d`); task-03 hoàn thành (PR #155, `3880631`); task-04 hoàn thành (PR #156, `d037dbb`); task-05 hoàn thành (PR #157, `0221db4`); Gate M5 đạt theo kiểm của task-04; Gate R điều kiện 5 vẫn mở |
 
 > Tuần canonical là 20/12/2026–26/12/2026. Bảng được lập ngày 07/12/2026; task có thể bắt đầu sớm vì mọi đầu vào đã có trên `main`. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, Target chọn lọc, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -21,7 +21,7 @@
 | [task-02_analyze-c3-errors](task-02_analyze-c3-errors.md) | Error analysis C3: vì sao engine và `base-manual-auto` xếp `ai` đầu còn bốn baseline điểm bất thường xếp `ai-worker`; vì sao `e5-no-graph` và `e5-evidence-m` làm C3 trượt ở test (khác validation); các run C3 trượt khi bớt trace (`keep50`, `keep10`, `drop-t`); SimpleRCA và BARO ở C3; độ trễ phát hiện C3 dao động 149–454 s | Bách | Không có | Cao | Hoàn thành |
 | [task-03_analyze-c2-c4-c6-and-degradation-errors](task-03_analyze-c2-c4-c6-and-degradation-errors.md) | Error analysis C2, C4, C6 và các điều kiện suy giảm: `test-c4-normal-mixed-r2` không ra incident ở `keep10`, `drop-t`, `drop-l`; `rq4-drop-m` (detector 5/16, engine trượt 2 run C6); `base-manual-auto` trượt `test-c6-healthy-spike-r5` ở `drop-t`; SimpleRCA và BARO trượt C6, đúng C4 2/4 và 1/4; kiểm phát hiện về P của C6 ở validation | Bách | Không có | Cao | Hoàn thành |
 | [task-04_write-findings-limitations-and-gate-m5](task-04_write-findings-limitations-and-gate-m5.md) | Tài liệu findings và limitations của final test v1: câu trả lời RQ1–RQ6 và E1–E5, E8 ở một chỗ (đăng ký tách khỏi khám phá), danh sách giới hạn hợp nhất từ mọi báo cáo, kiểm Gate M5 | Bách | Không có | Cao | Hoàn thành |
-| [task-05_freeze-final-results](task-05_freeze-final-results.md) | Đóng băng gói kết quả final test v1: manifest sha256 của evaluation artifact, bảng, hình, số đo và tài liệu kết quả; lệnh kiểm; luật thay đổi sau đóng băng | Bách | Không có | Cao | Chờ review |
+| [task-05_freeze-final-results](task-05_freeze-final-results.md) | Đóng băng gói kết quả final test v1: manifest sha256 của evaluation artifact, bảng, hình, số đo và tài liệu kết quả; lệnh kiểm; luật thay đổi sau đóng băng | Bách | Không có | Cao | Hoàn thành |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
