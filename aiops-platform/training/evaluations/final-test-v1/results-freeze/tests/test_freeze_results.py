@@ -121,3 +121,14 @@ def test_committed_manifest_matches_repository() -> None:
     manifest = json.loads((HERE / f"{fr.VERSION}.json").read_text("utf-8"))
     assert manifest["directories"] == list(fr.DIRECTORIES)
     assert fr.check_hashes(fr.REPO, manifest) == []
+
+
+def test_failing_document_check_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commands = [
+        ("ok", [sys.executable, "-c", "pass"], tmp_path),
+        ("hỏng", [sys.executable, "-c", "import sys; print('bảng lệch'); sys.exit(1)"], tmp_path),
+    ]
+    monkeypatch.setattr(fr, "document_commands", lambda work: commands)
+    assert fr.check_documents(tmp_path) == ["hỏng thoát 1: bảng lệch"]
