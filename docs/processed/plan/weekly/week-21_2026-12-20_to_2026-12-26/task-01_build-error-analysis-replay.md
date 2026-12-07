@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-error-analysis-replay` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -98,5 +98,5 @@ Case study C6 (task-06 tuần 20) cho thấy dựng lại các giá trị này b
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — lập card.
+- Cập nhật gần nhất: 07/12/2026 — bắt đầu thực hiện trên nhánh `feat/week-21/task-01-build-error-analysis-replay`.
 - Ghi chú/tồn đọng: Chưa có.
