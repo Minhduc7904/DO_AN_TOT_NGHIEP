@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_benchmark-runtime-and-resources` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -71,13 +71,13 @@ Plan v0.4 tuần 20 có "runtime/resource benchmark" (phần A) và RQ5 "trade-o
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#149](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/149).
-- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 1 must-fix (bảng E4 rỗng) và 6 should-fix, đã sửa; vòng 2: không còn vấn đề. Chờ Bách duyệt.
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 1 must-fix (bảng E4 rỗng do vòng gom đặt nhầm chỗ) và 6 should-fix (kiểm đủ dữ liệu trong `summarize.py`, bỏ phép trừ hai số khác ranh giới I/O, ghi cách đếm tiêu chí (a) và ngoại lệ bước kiểm 2 vào card, nêu BARO là phần lớn thứ ba, sửa `--out-root`), đã sửa. Vòng 2: không còn vấn đề. Sau review, theo yêu cầu của Bách, thêm bảng độ ổn định giữa 3 lần lặp (commit `5a43886`). Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #149 được merge ngày 07/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #149") bằng merge commit `8987035`; card chuyển `Hoàn thành` trên nhánh task-06.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — đo xong (lần khởi động và 66 lần đo, 04:49Z–05:55Z, không lần nào bị bỏ; cả 67 lần đạt bước kiểm 2), tổng hợp và viết báo cáo [final-test-runtime-report-v1](../../../architecture/final-test-runtime-report-v1.md).
+- Cập nhật gần nhất: 07/12/2026 — đã merge PR #149 (merge commit `8987035dda65b47b32be15a5899296aa9926bb23`). Trước đó cùng ngày — đo xong (lần khởi động và 66 lần đo, 04:49Z–05:55Z, không lần nào bị bỏ; cả 67 lần đạt bước kiểm 2), tổng hợp và viết báo cáo [final-test-runtime-report-v1](../../../architecture/final-test-runtime-report-v1.md).
 - 07/12/2026 — chốt luật đo và tiêu chí hai cột định tính (mục dưới), commit trước mọi số đo.
 - Hai lần chạy đầu của `bench.sh` dừng giữa chừng vì lỗi của script (chép `timings.jsonl` không có; `sizes.py` với run khỏe không có `results/`); cả hai bị bỏ và cả đợt chạy lại từ đầu, giữ đúng một lần khởi động ([README runtime](../../../../../aiops-platform/training/evaluations/final-test-v1/runtime/README.md), mục "Sự cố").
 - Ghi chú/tồn đọng: **sai lệch so với card.** Card yêu cầu chốt tiêu chí hai cột định tính trước khi task-03 merge. Task-03 đã merge (PR #147) trước khi task này bắt đầu, và người viết luật đã đọc kết quả E2 khi viết task-03. Để không chọn tiêu chí theo kết quả, hai tiêu chí dưới chỉ dựa vào config đã freeze, đối số lệnh và các trường có trong output, không dùng Top-1/MRR hay đúng/sai của run nào.

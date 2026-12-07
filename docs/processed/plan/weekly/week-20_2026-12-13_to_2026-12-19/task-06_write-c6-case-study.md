@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_write-c6-case-study` |
 | Tuần | `week-20_2026-12-13_to_2026-12-19` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
