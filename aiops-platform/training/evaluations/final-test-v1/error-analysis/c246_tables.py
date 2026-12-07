@@ -423,6 +423,65 @@ def simplerca_noise() -> str:
     )
 
 
+def simplerca_noise_e3() -> str:
+    """Cùng phép tính của bảng trước, ở `rq4-full` và 6 điều kiện E3 (task-04, sau khi Bách chọn
+    ghi nhiễu thành sai lệch đã đo, không chạy lại)."""
+    data = _read(OUT / "simplerca-noise.json")
+    rows = []
+    for condition, runs in [("rq4-full", data["runs"]), *data["conditions"].items()]:
+        before = [r["root_rank_before"] for r in runs]
+        after = [r["root_rank_after"] for r in runs]
+        top1 = sum((b == 1) != (a == 1) for b, a in zip(before, after, strict=True))
+        top3 = sum((b <= 3) != (a <= 3) for b, a in zip(before, after, strict=True))
+        leader = [r for r in runs if r["top3_before"][0] != r["top3_after"][0]]
+        # Ghi chú "cả hai service đều không phải root cause" là điều kiện dừng.
+        if any(r["root"] in (r["top3_before"][0], r["top3_after"][0]) for r in leader):
+            raise TableError(f"{condition}: đổi service hạng 1 có root cause")
+        if condition == "rq4-drop-m" and any(r["metric_alerts"] for r in runs):
+            raise TableError("rq4-drop-m: có cảnh báo metric")
+        changed = [
+            f"{_slot(r['run_id'], {})} {r['root_rank_before']} → {r['root_rank_after']}"
+            for r in runs
+            if r["root_rank_before"] != r["root_rank_after"]
+        ]
+        rows.append(
+            [
+                code(condition),
+                str(len(runs)),
+                str(sum(r["metric_alerts"] for r in runs)),
+                str(sum(len(r["noise_only"]) for r in runs)),
+                str(top1),
+                str(top3),
+                str(len(leader)),
+                "; ".join(changed) or "không",
+            ]
+        )
+    return table(
+        "SimpleRCA: ảnh hưởng của nhiễu dấu phẩy động theo điều kiện E2, E3",
+        [
+            "Điều kiện",
+            "Fault run có incident matched",
+            "Cảnh báo metric",
+            "Chỉ do nhiễu",
+            "Run đổi đúng/sai Top-1",
+            "Run đổi đúng/sai Top-3",
+            "Run đổi service hạng 1",
+            "Hạng root cause: trước → sau khi bỏ nhiễu",
+        ],
+        rows,
+        [
+            "Cùng phép tính và dung sai với bảng trước. Run không có incident matched là miss ở "
+            "mọi phương pháp (end-to-end), không có cảnh báo để xét; `rq4-drop-m` không có "
+            "feature metric nên không có cảnh báo metric.",
+            "Run đổi service hạng 1: service xếp đầu khác đi khi bỏ nhiễu; ở mọi run như vậy cả "
+            "hai service đều không phải root cause (cột đổi đúng/sai Top-1).",
+            "Nguồn: `runs`, `conditions` của `error-analysis/out/simplerca-noise.json` "
+            "(`simplerca_noise.py`); cảnh báo đã ghi: `error-analysis/out/<điều kiện>/<run>/"
+            "simplerca/<incident>.json`.",
+        ],
+    )
+
+
 # --- Điểm 3: base-manual-auto ở C6 ---------------------------------------------------------------
 
 
@@ -775,6 +834,7 @@ BUILDERS = {
     "simplerca": simplerca_c4_c6,
     "simplerca-minio": simplerca_minio,
     "simplerca-noise": simplerca_noise,
+    "simplerca-noise-e3": simplerca_noise_e3,
     "baro": baro_c4_c6,
     "validation-p": validation_p,
     "c2": c2,

@@ -1,0 +1,104 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c2-healthy-spike-s3004-20261202t114234z",
+ "slot_id": "test-c2-healthy-spike-r5",
+ "target": "rq4-drop-m",
+ "method": "simplerca",
+ "variant": "simplerca",
+ "incident_id": "inc-2f123b17efb9d4db",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/simplerca/test-c2-healthy-spike-s3004-20261202t114234z/inc-2f123b17efb9d4db.json",
+   "sha256": "193c788eb1dc88be0a0aa2603af8c296f0947b9c2b2c14f721b112db77d2d76d",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "simplerca",
+   "--incidents",
+   "<work>/pipeline/test-c2-healthy-spike-s3004-20261202t114234z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c2-healthy-spike-s3004-20261202t114234z/rq4-drop-m/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "simplerca",
+   "--features",
+   "<work>/pipeline/test-c2-healthy-spike-s3004-20261202t114234z/rq4-drop-m/telemetry/features-w30",
+   "--k-sigma=2.0",
+   "--m=3.0",
+   "--reference-seconds=600"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "windows": {
+   "analysis_start": "2026-12-02T12:08:45Z",
+   "end": "2026-12-02T12:10:55Z",
+   "reference_start": "2026-12-02T11:58:45Z",
+   "reference_end": "2026-12-02T12:08:45Z",
+   "reference_seconds": 600.0,
+   "truncated": false,
+   "excluded": []
+  },
+  "alerts": {
+   "course": [
+    {
+     "modality": "traces",
+     "signal": "entry_span_p95_ms",
+     "entity": "course",
+     "value": 5000.86554285,
+     "reference": 11.68486575,
+     "trace_id": "cd4663d173adbf774a1a85e93d875208",
+     "span_id": "eb928fe188463b60"
+    },
+    {
+     "modality": "logs",
+     "signal": "error_keyword_count",
+     "entity": "course",
+     "value": 1975,
+     "trace_id": "9458d00e38590534769ff1b51deea0a6",
+     "span_id": "80c87ea047b12462"
+    }
+   ],
+   "ai-worker": [
+    {
+     "modality": "logs",
+     "signal": "error_keyword_count",
+     "entity": "ai-worker",
+     "value": 1,
+     "trace_id": "5851b2b7f9eda0910c33855b8439a6e3",
+     "span_id": "adb8e20d1cd43faf"
+    }
+   ]
+  },
+  "insufficient": false,
+  "entry_span_p95_ms": {
+   "reference": {
+    "course": 11.68486575,
+    "gateway": 41.6709974,
+    "identity": 42.1764254,
+    "notification": 2.2005897999999995,
+    "notification-worker": 1094.77095225,
+    "media-worker": 16.37913825,
+    "media": 13.856371799999998,
+    "ai": 13.981247999999999
+   },
+   "analysis": {
+    "identity": 42.718014749999995,
+    "gateway": 5001.669141599999,
+    "course": 5000.86554285,
+    "notification": 2.3986723999999997,
+    "media-worker": 14.792370349999999,
+    "media": 12.2328314,
+    "ai": 5.417992399999999
+   }
+  },
+  "error_log_counts": {
+   "ai-worker": 1,
+   "course": 1975,
+   "gateway": 3410
+  }
+ }
+}

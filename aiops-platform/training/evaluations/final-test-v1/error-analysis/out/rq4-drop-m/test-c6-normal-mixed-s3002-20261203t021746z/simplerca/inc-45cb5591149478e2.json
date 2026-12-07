@@ -1,0 +1,67 @@
+{
+ "schema": "error-analysis-replay.v1",
+ "run_id": "test-c6-normal-mixed-s3002-20261203t021746z",
+ "slot_id": "test-c6-normal-mixed-r3",
+ "target": "rq4-drop-m",
+ "method": "simplerca",
+ "variant": "simplerca",
+ "incident_id": "inc-45cb5591149478e2",
+ "lineage": {
+  "analysis_code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0",
+  "analysis_code_dirty": false,
+  "prediction": {
+   "path": "<predictions>/simplerca/test-c6-normal-mixed-s3002-20261203t021746z/inc-45cb5591149478e2.json",
+   "sha256": "f22b1e3bd58eb4d17e133d63589c6bb4fd4a7905d5f53fe511ae9233228a559d",
+   "code_commit": "599f9a08f1ee998ffcf60f830a30b72f5c905fc0"
+  },
+  "command": [
+   "simplerca",
+   "--incidents",
+   "<work>/pipeline/test-c6-normal-mixed-s3002-20261203t021746z/rq4-drop-m/telemetry/features-w30/anomalies/incidents-fused.json",
+   "--telemetry",
+   "<work>/pipeline/test-c6-normal-mixed-s3002-20261203t021746z/rq4-drop-m/telemetry",
+   "--out-root",
+   "<results>",
+   "--variant",
+   "simplerca",
+   "--features",
+   "<work>/pipeline/test-c6-normal-mixed-s3002-20261203t021746z/rq4-drop-m/telemetry/features-w30",
+   "--k-sigma=2.0",
+   "--m=3.0",
+   "--reference-seconds=600"
+  ],
+  "checked": "verdict và ranking[] (rank, candidate, score, components) trùng chính xác; model.inputs trùng chính xác; trường khác trùng theo differing của analysis/compare_rerun.py"
+ },
+ "values": {
+  "windows": {
+   "analysis_start": "2026-12-03T02:35:30Z",
+   "end": "2026-12-03T02:37:40Z",
+   "reference_start": "2026-12-03T02:25:30Z",
+   "reference_end": "2026-12-03T02:35:30Z",
+   "reference_seconds": 600.0,
+   "truncated": false,
+   "excluded": []
+  },
+  "alerts": {},
+  "insufficient": false,
+  "entry_span_p95_ms": {
+   "reference": {
+    "gateway": 45.5022845,
+    "identity": 46.50931309999999,
+    "course": 12.364545399999997,
+    "notification": 11.1073625,
+    "notification-worker": 1061.0465545
+   },
+   "analysis": {
+    "gateway": 5001.54711575,
+    "identity": 45.989993,
+    "course": 12.284045,
+    "notification": 2.2667674,
+    "media-worker": 5.9499265
+   }
+  },
+  "error_log_counts": {
+   "gateway": 476
+  }
+ }
+}

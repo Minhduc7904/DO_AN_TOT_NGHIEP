@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_analyze-c2-c4-c6-and-degradation-errors` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -74,14 +74,14 @@ Không sửa tài liệu đã freeze (validation report, bản đăng ký). Phá
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#155](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/155).
-- Kết quả review: review độc lập bằng agent (opus, high): 2 must-fix (cơ chế SimpleRCA ở C4; câu "đúng ở r3, r4 không dựa vào tín hiệu fault" ở `drop-m`), 5 should-fix, 6 nit; đã sửa ở `c57cb78`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
+- Kết quả review: review độc lập bằng agent (opus, high): 2 must-fix (cơ chế SimpleRCA ở C4; câu "đúng ở r3, r4 không dựa vào tín hiệu fault" ở `drop-m`), 5 should-fix, 6 nit; đã sửa ở `c57cb78`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #155 được merge ngày 07/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #155") bằng merge commit `3880631`; card chuyển `Hoàn thành` ở commit đầu nhánh task-04.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — mở PR #155. Báo cáo [final-test-error-analysis-c2-c4-c6-v1](../../../architecture/final-test-error-analysis-c2-c4-c6-v1.md); script `degradation.py`, `simplerca_noise.py`, `c246_tables.py` và output phát lại ở `aiops-platform/training/evaluations/final-test-v1/error-analysis/`. `c246_tables.py --check` 0 lỗi; test chạy tay đạt; `freeze.mjs check --allow-test-runs` không lỗi.
+- Cập nhật gần nhất: 07/12/2026 — đã merge PR #155 (merge commit `3880631d4617a57a88dceac97f697236627624a7`). Trước đó cùng ngày — mở PR #155. Báo cáo [final-test-error-analysis-c2-c4-c6-v1](../../../architecture/final-test-error-analysis-c2-c4-c6-v1.md); script `degradation.py`, `simplerca_noise.py`, `c246_tables.py` và output phát lại ở `aiops-platform/training/evaluations/final-test-v1/error-analysis/`. `c246_tables.py --check` 0 lỗi; test chạy tay đạt; `freeze.mjs check --allow-test-runs` không lỗi.
 - Ghi chú/tồn đọng:
-  - **Chờ Bách quyết — dấu hiệu lỗi cài đặt ở SimpleRCA** (báo cáo mục 5.1): luật 2σ so sánh số thực không dung sai, nên nhiễu dấu phẩy động tạo cảnh báo. 25/628 cảnh báo chỉ do nhiễu; không đổi đúng/sai Top-1 ở run nào (`e2-main` không đổi); đổi hạng root cause ở 3 run C6. Hai hướng: coi là lỗi cài đặt (bản đăng ký mục 12: bump version, chạy lại, `preregistration-v2`, chặn task-05) hoặc ghi là giới hạn ở task-04. Chưa sửa code.
+  - **Đã quyết — dấu hiệu lỗi cài đặt ở SimpleRCA** (báo cáo mục 5.1): luật 2σ so sánh số thực không dung sai, nên nhiễu dấu phẩy động tạo cảnh báo. 25/628 cảnh báo chỉ do nhiễu; không đổi đúng/sai Top-1 ở run nào (`e2-main` không đổi); đổi hạng root cause ở 3 run C6. Hai hướng: coi là lỗi cài đặt (bản đăng ký mục 12: bump version, chạy lại, `preregistration-v2`, chặn task-05) hoặc ghi là giới hạn ở task-04. Chưa sửa code. Ngày 07/12/2026, sau merge, Bách giao agent chọn hướng tốt nhất: ghi thành sai lệch đã đo ở task-04, không chạy lại, không `final-test-preregistration-v2`. Trước khi chốt, agent kiểm thêm cả sáu điều kiện E3: không đổi đúng/sai Top-1 hay Top-3 ở run nào (số liệu ở task-04).
   - **Điểm 5:** xác nhận bằng phát lại (không cần cách thay thế). Case study C6 đã sửa mục 0, 3.3, 8 (loại mũi tên của đường tới `gateway`).
   - **Lệch so với card:** giá trị mức detector (`degradation-detector.json`) đọc từ incident record và parquet đã freeze, không phải phát lại; mọi parquet được kiểm sha256 với `pipeline-manifest.json` đã commit. Ước lượng ảnh hưởng nhiễu ở SimpleRCA là tính lại luật, đã kiểm khớp từng cảnh báo đã ghi.

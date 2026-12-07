@@ -29,6 +29,7 @@
   - Engine trả sẵn 5 evidence ở hạng 1 trong C2, C4, C6 và 2–3 evidence ở C3.
   - Không báo thời gian đo trong artifact, vì đo lúc máy bận; đây là sai lệch so với bản đăng ký mục 2.4 (mục 5.3).
 - **Giống mẫu đã biết:** test lặp lại mẫu của validation và demo M4: engine chỉ khác bốn baseline dựa trên điểm bất thường ở C3. Ở validation, engine và `base-manual-auto` đúng C3 nhờ cùng luật quy bằng chứng về chủ sở hữu (công bố trước điểm 9). Trên test cả hai đúng C3 ở mọi run, nhưng cơ chế chưa được kiểm.
+  - **Bổ sung sau error analysis tuần 21** (phân tích khám phá; [error analysis C3](final-test-error-analysis-c3-v1.md) mục 2, [findings](final-test-findings-v1.md) F1): phát lại 4 run C3 cho thấy đúng cơ chế của validation.
 - **Giới hạn chính** (mục 6):
   - 16 fault run không độc lập (công bố trước điểm 14), nên p và CI có thể lạc quan hơn thực tế.
   - Engine phát triển trên cùng bốn case; nền tải test chung một số ngày log với dữ liệu phát triển, chưa có trong công bố trước.
@@ -196,6 +197,7 @@ Engine so với từng baseline của họ, ghép cặp theo run: McNemar exact 
 - **C4:** sáu phương pháp đúng 4/4; SimpleRCA 2/4, BARO 1/4.
 - **C6:** sáu phương pháp đúng 4/4; SimpleRCA và BARO 0/4. Mốc hằng cũng đúng 4/4 ở C6.
 - Nguyên nhân từng lần trượt thuộc error analysis tuần 21.
+  - Bổ sung sau error analysis tuần 21: [findings](final-test-findings-v1.md) mục 5.2.
 
 ### 2.4. Phần mô tả: `base-manual-auto`, Earliest anomaly, Graph-aware simple
 
@@ -287,6 +289,7 @@ Nguồn: rca-engine-validation-report-v1 mục 0; rca-baseline-validation-report
   - Ở validation, engine và `base-manual-auto` đúng C3 nhờ cùng luật quy bằng chứng dependency về chủ sở hữu, từ một tín hiệu duy nhất ở `ai-worker`.
   - Trên test, cả hai đúng C3 ở mọi run, còn bốn baseline không dùng luật đó thì xếp `ai-worker` đầu.
   - Nếu cơ chế giống validation thì 4 cặp bất đồng của engine với ngưỡng tĩnh và Max anomaly đến từ luật quy về chủ sở hữu. Artifact đánh giá chỉ cho thấy ứng viên xếp đầu, chưa cho thấy evidence nào đưa `ai` lên hạng 1; kiểm trên test thuộc error analysis tuần 21.
+  - **Bổ sung sau error analysis tuần 21** (phân tích khám phá; [error analysis C3](final-test-error-analysis-c3-v1.md) mục 2): cơ chế giống validation, nên 4 cặp bất đồng này đến từ luật quy về chủ sở hữu ([findings](final-test-findings-v1.md) F1, L9).
 - **Engine được phát triển trên pilot cùng bốn case** (công bố trước điểm 8). Một số luật được đặt sau khi thấy kết quả baseline trên validation, gồm luật sinh từ pilot C3.
 - **Hai giới hạn khi đặt cạnh:**
   - Validation và demo chỉ có 1 run mỗi case (công bố trước điểm 6).
@@ -399,6 +402,7 @@ Bản đăng ký mục 2.4: không đặt hướng kiểm định, không quy đ
   - Phần trùng của nhóm 1 **không có** trong 15 điểm công bố trước: đây là sai lệch phát hiện sau khi đã có output, trước khi đọc kết quả E1–E5.
 - **Engine phát triển trên cùng bốn case** (công bố trước điểm 8): pilot dùng C2, C3, C4, C6, và một số luật được đặt sau khi thấy kết quả baseline trên validation. Test kiểm khả năng lặp lại trên run mới của đúng bốn case này, không kiểm khả năng tổng quát sang case khác.
 - **C3 dựa vào một tín hiệu ở validation** (công bố trước điểm 9): ở validation, engine và `base-manual-auto` đúng C3 nhờ cùng luật quy về chủ sở hữu. Trên test cả hai đúng C3 ở mọi run, cơ chế chưa kiểm (mục 4).
+  - Bổ sung sau error analysis tuần 21: đã kiểm bằng phát lại, cùng cơ chế ([findings](final-test-findings-v1.md) F1, L9).
 - **Lệch mặc định của SimpleRCA** (công bố trước điểm 12): `k_sigma` 2, chọn trên validation (mục 2.1).
 - **Fault run không độc lập** (công bố trước điểm 14):
   - 12 fault run `normal-mixed` chung kế hoạch và lịch fault, chỉ khác seed.
@@ -417,6 +421,7 @@ RQ6 phần khoanh vùng hỏi engine khoanh vùng service gốc so với các ba
 - **Engine và `base-manual-auto` đúng ở đúng cùng 16 run,** nên artifact đầy đủ không có dữ liệu để phân biệt hai phương pháp. Câu hỏi đó chuyển sang E3 (task-04).
 - **Chi phí, chỉ mô tả:** `base-manual-auto` mở 3–5 artifact, kết luận đúng từ artifact thứ 3. Engine trả 2–5 evidence ở hạng 1. Thời gian đo trên máy rảnh ở báo cáo runtime của task-05.
 - **Đọc kết quả cùng giới hạn ở mục 6:** engine phát triển trên cùng bốn case; ở validation, C3 đúng nhờ một luật quy về chủ sở hữu mà `base-manual-auto` cũng dùng, còn trên test cơ chế chưa kiểm; 16 run không độc lập; ngày log trùng dữ liệu phát triển.
+  - Bổ sung sau error analysis tuần 21: trên test, C3 cũng đúng nhờ luật đó ([findings](final-test-findings-v1.md) F1).
 
 ## 8. Phần khám phá
 

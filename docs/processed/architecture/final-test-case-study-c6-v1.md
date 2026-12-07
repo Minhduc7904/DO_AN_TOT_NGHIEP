@@ -216,6 +216,7 @@ Tắt graph (`e5-no-graph`) không đổi Top-1 của run này: A, T, E, V vẫn
   - Khớp báo cáo robustness và ablation mục 3.1: ở `keep10` và `drop-t`, engine và `base-manual-auto` không mất run C6 nào, trừ `test-c6-healthy-spike-r5` của `base-manual-auto` ở `drop-t`.
   - Khớp `diagnosis_cost` trong `rca/<điều kiện>/base-manual-auto.json`: `N_total` 5 ở `keep10`, 2 ở `drop-t`.
 - **Ngoài phạm vi card:** ở `rq4-drop-m` (mất metric), engine xếp `identity` hạng 2 ở run này, `base-manual-auto` vẫn đúng (báo cáo robustness và ablation mục 3.1). Báo cáo đó ghi `drop-m` làm mất `telemetry_silent:identity`; chưa kiểm đây có phải lý do không (error analysis tuần 21).
+  - Bổ sung sau error analysis tuần 21 ([error analysis C2, C4, C6](final-test-error-analysis-c2-c4-c6-v1.md) mục 3; [findings](final-test-findings-v1.md) F9): một phần lý do; lý do đầy đủ là `identity` mất mọi tín hiệu metric, còn `ai-worker` có cửa sổ lỗi của chính nó.
 
 ## 7. Run này so với các run C6 khác
 

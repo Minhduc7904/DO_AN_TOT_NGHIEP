@@ -241,6 +241,7 @@ Mô tả theo plan v0.4 tuần 20; không thuộc giả thuyết đăng ký, kh�
   - C4 dao động 82–159 s.
   - C3 dao động rộng: lần lặp 2, 3, 4 lần lượt 149, 265, 434 s. Ba lần lặp này cùng kế hoạch và lịch fault, chỉ seed và thời điểm chạy khác nhau; nguyên nhân cụ thể để tuần 21. Lần lặp 5 ở cao điểm là 454 s.
 - **Giả thuyết cần kiểm ở error analysis tuần 21:** job AI đến muộn, như ở validation (mục 8.3 của báo cáo đó). Chưa kiểm trên test.
+  - **Bổ sung sau error analysis tuần 21** (phân tích khám phá; [error analysis C3](final-test-error-analysis-c3-v1.md) mục 5, [findings](final-test-findings-v1.md) F5): giả thuyết đúng; điều kiện cụ thể là hai lời gọi LLM gần nhau, cộng luật persistence 4 cửa sổ của incident.
 
 ## 4. Độ thực workload của 22 run test
 

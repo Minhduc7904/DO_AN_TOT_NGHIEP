@@ -33,7 +33,7 @@
    - Câu "triệu chứng `gateway` được giải thích qua mũi tên auth" trong case study sai về đường được ghi, nên đã sửa.
 6. **C2:** cả 4 run đúng ở engine và `base-manual-auto` với biên rộng, độ trễ 66–82 s. Điểm khác thường duy nhất: P = 0 ở r3, r4, vì triệu chứng duy nhất là chính `course`.
 
-7. **Dấu hiệu lỗi cài đặt ở baseline SimpleRCA (báo Bách, mục 5.1):** luật 2σ so sánh số thực không có dung sai. Chuỗi tham chiếu "hằng" nhưng khác nhau ở chữ số cuối có độ lệch chuẩn cỡ 1e-19, nên một cửa sổ bình thường cũng tạo cảnh báo. Tính lại trên 16 run: 25/628 cảnh báo metric chỉ có do nhiễu này. Bỏ chúng không đổi đúng/sai Top-1 ở run nào, nên kết luận đăng ký `e2-main` không đổi; hạng của root cause đổi ở 3 run C6. Không sửa code; việc có coi đây là lỗi cài đặt theo bản đăng ký mục 12 hay không do Bách quyết.
+7. **Dấu hiệu lỗi cài đặt ở baseline SimpleRCA (báo Bách, mục 5.1):** luật 2σ so sánh số thực không có dung sai. Chuỗi tham chiếu "hằng" nhưng khác nhau ở chữ số cuối có độ lệch chuẩn cỡ 1e-19, nên một cửa sổ bình thường cũng tạo cảnh báo. Tính lại trên 16 run: 25/628 cảnh báo metric chỉ có do nhiễu này. Bỏ chúng không đổi đúng/sai Top-1 ở run nào, nên kết luận đăng ký `e2-main` không đổi; hạng của root cause đổi ở 3 run C6. Không sửa code. **Bách đã quyết (07/12/2026):** ghi thành sai lệch đã đo, không chạy lại. Trước khi chốt, phép tính lại được mở rộng sang 6 điều kiện E3: không đổi đúng/sai Top-1 hay Top-3 ở run nào (bảng `simplerca-noise-e3`, task-04).
 
 Ngoài mục 7, engine và các baseline còn lại hành xử đúng luật đã freeze. Phát hiện chuyển sang findings ở mục 8.
 
@@ -360,6 +360,24 @@ Báo cáo RCA mục 2.3 (bảng `e2-per-case`, hạng từng run ở `rca-per-ru
 - Nguồn: `error-analysis/out/simplerca-noise.json` (`simplerca_noise.py`).
 <!-- /c246-table:simplerca-noise -->
 
+<!-- c246-table:simplerca-noise-e3 -->
+**SimpleRCA: ảnh hưởng của nhiễu dấu phẩy động theo điều kiện E2, E3**
+
+| Điều kiện | Fault run có incident matched | Cảnh báo metric | Chỉ do nhiễu | Run đổi đúng/sai Top-1 | Run đổi đúng/sai Top-3 | Run đổi service hạng 1 | Hạng root cause: trước → sau khi bỏ nhiễu |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `rq4-full` | 16 | 628 | 25 | 0 | 0 | 2 | test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-trace-keep50` | 16 | 628 | 25 | 0 | 0 | 1 | test-c4-normal-mixed-r3 5 → 4; test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-trace-keep10` | 15 | 584 | 26 | 0 | 0 | 2 | test-c4-normal-mixed-r3 5 → 4; test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-log-no-trace-id` | 16 | 628 | 25 | 0 | 0 | 2 | test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-drop-m` | 5 | 0 | 0 | 0 | 0 | 0 | không |
+| `rq4-drop-t` | 15 | 585 | 26 | 0 | 0 | 1 | test-c4-normal-mixed-r3 5 → 4; test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 6 → 5 |
+| `rq4-drop-l` | 15 | 589 | 26 | 0 | 0 | 2 | test-c6-normal-mixed-r3 3 → 2; test-c6-normal-mixed-r4 3 → 2; test-c6-healthy-spike-r5 5 → 4 |
+
+- Cùng phép tính và dung sai với bảng trước. Run không có incident matched là miss ở mọi phương pháp (end-to-end), không có cảnh báo để xét; `rq4-drop-m` không có feature metric nên không có cảnh báo metric.
+- Run đổi service hạng 1: service xếp đầu khác đi khi bỏ nhiễu; ở mọi run như vậy cả hai service đều không phải root cause (cột đổi đúng/sai Top-1).
+- Nguồn: `runs`, `conditions` của `error-analysis/out/simplerca-noise.json` (`simplerca_noise.py`); cảnh báo đã ghi: `error-analysis/out/<điều kiện>/<run>/simplerca/<incident>.json`.
+<!-- /c246-table:simplerca-noise-e3 -->
+
 - **Hiện tượng.** `metric_alert` cảnh báo khi `|x − mean| > k_sigma × std` (k_sigma 2) hoặc `x > P95`, so sánh số thực không dung sai. Nhiều chuỗi độ trễ cạnh có giá trị bằng nhau về ý nghĩa (0,00475 s, là bucket của histogram) nhưng khác ở chữ số cuối do phép tính percentile: 0,00475, 0,004749999999999999, 0,004750000000000001. Độ lệch chuẩn của đoạn tham chiếu khi đó cỡ 1e-19, nên một cửa sổ bình thường lệch 1e-18 cũng "vượt 2σ".
   - Config ghi luật "std = 0 thì mọi giá trị khác mean là vượt" (`rules.metric` của `simplerca-v1.json`). Ý đồ là chuỗi hằng thì mọi thay đổi là bất thường; nhiễu dấu phẩy động làm "khác" xảy ra cả khi không có thay đổi.
 - **Mức ảnh hưởng** (tính lại luật từ feature, không phải phát lại; mỗi cảnh báo đã ghi được kiểm khớp phép tính lại trước):
@@ -369,6 +387,8 @@ Báo cáo RCA mục 2.3 (bảng `e2-per-case`, hạng từng run ở `rca-per-ru
 - **Xử lý:** không sửa code, không chạy lại (bản đăng ký mục 6, 12). Theo card, đây là dấu hiệu lỗi cài đặt nên ghi lại và **báo Bách**:
   - nếu coi là lỗi cài đặt rõ ràng, bản đăng ký mục 12 yêu cầu bump version, chạy lại phần bị ảnh hưởng (SimpleRCA ở E2, E3) và viết `final-test-preregistration-v2`; đó là thay đổi phạm vi và chặn task-05;
   - nếu coi là giới hạn của luật đơn giản đã đăng ký, ghi vào giới hạn và sai lệch của task-04.
+
+  **Quyết định (07/12/2026, sau khi PR task-03 merge):** Bách giao agent chọn hướng tốt nhất; chọn hướng thứ hai, có điều kiện: phép tính lại phải cho thấy không có kết luận nào đổi ở cả E3. Task-04 phát lại SimpleRCA ở 6 điều kiện E3 (mọi fault run có incident matched, trùng prediction) và tính lại như trên (bảng `simplerca-noise-e3`): không run nào đổi đúng/sai Top-1 hay Top-3 ở điều kiện nào, nên không phép kiểm hay delta Top-1 nào của E2, E3 đổi. Hạng của root cause tốt lên 1 bậc ở 3 run C6 mọi điều kiện (trừ `drop-m`) và ở C4 r3 trong `keep50`, `keep10`, `drop-t`; vì vậy MRR mô tả của SimpleRCA thấp hơn một chút so với khi không có nhiễu. Ghi thành sai lệch đã đo ở [findings](final-test-findings-v1.md) mục 7; không chạy lại, không `final-test-preregistration-v2`.
 
   Phần giải thích SimpleRCA ở mục này đọc số cảnh báo như đã ghi; ước lượng ảnh hưởng ở trên là phân tích khám phá.
 
@@ -438,7 +458,7 @@ Mọi mục dưới đây là phân tích khám phá, không đổi kết luận
 - **Engine ở C6 khi mất metric chỉ còn V** (evidence trace, log của fault), và đúng hay trượt tùy candidate khác có cửa sổ lỗi của chính nó trong cửa sổ phân tích. Bằng chứng: phát lại 4 run C6.
 - **`base-manual-auto` lùi về dashboard đổi panel theo luật "có candidate có lỗi"** nên trượt ở run cao điểm C6 khi mất trace. Bằng chứng: phát lại 4 run C6.
 - **SimpleRCA ở C4:** đúng ở hai run có lời gọi minio trong đoạn tham chiếu và có cảnh báo độ trễ của `media`; trượt ở hai run không có cả hai (quan sát, chưa tách được yếu tố). Bằng chứng: phát lại và bảng feature.
-- **Dấu hiệu lỗi cài đặt ở SimpleRCA** (nhiễu dấu phẩy động trong luật 2σ; mục 5.1): 25/628 cảnh báo, không đổi Top-1, đổi hạng root cause ở 3 run C6. Chờ Bách quyết xử lý theo bản đăng ký mục 12.
+- **Dấu hiệu lỗi cài đặt ở SimpleRCA** (nhiễu dấu phẩy động trong luật 2σ; mục 5.1): 25/628 cảnh báo, không đổi Top-1, đổi hạng root cause ở 3 run C6. Bách quyết ghi thành sai lệch đã đo (không chạy lại) sau khi task-04 kiểm cả 6 điều kiện E3.
 - **P = 1 của C6 ở validation không phụ thuộc biên 15 s** (xác nhận nhận định của case study); đường được ghi là sync đúng biên, mũi tên auth hòa. Bằng chứng: phát lại run validation; phần phản thực tế là suy theo luật. Chuyển vào mục sai lệch và nhận định trước freeze của task-04.
 
 ## 9. Giới hạn
