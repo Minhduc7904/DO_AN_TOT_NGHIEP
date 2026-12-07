@@ -18,6 +18,6 @@
 
 - Không báo `t_base_seconds_*`: thời gian trong artifact đo lúc máy bận (README final-test-v1); thời gian E4 lấy từ benchmark task-05 tuần 20.
 - Chỉ mô tả, không kiểm định (bản đăng ký mục 2.4).
-- Không có chi phí: eligible fault run thiếu output, không có incident matched hoặc diagnostic_only (`summarize_cost` của harness RCA).
+- Không có chi phí: fault run không bị loại nhưng thiếu output, không có incident matched hoặc diagnostic_only (`summarize_cost` của harness RCA).
 - Nguồn: rca/<điều kiện>/base-manual-auto.json: `summary.diagnosis_cost.<case>` (`runs`, `runs_without_cost`, `correct_runs`, `incorrect_runs`, `artifacts_to_conclusion_correct`, `artifacts_to_conclusion_incorrect`, `correct_at_artifact`)
 <!-- /table:e4-manual-cost -->

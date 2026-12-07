@@ -551,8 +551,8 @@ def manual_cost(art: Artifacts) -> Table:
             "Không báo `t_base_seconds_*`: thời gian trong artifact đo lúc máy bận (README"
             " final-test-v1); thời gian E4 lấy từ benchmark task-05 tuần 20.",
             "Chỉ mô tả, không kiểm định (bản đăng ký mục 2.4).",
-            "Không có chi phí: eligible fault run thiếu output, không có incident matched hoặc"
-            " diagnostic_only (`summarize_cost` của harness RCA).",
+            "Không có chi phí: fault run không bị loại nhưng thiếu output, không có incident"
+            " matched hoặc diagnostic_only (`summarize_cost` của harness RCA).",
         ],
     )
     for condition in (FULL, "rq4-trace-keep10", "rq4-drop-t"):
