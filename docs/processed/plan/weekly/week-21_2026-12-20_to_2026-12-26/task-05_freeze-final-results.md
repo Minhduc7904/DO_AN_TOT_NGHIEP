@@ -62,11 +62,11 @@ Plan v0.4 tuần 21 kết thúc bằng "đóng băng kết quả", và tuần 22
 
 ## Definition of Done
 
-- [ ] Manifest liệt kê mọi file trong ranh giới gói với sha256, commit `main` lúc đóng băng và commit freeze.
+- [x] Manifest liệt kê mọi file trong ranh giới gói với sha256, commit `main` lúc đóng băng và commit freeze.
 - [ ] Lệnh kiểm thoát 0 trên nhánh và sau merge trên `main`; test cho thấy nó thoát khác 0 khi một file trong gói bị sửa hoặc thiếu.
-- [ ] README ghi ranh giới gói, lệnh kiểm và luật sau đóng băng.
-- [ ] `freeze.mjs check --allow-test-runs` không lỗi; `ruff check .` và `ruff format --check .` đạt.
-- [ ] Tag `final-results-v1` đã tạo theo đồng ý của Bách, hoặc ghi rõ chưa tạo vì chưa có đồng ý.
+- [x] README ghi ranh giới gói, lệnh kiểm và luật sau đóng băng.
+- [x] `freeze.mjs check --allow-test-runs` không lỗi; `ruff check .` và `ruff format --check .` đạt.
+- [x] Tag `final-results-v1` đã tạo theo đồng ý của Bách, hoặc ghi rõ chưa tạo vì chưa có đồng ý.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -79,5 +79,9 @@ Plan v0.4 tuần 21 kết thúc bằng "đóng băng kết quả", và tuần 22
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — bắt đầu thực hiện trên nhánh `feat/week-21/task-05-freeze-final-results`.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 07/12/2026 — xong phần thực hiện. Gói `final-results-v1` ở [`final-test-v1/results-freeze/`](../../../../../aiops-platform/training/evaluations/final-test-v1/results-freeze/README.md): 1.321 file của gói, 11 tài liệu tham chiếu, 16 script kiểm bảng, 46 dòng ledger của 23 run test; `source_commit` `1d92d5d`, `main_at_freeze` `d037dbb` (khác đúng một dòng mục lục ở `final-test-v1/README.md`), commit freeze `599f9a0`. sha256 của file manifest: `abbb284fb5bcd4347a8f217744333716c913d5db5811cf1a1d12a0cce2d84658`. `freeze_results.py check` (sha256 và 6 lệnh kiểm bảng) thoát 0 trên nhánh; thử sửa một ô bảng thì thoát 1. 18 test của script đạt; ruff sạch; `freeze.mjs check --allow-test-runs` không lỗi.
+- Ghi chú/tồn đọng:
+  - **DoD lệnh kiểm trên `main`:** còn phải chạy sau merge; ghi kết quả ở commit đầu nhánh kế tiếp.
+  - **Tag `final-results-v1` chưa tạo:** Bách chưa đồng ý rõ trong yêu cầu (`AGENTS.md`). Manifest và `source_commit` đủ để định vị gói.
+  - **Ngoài card:** băm thêm script của lệnh kiểm bảng (`tools`) và danh sách `run_id` của ledger; luật ghi rõ đổi tài liệu tham chiếu hay script kiểm cũng ra phiên bản mới. CI không chạy `check` (`.github/` không được sửa sau freeze); người review PR chạy tay `check --hashes-only`.
+  - Manifest được dựng lại một lần trên nhánh sau review (chưa merge, chưa phải phiên bản đã công bố).

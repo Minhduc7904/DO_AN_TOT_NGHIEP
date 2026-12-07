@@ -82,3 +82,11 @@ Không chạy script sinh output ở chế độ ghi (`render.py build`, `c3_tab
 ## Tag Git
 
 Card đề xuất tag `final-results-v1` trên merge commit. Tag là ref dùng chung đẩy lên remote, nên chỉ tạo khi Bách đồng ý rõ trong yêu cầu hiện tại (`AGENTS.md`). **Chưa tạo:** khi bắt đầu task, Bách chưa có đồng ý đó. Manifest cùng `source_commit` đủ để định vị gói.
+
+## sha256 của các file manifest
+
+| Manifest | sha256 của file | `source_commit` |
+| --- | --- | --- |
+| `final-results-v1.json` | `abbb284fb5bcd4347a8f217744333716c913d5db5811cf1a1d12a0cce2d84658` | `1d92d5d` |
+
+Phiên bản mới thì thêm dòng; không sửa dòng cũ.
