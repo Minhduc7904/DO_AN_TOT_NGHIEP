@@ -1,6 +1,6 @@
 """Kích thước artifact (protocol mục 19.3) của một run: đầu vào và output `rq4-full` theo phần.
 
-    python3 sizes.py <work/runs/<run>/telemetry> <out/<lần>/<run>/rq4-full>
+python3 sizes.py <work/runs/<run>/telemetry> <out/<lần>/<run>/rq4-full>
 """
 
 from __future__ import annotations

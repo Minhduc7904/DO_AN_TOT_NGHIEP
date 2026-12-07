@@ -51,9 +51,7 @@ def main() -> int:
     }
     result["unexpected_fields"] = unexpected
     result["unexpected_only_old"] = sorted(set(result["only_old"]) - REFERENCE_ONLY)
-    result["ok"] = (
-        not result["unexpected_only_old"] and not result["only_new"] and not unexpected
-    )
+    result["ok"] = not result["unexpected_only_old"] and not result["only_new"] and not unexpected
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0 if result["ok"] else 1
 
