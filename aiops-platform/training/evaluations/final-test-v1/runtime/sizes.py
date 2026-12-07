@@ -27,7 +27,10 @@ def main() -> int:
         "output_telemetry_copy": total(telemetry) - total(features),
         "output_features": total(features) - total(anomalies),
         "output_anomalies_and_incidents": total(anomalies),
-        "output_results": {item.name: total(item) for item in sorted((output / "results").iterdir())},
+        # Run khỏe không có incident thì analyze không tạo results/.
+        "output_results": {
+            item.name: total(item) for item in sorted((output / "results").glob("*"))
+        },
     }
     print(json.dumps(parts, indent=2))
     return 0
