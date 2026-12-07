@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_build-error-analysis-replay` |
 | Tuần | `week-21_2026-12-20_to_2026-12-26` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -80,23 +80,25 @@ Case study C6 (task-06 tuần 20) cho thấy dựng lại các giá trị này b
 
 ## Definition of Done
 
-- [ ] Script dừng khi thứ hạng hoặc điểm phát lại khác prediction đã freeze (test trên dữ liệu dựng tay chứng minh).
-- [ ] Phát lại run C6 case study trùng prediction ở `rq4-full`, `rq4-trace-keep10`, `rq4-drop-t` cho engine và `base-manual-auto`; giá trị trung gian được đối chiếu với mục 3.3 của case study, mọi chỗ khác nhau được ghi lại.
-- [ ] Phát lại một incident C3 trùng prediction ở `rq4-full`, `e5-no-graph`, `e5-evidence-m` (đường E5 chạy được).
-- [ ] Test chạy tay (CI chỉ chạy `tests/` của project): lệnh test ghi trong README, output dán vào PR.
-- [ ] Không file nào ngoài `final-test-v1/` thay đổi; `freeze.mjs check --allow-test-runs` không lỗi; `ruff check .` và `ruff format --check .` đạt.
-- [ ] README ghi lệnh, giới hạn (giá trị không lấy được) và cách kiểm trùng.
+- [x] Script dừng khi thứ hạng hoặc điểm phát lại khác prediction đã freeze (test trên dữ liệu dựng tay chứng minh).
+- [x] Phát lại run C6 case study trùng prediction ở `rq4-full`, `rq4-trace-keep10`, `rq4-drop-t` cho engine và `base-manual-auto`; giá trị trung gian được đối chiếu với mục 3.3 của case study, mọi chỗ khác nhau được ghi lại.
+- [x] Phát lại một incident C3 trùng prediction ở `rq4-full`, `e5-no-graph`, `e5-evidence-m` (đường E5 chạy được).
+- [x] Test chạy tay (CI chỉ chạy `tests/` của project): lệnh test ghi trong README, output dán vào PR.
+- [x] Không file nào ngoài `final-test-v1/` thay đổi; `freeze.mjs check --allow-test-runs` không lỗi; `ruff check .` và `ruff format --check .` đạt.
+- [x] README ghi lệnh, giới hạn (giá trị không lấy được) và cách kiểm trùng.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#153](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/153).
+- Kết quả review: review độc lập bằng agent (opus, high): không có lỗi tính đúng; góp ý nhỏ (câu chữ README về giá trị không lấy được, bảng đối chiếu ghi "Có" cho dung sai và cờ đã quan sát chưa kiểm, thiếu test nhánh chặn, `--no-optional-locks`, vài nit) đã sửa ở `ce082dd`. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 07/12/2026 — bắt đầu thực hiện trên nhánh `feat/week-21/task-01-build-error-analysis-replay`.
-- Ghi chú/tồn đọng: Chưa có.
+- Cập nhật gần nhất: 07/12/2026 — mở PR #153. Script, test, README và giá trị trung gian ở `aiops-platform/training/evaluations/final-test-v1/error-analysis/`. Mọi phép phát lại trùng prediction đã freeze: C6 case study ở `rq4-full` (8 phương pháp), `rq4-trace-keep10`, `rq4-drop-t` (engine, `base-manual-auto`); C3 `test-c3-normal-mixed-r2` (2 incident) ở `rq4-full`, `e5-no-graph`, `e5-evidence-m`; run validation C6 (code `599f9a0` trùng prediction sinh tại `2459c5c`). 47 test chạy tay đạt; `freeze.mjs check --allow-test-runs` không lỗi; ruff đạt.
+- Ghi chú/tồn đọng:
+  - **Đối chiếu case study mục 3.3:** mọi giá trị khớp. Một chỗ khác cách viết, không đổi số: đường engine ghi lại cho triệu chứng `gateway` là mũi tên sync (đúng biên 15 s), mũi tên auth cùng giá trị 1 nên hòa và không thay. Run validation C6 cùng mẫu. Câu chữ case study và kết luận về P ở validation để task-03 điểm 5.
+  - **Lệch nhỏ so với card:** ngoài `final-test-v1/` chỉ card này và overview tuần 21 đổi (trạng thái theo quy trình); sửa nhầm "task-03 điểm 4" thành "điểm 5". Giá trị không lấy được hoặc chưa ghi liệt kê ở README.
