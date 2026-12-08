@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_record-system-release-baseline` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -62,27 +62,35 @@ Plan v0.4 tuần 22 (A) ghi "freeze code/config". Code và config của final te
 
 ## Definition of Done
 
-- [ ] Tài liệu ghi:
+- [x] Tài liệu ghi:
   - commit code;
   - mọi image kèm tag và nơi khai báo, đối chiếu đủ với mọi dòng `image:`, `FROM`, `BASE_IMAGE` trong repo, `compose.full.yaml` và image gọi trong script;
   - sha256 lockfile;
   - phiên bản công cụ, mỗi phiên bản có nguồn;
   - mọi file ngoài Git mà campaign, runbook và demo dùng, kèm sha256 và cách lấy lại;
   - config canonical.
-- [ ] Mỗi mục trong danh sách trên có lệnh kiểm hoặc ghi rõ là chỉ ghi nhận.
-- [ ] Mọi lệnh kiểm chạy trên nhánh cho đúng output đã ghi; `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
-- [ ] Luật sau mốc được ghi. Giới hạn tái lập được ghi: file chỉ có trên máy Bách, tag image không phải digest, phiên bản công cụ của campaign không được ghi lại.
+- [x] Mỗi mục trong danh sách trên có lệnh kiểm hoặc ghi rõ là chỉ ghi nhận.
+- [x] Mọi lệnh kiểm chạy trên nhánh cho đúng output đã ghi; `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
+- [x] Luật sau mốc được ghi. Giới hạn tái lập được ghi: file chỉ có trên máy Bách, tag image không phải digest, phiên bản công cụ của campaign không được ghi lại.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#160](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/160).
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 3 must-fix (dòng ledger; digest lúc campaign có trong `runner.log`; thiếu 10 run train/validation), 8 should-fix, 8 nit. Vòng 2: 1 must-fix (chỉ 25/51 script thêm sau freeze được băm), 1 should-fix, 4 nit. Tất cả đã sửa. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — lập card.
-- Ghi chú/tồn đọng: không.
+- Cập nhật gần nhất: 08/12/2026 — mở PR #160. Tài liệu [`system-release-baseline-v1.md`](../../../architecture/system-release-baseline-v1.md):
+  - code tại `599f9a0`, 0 file đổi ngoài đường dẫn pha B;
+  - 14 image của bên thứ ba kèm digest (7 image nền có digest lúc campaign từ `runner.log`, trùng số đo 08/12), 16 image build tại chỗ;
+  - sha256 lockfile; phiên bản công cụ có nguồn;
+  - file ngoài Git kèm cách lấy lại: file phiên và 5 kế hoạch phiên sinh lại trùng sha256;
+  - 10 lệnh kiểm, đã chạy cho đúng kết quả ghi.
+- Ghi chú/tồn đọng:
+  - **Giới hạn mới phát hiện:** 26/51 script phân tích thêm sau freeze trong `final-test-v1/` không được băm ở đâu (pha B cho phép sửa, gói kết quả không chứa). Output của chúng đã băm nên số liệu không bị ảnh hưởng. Ghi ở giới hạn của tài liệu, không ra gói v2.
+  - Phiên bản Docker, Compose và Node của máy lúc campaign không có bản ghi.
+  - Lệnh 8 và lệnh kiểm file ngoài Git cần dữ liệu chỉ có trên máy Bách.
