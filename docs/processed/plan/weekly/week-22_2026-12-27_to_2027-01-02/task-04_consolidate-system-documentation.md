@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_consolidate-system-documentation` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Trung bình |
@@ -82,13 +82,13 @@ Tài liệu này là nguồn chính cho chương phân tích thiết kế hệ t
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#163](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/163).
-- Kết quả review: review độc lập bằng agent (opus, high), đối chiếu 51 khẳng định. Vòng 1: 1 must-fix (khẳng định sai về `REVOKE`), 6 should-fix, 11 nit. Vòng 2: 1 must-fix (câu JWKS mới viết sai), 1 should-fix, 6 nit. Đã sửa hết, trừ nit vẽ thêm cạnh Mailpit (chú thích đã nói chỉ vẽ cạnh tài nguyên có toxiproxy).
+- Kết quả review: review độc lập bằng agent (opus, high), đối chiếu 51 khẳng định. Vòng 1: 1 must-fix (khẳng định sai về `REVOKE`), 6 should-fix, 11 nit. Vòng 2: 1 must-fix (câu JWKS mới viết sai), 1 should-fix, 6 nit. Đã sửa hết, trừ nit vẽ thêm cạnh Mailpit (chú thích đã nói chỉ vẽ cạnh tài nguyên có toxiproxy). Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #163 được merge ngày 08/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #163") bằng merge commit `8989c81`; card chuyển `Hoàn thành` ở nhánh task-05 (ghi nhận hậu kiểm).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — viết [`system-overview-v1.md`](../../../architecture/system-overview-v1.md):
+- Cập nhật gần nhất: 08/12/2026 — đã merge PR #163 (merge commit `8989c81f4d5aa84138a57e1e4c57b090991f36b9`); trên `main` `8989c81`: `freeze_results.py check --hashes-only` và `freeze.mjs check --allow-test-runs` `errors: []`. Trước đó cùng ngày — viết [`system-overview-v1.md`](../../../architecture/system-overview-v1.md):
   - 9 mục: luồng dữ liệu (Mermaid), testbed (11 runtime, hạ tầng, cạnh gọi và xác thực, sơ đồ Mermaid, ADR), observability, workload, fault và ground truth, pipeline phân tích, pipeline thực nghiệm, bảng phiên bản canonical, chỗ tài liệu khác code;
   - 273 link tới code, config, tài liệu; mọi link tồn tại và mọi anchor dòng nằm trong file (kiểm bằng script); dòng code sau mỗi anchor đã đọc lại;
   - bảng canonical phủ 13 chủ đề có nhiều phiên bản hoặc bản thay thế, ghi rõ bản cũ nào chưa có dòng "đã thay thế";
