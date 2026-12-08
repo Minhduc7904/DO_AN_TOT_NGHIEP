@@ -25,16 +25,18 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
   - ghi lệnh nào cần thư mục làm việc ngoài Git và vì sao.
 - **Mức 2 — dựng hệ thống và chạy một run:**
   - yêu cầu máy: RAM, đĩa, cổng, phiên bản công cụ lấy từ mốc của task-01;
-  - clone ở commit mốc; `.env`;
-  - lấy file ngoài Git theo task-01: tải Moodle log và kiểm sha256, sinh kế hoạch phiên, model Isolation Forest, mỗi file kèm sha256 kỳ vọng;
+  - clone ở commit mốc; `.env`; `uv sync --frozen --group baro` trong `training/` (`analyze --with-baselines` cần BARO);
+  - lấy file ngoài Git mà mức 2 thật sự cần, theo danh sách của task-01, mỗi file kèm sha256 kỳ vọng. Ví dụ: tải Moodle log, kế hoạch phiên pilot. Kiểm xem `analyze` có cần model Isolation Forest không; không cần thì chuyển model sang mức 3;
   - dựng stack và smoke check (11 runtime có trace, metric, log);
-  - chạy một run demo bằng runner, rồi `analyze` tới incident và RCA;
+  - chạy một run pilot tới incident và RCA. Spec `specs/m4-demo/` không chạy lại nguyên trạng được: `run_id` cố định đã có trong `ledger.jsonl`, runner từ chối `run_id` đã dùng. Runbook:
+    - chép một spec demo ra ngoài repo, bỏ trường `run_id` để runner tự sinh `pilot-…`, giữ `split: pilot` (seed 1–999). Không đặt spec chưa track trong repo: `freeze.mjs check` lỗi và runner ghi `code_dirty: true`;
+    - gọi trực tiếp ba bước của `run-demo.sh`: runner (`run-experiment.mjs`), `verify-raw-ground-truth.mjs`, `analyze --k6-summary … --with-baselines`;
   - đọc kết quả: incident, Top-k, evidence, đối chiếu ground truth;
   - dọn dẹp (`down --volumes`).
 - **Mức 3 — chạy lại thủ tục phân tích final test:** chỉ mô tả, không thử.
-  - Checkout commit freeze `599f9a0`, chép dataset và ledger, rồi `final-analysis.sh`, theo `freeze/README.md` mục "Phân tích".
-  - Chạy lại campaign là việc nhiều giờ và cần đúng file ngoài Git; chỉ mô tả.
-  - Thư mục làm việc 1,3 GB không có trong Git; prediction kiểm bằng `predictions-sha256.json`.
+  - Checkout commit freeze `599f9a0`, `uv sync --frozen --group baro`, chép dataset và ledger, rồi `final-analysis.sh`, theo `freeze/README.md` mục "Phân tích".
+  - Cần thư mục run thô của campaign test (`experiments/runs/test-…`, ngoài Git) và thư mục làm việc 1,3 GB (ngoài Git); prediction kiểm bằng `predictions-sha256.json`.
+  - Chạy lại campaign là việc nhiều giờ và cần đúng file ngoài Git của freeze manifest; chỉ mô tả.
 - **Thử trên clone sạch:**
   - agent chạy mức 1 và mức 2 theo đúng chữ của runbook, trong một clone mới ở thư mục riêng (không dùng worktree, `runs/` hay artifact có sẵn);
   - ghi thời gian từng bước, phiên bản công cụ, chỗ phải đoán hay sửa;
@@ -55,7 +57,7 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 - Người hoặc phần việc cần phối hợp: Bách nếu cần dừng dịch vụ không thuộc đồ án để giải phóng cổng hoặc RAM.
 - Rủi ro/giả định:
   - Mức 2 nặng: kiểm `free -h` (`available` ≥ 4 GB) và `df -h` trước. Một run mỗi lúc, chạy bằng `systemd-run --user`.
-  - Run thử dùng `run_id` không bắt đầu bằng `test-` (ví dụ `runbook-…`). Dòng ledger mới được phép; không commit dòng đó nếu không cần làm bằng chứng.
+  - Run thử có `split: pilot` và `run_id` không bắt đầu bằng `test-` (để runner tự sinh). Run `split: test` khác commit freeze làm `freeze.mjs check --allow-test-runs` lỗi. Dòng ledger mới trong clone sạch không cần commit.
 
 ## Sản phẩm kỳ vọng
 
@@ -68,9 +70,9 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 
 - [ ] Runbook có ba mức; mỗi bước có lệnh, kết quả kỳ vọng và cách nhận biết lỗi.
 - [ ] Mức 1 chạy trên clone sạch theo đúng runbook, mọi lệnh thoát 0; lệnh cần thư mục làm việc được ghi rõ.
-- [ ] Mức 2 chạy trên clone sạch theo đúng runbook: stack lên, smoke check đạt, một run demo ra incident và RCA đọc được. Nếu không chạy được thì có lỗi chặn kèm quyết định của Bách.
+- [ ] Mức 2 chạy trên clone sạch theo đúng runbook: stack lên, smoke check đạt, một run pilot ra incident và RCA đọc được. Nếu không chạy được thì có lỗi chặn kèm quyết định của Bách.
 - [ ] Nhật ký lần thử ghi commit, ngày, thời gian, phiên bản công cụ và các chỗ đã sửa trong runbook.
-- [ ] `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi sau lần thử.
+- [ ] `freeze_results.py check --hashes-only` không lỗi sau lần thử; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 - [ ] Working tree của repo chính sạch: không có `runs/`, `results/` hay output nào được commit.
 
 ## Liên kết hồ sơ thực hiện

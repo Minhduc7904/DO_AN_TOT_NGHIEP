@@ -22,8 +22,10 @@ Plan v0.4 tuần 22 (A) ghi "tài liệu kiến trúc, observability, workload, 
 - `service-catalogue-and-topology-v1/v2`;
 - `telemetry-and-ground-truth-schema-v0/v1`;
 - `analysis-anomaly-rca-blueprint` và `-v1`;
-- `workload-design-v1`;
+- `data-ownership-and-fault-matrix-v1/v2`, `dataset-v0/v1`;
 - `evaluation-protocol-v0/v1`.
+
+Thêm vào đó là các tài liệu một phiên bản nhưng lớn, như `workload-design-v1`.
 
 Người đọc (và chương thiết kế của báo cáo) cần một điểm vào. Task này viết một tài liệu hệ thống hợp nhất, mô tả **hệ thống như đã chạy final test**, có các phần sau.
 

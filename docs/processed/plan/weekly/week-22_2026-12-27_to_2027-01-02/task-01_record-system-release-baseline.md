@@ -20,14 +20,21 @@
 Plan v0.4 tuần 22 (A) ghi "freeze code/config". Code và config của final test đã bị giữ từ commit freeze `599f9a0` (`freeze.mjs check`, pha B), nhưng chưa có một chỗ nói "hệ thống phát hành là gì và kiểm nó thế nào". Task này viết tài liệu đó, gồm các phần sau.
 
 - **Code:** commit freeze `599f9a0` và commit `main` lúc ghi mốc. Lệnh chứng minh khác biệt giữa hai commit chỉ nằm trong đường dẫn được phép của pha B: `freeze.mjs check --allow-test-runs`, kèm `git diff --stat 599f9a0..<mốc>` lọc theo đường dẫn.
-- **Runtime:** mọi image trong `docker-compose/compose.yaml`, `aiops-platform/observability/compose.yaml`, `aiops-platform/faults/compose.faults.yaml` và các Dockerfile (image nền, `BASE_IMAGE`). Mỗi image ghi tag và nơi khai báo. Ghi thêm digest của image nền đã kéo trên máy (`docker image inspect --format '{{.RepoDigests}}'`), kèm ngày ghi. Image của 11 runtime LMS được build tại chỗ từ Dockerfile, nên ghi image nền và lockfile thay cho digest.
+- **Runtime:** mọi image trong `docker-compose/compose.full.yaml` (điểm vào của stack đầy đủ) và các file nó `include`, `docker-compose/compose.yaml`, `aiops-platform/observability/compose.yaml`, `aiops-platform/faults/compose.faults.yaml`, các Dockerfile (image nền, `BASE_IMAGE`), và image chỉ gọi trong script (ví dụ `grafana/k6:1.3.0` ở `run-experiment.mjs`, `load/run-k6.sh`; tìm bằng `rg 'grafana/k6|docker run|image'` trong `aiops-platform/`). Mỗi image ghi tag và nơi khai báo. Ghi thêm digest của image nền đã kéo trên máy (`docker image inspect --format '{{.RepoDigests}}'`), kèm ngày ghi. Image của 11 runtime LMS được build tại chỗ từ Dockerfile, nên ghi image nền và lockfile thay cho digest.
 - **Phụ thuộc và công cụ:**
   - sha256 của lockfile: `pnpm-lock.yaml` của LMS, `uv.lock` của `training/`, lockfile của `experiments/` và `load/` nếu có;
-  - phiên bản công cụ đã dùng trong campaign: Docker, Compose, Node, pnpm, uv, Python, k6. Lấy từ ledger, `pipeline-manifest.json` hoặc checklist M4 khi có; đo trên máy nếu không có, và ghi rõ nguồn.
-- **File ngoài Git:** dẫn tới các mục sha256 đã có trong `final-test-freeze-v1.json` (file phiên Moodle, kế hoạch phiên, model Isolation Forest), không chép danh sách. Với mỗi file ghi cách lấy lại: tải và kiểm (`fetch-moodle-log.sh`), sinh lại bằng lệnh (kế hoạch phiên, model), hoặc chỉ có trên máy của Bách. Mục nào chỉ có trên máy thì ghi đó là giới hạn của tái lập.
+  - phiên bản công cụ: Docker, Compose, Node, pnpm, uv, Python, k6. Ledger, runner và `pipeline-manifest.json` không ghi phiên bản công cụ, nên phiên bản đã dùng trong campaign **không được ghi lại**; đây là giới hạn phải nêu. Nguồn có thật:
+    - checklist M4 (01/12/2026, trước campaign; máy của Bách): Docker, Compose, Node, pnpm, uv;
+    - phiên bản ghim: Node 22.13.1 và pnpm 11.19.0 (`.github/actions/setup-lms`, `packageManager` của `lms/package.json`, image `node:22.13.1-alpine`); uv trong `ci.yml`; Python `requires-python` và `uv.lock` của `training/`; k6 qua image `grafana/k6:1.3.0`;
+    - đo trên máy lúc ghi mốc, ghi ngày.
+- **File ngoài Git:** hai nhóm.
+  - File của campaign test: dẫn tới các mục sha256 đã có trong `final-test-freeze-v1.json` (file phiên Moodle, kế hoạch phiên test, model Isolation Forest), không chép danh sách.
+  - File mà runbook mức 2 và demo dùng nhưng freeze manifest không có, ví dụ kế hoạch phiên pilot `load/data/plans/moodle-normal-mixed-k4-v1.json` (sha256 `471ef74a…` ở checklist M4 mục 3): ghi đủ đường dẫn và sha256. Xác định danh sách bằng cách đọc đường chạy của runner và `analyze`, không đoán.
+
+  Với mỗi file ghi cách lấy lại: tải và kiểm (`fetch-moodle-log.sh`), sinh lại bằng lệnh (kế hoạch phiên, model), hoặc chỉ có trên máy của Bách. Mục nào chỉ có trên máy thì ghi đó là giới hạn của tái lập. Ghi rõ bước nào cần file nào, ví dụ `analyze` của demo có cần model Isolation Forest không.
 - **Config canonical** dùng cho final test (detector, incident, RCA engine, baseline, E5): dẫn tới mục tương ứng của freeze manifest.
 - **Luật sau mốc:**
-  - thay đổi ngoài `docs/` sau mốc (ví dụ lỗi chặn khi dựng từ clone sạch) do Bách quyết, ghi changelog phát hành, kết quả final test vẫn gắn với `599f9a0`;
+  - thay đổi ngoài `docs/` sau mốc (ví dụ lỗi chặn khi dựng từ clone sạch) do Bách quyết, ghi changelog phát hành, kết quả final test vẫn gắn với `599f9a0`; hệ quả với `freeze.mjs check` và cách kiểm thay thế theo overview tuần 22, mục rủi ro;
   - không sửa Compose hay Dockerfile để ghim digest;
   - tag phát hành `v1.0` thuộc tuần 23 và cần Bách đồng ý.
 - **Lệnh kiểm mốc:** chuỗi lệnh có sẵn chạy từ gốc repo: `freeze.mjs check --allow-test-runs`, `freeze_results.py check --hashes-only`, `sha256sum -c` cho lockfile, so tag image với Compose. Ghi output kỳ vọng của từng lệnh.
@@ -55,10 +62,16 @@ Plan v0.4 tuần 22 (A) ghi "freeze code/config". Code và config của final te
 
 ## Definition of Done
 
-- [ ] Tài liệu ghi commit code, mọi image kèm tag và nơi khai báo (đối chiếu đủ với mọi dòng `image:`, `FROM`, `BASE_IMAGE` trong repo), sha256 lockfile, phiên bản công cụ có nguồn, file ngoài Git trỏ freeze manifest kèm cách lấy lại, config canonical.
+- [ ] Tài liệu ghi:
+  - commit code;
+  - mọi image kèm tag và nơi khai báo, đối chiếu đủ với mọi dòng `image:`, `FROM`, `BASE_IMAGE` trong repo, `compose.full.yaml` và image gọi trong script;
+  - sha256 lockfile;
+  - phiên bản công cụ, mỗi phiên bản có nguồn;
+  - mọi file ngoài Git mà campaign, runbook và demo dùng, kèm sha256 và cách lấy lại;
+  - config canonical.
 - [ ] Mỗi mục trong danh sách trên có lệnh kiểm hoặc ghi rõ là chỉ ghi nhận.
 - [ ] Mọi lệnh kiểm chạy trên nhánh cho đúng output đã ghi; `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
-- [ ] Luật sau mốc được ghi; giới hạn tái lập (file chỉ có trên máy Bách, tag image không phải digest) được ghi.
+- [ ] Luật sau mốc được ghi. Giới hạn tái lập được ghi: file chỉ có trên máy Bách, tag image không phải digest, phiên bản công cụ của campaign không được ghi lại.
 
 ## Liên kết hồ sơ thực hiện
 

@@ -14,7 +14,7 @@
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng.
 >
-> **Trạng thái tại:** 07/12/2026. Cả 5 task đã merge (PR #153 → #157). Tuần 21 xong phần task; bảng task tuần 22 chưa lập; Gate R điều kiện 5 vẫn mở.
+> **Trạng thái tại:** 08/12/2026. Cả 5 task đã merge (PR #153 → #157). Tuần 21 xong phần task; Bách xác nhận Gate M5 ngày 08/12/2026; bảng task tuần 22 lập ngày 08/12/2026; Gate R điều kiện 5 vẫn mở (Bách làm khi hoàn thiện đồ án).
 
 Đọc trước: [`20`](20-week-20-final-test-results.md) (kết quả thi thật E1–E5, E8). Ký hiệu dùng lại từ file 20 và [`16`](16-week-18-rca-engine-and-m4.md): A, T, P, E, V là năm thành phần điểm của engine (bất thường, thời gian, đường lan truyền trong đồ thị, bằng chứng của dependency, độ phủ bằng chứng theo nguồn dữ liệu); `fused` là detector dùng cho RCA; `keep50`, `keep10` là giữ 50%, 10% trace; `drop-m`, `drop-t`, `drop-l` là mất metric, trace, log; owner-map là bảng quy một dependency (ví dụ `ai-llm-provider`) về service sở hữu nó (`ai`).
 
