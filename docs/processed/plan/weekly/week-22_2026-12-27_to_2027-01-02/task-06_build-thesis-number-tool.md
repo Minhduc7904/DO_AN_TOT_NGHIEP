@@ -62,7 +62,7 @@ Công cụ viết bằng Python, chỉ dùng thư viện chuẩn, đặt ở `do
 | Sản phẩm | Loại | Vị trí hoặc link dự kiến |
 | --- | --- | --- |
 | Công cụ, test | Code | `docs/thesis/tools/` |
-| File macro sinh từ gói | Data | `docs/thesis/generated/numbers.tex` |
+| File macro sinh từ gói | Code | `docs/thesis/generated/numbers.tex` |
 | Lệnh và quy tắc số | Docs | `docs/thesis/README.md` |
 
 ## Definition of Done
@@ -71,7 +71,7 @@ Công cụ viết bằng Python, chỉ dùng thư viện chuẩn, đặt ở `do
 - [ ] `check` thoát 0 trên gói và macro hiện tại.
 - [ ] Test cho thấy `check` thoát khác 0 trong cả 4 trường hợp lệch (giá trị nguồn, macro sửa tay, số gõ tay, BibTeX hỏng). Test chỉ dùng fixture hoặc bản chép tạm.
 - [ ] `references.bib` của task-05 qua kiểm cú pháp.
-- [ ] Ruff (config `training/`) sạch. Không có file chưa track sau khi chạy test. `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
+- [ ] Ruff (config `training/`) sạch. Không có file chưa track sau khi chạy test. `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 
 ## Liên kết hồ sơ thực hiện
 

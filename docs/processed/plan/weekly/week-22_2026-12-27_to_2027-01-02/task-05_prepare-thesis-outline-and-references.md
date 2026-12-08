@@ -28,7 +28,7 @@ Báo cáo đồ án viết bằng LaTeX, viết từ đầu toàn bộ. Bách đ
   - chương kết quả theo ba tầng cho mỗi RQ (đăng ký, mô tả, cơ chế), giữ tách kết quả đăng ký, mô tả và khám phá như findings mục 2, 4, 5;
   - mục "độ nhạy của thiết kế" và "hướng phát triển" (quyết định ở overview);
   - quy tắc từ ngữ: không viết "tốt hơn", "ngang", "tương đương" ở phép kiểm không đạt;
-  - danh sách số liệu chương kết quả chắc chắn dùng (đầu vào cho macro của task-06), mỗi số trỏ tới file và trường trong gói.
+  - danh sách số liệu chương kết quả chắc chắn dùng (đầu vào cho macro của task-06), dạng bảng cột: tên macro | file trong gói | trường hoặc đường dẫn JSON | công thức nếu là số suy ra.
 - **Danh mục bảng và hình:**
   - mỗi bảng hoặc hình dự kiến dùng trỏ tới file trong gói `final-results-v1` (`report/out/tables/*.md`, `report/out/figures/*.svg`, bảng của runtime, case study, error analysis) và mục của báo cáo nguồn;
   - ghi cách đưa vào LaTeX: SVG cần đổi sang PDF (công cụ chưa có trên máy, overview mục rủi ro), bảng Markdown cần chuyển sang LaTeX;
@@ -70,7 +70,7 @@ Báo cáo đồ án viết bằng LaTeX, viết từ đầu toàn bộ. Bách đ
 - [ ] Đề cương phủ mọi chương; mỗi mục có nguồn trong repo; mỗi RQ ở chương kết quả có đủ ba tầng và giới hạn liên quan.
 - [ ] Danh mục bảng và hình: mỗi mục trỏ tới file có thật trong gói, kiểm bằng một lệnh ghi trong PR; mục thiếu được ghi.
 - [ ] Mỗi mục BibTeX có nguồn đã kiểm hoặc nhãn `chưa kiểm`; cú pháp đã kiểm (task-06) hoặc ghi rõ chờ task-06.
-- [ ] `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
+- [ ] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 
 ## Liên kết hồ sơ thực hiện
 

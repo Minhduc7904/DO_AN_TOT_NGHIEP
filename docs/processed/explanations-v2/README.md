@@ -13,6 +13,12 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 | **A. Nền tảng và thiết kế** (viết 17/11) | 01 → 11 | Đề tài là gì, testbed v2 thế nào, dữ liệu quan sát ra sao, thuật ngữ thực nghiệm, thiết kế AI/RCA, case và workload **theo thiết kế** |
 | **B. Đã làm gì, đo được gì** (viết 03–07/12) | 12 → 21 | Từng giai đoạn tuần 13 → 21: đã cài gì, quyết định vì sao, số đo thật, kết quả thi thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
 
+## Có gì mới ngày 08/12/2026 (quyết định của Bách, bảng task tuần 22)
+
+| Thay đổi | Đọc ở |
+| --- | --- |
+| Bách xác nhận Gate M5 đạt; không gửi Đức review protocol và bản đăng ký (L19 giữ là giới hạn); Gate R điều kiện 5 làm khi hoàn thiện đồ án; báo cáo đồ án viết bằng LaTeX từ đầu | [Overview tuần 22](../plan/weekly/week-22_2026-12-27_to_2027-01-02/weekly-overview.md), [`21`](21-week-21-error-analysis-and-freeze.md), [`18`](18-progress-summary-to-week-19.md), [`01`](01-project-overview.md) |
+
 ## Có gì mới ngày 07/12/2026 (tuần 21 xong)
 
 | Thay đổi | Đọc ở |

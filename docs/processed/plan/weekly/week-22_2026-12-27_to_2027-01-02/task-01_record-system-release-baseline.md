@@ -20,7 +20,7 @@
 Plan v0.4 tuần 22 (A) ghi "freeze code/config". Code và config của final test đã bị giữ từ commit freeze `599f9a0` (`freeze.mjs check`, pha B), nhưng chưa có một chỗ nói "hệ thống phát hành là gì và kiểm nó thế nào". Task này viết tài liệu đó, gồm các phần sau.
 
 - **Code:** commit freeze `599f9a0` và commit `main` lúc ghi mốc. Lệnh chứng minh khác biệt giữa hai commit chỉ nằm trong đường dẫn được phép của pha B: `freeze.mjs check --allow-test-runs`, kèm `git diff --stat 599f9a0..<mốc>` lọc theo đường dẫn.
-- **Runtime:** mọi image trong `docker-compose/compose.full.yaml` (điểm vào của stack đầy đủ) và các file nó `include`, `docker-compose/compose.yaml`, `aiops-platform/observability/compose.yaml`, `aiops-platform/faults/compose.faults.yaml`, các Dockerfile (image nền, `BASE_IMAGE`), và image chỉ gọi trong script (ví dụ `grafana/k6:1.3.0` ở `run-experiment.mjs`, `load/run-k6.sh`; tìm bằng `rg 'grafana/k6|docker run|image'` trong `aiops-platform/`). Mỗi image ghi tag và nơi khai báo. Ghi thêm digest của image nền đã kéo trên máy (`docker image inspect --format '{{.RepoDigests}}'`), kèm ngày ghi. Image của 11 runtime LMS được build tại chỗ từ Dockerfile, nên ghi image nền và lockfile thay cho digest.
+- **Runtime:** mọi image trong `docker-compose/compose.full.yaml` (điểm vào của stack đầy đủ) và các file nó `include`, `docker-compose/compose.yaml`, `aiops-platform/observability/compose.yaml`, `aiops-platform/faults/compose.faults.yaml`, các Dockerfile (image nền, `BASE_IMAGE`), và image chỉ gọi trong script (ví dụ `grafana/k6:1.3.0` ở `run-experiment.mjs`, `load/run-k6.sh`; tìm bằng `rg -n 'image[:=]|_IMAGE|docker run'` trong `aiops-platform/`, `lms/scripts/`). Mỗi image ghi tag và nơi khai báo. Ghi thêm digest của image nền đã kéo trên máy (`docker image inspect --format '{{.RepoDigests}}'`), kèm ngày ghi. Image của 11 runtime LMS được build tại chỗ từ Dockerfile, nên ghi image nền và lockfile thay cho digest.
 - **Phụ thuộc và công cụ:**
   - sha256 của lockfile: `pnpm-lock.yaml` của LMS, `uv.lock` của `training/`, lockfile của `experiments/` và `load/` nếu có;
   - phiên bản công cụ: Docker, Compose, Node, pnpm, uv, Python, k6. Ledger, runner và `pipeline-manifest.json` không ghi phiên bản công cụ, nên phiên bản đã dùng trong campaign **không được ghi lại**; đây là giới hạn phải nêu. Nguồn có thật:
@@ -37,7 +37,7 @@ Plan v0.4 tuần 22 (A) ghi "freeze code/config". Code và config của final te
   - thay đổi ngoài `docs/` sau mốc (ví dụ lỗi chặn khi dựng từ clone sạch) do Bách quyết, ghi changelog phát hành, kết quả final test vẫn gắn với `599f9a0`; hệ quả với `freeze.mjs check` và cách kiểm thay thế theo overview tuần 22, mục rủi ro;
   - không sửa Compose hay Dockerfile để ghim digest;
   - tag phát hành `v1.0` thuộc tuần 23 và cần Bách đồng ý.
-- **Lệnh kiểm mốc:** chuỗi lệnh có sẵn chạy từ gốc repo: `freeze.mjs check --allow-test-runs`, `freeze_results.py check --hashes-only`, `sha256sum -c` cho lockfile, so tag image với Compose. Ghi output kỳ vọng của từng lệnh.
+- **Lệnh kiểm mốc:** chuỗi lệnh có sẵn chạy từ gốc repo: `freeze.mjs check --allow-test-runs`, `freeze_results.py check --hashes-only`, `sha256sum -c` cho lockfile, so tag image với Compose. Ghi output kỳ vọng của từng lệnh. Tài liệu mô tả cả cách kiểm thay thế khi `freeze.mjs check` lỗi vì một thay đổi sau mốc đã được Bách duyệt (overview tuần 22, mục rủi ro).
 
 ### Không thực hiện
 
@@ -70,7 +70,7 @@ Plan v0.4 tuần 22 (A) ghi "freeze code/config". Code và config của final te
   - mọi file ngoài Git mà campaign, runbook và demo dùng, kèm sha256 và cách lấy lại;
   - config canonical.
 - [ ] Mỗi mục trong danh sách trên có lệnh kiểm hoặc ghi rõ là chỉ ghi nhận.
-- [ ] Mọi lệnh kiểm chạy trên nhánh cho đúng output đã ghi; `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
+- [ ] Mọi lệnh kiểm chạy trên nhánh cho đúng output đã ghi; `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 - [ ] Luật sau mốc được ghi. Giới hạn tái lập được ghi: file chỉ có trên máy Bách, tag image không phải digest, phiên bản công cụ của campaign không được ghi lại.
 
 ## Liên kết hồ sơ thực hiện

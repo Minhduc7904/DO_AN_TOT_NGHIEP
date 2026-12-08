@@ -29,7 +29,8 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
   - lấy file ngoài Git mà mức 2 thật sự cần, theo danh sách của task-01, mỗi file kèm sha256 kỳ vọng. Ví dụ: tải Moodle log, kế hoạch phiên pilot. Kiểm xem `analyze` có cần model Isolation Forest không; không cần thì chuyển model sang mức 3;
   - dựng stack và smoke check (11 runtime có trace, metric, log);
   - chạy một run pilot tới incident và RCA. Spec `specs/m4-demo/` không chạy lại nguyên trạng được: `run_id` cố định đã có trong `ledger.jsonl`, runner từ chối `run_id` đã dùng. Runbook:
-    - chép một spec demo ra ngoài repo, bỏ trường `run_id` để runner tự sinh `pilot-…`, giữ `split: pilot` (seed 1–999). Không đặt spec chưa track trong repo: `freeze.mjs check` lỗi và runner ghi `code_dirty: true`;
+    - chép một spec demo ra ngoài repo, bỏ trường `run_id` để runner tự sinh `pilot-…`, giữ `split: pilot` (seed 1–999). Mọi file chưa track (spec, log của `systemd-run` hay tmux, ghi chú) đặt ngoài clone: file chưa track trong repo làm `freeze.mjs check` lỗi và runner ghi `code_dirty: true` (demo M4 bị đúng lỗi này vì `m4-demo.log` ghi ở gốc clone);
+    - lấy `run_id` runner sinh ra (output của runner hoặc dòng `run.started` cuối của `ledger.jsonl`) để truyền cho hai bước sau; hoặc đặt `run_id` mới tường minh khớp `^[a-z0-9][a-z0-9-]{2,95}$`, ví dụ `runbook-c3-…`;
     - gọi trực tiếp ba bước của `run-demo.sh`: runner (`run-experiment.mjs`), `verify-raw-ground-truth.mjs`, `analyze --k6-summary … --with-baselines`;
   - đọc kết quả: incident, Top-k, evidence, đối chiếu ground truth;
   - dọn dẹp (`down --volumes`).

@@ -75,7 +75,7 @@ Tài liệu này là nguồn chính cho chương phân tích thiết kế hệ t
 - [ ] Bảng phiên bản canonical phủ mọi tài liệu thiết kế có nhiều phiên bản trong `docs/processed/architecture/`.
 - [ ] Mỗi khẳng định về hành vi có link tới code, config hoặc tài liệu nguồn; chỗ thiết kế khác code được liệt kê.
 - [ ] Review độc lập đối chiếu mẫu ít nhất 10 khẳng định với code tại commit mốc, không có khẳng định sai.
-- [ ] `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
+- [ ] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 
 ## Liên kết hồ sơ thực hiện
 
