@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_prepare-demo-script` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -73,13 +73,13 @@ Plan v0.4 tuần 22 (A) ghi "demo script" và "recording demo dự phòng". Demo
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#162](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/162).
-- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 2 must-fix (B3 chạy ở tab thứ hai không có biến `R`; hướng dẫn hai run dễ làm viết lại `run.sh` về spec C2), 8 should-fix, 12 nit. Vòng 2: 0 must-fix, 1 should-fix mới (lệnh lấy run C6 dự phòng có thể chọn nhầm run vừa lỗi), 8 nit (một nit vòng 1 về retention mới sửa một phần). Đã sửa hết; vòng lặp hai run bỏ `${c^^}` nên chạy được cả trong zsh.
+- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 2 must-fix (B3 chạy ở tab thứ hai không có biến `R`; hướng dẫn hai run dễ làm viết lại `run.sh` về spec C2), 8 should-fix, 12 nit. Vòng 2: 0 must-fix, 1 should-fix mới (lệnh lấy run C6 dự phòng có thể chọn nhầm run vừa lỗi), 8 nit (một nit vòng 1 về retention mới sửa một phần). Đã sửa hết; vòng lặp hai run bỏ `${c^^}` nên chạy được cả trong zsh. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #162 được merge ngày 08/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #162") bằng merge commit `1f158d4`; card chuyển `Hoàn thành` ở nhánh task-04 (ghi nhận hậu kiểm). DoD 3 (thời lượng có lời nói) chuyển sang buổi tập dượt tuần 23 cùng video, theo quyết định của Bách ngày 08/12/2026.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — viết [`demo-script-v1.md`](../../../guides/demo-script-v1.md):
+- Cập nhật gần nhất: 08/12/2026 — đã merge PR #162 (merge commit `1f158d495efd00ba213544ade3fcf9fee7f72cc6`); trên `main` `1f158d4`: `freeze_results.py check --hashes-only` và `freeze.mjs check --allow-test-runs` `errors: []`. Trước đó cùng ngày — viết [`demo-script-v1.md`](../../../guides/demo-script-v1.md):
   - case chính C6, dự phòng C2, kèm lý do và giới hạn (ở C6 mốc xếp hạng hằng và bốn baseline điểm bất thường cũng đúng 4/4, nên C6 chỉ cho thấy chuỗi evidence);
   - demo 13 phút: run chạy trước (C2 rồi C6, giữ stack cho Grafana), phần trực tiếp gồm stack, Grafana, pipeline một lệnh trên telemetry đã export (65 s), evidence, ground truth, nối với final test;
   - mọi số của final test có nguồn trong gói `final-results-v1`.
