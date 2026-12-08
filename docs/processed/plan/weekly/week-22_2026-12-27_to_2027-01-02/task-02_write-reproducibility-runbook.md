@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_write-reproducibility-runbook` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -81,13 +81,13 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#161](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/161).
-- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 2 must-fix (giới hạn RAM Tempo ghi sai; `run.sh` công bố khác script đã chạy và bỏ guard `run_id`), 8 should-fix, 14 nit. Vòng 2: 0 must-fix, 0 should-fix, 4 nit. Đã sửa hết, trừ 2 nit để lại có lý do (message commit `93fb030` theo tiền lệ tuần 21; README docker-compose ghi Tempo 512 MiB, chuyển task-04).
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 2 must-fix (giới hạn RAM Tempo ghi sai; `run.sh` công bố khác script đã chạy và bỏ guard `run_id`), 8 should-fix, 14 nit. Vòng 2: 0 must-fix, 0 should-fix, 4 nit. Đã sửa hết, trừ 2 nit để lại có lý do (message commit `93fb030` theo tiền lệ tuần 21; README docker-compose ghi Tempo 512 MiB, chuyển task-04). Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #161 được merge ngày 08/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #161") bằng merge commit `ab70fca`; card chuyển `Hoàn thành` ở nhánh task-03 (ghi nhận hậu kiểm).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — viết [`reproducibility-runbook-v1.md`](../../../guides/reproducibility-runbook-v1.md) và thử trên clone mới từ `main` tại `e723fe3` (`~/DATN/runbook-clean-20261208`, cùng máy với campaign):
+- Cập nhật gần nhất: 08/12/2026 — đã merge PR #161 (merge commit `ab70fcacd2a58c32155be8c800e8b7d4242b68e0`); trên `main` `ab70fca`: `freeze_results.py check --hashes-only` và `freeze.mjs check --allow-test-runs` `errors: []`. Trước đó cùng ngày — viết [`reproducibility-runbook-v1.md`](../../../guides/reproducibility-runbook-v1.md) và thử trên clone mới từ `main` tại `e723fe3` (`~/DATN/runbook-clean-20261208`, cùng máy với campaign):
   - mức 1: mọi lệnh kiểm thoát 0, `freeze_results.py check --hashes-only` 1.321 file, 0 lỗi; `runtime/summarize.py --check` cần thư mục làm việc ngoài Git nên ghi riêng;
   - mức 2: build tuần tự 16 image (14 phút 21 giây), run `pilot-c2-normal-mixed-s41-20261208t045200z` `completed` với ba cổng đạt (runner 64 phút 49 giây), `verify-raw-ground-truth` đạt, `analyze --with-baselines` thoát 0 (18 phút 23 giây); 1 incident, RCA engine hạng 1 `course` trùng ground truth; dọn `down --volumes`;
   - mức 3 chỉ mô tả.

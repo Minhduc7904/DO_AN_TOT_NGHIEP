@@ -7,7 +7,7 @@
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 22](../../plan-v0.4-24-weeks.md#tuần-22--freeze-hệ-thống-và-hợp-nhất-báo-cáo) |
 | Mục tiêu tuần | Chốt mốc phát hành của hệ thống (code, config, image, công cụ, file ngoài Git) và cách kiểm nó; viết runbook tái lập và kịch bản demo, thử trên clone sạch; hợp nhất tài liệu hệ thống thành nguồn cho chương thiết kế; chuẩn bị báo cáo đồ án LaTeX (đề cương toàn bộ, danh mục bảng và hình trỏ về gói `final-results-v1`, danh mục trích dẫn, công cụ sinh và kiểm số liệu) để viết các chương khi Bách đưa mẫu |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 08/12/2026 (PR #159), sau khi tuần 21 đóng (PR #158); task-01 hoàn thành (PR #160, `e723fe3`) |
+| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 08/12/2026 (PR #159), sau khi tuần 21 đóng (PR #158); task-01 hoàn thành (PR #160, `e723fe3`), task-02 hoàn thành (PR #161, `ab70fca`) |
 
 > Tuần canonical là 27/12/2026–02/01/2027. Bảng được lập ngày 08/12/2026; task có thể bắt đầu sớm vì mọi đầu vào đã có trên `main`. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, Target chọn lọc, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -18,8 +18,8 @@
 | Mã task | Task | Người phụ trách | Collaborator | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | [task-01_record-system-release-baseline](task-01_record-system-release-baseline.md) | Mốc phát hành hệ thống: commit code (freeze `599f9a0` cộng các đường dẫn được phép sau freeze), image và tag (kể cả image gọi trong script), lockfile, phiên bản công cụ có nguồn, mọi file ngoài Git mà runbook và demo dùng kèm sha256 và nguồn lấy; lệnh kiểm mốc; luật thay đổi sau mốc | Bách | Không có | Cao | Hoàn thành |
-| [task-02_write-reproducibility-runbook](task-02_write-reproducibility-runbook.md) | Runbook tái lập theo ba mức (kiểm gói kết quả; dựng stack và chạy một run pilot tới RCA; chạy lại thủ tục phân tích), thử mức 1 và 2 trên clone sạch | Bách | Không có | Cao | Chờ review |
-| [task-03_prepare-demo-script](task-03_prepare-demo-script.md) | Kịch bản demo có thời lượng (dựng stack, tải, tiêm lỗi, phát hiện, RCA kèm evidence, đối chiếu ground truth), phương án dự phòng, chạy thử trọn vẹn; video dự phòng do Bách quay | Bách | Không có | Cao | Đã giao |
+| [task-02_write-reproducibility-runbook](task-02_write-reproducibility-runbook.md) | Runbook tái lập theo ba mức (kiểm gói kết quả; dựng stack và chạy một run pilot tới RCA; chạy lại thủ tục phân tích), thử mức 1 và 2 trên clone sạch | Bách | Không có | Cao | Hoàn thành |
+| [task-03_prepare-demo-script](task-03_prepare-demo-script.md) | Kịch bản demo có thời lượng (dựng stack, tải, tiêm lỗi, phát hiện, RCA kèm evidence, đối chiếu ground truth), phương án dự phòng, chạy thử trọn vẹn; video dự phòng do Bách quay | Bách | Không có | Cao | Đang thực hiện |
 | [task-04_consolidate-system-documentation](task-04_consolidate-system-documentation.md) | Một tài liệu hệ thống hợp nhất (kiến trúc, observability, workload, pipeline thực nghiệm), đối chiếu với code tại mốc phát hành, chỉ ra phiên bản canonical của từng tài liệu thiết kế | Bách | Không có | Trung bình | Đã giao |
 | [task-05_prepare-thesis-outline-and-references](task-05_prepare-thesis-outline-and-references.md) | Đề cương toàn bộ báo cáo đồ án (mỗi mục trỏ nguồn), danh mục bảng và hình trỏ về gói `final-results-v1`, danh mục trích dẫn (BibTeX nháp); đăng ký thư mục `docs/thesis/` trong `naming-rules` | Bách | Không có | Cao | Đã giao |
 | [task-06_build-thesis-number-tool](task-06_build-thesis-number-tool.md) | Công cụ sinh macro LaTeX cho số liệu từ gói `final-results-v1` và kiểm số liệu (macro khớp gói, gói khớp manifest, không có số gõ tay trong `.tex`), kèm kiểm cú pháp BibTeX; có test | Bách | Không có | Cao | Đã giao |
