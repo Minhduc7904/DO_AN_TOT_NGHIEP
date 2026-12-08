@@ -329,7 +329,7 @@ RAM trước run: `available` 8.425 MB. Một run C2 dễ: mọi phương pháp 
 - Lấy `run_id` từ dòng ledger đầu tiên runner thêm, có guard `pilot-*`.
 - Đường dẫn tài liệu trong lệnh kiểm bảng mức 1 phải tuyệt đối.
 
-**`run.sh` ở mục 2.6 khác script đã chạy** (`~/DATN/runbook-work/run-level2.sh`) ở các điểm sau. Script công bố chưa chạy lại trọn vẹn:
+**`run.sh` ở mục 2.6 khác script đã chạy** (`~/DATN/runbook-work/run-level2.sh`) ở các điểm sau. Lúc viết, script công bố chưa chạy lại trọn vẹn (xem cập nhật cuối mục):
 - đường dẫn: `~/datn` và `~/datn-run` thay cho `~/DATN/runbook-clean-20261208` và `~/DATN/runbook-work`;
 - thêm `cd … || exit 1` và dừng khi runner thoát khác 0;
 - `uv run --frozen` thay cho `uv run`;
@@ -337,4 +337,4 @@ RAM trước run: `available` 8.425 MB. Một run C2 dễ: mọi phương pháp 
 
 Phần lấy `run_id` và guard đã thử riêng trên ledger của clone: đếm từ 126 dòng ra `pilot-c2-normal-mixed-s41-20261208t045200z`; đếm từ 128 dòng (không có dòng mới) thì guard dừng.
 
-**Cập nhật 08/12/2026 (task-03 tuần 22):** `run.sh` công bố chạy trọn vẹn lần đầu trên cùng clone, đã chuyển lên `main` tại `ab70fca`, với spec C6. Chỉ đổi `CLONE`, `SPEC` và `--analysis-id`. Run `pilot-c6-normal-mixed-s41-20261208t071948z`: runner thoát 0 (62 phút 10 giây), `verify` thoát 0, `analyze` thoát 0 (14 phút 50 giây); guard lấy đúng `run_id`. Chi tiết ở [kịch bản demo](demo-script-v1.md) mục 7.
+**Cập nhật 08/12/2026 (task-03 tuần 22):** `run.sh` công bố chạy trọn vẹn lần đầu trên cùng clone, đã chuyển lên `main` tại `ab70fca`, với spec C6. Chỉ đổi `CLONE`, `SPEC` và `--analysis-id`. Run `pilot-c6-normal-mixed-s41-20261208t071948z`: runner thoát 0 (62 phút 10 giây), `verify` thoát 0, `analyze` thoát 0 (14 phút 50 giây); guard lấy đúng `run_id`. Run C6 có `data_quality: partial` vì `telemetry_silent:identity`, đúng bản chất lỗi (`identity` bị pause); các cổng khác đạt. Chi tiết ở [kịch bản demo](demo-script-v1.md) mục 7.
