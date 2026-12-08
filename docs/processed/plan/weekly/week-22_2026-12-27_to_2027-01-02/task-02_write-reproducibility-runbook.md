@@ -69,12 +69,12 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 
 ## Definition of Done
 
-- [ ] Runbook có ba mức; mỗi bước có lệnh, kết quả kỳ vọng và cách nhận biết lỗi.
-- [ ] Mức 1 chạy trên clone sạch theo đúng runbook, mọi lệnh thoát 0; lệnh cần thư mục làm việc được ghi rõ.
-- [ ] Mức 2 chạy trên clone sạch theo đúng runbook: stack lên, smoke check đạt, một run pilot ra incident và RCA đọc được. Nếu không chạy được thì có lỗi chặn kèm quyết định của Bách.
-- [ ] Nhật ký lần thử ghi commit, ngày, thời gian, phiên bản công cụ và các chỗ đã sửa trong runbook.
-- [ ] `freeze_results.py check --hashes-only` không lỗi sau lần thử; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
-- [ ] Working tree của repo chính sạch: không có `runs/`, `results/` hay output nào được commit.
+- [x] Runbook có ba mức; mỗi bước có lệnh, kết quả kỳ vọng và cách nhận biết lỗi.
+- [x] Mức 1 chạy trên clone sạch theo đúng runbook, mọi lệnh thoát 0; lệnh cần thư mục làm việc được ghi rõ.
+- [x] Mức 2 chạy trên clone sạch theo đúng runbook: stack lên, smoke check đạt, một run pilot ra incident và RCA đọc được. Nếu không chạy được thì có lỗi chặn kèm quyết định của Bách.
+- [x] Nhật ký lần thử ghi commit, ngày, thời gian, phiên bản công cụ và các chỗ đã sửa trong runbook.
+- [x] `freeze_results.py check --hashes-only` không lỗi sau lần thử; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
+- [x] Working tree của repo chính sạch: không có `runs/`, `results/` hay output nào được commit.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -87,5 +87,12 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — lập card.
-- Ghi chú/tồn đọng: không.
+- Cập nhật gần nhất: 08/12/2026 — viết [`reproducibility-runbook-v1.md`](../../../guides/reproducibility-runbook-v1.md) và thử trên clone mới từ `main` tại `e723fe3` (`~/DATN/runbook-clean-20261208`, cùng máy với campaign):
+  - mức 1: mọi lệnh kiểm thoát 0, `freeze_results.py check --hashes-only` 1.321 file, 0 lỗi; `runtime/summarize.py --check` cần thư mục làm việc ngoài Git nên ghi riêng;
+  - mức 2: build tuần tự 16 image (14 phút 21 giây), run `pilot-c2-normal-mixed-s41-20261208t045200z` `completed` với ba cổng đạt (runner 64 phút 49 giây), `verify-raw-ground-truth` đạt, `analyze --with-baselines` thoát 0 (18 phút 23 giây); 1 incident, RCA engine hạng 1 `course` trùng ground truth; dọn `down --volumes`;
+  - mức 3 chỉ mô tả.
+- Chỗ đã sửa trong runbook sau lần thử: `systemd-run` phải truyền `PATH` (lần chạy đầu báo `node: command not found`); lấy `run_id` từ dòng ledger đầu tiên runner thêm; đường dẫn tài liệu trong lệnh kiểm bảng phải tuyệt đối.
+- Khác card:
+  - mức 1 không cần `uv sync`: các script kiểm chỉ dùng thư viện chuẩn của Python;
+  - smoke check không làm thành bước riêng mà kiểm trên telemetry của run (runner đã `up --wait`): metric và span có đủ 11 runtime, log có 7 runtime vì 4 worker không ghi log khi xử lý command (đã biết, explanations-v2/05 mục 3.5).
+- Ghi chú/tồn đọng: lần thử của agent không tính là bằng chứng Gate R điều kiện 5 hay Gate M6. Clone thử giữ ở `~/DATN/runbook-clean-20261208` (ngoài repo chính; ledger của clone có 2 dòng của run pilot, không commit).

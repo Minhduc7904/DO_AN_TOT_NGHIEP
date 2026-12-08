@@ -130,7 +130,7 @@ Docker, Compose và Node của máy không có bản ghi lúc campaign (mục 9)
 
 Các file này nằm trong thư mục bị gitignore (`docker-compose/.env`, `load/data/`, `training/models/`, `experiments/runs/`) hoặc ngoài repo.
 
-**Cột cần cho** theo ba mức tái lập của runbook (task-02):
+**Cột cần cho** theo ba mức tái lập của [runbook tái lập](../guides/reproducibility-runbook-v1.md):
 1. kiểm gói kết quả;
 2. dựng stack và chạy một run pilot tới RCA;
 3. chạy lại thủ tục phân tích final test.
