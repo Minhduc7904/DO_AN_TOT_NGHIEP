@@ -74,7 +74,7 @@ Tài liệu này là nguồn chính cho chương phân tích thiết kế hệ t
 - [x] Tài liệu có đủ các phần đã nêu, có sơ đồ luồng dữ liệu và sơ đồ kiến trúc testbed.
 - [x] Bảng phiên bản canonical phủ mọi tài liệu thiết kế có nhiều phiên bản trong `docs/processed/architecture/`.
 - [x] Mỗi khẳng định về hành vi có link tới code, config hoặc tài liệu nguồn; chỗ thiết kế khác code được liệt kê.
-- [ ] Review độc lập đối chiếu mẫu ít nhất 10 khẳng định với code tại commit mốc, không có khẳng định sai.
+- [x] Review độc lập đối chiếu mẫu ít nhất 10 khẳng định với code tại commit mốc, không có khẳng định sai.
 - [x] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 
 ## Liên kết hồ sơ thực hiện
@@ -82,7 +82,7 @@ Tài liệu này là nguồn chính cho chương phân tích thiết kế hệ t
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Kết quả review: review độc lập bằng agent (opus, high), đối chiếu 51 khẳng định. Vòng 1: 1 must-fix (khẳng định sai về `REVOKE`), 6 should-fix, 11 nit; đã sửa.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
@@ -90,11 +90,13 @@ Tài liệu này là nguồn chính cho chương phân tích thiết kế hệ t
 
 - Cập nhật gần nhất: 08/12/2026 — viết [`system-overview-v1.md`](../../../architecture/system-overview-v1.md):
   - 9 mục: luồng dữ liệu (Mermaid), testbed (11 runtime, hạ tầng, cạnh gọi và xác thực, sơ đồ Mermaid, ADR), observability, workload, fault và ground truth, pipeline phân tích, pipeline thực nghiệm, bảng phiên bản canonical, chỗ tài liệu khác code;
-  - 260 link tới code, config, tài liệu; mọi link tồn tại và mọi anchor dòng nằm trong file (kiểm bằng script); dòng code sau mỗi anchor đã đọc lại;
+  - 271 link tới code, config, tài liệu; mọi link tồn tại và mọi anchor dòng nằm trong file (kiểm bằng script); dòng code sau mỗi anchor đã đọc lại;
   - bảng canonical phủ 13 chủ đề có nhiều phiên bản hoặc bản thay thế, ghi rõ bản cũ nào chưa có dòng "đã thay thế";
-  - 17 chỗ tài liệu khác code, mỗi chỗ dẫn tới dòng code.
+  - 18 chỗ tài liệu khác code, mỗi chỗ dẫn tới dòng code.
 - Cách làm: ba agent chỉ đọc khảo sát song song (testbed và observability; workload, fault, ground truth; pipeline phân tích và thực nghiệm), mỗi khẳng định kèm `file:dòng`; các lệch quan trọng kiểm lại tại chỗ trước khi ghi.
 - Khác card:
   - lệch Tempo 512 MiB ở `docker-compose/README.md` (task-02 định để task-04 sửa) không sửa được: README ngoài `docs/` nằm ngoài đường dẫn được phép sau freeze; ghi ở mục 9 của tài liệu;
   - codegraph chưa index worktree tuần 22, nên khảo sát code bằng đọc file trực tiếp.
-- Ghi chú/tồn đọng: DoD 4 (review đối chiếu ít nhất 10 khẳng định) chờ review độc lập.
+- Review độc lập (agent opus, high) đối chiếu 51 khẳng định với code: 45 đúng, 1 sai (`REVOKE` trên cả 6 DB; thực tế `identity_db` không có), 4 thiếu chính xác (`analyze` chạy 4 detector; định nghĩa T; nguồn của k6 thoát 99; luật thang đo), 1 không kiểm được từ code (số run k6 thoát 99, nay dẫn runbook). Đã sửa cả 6, và thêm lệch `REVOKE` vào mục 9 (dòng 18). Các khẳng định còn lại đúng.
+- Kiểm freeze trên nhánh (sau khi sửa theo review): `freeze_results.py check --hashes-only` 1.321 file, `errors: []`; `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`.
+- Ghi chú/tồn đọng: sơ đồ Mermaid chưa xem bằng renderer (máy không có `mmdc`); xem preview trên GitHub ở PR.

@@ -23,8 +23,10 @@ flowchart LR
   COL --> PROM["Prometheus"] & TEMPO["Tempo"] & LOKI["Loki"]
   PROM & TEMPO & LOKI --> GRAF["Grafana"]
   PROM & TEMPO & LOKI -- "export theo run" --> ART["Artifact telemetry<br/>(parquet + quality report)"]
-  FLOG["Nhật ký tiêm lỗi"] --> GT["Ground truth"]
-  ART --> FEAT["Feature 30 s / bước 15 s"] --> DET["Detector<br/>(fused, static, robust z, IForest)"] --> INC["Incident"]
+  FAULT -.-> FLOG["Nhật ký tiêm lỗi"]
+  FLOG --> GT["Ground truth"]
+  ART -. "kiểm trên telemetry" .-> GT
+  ART --> FEAT["Feature 30 s / bước 15 s"] --> DET["Detector<br/>(fused, static;<br/>robust z, IForest cho E1, E5)"] --> INC["Incident"]
   INC --> RCA["RCA engine<br/>+ 7 baseline"]
   RCA --> EVAL["Đánh giá E1–E5, E8"]
   GT --> EVAL
@@ -51,7 +53,7 @@ flowchart LR
 | `identity` | 3001 | `identity_db` | Đăng nhập, user token, service token (Ed25519), JWKS | [compose.yaml:64](../../../docker-compose/compose.yaml#L64) |
 | `course` | 3003 | `course_db` | Khóa học, bài học, quiz, ghi danh; gọi `media`, `ai` | [compose.yaml:119](../../../docker-compose/compose.yaml#L119) |
 | `media` | 3004 | `media_db`, MinIO | Upload (presigned POST), lưu media | [compose.yaml:167](../../../docker-compose/compose.yaml#L167) |
-| `media-worker` | 3005 | `media_db` | Command RabbitMQ: thumbnail, đồng bộ usage | [compose.yaml:224](../../../docker-compose/compose.yaml#L224) |
+| `media-worker` | 3005 | `media_db`, MinIO | Command RabbitMQ: thumbnail, đồng bộ usage | [compose.yaml:224](../../../docker-compose/compose.yaml#L224) |
 | `notification` | 3006 | `notification_db` | Thông báo, batch, inbox | [compose.yaml:276](../../../docker-compose/compose.yaml#L276) |
 | `notification-worker` | 3007 | `notification_db` | Snapshot người nhận, gửi SMTP qua Mailpit | [compose.yaml:316](../../../docker-compose/compose.yaml#L316) |
 | `scheduler` | 3008 (host 3018) | `scheduler_db` | Quản lý job, lịch sử run | [compose.yaml:475](../../../docker-compose/compose.yaml#L475) |
@@ -60,8 +62,8 @@ flowchart LR
 | `ai-worker` | 3011 | `ai_db` | Trích văn bản tài liệu, chạy job AI | [compose.yaml:418](../../../docker-compose/compose.yaml#L418) |
 
 Hạ tầng:
-- **PostgreSQL** `postgres:17.6-alpine`, một instance, 6 logical DB, mỗi DB một role làm owner và `REVOKE ALL … FROM PUBLIC` ([compose.yaml:560](../../../docker-compose/compose.yaml#L560); [00-create-identity-database.sh](../../../docker-compose/postgres-init/00-create-identity-database.sh), [02-create-v2-databases.sh](../../../docker-compose/postgres-init/02-create-v2-databases.sh)). Không service nào đọc DB của service khác (theo tài liệu: [service catalogue v2](service-catalogue-and-topology-v2.md) mục quy tắc sở hữu).
-- **RabbitMQ** `rabbitmq:4.1.4-management-alpine` ([compose.yaml:659](../../../docker-compose/compose.yaml#L659)). Một exchange direct `lms.commands` ([command-envelope.ts:5](../../../lms/packages/common/src/messaging/command-envelope.ts#L5)); 12 queue chính của 3 worker cộng 12 queue `.error` = 24 queue ([ai.ts](../../../lms/contracts/src/commands/ai.ts), [media.ts](../../../lms/contracts/src/commands/media.ts), [notification.ts](../../../lms/contracts/src/commands/notification.ts); [rabbitmq-command-consumer.ts:76](../../../lms/packages/common/src/messaging/rabbitmq-command-consumer.ts#L76)). Phong bì command mang `traceparent` ([command-envelope.ts:14](../../../lms/packages/common/src/messaging/command-envelope.ts#L14)), nên trace đi qua broker không đứt.
+- **PostgreSQL** `postgres:17.6-alpine`, một instance, 6 logical DB, mỗi DB một role làm owner; 5 DB do script 02 tạo còn `REVOKE ALL … FROM PUBLIC`, `identity_db` (script 00) thì không ([compose.yaml:560](../../../docker-compose/compose.yaml#L560); [00-create-identity-database.sh](../../../docker-compose/postgres-init/00-create-identity-database.sh), [02-create-v2-databases.sh](../../../docker-compose/postgres-init/02-create-v2-databases.sh)). Không service nào đọc DB của service khác (theo tài liệu: [service catalogue v2](service-catalogue-and-topology-v2.md) mục quy tắc sở hữu).
+- **RabbitMQ** `rabbitmq:4.1.4-management-alpine` ([compose.yaml:659](../../../docker-compose/compose.yaml#L659)). Một exchange direct `lms.commands` ([command-envelope.ts:5](../../../lms/packages/common/src/messaging/command-envelope.ts#L5)); 12 queue chính của 3 worker cộng 12 queue `.error` = 24 queue ([ai.ts](../../../lms/contracts/src/commands/ai.ts), [media.ts](../../../lms/contracts/src/commands/media.ts), [notification.ts](../../../lms/contracts/src/commands/notification.ts); [rabbitmq-command-consumer.ts:76](../../../lms/packages/common/src/messaging/rabbitmq-command-consumer.ts#L76)). Trace đi qua broker không đứt: publisher chèn ngữ cảnh W3C vào header AMQP, consumer đọc lại làm parent ([rabbitmq-command-publisher.ts:73](../../../lms/packages/common/src/messaging/rabbitmq-command-publisher.ts#L73), [rabbitmq-command-consumer.ts:118](../../../lms/packages/common/src/messaging/rabbitmq-command-consumer.ts#L118)). Trường `correlation.traceparent` của phong bì giữ ngữ cảnh lúc ghi outbox ([command-envelope.ts:14](../../../lms/packages/common/src/messaging/command-envelope.ts#L14)).
 - **MinIO** (5 bucket, tạo bởi `minio-init`, [compose.yaml:617](../../../docker-compose/compose.yaml#L617)), chỉ `media` và `media-worker` dùng. **Mailpit** cho SMTP, chỉ `notification-worker` dùng ([compose.yaml:642](../../../docker-compose/compose.yaml#L642)).
 - `scheduler` và `scheduler-worker` không đi qua RabbitMQ: worker thăm dò bảng run trong DB ([compose.yaml:475](../../../docker-compose/compose.yaml#L475) không có URL RabbitMQ; [explanations-v2/04](../explanations-v2/04-testbed-architecture.md)).
 
@@ -78,15 +80,16 @@ flowchart LR
   ME -. command .-> MW[media-worker]
   CO -. command .-> MW
   NO -. command .-> MW & NW
-  NW -. command .-> MW
+  NW -. command .-> MW & NW
   AI -. command .-> AW
   ME -. command .-> AW
   AI --> LLM[(llm-stub)]
   AW --> LLM
   CO --> PG[(PostgreSQL)]
+  ME & MW --> MINIO[(MinIO)]
 ```
 
-Nét liền: HTTP đồng bộ, lấy từ biến URL trong Compose ([compose.yaml:8](../../../docker-compose/compose.yaml#L8), [:121](../../../docker-compose/compose.yaml#L121), [:180](../../../docker-compose/compose.yaml#L180), [:322](../../../docker-compose/compose.yaml#L322), [:426](../../../docker-compose/compose.yaml#L426), [:518](../../../docker-compose/compose.yaml#L518)); khớp bảng cạnh của [service catalogue v2](service-catalogue-and-topology-v2.md). Nét đứt: command RabbitMQ (bên publish và consume ở các file contract đã dẫn). Mọi service còn gọi PostgreSQL của chính nó; sơ đồ chỉ vẽ cạnh `course → PostgreSQL` vì cạnh này đi qua toxiproxy ở C2.
+Nét liền: HTTP đồng bộ, lấy từ biến URL trong Compose ([compose.yaml:8](../../../docker-compose/compose.yaml#L8), [:121](../../../docker-compose/compose.yaml#L121), [:180](../../../docker-compose/compose.yaml#L180), [:322](../../../docker-compose/compose.yaml#L322), [:426](../../../docker-compose/compose.yaml#L426), [:518](../../../docker-compose/compose.yaml#L518)); khớp các cạnh nghiệp vụ của [service catalogue v2](service-catalogue-and-topology-v2.md). Nét đứt: command RabbitMQ (bên publish và consume ở các file contract đã dẫn). Sơ đồ chỉ vẽ hai cạnh tới tài nguyên dùng chung mà lớp fault chèn toxiproxy: `course → PostgreSQL` (C2) và `media`, `media-worker` → MinIO (C4); mọi service còn gọi PostgreSQL của chính nó. **Cạnh xác thực không vẽ:** mọi runtime khác `identity` và `media-worker` gọi `identity` lấy JWKS (`IDENTITY_BASE_URL`, ví dụ [compose.yaml:125](../../../docker-compose/compose.yaml#L125)), và các runtime gọi HTTP ra ngoài lấy service token (catalogue v2, cạnh e25, e26). Đây là các cạnh RCA thấy ở C6.
 
 Xác thực ([ADR-004](../adr/adr-004-service-access-token-and-api-surfaces-v1.md)):
 - Hai bề mặt API: `/api/v1` cho người dùng, `/internal/v1` cho service ([prefix.ts:3](../../../lms/contracts/src/http/common/prefix.ts#L3)).
@@ -99,7 +102,7 @@ Xác thực ([ADR-004](../adr/adr-004-service-access-token-and-api-surfaces-v1.m
 
 | ADR | Quyết định | Trạng thái |
 | --- | --- | --- |
-| [001](../adr/adr-001-restructure-lms-testbed-v1.md) | Tái cấu trúc testbed: bỏ enrollment, submission, grading, Redis; command RabbitMQ có outbox/inbox | Đề xuất |
+| [001](../adr/adr-001-restructure-lms-testbed-v1.md) | Tái cấu trúc testbed: bỏ service enrollment, submission, grading (nghiệp vụ ghi danh chuyển vào `course`) và Redis; command RabbitMQ có outbox/inbox | Đề xuất |
 | [002](../adr/adr-002-ai-primary-root-cause-analysis-v1.md) | AI/ML cùng đồ thị phụ thuộc là phần RCA chính | Đề xuất |
 | [003](../adr/adr-003-remove-admin-service-v1.md) | Bỏ service admin; admin chỉ là role | Đề xuất |
 | [004](../adr/adr-004-service-access-token-and-api-surfaces-v1.md) | Hai bề mặt API, service token EdDSA phân biệt bằng claim `typ` | Đề xuất |
@@ -156,11 +159,11 @@ Mức 2+ (bán thực): phiên học viên phát lại từ log Moodle thật, c
 - Hành trình học viên: đăng nhập, dashboard, duyệt và xem khóa học, ghi danh, đọc bài, xem media, làm quiz, thông báo, hồ sơ ([student-replay.js:226](../../../aiops-platform/load/model/student-replay.js#L226)).
 - Giảng viên và admin theo [staff-assumed-v1.json](../../../aiops-platform/load/params/staff-assumed-v1.json): 90 phiên giảng viên mỗi ngày; chuỗi AI tải tài liệu, đồng bộ trích xuất, chạy job AI (`SYNTHESIZE_LESSON`, `GENERATE_QUIZ`) ([staff.js:285](../../../aiops-platform/load/model/staff.js#L285)); admin chạy job `MEDIA_UNUSED_CLEANUP` qua scheduler ([staff.js:525](../../../aiops-platform/load/model/staff.js#L525)).
 - Setup tạo provider AI trỏ tới `llm-stub` ([profile.js:135](../../../aiops-platform/load/scenarios/profile.js#L135)). k6 in dòng `workload_start`; runner chờ dòng này rồi mới bật lịch lỗi ([run-experiment.mjs:395](../../../aiops-platform/experiments/run-experiment.mjs#L395)).
-- Threshold: không rơi iteration, `http_req_failed` < 0,5% ([profile.js:118](../../../aiops-platform/load/scenarios/profile.js#L118)). Một số run lỗi vượt threshold và k6 thoát mã 99 (ở final test: cả 4 run C6 và một run C2 `healthy-spike`); runner chấp nhận mã này.
+- Threshold: không rơi iteration, `http_req_failed` < 0,5% ([profile.js:118](../../../aiops-platform/load/scenarios/profile.js#L118)). Run lỗi có thể vượt threshold, khi đó k6 thoát mã 99; runner chấp nhận mã này ([run-experiment.mjs:128](../../../aiops-platform/experiments/run-experiment.mjs#L128)). Ở final test có 5 run như vậy: 4 run C6 và một run C2 `healthy-spike` (theo [runbook tái lập](../guides/reproducibility-runbook-v1.md) mục 4, đếm từ manifest của run thô ngoài Git).
 
 ### 4.3. Kiểm chứng độ thực
 
-[validate-realism.mjs](../../../aiops-platform/load/tools/validate-realism.mjs) so traffic với hold-out theo tiêu chí v2 đăng ký trước ngày 19/11/2026 ([workload-realism-criteria-v2](workload-realism-criteria-v2.md); mã chấm [realism-v2.mjs:31](../../../aiops-platform/load/tools/realism-v2.mjs#L31)). Kết quả trên dữ liệu phát triển ở [workload-realism-report-v1](workload-realism-report-v1.md); trên 22 run test ở [báo cáo phát hiện](final-test-detection-report-v1.md) mục 4.
+[validate-realism.mjs](../../../aiops-platform/load/tools/validate-realism.mjs) so traffic với hold-out theo tiêu chí v2 đăng ký trước khi chấm, ngày 19/11/2026, ([workload-realism-criteria-v2](workload-realism-criteria-v2.md); mã chấm [realism-v2.mjs:31](../../../aiops-platform/load/tools/realism-v2.mjs#L31)). Kết quả trên dữ liệu phát triển ở [workload-realism-report-v1](workload-realism-report-v1.md); trên 22 run test ở [báo cáo phát hiện](final-test-detection-report-v1.md) mục 4.
 
 ## 5. Fault và ground truth
 
@@ -175,7 +178,7 @@ Lịch lỗi theo [fault-manifest-v2.json](../../../aiops-platform/faults/manife
 | C4 | FA | toxiproxy: trễ 300 ms ± 30 trên `media-to-minio` và `media-worker-to-minio` | 600 s | `media` / `media-minio` |
 | C6 | FG | `docker pause identity` | 300 s | `identity` / `identity` |
 
-Nguồn: [fault-manifest-v2.json:13–166](../../../aiops-platform/faults/manifests/fault-manifest-v2.json#L13). FB, FE, FF, FH là Target, không có trong manifest; bảng FA–FH đầy đủ ở [data-ownership-and-fault-matrix-v2](data-ownership-and-fault-matrix-v2.md).
+Nguồn: [fault-manifest-v2.json:13–166](../../../aiops-platform/faults/manifests/fault-manifest-v2.json#L13). FB, FE, FF, FH ngoài MVP, không có trong manifest; bảng FA–FH đầy đủ ở [data-ownership-and-fault-matrix-v2](data-ownership-and-fault-matrix-v2.md).
 
 - **Lớp fault** [compose.faults.yaml](../../../aiops-platform/faults/compose.faults.yaml) ghép sau stack đầy đủ: toxiproxy với 3 proxy ([toxiproxy.json](../../../aiops-platform/faults/toxiproxy.json)) nằm trên đường đi ở **mọi** run, kể cả run khỏe; `llm-stub` giả API kiểu OpenAI ([server.mjs](../../../aiops-platform/faults/llm-stub/server.mjs)); TTL service token 60 s.
 - **Điều khiển:** [fault-control.mjs](../../../aiops-platform/faults/fault-control.mjs) (toxic, stub, `pause` chỉ cho 11 runtime LMS); [fault-schedule.mjs](../../../aiops-platform/faults/fault-schedule.mjs) kiểm manifest (không bật trong warm-up, đủ recovery), bật và gỡ đúng giờ, ghi `faults.jsonl` với `drift_ms`, gỡ lỗi cả khi bị ngắt ([:189](../../../aiops-platform/faults/fault-schedule.mjs#L189)). Tùy chọn `align_peak` đặt cửa sổ lỗi vào đoạn nhiều phiên bắt đầu nhất ([:83](../../../aiops-platform/faults/fault-schedule.mjs#L83)).
@@ -189,7 +192,7 @@ Nguồn: [fault-manifest-v2.json:13–166](../../../aiops-platform/faults/manife
 
 ## 6. Pipeline phân tích
 
-Gói Python `aiops-training` ([training/README](../../../aiops-platform/training/README.md)). Lệnh một bước `aiops-training analyze` chạy cả chuỗi dưới đây cho một run, theo thứ tự ở [analyze.py:605](../../../aiops-platform/training/src/aiops_training/pipeline/analyze.py#L605).
+Gói Python `aiops-training` ([training/README](../../../aiops-platform/training/README.md)). Lệnh một bước `aiops-training analyze` chạy chuỗi dưới đây cho một run (detector `fused` và ngưỡng tĩnh; robust z và Isolation Forest chỉ chạy trong thủ tục phân tích đã đăng ký, mục 7.2), theo thứ tự ở [analyze.py:605](../../../aiops-platform/training/src/aiops_training/pipeline/analyze.py#L605).
 
 ### 6.1. Feature
 
@@ -199,12 +202,12 @@ Gói Python `aiops-training` ([training/README](../../../aiops-platform/training
   - `edge_windows` theo (bên gọi, `dependency_identity`): số lời gọi, tỉ lệ lỗi, tỉ lệ timeout, duration trung bình và p95;
   - `queue_windows` theo (worker, queue): messages ready, unacked, consumers.
 - Cờ im lặng `telemetry_silent` (và `caller_silent`, `consumer_silent`) khi một runtime ngừng phát telemetry ([baseline.py:100](../../../aiops-platform/training/src/aiops_training/features/baseline.py#L100)).
-- Robust z theo baseline fit chỉ trên run train khỏe: z = (x − median)/scale, scale = 1,4826 × MAD, có sàn theo đơn vị ([baseline.py:34](../../../aiops-platform/training/src/aiops_training/features/baseline.py#L34)). Baseline đã freeze: `baselines/dataset-v0-w30.json` ([analyze.py:50](../../../aiops-platform/training/src/aiops_training/pipeline/analyze.py#L50)).
+- Robust z theo baseline fit chỉ trên run train khỏe: z = (x − median)/scale; scale = 1,4826 × MAD, nếu MAD = 0 thì 1,2533 × độ lệch tuyệt đối trung bình, không nhỏ hơn sàn theo đơn vị ([baseline.py:34](../../../aiops-platform/training/src/aiops_training/features/baseline.py#L34)). Baseline đã freeze: `baselines/dataset-v0-w30.json` ([analyze.py:50](../../../aiops-platform/training/src/aiops_training/pipeline/analyze.py#L50)).
 
 ### 6.2. Detector và incident
 
 - 11 tín hiệu có hướng (`signals.v1`) thuộc ba modality M (metric), T (trace), L (log) ([signals.py:60](../../../aiops-platform/training/src/aiops_training/anomaly/signals.py#L60)).
-- Bốn detector, config đã freeze `detector-e1.v1` ([detector-e1-v1.json](../../../aiops-platform/training/configs/detector-e1-v1.json)):
+- Bốn detector, config đã freeze `detector-e1.v1`. `analyze` chỉ chạy `fused` và ngưỡng tĩnh ([analyze.py:358](../../../aiops-platform/training/src/aiops_training/pipeline/analyze.py#L358)); robust z và Isolation Forest chạy thêm trong `final-analysis.sh prepare` cho E1 và E5 ([final-analysis.sh:95](../../../aiops-platform/experiments/freeze/final-analysis.sh#L95)) ([detector-e1-v1.json](../../../aiops-platform/training/configs/detector-e1-v1.json)):
   - **ngưỡng tĩnh** trên giá trị thô, ví dụ p95 2,0 s, tỉ lệ lỗi 0,1;
   - **robust z**, ngưỡng 5;
   - **Isolation Forest** fit theo service trên vector z (model ngoài Git, mốc phát hành mục 6);
@@ -220,7 +223,7 @@ Bản ghi freeze [rca-engine-v1.json](../../../aiops-platform/training/configs/r
 | Thành phần | Ý nghĩa |
 | --- | --- |
 | A | Độ bất thường lớn nhất của service, chuẩn hóa; service im lặng có A = 1 |
-| T | Bất thường xuất hiện sớm so với thời điểm incident (dung sai 15 s) |
+| T | Bất thường của service bắt đầu sớm: so onset của service với t0, onset sớm nhất của mọi service (kể cả cạnh). T = 1 khi chậm hơn t0 không quá 15 s, rồi giảm tuyến tính tới `detected_at`; không có onset thì T = 0 (`components.temporal` trong config dev) |
 | P | Đồ thị phụ thuộc ([graph-v1.json](../../../aiops-platform/training/configs/graph-v1.json)) giải thích được triệu chứng ở service khác; prior theo loại cạnh sync 1,0, auth 1,0, async 0,8, shared 0,3; đường dài tối đa 2 |
 | E | Cạnh gọi tới service bất thường (lỗi, timeout, p95), quy về chủ sở hữu |
 | V | Số modality (M, T, L) ủng hộ |
@@ -248,7 +251,7 @@ Bảy phương pháp so sánh, freeze ở [rca-e2-v1.json](../../../aiops-platfo
 1. preflight: `run_id` chưa dùng, không có k6 đang chạy, RAM trống ≥ 4.000 MB, đĩa trống ≥ 5.000 MB ([:184](../../../aiops-platform/experiments/run-experiment.mjs#L184), [:832](../../../aiops-platform/experiments/run-experiment.mjs#L832));
 2. reset stack (`down --volumes`, `up --build --wait`), nạp seed;
 3. tải k6 (`grafana/k6:1.3.0`) song song với lịch lỗi ([:44](../../../aiops-platform/experiments/run-experiment.mjs#L44), [:381](../../../aiops-platform/experiments/run-experiment.mjs#L381)); gỡ lỗi;
-4. export telemetry, quality report; nếu export trace có lỗi thì chờ 600 s và export lại một lần, giữ bản tốt hơn ([:533](../../../aiops-platform/experiments/run-experiment.mjs#L533));
+4. export telemetry, quality report; nếu export trace có lỗi thì chờ 600 s và export lại một lần, giữ bản có ít vấn đề hơn theo hạng, hòa thì bản phủ nhiều hơn ([eligibility.mjs:172](../../../aiops-platform/experiments/lib/eligibility.mjs#L172); [:533](../../../aiops-platform/experiments/run-experiment.mjs#L533));
 5. ground truth, feature ([:595](../../../aiops-platform/experiments/run-experiment.mjs#L595), [:614](../../../aiops-platform/experiments/run-experiment.mjs#L614)).
 
 Run spec `run-spec.v1` ([spec.mjs](../../../aiops-platform/experiments/lib/spec.mjs)): split và dải seed (pilot 1–999, train 1000–1999, validation 2000–2999, test 3000–3999), profile `normal-mixed` hoặc `healthy-spike`, case C2/C3/C4/C6 hoặc không lỗi. Ledger `experiment-ledger.v1` chỉ ghi thêm, mỗi run hai dòng `run.started`, `run.finished` ([ledger.mjs](../../../aiops-platform/experiments/lib/ledger.mjs)).
@@ -256,7 +259,7 @@ Run spec `run-spec.v1` ([spec.mjs](../../../aiops-platform/experiments/lib/spec.
 ### 7.2. Dataset, freeze và phân tích đã đăng ký
 
 - **Dataset** [dataset-v1.json](../../../aiops-platform/experiments/datasets/dataset-v1.json), 32 slot ([dataset-v1](dataset-v1.md)): train 4 run khỏe; validation 4 fault run và 2 run khỏe; test 16 fault run (4 case × lần lặp 2–5, lần lặp 5 trùng cao điểm `healthy-spike`) và 6 run khỏe.
-- **Freeze** ([freeze/README](../../../aiops-platform/experiments/freeze/README.md), [freeze.mjs](../../../aiops-platform/experiments/freeze/freeze.mjs)): commit freeze `599f9a0`. Sau freeze (pha B) chỉ được sửa `docs/`, `ledger.jsonl`, `dataset-v1.json` (phần gắn run), `training/evaluations/final-test-v1/` và `specs/dataset-v1/replacements/` ([freeze.mjs:47](../../../aiops-platform/experiments/freeze/freeze.mjs#L47)).
+- **Freeze** ([freeze/README](../../../aiops-platform/experiments/freeze/README.md), [freeze.mjs](../../../aiops-platform/experiments/freeze/freeze.mjs)): commit freeze `599f9a0`. Sau freeze (pha B) chỉ được sửa `docs/`, `ledger.jsonl`, `dataset-v1.json` (phần gắn run), `training/evaluations/final-test-v1/` và `specs/dataset-v1/replacements/`; riêng protocol v1 và bản đăng ký trước vẫn bị khóa dù nằm trong `docs/` ([freeze.mjs:47](../../../aiops-platform/experiments/freeze/freeze.mjs#L47)).
 - **Phân tích đã đăng ký** [final-analysis.sh](../../../aiops-platform/experiments/freeze/final-analysis.sh): `prepare` (chạy `analyze` cho mỗi run, sinh 6 biến thể suy giảm và 4 biến thể ablation), `rca-runs`, `evaluate` (E1–E5). Thủ tục theo [bản đăng ký trước](final-test-preregistration-v1.md) và [protocol v1](evaluation-protocol-v1.md).
 - **Gói kết quả** `final-results-v1`: 1.321 file băm sha256, kiểm bằng `freeze_results.py check` ([results-freeze/README](../../../aiops-platform/training/evaluations/final-test-v1/results-freeze/README.md)).
 
@@ -276,7 +279,7 @@ Tài liệu thiết kế có nhiều phiên bản trong `docs/processed/architec
 | Protocol đánh giá | [v1](evaluation-protocol-v1.md) | [v0](evaluation-protocol-v0.md) | Có | Thủ tục final test theo [bản đăng ký trước](final-test-preregistration-v1.md) |
 | Dataset | [v1](dataset-v1.md) | [v0](dataset-v0.md) | Một phần: chỉ mục test của v0 nói đã thay bằng v1 | Train và validation của v0 vẫn là dữ liệu phát triển |
 | Workload | [workload-design-v1](workload-design-v1.md) | — | — | Không có v0 |
-| Tiêu chí độ thực | [workload-realism-criteria-v2](workload-realism-criteria-v2.md) | Tiêu chí v1 nằm trong [workload-realism-report-v1](workload-realism-report-v1.md) mục 1 | — | Đăng ký trước 19/11/2026 |
+| Tiêu chí độ thực | [workload-realism-criteria-v2](workload-realism-criteria-v2.md) | Tiêu chí v1 nằm trong [workload-realism-report-v1](workload-realism-report-v1.md) mục 1 | — | Đăng ký trước khi chấm, ngày 19/11/2026 |
 | Fault manifest | [fault-manifest-v2.json](../../../aiops-platform/faults/manifests/fault-manifest-v2.json) | [fault-manifest-v1.json](../../../aiops-platform/faults/manifests/fault-manifest-v1.json) | Không; v2 khai `supersedes` | Run pilot cũ ghi `manifest_version` 1.0.0 |
 | Case phức tạp | [complex-case-catalogue-and-rca-result-v0](complex-case-catalogue-and-rca-result-v0.md) | — | — | Phần đã đo ở [fault-pilot-report-v1](fault-pilot-report-v1.md) được ưu tiên |
 
@@ -308,8 +311,9 @@ Theo nguyên tắc ở đầu tài liệu: code đúng. Tài liệu cũ và tài
 | 10 | TTL service token 10 phút ([explanations-v2/04](../explanations-v2/04-testbed-architecture.md)) | 600 s ở stack thường, 60 s khi ghép lớp fault, tức mọi run thực nghiệm ([compose.faults.yaml:89](../../../aiops-platform/faults/compose.faults.yaml#L89)) | Giải thích khoảng yên lặng của C6 |
 | 11 | `gracefulStop` 2 phút ([workload-design-v1](workload-design-v1.md) mục profile) | 60 s ([student-scenario.js:33](../../../aiops-platform/load/model/student-scenario.js#L33)) | Không |
 | 12 | `workload_profile` của ground truth có dạng `normal-mixed@v1` ([workload-design-v1](workload-design-v1.md)) | Ghi `plan_id`, ví dụ `moodle-normal-mixed-k4-test-v1` ([build.py:146](../../../aiops-platform/training/src/aiops_training/ground_truth/build.py#L146)) | Không; `plan_id` chính xác hơn |
-| 13 | `workload_parameters` của ground truth có `plan_path`, `run_seconds`, … | `build.py` đọc khóa cấp cao nhất, còn k6 đặt chúng lồng trong `workload_parameters`, nên bị rơi ([build.py:148](../../../aiops-platform/training/src/aiops_training/ground_truth/build.py#L148), [profile.js:381](../../../aiops-platform/load/scenarios/profile.js#L381)) | Thông tin kế hoạch chỉ còn ở `workload-manifest.json` của run |
+| 13 | `workload_parameters` của ground truth có `plan_path`, `run_seconds`, … | `build.py` đọc khóa cấp cao nhất, còn k6 đặt chúng lồng trong `workload_parameters`, nên bị rơi ([build.py:148](../../../aiops-platform/training/src/aiops_training/ground_truth/build.py#L148), [profile.js:381](../../../aiops-platform/load/scenarios/profile.js#L381)) | Thông tin kế hoạch chỉ còn ở `workload-manifest.json` và `k6-summary.json` của run |
 | 14 | Mức 2+ phát phiên bằng các hàm ở `journeys/` ([workload-design-v1](workload-design-v1.md)) | `journeys/` chỉ dùng ở mức 1 ([level-1.js](../../../aiops-platform/load/scenarios/level-1.js)); mức 2+ dùng `model/student-replay.js`, `model/staff.js` | Không |
 | 15 | Mọi fault run chạy `normal mixed` ([workload-design-v1](workload-design-v1.md) mục lịch fault) | Lần lặp 5 của mỗi case chạy trên `healthy-spike`, trùng cao điểm ([dataset-v1](dataset-v1.md)) | Thiết kế dataset sau đó (ADR-007) đã đổi |
 | 16 | "Chưa kiểm chứng (fault manifest làm ở tuần 14)" ([telemetry-and-ground-truth-schema-v1](telemetry-and-ground-truth-schema-v1.md) dòng 998) | Đã hiện thực: `fault_start` lấy từ log của `fault-schedule` ([build.py](../../../aiops-platform/training/src/aiops_training/ground_truth/build.py)) | Lỗi thời |
 | 17 | `demo_analyze.sh --export` export lại từ stack ([script](../../../aiops-platform/training/scripts/demo_analyze.sh)) | Cờ đọc `<run>/k6-summary.json`, runner ghi ở `<run>/workload/k6-summary.json` | Cờ không dùng được; [kịch bản demo](../guides/demo-script-v1.md) đã ghi |
+| 18 | Mỗi DB có `REVOKE ALL … FROM PUBLIC` (dễ suy ra từ quy tắc sở hữu ở [service catalogue v2](service-catalogue-and-topology-v2.md)) | Chỉ 5 DB của [02-create-v2-databases.sh:28](../../../docker-compose/postgres-init/02-create-v2-databases.sh#L28) có; `identity_db` ([00-create-identity-database.sh](../../../docker-compose/postgres-init/00-create-identity-database.sh)) không | Role khác vẫn có quyền mặc định của PUBLIC trên `identity_db`; không ảnh hưởng thực nghiệm |
