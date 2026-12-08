@@ -40,10 +40,11 @@ for k in order:
             note+=f"; năm theo bản in ({m['year_print']}) vì có số tập, Crossref ghi bản online năm {m['year']}"; year=m['year_print']
         a=m['author']
         if not a:
-            a={'hart1988nasatlx':[('Sandra G.','Hart'),('Lowell E.','Staveland')],'brooke1996sus':[('John','Brooke')]}[k]
+            a=None
+            author_text={'hart1988nasatlx':'Hart, Sandra G. and Staveland, Lowell E.','brooke1996sus':'Brooke, John'}[k]
             note=f"chưa kiểm tác giả: Crossref không có trường tác giả, tên lấy từ literature-matrix-v1 (nguồn ở đó là trang tổng quan, không phải bản gốc); phần còn lại đã kiểm Crossref, {D}"
         ttl=m['title']+(': '+m['subtitle'] if m.get('subtitle') else '')
-        common=[('author',auth(a)),('title',esc(ttl))]
+        common=[('author',auth(a) if a else author_text),('title',esc(ttl))]
         tail=[('year',year),('volume',m.get('volume')),('number',m.get('issue')),('pages',pages(m.get('page'))),('doi',m['doi']),('note',note)]
         if t=='journal-article':
             if k=='kuzilek2017oulad': tail=[('year',m['year']),('volume',m['volume']),('number',m['issue']),('eid','170171'),('doi',m['doi']),('note',note)]
@@ -58,7 +59,7 @@ for k in order:
         else:
             ERR.append(f'{k}: loại Crossref chưa xử lý {t}')
     elif m.get('src')=='datacite':
-        E.append(entry('misc',k,[('author',auth([('Alfredo','Milani'),('Giulio','Biondi'),('Valentina','Franzoni')])),('title',esc(m['title'])),('howpublished','Dataset, Zenodo'),
+        E.append(entry('misc',k,[('author','Milani, Alfredo and Biondi, Giulio and Franzoni, Valentina'),('title',esc(m['title'])),('howpublished','Dataset, Zenodo'),
           ('version',m['version']),('year',m['year']),('doi',m['doi']),('note',f"Đã kiểm: DataCite, {D}; giấy phép {m['rights'][0]}; DataCite viết tên tác giả thứ hai là ``GIulio''")],lk))
     elif m.get('src')=='arxiv':
         pass
