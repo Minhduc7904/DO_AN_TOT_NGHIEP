@@ -106,7 +106,7 @@ Xem mục 3. Thêm hai mục thảo luận theo quyết định ở overview tu�
 
 ## 3. Chương kết quả theo RQ
 
-Mỗi RQ ba tầng như overview tuần 22: **đăng ký** (phép kiểm của bản đăng ký, chỉ câu chữ "đạt" hoặc "không đủ bằng chứng để kết luận khác biệt"), **mô tả** (theo case, delta, không kết luận), **cơ chế** (finding khám phá, ghi mức bằng chứng). Nguồn câu trả lời: findings mục 3.
+Mỗi RQ ba tầng như overview tuần 22 (tầng cơ chế đọc kèm L29: một số giá trị trung gian của error analysis không lấy được): **đăng ký** (phép kiểm của bản đăng ký, chỉ câu chữ "đạt" hoặc "không đủ bằng chứng để kết luận khác biệt"), **mô tả** (theo case, delta, không kết luận), **cơ chế** (finding khám phá, ghi mức bằng chứng). Nguồn câu trả lời: findings mục 3.
 
 | RQ | Tầng đăng ký | Tầng mô tả | Tầng cơ chế | Giới hạn, sai lệch (mã của findings) | Bảng, hình |
 | --- | --- | --- | --- | --- | --- |
@@ -115,8 +115,8 @@ Mỗi RQ ba tầng như overview tuần 22: **đăng ký** (phép kiểm của b
 | RQ3 temporal | E5 `e5-no-temporal`: không đủ bằng chứng để kết luận khác biệt | Không đổi run nào | — | L6; không đổi trên 16 run không có nghĩa T vô ích (findings mục 3) | `e5-family`, `e5-delta-top1`, `e5-delta-mrr` |
 | RQ4 robustness | E3 họ `e3-engine-vs-manual` (`keep10`, `drop-t`): không đủ bằng chứng để kết luận khác biệt | Delta của từng phương pháp ở 6 điều kiện; `drop-m` nằm ngoài ánh xạ RQ1, đọc ở đây | F3, F4, F6, F7, F8, F9, F10 | L5, L6, L12 (output E3 trên pilot C2 đã xem trước khi đăng ký), L14, L15; D1 (chạy bù `e3-remaining`), D12 (ΔMRR của SimpleRCA) | `e3-family`, `e3-deltas-rca-engine`, `e3-deltas-base-manual-auto`, `e3-deltas-simplerca`, `e3-deltas-baro`, `e3-remaining`, `e3-e5-detection`, `e3-e5-per-case`, `e3-delta-top1`, `e3-delta-mrr` |
 | RQ5 trade-off | Không có phép kiểm (mô tả) | Thời gian bước RCA, modality đọc, trường giải thích | — | L25 (máy dùng chung), L26 (ranh giới I/O khác nhau, `T_engine` và `T_base` không so trực tiếp), L27 (đếm tham số), L28 (cột giải thích chỉ đếm trường có mặt), L35 (overhead instrumentation chưa đo); D2, D3, D4 | `tradeoff`, `rca-steps`, `per-incident` |
-| RQ6 đối chứng | E2 họ `e2-main`: đạt với SimpleRCA, BARO; không đủ bằng chứng để kết luận khác biệt với ngưỡng tĩnh, Max anomaly. E1 chỉ mô tả | E1 theo case (kể cả `e5-detector-robust-z` cho phần phát hiện); E2 theo case, conditional; E4 chi phí; ổn định giữa lần lặp | F1, F5, F11, F12 | L1 và D14, L5, L6, L7, L8, L9 (4 cặp bất đồng ở C3 đến từ luật quy về chủ sở hữu, không phải năng lực riêng của engine), L17, L18, L20, L21, L22, L24, L34, L36; D2 (thời gian E4), D12 (MRR của SimpleRCA trong `e2-main`) | `e1-healthy`, `e1-pooled`, `e1-delay`, `e1-per-case`, `e2-main`, `e2-methods`, `e2-per-case`, `e2-conditional`, `e2-descriptive`, `e4-manual-cost`, `e4-engine-evidence`, `e2-top1`, `e2-mrr`, `e1-delay.svg`, `e1-false-alarms.svg` |
-| E8 (case study) | Chỉ mô tả | Case study C6 | — | L33 (một run), L18 (mốc hằng cũng đúng ở C6) | `timeline.svg`, `windows.md` |
+| RQ6 đối chứng | E2 họ `e2-main`: đạt với SimpleRCA, BARO; không đủ bằng chứng để kết luận khác biệt với ngưỡng tĩnh, Max anomaly. E1 chỉ mô tả | E1 theo case (kể cả `e5-detector-robust-z` cho phần phát hiện); E2 theo case, conditional; E4 chi phí; ổn định giữa lần lặp | F1, F5, F11, F12 | L1 và D14, L5, L6, L7, L8, L9 (4 cặp bất đồng ở C3 đến từ luật quy về chủ sở hữu, không phải năng lực riêng của engine), L17, L18, L20, L21, L22, L23, L24, L34, L36; D2 (thời gian E4), D12 (MRR của SimpleRCA trong `e2-main`) | `e1-healthy`, `e1-pooled`, `e1-delay`, `e1-per-case`, `e2-main`, `e2-methods`, `e2-per-case`, `e2-conditional`, `e2-descriptive`, `e4-manual-cost`, `e4-engine-evidence`, `e2-top1`, `e2-mrr`, `e1-delay.svg`, `e1-false-alarms.svg` |
+| E8 (case study) | Chỉ mô tả | Case study C6 | — | L33 (một run), L18 (mốc hằng cũng đúng ở C6), L26, L28 (theo findings mục 6.6) | `timeline.svg`, `windows.md` |
 
 **Câu dễ viết sai nhất ở RQ6:** engine so với `base-manual-auto` ở điều kiện đầy đủ có b = c = 0 (bảng `e2-descriptive`): không có cặp bất đồng nào nên không có dữ liệu để phân biệt hai phương pháp. Câu này **không** có nghĩa là hai phương pháp "ngang" nhau (findings mục 2.2).
 
@@ -200,7 +200,7 @@ Báo cáo cần nhưng gói chưa có. Không cái nào cần tính số mới.
 
 ## 5. Số liệu dùng trong văn bản (đầu vào macro của task-06)
 
-Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tính từ `aiops-platform/training/evaluations/final-test-v1/`; đường dẫn JSON viết bằng dấu chấm, `[*]` là mọi phần tử của danh sách. Tên macro LaTeX chỉ gồm chữ cái. Số in theo cách viết của findings: dấu phẩy thập phân (0,0156), số chữ số thập phân ghi ở cột công thức.
+Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tính từ `aiops-platform/training/evaluations/final-test-v1/`; đường dẫn JSON viết bằng dấu chấm, `[*]` là mọi phần tử của danh sách. Tên macro LaTeX chỉ gồm chữ cái. Số in theo cách viết của findings: dấu phẩy thập phân (0,0156), số chữ số thập phân ghi ở cột công thức, làm tròn và định dạng như renderer của gói (`report/ftreport/fmt.py`: f-string Python, nên giá trị nằm đúng giữa làm tròn về số chẵn, ví dụ 0,0625 in 0,062; số âm dùng dấu U+2212). "Có dấu" là in cả dấu `+` cho số dương như findings (+0,442).
 
 Đây là danh sách tối thiểu cho các số chắc chắn xuất hiện trong chương kết quả; task-06 thêm macro khi cần, theo cùng luật (mỗi macro một trường JSON của gói).
 
@@ -233,7 +233,7 @@ Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tín
 | `\ETwoStaticPHolm` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.mcnemar_p_holm` | làm tròn 4 chữ số |
 | `\ETwoMaxB` | `compare/e2-main.json` | `comparisons.rq4-full-max-anomaly.primary_only_top1` | — |
 | `\ETwoMaxPHolm` | `compare/e2-main.json` | `comparisons.rq4-full-max-anomaly.mcnemar_p_holm` | làm tròn 4 chữ số |
-| `\ETwoSimpleMrrDiff` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.point` | làm tròn 3 chữ số |
+| `\ETwoSimpleMrrDiff` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.point` | làm tròn 3 chữ số, có dấu |
 | `\EThreeKeepTenB` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.primary_only_top1` | — |
 | `\EThreeKeepTenC` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.other_only_top1` | — |
 | `\EThreeKeepTenPHolm` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mcnemar_p_holm` | làm tròn 4 chữ số |
@@ -248,12 +248,15 @@ Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tín
 | `\ETwoBaroC` | `compare/e2-main.json` | `comparisons.rq4-full-baro.other_only_top1` | — |
 | `\ETwoSimplePRaw` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mcnemar_p` | làm tròn 4 chữ số |
 | `\ETwoStaticPRaw` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.mcnemar_p` | làm tròn 4 chữ số |
-| `\ETwoSimpleMrrDiffLow` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.ci_low` | làm tròn 3 chữ số |
-| `\ETwoSimpleMrrDiffHigh` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.ci_high` | làm tròn 3 chữ số |
+| `\ETwoSimpleMrrDiffLow` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.ci_low` | làm tròn 3 chữ số, có dấu |
+| `\ETwoSimpleMrrDiffHigh` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.ci_high` | làm tròn 3 chữ số, có dấu |
 | `\EThreeDropTC` | `compare/e3-family.json` | `hypotheses.e3-drop-t.other_only_top1` | — |
 | `\EThreeKeepTenMrrDiff` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mrr_difference.point` | làm tròn 3 chữ số, có dấu |
 | `\EThreeKeepTenMrrDiffLow` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mrr_difference.ci_low` | làm tròn 3 chữ số, có dấu |
 | `\EThreeKeepTenMrrDiffHigh` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mrr_difference.ci_high` | làm tròn 3 chữ số, có dấu |
+| `\EThreeDropTMrrDiff` | `compare/e3-family.json` | `hypotheses.e3-drop-t.mrr_difference.point` | làm tròn 3 chữ số, có dấu |
+| `\EThreeDropTMrrDiffLow` | `compare/e3-family.json` | `hypotheses.e3-drop-t.mrr_difference.ci_low` | làm tròn 3 chữ số, có dấu |
+| `\EThreeDropTMrrDiffHigh` | `compare/e3-family.json` | `hypotheses.e3-drop-t.mrr_difference.ci_high` | làm tròn 3 chữ số, có dấu |
 | `\EFiveNoGraphC` | `compare/e5.json` | `conditions.e5-no-graph.variant_only_top1` | — |
 | `\EFiveNoGraphPRaw` | `compare/e5.json` | `conditions.e5-no-graph.mcnemar_p` | làm tròn 4 chữ số |
 | `\EFourEngineEvidenceMin` | `compare/e4-engine.json` | `runs[*].evidence_top1` | min |
@@ -262,7 +265,7 @@ Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tín
 
 Chưa đặt macro, task-06 hoặc lúc viết xác định trường:
 - số runtime (RQ5): báo cáo runtime đo theo nhiều ranh giới (mỗi run, mỗi incident; L26), chọn đúng ranh giới khi viết;
-- số artifact `base-manual-auto` mở (E4, 3–5): bảng `e4-manual-cost` có sẵn, chưa xác định trường JSON nguồn;
+- số artifact `base-manual-auto` mở (E4, 3–5): nguồn ghi ở dòng "Nguồn" của bảng `e4-manual-cost` (`rca/rq4-full/base-manual-auto.json`, `summary.diagnosis_cost.<case>.artifacts_to_conclusion_correct`); cú pháp đường dẫn ở trên chưa duyệt được khóa của dict, task-06 thêm khi mở rộng công cụ;
 - độ thực workload của 22 run test (v2 đạt 21/22, v1 0/22): bảng `realism-summary`, nguồn là 22 file trong `sanity/realism/`, cần đếm;
 - Top-1 theo điều kiện E3 và các delta còn lại: bảng `e3-deltas-*`.
 

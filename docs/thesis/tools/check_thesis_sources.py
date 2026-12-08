@@ -42,12 +42,19 @@ def main() -> int:
     outline = OUTLINE.read_text()
     files = json.loads(MANIFEST.read_text())["files"]
 
-    catalog = re.findall(r"^\| [TH]-[^|]+\| `([^`]+)`", section(outline, "### 4.1", "### 4.2"), re.M)
+    sec41 = section(outline, "### 4.1", "### 4.2")
+    catalog = re.findall(r"^\| [TH]-[^|]+\| `([^`]+)`", sec41, re.M)
+    if len(catalog) != len(re.findall(r"^\| [TH]-", sec41, re.M)):
+        errors.append("danh mục: có dòng `| T-…`/`| H-…` sai khuôn (thiếu đường dẫn trong backtick)")
     missing = [p for p in catalog if PACK + p not in files]
     errors += [f"danh mục: {p} không có trong manifest" for p in missing]
     print(f"danh mục: {len(catalog)} đường dẫn, thiếu {len(missing)}")
 
-    rows = re.findall(r"^\| `(\\[A-Za-z]+)` \| `([^`]+)` \| `([^`]+)` \| ([^|]+)\|", section(outline, "## 5.", "## 6."), re.M)
+    sec5 = section(outline, "## 5.", "## 6.")
+    rows = re.findall(r"^\| `(\\[^`]+)` \| `([^`]+)` \| `([^`]+)` \| ([^|]+)\|", sec5, re.M)
+    if len(rows) != len(re.findall(r"^\| `\\", sec5, re.M)):
+        errors.append("macro: có dòng `| \\…` sai khuôn (cần 4 cột: macro, file, trường, công thức)")
+    errors += [f"macro: tên {m} có ký tự ngoài chữ cái" for m, *_ in rows if not re.fullmatch(r"\\[A-Za-z]+", m)]
     names = [r[0] for r in rows]
     errors += [f"macro trùng tên: {n}" for n in {n for n in names if names.count(n) > 1}]
     for macro, file, path, formula in rows:

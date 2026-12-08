@@ -87,17 +87,17 @@ Báo cáo đồ án viết bằng LaTeX, viết từ đầu toàn bộ. Bách đ
   - `naming-rules` thêm dòng `docs/thesis/` kèm lý do; [`docs/thesis/README.md`](../../../../thesis/README.md): cấu trúc, luật số liệu, cách sinh lại trích dẫn, lệnh kiểm, biên dịch chờ mẫu;
   - [`thesis-outline-v1.md`](../../thesis-outline-v1.md): đề cương mở đầu, 6 chương, phụ lục (mỗi mục có nguồn, bảng và hình, giới hạn); chương kết quả theo RQ1–RQ6 và E8, mỗi RQ ba tầng kèm mã giới hạn, sai lệch của findings; mục độ nhạy của thiết kế và hướng phát triển;
   - danh mục bảng và hình: 50 file trong gói (41 bảng, 9 hình), 7 mục thiếu kèm cách có; cách đưa vào LaTeX;
-  - 53 macro số liệu (danh sách tối thiểu), mỗi macro có file, trường JSON và công thức; các số chưa có macro ghi rõ;
+  - 56 macro số liệu (danh sách tối thiểu), mỗi macro có file, trường JSON và công thức; các số chưa có macro ghi rõ;
   - [`references.bib`](../../../../thesis/references.bib): 58 mục sinh từ metadata chính thức (Crossref, DataCite, arXiv, trang dự án); 6 mục còn phần `chưa kiểm` kèm lý do; script ở `docs/thesis/tools/references/`.
 - Kiểm: `python3 -I docs/thesis/tools/check_thesis_sources.py` (từ gốc repo) cho "đạt":
   - 50 đường dẫn của danh mục đều có trong manifest `final-results-v1.json`;
-  - 53 macro đều đi được tới giá trị, khớp số ở findings (ví dụ `\ETwoSimplePHolm` 0,015625, `\EOneDelayCSixMin` 62,412, `\EThreeKeepTenMrrDiff` 0,094);
-  - BibTeX: 58 khóa không trùng, ngoặc cân, đủ `title`, không có `&`, `%`, `#` chưa escape; phủ 44/44 khóa literature-matrix-v1; mọi khóa đề cương trích có trong `.bib` (đã thử: đổi một khóa thì script báo lỗi);
+  - 56 macro đều đi được tới giá trị, khớp số ở findings (ví dụ `\ETwoSimplePHolm` 0,015625, `\EOneDelayCSixMin` 62,412, `\EThreeKeepTenMrrDiff` 0,094);
+  - BibTeX: 58 khóa không trùng, ngoặc cân, đủ `title`, không có `&`, `%`, `#` chưa escape; phủ 44/44 khóa literature-matrix-v1; mọi khóa đề cương trích có trong `.bib`; dòng bảng sai khuôn và tên macro có ký tự ngoài chữ cái bị báo lỗi (đã thử các trường hợp âm: khóa trích sai, tên macro có chữ số, dòng danh mục mất backtick);
   - sinh lại `.bib` từ metadata đã lưu cho ra file giống hệt;
   - `freeze_results.py check --hashes-only` 1.321 file, `errors: []`; `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`.
   
   Kiểm bằng công cụ LaTeX/BibTeX thật chờ task-06 (máy chưa có TeX).
-- Review độc lập (agent opus, high), vòng 1: 2 must-fix (note của NASA-TLX, SUS ghi sai nguồn tác giả; giới hạn của RQ5, RQ6 thiếu), 8 should-fix (mã F, L, D của RQ1–RQ4; giới hạn chưa phủ L35, L36 và chương 2.4; `generate_bib.py` bỏ mục mà không báo; luật năm WESSBAS; macro thiếu; `note` sẽ in ra danh mục; lệnh kiểm chưa commit), 9 nit. Đã sửa, trừ phần ghi tồn đọng.
+- Review độc lập (agent opus, high), vòng 1: 2 must-fix (note của NASA-TLX, SUS ghi sai nguồn tác giả; giới hạn của RQ5, RQ6 thiếu), 8 should-fix (mã F, L, D của RQ1–RQ4; giới hạn chưa phủ L35, L36 và chương 2.4; `generate_bib.py` bỏ mục mà không báo; luật năm WESSBAS; macro thiếu; `note` sẽ in ra danh mục; lệnh kiểm chưa commit), 9 nit. Vòng 2 (đã thử nhánh lỗi của `generate_bib.py`, `fetch_metadata.py` offline và các trường hợp âm của script kiểm): 0 must-fix, 2 should-fix (script kiểm bỏ qua dòng sai khuôn; chưa ghi cách làm tròn), 4 nit. Đã sửa hết, trừ phần ghi tồn đọng.
 - Khác card:
   - thêm `docs/thesis/tools/` (script sinh, kiểm, metadata đã lấy) để việc kiểm tái lập được; card chỉ đòi `references.bib`;
   - card bắt ghi `note = {chưa kiểm}`; các style BibTeX in trường `note`, nên trước khi biên dịch cần đổi trường hoặc lọc (đề cương mục 6, tồn đọng).

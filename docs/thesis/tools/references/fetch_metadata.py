@@ -57,5 +57,6 @@ for k,v in out.items():
         out[k]=old[k]; out[k]['kept_from_previous_fetch']=True
 errors=[k for k,v in out.items() if 'error' in v]
 json.dump(out,open(sys.argv[1],'w'),ensure_ascii=False,indent=1)
-print(len(out),'mục; lỗi chưa có bản cũ:',errors)
+kept=[k for k,v in out.items() if v.get('kept_from_previous_fetch')]
+print(len(out),'mục; làm mới',len(out)-len(kept)-len(errors),'; giữ bản cũ vì truy vấn lỗi:',kept,'; lỗi chưa có bản cũ:',errors)
 sys.exit(1 if errors else 0)
