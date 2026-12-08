@@ -213,7 +213,7 @@ echo "$R"
 
 ## 6. Video dự phòng
 
-Bách quay màn hình theo đúng mục 4 trên run C6 đã chuẩn bị, cả phần Grafana. Video lưu ngoài Git; nơi lưu ghi trong card task-03.
+Bách quay màn hình theo đúng mục 4 trên run C6 đã chuẩn bị, cả phần Grafana. Video lưu ngoài Git; nơi lưu ghi trong card task-03. Theo quyết định của Bách ngày 08/12/2026, video quay ở tuần 23 cùng buổi tập dượt có bấm giờ.
 
 ## 7. Nhật ký chạy thử (08/12/2026)
 
@@ -234,4 +234,4 @@ Phần lệnh của 13 phút trình bày tốn khoảng 70 giây máy; phần c�
 
 **Cập nhật sau review (08:51 UTC):** chạy lại mục 3.3 và 4.1 bản đã sửa trong một script (B3 ở gốc clone, B4 và B5 với `AID='analyze-*'`, rồi thử phương án dự phòng `AID=demo`, tức `--analysis-id` của lần thử). Mọi bước thoát 0; B3 65 s; B4 và B5 in cùng incident `inc-dfd94cf48dcec3a7`, 7/7 kiểm, trễ 73,7 s ở cả hai `AID`. Vòng lặp sửa `SPEC` của mục 3.2 thử trên bản sao `run.sh`: lần lượt ra `pilot-C2.json`, `pilot-C6.json`; không chạy `systemd-run`. Lệnh lấy run C6 `completed` gần nhất (mục 5) ra đúng `pilot-c6-normal-mixed-s41-20261208t071948z`.
 
-Sau tổng duyệt: stack giữ chạy, chờ Bách quyết định quay video trên run này (dữ liệu Grafana còn tới khoảng 07:20 UTC ngày 09/12/2026) hay dọn theo runbook mục 2.8. `git status` của clone chỉ có `ledger.jsonl` (4 dòng của 2 run pilot).
+Sau tổng duyệt: Bách quyết định dời video sang tuần 23; stack đã dọn theo runbook mục 2.8 (không còn container hay volume `aiops-lms_*`). `git status` của clone chỉ có `ledger.jsonl` (4 dòng của 2 run pilot).

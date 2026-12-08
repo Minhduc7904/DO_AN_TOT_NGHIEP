@@ -65,7 +65,7 @@ Plan v0.4 tuần 22 (A) ghi "demo script" và "recording demo dự phòng". Demo
 - [x] Kịch bản có case chính và case dự phòng kèm lý do, từng bước có thời điểm, lệnh hoặc màn hình, điều hội đồng cần thấy; mọi số liệu nhắc tới có nguồn trong gói `final-results-v1`.
 - [x] Có checklist chuẩn bị trước buổi demo và phương án dự phòng cho từng sự cố đã nêu.
 - [ ] Đã chạy thử trọn vẹn theo kịch bản; tổng thời lượng trình bày trong khoảng mục tiêu; nhật ký ghi thời gian thực.
-- [ ] Video dự phòng đã quay (ghi nơi lưu), hoặc ghi rõ Bách dời sang tuần 23.
+- [x] Video dự phòng đã quay (ghi nơi lưu), hoặc ghi rõ Bách dời sang tuần 23.
 - [x] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code); không có output nào được commit.
 
 ## Liên kết hồ sơ thực hiện
@@ -89,5 +89,5 @@ Plan v0.4 tuần 22 (A) ghi "demo script" và "recording demo dự phòng". Demo
   - DoD 3 chưa tick: lệnh của kịch bản đã chạy trọn và đo được (khoảng 70 s máy), nhưng tổng thời lượng có lời nói và thao tác Grafana chưa tập có đồng hồ (để Bách tập khi quay video hoặc tuần 23);
   - `scripts/demo_analyze.sh --export` đọc sai đường dẫn `k6-summary.json` (runner ghi ở `workload/`). Không sửa code; kịch bản ghi không dùng cờ này.
 - Ghi chú/tồn đọng:
-  - **Video dự phòng chờ Bách:** quay trên run C6 đang giữ (dữ liệu còn tới khoảng 07:20 UTC 09/12/2026) hoặc dời sang tuần 23 cùng tập dượt.
-  - Stack `aiops-lms` của clone thử đang chạy, chiếm RAM; dọn theo runbook mục 2.8 khi Bách quyết định.
+  - **Video dự phòng dời sang tuần 23** theo quyết định của Bách ngày 08/12/2026 ("đồng ý, dời sang tuần 23 và dọn stack đi"): quay cùng buổi tập dượt có bấm giờ, trên run C6 chạy lại trước khi quay (khoảng 80 phút). DoD 3 (thời lượng có lời nói) cũng làm ở buổi đó.
+  - Stack `aiops-lms` của clone thử đã dọn (`down --volumes`) cùng ngày theo quyết định trên; không còn container hay volume `aiops-lms_*`. Run thô và telemetry đã export của hai run pilot vẫn nằm trong clone thử (ngoài Git).
