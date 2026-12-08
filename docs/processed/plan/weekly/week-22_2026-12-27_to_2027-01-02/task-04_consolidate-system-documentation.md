@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-04_consolidate-system-documentation` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Trung bình |
@@ -81,7 +81,7 @@ Tài liệu này là nguồn chính cho chương phân tích thiết kế hệ t
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
+- Pull request: [#163](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/163).
 - Kết quả review: review độc lập bằng agent (opus, high), đối chiếu 51 khẳng định. Vòng 1: 1 must-fix (khẳng định sai về `REVOKE`), 6 should-fix, 11 nit. Vòng 2: 1 must-fix (câu JWKS mới viết sai), 1 should-fix, 6 nit. Đã sửa hết, trừ nit vẽ thêm cạnh Mailpit (chú thích đã nói chỉ vẽ cạnh tài nguyên có toxiproxy).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
