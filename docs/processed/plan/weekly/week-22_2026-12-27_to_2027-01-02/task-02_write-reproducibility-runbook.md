@@ -91,8 +91,12 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
   - mức 1: mọi lệnh kiểm thoát 0, `freeze_results.py check --hashes-only` 1.321 file, 0 lỗi; `runtime/summarize.py --check` cần thư mục làm việc ngoài Git nên ghi riêng;
   - mức 2: build tuần tự 16 image (14 phút 21 giây), run `pilot-c2-normal-mixed-s41-20261208t045200z` `completed` với ba cổng đạt (runner 64 phút 49 giây), `verify-raw-ground-truth` đạt, `analyze --with-baselines` thoát 0 (18 phút 23 giây); 1 incident, RCA engine hạng 1 `course` trùng ground truth; dọn `down --volumes`;
   - mức 3 chỉ mô tả.
-- Chỗ đã sửa trong runbook sau lần thử: `systemd-run` phải truyền `PATH` (lần chạy đầu báo `node: command not found`); lấy `run_id` từ dòng ledger đầu tiên runner thêm; đường dẫn tài liệu trong lệnh kiểm bảng phải tuyệt đối.
+- Kiểm freeze trên clone sau run (ledger có 2 dòng pilot): `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`; `freeze_results.py check --hashes-only` 1.321 file, 0 lỗi. Trên nhánh: cả hai lệnh `errors: []`.
+- Chỗ đã sửa trong runbook sau lần thử: `systemd-run` phải truyền `PATH` (lần chạy đầu báo `node: command not found`); lấy `run_id` từ dòng ledger đầu tiên runner thêm, có guard `pilot-*` (script lúc đầu lấy nhầm `run_id` của một run test); đường dẫn tài liệu trong lệnh kiểm bảng phải tuyệt đối.
+- Sau review, `run.sh` trong runbook khác script đã chạy (đường dẫn `~/datn`, dừng khi runner lỗi, `uv run --frozen`, log `append:`). Script công bố chưa chạy lại trọn vẹn; phần lấy `run_id` và guard đã thử riêng trên ledger của clone. Runbook mục 6 ghi rõ.
 - Khác card:
   - mức 1 không cần `uv sync`: các script kiểm chỉ dùng thư viện chuẩn của Python;
   - smoke check không làm thành bước riêng mà kiểm trên telemetry của run (runner đã `up --wait`): metric và span có đủ 11 runtime, log có 7 runtime vì 4 worker không ghi log khi xử lý command (đã biết, explanations-v2/05 mục 3.5).
-- Ghi chú/tồn đọng: lần thử của agent không tính là bằng chứng Gate R điều kiện 5 hay Gate M6. Clone thử giữ ở `~/DATN/runbook-clean-20261208` (ngoài repo chính; ledger của clone có 2 dòng của run pilot, không commit).
+- Ghi chú/tồn đọng:
+  - `docker-compose/README.md` mục xử lý sự cố còn ghi Tempo giới hạn 512 MiB; compose hiện là 1536 MiB. Ngoài phạm vi task này, để task-04 (gom tài liệu hệ thống) sửa.
+  - Lần thử của agent không tính là bằng chứng Gate R điều kiện 5 hay Gate M6. Clone thử giữ ở `~/DATN/runbook-clean-20261208` (ngoài repo chính; ledger của clone có 2 dòng của run pilot, không commit).
