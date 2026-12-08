@@ -71,7 +71,7 @@
     3. Chạy lại thủ tục phân tích final test: cần thư mục run thô của campaign và thư mục làm việc 1,3 GB ngoài Git, hoặc chạy lại campaign. Chỉ mô tả, không thử.
 
     Agent thử mức 1 và 2. Lần thử của agent không tính là bằng chứng Gate R điều kiện 5 hay Gate M6.
-  - **Video demo dự phòng do Bách quay** theo kịch bản của task-03 (cần quay màn hình). Nếu Bách chọn quay ở tuần 23 cùng tập dượt, card task-03 ghi rõ.
+  - **Video demo dự phòng do Bách quay** theo kịch bản của task-03 (cần quay màn hình). Nếu Bách chọn quay ở tuần 23 cùng tập dượt, card task-03 ghi rõ. **Quyết định 08/12/2026:** Bách dời video sang tuần 23, quay cùng buổi tập dượt có bấm giờ, trên run C6 chạy lại trước khi quay (task-03 card).
   - Giai đoạn tự bắt kịp: mọi task do Bách phụ trách, không collaborator; review bằng agent riêng, merge theo chỉ thị của Bách ("tôi là Bách, merge #N").
   - Tồn đọng mang từ tuần 15–21 (không thành task tuần này):
     - cơ chế Tempo nhận lát cuối với `start` = `end`;
