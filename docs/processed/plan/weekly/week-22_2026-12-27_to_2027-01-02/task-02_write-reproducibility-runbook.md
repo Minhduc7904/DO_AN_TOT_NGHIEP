@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_write-reproducibility-runbook` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -80,7 +80,7 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
+- Pull request: [#161](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/161).
 - Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 2 must-fix (giới hạn RAM Tempo ghi sai; `run.sh` công bố khác script đã chạy và bỏ guard `run_id`), 8 should-fix, 14 nit. Vòng 2: 0 must-fix, 0 should-fix, 4 nit. Đã sửa hết, trừ 2 nit để lại có lý do (message commit `93fb030` theo tiền lệ tuần 21; README docker-compose ghi Tempo 512 MiB, chuyển task-04).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
