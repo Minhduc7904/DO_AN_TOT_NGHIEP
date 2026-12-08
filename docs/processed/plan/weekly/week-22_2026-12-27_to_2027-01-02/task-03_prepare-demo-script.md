@@ -62,11 +62,11 @@ Plan v0.4 tuần 22 (A) ghi "demo script" và "recording demo dự phòng". Demo
 
 ## Definition of Done
 
-- [ ] Kịch bản có case chính và case dự phòng kèm lý do, từng bước có thời điểm, lệnh hoặc màn hình, điều hội đồng cần thấy; mọi số liệu nhắc tới có nguồn trong gói `final-results-v1`.
-- [ ] Có checklist chuẩn bị trước buổi demo và phương án dự phòng cho từng sự cố đã nêu.
+- [x] Kịch bản có case chính và case dự phòng kèm lý do, từng bước có thời điểm, lệnh hoặc màn hình, điều hội đồng cần thấy; mọi số liệu nhắc tới có nguồn trong gói `final-results-v1`.
+- [x] Có checklist chuẩn bị trước buổi demo và phương án dự phòng cho từng sự cố đã nêu.
 - [ ] Đã chạy thử trọn vẹn theo kịch bản; tổng thời lượng trình bày trong khoảng mục tiêu; nhật ký ghi thời gian thực.
 - [ ] Video dự phòng đã quay (ghi nơi lưu), hoặc ghi rõ Bách dời sang tuần 23.
-- [ ] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code); không có output nào được commit.
+- [x] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code); không có output nào được commit.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -79,5 +79,14 @@ Plan v0.4 tuần 22 (A) ghi "demo script" và "recording demo dự phòng". Demo
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — lập card.
-- Ghi chú/tồn đọng: không.
+- Cập nhật gần nhất: 08/12/2026 — viết [`demo-script-v1.md`](../../../guides/demo-script-v1.md):
+  - case chính C6, dự phòng C2, kèm lý do và giới hạn (ở C6 mốc xếp hạng hằng và bốn baseline điểm bất thường cũng đúng 4/4, nên C6 chỉ cho thấy chuỗi evidence);
+  - demo 13 phút: run chạy trước (C2 rồi C6, giữ stack cho Grafana), phần trực tiếp gồm stack, Grafana, pipeline một lệnh trên telemetry đã export (65 s), evidence, ground truth, nối với final test;
+  - mọi số của final test có nguồn trong gói `final-results-v1`.
+- Chạy thử trên clone sạch của runbook ở `ab70fca`: run `pilot-c6-normal-mixed-s41-20261208t071948z` bằng `run.sh` của runbook (lần đầu bản công bố chạy trọn), `completed`, `verify` `pass`, `analyze` thoát 0; engine hạng 1 `identity` đúng ground truth, độ trễ phát hiện 73,7 s. Tổng duyệt toàn bộ lệnh của kịch bản theo thứ tự: một lệnh lỗi (B4, sai cấu trúc file), đã sửa và chạy lại đạt. Grafana kiểm bằng API, chưa xem bằng mắt.
+- Khác card:
+  - DoD 3 chưa tick: lệnh của kịch bản đã chạy trọn và đo được (khoảng 70 s máy), nhưng tổng thời lượng có lời nói và thao tác Grafana chưa tập có đồng hồ (để Bách tập khi quay video hoặc tuần 23);
+  - `scripts/demo_analyze.sh --export` đọc sai đường dẫn `k6-summary.json` (runner ghi ở `workload/`). Không sửa code; kịch bản ghi không dùng cờ này.
+- Ghi chú/tồn đọng:
+  - **Video dự phòng chờ Bách:** quay trên run C6 đang giữ (dữ liệu còn tới khoảng 07:20 UTC 09/12/2026) hoặc dời sang tuần 23 cùng tập dượt.
+  - Stack `aiops-lms` của clone thử đang chạy, chiếm RAM; dọn theo runbook mục 2.8 khi Bách quyết định.
