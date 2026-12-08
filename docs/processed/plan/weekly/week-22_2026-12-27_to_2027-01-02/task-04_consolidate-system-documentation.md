@@ -71,11 +71,11 @@ Tài liệu này là nguồn chính cho chương phân tích thiết kế hệ t
 
 ## Definition of Done
 
-- [ ] Tài liệu có đủ các phần đã nêu, có sơ đồ luồng dữ liệu và sơ đồ kiến trúc testbed.
-- [ ] Bảng phiên bản canonical phủ mọi tài liệu thiết kế có nhiều phiên bản trong `docs/processed/architecture/`.
-- [ ] Mỗi khẳng định về hành vi có link tới code, config hoặc tài liệu nguồn; chỗ thiết kế khác code được liệt kê.
+- [x] Tài liệu có đủ các phần đã nêu, có sơ đồ luồng dữ liệu và sơ đồ kiến trúc testbed.
+- [x] Bảng phiên bản canonical phủ mọi tài liệu thiết kế có nhiều phiên bản trong `docs/processed/architecture/`.
+- [x] Mỗi khẳng định về hành vi có link tới code, config hoặc tài liệu nguồn; chỗ thiết kế khác code được liệt kê.
 - [ ] Review độc lập đối chiếu mẫu ít nhất 10 khẳng định với code tại commit mốc, không có khẳng định sai.
-- [ ] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
+- [x] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 
 ## Liên kết hồ sơ thực hiện
 
@@ -88,5 +88,13 @@ Tài liệu này là nguồn chính cho chương phân tích thiết kế hệ t
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — lập card.
-- Ghi chú/tồn đọng: không.
+- Cập nhật gần nhất: 08/12/2026 — viết [`system-overview-v1.md`](../../../architecture/system-overview-v1.md):
+  - 9 mục: luồng dữ liệu (Mermaid), testbed (11 runtime, hạ tầng, cạnh gọi và xác thực, sơ đồ Mermaid, ADR), observability, workload, fault và ground truth, pipeline phân tích, pipeline thực nghiệm, bảng phiên bản canonical, chỗ tài liệu khác code;
+  - 260 link tới code, config, tài liệu; mọi link tồn tại và mọi anchor dòng nằm trong file (kiểm bằng script); dòng code sau mỗi anchor đã đọc lại;
+  - bảng canonical phủ 13 chủ đề có nhiều phiên bản hoặc bản thay thế, ghi rõ bản cũ nào chưa có dòng "đã thay thế";
+  - 17 chỗ tài liệu khác code, mỗi chỗ dẫn tới dòng code.
+- Cách làm: ba agent chỉ đọc khảo sát song song (testbed và observability; workload, fault, ground truth; pipeline phân tích và thực nghiệm), mỗi khẳng định kèm `file:dòng`; các lệch quan trọng kiểm lại tại chỗ trước khi ghi.
+- Khác card:
+  - lệch Tempo 512 MiB ở `docker-compose/README.md` (task-02 định để task-04 sửa) không sửa được: README ngoài `docs/` nằm ngoài đường dẫn được phép sau freeze; ghi ở mục 9 của tài liệu;
+  - codegraph chưa index worktree tuần 22, nên khảo sát code bằng đọc file trực tiếp.
+- Ghi chú/tồn đọng: DoD 4 (review đối chiếu ít nhất 10 khẳng định) chờ review độc lập.
