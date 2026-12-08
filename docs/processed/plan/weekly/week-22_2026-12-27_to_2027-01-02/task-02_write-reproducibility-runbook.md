@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-02_write-reproducibility-runbook` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -69,23 +69,35 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 
 ## Definition of Done
 
-- [ ] Runbook có ba mức; mỗi bước có lệnh, kết quả kỳ vọng và cách nhận biết lỗi.
-- [ ] Mức 1 chạy trên clone sạch theo đúng runbook, mọi lệnh thoát 0; lệnh cần thư mục làm việc được ghi rõ.
-- [ ] Mức 2 chạy trên clone sạch theo đúng runbook: stack lên, smoke check đạt, một run pilot ra incident và RCA đọc được. Nếu không chạy được thì có lỗi chặn kèm quyết định của Bách.
-- [ ] Nhật ký lần thử ghi commit, ngày, thời gian, phiên bản công cụ và các chỗ đã sửa trong runbook.
-- [ ] `freeze_results.py check --hashes-only` không lỗi sau lần thử; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
-- [ ] Working tree của repo chính sạch: không có `runs/`, `results/` hay output nào được commit.
+- [x] Runbook có ba mức; mỗi bước có lệnh, kết quả kỳ vọng và cách nhận biết lỗi.
+- [x] Mức 1 chạy trên clone sạch theo đúng runbook, mọi lệnh thoát 0; lệnh cần thư mục làm việc được ghi rõ.
+- [x] Mức 2 chạy trên clone sạch theo đúng runbook: stack lên, smoke check đạt, một run pilot ra incident và RCA đọc được. Nếu không chạy được thì có lỗi chặn kèm quyết định của Bách.
+- [x] Nhật ký lần thử ghi commit, ngày, thời gian, phiên bản công cụ và các chỗ đã sửa trong runbook.
+- [x] `freeze_results.py check --hashes-only` không lỗi sau lần thử; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
+- [x] Working tree của repo chính sạch: không có `runs/`, `results/` hay output nào được commit.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#161](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/161).
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 2 must-fix (giới hạn RAM Tempo ghi sai; `run.sh` công bố khác script đã chạy và bỏ guard `run_id`), 8 should-fix, 14 nit. Vòng 2: 0 must-fix, 0 should-fix, 4 nit. Đã sửa hết, trừ 2 nit để lại có lý do (message commit `93fb030` theo tiền lệ tuần 21; README docker-compose ghi Tempo 512 MiB, chuyển task-04).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — lập card.
-- Ghi chú/tồn đọng: không.
+- Cập nhật gần nhất: 08/12/2026 — viết [`reproducibility-runbook-v1.md`](../../../guides/reproducibility-runbook-v1.md) và thử trên clone mới từ `main` tại `e723fe3` (`~/DATN/runbook-clean-20261208`, cùng máy với campaign):
+  - mức 1: mọi lệnh kiểm thoát 0, `freeze_results.py check --hashes-only` 1.321 file, 0 lỗi; `runtime/summarize.py --check` cần thư mục làm việc ngoài Git nên ghi riêng;
+  - mức 2: build tuần tự 16 image (14 phút 21 giây), run `pilot-c2-normal-mixed-s41-20261208t045200z` `completed` với ba cổng đạt (runner 64 phút 49 giây), `verify-raw-ground-truth` đạt, `analyze --with-baselines` thoát 0 (18 phút 23 giây); 1 incident, RCA engine hạng 1 `course` trùng ground truth; dọn `down --volumes`;
+  - mức 3 chỉ mô tả.
+- Kiểm freeze trên clone sau run (ledger có 2 dòng pilot): `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`; `freeze_results.py check --hashes-only` 1.321 file, 0 lỗi. Trên nhánh: cả hai lệnh `errors: []`.
+- Chỗ đã sửa trong runbook sau lần thử: `systemd-run` phải truyền `PATH` (lần chạy đầu báo `node: command not found`); lấy `run_id` từ dòng ledger đầu tiên runner thêm, có guard `pilot-*` (script lúc đầu lấy nhầm `run_id` của một run test); đường dẫn tài liệu trong lệnh kiểm bảng phải tuyệt đối.
+- Sau review, `run.sh` trong runbook khác script đã chạy (đường dẫn `~/datn`, dừng khi runner lỗi, `uv run --frozen`, log `append:`). Script công bố chưa chạy lại trọn vẹn; phần lấy `run_id` và guard đã thử riêng trên ledger của clone. Runbook mục 6 ghi rõ.
+- Khác card:
+  - DoD 3 "theo đúng runbook": run thật dùng script `run-level2.sh`; `run.sh` công bố sửa sau review (guard, đường dẫn, `--frozen`, `append:`) và chưa chạy lại trọn vẹn, chỉ thử riêng phần lấy `run_id` và guard;
+  - mức 1 không cần `uv sync`: các script kiểm chỉ dùng thư viện chuẩn của Python;
+  - smoke check không làm thành bước riêng mà kiểm trên telemetry của run (runner đã `up --wait`): metric và span có đủ 11 runtime, log có 7 runtime vì 4 worker không ghi log khi xử lý command (đã biết, explanations-v2/05 mục 3.5).
+- Ghi chú/tồn đọng:
+  - `docker-compose/README.md` mục xử lý sự cố còn ghi Tempo giới hạn 512 MiB; compose hiện là 1536 MiB. Ngoài phạm vi task này, để task-04 (gom tài liệu hệ thống) sửa.
+  - Lần thử của agent không tính là bằng chứng Gate R điều kiện 5 hay Gate M6. Clone thử giữ ở `~/DATN/runbook-clean-20261208` (ngoài repo chính; ledger của clone có 2 dòng của run pilot, không commit).
