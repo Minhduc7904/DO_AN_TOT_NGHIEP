@@ -1,4 +1,4 @@
-"""Tìm DOI trên Crossref cho bài chưa có DOI trong repo; chỉ nhận kết quả trùng đúng tiêu đề; ghi meta2.json."""
+"""Tìm DOI trên Crossref cho bài chưa có DOI trong repo; chỉ nhận kết quả trùng đúng tiêu đề; ghi title-search-metadata.json."""
 import json,urllib.request,urllib.parse,time,sys
 UA={"User-Agent":"bib-check/1.0"}
 q={'li2021tracerca':'Practical Root Cause Localization for Microservice Systems via Trace Analysis',
@@ -15,8 +15,8 @@ for k,t in q.items():
     if hit:
         m=hit[0]
         out[k]={'doi':m['DOI'],'src':'crossref','type':m.get('type'),'title':m['title'][0],'subtitle':(m.get('subtitle') or [None])[0],'author':[(a.get('given',''),a.get('family','')) for a in m.get('author',[])],
-          'container':(m.get('container-title') or [''])[0],'year':(m.get('issued',{}).get('date-parts') or [[None]])[0][0],'page':m.get('page'),'publisher':m.get('publisher')}
+          'container':(m.get('container-title') or [''])[0],'year':(m.get('issued',{}).get('date-parts') or [[None]])[0][0],'year_print':(m.get('published-print',{}).get('date-parts') or [[None]])[0][0],'volume':m.get('volume'),'issue':m.get('issue'),'page':m.get('page'),'publisher':m.get('publisher')}
         print(k,m['DOI'],out[k]['container'][:80],out[k]['year'],len(out[k]['author']))
     else: print(k,'NO EXACT MATCH',[ (m.get('title') or [''])[0][:60] for m in items[:2]])
     time.sleep(0.5)
-json.dump(out,open('meta2.json','w'),ensure_ascii=False,indent=1)
+json.dump(out,open('title-search-metadata.json','w'),ensure_ascii=False,indent=1)

@@ -84,17 +84,21 @@ Báo cáo đồ án viết bằng LaTeX, viết từ đầu toàn bộ. Bách đ
 ## Cập nhật tiến độ
 
 - Cập nhật gần nhất: 08/12/2026:
-  - `naming-rules` thêm dòng `docs/thesis/` kèm lý do; [`docs/thesis/README.md`](../../../../thesis/README.md): cấu trúc, luật số liệu, cách sinh lại trích dẫn, biên dịch chờ mẫu;
-  - [`thesis-outline-v1.md`](../../thesis-outline-v1.md): đề cương mở đầu, 6 chương, phụ lục (mỗi mục có nguồn, bảng và hình, giới hạn); chương kết quả theo RQ1–RQ6 và E8, mỗi RQ ba tầng; mục độ nhạy của thiết kế và hướng phát triển;
+  - `naming-rules` thêm dòng `docs/thesis/` kèm lý do; [`docs/thesis/README.md`](../../../../thesis/README.md): cấu trúc, luật số liệu, cách sinh lại trích dẫn, lệnh kiểm, biên dịch chờ mẫu;
+  - [`thesis-outline-v1.md`](../../thesis-outline-v1.md): đề cương mở đầu, 6 chương, phụ lục (mỗi mục có nguồn, bảng và hình, giới hạn); chương kết quả theo RQ1–RQ6 và E8, mỗi RQ ba tầng kèm mã giới hạn, sai lệch của findings; mục độ nhạy của thiết kế và hướng phát triển;
   - danh mục bảng và hình: 50 file trong gói (41 bảng, 9 hình), 7 mục thiếu kèm cách có; cách đưa vào LaTeX;
-  - 37 macro số liệu, mỗi macro có file, trường JSON và công thức;
-  - [`references.bib`](../../../../thesis/references.bib): 58 mục sinh từ metadata chính thức (Crossref, DataCite, arXiv, trang dự án); 4 mục ghi `chưa kiểm` kèm lý do; script và metadata đã lấy ở `docs/thesis/tools/references/`.
-- Kiểm (chạy trên nhánh):
-  - danh mục bảng và hình: script đọc `final-results-v1.json` và kiểm 50 đường dẫn ở mục 4.1 của đề cương: 0 đường dẫn thiếu trong manifest;
-  - macro: script đi theo trường JSON của 37 dòng mục 5: cả 37 ra giá trị, khớp số ở findings (ví dụ `\ETwoSimplePHolm` 0,015625, `\EOneDelayCSixMin` 62,412);
-  - BibTeX: script Python kiểm 58 khóa không trùng, ngoặc cân, đủ `title`, không có `&`, `%`, `#` chưa escape; phủ đủ 44 khóa của literature-matrix-v1; sinh lại từ metadata đã lưu cho ra file giống hệt. Kiểm bằng công cụ LaTeX/BibTeX chờ task-06 (máy chưa có TeX);
+  - 53 macro số liệu (danh sách tối thiểu), mỗi macro có file, trường JSON và công thức; các số chưa có macro ghi rõ;
+  - [`references.bib`](../../../../thesis/references.bib): 58 mục sinh từ metadata chính thức (Crossref, DataCite, arXiv, trang dự án); 6 mục còn phần `chưa kiểm` kèm lý do; script ở `docs/thesis/tools/references/`.
+- Kiểm: `python3 -I docs/thesis/tools/check_thesis_sources.py` (từ gốc repo) cho "đạt":
+  - 50 đường dẫn của danh mục đều có trong manifest `final-results-v1.json`;
+  - 53 macro đều đi được tới giá trị, khớp số ở findings (ví dụ `\ETwoSimplePHolm` 0,015625, `\EOneDelayCSixMin` 62,412, `\EThreeKeepTenMrrDiff` 0,094);
+  - BibTeX: 58 khóa không trùng, ngoặc cân, đủ `title`, không có `&`, `%`, `#` chưa escape; phủ 44/44 khóa literature-matrix-v1; mọi khóa đề cương trích có trong `.bib` (đã thử: đổi một khóa thì script báo lỗi);
+  - sinh lại `.bib` từ metadata đã lưu cho ra file giống hệt;
   - `freeze_results.py check --hashes-only` 1.321 file, `errors: []`; `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`.
+  
+  Kiểm bằng công cụ LaTeX/BibTeX thật chờ task-06 (máy chưa có TeX).
+- Review độc lập (agent opus, high), vòng 1: 2 must-fix (note của NASA-TLX, SUS ghi sai nguồn tác giả; giới hạn của RQ5, RQ6 thiếu), 8 should-fix (mã F, L, D của RQ1–RQ4; giới hạn chưa phủ L35, L36 và chương 2.4; `generate_bib.py` bỏ mục mà không báo; luật năm WESSBAS; macro thiếu; `note` sẽ in ra danh mục; lệnh kiểm chưa commit), 9 nit. Đã sửa, trừ phần ghi tồn đọng.
 - Khác card:
-  - số trong mục 5 chưa có macro runtime (RQ5): báo cáo runtime đo theo nhiều ranh giới, chọn khi viết;
-  - thêm thư mục `docs/thesis/tools/references/` (script và metadata) để việc kiểm trích dẫn tái lập được; card chỉ đòi `references.bib`.
-- Ghi chú/tồn đọng: kiểm cú pháp BibTeX bằng công cụ ở task-06.
+  - thêm `docs/thesis/tools/` (script sinh, kiểm, metadata đã lấy) để việc kiểm tái lập được; card chỉ đòi `references.bib`;
+  - card bắt ghi `note = {chưa kiểm}`; các style BibTeX in trường `note`, nên trước khi biên dịch cần đổi trường hoặc lọc (đề cương mục 6, tồn đọng).
+- Ghi chú/tồn đọng: kiểm `.bib` bằng công cụ LaTeX ở task-06; xử lý `note`, viết hoa trong tiêu đề, ký tự `ı` khi có mẫu.

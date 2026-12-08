@@ -1,5 +1,5 @@
 """Lấy metadata chính thức (Crossref theo DOI, DataCite cho Zenodo, arXiv API) cho danh mục trích dẫn; ghi ra file JSON ở đối số 1."""
-import json, urllib.request, time, sys, xml.etree.ElementTree as ET
+import json, os, urllib.parse, urllib.request, time, sys, xml.etree.ElementTree as ET
 UA={"User-Agent":"bib-check/1.0"}
 def get(url):
     req=urllib.request.Request(url,headers=UA)
@@ -18,6 +18,7 @@ dois={
  'mcnemar1947note':'10.1007/BF02295996','efron1979bootstrap':'10.1214/aos/1176344552',
 }
 out={}
+old=json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else {}
 for k,d in dois.items():
     try:
         m=json.loads(get('https://api.crossref.org/works/'+urllib.parse.quote(d)))['message']
@@ -25,7 +26,7 @@ for k,d in dois.items():
           'author':[(a.get('given',''),a.get('family',a.get('name',''))) for a in m.get('author',[])],
           'editor':[(a.get('given',''),a.get('family','')) for a in m.get('editor',[])],
           'container':(m.get('container-title') or [''])[0],'publisher':m.get('publisher'),
-          'year':(m.get('issued',{}).get('date-parts') or [[None]])[0][0],'volume':m.get('volume'),'issue':m.get('issue'),
+          'year':(m.get('issued',{}).get('date-parts') or [[None]])[0][0],'year_print':(m.get('published-print',{}).get('date-parts') or [[None]])[0][0],'volume':m.get('volume'),'issue':m.get('issue'),
           'page':m.get('page'),'article':m.get('article-number'),'isbn':m.get('ISBN')}
     except Exception as e:
         out[k]={'doi':d,'error':str(e)}
@@ -50,5 +51,11 @@ for k,i in arx.items():
           'version':e.find('a:id',ns).text.rsplit('v',1)[-1]}
     except Exception as ex: out[k]={'arxiv':i,'error':str(ex)}
     time.sleep(3)
+# Truy vấn lỗi (ví dụ arXiv trả 429) thì giữ bản đã lấy được lần trước, không ghi đè bằng lỗi.
+for k,v in out.items():
+    if 'error' in v and k in old and 'error' not in old[k]:
+        out[k]=old[k]; out[k]['kept_from_previous_fetch']=True
+errors=[k for k,v in out.items() if 'error' in v]
 json.dump(out,open(sys.argv[1],'w'),ensure_ascii=False,indent=1)
-print(len(out),'entries;', sum('error' in v for v in out.values()),'errors')
+print(len(out),'mục; lỗi chưa có bản cũ:',errors)
+sys.exit(1 if errors else 0)

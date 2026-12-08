@@ -14,7 +14,7 @@
   - kết quả đăng ký, mô tả và khám phá viết tách nhau, theo [findings](../architecture/final-test-findings-v1.md) mục 1.1;
   - phép kiểm không đạt viết "không đủ bằng chứng để kết luận khác biệt"; không viết "tốt hơn", "ngang", "tương đương";
   - finding khám phá ghi mức bằng chứng (findings mục 1.2).
-- **Ký hiệu nguồn:** `findings §6.2 L5` là findings mục 6.2, giới hạn L5; `D12` là sai lệch D12 ở findings mục 7.
+- **Ký hiệu nguồn:** `findings §6.2 L5` là findings mục 6.2, giới hạn L5. Trong đề cương, mã `L…` (giới hạn), `D…` (sai lệch, findings mục 7) và `F…` (finding khám phá, findings mục 5.1) **luôn là mã của findings**, không phải khóa tài liệu tham khảo; khóa tài liệu tham khảo viết dạng khóa BibTeX (`liu2008isolation`). Trong `references.bib`, khóa của literature-matrix ghi dạng `literature-matrix: L5`.
 
 ## 2. Đề cương theo chương
 
@@ -27,7 +27,7 @@
 | Câu hỏi nghiên cứu | RQ1 modality, RQ2 graph, RQ3 temporal, RQ4 robustness, RQ5 trade-off, RQ6 đối chứng ngưỡng, baseline, thủ công; ánh xạ sang E1–E8 | [research-questions-and-metrics-v2](../direction/research-questions-and-metrics-v2.md) mục 1.1, 3–8 | Bảng RQ → E (vẽ từ tài liệu RQ) |
 | Phạm vi | MVP đầy đủ, Target chọn lọc, Stretch không làm; 4 case C2, C3, C4, C6; E6 không làm, E7 không áp dụng | ADR-006, [findings](../architecture/final-test-findings-v1.md) mục 0, §6.5 | — |
 | Đóng góp | Testbed và bộ dữ liệu có ground truth kiểm độc lập; engine RCA có evidence; quy trình đánh giá đăng ký trước, freeze, gói kết quả băm | [tổng quan hệ thống](../architecture/system-overview-v1.md), findings | — |
-| Cấu trúc báo cáo | | | |
+| Cấu trúc báo cáo | Tóm tắt từng chương | Mục 2 của đề cương này | — |
 
 ### Chương 1. Cơ sở lý thuyết và nghiên cứu liên quan
 
@@ -47,13 +47,13 @@ Nguồn chính: [tổng quan hệ thống](../architecture/system-overview-v1.md
 | Mục | Nội dung chính | Nguồn | Bảng, hình |
 | --- | --- | --- | --- |
 | 2.1 Yêu cầu và phạm vi testbed | Nghiệp vụ LMS cần có, vì sao thu gọn (ADR-001, 003, 005, 006) | [project-scope-v2](../direction/project-scope-v2.md), ADR-001–006, [business/](../business/README.md) | — |
-| 2.2 Kiến trúc testbed | 11 runtime, 6 DB, RabbitMQ, MinIO; cạnh gọi, xác thực (ADR-004) | system-overview mục 2; [service catalogue v2](../architecture/service-catalogue-and-topology-v2.md), [contracts v2](../architecture/http-and-event-contracts-v2.md), [resilience v2](../architecture/dependency-resilience-policy-v2.md) | Hình kiến trúc, hình cạnh gọi (mục 4.3, thiếu) |
-| 2.3 Observability | Tín hiệu, Collector, lưu trữ, sampling 100%, dashboard | system-overview mục 3; [data dictionary v2](../architecture/telemetry-data-dictionary-v2.md) | Bảng thành phần (từ system-overview) |
+| 2.2 Kiến trúc testbed | Luồng dữ liệu tổng thể; 11 runtime, 6 DB, RabbitMQ, MinIO; cạnh gọi, xác thực (ADR-004). Trích `rabbitmq`, `postgresql`, `dockercompose` | system-overview mục 1, 2; [service catalogue v2](../architecture/service-catalogue-and-topology-v2.md), [contracts v2](../architecture/http-and-event-contracts-v2.md), [resilience v2](../architecture/dependency-resilience-policy-v2.md) | H-flow, H-arch (mục 4.3, thiếu) |
+| 2.3 Observability | Tín hiệu, Collector, lưu trữ, sampling 100%, dashboard. Trích `opentelemetry`, `prometheus`, `grafanatempo`, `grafanaloki`, `grafana` | system-overview mục 3; [data dictionary v2](../architecture/telemetry-data-dictionary-v2.md) | Bảng thành phần (từ system-overview) |
 | 2.4 Workload bán thực | Phát lại phiên Moodle, giảng viên, admin, job; hai profile; tiêu chí độ thực đăng ký trước | system-overview mục 4; workload-design-v1; [criteria v2](../architecture/workload-realism-criteria-v2.md); [realism report v1](../architecture/workload-realism-report-v1.md) | `realism-summary`, `realism-measures` |
-| 2.5 Tiêm lỗi và ground truth | C2, C3, C4, C6; lịch lỗi; ground truth từ nhật ký lỗi, kiểm trên telemetry và kiểm độc lập | system-overview mục 5; [fault-pilot-report-v1](../architecture/fault-pilot-report-v1.md); [schema v1](../architecture/telemetry-and-ground-truth-schema-v1.md) mục 8; [ma trận v2](../architecture/data-ownership-and-fault-matrix-v2.md) | Bảng case (từ system-overview mục 5.1) |
+| 2.5 Tiêm lỗi và ground truth | C2, C3, C4, C6; lịch lỗi; ground truth từ nhật ký lỗi, kiểm trên telemetry và kiểm độc lập. Trích `toxiproxy` | system-overview mục 5; [fault-pilot-report-v1](../architecture/fault-pilot-report-v1.md); [schema v1](../architecture/telemetry-and-ground-truth-schema-v1.md) mục 8; [ma trận v2](../architecture/data-ownership-and-fault-matrix-v2.md) | T-cases, H-fault-timeline (mục 4.3, thiếu) |
 | 2.6 Chỗ thiết kế khác code | Chỉ nêu các lệch ảnh hưởng tới cách đọc kết quả (cửa sổ feature của runner, `workload_parameters`) | system-overview mục 9 | — |
 
-Giới hạn phải nêu: L16 (log worker không được đo, cạnh `scheduler → scheduler-worker` không cùng trace), L11 (export trace khác nhau giữa split), findings §6.
+Giới hạn phải nêu (findings §6): L16 (log worker không được đo, cạnh `scheduler → scheduler-worker` không cùng trace), L11 (export trace khác nhau giữa split); ở mục 2.4: L1 và D14 (ngày log của kế hoạch test trùng dữ liệu phát triển), L3 (độ thực chỉ đo cho traffic học viên, kèm giới hạn ở realism report), L4 (ngoại lệ đỉnh tải), L34 (không có profile khỏe chuyên biệt).
 
 ### Chương 3. Phương pháp phát hiện và RCA
 
@@ -62,10 +62,10 @@ Giới hạn phải nêu: L16 (log worker không được đo, cạnh `scheduler
 | 3.1 Feature và chuẩn hóa | Cửa sổ 30 s bước 15 s; robust z theo baseline train; cờ im lặng | system-overview mục 6.1; analysis blueprint v1 | — |
 | 3.2 Detector và incident | Bốn detector, fused theo modality; luật incident | system-overview mục 6.2; [detection-validation-report-v1](../architecture/detection-validation-report-v1.md) | Bảng tham số (từ `detector-e1-v1.json`, `incident-e1-v1.json`) |
 | 3.3 RCA engine | Điểm A, T, P, E, V; graph; evidence; mechanism; verdict | system-overview mục 6.3; [rca-engine-validation-report-v1](../architecture/rca-engine-validation-report-v1.md); [explanations-v2/16](../explanations-v2/16-week-18-rca-engine-and-m4.md) | Hình pipeline (mục 4.3, thiếu) |
-| 3.4 Baseline | Bốn baseline điểm bất thường, `base-manual-auto`, SimpleRCA, BARO; chỗ lệch bài gốc | system-overview mục 6.4; [rca-baseline-validation-report-v1](../architecture/rca-baseline-validation-report-v1.md) | — |
+| 3.4 Baseline | Bốn baseline điểm bất thường, `base-manual-auto`, SimpleRCA, BARO; chỗ lệch bài gốc. Trích `rcaeval`, `pham2024baro`, `fang2025rethinking` | system-overview mục 6.4; [rca-baseline-validation-report-v1](../architecture/rca-baseline-validation-report-v1.md) | — |
 | 3.5 Chọn cấu hình trên validation | Cấu hình chọn trên validation rồi freeze trước test | ba báo cáo validation | — |
 
-Giới hạn phải nêu: L8 (engine phát triển trên pilot cùng bốn case), L10 (validation nhỏ), L21–L24 (baseline).
+Giới hạn phải nêu: L8 (engine phát triển trên pilot cùng bốn case), L10 (validation nhỏ), L21–L24 (baseline), L36 (bộ ngưỡng tĩnh `loose` có biên hẹp ở C2, C4).
 
 ### Chương 4. Thực nghiệm
 
@@ -102,27 +102,29 @@ Xem mục 3. Thêm hai mục thảo luận theo quyết định ở overview tu�
 | C. Phân tích lỗi | C3; C2, C4, C6 | [error analysis C3](../architecture/final-test-error-analysis-c3-v1.md), [C2, C4, C6](../architecture/final-test-error-analysis-c2-c4-c6-v1.md); `c3-tables.md`, `c246-tables.md` |
 | D. Runtime | Thời gian và tài nguyên | báo cáo runtime; bảng `runtime/summary/tables/` |
 | E. Tái lập và demo | Cách kiểm gói kết quả, dựng hệ thống, kịch bản demo | runbook, mốc phát hành, [kịch bản demo](../guides/demo-script-v1.md) |
-| F. Sai lệch và giới hạn đầy đủ | D1–D16, L1–L34 | findings mục 6, 7 |
+| F. Sai lệch và giới hạn đầy đủ | D1–D16, L1–L36 | findings mục 6, 7 |
 
 ## 3. Chương kết quả theo RQ
 
 Mỗi RQ ba tầng như overview tuần 22: **đăng ký** (phép kiểm của bản đăng ký, chỉ câu chữ "đạt" hoặc "không đủ bằng chứng để kết luận khác biệt"), **mô tả** (theo case, delta, không kết luận), **cơ chế** (finding khám phá, ghi mức bằng chứng). Nguồn câu trả lời: findings mục 3.
 
-| RQ | Tầng đăng ký | Tầng mô tả | Tầng cơ chế | Giới hạn phải nêu | Bảng, hình |
+| RQ | Tầng đăng ký | Tầng mô tả | Tầng cơ chế | Giới hạn, sai lệch (mã của findings) | Bảng, hình |
 | --- | --- | --- | --- | --- | --- |
-| RQ1 modality | E5 `e5-evidence-m`, `e5-evidence-mt`: không đủ bằng chứng để kết luận khác biệt | E3 `rq4-drop-t`, `rq4-drop-l` (delta end-to-end, họ `e3-telemetry`) | F2, F4, F8, F9 | L13, L14 | `e5-family`, `e3-deltas-rca-engine`, `e5-delta-top1` |
-| RQ2 graph | E5 `e5-no-graph`: không đủ bằng chứng để kết luận khác biệt | Trượt cả 4 run C3, không đổi ở C2, C4, C6 | F2 (P giữ biên của `ai` ở C3) | L9, L16 | `e5-family`, `e3-e5-per-case`, `e5-delta-top1` |
-| RQ3 temporal | E5 `e5-no-temporal`: không đủ bằng chứng để kết luận khác biệt | Không đổi run nào | — | Không đổi trên 16 run không có nghĩa T vô ích (findings mục 3) | `e5-family` |
-| RQ4 robustness | E3 họ `e3-engine-vs-manual` (`keep10`, `drop-t`): không đủ bằng chứng để kết luận khác biệt | Delta của từng phương pháp ở 6 điều kiện | F3, F4, F6, F7, F10 | L5, L6, L14, L15 | `e3-family`, `e3-deltas-*`, `e3-remaining`, `e3-e5-detection`, `e3-delta-top1`, `e3-delta-mrr` |
-| RQ5 trade-off | Không có phép kiểm (mô tả) | Thời gian bước RCA, modality đọc, trường giải thích | — | D2, D3, D4 | `tradeoff`, `rca-steps`, `per-incident` |
-| RQ6 đối chứng | E2 họ `e2-main`: đạt với SimpleRCA, BARO; không đủ bằng chứng để kết luận khác biệt với ngưỡng tĩnh, Max anomaly. E1 chỉ mô tả | E1 theo case; E2 theo case, conditional; E4 chi phí; ổn định giữa lần lặp | F1, F5, F11, F12 | L5, L6, L7, L17, L18, L20, L21, L22 | `e1-healthy`, `e1-delay`, `e1-per-case`, `e2-main`, `e2-methods`, `e2-per-case`, `e2-conditional`, `e2-descriptive`, `e4-manual-cost`, `e4-engine-evidence`, `e2-top1`, `e2-mrr`, `e1-delay.svg`, `e1-false-alarms.svg` |
-| E8 (case study) | Chỉ mô tả | Case study C6 | — | Một run; mốc hằng cũng đúng ở C6 (L18) | `timeline.svg`, `windows.md` |
+| RQ1 modality | E5 `e5-evidence-m`, `e5-evidence-mt`: không đủ bằng chứng để kết luận khác biệt | E3 `rq4-drop-t`, `rq4-drop-l` (delta end-to-end, họ `e3-telemetry`) | F2; F6 (run C4 trượt ở `drop-t`, `drop-l` do detector và luật gộp incident). Findings mục 3 đoạn RQ1 ghi "F2, F4" nhưng nội dung mô tả là F6; khi viết, trích F6 | L6, L13, L14, L16 | `e5-family`, `e3-deltas-rca-engine`, `e5-delta-top1`, `e5-delta-mrr` |
+| RQ2 graph | E5 `e5-no-graph`: không đủ bằng chứng để kết luận khác biệt | Trượt cả 4 run C3, không đổi ở C2, C4, C6 | F2 (P giữ biên của `ai` ở C3), F13 (P của C6 ở validation) | L6, L9, L16; D9 (bản đăng ký tóm tắt sai báo cáo validation về C3) | `e5-family`, `e2-per-case`, `e3-e5-per-case`, `e5-delta-top1`, `e5-delta-mrr` |
+| RQ3 temporal | E5 `e5-no-temporal`: không đủ bằng chứng để kết luận khác biệt | Không đổi run nào | — | L6; không đổi trên 16 run không có nghĩa T vô ích (findings mục 3) | `e5-family`, `e5-delta-top1`, `e5-delta-mrr` |
+| RQ4 robustness | E3 họ `e3-engine-vs-manual` (`keep10`, `drop-t`): không đủ bằng chứng để kết luận khác biệt | Delta của từng phương pháp ở 6 điều kiện; `drop-m` nằm ngoài ánh xạ RQ1, đọc ở đây | F3, F4, F6, F7, F8, F9, F10 | L5, L6, L12 (output E3 trên pilot C2 đã xem trước khi đăng ký), L14, L15; D1 (chạy bù `e3-remaining`), D12 (ΔMRR của SimpleRCA) | `e3-family`, `e3-deltas-rca-engine`, `e3-deltas-base-manual-auto`, `e3-deltas-simplerca`, `e3-deltas-baro`, `e3-remaining`, `e3-e5-detection`, `e3-e5-per-case`, `e3-delta-top1`, `e3-delta-mrr` |
+| RQ5 trade-off | Không có phép kiểm (mô tả) | Thời gian bước RCA, modality đọc, trường giải thích | — | L25 (máy dùng chung), L26 (ranh giới I/O khác nhau, `T_engine` và `T_base` không so trực tiếp), L27 (đếm tham số), L28 (cột giải thích chỉ đếm trường có mặt), L35 (overhead instrumentation chưa đo); D2, D3, D4 | `tradeoff`, `rca-steps`, `per-incident` |
+| RQ6 đối chứng | E2 họ `e2-main`: đạt với SimpleRCA, BARO; không đủ bằng chứng để kết luận khác biệt với ngưỡng tĩnh, Max anomaly. E1 chỉ mô tả | E1 theo case (kể cả `e5-detector-robust-z` cho phần phát hiện); E2 theo case, conditional; E4 chi phí; ổn định giữa lần lặp | F1, F5, F11, F12 | L1 và D14, L5, L6, L7, L8, L9 (4 cặp bất đồng ở C3 đến từ luật quy về chủ sở hữu, không phải năng lực riêng của engine), L17, L18, L20, L21, L22, L24, L34, L36; D2 (thời gian E4), D12 (MRR của SimpleRCA trong `e2-main`) | `e1-healthy`, `e1-pooled`, `e1-delay`, `e1-per-case`, `e2-main`, `e2-methods`, `e2-per-case`, `e2-conditional`, `e2-descriptive`, `e4-manual-cost`, `e4-engine-evidence`, `e2-top1`, `e2-mrr`, `e1-delay.svg`, `e1-false-alarms.svg` |
+| E8 (case study) | Chỉ mô tả | Case study C6 | — | L33 (một run), L18 (mốc hằng cũng đúng ở C6) | `timeline.svg`, `windows.md` |
+
+**Câu dễ viết sai nhất ở RQ6:** engine so với `base-manual-auto` ở điều kiện đầy đủ có b = c = 0 (bảng `e2-descriptive`): không có cặp bất đồng nào nên không có dữ liệu để phân biệt hai phương pháp. Câu này **không** có nghĩa là hai phương pháp "ngang" nhau (findings mục 2.2).
 
 ## 4. Danh mục bảng và hình
 
 ### 4.1. Có trong gói
 
-Đường dẫn tính từ `aiops-platform/training/evaluations/final-test-v1/`. Cột "Báo cáo nguồn" là tài liệu đã nhúng bảng đó; nhúng ở báo cáo nguồn bằng marker `<!-- table:<tên> -->` do `report/render.py` quản lý.
+Đường dẫn tính từ `aiops-platform/training/evaluations/final-test-v1/`. Cột "Báo cáo nguồn" là tài liệu đã nhúng bảng đó. Marker nhúng khác nhau theo nguồn: `<!-- table:<tên> -->` cho `report/out` (`report/render.py`), `runtime-table:` cho bảng runtime (`runtime/summarize.py`), `c3-table:` và `c246-table:` cho error analysis, `<!-- windows.md -->` cho case study C6.
 
 | Mã | File trong gói | Báo cáo nguồn | Dùng ở chương |
 | --- | --- | --- | --- |
@@ -146,8 +148,8 @@ Mỗi RQ ba tầng như overview tuần 22: **đăng ký** (phép kiểm của b
 | T-e3-family | `report/out/tables/e3-family.md` | [robustness và ablation](../architecture/final-test-robustness-ablation-report-v1.md) | 5 (RQ4) |
 | T-e3-deltas-rca-engine | `report/out/tables/e3-deltas-rca-engine.md` | robustness | 5 (RQ1, RQ4) |
 | T-e3-deltas-base-manual-auto | `report/out/tables/e3-deltas-base-manual-auto.md` | robustness | 5 (RQ4) |
-| T-e3-deltas-simplerca | `report/out/tables/e3-deltas-simplerca.md` | robustness | Phụ lục A |
-| T-e3-deltas-baro | `report/out/tables/e3-deltas-baro.md` | robustness | Phụ lục A |
+| T-e3-deltas-simplerca | `report/out/tables/e3-deltas-simplerca.md` | robustness | 5 (RQ4) |
+| T-e3-deltas-baro | `report/out/tables/e3-deltas-baro.md` | robustness | 5 (RQ4) |
 | T-e3-remaining | `report/out/tables/e3-remaining.md` | robustness | 5 (RQ4) |
 | T-e3-e5-detection | `report/out/tables/e3-e5-detection.md` | robustness | 5 (RQ4) |
 | T-e3-e5-per-case | `report/out/tables/e3-e5-per-case.md` | robustness | 5 (RQ2, RQ4) |
@@ -164,8 +166,8 @@ Mỗi RQ ba tầng như overview tuần 22: **đăng ký** (phép kiểm của b
 | T-export | `runtime/summary/tables/export.md` | runtime | Phụ lục D |
 | T-sizes | `runtime/summary/tables/sizes.md` | runtime | Phụ lục D |
 | T-stability | `runtime/summary/tables/stability.md` | runtime | Phụ lục D |
-| T-c3 | `error-analysis/out/c3-tables.md` | [error analysis C3](../architecture/final-test-error-analysis-c3-v1.md) | Phụ lục C |
-| T-c246 | `error-analysis/out/c246-tables.md` | [error analysis C2, C4, C6](../architecture/final-test-error-analysis-c2-c4-c6-v1.md) | Phụ lục C |
+| T-c3 | `error-analysis/out/c3-tables.md` (8 bảng con: `delay`, `ai-evidence`, `async-edge`, `engine-full`, `engine-variants`, `manual`, `simplerca`, `baro`) | [error analysis C3](../architecture/final-test-error-analysis-c3-v1.md) | Phụ lục C; `delay` cho F5, `async-edge` và `engine-variants` cho F2, F3 |
+| T-c246 | `error-analysis/out/c246-tables.md` (14 bảng con, ví dụ `c4r2-incidents`, `dropm-detection`, `dropm-engine`, `manual-c6`, `simplerca-noise`, `validation-p`) | [error analysis C2, C4, C6](../architecture/final-test-error-analysis-c2-c4-c6-v1.md) | Phụ lục C; `c4r2-*` cho F6, `dropm-*` cho F8, F9, `simplerca-noise` cho F12 |
 | T-c6-windows | `case-study-c6/out/windows.md` | [case study C6](../architecture/final-test-case-study-c6-v1.md) | Phụ lục B |
 | H-e1-delay | `report/out/figures/e1-delay.svg` | phát hiện | 5 (RQ6) |
 | H-e1-false-alarms | `report/out/figures/e1-false-alarms.svg` | phát hiện | 5 (RQ6) |
@@ -198,7 +200,9 @@ Báo cáo cần nhưng gói chưa có. Không cái nào cần tính số mới.
 
 ## 5. Số liệu dùng trong văn bản (đầu vào macro của task-06)
 
-Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tính từ `aiops-platform/training/evaluations/final-test-v1/`; đường dẫn JSON viết bằng dấu chấm. Tên macro LaTeX chỉ gồm chữ cái.
+Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tính từ `aiops-platform/training/evaluations/final-test-v1/`; đường dẫn JSON viết bằng dấu chấm, `[*]` là mọi phần tử của danh sách. Tên macro LaTeX chỉ gồm chữ cái. Số in theo cách viết của findings: dấu phẩy thập phân (0,0156), số chữ số thập phân ghi ở cột công thức.
+
+Đây là danh sách tối thiểu cho các số chắc chắn xuất hiện trong chương kết quả; task-06 thêm macro khi cần, theo cùng luật (mỗi macro một trường JSON của gói).
 
 | Macro | File trong gói | Trường JSON | Công thức |
 | --- | --- | --- | --- |
@@ -239,16 +243,37 @@ Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tín
 | `\EFiveNoGraphPHolm` | `compare/e5.json` | `conditions.e5-no-graph.mcnemar_p_holm` | làm tròn 4 chữ số |
 | `\EFiveEvidenceMB` | `compare/e5.json` | `conditions.e5-evidence-m.reference_only_top1` | — |
 | `\EFiveNoTemporalB` | `compare/e5.json` | `conditions.e5-no-temporal.reference_only_top1` | — |
+| `\ETwoStaticC` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.other_only_top1` | — |
+| `\ETwoMaxC` | `compare/e2-main.json` | `comparisons.rq4-full-max-anomaly.other_only_top1` | — |
+| `\ETwoBaroC` | `compare/e2-main.json` | `comparisons.rq4-full-baro.other_only_top1` | — |
+| `\ETwoSimplePRaw` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mcnemar_p` | làm tròn 4 chữ số |
+| `\ETwoStaticPRaw` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.mcnemar_p` | làm tròn 4 chữ số |
+| `\ETwoSimpleMrrDiffLow` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.ci_low` | làm tròn 3 chữ số |
+| `\ETwoSimpleMrrDiffHigh` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.ci_high` | làm tròn 3 chữ số |
+| `\EThreeDropTC` | `compare/e3-family.json` | `hypotheses.e3-drop-t.other_only_top1` | — |
+| `\EThreeKeepTenMrrDiff` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mrr_difference.point` | làm tròn 3 chữ số, có dấu |
+| `\EThreeKeepTenMrrDiffLow` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mrr_difference.ci_low` | làm tròn 3 chữ số, có dấu |
+| `\EThreeKeepTenMrrDiffHigh` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mrr_difference.ci_high` | làm tròn 3 chữ số, có dấu |
+| `\EFiveNoGraphC` | `compare/e5.json` | `conditions.e5-no-graph.variant_only_top1` | — |
+| `\EFiveNoGraphPRaw` | `compare/e5.json` | `conditions.e5-no-graph.mcnemar_p` | làm tròn 4 chữ số |
+| `\EFourEngineEvidenceMin` | `compare/e4-engine.json` | `runs[*].evidence_top1` | min |
+| `\EFourEngineEvidenceMax` | `compare/e4-engine.json` | `runs[*].evidence_top1` | max |
+| `\EOneIforestFpPerHour` | `e1/iforest.json` | `summary.false_alarm_rate.per_hour` | làm tròn 3 chữ số |
 
-Số runtime (RQ5) lấy từ bảng `runtime/summary/tables/`, chưa đặt macro: báo cáo runtime đo theo nhiều ranh giới (mỗi run, mỗi incident), cần chọn đúng ranh giới khi viết.
+Chưa đặt macro, task-06 hoặc lúc viết xác định trường:
+- số runtime (RQ5): báo cáo runtime đo theo nhiều ranh giới (mỗi run, mỗi incident; L26), chọn đúng ranh giới khi viết;
+- số artifact `base-manual-auto` mở (E4, 3–5): bảng `e4-manual-cost` có sẵn, chưa xác định trường JSON nguồn;
+- độ thực workload của 22 run test (v2 đạt 21/22, v1 0/22): bảng `realism-summary`, nguồn là 22 file trong `sanity/realism/`, cần đếm;
+- Top-1 theo điều kiện E3 và các delta còn lại: bảng `e3-deltas-*`.
 
 ## 6. Danh mục trích dẫn
 
-[`docs/thesis/references.bib`](../../thesis/references.bib): 58 mục, sinh từ metadata chính thức ngày 08/12/2026 (Crossref theo DOI, DataCite cho bộ log Moodle, arXiv API, trang dự án hoặc nhà xuất bản). Cách sinh lại ở [README của thư mục](../../thesis/README.md).
+[`docs/thesis/references.bib`](../../thesis/references.bib): 58 mục, sinh từ metadata chính thức ngày 08/12/2026 (Crossref theo DOI, DataCite cho bộ log Moodle, arXiv API, trang dự án hoặc nhà xuất bản). Cách sinh lại và lệnh kiểm ở [README của thư mục](../../thesis/README.md).
 
 - 43 mục phủ đủ 44 khóa của [literature-matrix-v1](literature-matrix-v1.md) (L1–L12 và khóa `L-…`; L8 và `L-Eadro` là cùng một bài), giữ khóa cũ ở dòng chú thích. Bốn bài trước đây chỉ có link GitHub (TraceRCA, MicroRank, Nezha, CIRCA) nay có DOI, tìm theo đúng tiêu đề trên Crossref. OpenRCA, trước đây ghi "chưa xác minh", nay lấy trích dẫn từ README chính thức.
 - 4 mục phương pháp: McNemar, Holm, bootstrap (Efron), thư viện scikit-learn.
 - Phần mềm (11 mục): OpenTelemetry, Prometheus, Tempo, Loki, Grafana, k6, Toxiproxy, RabbitMQ, PostgreSQL, Docker Compose, RCAEval; phiên bản theo mốc phát hành.
-- **Chưa kiểm (4 mục, có `note`):** Holm 1979 (không có DOI, JSTOR chặn truy cập tự động), Wilson (năm suy từ đường dẫn), số trang của Schroeder 2006, nơi đăng NeurIPS của Tatbul 2018.
-- Chỗ metadata khác cách gọi trong repo, ghi ở `note`: Fang và cs. (Crossref ghi 2026, vol. 3 FSE; repo gọi Fang2025 theo arXiv); WESSBAS (Crossref ghi 2016, bản online).
-- Literature-matrix-v1 còn bốn bài ở nhóm đánh giá với người dùng (NASA-TLX, SUS, LogAssist, Ahmed 2023) và LLM đóng vai người dùng (UXAgent, AgentA/B, SimGym, LLMNondet): có trong `.bib` nhưng đề cương chưa dùng, vì E7 không áp dụng. Giữ để không mất nguồn đã kiểm.
+- **Còn phần chưa kiểm (6 mục, `note` bắt đầu bằng `chưa kiểm`):** tác giả của NASA-TLX (Hart, Staveland) và SUS (Brooke), vì Crossref không có trường tác giả và literature-matrix lấy từ trang tổng quan; Holm 1979 (không có DOI, JSTOR chặn truy cập tự động); Wilson (năm suy từ đường dẫn); số trang của Schroeder 2006; nơi đăng NeurIPS của Tatbul 2018.
+- **Luật năm:** bài có số tập lấy năm của bản in, ghi năm bản online vào `note`. Hai mục bị ảnh hưởng: WESSBAS (bản in 2018, online 2016) và khảo sát của Zhang và cs. (bản in 2026, online 2025; khóa vẫn là `zhang2025failure`). Fang và cs.: Crossref ghi 2026 (vol. 3, FSE); repo gọi Fang2025 theo bản arXiv.
+- Chưa dùng ở đề cương nhưng giữ trong `.bib` để không mất nguồn đã kiểm: NASA-TLX, SUS, LogAssist (đánh giá với người dùng; E7 không áp dụng) và UXAgent, AgentA/B, SimGym, LLMNondet (LLM đóng vai người dùng).
+- **Tồn đọng cho lúc biên dịch:** style BibTeX và biblatex chuẩn in trường `note`, nên dòng "Đã kiểm: …" sẽ hiện trong danh mục tham khảo; cần đổi sang trường không in (ví dụ `annote`) hoặc lọc khi biên dịch. Tiêu đề chưa bọc `{}` cho từ viết tắt (BARO, RCA, LLM) nên style có thể hạ chữ thường; `version`, `url`, `eid` bị BibTeX cổ điển bỏ qua; chữ `ı` trong "Atıl" cần gói hỗ trợ khi dùng pdflatex. Quyết khi có mẫu (task-06 hoặc tuần viết).
