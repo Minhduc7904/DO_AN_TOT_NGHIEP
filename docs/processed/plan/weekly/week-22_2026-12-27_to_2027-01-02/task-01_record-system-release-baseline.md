@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_record-system-release-baseline` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -78,13 +78,13 @@ Plan v0.4 tuần 22 (A) ghi "freeze code/config". Code và config của final te
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#160](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/160).
-- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 3 must-fix (dòng ledger; digest lúc campaign có trong `runner.log`; thiếu 10 run train/validation), 8 should-fix, 8 nit. Vòng 2: 1 must-fix (chỉ 25/51 script thêm sau freeze được băm), 1 should-fix, 4 nit. Tất cả đã sửa. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp).
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 3 must-fix (dòng ledger; digest lúc campaign có trong `runner.log`; thiếu 10 run train/validation), 8 should-fix, 8 nit. Vòng 2: 1 must-fix (chỉ 25/51 script thêm sau freeze được băm), 1 should-fix, 4 nit. Tất cả đã sửa. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #160 được merge ngày 08/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #160") bằng merge commit `e723fe3`; card chuyển `Hoàn thành` ở nhánh task-02.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — mở PR #160. Tài liệu [`system-release-baseline-v1.md`](../../../architecture/system-release-baseline-v1.md):
+- Cập nhật gần nhất: 08/12/2026 — đã merge PR #160 (merge commit `e723fe377aa08e63c9abb116b168827217d21b39`); trên `main` `e723fe3`: `freeze_results.py check --hashes-only` và `freeze.mjs check --allow-test-runs` `errors: []`. Trước đó cùng ngày — mở PR #160. Tài liệu [`system-release-baseline-v1.md`](../../../architecture/system-release-baseline-v1.md):
   - code tại `599f9a0`, 0 file đổi ngoài đường dẫn pha B;
   - 14 image của bên thứ ba kèm digest (7 image nền có digest lúc campaign từ `runner.log`, trùng số đo 08/12), 16 image build tại chỗ;
   - sha256 lockfile; phiên bản công cụ có nguồn;
