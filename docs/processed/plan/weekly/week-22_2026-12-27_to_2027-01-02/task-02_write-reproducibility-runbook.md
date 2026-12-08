@@ -81,7 +81,7 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 2 must-fix (giới hạn RAM Tempo ghi sai; `run.sh` công bố khác script đã chạy và bỏ guard `run_id`), 8 should-fix, 14 nit. Vòng 2: 0 must-fix, 0 should-fix, 4 nit. Đã sửa hết, trừ 2 nit để lại có lý do (message commit `93fb030` theo tiền lệ tuần 21; README docker-compose ghi Tempo 512 MiB, chuyển task-04).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
@@ -95,6 +95,7 @@ Plan v0.4 tuần 22 (A) ghi "clean-machine setup", và Gate M6 (tuần 23) đòi
 - Chỗ đã sửa trong runbook sau lần thử: `systemd-run` phải truyền `PATH` (lần chạy đầu báo `node: command not found`); lấy `run_id` từ dòng ledger đầu tiên runner thêm, có guard `pilot-*` (script lúc đầu lấy nhầm `run_id` của một run test); đường dẫn tài liệu trong lệnh kiểm bảng phải tuyệt đối.
 - Sau review, `run.sh` trong runbook khác script đã chạy (đường dẫn `~/datn`, dừng khi runner lỗi, `uv run --frozen`, log `append:`). Script công bố chưa chạy lại trọn vẹn; phần lấy `run_id` và guard đã thử riêng trên ledger của clone. Runbook mục 6 ghi rõ.
 - Khác card:
+  - DoD 3 "theo đúng runbook": run thật dùng script `run-level2.sh`; `run.sh` công bố sửa sau review (guard, đường dẫn, `--frozen`, `append:`) và chưa chạy lại trọn vẹn, chỉ thử riêng phần lấy `run_id` và guard;
   - mức 1 không cần `uv sync`: các script kiểm chỉ dùng thư viện chuẩn của Python;
   - smoke check không làm thành bước riêng mà kiểm trên telemetry của run (runner đã `up --wait`): metric và span có đủ 11 runtime, log có 7 runtime vì 4 worker không ghi log khi xử lý command (đã biết, explanations-v2/05 mục 3.5).
 - Ghi chú/tồn đọng:

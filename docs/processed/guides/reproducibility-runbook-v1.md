@@ -96,7 +96,7 @@ Dừng dịch vụ khác đang chiếm cổng hay RAM trước khi chạy (trên
 
 ### 2.2. Clone, cấu hình, dependency
 
-Dùng lại clone `~/datn` của mức 1 nếu đã có (bỏ dòng `git clone`). Script ở mục 2.6 giả định clone ở `~/datn`.
+Dùng lại clone `~/datn` của mức 1 nếu đã có (thay dòng `git clone` bằng `cd ~/datn`). Script ở mục 2.6 giả định clone ở `~/datn`.
 
 ```bash
 cd ~ && git clone https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP.git datn && cd datn
@@ -198,7 +198,7 @@ systemd-run --user --unit=datn-run --collect -p Environment="PATH=$PATH" \
 
 - `systemd-run` không mang theo `PATH` của shell; thiếu `-p Environment="PATH=$PATH"` thì báo `node: command not found` (gặp ở lần thử). stderr mặc định đi cùng stdout vào `run.log`.
 - Theo dõi bằng `tail -f ~/datn-run/run.log` và `systemctl --user is-active datn-run`. Unit `--user` có thể dừng khi đăng xuất nếu chưa bật linger (`loginctl enable-linger`); giữ phiên đăng nhập trong lúc chạy.
-- Guard sau runner dừng script khi runner lỗi hoặc ledger không có run pilot mới. Bản script trước của lần thử không có guard và đã lấy nhầm `run_id` của một run test (dòng cuối ledger).
+- Guard sau runner dừng script khi runner lỗi hoặc ledger không có run pilot mới. Runner thoát khác 0: đọc dòng JSON runner in ra trong `run.log` (có `run_id`, `error`), xem `runs/<run_id>/runner.log` và trường `error` của `run-manifest.json`; dọn dẹp theo mục 2.8 rồi chạy lại (runner tự sinh `run_id` mới). Bản script trước của lần thử không có guard và đã lấy nhầm `run_id` của một run test (dòng cuối ledger).
 - **`verify-raw-ground-truth` và `analyze --k6-summary` truy vấn thẳng Prometheus, Tempo, Loki của stack vừa chạy run** (runner để stack chạy sau khi xong). Phải chạy trước khi dọn dẹp (mục 2.8) hay trước run sau. Muốn phân tích lại sau khi dọn, dùng telemetry đã export: `analyze --telemetry ../experiments/runs/$R/telemetry` với `--analysis-id` mới.
 
 Runner tự làm: kiểm RAM, đĩa, `run_id`; `down --volumes` rồi `up --build --wait` stack đầy đủ cộng lớp fault (project `aiops-lms`, `--confirm-reset` phải khớp); nạp dữ liệu seed; chạy tải k6 và lịch lỗi; gỡ lỗi; export telemetry; quality report; ground truth; feature. Chi tiết từng bước ở [experiments/README](../../../aiops-platform/experiments/README.md).
@@ -272,7 +272,7 @@ Cần:
 - `dataset-v1.json` và `ledger.jsonl` của `main` chép vào working tree của checkout freeze.
 
 Rồi:
-1. `final-test-v1/analysis/setup.sh <checkout freeze> <thư mục run train/validation> <thư mục làm việc mới>`: dựng `test-run-ids.txt`, `<work>/runs` (symlink tới 32 run) và `<work>/leak-runs`.
+1. `final-test-v1/analysis/setup.sh <checkout freeze> <thư mục run train/validation> <base mới>`: dựng `<base>/test-run-ids.txt`, `<base>/runs` (symlink tới 32 run) và `<base>/leak-runs`. `<base>` ứng với `B` của `driver.sh`; thư mục làm việc của phân tích là `<base>/work`.
 2. Chạy `final-analysis.sh` theo thứ tự `prepare` (mỗi run), `rca-runs`, `evaluate`. Driver đã dùng ở `final-test-v1/analysis/driver.sh`.
 3. Prediction sinh ra kiểm bằng `final-test-v1/pipeline/predictions-sha256.json`.
 
