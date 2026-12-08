@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-03_prepare-demo-script` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -72,7 +72,7 @@ Plan v0.4 tuần 22 (A) ghi "demo script" và "recording demo dự phòng". Demo
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
+- Pull request: [#162](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/162).
 - Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 2 must-fix (B3 chạy ở tab thứ hai không có biến `R`; hướng dẫn hai run dễ làm viết lại `run.sh` về spec C2), 8 should-fix, 12 nit. Vòng 2: 0 must-fix, 1 should-fix mới (lệnh lấy run C6 dự phòng có thể chọn nhầm run vừa lỗi), 8 nit (một nit vòng 1 về retention mới sửa một phần). Đã sửa hết; vòng lặp hai run bỏ `${c^^}` nên chạy được cả trong zsh.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
