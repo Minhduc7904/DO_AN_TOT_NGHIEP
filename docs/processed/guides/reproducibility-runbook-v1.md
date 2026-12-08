@@ -2,7 +2,7 @@
 
 > **Task:** `task-02_write-reproducibility-runbook` (tuần 22).
 >
-> **Trạng thái:** viết và thử ngày 08/12/2026 trên clone sạch ở `e723fe3` (mục 6). Mức 1 chạy đúng các lệnh dưới đây. Mức 2 chạy theo các bước dưới đây; script `run.sh` ở mục 2.6 đã sửa sau lần thử và chưa chạy lại trọn vẹn (khác biệt ở mục 6). Mức 3 chỉ mô tả.
+> **Trạng thái:** viết và thử ngày 08/12/2026 trên clone sạch ở `e723fe3` (mục 6). Mức 1 chạy đúng các lệnh dưới đây. Mức 2 chạy theo các bước dưới đây; script `run.sh` ở mục 2.6 đã sửa sau lần thử (khác biệt ở mục 6); bản công bố chạy trọn vẹn lần đầu cùng ngày ở task-03 (mục 6, cập nhật). Mức 3 chỉ mô tả.
 >
 > **Tài liệu liên quan:**
 > - [mốc phát hành hệ thống](../architecture/system-release-baseline-v1.md): image, lockfile, phiên bản công cụ, file ngoài Git, lệnh kiểm mốc;
@@ -329,10 +329,12 @@ RAM trước run: `available` 8.425 MB. Một run C2 dễ: mọi phương pháp 
 - Lấy `run_id` từ dòng ledger đầu tiên runner thêm, có guard `pilot-*`.
 - Đường dẫn tài liệu trong lệnh kiểm bảng mức 1 phải tuyệt đối.
 
-**`run.sh` ở mục 2.6 khác script đã chạy** (`~/DATN/runbook-work/run-level2.sh`) ở các điểm sau. Script công bố chưa chạy lại trọn vẹn:
+**`run.sh` ở mục 2.6 khác script đã chạy** (`~/DATN/runbook-work/run-level2.sh`) ở các điểm sau. Lúc viết, script công bố chưa chạy lại trọn vẹn (xem cập nhật cuối mục):
 - đường dẫn: `~/datn` và `~/datn-run` thay cho `~/DATN/runbook-clean-20261208` và `~/DATN/runbook-work`;
 - thêm `cd … || exit 1` và dừng khi runner thoát khác 0;
 - `uv run --frozen` thay cho `uv run`;
 - log bằng `StandardOutput=append:` sau `rm -f`.
 
 Phần lấy `run_id` và guard đã thử riêng trên ledger của clone: đếm từ 126 dòng ra `pilot-c2-normal-mixed-s41-20261208t045200z`; đếm từ 128 dòng (không có dòng mới) thì guard dừng.
+
+**Cập nhật 08/12/2026 (task-03 tuần 22):** `run.sh` công bố chạy trọn vẹn lần đầu trên cùng clone, đã chuyển lên `main` tại `ab70fca`, với spec C6. Chỉ đổi `CLONE`, `SPEC` và `--analysis-id`. Run `pilot-c6-normal-mixed-s41-20261208t071948z`: runner thoát 0 (62 phút 10 giây), `verify` thoát 0, `analyze` thoát 0 (14 phút 50 giây); guard lấy đúng `run_id`. Run C6 có `data_quality: partial` vì `telemetry_silent:identity`, đúng bản chất lỗi (`identity` bị pause); các cổng khác đạt. Chi tiết ở [kịch bản demo](demo-script-v1.md) mục 7.
