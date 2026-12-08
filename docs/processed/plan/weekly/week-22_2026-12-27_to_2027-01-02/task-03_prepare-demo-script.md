@@ -73,7 +73,7 @@ Plan v0.4 tuần 22 (A) ghi "demo script" và "recording demo dự phòng". Demo
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: Chưa tạo.
-- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 2 must-fix (B3 chạy ở tab thứ hai không có biến `R`; hướng dẫn hai run dễ làm viết lại `run.sh` về spec C2), 8 should-fix, 12 nit; đã sửa.
+- Kết quả review: review độc lập bằng agent (opus, high). Vòng 1: 2 must-fix (B3 chạy ở tab thứ hai không có biến `R`; hướng dẫn hai run dễ làm viết lại `run.sh` về spec C2), 8 should-fix, 12 nit. Vòng 2: 0 must-fix, 1 should-fix mới (lệnh lấy run C6 dự phòng có thể chọn nhầm run vừa lỗi), 8 nit (một nit vòng 1 về retention mới sửa một phần). Đã sửa hết; vòng lặp hai run bỏ `${c^^}` nên chạy được cả trong zsh.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
@@ -84,7 +84,7 @@ Plan v0.4 tuần 22 (A) ghi "demo script" và "recording demo dự phòng". Demo
   - demo 13 phút: run chạy trước (C2 rồi C6, giữ stack cho Grafana), phần trực tiếp gồm stack, Grafana, pipeline một lệnh trên telemetry đã export (65 s), evidence, ground truth, nối với final test;
   - mọi số của final test có nguồn trong gói `final-results-v1`.
 - Chạy thử trên clone sạch của runbook ở `ab70fca`: run `pilot-c6-normal-mixed-s41-20261208t071948z` bằng `run.sh` của runbook (lần đầu bản công bố chạy trọn), `completed`, `verify` `pass`, `analyze` thoát 0; engine hạng 1 `identity` đúng ground truth, độ trễ phát hiện 73,7 s. Tổng duyệt lệnh của mục 3.3 và 4.1 theo thứ tự: một lệnh lỗi (B4, sai cấu trúc file), đã sửa và chạy lại đạt; sau review chạy lại bản đã sửa, kể cả phương án dự phòng `AID`. Quy trình hai run của mục 3.2 chưa thử (chỉ thử vòng lặp sửa `SPEC` trên bản sao `run.sh`). Grafana kiểm bằng API, chưa xem bằng mắt.
-- Kiểm freeze trên nhánh (08/12/2026, sau khi sửa theo review): `freeze_results.py check --hashes-only` 1.321 file, `errors: []`; `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`. Không có output run nào trong diff.
+- Kiểm freeze trên nhánh (08/12/2026, ở `275e0bc` và lại ở commit sửa vòng 2): `freeze_results.py check --hashes-only` 1.321 file, `errors: []`; `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`. Không có output run nào trong diff.
 - Khác card:
   - DoD 3 chưa tick: lệnh của kịch bản đã chạy trọn và đo được (khoảng 70 s máy), nhưng tổng thời lượng có lời nói và thao tác Grafana chưa tập có đồng hồ (để Bách tập khi quay video hoặc tuần 23);
   - `scripts/demo_analyze.sh --export` đọc sai đường dẫn `k6-summary.json` (runner ghi ở `workload/`). Không sửa code; kịch bản ghi không dùng cờ này.

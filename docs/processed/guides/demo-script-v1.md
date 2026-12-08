@@ -18,7 +18,7 @@ Một run dài 48 phút workload (warm-up, lỗi ở phút 18, recovery), cả v
 
 | Phần | Làm khi nào | Gồm |
 | --- | --- | --- |
-| **Chuẩn bị trước** | Trong 24 giờ trước buổi demo (Prometheus giữ dữ liệu 24 giờ), xong ít nhất 30 phút trước giờ trình bày | Build image; chạy run C2 (dự phòng) rồi run C6 (chính) bằng runner; giữ stack chạy, **không dọn dẹp** |
+| **Chuẩn bị trước** | Trong 24 giờ trước buổi demo (Prometheus, Loki, Tempo giữ dữ liệu 24 giờ; Prometheus còn giới hạn 512 MB), xong ít nhất 30 phút trước giờ trình bày | Build image; chạy run C2 (dự phòng) rồi run C6 (chính) bằng runner; giữ stack chạy, **không dọn dẹp** |
 | **Chạy trực tiếp** | Trước hội đồng | Xem stack, xem Grafana trên dữ liệu của run C6, chạy pipeline phân tích một lệnh trên telemetry đã export (khoảng 65 giây), đọc evidence, đối chiếu ground truth |
 
 Nói rõ với hội đồng ngay từ đầu: run được chạy trước vì workload dài 48 phút; phần phân tích chạy lại tại chỗ và không đọc đáp án.
@@ -74,9 +74,9 @@ done
 Tạo `~/datn-run/run.sh` **một lần** bằng khối lệnh của runbook mục 2.6 (dòng `cat > ~/datn-run/run.sh` tới `chmod`). Sau đó mỗi run chạy đúng các lệnh dưới đây, **không chạy lại dòng `cat > run.sh`** (nó viết lại `SPEC` về spec C2 của runbook):
 
 ```bash
-for c in c2 c6; do                               # C2 trước, C6 sau
-  sed -i "s|^SPEC=.*|SPEC=\"\$HOME/datn-run/pilot-${c^^}.json\"|" ~/datn-run/run.sh
-  grep '^SPEC=' ~/datn-run/run.sh                 # kiểm: đúng spec của case
+for c in C2 C6; do                               # C2 trước, C6 sau
+  sed -i "s|^SPEC=.*|SPEC=\"\$HOME/datn-run/pilot-$c.json\"|" ~/datn-run/run.sh
+  grep -q "pilot-$c.json" ~/datn-run/run.sh || { echo "SPEC sai"; break; }
   rm -f ~/datn-run/run-$c.log
   systemd-run --user --unit=datn-run-$c --collect -p Environment="PATH=$PATH" \
     -p StandardOutput=append:$HOME/datn-run/run-$c.log ~/datn-run/run.sh
@@ -85,7 +85,7 @@ for c in c2 c6; do                               # C2 trước, C6 sau
 done
 ```
 
-Chạy trong Bash (zsh không hiểu `${c^^}`). Mỗi run khoảng 80 phút gồm phân tích, tổng khoảng 2 giờ 40 phút. Vòng lặp chờ unit xong mới sang case sau; chạy nó trong `tmux` hoặc giữ terminal mở. Log của C2 ở `~/datn-run/run-c2.log`, của C6 ở `~/datn-run/run-c6.log`.
+Mỗi run khoảng 80 phút gồm phân tích, tổng khoảng 2 giờ 40 phút. Vòng lặp chờ unit xong mới sang case sau; chạy nó trong `tmux` hoặc giữ terminal mở. Log của C2 ở `~/datn-run/run-C2.log`, của C6 ở `~/datn-run/run-C6.log`. Run C2 lỗi thì vòng lặp vẫn chạy C6; xong thì đọc cả hai log.
 
 - **C6 phải là run cuối.** Runner của run sau xóa volume của stack, nên chỉ run cuối còn dữ liệu trên Grafana. Telemetry đã export của C2 vẫn nằm trong `runs/<run_id>/telemetry` và phân tích lại được không cần stack.
 - Kiểm cả hai run theo runbook mục 2.7: `completed`, ba cổng (C6 có `data_quality: partial` vì `telemetry_silent:identity`, đúng bản chất lỗi), `raw-verification` `pass`, RCA engine hạng 1 trùng `root_cause_service`.
@@ -95,7 +95,7 @@ Chạy trong Bash (zsh không hiểu `${c^^}`). Mỗi run khoảng 80 phút gồ
 
 ```bash
 cd ~/datn
-R=$(sed -n 's/^== run_id //p' ~/datn-run/run-c6.log)     # run C6
+R=$(sed -n 's/^== run_id //p' ~/datn-run/run-C6.log)     # run C6
 AID='analyze-*'                                           # bản phân tích B3 tạo; dự phòng: AID=runbook
 RUN=aiops-platform/experiments/runs/$R
 free -h                                                    # available ≥ 4 GB cho bước phân tích
@@ -193,12 +193,23 @@ Câu chữ:
 
 | Sự cố | Nhận biết | Xử lý |
 | --- | --- | --- |
-| Stack không lên khi chuẩn bị | Runner thoát khác 0 ở bước reset; `up --wait` lỗi | Runbook mục 4. Không kịp sửa thì demo bằng run chuẩn bị từ trước: B3–B6 chỉ cần telemetry đã export, không cần stack. Lấy `R` của run C6 gần nhất: `R=$(ls -t aiops-platform/experiments/runs/ \| grep '^pilot-c6-' \| head -1)`. Thay Grafana bằng video (mục 6) |
-| Run C6 lỗi hoặc không ra incident | `run-manifest.json` không `completed`, cổng không đạt, `summary.md` không có incident | Chạy lại C6 nếu còn hơn 80 phút (chỉ phần C6 của vòng lặp mục 3.2). Nếu không, dùng run C2: `R=$(sed -n 's/^== run_id //p' ~/datn-run/run-c2.log)`, chạy lại `RUN=…` ở mục 3.3; bỏ Grafana vì run C6 đã reset stack sau C2 |
+| Stack không lên khi chuẩn bị | Runner thoát khác 0 ở bước reset; `up --wait` lỗi | Runbook mục 4. Không kịp sửa thì demo bằng run chuẩn bị từ trước: B3–B6 chỉ cần telemetry đã export, không cần stack. Lấy `R` của run C6 `completed` gần nhất bằng lệnh dưới bảng. Thay Grafana bằng video (mục 6) |
+| Run C6 lỗi hoặc không ra incident | `run-manifest.json` không `completed`, cổng không đạt, `summary.md` không có incident | Chạy lại C6 nếu còn hơn 80 phút (chỉ phần C6 của vòng lặp mục 3.2). Nếu không, dùng run C2: `R=$(sed -n 's/^== run_id //p' ~/datn-run/run-C2.log)`, chạy lại `RUN=…` ở mục 3.3; bỏ Grafana vì run C6 đã reset stack sau C2 |
 | Stack sập giữa buổi demo | Grafana không mở được | B3–B6 vẫn chạy được trên telemetry đã export; phần Grafana xem trong video |
 | `demo_analyze.sh` lỗi khi demo | Mã thoát khác 0 | Đặt `AID=runbook` (bản phân tích lúc chuẩn bị, do `run.sh` tạo) rồi chạy B4, B5; mở `aiops-platform/training/results/pipeline/$R/runbook/summary.md`. Mã thoát theo bước ở runbook mục 4 |
 | Mất mạng | | Mọi dịch vụ chạy cục bộ khi image đã build và dữ liệu đã có. `demo_analyze.sh` gọi `uv run` không có `--offline`; chưa thử khi mất mạng. Nếu B3 lỗi vì mạng, xử lý như dòng trên |
 | Máy treo hoặc hết RAM | | Video dự phòng |
+
+Lệnh lấy run C6 `completed` gần nhất (bỏ qua run vừa lỗi, vì runner tạo thư mục run trước khi reset stack; tên run có giờ UTC nên lấy tên lớn nhất):
+
+```bash
+R=$(python3 -c "
+import glob, json, os
+ok = [p for p in glob.glob('aiops-platform/experiments/runs/pilot-c6-*')
+      if os.path.isfile(p + '/run-manifest.json') and json.load(open(p + '/run-manifest.json'))['status'] == 'completed']
+print(os.path.basename(max(ok)) if ok else '')")
+echo "$R"
+```
 
 ## 6. Video dự phòng
 
@@ -217,10 +228,10 @@ Clone sạch của runbook (`~/DATN/runbook-clean-20261208`) chuyển lên `main
 | Tổng duyệt mục 3.3 và 4.1 theo thứ tự trong một script (lệnh chép nguyên từ tài liệu bản trước review, chỉ đổi đường dẫn clone và log) | B1: 23 container `healthy`. B2: 4 sự kiện. B3: thoát 0. B4: lần đầu lỗi `KeyError` (đoán sai cấu trúc file), sửa thành `['ranking'][0]` và chạy lại đạt. B5: 7/7 kiểm, trễ 73,7 s | B1, B2, B4, B5 dưới 1 s mỗi bước; B3 65 s (lần chạy riêng trước đó cũng 65 s) |
 | Kết quả | Incident 07:39:40, triệu chứng `gateway`. Engine hạng 1 `identity` 0,800 (`dependency_unavailable`; A, T, E, V = 1, P = 0), 5 evidence; 6 phương pháp khác cũng `identity`; SimpleRCA `media`, BARO `ai`. Hạng 1 của mọi phương pháp khớp final test ở C6 (bảng `e2-per-case`). Điểm và P khớp demo Gate M4 (P = 0, điểm 0,800), khác case study (P = 1, điểm 1,0; ghi chú ở mục 4) | |
 
-Quy trình hai run của mục 3.2 (vòng lặp C2 rồi C6) chưa thử; lần thử chạy C6 bằng spec và script riêng ở `~/DATN/runbook-work/demo-c6/`. Sau review, B3 chuyển sang chạy ở gốc clone và B4, B5 dùng `AID`; các lệnh đã sửa chạy lại đạt trên run C6 (mục 7, cập nhật).
+Quy trình hai run của mục 3.2 (vòng lặp C2 rồi C6) chưa thử; lần thử chạy C6 bằng spec và script riêng ở `~/DATN/runbook-work/demo-c6/`. Sau review, B3 chuyển sang chạy ở gốc clone và B4, B5 dùng `AID`; các lệnh đã sửa chạy lại đạt trên run C6 (đoạn cập nhật bên dưới).
 
 Phần lệnh của 13 phút trình bày tốn khoảng 70 giây máy; phần còn lại là lời nói và thao tác Grafana, chưa tập. Tổng duyệt có người nói và đồng hồ là việc của Bách khi quay video (mục 6) hoặc tập dượt tuần 23.
 
-**Cập nhật sau review (08:51 UTC):** chạy lại mục 3.3 và 4.1 bản đã sửa trong một script (B3 ở gốc clone, B4 và B5 với `AID='analyze-*'`, rồi thử phương án dự phòng `AID=demo`, tức `--analysis-id` của lần thử). Mọi bước thoát 0; B3 65 s; B4 và B5 in cùng incident `inc-dfd94cf48dcec3a7`, 7/7 kiểm, trễ 73,7 s ở cả hai `AID`. Vòng lặp sửa `SPEC` của mục 3.2 thử trên bản sao `run.sh` trong Bash: lần lượt ra `pilot-C2.json`, `pilot-C6.json`; không chạy `systemd-run`. Lệnh lấy `R` của run C6 gần nhất (mục 5) ra đúng `pilot-c6-normal-mixed-s41-20261208t071948z`.
+**Cập nhật sau review (08:51 UTC):** chạy lại mục 3.3 và 4.1 bản đã sửa trong một script (B3 ở gốc clone, B4 và B5 với `AID='analyze-*'`, rồi thử phương án dự phòng `AID=demo`, tức `--analysis-id` của lần thử). Mọi bước thoát 0; B3 65 s; B4 và B5 in cùng incident `inc-dfd94cf48dcec3a7`, 7/7 kiểm, trễ 73,7 s ở cả hai `AID`. Vòng lặp sửa `SPEC` của mục 3.2 thử trên bản sao `run.sh`: lần lượt ra `pilot-C2.json`, `pilot-C6.json`; không chạy `systemd-run`. Lệnh lấy run C6 `completed` gần nhất (mục 5) ra đúng `pilot-c6-normal-mixed-s41-20261208t071948z`.
 
 Sau tổng duyệt: stack giữ chạy, chờ Bách quyết định quay video trên run này (dữ liệu Grafana còn tới khoảng 07:20 UTC ngày 09/12/2026) hay dọn theo runbook mục 2.8. `git status` của clone chỉ có `ledger.jsonl` (4 dòng của 2 run pilot).
