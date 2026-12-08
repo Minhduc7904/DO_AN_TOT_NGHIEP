@@ -17,7 +17,7 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 
 | Thay đổi | Đọc ở |
 | --- | --- |
-| Thêm file [`21`](21-week-21-error-analysis-and-freeze.md): **phân tích lỗi** bằng phát lại có đo (C3; C2, C4, C6 và suy giảm), dấu hiệu lỗi cài đặt ở SimpleRCA, findings và limitations, **Gate M5** (đạt theo kiểm của task-04, chờ Bách xác nhận), gói kết quả đóng băng `final-results-v1` | [`21`](21-week-21-error-analysis-and-freeze.md) |
+| Thêm file [`21`](21-week-21-error-analysis-and-freeze.md): **phân tích lỗi** bằng phát lại có đo (C3; C2, C4, C6 và suy giảm), dấu hiệu lỗi cài đặt ở SimpleRCA, findings và limitations, **Gate M5** (đạt theo kiểm của task-04, Bách xác nhận ngày 08/12/2026), gói kết quả đóng băng `final-results-v1` | [`21`](21-week-21-error-analysis-and-freeze.md) |
 | [`18`](18-progress-summary-to-week-19.md) thêm banner sau tuần 21; mục 7, 9 (điểm 4), 10, 11 | [`18`](18-progress-summary-to-week-19.md) |
 | [`01`](01-project-overview.md) mục 6 sửa "vị trí hiện tại"; [`20`](20-week-20-final-test-results.md) câu hỏi 5 và mục 8 trỏ sang file 21 | [`01`](01-project-overview.md), [`20`](20-week-20-final-test-results.md) |
 | Nhóm 4 bên dưới: đóng mục 39; thêm mục 43–46 | Cuối file |

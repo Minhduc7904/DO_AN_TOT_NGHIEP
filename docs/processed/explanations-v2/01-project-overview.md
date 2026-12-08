@@ -204,7 +204,7 @@ Tuần 1 bắt đầu ngày 02/08/2026. Bảng dưới ghép **số tuần trong
 | 23 | 03/01 – 09/01 | Bàn giao cuối | **M6** |
 | 24 | 10/01 – 16/01 | Dự phòng | |
 
-**Vị trí hiện tại (cập nhật 07/12/2026, sau tuần 21):** theo lịch đang là tuần 19; công việc đã **vượt lịch**: tuần 20 và tuần 21 của plan đã xong phần task ngày 07/12 (kết quả thi thật, file [`20`](20-week-20-final-test-results.md); phân tích lỗi, Gate M5, đóng băng gói kết quả `final-results-v1`, file [`21`](21-week-21-error-analysis-and-freeze.md)). Tiếp theo là tuần 22: freeze hệ thống, demo, viết chương kết quả từ gói đã đóng băng. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt; M5 đạt theo kiểm của task-04 tuần 21, chờ Bách xác nhận riêng.
+**Vị trí hiện tại (cập nhật 07/12/2026, sau tuần 21):** theo lịch đang là tuần 19; công việc đã **vượt lịch**: tuần 20 và tuần 21 của plan đã xong phần task ngày 07/12 (kết quả thi thật, file [`20`](20-week-20-final-test-results.md); phân tích lỗi, Gate M5, đóng băng gói kết quả `final-results-v1`, file [`21`](21-week-21-error-analysis-and-freeze.md)). Tiếp theo là tuần 22: freeze hệ thống, demo, viết chương kết quả từ gói đã đóng băng. Gate R vẫn còn điều kiện 5. Mốc M3, M4 đã đạt; M5 đạt theo kiểm của task-04 tuần 21, Bách xác nhận ngày 08/12/2026.
 
 *Đoạn viết ngày 17/11/2026, giữ để hiểu bối cảnh:* theo lịch lúc đó là **tuần 16**, công việc vừa xong phần **tuần 13 của plan** (PR chưa merge) và Gate R còn điều kiện 5. Việc đang chậm khoảng 3–4 tuần: còn 8 tuần lịch (tuần 17–24) cho khối lượng tuần 13–23 của plan. Nhóm giữ mốc 24 tuần và **làm bù**. Nếu không kịp, plan v0.4 mục 9 có "phương án nén lịch", cắt theo thứ tự và dừng ngay khi đủ:
 
@@ -249,7 +249,7 @@ Kèm theo: bảng chính so với **baseline mạnh đã công bố** SimpleRCA 
 - (17/11) Theo lịch đang tuần 16 nhưng công việc mới xong tuần 13 của plan: phải làm bù, có phương án nén lịch (plan v0.4 mục 9).
 - **(Cập nhật 04/12)** Đã làm xong tuần 14 → tuần 19 của plan; Gate M3, Gate M4 đạt; niêm phong và đăng ký trước ngày 02/12 (`599f9a0`); campaign test 22/22 slot và thủ tục chấm đã chạy, kết quả E1–E5 chưa đọc (file [`19`](19-week-19-test-campaign-and-analysis.md)). Không nén lịch; E7 không áp dụng. Xem [`18`](18-progress-summary-to-week-19.md).
 - **(Cập nhật 07/12)** Tuần 20 đã đọc kết quả thi thật: E2 đạt so với SimpleRCA và BARO, không đủ bằng chứng so với ngưỡng tĩnh và Max anomaly; E3, E5 không đạt; E1, E4 mô tả; case study C6 đã viết (file [`20`](20-week-20-final-test-results.md)). Tuần 21: phân tích lỗi, findings, Gate M5.
-- **(Cập nhật 07/12, sau tuần 21)** Phân tích lỗi đưa ra cơ chế cho các lần trượt hoặc ghi rõ chỗ chưa kiểm được (C3 đúng nhờ một tín hiệu và một mũi tên dựng từ 1–3 trace; C4 r2 mất incident do detector và luật gộp); Gate M5 đạt theo kiểm của task-04, chờ Bách xác nhận riêng; kết quả đóng băng thành gói `final-results-v1` (file [`21`](21-week-21-error-analysis-and-freeze.md)).
+- **(Cập nhật 07/12, sau tuần 21)** Phân tích lỗi đưa ra cơ chế cho các lần trượt hoặc ghi rõ chỗ chưa kiểm được (C3 đúng nhờ một tín hiệu và một mũi tên dựng từ 1–3 trace; C4 r2 mất incident do detector và luật gộp); Gate M5 đạt theo kiểm của task-04, Bách xác nhận ngày 08/12/2026; kết quả đóng băng thành gói `final-results-v1` (file [`21`](21-week-21-error-analysis-and-freeze.md)).
 
 ## Câu hỏi tự kiểm tra
 

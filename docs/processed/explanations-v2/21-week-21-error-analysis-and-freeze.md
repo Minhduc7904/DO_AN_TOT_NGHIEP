@@ -31,7 +31,7 @@ Tuần 20 là "chấm bài và công bố điểm". Tuần 21 là **chữa bài*
   - Mất metric thì detector mù với mọi lỗi chỉ làm chậm.
   - P của C6 ở validation không mong manh như đã sợ.
   - Phát hiện một **dấu hiệu lỗi cài đặt** (lỗi số học nhỏ) ở baseline SimpleRCA.
-- **Findings và Gate M5 (task-04):** một tài liệu gom 14 finding, 36 giới hạn, 15 sai lệch; RQ1–RQ6, E1–E5, E8 đều có câu trả lời. **Gate M5 đạt theo kiểm của task-04**, chờ Bách xác nhận riêng (PR #156 merge theo chỉ thị của Bách).
+- **Findings và Gate M5 (task-04):** một tài liệu gom 14 finding, 36 giới hạn, 15 sai lệch; RQ1–RQ6, E1–E5, E8 đều có câu trả lời. **Gate M5 đạt theo kiểm của task-04**, Bách xác nhận ngày 08/12/2026 (PR #156 merge theo chỉ thị của Bách).
 - **Đóng băng (task-05):** gói `final-results-v1` gồm 1.321 file có sha256 và một lệnh kiểm. Từ giờ, số liệu trong báo cáo đồ án chỉ được lấy từ gói này.
 
 ## 1. Task-01: script phát lại có đo (PR #153)
@@ -103,7 +103,7 @@ Một tài liệu, [`final-test-findings-v1`](../architecture/final-test-finding
 | 7 | 15 sai lệch so với thủ tục và bản đăng ký của tuần 19–21 |
 | 8 | Gate M5 |
 
-**Gate M5 đạt theo kiểm của task-04**, chờ Bách xác nhận riêng (PR #156 merge theo chỉ thị của Bách). Gate hỏi "kết quả có **đủ trả lời** RQ1–RQ6 và E1–E5, E8 mà không cần thêm tính năng không", không hỏi "giả thuyết có đạt không". Nhiều câu trả lời là "không đủ bằng chứng để kết luận khác biệt", và đó vẫn là câu trả lời. E6 là Target "nếu kịp", không làm; E7 không áp dụng.
+**Gate M5 đạt theo kiểm của task-04**, Bách xác nhận ngày 08/12/2026 (PR #156 merge theo chỉ thị của Bách). Gate hỏi "kết quả có **đủ trả lời** RQ1–RQ6 và E1–E5, E8 mà không cần thêm tính năng không", không hỏi "giả thuyết có đạt không". Nhiều câu trả lời là "không đủ bằng chứng để kết luận khác biệt", và đó vẫn là câu trả lời. E6 là Target "nếu kịp", không làm; E7 không áp dụng.
 
 ## 5. Task-05: đóng băng gói kết quả (PR #157)
 
@@ -160,7 +160,7 @@ Tất cả nằm trong gói `final-results-v1`.
 - C3: engine và quy trình thủ công đúng nhờ cùng luật quy về chủ sở hữu, từ một tín hiệu; biên của engine là một mũi tên dựng từ 1–3 trace (mất mũi tên thì trượt, trừ C3 r2).
 - C4 r2 "mất incident" là chuyện của detector và luật gộp, không phải RCA; mất metric làm detector mù với lỗi chỉ gây chậm.
 - Dấu hiệu lỗi cài đặt (lỗi số học) ở SimpleRCA không đổi kết luận nào; ghi là sai lệch đã đo.
-- Findings gom kết quả đăng ký, mô tả, khám phá, 36 giới hạn và 15 sai lệch; Gate M5 đạt theo kiểm của task-04, chờ Bách xác nhận riêng.
+- Findings gom kết quả đăng ký, mô tả, khám phá, 36 giới hạn và 15 sai lệch; Gate M5 đạt theo kiểm của task-04, Bách xác nhận ngày 08/12/2026.
 - Gói `final-results-v1` đóng băng 1.321 file; mọi số của báo cáo đồ án lấy từ đây.
 
 ## Câu hỏi tự kiểm tra
