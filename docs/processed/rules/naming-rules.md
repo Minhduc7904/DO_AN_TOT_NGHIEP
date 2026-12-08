@@ -15,6 +15,7 @@
 - File tài liệu thông thường dùng `<subject>-v<version>.md` khi có phiên bản, ví dụ `project-scope-v1.md`; không gắn `final` vào tên file.
 - Tên theo vai trò cố định: `task-input.md`, `task-output.md`, `weekly-overview.md`, `meeting-notes.md`, `experiment-report.md`.
 - Không tạo bản tóm tắt/chuẩn hóa trong `docs/raw/`; tài liệu xử lý phải dẫn đường dẫn nguồn raw ở đầu file khi có nguồn raw.
+- `docs/thesis/` chứa nguồn LaTeX, BibTeX và công cụ của báo cáo đồ án (xem `docs/thesis/README.md`). Không đặt trong `docs/processed/` vì đây không phải tài liệu Markdown xử lý từ nguồn; nằm dưới `docs/` nên được phép sửa sau freeze final test (`freeze.mjs` pha B).
 
 ## Workspace và task tuần
 

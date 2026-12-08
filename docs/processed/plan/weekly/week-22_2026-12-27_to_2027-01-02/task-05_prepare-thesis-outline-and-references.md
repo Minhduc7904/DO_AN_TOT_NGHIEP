@@ -66,11 +66,11 @@ Báo cáo đồ án viết bằng LaTeX, viết từ đầu toàn bộ. Bách đ
 
 ## Definition of Done
 
-- [ ] `naming-rules` có dòng cho `docs/thesis/` kèm lý do; `docs/thesis/README.md` có cấu trúc và luật số liệu.
-- [ ] Đề cương phủ mọi chương; mỗi mục có nguồn trong repo; mỗi RQ ở chương kết quả có đủ ba tầng và giới hạn liên quan.
-- [ ] Danh mục bảng và hình: mỗi mục trỏ tới file có thật trong gói, kiểm bằng một lệnh ghi trong PR; mục thiếu được ghi.
-- [ ] Mỗi mục BibTeX có nguồn đã kiểm hoặc nhãn `chưa kiểm`; cú pháp đã kiểm (task-06) hoặc ghi rõ chờ task-06.
-- [ ] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
+- [x] `naming-rules` có dòng cho `docs/thesis/` kèm lý do; `docs/thesis/README.md` có cấu trúc và luật số liệu.
+- [x] Đề cương phủ mọi chương; mỗi mục có nguồn trong repo; mỗi RQ ở chương kết quả có đủ ba tầng và giới hạn liên quan.
+- [x] Danh mục bảng và hình: mỗi mục trỏ tới file có thật trong gói, kiểm bằng một lệnh ghi trong PR; mục thiếu được ghi.
+- [x] Mỗi mục BibTeX có nguồn đã kiểm hoặc nhãn `chưa kiểm`; cú pháp đã kiểm (task-06) hoặc ghi rõ chờ task-06.
+- [x] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 
 ## Liên kết hồ sơ thực hiện
 
@@ -83,5 +83,18 @@ Báo cáo đồ án viết bằng LaTeX, viết từ đầu toàn bộ. Bách đ
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — lập card.
-- Ghi chú/tồn đọng: không.
+- Cập nhật gần nhất: 08/12/2026:
+  - `naming-rules` thêm dòng `docs/thesis/` kèm lý do; [`docs/thesis/README.md`](../../../../thesis/README.md): cấu trúc, luật số liệu, cách sinh lại trích dẫn, biên dịch chờ mẫu;
+  - [`thesis-outline-v1.md`](../../thesis-outline-v1.md): đề cương mở đầu, 6 chương, phụ lục (mỗi mục có nguồn, bảng và hình, giới hạn); chương kết quả theo RQ1–RQ6 và E8, mỗi RQ ba tầng; mục độ nhạy của thiết kế và hướng phát triển;
+  - danh mục bảng và hình: 50 file trong gói (41 bảng, 9 hình), 7 mục thiếu kèm cách có; cách đưa vào LaTeX;
+  - 37 macro số liệu, mỗi macro có file, trường JSON và công thức;
+  - [`references.bib`](../../../../thesis/references.bib): 58 mục sinh từ metadata chính thức (Crossref, DataCite, arXiv, trang dự án); 4 mục ghi `chưa kiểm` kèm lý do; script và metadata đã lấy ở `docs/thesis/tools/references/`.
+- Kiểm (chạy trên nhánh):
+  - danh mục bảng và hình: script đọc `final-results-v1.json` và kiểm 50 đường dẫn ở mục 4.1 của đề cương: 0 đường dẫn thiếu trong manifest;
+  - macro: script đi theo trường JSON của 37 dòng mục 5: cả 37 ra giá trị, khớp số ở findings (ví dụ `\ETwoSimplePHolm` 0,015625, `\EOneDelayCSixMin` 62,412);
+  - BibTeX: script Python kiểm 58 khóa không trùng, ngoặc cân, đủ `title`, không có `&`, `%`, `#` chưa escape; phủ đủ 44 khóa của literature-matrix-v1; sinh lại từ metadata đã lưu cho ra file giống hệt. Kiểm bằng công cụ LaTeX/BibTeX chờ task-06 (máy chưa có TeX);
+  - `freeze_results.py check --hashes-only` 1.321 file, `errors: []`; `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`.
+- Khác card:
+  - số trong mục 5 chưa có macro runtime (RQ5): báo cáo runtime đo theo nhiều ranh giới, chọn khi viết;
+  - thêm thư mục `docs/thesis/tools/references/` (script và metadata) để việc kiểm trích dẫn tái lập được; card chỉ đòi `references.bib`.
+- Ghi chú/tồn đọng: kiểm cú pháp BibTeX bằng công cụ ở task-06.
