@@ -25,7 +25,7 @@ Viết bằng LaTeX Chương 3 (Phương pháp phát hiện và RCA) và Chươn
 - **Chương 4** (mục 4.1–4.5): bộ bằng chứng E1–E8 và bảng RQ → E (nếu đã có ở Mở đầu thì trỏ về); dataset 32 slot, seed theo split, chia ngày log; metric, giả thuyết, họ kiểm định, mức tối thiểu; freeze và tính tái lập (mốc phát hành, runbook); môi trường chạy.
   - Bảng từ gói: `rca-run-set`, `e1-denominators`, `rca-denominators`, `stages`, `resources`.
   - Sai lệch phải nêu: D1–D16 (findings mục 7), L19. Thêm sai lệch của tuần 23: review toàn bộ không có thành viên thứ hai, Gate M6 làm theo ngoại lệ một người (overview tuần 23).
-  - Mục 4.4, 4.5 nêu thêm giới hạn của [mốc phát hành](../../../architecture/system-release-baseline-v1.md) mục 9 (không có mã L trong findings): 26 script không được băm, không có bản ghi phiên bản Docker, Compose, Node lúc campaign, image ghim bằng tag, chưa kiểm trên máy khác.
+  - Mục 4.4, 4.5 nêu thêm các giới hạn mới của tuần 22 (không có mã L trong findings): 26 script phân tích thêm sau freeze không được băm; không có bản ghi phiên bản Docker, Compose, Node lúc campaign; image ghim bằng tag, không bằng digest; chưa kiểm trên máy khác hay trên Windows ([mốc phát hành](../../../architecture/system-release-baseline-v1.md) mục 9); lần thử runbook và demo của agent cùng máy với campaign, không tính là bằng chứng Gate R hay Gate M6 ([overview tuần 22](../week-22_2026-12-27_to_2027-01-02/weekly-overview.md), tiêu chí kết thúc tuần).
 - Câu chữ của bản đăng ký giữ đúng nghĩa: giả thuyết, phép kiểm, ngưỡng viết như [bản đăng ký trước](../../../architecture/final-test-preregistration-v1.md), không diễn đạt lại theo kết quả.
 
 ### Không thực hiện

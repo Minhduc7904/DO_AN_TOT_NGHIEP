@@ -17,15 +17,15 @@
 
 ### Cần thực hiện
 
-Tách khỏi task-05 để chương kết quả được review riêng. Viết bằng LaTeX phụ lục A–F và tóm tắt theo [đề cương](../../thesis-outline-v1.md) mục Phụ lục.
+Tách khỏi task-05 để chương kết quả được review riêng. Ưu tiên Trung bình vì phần lớn là bảng sinh sẵn; task-06 cần task này nên không bỏ được. Viết bằng LaTeX phụ lục A–F và tóm tắt theo [đề cương](../../thesis-outline-v1.md) mục Phụ lục.
 
 - **Phụ lục A–F:**
   - A. Kết quả theo run: bảng `e1-per-run`, `rca-per-run`, `e4-per-run`, `realism-per-run` sinh ở task-01;
   - B. Case study C6 (E8): chuỗi evidence của engine so với `base-manual-auto`; `case-study-c6/out/timeline.svg`, `windows.md`;
   - C. Phân tích lỗi C3; C2, C4, C6: `c3-tables.md`, `c246-tables.md`;
   - D. Runtime: thời gian và tài nguyên (`runtime/summary/tables/`; số từ 1000 trở lên theo quy tắc tách nghìn task-01 đã chốt);
-  - E. Tái lập và demo: kiểm gói kết quả, dựng hệ thống, kịch bản demo; giới hạn của [mốc phát hành](../../../architecture/system-release-baseline-v1.md) mục 9. Kết quả buổi tập và Gate M6 do task-09 bổ sung;
-  - F. Sai lệch và giới hạn đầy đủ: D1–D16, L1–L36 (findings mục 6, 7), cộng các giới hạn không có mã L: mốc phát hành mục 9 và danh sách tồn đọng ở overview tuần 23. Ghi rõ phần nào ngoài findings.
+  - E. Tái lập và demo: kiểm gói kết quả, dựng hệ thống, kịch bản demo; các giới hạn mới của tuần 22 ([overview tuần 23](weekly-overview.md), mục rủi ro và quyết định). Kết quả buổi tập và Gate M6 do task-09 bổ sung;
+  - F. Sai lệch và giới hạn đầy đủ: D1–D16, L1–L36 (findings mục 6, 7), cộng các giới hạn không có mã L: giới hạn mới của tuần 22 và danh sách tồn đọng ở overview tuần 23. Ghi rõ phần nào ngoài findings.
 - **Tóm tắt:** bản tiếng Việt nêu vấn đề, cách làm, kết quả ở tầng đăng ký (đúng câu chữ của findings), giới hạn chính. Bản tiếng Anh nếu mẫu yêu cầu; chưa có mẫu thì để chỗ.
 - Mọi số qua macro hoặc bảng sinh từ gói; thêm số thì theo README `docs/thesis/` mục Số liệu.
 

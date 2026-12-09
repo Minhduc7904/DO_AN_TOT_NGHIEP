@@ -10,7 +10,7 @@
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
-| Hạn dự kiến | 09/01/2027 |
+| Hạn dự kiến | 08/01/2027 |
 | Nhánh thực hiện | `feat/week-23/task-07-prepare-defense-slides-and-qa` |
 
 ## Yêu cầu và phạm vi

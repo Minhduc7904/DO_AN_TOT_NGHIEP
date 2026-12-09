@@ -27,7 +27,7 @@ Theo quyết định ngày 09/12/2026, báo cáo viết thân chương trước,
 - **Bảng LaTeX sinh từ gói:** script đọc bảng Markdown trong gói `final-results-v1` (danh mục ở đề cương mục 4.1) và sinh `.tex`, không gõ tay. Giữ chú thích "Nguồn: …" thành caption hoặc ghi chú bảng. Bảng rộng (ví dụ `e2-methods` 11 cột) có cách trình bày (xoay trang hoặc tách cột), ghi lựa chọn.
 - **Hình đổi từ SVG của gói:** 9 hình, không vẽ lại, không đổi số; bản PDF cho báo cáo và bản PNG cho slide (task-07) đổi bằng cùng công cụ, mỗi file có sha256 của SVG nguồn bên cạnh. Cần `rsvg-convert` hoặc công cụ tương đương (overview, Quyết định cần chốt).
 - **Hình vẽ mới (TikZ hoặc SVG có nguồn) của task-03, task-04:** quyết cách để `check` không báo tọa độ và tham số trong hình là số gõ tay (ví dụ hình là file nguồn riêng biên dịch ra PDF kèm sha256, hoặc bỏ qua môi trường `tikzpicture` có lý do), ghi ở README.
-- **`references.bib` cho lần biên dịch đầu** (tồn đọng tuần 22, [đề cương](../../thesis-outline-v1.md) mục 6): bọc `{}` cho từ viết tắt trong tiêu đề (BARO, RCA, LLM…); ký tự `ı` trong "Atıl" theo engine đã chọn; trường `version`, `url`, `eid` mà BibTeX cổ điển bỏ qua. Trường `note` của 6 mục `chưa kiểm` xử lý ở task-06 theo style của mẫu.
+- **`references.bib` cho lần biên dịch đầu** (tồn đọng tuần 22, [đề cương](../../thesis-outline-v1.md) mục 6). File này sinh bởi `tools/references/generate_bib.py`, nên sửa trong script rồi sinh lại (không sửa tay, sẽ mất khi sinh lại), ghi ở README: bọc `{}` cho từ viết tắt trong tiêu đề (BARO, RCA, LLM…); ký tự `ı` trong "Atıl" theo engine đã chọn; trường `version`, `url`, `eid` mà BibTeX cổ điển bỏ qua. Trường `note` của 6 mục `chưa kiểm` xử lý ở task-06 theo style của mẫu.
 - **Mở rộng `thesis_sources.py check`:**
   - bảng sinh ra khớp với sinh lại từ gói (như cách kiểm `numbers.tex`);
   - sha256 ghi cạnh hình khớp SVG trong gói;
@@ -38,7 +38,7 @@ Theo quyết định ngày 09/12/2026, báo cáo viết thân chương trước,
 
 ### Không thực hiện
 
-- Không viết nội dung chương (task-02 đến task-05).
+- Không viết nội dung chương (task-02 đến task-05, task-10).
 - Không tự chọn mẫu của trường; khung chỉ là trung tính.
 - Không sửa file của gói `final-results-v1`, không tính số mới.
 - Không thêm phụ thuộc vào `pyproject.toml`; script dùng thư viện chuẩn.
@@ -64,7 +64,7 @@ Theo quyết định ngày 09/12/2026, báo cáo viết thân chương trước,
 ## Definition of Done
 
 - [ ] Khung có đủ file chương theo đề cương; phần phụ thuộc mẫu nằm trong một file; README ghi bố cục, cách biên dịch, cách thay mẫu.
-- [ ] Mọi bảng trong danh mục đề cương mục 4.1 có bản `.tex` sinh bằng script; mọi hình SVG có bản PDF kèm sha256 nguồn (hoặc ghi rõ chưa đổi vì thiếu công cụ, chờ Bách).
+- [ ] Mọi bảng trong danh mục đề cương mục 4.1 có bản `.tex` sinh bằng script; mọi hình SVG có bản PDF và PNG kèm sha256 nguồn (hoặc ghi rõ chưa đổi vì thiếu công cụ, chờ Bách).
 - [ ] `thesis_sources.py check` kiểm cả bảng và hình sinh ra, không báo số gõ tay ở file sinh; cách miễn cho hình vẽ mới đã ghi; test mới và cũ đạt; có test cho trường hợp bảng hoặc hình lệch gói.
 - [ ] `references.bib` đã xử lý viết hoa, `ı` và các trường bị bỏ qua theo lựa chọn BibTeX hay biblatex.
 - [ ] Khung rỗng biên dịch được (nêu engine, lệnh, log không lỗi), hoặc ghi rõ chưa biên dịch và lý do.
