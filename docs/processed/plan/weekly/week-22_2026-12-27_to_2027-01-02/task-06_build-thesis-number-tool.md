@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_build-thesis-number-tool` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -78,13 +78,13 @@ Công cụ viết bằng Python, chỉ dùng thư viện chuẩn, đặt ở `do
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#165](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/165).
-- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 1 must-fix, 6 should-fix, 5 nit. Vòng 2: 0 must-fix, 2 should-fix, 6 nit. Đã sửa hết, trừ nit luật độ dài (ghi ở README); chi tiết ở phần tiến độ.
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 1 must-fix, 6 should-fix, 5 nit. Vòng 2: 0 must-fix, 2 should-fix, 6 nit. Đã sửa hết, trừ nit luật độ dài (ghi ở README); chi tiết ở phần tiến độ. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #165 được merge ngày 09/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #165") bằng merge commit `05de2ea`; card chuyển `Hoàn thành` ở nhánh kết thúc tuần 22 (ghi nhận hậu kiểm).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 09/12/2026 — làm công cụ [`thesis_sources.py`](../../../../thesis/tools/thesis_sources.py) (thư viện chuẩn), thay `check_thesis_sources.py` của task-05:
+- Cập nhật gần nhất: 09/12/2026 — đã merge PR #165 (merge commit `05de2ea34bc243e7742bddf11bf92c3f2305ceb5`). Trước đó, cùng ngày, làm công cụ [`thesis_sources.py`](../../../../thesis/tools/thesis_sources.py) (thư viện chuẩn), thay `check_thesis_sources.py` của task-05:
   - **`build`** đọc bảng ở [đề cương](../../thesis-outline-v1.md) mục 5 (danh sách canonical), đi theo trường JSON trong file của gói và định dạng bằng chính `report/ftreport/fmt.py` của gói. Kết quả là [`numbers.tex`](../../../../thesis/generated/numbers.tex) với 73 macro; mỗi macro có comment `file : trường : công thức (giá trị gốc)`. Đầu file ghi manifest và sha256.
     - Cú pháp đề cương mục 5 mở rộng: `*` cho mọi giá trị của dict, glob file (`sanity/realism/*.json`), số suy ra `\A − \B`, công thức có ngữ pháp chặt (`min`, `max`, `đếm true`, `số phần tử`, `làm tròn N chữ số`, `có dấu`, `p`). Phần lạ thì báo lỗi.
     - Thêm 18 macro: số artifact và thời gian `T_engine`, `T_base` của E4; thời gian bước RCA của RQ5; độ thực workload; một số suy ra. Các macro p đổi sang định dạng `p` của bảng.

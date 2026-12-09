@@ -284,7 +284,7 @@ Từ một span, bấm biểu tượng **Logs for this span** để nhảy sang 
 
 Dashboard có sẵn: **Dashboards → AIOps LMS — Service overview**, gồm 4 nhóm biểu đồ: RED theo service, RED theo route, dependency và hàng đợi (broker), trace lỗi và log lỗi gần đây.
 
-**Lưu ý:** Tempo bị giới hạn 512 MB RAM và từng bị tắt vì hết bộ nhớ khi bị truy vấn hàng nghìn trace cùng lúc. Đừng chọn khoảng thời gian quá dài với giới hạn số trace quá lớn.
+**Lưu ý:** Tempo bị giới hạn RAM (lúc viết là 512 MiB; nay 1536 MiB, nâng sau hai lần OOM ngày 18/11 và 20/11/2026) và từng bị tắt vì hết bộ nhớ khi bị truy vấn hàng nghìn trace cùng lúc. Đừng chọn khoảng thời gian quá dài với giới hạn số trace quá lớn.
 
 ## D3. Đọc một cây span: 6 mẹo
 
@@ -938,7 +938,7 @@ Dùng `down` nếu mai muốn học tiếp với dữ liệu cũ; dùng `down --
 | W6 fail ngay | Chưa dựng provider AI giả hoặc sai tên mạng Docker | F6 |
 | W7 fail 2 bước | Thời gian giữ tối thiểu là 1 giờ | Khởi động lại `media` với `MEDIA_CLEANUP_MIN_RETENTION_HOURS=0` (F7) |
 | Grafana không ra trace | Chưa có traffic, hoặc khoảng thời gian chọn sai | Chạy một regression, chọn "Last 15 minutes" |
-| Tempo đột nhiên không trả lời | Tempo hết bộ nhớ (giới hạn 512 MB) khi bị truy vấn quá nhiều | Truy vấn ít trace hơn; `up -d --wait tempo` để chạy lại |
+| Tempo đột nhiên không trả lời | Tempo hết bộ nhớ (giới hạn 1536 MiB; lúc viết là 512 MiB) khi bị truy vấn quá nhiều | Truy vấn ít trace hơn; `up -d --wait tempo` để chạy lại |
 | `port is already allocated` ở cổng `18081` | Provider AI giả (F6) và `llm-stub` (J1) cùng dùng cổng này | Chỉ dùng một trong hai; khi có lớp fault thì dùng `llm-stub` |
 | `fault-control.mjs` báo không kết nối được `127.0.0.1:8474` | Chưa ghép `compose.faults.yaml`, hoặc ghép sai thứ tự `-f` | Làm lại J1 |
 | `aiops-training export` từ chối cửa sổ | Cửa sổ đã quá 24 giờ, kho telemetry đã xóa | Chạy run mới rồi export ngay |
