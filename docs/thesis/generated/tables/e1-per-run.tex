@@ -1,0 +1,45 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e1-per-run.md (sha256 7f656599781ab645678ea222dc942f080d06e858c6842f5510f4dd82a58fd83d), bảng `table:e1-per-run`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {E1 theo run: fault run ghi \ensuremath{\checkmark}/\ding{55} phát hiện kèm độ trễ (giây); run khỏe ghi số báo động giả},
+  label = {tab:e1-per-run},
+]{
+  colspec = {X[1.11,l] X[0.89,l] Q[r] Q[l] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & Case & {Lần\\{}lặp} & {Cao\\{}điểm} & fused & static & robust\_\allowbreak{}z & iforest \\
+test-c2-normal-mixed-r2 & C2 & 2 & không & \ensuremath{\checkmark} 66,2 & \ensuremath{\checkmark} 81,2 & \ensuremath{\checkmark} 66,2 & \ensuremath{\checkmark} 66,2 \\
+test-c2-normal-mixed-r3 & C2 & 3 & không & \ensuremath{\checkmark} 79,2 & \ensuremath{\checkmark} 79,2 & \ensuremath{\checkmark} 79,2 & \ensuremath{\checkmark} 79,2 \\
+test-c2-normal-mixed-r4 & C2 & 4 & không & \ensuremath{\checkmark} 75,1 & \ensuremath{\checkmark} 75,1 & \ensuremath{\checkmark} 75,1 & \ensuremath{\checkmark} 75,1 \\
+test-c2-healthy-spike-r5 & C2 & 5 & có & \ensuremath{\checkmark} 81,6 & \ensuremath{\checkmark} 81,6 & \ensuremath{\checkmark} 81,6 & \ensuremath{\checkmark} 81,6 \\
+test-c3-normal-mixed-r2 & C3 & 2 & không & \ensuremath{\checkmark} 149,1 & \ensuremath{\checkmark} 149,1 & \ensuremath{\checkmark} 149,1 & \ensuremath{\checkmark} 149,1 \\
+test-c3-normal-mixed-r3 & C3 & 3 & không & \ensuremath{\checkmark} 264,9 & \ensuremath{\checkmark} 264,9 & \ensuremath{\checkmark} 264,9 & \ensuremath{\checkmark} 264,9 \\
+test-c3-normal-mixed-r4 & C3 & 4 & không & \ensuremath{\checkmark} 434,4 & \ensuremath{\checkmark} 434,4 & \ensuremath{\checkmark} 434,4 & \ensuremath{\checkmark} 404,4 \\
+test-c3-healthy-spike-r5 & C3 & 5 & có & \ensuremath{\checkmark} 454,5 & \ensuremath{\checkmark} 454,5 & \ensuremath{\checkmark} 454,5 & \ensuremath{\checkmark} 454,5 \\
+test-c4-normal-mixed-r2 & C4 & 2 & không & \ensuremath{\checkmark} 88,9 & \ensuremath{\checkmark} 208,9 & \ensuremath{\checkmark} 88,9 & \ensuremath{\checkmark} 88,9 \\
+test-c4-normal-mixed-r3 & C4 & 3 & không & \ensuremath{\checkmark} 148,6 & \ensuremath{\checkmark} 148,6 & \ensuremath{\checkmark} 148,6 & \ensuremath{\checkmark} 148,6 \\
+test-c4-normal-mixed-r4 & C4 & 4 & không & \ensuremath{\checkmark} 158,6 & \ensuremath{\checkmark} 188,6 & \ensuremath{\checkmark} 158,6 & \ensuremath{\checkmark} 158,6 \\
+test-c4-healthy-spike-r5 & C4 & 5 & có & \ensuremath{\checkmark} 82,1 & \ensuremath{\checkmark} 97,1 & \ensuremath{\checkmark} 82,1 & \ensuremath{\checkmark} 97,1 \\
+test-c6-normal-mixed-r2 & C6 & 2 & không & \ensuremath{\checkmark} 67,4 & \ensuremath{\checkmark} 82,4 & \ensuremath{\checkmark} 67,4 & \ensuremath{\checkmark} 82,4 \\
+test-c6-normal-mixed-r3 & C6 & 3 & không & \ensuremath{\checkmark} 64,6 & \ensuremath{\checkmark} 79,6 & \ensuremath{\checkmark} 64,6 & \ensuremath{\checkmark} 79,6 \\
+test-c6-normal-mixed-r4 & C6 & 4 & không & \ensuremath{\checkmark} 67,5 & \ensuremath{\checkmark} 67,5 & \ensuremath{\checkmark} 67,5 & \ensuremath{\checkmark} 82,5 \\
+test-c6-healthy-spike-r5 & C6 & 5 & có & \ensuremath{\checkmark} 62,4 & \ensuremath{\checkmark} 77,4 & \ensuremath{\checkmark} 62,4 & \ensuremath{\checkmark} 77,4 \\
+test-healthy-healthy-spike-1 & khỏe (healthy-spike) & 0 & không & 0 & 0 & 0 & 0 \\
+test-healthy-healthy-spike-2 & khỏe (healthy-spike) & 0 & không & 0 & 0 & 0 & 0 \\
+test-healthy-healthy-spike-3 & khỏe (healthy-spike) & 0 & không & 0 & 0 & 0 & 0 \\
+test-healthy-normal-mixed-1 & khỏe (normal-mixed) & 0 & không & 0 & 0 & 0 & 0 \\
+test-healthy-normal-mixed-2 & khỏe (normal-mixed) & 0 & không & 0 & 0 & 0 & 0 \\
+test-healthy-normal-mixed-3 & khỏe (normal-mixed) & 0 & không & 0 & 0 & 0 & 0 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Lần lặp 2–4 của normal-mixed cùng kế hoạch phiên và lịch fault, chỉ khác seed; lần lặp 5 ở cao điểm healthy-spike (công bố trước điểm 14). Mô tả theo plan v0.4 tuần 20.
+  \item Run không eligible ghi \texttt{bị loại} kèm lý do, không chấm.
+  \item Nguồn: e1/\textless{}detector\textgreater{}.json: \texttt{runs[].\allowbreak{}detected}, \texttt{.\allowbreak{}detection\_\allowbreak{}delay\_\allowbreak{}seconds}, \texttt{.\allowbreak{}false\_\allowbreak{}alarms}, \texttt{.\allowbreak{}inclusion\_\allowbreak{}status}, \texttt{.\allowbreak{}exclusion\_\allowbreak{}reasons}
+\end{PackTableNotes}
+\end{PackTable}

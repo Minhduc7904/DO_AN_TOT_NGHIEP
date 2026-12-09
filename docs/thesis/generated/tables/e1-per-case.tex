@@ -1,0 +1,38 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e1-per-case.md (sha256 b063a24004a9183868fd4898e07bd4366dec75b7292e5f41c029a650e820c17d), bảng `table:e1-per-case`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E1: phát hiện theo case (fault run)},
+  label = {tab:e1-per-case},
+]{
+  colspec = {Q[l] Q[l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Detector & Case & {Fault\\{}run} & TP & FP & FN & Recall & Precision & F1 \\
+fused & C2 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+fused & C3 & 4 & 4 & 2 & 0 & 1,000 & 0,667 & 0,800 \\
+fused & C4 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+fused & C6 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+static & C2 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+static & C3 & 4 & 4 & 2 & 0 & 1,000 & 0,667 & 0,800 \\
+static & C4 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+static & C6 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+robust\_\allowbreak{}z & C2 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+robust\_\allowbreak{}z & C3 & 4 & 4 & 2 & 0 & 1,000 & 0,667 & 0,800 \\
+robust\_\allowbreak{}z & C4 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+robust\_\allowbreak{}z & C6 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+iforest & C2 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+iforest & C3 & 4 & 4 & 3 & 0 & 1,000 & 0,571 & 0,727 \\
+iforest & C4 & 4 & 4 & 1 & 0 & 1,000 & 0,800 & 0,889 \\
+iforest & C6 & 4 & 4 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Không có CI theo case trong artifact.
+  \item Nguồn: e1/\textless{}detector\textgreater{}.json: \texttt{summary.\allowbreak{}per\_\allowbreak{}case.\allowbreak{}\textless{}case\textgreater{}}
+\end{PackTableNotes}
+\end{PackTable}

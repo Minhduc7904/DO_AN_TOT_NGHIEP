@@ -1,0 +1,27 @@
+% Báo cáo đồ án tốt nghiệp. Biên dịch: latexmk main.tex (XeLaTeX + biber, cấu hình ở latexmkrc).
+% Phần phụ thuộc mẫu của trường nằm trong template.tex; file này và các chương không đổi khi
+% ghép mẫu (README, mục Thay mẫu).
+\input{template}
+\input{common}
+
+\begin{document}
+\ThesisFrontMatter
+
+\include{chapters/00-introduction}
+\include{chapters/01-background}
+\include{chapters/02-system-design}
+\include{chapters/03-methods}
+\include{chapters/04-experiments}
+\include{chapters/05-results}
+\include{chapters/06-conclusion}
+
+\ThesisBibliography
+
+\ThesisAppendices
+\include{appendices/a-per-run-results}
+\include{appendices/b-case-study-c6}
+\include{appendices/c-error-analysis}
+\include{appendices/d-runtime}
+\include{appendices/e-reproducibility-and-demo}
+\include{appendices/f-deviations-and-limitations}
+\end{document}

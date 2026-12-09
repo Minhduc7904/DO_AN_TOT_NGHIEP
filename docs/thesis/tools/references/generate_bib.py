@@ -3,7 +3,7 @@
 Mỗi mục có note ghi nguồn đã kiểm; mục còn phần chưa kiểm có note bắt đầu bằng "chưa kiểm". Thiếu metadata, metadata
 lỗi hoặc loại bản ghi lạ thì dừng với mã 1 thay vì bỏ mục. Thêm bài mới: thêm khóa vào LKEY (và DOI vào fetch_metadata.py).
 """
-import json, html, sys
+import json, html, re, sys
 meta=json.load(open('fetched-metadata.json')); meta.update(json.load(open('title-search-metadata.json')))
 ERR=[]
 LKEY={'chandola2009anomaly':'L1','rousseeuw1993alternatives':'L2','liu2008isolation':'L3','mace2015pivot':'L5','wu2020microrca':'L6',
@@ -21,9 +21,28 @@ def esc(s):
     return s.replace('“','``').replace('”',"''").replace("’","'")
 def auth(lst): return ' and '.join(f"{esc(f)}, {esc(g)}".rstrip(', ') if g else esc(f) for g,f in lst)
 def pages(p): return p.replace('-','--') if p else None
+# Tên riêng viết hoa chữ đầu mà style BibTeX đổi sang chữ thường (sentence case) sẽ làm sai.
+PROPER={'Python','Poisson','Bayesian','Numenta','Unistudium','Grafana','Docker','Compose','Tempo','Loki','Prometheus',
+ 'Dapper','Eadro','Nezha','Toxiproxy','Microsoft','Google','Meta'}
+PHRASES=['Open University']  # tên riêng nhiều từ
+def protect(title):
+    """Bọc {} quanh từ viết tắt, từ có chữ hoa giữa từ (BARO, MicroRCA, AgentA/B, NASA-TLX) và tên riêng ở PROPER,
+    để style BibTeX hạ chữ thường trong tiêu đề không làm hỏng chúng (task-01 tuần 23). biblatex mặc định không đổi chữ."""
+    for ph in PHRASES: title=title.replace(ph,'{'+ph+'}')
+    out=[]
+    for tok in title.split(' '):
+        m=re.fullmatch(r"([(\[`'\"]*)(.*?)([)\]:;,.?!'\"]*)",tok)
+        lead,core,trail=m.groups()
+        parts=re.split(r'[-/]',core)
+        acronym=len(parts)>=2 and all(x.isupper() for x in parts if x)  # A/B
+        if core and '{' not in core and (core in PROPER or acronym or any(len(x)>=2 and any(c.isupper() for c in x[1:]) for x in parts)):
+            core='{'+core+'}'
+        out.append(lead+core+trail)
+    return ' '.join(out)
 def entry(typ,key,fields,comment):
     out=[f"% {'literature-matrix: ' if comment.startswith('L') else ''}{comment}",f"@{typ}{{{key},"]
     for k,v in fields:
+        if k=='title' and v: v=protect(v)
         if v not in (None,'',[]): out.append(f"  {k} = {{{v}}},")
     out[-1]=out[-1].rstrip(',')
     out.append('}'); return '\n'.join(out)

@@ -1,0 +1,27 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e4-engine-evidence.md (sha256 5d0bd0402bec0cbb12968f31675234b748c87253d635b65a52d2ed487bf47b4d), bảng `table:e4-engine-evidence`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {E4: số evidence engine trả sẵn ở hạng 1 (incident matched) theo case, trung vị (min–max)},
+  label = {tab:e4-engine-evidence},
+]{
+  colspec = {Q[l] Q[r] X[1.00,l] Q[l] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Case & {Run\\{}eligible} & Engine đúng Top-1 & {Engine\\{}sai Top-\\{}1} & {Không\\{}có\\{}ranking} & {Không có\\{}incident\\{}matched} & {Không\\{}eligible} \\
+C2 & 4 & 4 run: 5,0 (5–5) & 0 run: — & 0 & 0 & 0 \\
+C3 & 4 & 4 run: 2,0 (2–3) & 0 run: — & 0 & 0 & 0 \\
+C4 & 4 & 4 run: 5,0 (5–5) & 0 run: — & 0 & 0 & 0 \\
+C6 & 4 & 4 run: 5,0 (5–5) & 0 run: — & 0 & 0 & 0 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Đếm \texttt{ranking[0].\allowbreak{}evidence}, không dùng \texttt{evidence\_\allowbreak{}count} của artifact (bản đăng ký mục 11). Không báo \texttt{T\_\allowbreak{}engine\_\allowbreak{}seconds} (đo lúc máy bận).
+  \item Không có ranking: incident matched nhưng engine trả insufficient\_\allowbreak{}evidence hoặc không có output (script E4 ghi 0 evidence); tách riêng, không tính vào đúng/\allowbreak{}sai.
+  \item Nguồn: compare/\allowbreak{}e4-engine.json: \texttt{runs[].\allowbreak{}evidence\_\allowbreak{}top1}, \texttt{.\allowbreak{}incident\_\allowbreak{}id}, \texttt{not\_\allowbreak{}counted}; kết quả: rca/\allowbreak{}rq4-full/\allowbreak{}rca-engine.json \texttt{runs[].\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}top1\_\allowbreak{}hit}, \texttt{.\allowbreak{}ranking\_\allowbreak{}produced}, \texttt{.\allowbreak{}verdict}
+\end{PackTableNotes}
+\end{PackTable}

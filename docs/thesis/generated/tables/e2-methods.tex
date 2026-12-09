@@ -1,0 +1,36 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e2-methods.md (sha256 680f51efe3894e4e3fa964c53c1963b949f8d7896cbd92d30363fab78ffe40ae), bảng `table:e2-methods`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E2: RCA end-to-end trên mọi eligible fault run (rq4-full; CI 95\% bootstrap)},
+  label = {tab:e2-methods},
+]{
+  colspec = {X[1.21,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] X[0.93,r] X[0.93,r] X[0.93,r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & n & {Top-1\\{}đúng} & Top-1 & Top-3 & MRR & rca\_\allowbreak{}coverage & insufficient\_\allowbreak{}evidence & Owner-level Top-1 (conditional, phụ) & Owner-level Top-3 (conditional, phụ) \\
+RCA engine & 16 & 16/16 & {1,000\\{}[1,000; 1,000]} & {1,000\\{}[1,000; 1,000]} & {1,000\\{}[1,000; 1,000]} & 1,000 & 0 & 16/16 & 16/16 \\
+Ngưỡng tĩnh & 16 & 12/16 & {0,750\\{}[0,750; 0,750]} & {0,750\\{}[0,750; 0,750]} & {0,775\\{}[0,775; 0,775]} & 1,000 & 0 & 16/16 & 16/16 \\
+Max anomaly & 16 & 12/16 & {0,750\\{}[0,750; 0,750]} & {1,000\\{}[1,000; 1,000]} & {0,844\\{}[0,833; 0,865]} & 1,000 & 0 & 16/16 & 16/16 \\
+SimpleRCA & 16 & 7/16 & {0,438\\{}[0,312; 0,625]} & {0,625\\{}[0,438; 0,812]} & {0,558\\{}[0,437; 0,712]} & 1,000 & 0 & 9/16 & 14/16 \\
+BARO & 16 & 7/16 & {0,438\\{}[0,312; 0,625]} & {0,625\\{}[0,438; 0,750]} & {0,571\\{}[0,455; 0,695]} & 1,000 & 0 & 10/16 & 12/16 \\
+base-manual-auto & 16 & 16/16 & {1,000\\{}[1,000; 1,000]} & {1,000\\{}[1,000; 1,000]} & {1,000\\{}[1,000; 1,000]} & 1,000 & 0 & 16/16 & 16/16 \\
+Earliest anomaly & 16 & 12/16 & {0,750\\{}[0,750; 0,750]} & {0,750\\{}[0,750; 0,750]} & {0,775\\{}[0,775; 0,775]} & 1,000 & 0 & 16/16 & 16/16 \\
+Graph-aware simple & 16 & 12/16 & {0,750\\{}[0,750; 0,750]} & {1,000\\{}[1,000; 1,000]} & {0,833\\{}[0,833; 0,833]} & 1,000 & 0 & 16/16 & 16/16 \\
+Random (mốc) & 16 & 0/16 & 0,000 & 0,250 & 0,228 & 1,000 & 0 & — & — \\
+Xếp hạng hằng (mốc) & 16 & 4/16 & 0,250 & 0,750 & 0,486 & 1,000 & 0 & — & — \\
+Random (kỳ vọng giải tích) & — & — & 0,100 & 0,300 & 0,293 & — & — & — & — \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item End-to-end: không có incident matched, không có output hoặc insufficient\_\allowbreak{}evidence là miss, reciprocal rank 0 (protocol mục 18.6).
+  \item Owner-level là diagnostic phụ, không thuộc giả thuyết nào (bản đăng ký mục 9); mẫu số là run conditional (incident matched có ranking), không phải mọi eligible fault run.
+  \item Nguồn: rca/\allowbreak{}rq4-full/\textless{}phương pháp\textgreater{}.json: \texttt{summary.\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end}, \texttt{statistics.\allowbreak{}variant.\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end}, \texttt{summary.\allowbreak{}coverage}, \texttt{summary.\allowbreak{}owner\_\allowbreak{}level}; mốc: \texttt{references} của \texttt{rca-\allowbreak{}engine.\allowbreak{}json}
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

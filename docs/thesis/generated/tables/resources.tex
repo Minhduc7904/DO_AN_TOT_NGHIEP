@@ -1,0 +1,27 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/runtime/summary/tables/resources.md (sha256 cd86c88bf5eb8f57a457be38fc14d9c344039e575f0eb76365bb88e5bf83d38a).
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {Tài nguyên của toàn lệnh \texttt{analyze} (66 lần đo; GNU time 1.9)},
+  label = {tab:resources},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Đại lượng & count & mean & median & min & max \\
+Peak RSS (MiB) & 66 & 3 145,9 & 3 074,4 & 3 000,3 & 3 532,9 \\
+CPU user (giây) & 66 & 62,52 & 61,31 & 57,04 & 75,90 \\
+CPU system (giây) & 66 & 7,81 & 7,76 & 6,75 & 9,48 \\
+Major page fault & 66 & 91 & 8 & 0 & 2 392 \\
+Load average 1 phút trước khi đo & 66 & 1,51 & 1,49 & 1,17 & 1,98 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Peak RSS là \texttt{Maximum resident set size} của tiến trình lớn nhất trong cây tiến trình mà GNU time chờ; CPU user + system gồm mọi tiến trình con. Không có peak RSS từng lệnh con.
+  \item Nguồn: \texttt{raw/\allowbreak{}rep\textless{}k\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}time-\allowbreak{}v.\allowbreak{}txt}, \texttt{env.\allowbreak{}txt}.
+\end{PackTableNotes}
+\end{PackTable}

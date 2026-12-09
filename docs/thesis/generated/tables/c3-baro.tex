@@ -1,0 +1,26 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c3-tables.md (sha256 8022f144373401c25b22694254170181d9734871bf070e00474a6236d034ba5f), bảng `c3-table:baro`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {BARO ở \texttt{rq4-\allowbreak{}full}: cột metric có điểm cao nhất},
+  label = {tab:c3-baro},
+]{
+  colspec = {X[0.51,l] Q[r] X[1.27,l] X[0.53,l] X[0.69,l] X[2.01,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & {Hạng\\{}\texttt{ai}} & 3 cột điểm cao nhất & Cột cao nhất của \texttt{ai} & Cột cao nhất của \texttt{ai-\allowbreak{}worker} & Cột có \texttt{ai-\allowbreak{}llm-\allowbreak{}provider} \\
+test-c3-normal-mixed-r2 & 1 & \texttt{ai\_\allowbreak{}cpu} 66,6; \texttt{media-\allowbreak{}worker\_\allowbreak{}cpu} 55,9; \texttt{ai-\allowbreak{}worker\_\allowbreak{}cpu} 13,0 & \texttt{ai\_\allowbreak{}cpu} 66,6 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}cpu} 13,0 & không \\
+test-c3-normal-mixed-r3 & 1 & \texttt{ai\_\allowbreak{}cpu} 39,7; \texttt{ai-\allowbreak{}worker\_\allowbreak{}cpu} 11,8; \texttt{media-\allowbreak{}worker\_\allowbreak{}cpu} 8,8 & \texttt{ai\_\allowbreak{}cpu} 39,7 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}cpu} 11,8 & không \\
+test-c3-normal-mixed-r4 & 3 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}cpu} 37,5; \texttt{identity\_\allowbreak{}latency} 26,9; \texttt{ai\_\allowbreak{}cpu} 16,9 & \texttt{ai\_\allowbreak{}cpu} 16,9 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}cpu} 37,5 & không \\
+test-c3-healthy-spike-r5 & 5 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}cpu} 10,9; \texttt{identity\_\allowbreak{}latency} 5,7; \texttt{notification\_\allowbreak{}cpu} 5,2 & \texttt{ai\_\allowbreak{}latency} 4,9 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}cpu} 10,9 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} 0,2 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Điểm service của BARO là điểm cao nhất trong các cột của service.
+  \item Nguồn: \texttt{metric\_\allowbreak{}scores} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}baro/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}; hạng: \texttt{rca/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}baro.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

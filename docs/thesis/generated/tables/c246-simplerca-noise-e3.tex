@@ -1,0 +1,30 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c246-tables.md (sha256 65f56ad3d6b7996afb42c14836bac2702e6653595e0fd64d316ba94758f9acfb), bảng `c246-table:simplerca-noise-e3`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {SimpleRCA: ảnh hưởng của nhiễu dấu phẩy động theo điều kiện E2, E3},
+  label = {tab:c246-simplerca-noise-e3},
+]{
+  colspec = {X[0.88,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] X[1.12,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & {Fault\\{}run có\\{}incident\\{}matched} & {Cảnh\\{}báo\\{}metric} & {Chỉ\\{}do\\{}nhiễu} & {Run đổi\\{}đúng/\allowbreak{}sai\\{}Top-1} & {Run đổi\\{}đúng/\allowbreak{}sai\\{}Top-3} & {Run đổi\\{}service\\{}hạng 1} & Hạng root cause: trước \ensuremath{\rightarrow} sau khi bỏ nhiễu \\
+\texttt{rq4-\allowbreak{}full} & 16 & 628 & 25 & 0 & 0 & 2 & test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 6 \ensuremath{\rightarrow} 5 \\
+\texttt{rq4-\allowbreak{}trace-\allowbreak{}keep50} & 16 & 628 & 25 & 0 & 0 & 1 & test-c4-normal-mixed-r3 5 \ensuremath{\rightarrow} 4; test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 6 \ensuremath{\rightarrow} 5 \\
+\texttt{rq4-\allowbreak{}trace-\allowbreak{}keep10} & 15 & 584 & 26 & 0 & 0 & 2 & test-c4-normal-mixed-r3 5 \ensuremath{\rightarrow} 4; test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 6 \ensuremath{\rightarrow} 5 \\
+\texttt{rq4-\allowbreak{}log-\allowbreak{}no-\allowbreak{}trace-\allowbreak{}id} & 16 & 628 & 25 & 0 & 0 & 2 & test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 6 \ensuremath{\rightarrow} 5 \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}m} & 5 & 0 & 0 & 0 & 0 & 0 & không \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}t} & 15 & 585 & 26 & 0 & 0 & 1 & test-c4-normal-mixed-r3 5 \ensuremath{\rightarrow} 4; test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 6 \ensuremath{\rightarrow} 5 \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}l} & 15 & 589 & 26 & 0 & 0 & 2 & test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 5 \ensuremath{\rightarrow} 4 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Cùng phép tính và dung sai với bảng trước. Run không có incident matched là miss ở mọi phương pháp (end-to-end), không có cảnh báo để xét; \texttt{rq4-\allowbreak{}drop-\allowbreak{}m} không có feature metric nên không có cảnh báo metric.
+  \item Run đổi service hạng 1: service xếp đầu khác đi khi bỏ nhiễu; ở mọi run như vậy cả hai service đều không phải root cause (cột đổi đúng/\allowbreak{}sai Top-1).
+  \item Nguồn: \texttt{runs}, \texttt{conditions} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}simplerca-\allowbreak{}noise.\allowbreak{}json} (\texttt{simplerca\_\allowbreak{}noise.\allowbreak{}py}); cảnh báo đã ghi: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}\textless{}điều kiện\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}simplerca/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

@@ -1,0 +1,30 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c3-tables.md (sha256 8022f144373401c25b22694254170181d9734871bf070e00474a6236d034ba5f), bảng `c3-table:delay`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {Dòng thời gian phát hiện C3 (giây tính từ \texttt{fault\_\allowbreak{}start}, tới \texttt{detected\_\allowbreak{}at})},
+  label = {tab:c3-delay},
+]{
+  colspec = {X[0.67,l] Q[r] X[0.86,l] Q[r] Q[r] X[1.47,l] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Run & {Seed;\\{}\texttt{fault\_\allowbreak{}start}\\{}sau\\{}\texttt{workload\_\allowbreak{}start}} & Job AI đầu tiên của run: giây sau \texttt{workload\_\allowbreak{}start} (phiên) & {Độ\\{}trễ} & {Job AI tạo tới\\{}\texttt{detected\_\allowbreak{}at}\\{}(\texttt{POST …/\allowbreak{}ai-\allowbreak{}jobs})} & Lời gọi \texttt{ai-\allowbreak{}llm-\allowbreak{}provider}: bắt đầu–kết thúc (trace) & {Cửa sổ \texttt{ai-\allowbreak{}worker} vượt ngưỡng với\\{}khóa của incident (bắt đầu)} & {Cửa sổ\\{}đầu của\\{}chuỗi mở\\{}incident} \\
+test-c3-normal-mixed-r2 & 3001; 1080 & 1121 (instructors-2) & 149,1 & 41, 126 & 41–74 (f22c); 74–107 (f22c); 126–161 (5871) & 64, 79, 94, 109, 139 & 64 \\
+test-c3-normal-mixed-r3 & 3002; 1080 & 1233 (instructors-10) & 264,9 & 153, 224 & 154–187 (bf5c); 187–219 (bf5c); 224–259 (229b) & 180, 195, 210, 225, 255 & 180 \\
+test-c3-normal-mixed-r4 & 3003; 1080 & 1400 (instructors-11) & 434,4 & 320, 356, 387 & 321–354 (895d); 356–389 (e6e0); 387–422 (8218); 389–422 (e6e0) & 349, 364, 379, 394, 409, 424 & 349 \\
+test-c3-healthy-spike-r5 & 3004; 1200 & 1364 (instructors-16) & 454,5 & 164, 341, 382 & 164–197 (094f); 341–374 (7527); 383–417 (0f0f); 417–450 (0f0f) & 189, 204, 354, 369, 399, 414, 444 & 354 \\
+validation-c3 & 2001; 1080 & 1512 (instructors-11) & 736,5 & 432, 627 & 432–465 (f00f); 627–660 (69c0); 660–695 (69c0) & 457, 472, 652, 667, 682, 697 & 652 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Khóa: \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider}. Incident mở khi chuỗi của khóa có 4 cửa sổ vượt, hai cửa sổ liên tiếp của chuỗi kết thúc cách nhau không quá 120 s (\texttt{persistence\_\allowbreak{}windows}, \texttt{max\_\allowbreak{}chain\_\allowbreak{}gap\_\allowbreak{}seconds} của \texttt{incident-\allowbreak{}e1-\allowbreak{}v1}); \texttt{detected\_\allowbreak{}at} = cuối cửa sổ thứ 4 + 10 s.
+  \item Lời gọi cùng trace là cùng một job. Độ trễ của 4 run test trùng \texttt{detection\_\allowbreak{}delay\_\allowbreak{}seconds} của \texttt{rca/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}detection.\allowbreak{}json} (script kiểm).
+  \item Nguồn: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}c3-\allowbreak{}detection-\allowbreak{}delay.\allowbreak{}json} (\texttt{c3\_\allowbreak{}delay.\allowbreak{}py}).
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

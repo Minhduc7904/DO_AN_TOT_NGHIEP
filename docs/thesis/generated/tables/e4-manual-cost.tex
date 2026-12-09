@@ -1,0 +1,36 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e4-manual-cost.md (sha256 a9a975dc0ea64a3cf52e983123474fe2d373509e6c418ce798fe8ac98e36288b), bảng `table:e4-manual-cost`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E4: số artifact base-manual-auto mở tới khi kết luận, theo case — trung vị (min–max)},
+  label = {tab:e4-manual-cost},
+]{
+  colspec = {X[1.00,l] Q[l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & Case & {Run\\{}có\\{}chi\\{}phí} & {Không\\{}có\\{}chi\\{}phí} & {Kết\\{}luận\\{}đúng} & {Kết\\{}luận\\{}sai} & {Artifact\\{}tới kết\\{}luận\\{}(đúng)} & {Artifact\\{}tới kết\\{}luận\\{}(sai)} & {Đúng ở\\{}artifact\\{}thứ} \\
+rq4-full & C2 & 4 & 0 & 4 & 0 & 5,0 (5–5) & — & 3,0 (3–3) \\
+rq4-full & C3 & 4 & 0 & 4 & 0 & 4,0 (3–5) & — & 3,0 (3–3) \\
+rq4-full & C4 & 4 & 0 & 4 & 0 & 4,5 (4–5) & — & 3,0 (3–3) \\
+rq4-full & C6 & 4 & 0 & 4 & 0 & 5,0 (5–5) & — & 3,0 (3–3) \\
+rq4-trace-keep10 & C2 & 4 & 0 & 4 & 0 & 5,0 (5–5) & — & 3,0 (3–3) \\
+rq4-trace-keep10 & C3 & 4 & 0 & 0 & 4 & — & 2,0 (2–2) & — \\
+rq4-trace-keep10 & C4 & 3 & 1 & 3 & 0 & 2,0 (2–2) & — & 2,0 (2–2) \\
+rq4-trace-keep10 & C6 & 4 & 0 & 4 & 0 & 5,0 (5–5) & — & 3,0 (3–3) \\
+rq4-drop-t & C2 & 4 & 0 & 4 & 0 & 2,0 (2–2) & — & 2,0 (2–2) \\
+rq4-drop-t & C3 & 4 & 0 & 0 & 4 & — & 2,0 (2–2) & — \\
+rq4-drop-t & C4 & 3 & 1 & 3 & 0 & 2,0 (2–2) & — & 2,0 (2–2) \\
+rq4-drop-t & C6 & 4 & 0 & 3 & 1 & 2,0 (2–2) & 2,0 (2–2) & 2,0 (2–2) \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Không báo \texttt{t\_\allowbreak{}base\_\allowbreak{}seconds\_\allowbreak{}*}: thời gian trong artifact đo lúc máy bận (README final-test-v1); thời gian E4 lấy từ benchmark task-05 tuần 20.
+  \item Chỉ mô tả, không kiểm định (bản đăng ký mục 2.4).
+  \item Không có chi phí: fault run không bị loại nhưng thiếu output, không có incident matched hoặc diagnostic\_\allowbreak{}only (\texttt{summarize\_\allowbreak{}cost} của harness RCA).
+  \item Nguồn: rca/\textless{}điều kiện\textgreater{}/\allowbreak{}base-manual-auto.json: \texttt{summary.\allowbreak{}diagnosis\_\allowbreak{}cost.\allowbreak{}\textless{}case\textgreater{}} (\texttt{runs}, \texttt{runs\_\allowbreak{}without\_\allowbreak{}cost}, \texttt{correct\_\allowbreak{}runs}, \texttt{incorrect\_\allowbreak{}runs}, \texttt{artifacts\_\allowbreak{}to\_\allowbreak{}conclusion\_\allowbreak{}correct}, \texttt{artifacts\_\allowbreak{}to\_\allowbreak{}conclusion\_\allowbreak{}incorrect}, \texttt{correct\_\allowbreak{}at\_\allowbreak{}artifact})
+\end{PackTableNotes}
+\end{PackTable}

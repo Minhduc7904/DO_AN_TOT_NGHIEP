@@ -1,0 +1,33 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c3-tables.md (sha256 8022f144373401c25b22694254170181d9734871bf070e00474a6236d034ba5f), bảng `c3-table:engine-variants`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {Engine theo đích: P và V của \texttt{ai}, điểm \texttt{ai} so với \texttt{ai-\allowbreak{}worker}, hạng \texttt{ai}},
+  label = {tab:c3-engine-variants},
+]{
+  colspec = {X[0.71,l] X[1.07,l] X[1.07,l] X[1.07,l] X[1.07,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Đích & \texttt{test-\allowbreak{}c3-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r2} & \texttt{test-\allowbreak{}c3-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r3} & \texttt{test-\allowbreak{}c3-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r4} & \texttt{test-\allowbreak{}c3-\allowbreak{}healthy-\allowbreak{}spike-\allowbreak{}r5} \\
+\texttt{rq4-\allowbreak{}full} & P 0,80 (mũi tên async); V 0,40; 0,600 so với 0,454; hạng 1 & P 0,80 (mũi tên async); V 0,47; 0,607 so với 0,500; hạng 1 & P 0,80 (mũi tên async); V 0,53; 0,614 so với 0,500; hạng 1 & P 0,80 (mũi tên async); V 0,47; 0,607 so với 0,500; hạng 1 \\
+\texttt{e5-\allowbreak{}no-\allowbreak{}graph} & P 0,00 (ablation: graph tắt); V 0,40; 0,440 so với 0,454; hạng 2 & P 0,00 (ablation: graph tắt); V 0,47; 0,447 so với 0,500; hạng 2 & P 0,00 (ablation: graph tắt); V 0,53; 0,454 so với 0,500; hạng 2 & P 0,00 (ablation: graph tắt); V 0,47; 0,447 so với 0,500; hạng 2 \\
+\texttt{e5-\allowbreak{}evidence-\allowbreak{}m} & P 0,00 (ablation modality: không có trace để dựng graph); V 0,33; 0,434 so với 0,454; hạng 2 & P 0,00 (ablation modality: không có trace để dựng graph); V 0,33; 0,434 so với 0,500; hạng 2 & P 0,00 (ablation modality: không có trace để dựng graph); V 0,33; 0,434 so với 0,500; hạng 2 & P 0,00 (ablation modality: không có trace để dựng graph); V 0,33; 0,434 so với 0,500; hạng 2 \\
+\texttt{e5-\allowbreak{}evidence-\allowbreak{}mt} & P 0,80 (mũi tên async); V 0,40; 0,600 so với 0,454; hạng 1 & P 0,80 (mũi tên async); V 0,47; 0,607 so với 0,500; hạng 1 & P 0,80 (mũi tên async); V 0,53; 0,614 so với 0,500; hạng 1 & P 0,80 (mũi tên async); V 0,47; 0,607 so với 0,500; hạng 1 \\
+\texttt{rq4-\allowbreak{}trace-\allowbreak{}keep50} & P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,454; hạng 1 & P 0,80 (mũi tên async); V 0,33; 0,594 so với 0,500; hạng 1 & P 0,80 (mũi tên async); V 0,40; 0,600 so với 0,500; hạng 1 & P 0,80 (mũi tên async); V 0,40; 0,600 so với 0,500; hạng 1 \\
+\texttt{rq4-\allowbreak{}trace-\allowbreak{}keep10} & P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,454; hạng 1 & P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 & P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 & P 0,30 (mũi tên shared-resource); V 0,33; 0,494 so với 0,500; hạng 2 \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}t} & P không (không có graph); V 0,33; 0,434 so với 0,454; hạng 2 & P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 & P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 & P không (không có graph); V 0,33; 0,434 so với 0,500; hạng 2 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Ở từng run, giữa các đích: A(\texttt{ai}) luôn dưới 0,01; T, E của \texttt{ai} và A, T, E của \texttt{ai-\allowbreak{}worker} không đổi; P(\texttt{ai-\allowbreak{}worker}) bằng 0 hoặc không tính được (script kiểm; giá trị ở bảng trước). Chỉ ghi phần đổi. P = 0 hoặc không tính được thì góp 0.
+  \item \texttt{e5-\allowbreak{}evidence-\allowbreak{}mt}: bỏ log khỏi evidence, giữ metric và trace.
+  \item Ở \texttt{rq4-\allowbreak{}trace-\allowbreak{}keep10} và \texttt{rq4-\allowbreak{}drop-\allowbreak{}t}, \texttt{test-\allowbreak{}c3-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r4} có incident matched khác \texttt{rq4-\allowbreak{}full} (incident của artifact suy giảm).
+  \item Nguồn: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}\textless{}đích\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}rca-\allowbreak{}engine/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

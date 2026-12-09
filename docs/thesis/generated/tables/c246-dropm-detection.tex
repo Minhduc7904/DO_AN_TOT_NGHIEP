@@ -1,0 +1,38 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c246-tables.md (sha256 65f56ad3d6b7996afb42c14836bac2702e6653595e0fd64d316ba94758f9acfb), bảng `c246-table:dropm-detection`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {Cửa sổ \texttt{fused} trong khoảng fault: \texttt{rq4-\allowbreak{}full} so với \texttt{rq4-\allowbreak{}drop-\allowbreak{}m}},
+  label = {tab:c246-dropm-detection},
+]{
+  colspec = {X[0.34,l] X[1.54,l] X[1.11,l] Q[l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Run & \texttt{rq4-\allowbreak{}full}: cửa sổ vượt, im lặng; điểm lớn nhất; khóa chính thường gặp & \texttt{rq4-\allowbreak{}drop-\allowbreak{}m}: như cột trước & {Incident\\{}matched ở\\{}\texttt{rq4-\allowbreak{}drop-\allowbreak{}m}} \\
+test-c2-normal-mixed-r2 & 86 vượt, 0 im lặng; max 77,40; \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}course} 40, \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}course} 40 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c2-normal-mixed-r3 & 87 vượt, 0 im lặng; max 76,91; \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}course} 40, \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}course} 40 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c2-normal-mixed-r4 & 88 vượt, 0 im lặng; max 77,66; \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}course} 40, \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}course} 40 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c2-healthy-spike-r5 & 82 vượt, 0 im lặng; max 927,25; \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}course\textbar{}\allowbreak{}course-\allowbreak{}postgres} 38, \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}gateway} 32 & 81 vượt, 0 im lặng; max 907,42; \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}course} 40, \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}gateway} 40 & có \\
+test-c3-normal-mixed-r2 & 17 vượt, 0 im lặng; max 499,76; \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} 17 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c3-normal-mixed-r3 & 24 vượt, 0 im lặng; max 499,76; \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} 24 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c3-normal-mixed-r4 & 17 vượt, 0 im lặng; max 499,76; \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} 16, \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}postgres} 1 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c3-healthy-spike-r5 & 14 vượt, 0 im lặng; max 499,76; \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} 14 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c4-normal-mixed-r2 & 101 vượt, 0 im lặng; max 101,39; \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}media} 35, \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}media} 34 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c4-normal-mixed-r3 & 66 vượt, 0 im lặng; max 75,10; \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}media} 21, \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}media} 21 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c4-normal-mixed-r4 & 69 vượt, 0 im lặng; max 112,64; \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}media} 24, \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}media} 23 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c4-healthy-spike-r5 & 97 vượt, 0 im lặng; max 108,89; \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}media} 32, \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}media} 30 & 0 vượt, 0 im lặng; max 0,00; không & không \\
+test-c6-normal-mixed-r2 & 42 vượt, 19 im lặng; max 426,69; \texttt{telemetry\_\allowbreak{}silent@\allowbreak{}identity} 19, \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}gateway} 11 & 23 vượt, 0 im lặng; max 155,67; \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}gateway} 20, \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}identity} 2 & có \\
+test-c6-normal-mixed-r3 & 40 vượt, 19 im lặng; max 422,59; \texttt{telemetry\_\allowbreak{}silent@\allowbreak{}identity} 19, \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}gateway} 12 & 22 vượt, 0 im lặng; max 151,00; \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}gateway} 20, \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}identity} 2 & có \\
+test-c6-normal-mixed-r4 & 40 vượt, 18 im lặng; max 427,32; \texttt{telemetry\_\allowbreak{}silent@\allowbreak{}identity} 18, \texttt{service.\allowbreak{}latency\_\allowbreak{}p95@\allowbreak{}gateway} 11 & 22 vượt, 0 im lặng; max 159,33; \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}gateway} 20, \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}identity} 2 & có \\
+test-c6-healthy-spike-r5 & 43 vượt, 19 im lặng; max 644,15; \texttt{telemetry\_\allowbreak{}silent@\allowbreak{}identity} 19, \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}gateway} 14 & 24 vượt, 0 im lặng; max 513,00; \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}gateway} 20, \texttt{service.\allowbreak{}log\_\allowbreak{}error\_\allowbreak{}rate@\allowbreak{}course} 2 & có \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Cửa sổ có \texttt{window\_\allowbreak{}start} trong \texttt{[fault\_\allowbreak{}start,\allowbreak{} fault\_\allowbreak{}end]}, mọi service, bỏ warmup.
+  \item Nguồn: \texttt{fault\_\allowbreak{}windows} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}degradation-\allowbreak{}detector.\allowbreak{}json}; incident matched: \texttt{rca/\allowbreak{}rq4-\allowbreak{}drop-\allowbreak{}m/\allowbreak{}detection.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

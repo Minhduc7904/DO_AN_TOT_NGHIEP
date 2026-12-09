@@ -1,0 +1,100 @@
+% =====================================================================================
+% Phần phụ thuộc mẫu của trường (task-01 tuần 23). Bản hiện tại là MẪU TRUNG TÍNH:
+% chưa có mẫu của trường (quyết định của Bách ngày 09/12/2026: viết thân chương trước,
+% ghép mẫu sau). Khi có mẫu, chỉ thay file này; giữ đủ các lệnh ở mục "Giao diện" cuối
+% file, vì main.tex và catalog.tex gọi chúng. Các file chương không phụ thuộc file này.
+%
+% Biên dịch bằng XeLaTeX + biber (xem README). Lý do chọn:
+% - XeLaTeX đọc thẳng UTF-8 và phông OpenType: tiếng Việt, ký tự như "ı" trong references.bib
+%   in đúng mà không cần bảng mã T5;
+% - biblatex + biber đọc UTF-8 và hiểu các trường url, doi, eprint, version, eid mà BibTeX cổ
+%   điển bỏ qua; style mặc định của biblatex không đổi chữ hoa trong tiêu đề.
+% Nếu mẫu của trường dùng pdfLaTeX và BibTeX: tiêu đề trong references.bib đã bọc {} cho từ
+% viết tắt (generate_bib.py), nên style hạ chữ thường cũng không làm hỏng chúng.
+% =====================================================================================
+\documentclass[a4paper,oneside]{report}
+
+% ---- Cỡ chữ, lề, giãn dòng (giá trị trung tính, thường gặp ở đồ án; mẫu sẽ quyết)
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[left=3.5cm,right=2cm,top=3cm,bottom=3cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.3}
+
+% ---- Phông và ngôn ngữ. TeX Gyre có trong TeX Live và đủ dấu tiếng Việt, nên chép thư mục
+% sang máy khác hay Overleaf vẫn ra cùng chữ.
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{TeX Gyre Cursor}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Termes Math}
+\usepackage[vietnamese]{babel}
+
+% ---- Trích dẫn
+% Tài liệu tham khảo phần lớn tiếng Anh, nên chuỗi của danh mục (and, in, pp.) để tiếng Anh;
+% biblatex chưa có bản tiếng Việt.
+\usepackage[autostyle=false,style=english]{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=99,language=english,autolang=none]{biblatex}
+\addbibresource{references.bib}
+% babel đặt ngôn ngữ chính là tiếng Việt; biblatex chưa có tệp chuỗi tiếng Việt nên dùng tiếng Anh.
+\DeclareLanguageMapping{vietnamese}{english}
+% Trường `note` của references.bib ghi nguồn đã kiểm (dành cho nhóm), không in ra danh mục.
+\DeclareSourcemap{\maps[datatype=bibtex]{\map{\step[fieldset=note,null]}}}
+% Danh mục có URL, DOI dài: cho ngắt dòng trong URL và giãn khoảng trắng thay vì tràn lề.
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+\AtBeginBibliography{\setlength{\emergencystretch}{3em}}
+
+% ---- Thông tin bìa: theo mô tả đề tài đã đăng ký
+% (docs/processed/description/Mo_ta_de_tai_DATN_260811_125322_day_du.md); bố cục bìa theo mẫu.
+\newcommand{\ThesisTitle}{Xây dựng hệ thống phát hiện bất thường và hỗ trợ phân tích nguyên nhân sự cố trong kiến trúc microservice dựa trên dữ liệu observability và học máy}
+\newcommand{\ThesisAuthor}{Mai Khoa Bách, Nguyễn Minh Đức}
+\newcommand{\ThesisSupervisor}{ThS. Lê Văn Minh}
+\newcommand{\ThesisPlaceDate}{(nơi, tháng năm)}
+
+% =====================================================================================
+% Giao diện: main.tex và catalog.tex chỉ dùng các lệnh dưới đây từ file này.
+% =====================================================================================
+
+% Bìa, lời cam đoan, lời cảm ơn, tóm tắt, mục lục, danh mục bảng, hình.
+\newcommand{\ThesisFrontMatter}{%
+  \begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\Large\bfseries \ThesisTitle\par}
+    \vspace{2cm}
+    {\large \ThesisAuthor\par}
+    \vspace{1cm}
+    {\large Giảng viên hướng dẫn: \ThesisSupervisor\par}
+    \vfill
+    {\ThesisPlaceDate\par}
+  \end{titlepage}
+  \pagenumbering{roman}
+  \chapter*{Tóm tắt}
+  \addcontentsline{toc}{chapter}{Tóm tắt}
+  \input{frontmatter/abstract}
+  \tableofcontents
+  \listoftables
+  \listoffigures
+  \cleardoublepage
+  \pagenumbering{arabic}
+}
+
+% Chương không đánh số (Mở đầu).
+\newcommand{\ThesisUnnumberedChapter}[1]{%
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}%
+  \markboth{#1}{#1}%
+}
+
+% Danh mục tài liệu tham khảo.
+\newcommand{\ThesisBibliography}{%
+  \printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]%
+}
+
+% Bắt đầu phần phụ lục.
+\newcommand{\ThesisAppendices}{\appendix}
+
+% Gói nạp sau cùng, ở cuối common.tex. Mẫu tự nạp hyperref thì để lệnh này rỗng.
+\newcommand{\ThesisLatePackages}{\usepackage[hidelinks]{hyperref}}

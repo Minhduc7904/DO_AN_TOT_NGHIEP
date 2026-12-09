@@ -1,0 +1,45 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/realism-per-run.md (sha256 09b33e5f371b15f9048bf1ceec58ab27443848fbc292b3ae192897b271df167a), bảng `table:realism-per-run`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {Độ thực traffic học viên của 22 run test: v1 (ngưỡng ADR-007) và v2 (thứ hạng so với nhóm ngày tham chiếu)},
+  label = {tab:realism-per-run},
+]{
+  colspec = {X[0.67,l] X[0.48,l] Q[r] Q[r] X[1.85,l] Q[l] Q[r] Q[r] Q[l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & Profile & Phiên & {v1:\\{}phép\\{}đo\\{}đạt} & v1: phép đo trượt & {v1\\{}đạt} & {v2:\\{}điểm} & {v2:\\{}tau} & {v2\\{}đạt} \\
+test-c2-healthy-spike-r5 & healthy-spike & 3746 & 2/7 & actions\_\allowbreak{}per\_\allowbreak{}session\_\allowbreak{}ks\_\allowbreak{}d, actions\_\allowbreak{}per\_\allowbreak{}session\_\allowbreak{}median\_\allowbreak{}rel, duration\_\allowbreak{}ks\_\allowbreak{}d, duration\_\allowbreak{}median\_\allowbreak{}rel, think\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 1,000 & 0,987 & \ding{55} \\
+test-c3-healthy-spike-r5 & healthy-spike & 3746 & 5/7 & duration\_\allowbreak{}median\_\allowbreak{}rel, think\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,707 & 0,987 & \ensuremath{\checkmark} \\
+test-c4-healthy-spike-r5 & healthy-spike & 3746 & 5/7 & duration\_\allowbreak{}median\_\allowbreak{}rel, think\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,707 & 0,987 & \ensuremath{\checkmark} \\
+test-c6-healthy-spike-r5 & healthy-spike & 2878 & 5/7 & duration\_\allowbreak{}median\_\allowbreak{}rel, think\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,711 & 0,989 & \ensuremath{\checkmark} \\
+test-healthy-healthy-spike-1 & healthy-spike & 3747 & 5/7 & duration\_\allowbreak{}median\_\allowbreak{}rel, think\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,710 & 0,987 & \ensuremath{\checkmark} \\
+test-healthy-healthy-spike-2 & healthy-spike & 3746 & 5/7 & duration\_\allowbreak{}median\_\allowbreak{}rel, think\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,707 & 0,987 & \ensuremath{\checkmark} \\
+test-healthy-healthy-spike-3 & healthy-spike & 3746 & 5/7 & duration\_\allowbreak{}median\_\allowbreak{}rel, think\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,707 & 0,987 & \ensuremath{\checkmark} \\
+test-c2-normal-mixed-r2 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-c2-normal-mixed-r3 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-c2-normal-mixed-r4 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-c3-normal-mixed-r2 & normal-mixed & 1150 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,646 & 0,987 & \ensuremath{\checkmark} \\
+test-c3-normal-mixed-r3 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-c3-normal-mixed-r4 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-c4-normal-mixed-r2 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-c4-normal-mixed-r3 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-c4-normal-mixed-r4 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-c6-normal-mixed-r2 & normal-mixed & 841 & 4/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, actions\_\allowbreak{}per\_\allowbreak{}session\_\allowbreak{}ks\_\allowbreak{}d, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,647 & 0,988 & \ensuremath{\checkmark} \\
+test-c6-normal-mixed-r3 & normal-mixed & 841 & 4/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, actions\_\allowbreak{}per\_\allowbreak{}session\_\allowbreak{}ks\_\allowbreak{}d, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,647 & 0,988 & \ensuremath{\checkmark} \\
+test-c6-normal-mixed-r4 & normal-mixed & 841 & 4/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, actions\_\allowbreak{}per\_\allowbreak{}session\_\allowbreak{}ks\_\allowbreak{}d, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,657 & 0,988 & \ensuremath{\checkmark} \\
+test-healthy-normal-mixed-1 & normal-mixed & 1149 & 5/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,649 & 0,988 & \ensuremath{\checkmark} \\
+test-healthy-normal-mixed-2 & normal-mixed & 1279 & 4/7 & action\_\allowbreak{}mix\_\allowbreak{}jsd, duration\_\allowbreak{}ks\_\allowbreak{}d, duration\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,871 & 0,988 & \ensuremath{\checkmark} \\
+test-healthy-normal-mixed-3 & normal-mixed & 1258 & 5/7 & duration\_\allowbreak{}median\_\allowbreak{}rel, think\_\allowbreak{}median\_\allowbreak{}rel & \ding{55} & 0,948 & 0,988 & \ensuremath{\checkmark} \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Chỉ cho traffic học viên; giảng viên, admin, job lịch là mức 2 giả định (bản đăng ký mục 4).
+  \item Phép đo trượt ghi tên; \texttt{n/\allowbreak{}a} là không tính được số đo (không tính là đạt).
+  \item Nguồn: sanity/\allowbreak{}realism/\textless{}run\textgreater{}.json: \texttt{sources.\allowbreak{}\textless{}id\textgreater{}.\allowbreak{}checks}, \texttt{.\allowbreak{}passed}, \texttt{.\allowbreak{}sessions}, \texttt{.\allowbreak{}v2.\allowbreak{}score}, \texttt{.\allowbreak{}v2.\allowbreak{}tau}, \texttt{.\allowbreak{}v2.\allowbreak{}passed}
+\end{PackTableNotes}
+\end{PackTable}

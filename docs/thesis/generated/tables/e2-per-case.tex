@@ -1,0 +1,32 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e2-per-case.md (sha256 77763fc79c7ae0deb10b2652d07c6220796a7afffa7f71d2c72e5e706d16a10c), bảng `table:e2-per-case`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {E2 theo case: Top-1 đúng / n và MRR end-to-end (rq4-full)},
+  label = {tab:e2-per-case},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & {C2: Top-1\\{}/ MRR} & {C3: Top-1\\{}/ MRR} & {C4: Top-1\\{}/ MRR} & {C6: Top-1\\{}/ MRR} \\
+RCA engine & 4/4; 1,000 & 4/4; 1,000 & 4/4; 1,000 & 4/4; 1,000 \\
+Ngưỡng tĩnh & 4/4; 1,000 & 0/4; 0,100 & 4/4; 1,000 & 4/4; 1,000 \\
+Max anomaly & 4/4; 1,000 & 0/4; 0,375 & 4/4; 1,000 & 4/4; 1,000 \\
+SimpleRCA & 4/4; 1,000 & 1/4; 0,355 & 2/4; 0,586 & 0/4; 0,292 \\
+BARO & 4/4; 1,000 & 2/4; 0,633 & 1/4; 0,528 & 0/4; 0,123 \\
+base-manual-auto & 4/4; 1,000 & 4/4; 1,000 & 4/4; 1,000 & 4/4; 1,000 \\
+Earliest anomaly & 4/4; 1,000 & 0/4; 0,100 & 4/4; 1,000 & 4/4; 1,000 \\
+Graph-aware simple & 4/4; 1,000 & 0/4; 0,333 & 4/4; 1,000 & 4/4; 1,000 \\
+Random (mốc) & 0/4; 0,252 & 0/4; 0,123 & 0/4; 0,306 & 0/4; 0,230 \\
+Xếp hạng hằng (mốc) & 0/4; 0,500 & 0/4; 0,111 & 0/4; 0,333 & 4/4; 1,000 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Không có CI theo case trong artifact.
+  \item Nguồn: rca/\allowbreak{}rq4-full/\textless{}phương pháp\textgreater{}.json: \texttt{summary.\allowbreak{}per\_\allowbreak{}case.\allowbreak{}\textless{}case\textgreater{}.\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end}; mốc: \texttt{references.\allowbreak{}\textless{}mốc\textgreater{}.\allowbreak{}per\_\allowbreak{}case.\allowbreak{}\textless{}case\textgreater{}.\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end} của \texttt{rca-\allowbreak{}engine.\allowbreak{}json}
+\end{PackTableNotes}
+\end{PackTable}

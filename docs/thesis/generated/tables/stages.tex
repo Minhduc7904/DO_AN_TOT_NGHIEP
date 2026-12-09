@@ -1,0 +1,28 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/runtime/summary/tables/stages.md (sha256 5a418a5b338dc314a085c517bab2210e7d268cb5ae669596de7b1db23d3cb820).
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {Thời gian theo bước chung (giây; 66 lần đo = 22 run \ensuremath{\times} 3 lần lặp)},
+  label = {tab:stages},
+]{
+  colspec = {X[1.00,l] Q[l] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Bước & includes\_\allowbreak{}io & count & mean & median & min & max \\
+Toàn lệnh \texttt{analyze} (wall-clock, GNU time) & có & 66 & 56,872 & 55,660 & 51,630 & 69,530 \\
+\texttt{quality} (báo riêng) & có & 66 & 21,486 & 21,183 & 20,116 & 24,089 \\
+\texttt{feature\_\allowbreak{}extraction\_\allowbreak{}time} (\texttt{features}) & có & 66 & 15,420 & 15,072 & 14,235 & 18,014 \\
+\texttt{detector\_\allowbreak{}inference\_\allowbreak{}time} (\texttt{apply\_\allowbreak{}baseline} + 2 \ensuremath{\times} \texttt{detect}) & có & 66 & 0,707 & 0,700 & 0,659 & 0,843 \\
+\texttt{incident\_\allowbreak{}correlation\_\allowbreak{}time} (\texttt{incidents}) & có & 66 & 0,063 & 0,057 & 0,053 & 0,091 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Mỗi bước là \texttt{perf\_\allowbreak{}counter} quanh một lệnh \texttt{aiops-\allowbreak{}training} mà \texttt{analyze} gọi trong cùng tiến trình (\texttt{steps[].\allowbreak{}seconds} của \texttt{pipeline-\allowbreak{}manifest.\allowbreak{}json}): gồm đọc/\allowbreak{}ghi file và import lần đầu của lệnh, không gồm khởi động trình thông dịch.
+  \item Toàn lệnh gồm thêm khởi động \texttt{uv} và Python, chép đầu vào, các bước RCA (bảng sau) và ghi manifest, tóm tắt.
+  \item Nguồn: \texttt{raw/\allowbreak{}rep\textless{}k\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}pipeline-\allowbreak{}manifest.\allowbreak{}json}, \texttt{time-\allowbreak{}v.\allowbreak{}txt}; giá trị thô ở \texttt{summary/\allowbreak{}raw-\allowbreak{}values.\allowbreak{}csv}.
+\end{PackTableNotes}
+\end{PackTable}

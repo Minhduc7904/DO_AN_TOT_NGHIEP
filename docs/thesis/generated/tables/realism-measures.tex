@@ -1,0 +1,44 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/realism-measures.md (sha256 5f31945850df08dc649213689ef4a67eb474e6123b8932f34cbf0d0c3d66b029), bảng `table:realism-measures`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {Độ thực v1: số đo từng run so với hold-out, cạnh ngưỡng ADR-007},
+  label = {tab:realism-measures},
+]{
+  colspec = {X[1.33,l] X[0.95,l] X[0.95,r] X[0.95,r] X[0.95,r] X[0.95,r] X[0.95,r] Q[r] X[0.95,r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & Profile & action\_\allowbreak{}mix\_\allowbreak{}jsd (\textbar{}x\textbar{} \textless{} 0,05) & actions\_\allowbreak{}per\_\allowbreak{}session\_\allowbreak{}ks\_\allowbreak{}d (\textbar{}x\textbar{} \textless{} 0,10) & actions\_\allowbreak{}per\_\allowbreak{}session\_\allowbreak{}median\_\allowbreak{}rel (\textbar{}x\textbar{} \textless{} 0,10) & duration\_\allowbreak{}ks\_\allowbreak{}d (\textbar{}x\textbar{} \textless{} 0,10) & duration\_\allowbreak{}median\_\allowbreak{}rel (\textbar{}x\textbar{} \textless{} 0,10) & {think\_\allowbreak{}ks\_\allowbreak{}d\\{}(\textbar{}x\textbar{} \textless{}\\{}0,10)} & think\_\allowbreak{}median\_\allowbreak{}rel (\textbar{}x\textbar{} \textless{} 0,10) \\
+test-c2-healthy-spike-r5 & healthy-spike & 0,022 & 0,346 & \ensuremath{-}0,667 & 0,351 & \ensuremath{-}1,000 & 0,086 & 0,143 \\
+test-c3-healthy-spike-r5 & healthy-spike & 0,006 & 0,055 & 0,000 & 0,039 & \ensuremath{-}0,215 & 0,086 & 0,143 \\
+test-c4-healthy-spike-r5 & healthy-spike & 0,006 & 0,055 & 0,000 & 0,039 & \ensuremath{-}0,215 & 0,087 & 0,143 \\
+test-c6-healthy-spike-r5 & healthy-spike & 0,009 & 0,060 & 0,000 & 0,047 & \ensuremath{-}0,200 & 0,088 & 0,143 \\
+test-healthy-healthy-spike-1 & healthy-spike & 0,006 & 0,056 & 0,000 & 0,040 & \ensuremath{-}0,215 & 0,089 & 0,143 \\
+test-healthy-healthy-spike-2 & healthy-spike & 0,006 & 0,055 & 0,000 & 0,039 & \ensuremath{-}0,215 & 0,086 & 0,143 \\
+test-healthy-healthy-spike-3 & healthy-spike & 0,006 & 0,055 & 0,000 & 0,039 & \ensuremath{-}0,215 & 0,088 & 0,143 \\
+test-c2-normal-mixed-r2 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,082 & 0,000 \\
+test-c2-normal-mixed-r3 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,084 & 0,000 \\
+test-c2-normal-mixed-r4 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,080 & 0,000 \\
+test-c3-normal-mixed-r2 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,079 & 0,000 \\
+test-c3-normal-mixed-r3 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,079 & 0,000 \\
+test-c3-normal-mixed-r4 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,081 & 0,000 \\
+test-c4-normal-mixed-r2 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,081 & 0,000 \\
+test-c4-normal-mixed-r3 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,084 & 0,000 \\
+test-c4-normal-mixed-r4 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,084 & 0,000 \\
+test-c6-normal-mixed-r2 & normal-mixed & 0,087 & 0,108 & 0,000 & 0,099871 & \ensuremath{-}0,338 & 0,078 & 0,000 \\
+test-c6-normal-mixed-r3 & normal-mixed & 0,087 & 0,108 & 0,000 & 0,099871 & \ensuremath{-}0,338 & 0,080 & 0,000 \\
+test-c6-normal-mixed-r4 & normal-mixed & 0,087 & 0,107 & 0,000 & 0,099 & \ensuremath{-}0,338 & 0,082 & 0,000 \\
+test-healthy-normal-mixed-1 & normal-mixed & 0,087 & 0,081 & 0,000 & 0,084 & \ensuremath{-}0,338 & 0,080 & 0,000 \\
+test-healthy-normal-mixed-2 & normal-mixed & 0,089 & 0,099 & 0,000 & 0,124 & \ensuremath{-}0,523 & 0,060 & 0,000 \\
+test-healthy-normal-mixed-3 & normal-mixed & 0,002 & 0,068 & 0,000 & 0,053 & 0,208 & 0,081 & 0,143 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Đạt khi trị tuyệt đối của số đo nhỏ hơn ngưỡng (\texttt{verdict} của realism.mjs).
+  \item Nguồn: sanity/\allowbreak{}realism/\textless{}run\textgreater{}.json: \texttt{sources.\allowbreak{}\textless{}id\textgreater{}.\allowbreak{}rows.\allowbreak{}\textless{}phép đo\textgreater{}}; ngưỡng: \texttt{thresholds} (sanity/\allowbreak{}realism/\allowbreak{}test-c2-healthy-spike-s3004-20261202t114234z.json\#/\allowbreak{}thresholds)
+\end{PackTableNotes}
+\end{PackTable}

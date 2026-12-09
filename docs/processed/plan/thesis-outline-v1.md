@@ -181,8 +181,10 @@ Mỗi RQ ba tầng như overview tuần 22 (tầng cơ chế đọc kèm L29: m�
 
 ### 4.2. Cách đưa vào LaTeX
 
-- **Hình SVG:** đổi sang PDF (ví dụ `rsvg-convert -f pdf` hoặc Inkscape). Máy chưa có công cụ này (overview tuần 22, mục rủi ro); chọn công cụ khi có mẫu. Đổi định dạng không vẽ lại, không đổi số. Ghi sha256 của SVG nguồn bên cạnh file PDF để kiểm.
-- **Bảng Markdown:** chuyển sang LaTeX bằng script viết khi có mẫu (task-06 không làm phần này), đọc file trong gói, không gõ tay. Bảng có chú thích "Nguồn: …" giữ chú thích thành caption hoặc ghi chú bảng. Bảng rộng (ví dụ `e2-methods` 11 cột) cần xoay trang hoặc tách cột; quyết khi có mẫu.
+Đã làm ở task-01 tuần 23 (cách dùng và luật ở [README `docs/thesis/`](../../thesis/README.md), mục Bảng và hình sinh từ gói):
+
+- **Hình SVG:** `thesis_sources.py figures` đổi 9 hình sang PDF (báo cáo) và PNG (slide) bằng `rsvg-convert`, ở `docs/thesis/generated/figures/`. Không vẽ lại, không đổi số. `figures.json` ghi sha256 của SVG nguồn và của file ra; `check` so với gói và với file đã commit.
+- **Bảng Markdown:** `thesis_sources.py build` đổi mọi bảng của mục 4.1 sang `docs/thesis/generated/tables/<tên>.tex` (61 bảng từ 41 file; `T-c3`, `T-c246` tách theo bảng con), đọc file trong gói, không gõ tay. Chú thích "Nguồn: …" và các ghi chú khác thành danh sách dưới bảng; tiêu đề thành caption, nhãn `tab:<tên>`. Bảng rộng (ví dụ `e2-methods`) in ngang trang hoặc chữ nhỏ hơn, bộ sinh tự chọn theo ước tính bề rộng. `check` so bảng đã commit với bảng sinh lại.
 
 ### 4.3. Thiếu trong gói
 

@@ -1,0 +1,38 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e4-per-run.md (sha256 006fb832531d8c0665efc82584c16ee80087f504c79eb7567cfe3c2a3fc1d010), bảng `table:e4-per-run`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {E4 theo run (rq4-full): artifact base-manual-auto mở và evidence engine trả sẵn},
+  label = {tab:e4-per-run},
+]{
+  colspec = {X[1.09,l] Q[r] X[0.91,r] Q[r] Q[r] Q[l] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & N\_\allowbreak{}trace & N\_\allowbreak{}metric\_\allowbreak{}query & N\_\allowbreak{}log\_\allowbreak{}query & N\_\allowbreak{}total & {base-\\{}manual-\\{}auto\\{}đúng} & {Đúng ở\\{}artifact\\{}thứ} & {Evidence\\{}engine\\{}(hạng 1)} \\
+test-c2-normal-mixed-r2 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c2-normal-mixed-r3 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c2-normal-mixed-r4 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c2-healthy-spike-r5 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c3-normal-mixed-r2 & 1 & 2 & 0 & 3 & \ensuremath{\checkmark} & 3 & 3 \\
+test-c3-normal-mixed-r3 & 2 & 2 & 0 & 4 & \ensuremath{\checkmark} & 3 & 2 \\
+test-c3-normal-mixed-r4 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 2 \\
+test-c3-healthy-spike-r5 & 2 & 2 & 0 & 4 & \ensuremath{\checkmark} & 3 & 2 \\
+test-c4-normal-mixed-r2 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c4-normal-mixed-r3 & 2 & 2 & 0 & 4 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c4-normal-mixed-r4 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c4-healthy-spike-r5 & 2 & 2 & 0 & 4 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c6-normal-mixed-r2 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c6-normal-mixed-r3 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c6-normal-mixed-r4 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+test-c6-healthy-spike-r5 & 3 & 2 & 0 & 5 & \ensuremath{\checkmark} & 3 & 5 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Run engine không trả ranking ghi lý do thay cho số (script E4 ghi 0 evidence cho các run này; bảng \texttt{e4-\allowbreak{}engine-\allowbreak{}evidence} cũng tách riêng).
+  \item Nguồn: rca/\allowbreak{}rq4-full/\allowbreak{}base-manual-auto.json: \texttt{runs[].\allowbreak{}diagnosis\_\allowbreak{}cost}; compare/\allowbreak{}e4-engine.json: \texttt{runs[].\allowbreak{}evidence\_\allowbreak{}top1}, \texttt{.\allowbreak{}incident\_\allowbreak{}id}; rca/\allowbreak{}rq4-full/\allowbreak{}rca-engine.json: \texttt{runs[].\allowbreak{}ranking\_\allowbreak{}produced}, \texttt{.\allowbreak{}verdict}
+\end{PackTableNotes}
+\end{PackTable}

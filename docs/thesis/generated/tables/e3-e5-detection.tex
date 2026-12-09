@@ -1,0 +1,30 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e3-e5-detection.md (sha256 f186b0a6ac4f16568522fdd523d2204d9152542ee0f5856904889440c2a4ba19), bảng `table:e3-e5-detection`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {Phát hiện theo điều kiện trên tập run RCA (fused; e5-detector-robust-z: robust z)},
+  label = {tab:e3-e5-detection},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & {Fault\\{}run} & TP & FP & FN & Recall (\ensuremath{\Delta}) & Precision (\ensuremath{\Delta}) & F1 (\ensuremath{\Delta}) & {Độ trễ trung\\{}bình, giây\\{}(\ensuremath{\Delta})} & {Độ trễ trung\\{}vị, giây (\ensuremath{\Delta})} \\
+rq4-full & 16 & 16 & 2 & 0 & 1,000 (0,000) & 0,889 (0,000) & 0,941 (0,000) & 146,6 (0,0) & 81,8 (0,0) \\
+rq4-trace-keep50 & 16 & 16 & 2 & 0 & 1,000 (0,000) & 0,889 (0,000) & 0,941 (0,000) & 146,6 (0,0) & 81,8 (0,0) \\
+rq4-trace-keep10 & 16 & 15 & 5 & 1 & 0,938 (\ensuremath{-}0,062) & 0,750 (\ensuremath{-}0,139) & 0,833 (\ensuremath{-}0,108) & 148,4 (+1,8) & 81,6 (\ensuremath{-}0,3) \\
+rq4-log-no-trace-id & 16 & 16 & 2 & 0 & 1,000 (0,000) & 0,889 (0,000) & 0,941 (0,000) & 146,6 (0,0) & 81,8 (0,0) \\
+rq4-drop-m & 16 & 5 & 0 & 11 & 0,312 (\ensuremath{-}0,688) & 1,000 (+0,111) & 0,476 (\ensuremath{-}0,465) & 68,7 (\ensuremath{-}77,9) & 67,4 (\ensuremath{-}14,4) \\
+rq4-drop-t & 16 & 15 & 7 & 1 & 0,938 (\ensuremath{-}0,062) & 0,682 (\ensuremath{-}0,207) & 0,789 (\ensuremath{-}0,152) & 148,4 (+1,8) & 81,6 (\ensuremath{-}0,3) \\
+rq4-drop-l & 16 & 15 & 7 & 1 & 0,938 (\ensuremath{-}0,062) & 0,682 (\ensuremath{-}0,207) & 0,789 (\ensuremath{-}0,152) & 149,4 (+2,8) & 81,6 (\ensuremath{-}0,3) \\
+e5-detector-robust-z & 16 & 16 & 2 & 0 & 1,000 (0,000) & 0,889 (0,000) & 0,941 (0,000) & 146,6 (0,0) & 81,8 (0,0) \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Mô tả (bản đăng ký mục 2.3 dòng Kèm, mục 2.5 dòng Chỉ mô tả).
+  \item Nguồn: rca/\textless{}điều kiện\textgreater{}/\allowbreak{}detection.json: \texttt{summary.\allowbreak{}pooled}, \texttt{summary.\allowbreak{}detection\_\allowbreak{}delay}; \ensuremath{\Delta} = điều kiện \ensuremath{-} rq4-full
+\end{PackTableNotes}
+\end{PackTable}

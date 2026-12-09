@@ -1,0 +1,25 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e3-family.md (sha256 0557357a0c0a66c480a1e5c20024d3d40459e1f76a5636e8564a1fcef7600e0c), bảng `table:e3-family`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {E3 (đăng ký, giả thuyết chính): họ \texttt{e3-\allowbreak{}engine-\allowbreak{}vs-\allowbreak{}manual}, m = 2 — RCA engine so với base-manual-auto, Top-1 end-to-end},
+  label = {tab:e3-family},
+]{
+  colspec = {X[0.66,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] X[1.34,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & Cặp & {b\\{}(engine\\{}đúng,\\{}manual\\{}sai)} & {c\\{}(manual\\{}đúng,\\{}engine\\{}sai)} & {p\\{}McNemar} & p Holm & {Chênh lệch MRR\\{}(engine \ensuremath{-}\\{}manual)} & Kết luận \\
+rq4-trace-keep10 & 16 & 1 & 0 & 1,0000 & 1,0000 & {+0,094\\{}[+0,062; +0,156]} & không đủ bằng chứng để kết luận khác biệt \\
+rq4-drop-t & 16 & 1 & 0 & 1,0000 & 1,0000 & {+0,094\\{}[+0,062; +0,156]} & không đủ bằng chứng để kết luận khác biệt \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Đạt khi p Holm \textless{} 0,05 và b \textgreater{} c (bản đăng ký mục 1.3). McNemar exact hai phía.
+  \item Mức tối thiểu: 7 cặp bất đồng cùng chiều (bản đăng ký mục 2.3).
+  \item Nguồn: compare/\allowbreak{}e3-family.json: \texttt{hypotheses.\allowbreak{}\textless{}id\textgreater{}} (\texttt{primary\_\allowbreak{}only\_\allowbreak{}top1}, \texttt{other\_\allowbreak{}only\_\allowbreak{}top1}, \texttt{mcnemar\_\allowbreak{}p}, \texttt{mcnemar\_\allowbreak{}p\_\allowbreak{}holm}, \texttt{mrr\_\allowbreak{}difference})
+\end{PackTableNotes}
+\end{PackTable}

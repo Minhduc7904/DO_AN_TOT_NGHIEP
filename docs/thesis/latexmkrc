@@ -1,0 +1,9 @@
+# XeLaTeX + biber; file trung gian và PDF ở build/ (không commit).
+$pdf_mode = 5;
+$out_dir = 'build';
+$bibtex_use = 2;
+$xelatex = 'xelatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
+# \include ghi .aux cạnh từng chương trong build/; XeLaTeX không tự tạo thư mục con.
+foreach my $dir ('build', 'build/chapters', 'build/appendices', 'build/frontmatter') {
+    mkdir $dir unless -d $dir;
+}

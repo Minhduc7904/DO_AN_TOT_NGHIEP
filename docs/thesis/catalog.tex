@@ -1,0 +1,19 @@
+% Xem trước mọi bảng và hình sinh từ gói final-results-v1; không thuộc báo cáo.
+% Biên dịch: latexmk catalog.tex. Dùng để kiểm bảng, hình in đúng trên khung (phông, ký hiệu,
+% bề rộng) mỗi khi bộ sinh hoặc template.tex đổi.
+\input{template}
+\input{common}
+
+\begin{document}
+\chapter*{Danh mục bảng và hình sinh từ gói}
+Mỗi mục dưới đây là một file trong \texttt{generated/}, sinh bằng
+\texttt{thesis\_sources.py build} (bảng) và \texttt{thesis\_sources.py figures} (hình). Kiểm
+nhanh macro và trích dẫn: engine đúng Top-1 ở \ETwoEngineTopOneHits/\ETwoFaultRuns{} fault run;
+Isolation Forest~\cite{liu2008isolation}.
+
+\input{generated/pack-catalog}
+
+% Mọi mục của references.bib, để biber đọc và in toàn bộ danh mục (kiểm references.bib).
+\nocite{*}
+\ThesisBibliography
+\end{document}

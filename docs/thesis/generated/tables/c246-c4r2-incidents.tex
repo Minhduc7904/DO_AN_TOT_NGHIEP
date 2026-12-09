@@ -1,0 +1,29 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c246-tables.md (sha256 65f56ad3d6b7996afb42c14836bac2702e6653595e0fd64d316ba94758f9acfb), bảng `c246-table:c4r2-incidents`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {\texttt{test-\allowbreak{}c4-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r2}: incident \texttt{fused} theo điều kiện (giây tính từ \texttt{fault\_\allowbreak{}start})},
+  label = {tab:c246-c4r2-incidents},
+]{
+  colspec = {X[0.61,l] X[1.39,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & Incident: nhãn, \texttt{detected\_\allowbreak{}at}, khóa đầu; các đợt gộp vào incident \\
+\texttt{rq4-\allowbreak{}full} & tp: phát hiện 89, khóa đầu \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}media\textbar{}\allowbreak{}media-\allowbreak{}minio}; đợt (mở lúc): \texttt{media} 89, \texttt{gateway} 134, \texttt{media-\allowbreak{}worker} 134, \texttt{ai-\allowbreak{}worker} 329, \texttt{media-\allowbreak{}worker} 479 \\
+\texttt{rq4-\allowbreak{}trace-\allowbreak{}keep50} & tp: phát hiện 89, khóa đầu \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}media\textbar{}\allowbreak{}media-\allowbreak{}minio}; đợt (mở lúc): \texttt{media} 89, \texttt{gateway} 134, \texttt{media-\allowbreak{}worker} 134, \texttt{ai-\allowbreak{}worker} 329, \texttt{media-\allowbreak{}worker} 479 \\
+\texttt{rq4-\allowbreak{}trace-\allowbreak{}keep10} & fp\_\allowbreak{}before\_\allowbreak{}fault: phát hiện \ensuremath{-}211, khóa đầu \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}identity}; đợt (mở lúc): \texttt{gateway} \ensuremath{-}211, \texttt{media} 89, \texttt{gateway} 134, \texttt{media-\allowbreak{}worker} 134, \texttt{ai-\allowbreak{}worker} 329, \texttt{media-\allowbreak{}worker} 479 \\
+\texttt{rq4-\allowbreak{}log-\allowbreak{}no-\allowbreak{}trace-\allowbreak{}id} & tp: phát hiện 89, khóa đầu \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}media\textbar{}\allowbreak{}media-\allowbreak{}minio}; đợt (mở lúc): \texttt{media} 89, \texttt{gateway} 134, \texttt{media-\allowbreak{}worker} 134, \texttt{ai-\allowbreak{}worker} 329, \texttt{media-\allowbreak{}worker} 479 \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}m} & không có incident \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}t} & fp\_\allowbreak{}before\_\allowbreak{}fault: phát hiện \ensuremath{-}226, khóa đầu \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}identity}; đợt (mở lúc): \texttt{gateway} \ensuremath{-}226, \texttt{media} 89, \texttt{gateway} 134, \texttt{media-\allowbreak{}worker} 134, \texttt{ai-\allowbreak{}worker} 329, \texttt{media-\allowbreak{}worker} 479 \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}l} & fp\_\allowbreak{}before\_\allowbreak{}fault: phát hiện \ensuremath{-}226, khóa đầu \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}gateway\textbar{}\allowbreak{}gateway-\allowbreak{}identity}; đợt (mở lúc): \texttt{gateway} \ensuremath{-}226, \texttt{media} 89, \texttt{gateway} 134, \texttt{media-\allowbreak{}worker} 134, \texttt{ai-\allowbreak{}worker} 329, \texttt{media-\allowbreak{}worker} 479 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Nhãn của \texttt{rca/\allowbreak{}\textless{}điều kiện\textgreater{}/\allowbreak{}detection.\allowbreak{}json}: \texttt{tp}; \texttt{fp\_\allowbreak{}before\_\allowbreak{}fault} là incident có \texttt{detected\_\allowbreak{}at} trước \texttt{fault\_\allowbreak{}start}.
+  \item Nguồn: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}degradation-\allowbreak{}detector.\allowbreak{}json} (\texttt{incidents}).
+\end{PackTableNotes}
+\end{PackTable}

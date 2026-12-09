@@ -1,0 +1,51 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e3-e5-per-case.md (sha256 071b2b96edc3548ba0d9f7f89bc92dd837a5086fd8466065c82b736e671faef4), bảng `table:e3-e5-per-case`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {E3, E5 theo case: \ensuremath{\Delta}Top-1 / \ensuremath{\Delta}MRR (biến thể \ensuremath{-} mốc), số cặp},
+  label = {tab:e3-e5-per-case},
+]{
+  colspec = {X[1.05,l] X[1.05,l] X[0.98,l] X[0.98,l] X[0.98,l] X[0.98,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & Điều kiện & C2 & C3 & C4 & C6 \\
+RCA engine & rq4-trace-keep50 & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+RCA engine & rq4-trace-keep10 & 0,000 / 0,000 (n 4) & \ensuremath{-}0,750 / \ensuremath{-}0,375 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & 0,000 / 0,000 (n 4) \\
+RCA engine & rq4-log-no-trace-id & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+RCA engine & rq4-drop-m & \ensuremath{-}0,750 / \ensuremath{-}0,750 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}1,000 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}1,000 (n 4) & \ensuremath{-}0,500 / \ensuremath{-}0,250 (n 4) \\
+RCA engine & rq4-drop-t & 0,000 / 0,000 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}0,500 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & 0,000 / 0,000 (n 4) \\
+RCA engine & rq4-drop-l & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & 0,000 / 0,000 (n 4) \\
+base-manual-auto & rq4-trace-keep50 & 0,000 / 0,000 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,188 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+base-manual-auto & rq4-trace-keep10 & 0,000 / 0,000 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}0,750 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & 0,000 / 0,000 (n 4) \\
+base-manual-auto & rq4-log-no-trace-id & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+base-manual-auto & rq4-drop-m & \ensuremath{-}0,750 / \ensuremath{-}0,750 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}1,000 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}1,000 (n 4) & 0,000 / 0,000 (n 4) \\
+base-manual-auto & rq4-drop-t & 0,000 / 0,000 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}0,750 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,125 (n 4) \\
+base-manual-auto & rq4-drop-l & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & 0,000 / 0,000 (n 4) \\
+SimpleRCA & rq4-trace-keep50 & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+SimpleRCA & rq4-trace-keep10 & 0,000 / 0,000 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,208 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & 0,000 / 0,000 (n 4) \\
+SimpleRCA & rq4-log-no-trace-id & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+SimpleRCA & rq4-drop-m & \ensuremath{-}0,750 / \ensuremath{-}0,750 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,355 (n 4) & \ensuremath{-}0,500 / \ensuremath{-}0,586 (n 4) & +0,500 / +0,458 (n 4) \\
+SimpleRCA & rq4-drop-t & 0,000 / 0,000 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,200 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & 0,000 / 0,000 (n 4) \\
+SimpleRCA & rq4-drop-l & 0,000 / 0,000 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,200 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,250 (n 4) & 0,000 / +0,008 (n 4) \\
+BARO & rq4-trace-keep50 & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+BARO & rq4-trace-keep10 & 0,000 / 0,000 (n 4) & 0,000 / +0,042 (n 4) & 0,000 / \ensuremath{-}0,028 (n 4) & 0,000 / 0,000 (n 4) \\
+BARO & rq4-log-no-trace-id & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+BARO & rq4-drop-m & \ensuremath{-}1,000 / \ensuremath{-}1,000 (n 4) & \ensuremath{-}0,500 / \ensuremath{-}0,633 (n 4) & \ensuremath{-}0,250 / \ensuremath{-}0,528 (n 4) & 0,000 / \ensuremath{-}0,123 (n 4) \\
+BARO & rq4-drop-t & 0,000 / 0,000 (n 4) & 0,000 / +0,042 (n 4) & 0,000 / \ensuremath{-}0,069 (n 4) & 0,000 / 0,000 (n 4) \\
+BARO & rq4-drop-l & 0,000 / 0,000 (n 4) & 0,000 / +0,042 (n 4) & 0,000 / \ensuremath{-}0,069 (n 4) & 0,000 / \ensuremath{-}0,003 (n 4) \\
+RCA engine & e5-evidence-m & 0,000 / 0,000 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}0,500 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+RCA engine & e5-evidence-mt & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+RCA engine & e5-no-graph & 0,000 / 0,000 (n 4) & \ensuremath{-}1,000 / \ensuremath{-}0,500 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+RCA engine & e5-no-temporal & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+RCA engine & e5-detector-robust-z & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) & 0,000 / 0,000 (n 4) \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Mô tả, không có CI theo case.
+  \item Nguồn: compare/\allowbreak{}e3-variants-\textless{}phương pháp\textgreater{}.json, compare/\allowbreak{}e5.json: \texttt{conditions.\allowbreak{}\textless{}điều kiện\textgreater{}.\allowbreak{}per\_\allowbreak{}case.\allowbreak{}\textless{}case\textgreater{}} (\texttt{n\_\allowbreak{}pairs}, \texttt{delta\_\allowbreak{}top1}, \texttt{delta\_\allowbreak{}mrr})
+\end{PackTableNotes}
+\end{PackTable}

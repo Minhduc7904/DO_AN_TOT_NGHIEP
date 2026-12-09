@@ -1,0 +1,32 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/rca-denominators.md (sha256 15a084932db5fccac6ae3105f48a901e4a3c31e3a2b42da5147c313e244083f4), bảng `table:rca-denominators`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {RCA: mẫu số và độ phủ (rq4-full)},
+  label = {tab:rca-denominators},
+]{
+  colspec = {X[0.51,l] Q[r] Q[r] Q[r] Q[l] Q[r] Q[r] Q[r] X[0.45,r] Q[r] Q[r] Q[l] X[2.04,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & Run & {Fault\\{}run} & {Bị\\{}loại} & {Loại\\{}theo\\{}lý do} & Eligible & Matched & {Có\\{}output} & insufficient\_\allowbreak{}evidence & {Thiếu\\{}output} & {Chỉ\\{}diagnostic} & {Diagnostic\\{}theo lý do} & Version \\
+RCA engine & 16 & 16 & 0 & không & 16 & 16 & 16 & 0 & 0 & 0 & không & rca-engine-dev.v1\#rca-engine:511102e3c526; rca-evaluation.v1; service-candidates.v1 \\
+Ngưỡng tĩnh & 16 & 16 & 0 & không & 16 & 16 & 16 & 0 & 0 & 0 & không & rca-baselines.v1\#static-threshold:8c76d8eb2699; rca-evaluation.v1; service-candidates.v1 \\
+Max anomaly & 16 & 16 & 0 & không & 16 & 16 & 16 & 0 & 0 & 0 & không & rca-baselines.v1\#max-anomaly:8c76d8eb2699; rca-evaluation.v1; service-candidates.v1 \\
+SimpleRCA & 16 & 16 & 0 & không & 16 & 16 & 16 & 0 & 0 & 0 & không & simplerca.v1\#simplerca:4415fbb61ad9; rca-evaluation.v1; service-candidates.v1 \\
+BARO & 16 & 16 & 0 & không & 16 & 16 & 16 & 0 & 0 & 0 & không & baro.v1\#baro:3b0945ed1045; rca-evaluation.v1; service-candidates.v1 \\
+base-manual-auto & 16 & 16 & 0 & không & 16 & 16 & 16 & 0 & 0 & 0 & không & base-manual-auto.v1\#base-manual-auto:1e28c5650586; rca-evaluation.v1; service-candidates.v1 \\
+Earliest anomaly & 16 & 16 & 0 & không & 16 & 16 & 16 & 0 & 0 & 0 & không & rca-baselines.v1\#earliest-anomaly:8c76d8eb2699; rca-evaluation.v1; service-candidates.v1 \\
+Graph-aware simple & 16 & 16 & 0 & không & 16 & 16 & 16 & 0 & 0 & 0 & không & rca-baselines.v1\#graph-aware-simple:fee3b836b734; rca-evaluation.v1; service-candidates.v1 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Theo lý do ghi \texttt{lý do (số run):\allowbreak{} tên run}. Version ghi config phương pháp; config đánh giá; tập ứng viên.
+  \item Nguồn: rca/\allowbreak{}rq4-full/\textless{}phương pháp\textgreater{}.json: \texttt{summary.\allowbreak{}n\_\allowbreak{}runs}, \texttt{summary.\allowbreak{}n\_\allowbreak{}fault\_\allowbreak{}runs}, \texttt{summary.\allowbreak{}excluded\_\allowbreak{}count}, \texttt{summary.\allowbreak{}excluded\_\allowbreak{}by\_\allowbreak{}reason}, \texttt{summary.\allowbreak{}coverage}, \texttt{summary.\allowbreak{}diagnostic\_\allowbreak{}only\_\allowbreak{}by\_\allowbreak{}reason}, \texttt{model.\allowbreak{}config\_\allowbreak{}ref}, \texttt{evaluation\_\allowbreak{}config\_\allowbreak{}version}, \texttt{candidate\_\allowbreak{}set\_\allowbreak{}version}
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

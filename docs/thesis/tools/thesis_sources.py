@@ -1,19 +1,32 @@
-"""Nguồn số liệu và kiểm nguồn của báo cáo đồ án (task-06 tuần 22). Chỉ dùng thư viện chuẩn.
+"""Nguồn số liệu và kiểm nguồn của báo cáo đồ án (task-06 tuần 22, mở rộng ở task-01 tuần 23).
 
-    python3 -I docs/thesis/tools/thesis_sources.py build   # sinh docs/thesis/generated/numbers.tex
-    python3 -I docs/thesis/tools/thesis_sources.py check   # thoát 1 nếu có lệch, in vị trí
+    python3 -I docs/thesis/tools/thesis_sources.py build    # sinh numbers.tex và bảng LaTeX
+    python3 -I docs/thesis/tools/thesis_sources.py figures  # đổi hình SVG sang PDF, PNG
+    python3 -I docs/thesis/tools/thesis_sources.py check    # thoát 1 nếu có lệch, in vị trí
 
-`build` đọc danh sách macro ở mục 5 của đề cương (docs/processed/plan/thesis-outline-v1.md), đi
-theo trường JSON trong file của gói `final-results-v1`, định dạng bằng `report/ftreport/fmt.py`
-của gói (cùng hàm sinh bảng) và ghi một `\\newcommand` cho mỗi số, kèm comment nguồn.
+`build` (chỉ thư viện chuẩn):
+- đọc danh sách macro ở mục 5 của đề cương (docs/processed/plan/thesis-outline-v1.md), đi theo
+  trường JSON trong file của gói `final-results-v1`, định dạng bằng `report/ftreport/fmt.py` của
+  gói (cùng hàm sinh bảng) và ghi một `\\newcommand` cho mỗi số, kèm comment nguồn;
+- đổi mọi bảng Markdown của danh mục (đề cương mục 4.1) sang `generated/tables/<tên>.tex`
+  (`pack_assets.py`), kèm `generated/pack-catalog.tex` để xem trước.
+Có lỗi thì không ghi file nào.
 
-`check` (chỉ đọc, không ghi file):
+`figures` gọi `rsvg-convert` đổi mọi hình SVG của danh mục sang `generated/figures/<tên>.pdf`
+(báo cáo) và `.png` (slide), ghi sha256 vào `generated/figures/figures.json`.
+
+`check` (chỉ đọc, không ghi file, không cần `rsvg-convert`):
 1. sinh lại macro trong bộ nhớ và so với `numbers.tex` đã commit;
 2. gói khớp manifest: `freeze_results.py check --hashes-only`;
-3. quét `.tex` của báo cáo tìm số gõ tay không qua macro (luật và allowlist ở README);
+3. quét `.tex` của báo cáo tìm số gõ tay không qua macro (luật và allowlist ở README); file sinh
+   (`numbers.tex`, `pack-catalog.tex`, `generated/tables/`) không quét vì đã kiểm bằng sinh lại;
+   `tikzpicture` trong `figures/` không quét;
 4. `references.bib`: cú pháp (parser riêng, thư viện chuẩn), khóa trùng, trường bắt buộc theo loại
-   mục, `& % #` chưa escape, phủ khóa của literature-matrix, khóa đề cương trích có trong bib;
-5. danh mục bảng và hình (đề cương mục 4.1) có trong manifest của gói.
+   mục, `& % #` chưa escape;
+5. phủ khóa của literature-matrix, khóa đề cương trích có trong bib;
+6. danh mục bảng và hình (đề cương mục 4.1) có trong manifest của gói;
+7. bảng sinh ra trùng bảng sinh lại từ gói, không thiếu, không thừa file;
+8. hình: sha256 của SVG trong gói và của PDF, PNG đã commit trùng `figures.json`.
 
 `--root` chỉ dùng cho test trên bản chép tạm; mặc định là gốc repo chứa script.
 """
@@ -34,6 +47,27 @@ from types import ModuleType
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[3]
+
+
+def _load_assets() -> ModuleType:
+    """`pack_assets.py` cùng thư mục. Nạp theo đường dẫn vì `python3 -I` không thêm thư mục của
+    script vào `sys.path`."""
+    name = "thesis_pack_assets"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name("pack_assets.py"))
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # dataclass cần module có trong sys.modules
+    saved, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = saved
+    return module
+
+
+assets = _load_assets()
 OUTLINE = "docs/processed/plan/thesis-outline-v1.md"
 MATRIX = "docs/processed/plan/literature-matrix-v1.md"
 THESIS = "docs/thesis"
@@ -350,12 +384,15 @@ ALL_GROUPS = (
     "url path nolinkurl",
     "setlength addtolength setcounter addtocounter vspace hspace vskip hskip rule cline cmidrule",
     "linespread fontsize setstretch definecolor",
+    "ding",  # mã ký hiệu của pifont (\ding{55})
 )
 NON_PROSE: dict[str, int | None] = {
     **dict.fromkeys(" ".join(ALL_GROUPS).split(), None),
     "begin": 1,  # tên môi trường; đối số của môi trường bảng, khung ở ENV_ARGS
     "end": 1,
     "href": 1,
+    "newenvironment": 1,  # tên môi trường; `[số đối số]` sau đó bị bỏ, thân vẫn quét
+    "renewenvironment": 1,
     "scalebox": 1,
     "resizebox": 2,
     "multicolumn": 2,
@@ -376,6 +413,11 @@ ENV_ARGS = {
     "subfigure": 1,
 }
 VERBATIM_ENVS = ("verbatim", "verbatim*", "lstlisting", "minted", "Verbatim")
+# Hình vẽ tay: tọa độ, kích thước và nhãn tham số trong `tikzpicture` không phải số liệu kết quả.
+# Chỉ bỏ khi quét file trong FIGURES_DIR (luật ở figures/README.md: số kết quả trong hình vẫn phải
+# qua macro); `tikzpicture` đặt thẳng trong chương vẫn bị quét.
+DRAWING_ENVS = ("tikzpicture",)
+FIGURES_DIR = THESIS + "/figures/"
 NUMBER_RE = re.compile(r"\d+(?:(?:\{,\}|[.,])\d+)*")
 YEAR_RE = re.compile(r"(?:19|20)\d\d")
 DEFINE_RE = re.compile(
@@ -480,6 +522,18 @@ def strip_verbatim(text: str) -> str:
 
 def strip_comments(text: str) -> str:
     return re.sub(r"(?<!\\)%[^\n]*", lambda m: " " * len(m.group()), text)
+
+
+def strip_drawings(text: str) -> str:
+    """Xóa môi trường `tikzpicture`. Làm sau khi bỏ comment, để `\\begin{tikzpicture}` trong
+    comment không ghép với `\\end{tikzpicture}` thật và xóa mất đoạn văn ở giữa."""
+    for env in DRAWING_ENVS:
+        pattern = re.compile(
+            r"\\begin\{" + re.escape(env) + r"\}.*?\\end\{" + re.escape(env) + r"\}", re.S
+        )
+        while (m := pattern.search(text)) is not None:
+            text = blank(text, m.start(), m.end())
+    return text
 
 
 def strip_tex(text: str) -> str:
@@ -607,15 +661,22 @@ def is_identifier(text: str, start: int) -> bool:
     return re.search(r"\\[A-Za-z]+$", prefix) is None
 
 
+def is_generated(rel: str) -> bool:
+    """File `.tex` do `build` sinh: không quét số vì `check` đã so từng dòng với bản sinh lại."""
+    return rel in (NUMBERS, assets.CATALOG_TEX) or rel.startswith(assets.TABLES_DIR + "/")
+
+
 def scan_tex(root: Path, generated: set[str]) -> list[str]:
     allow, errors = load_allowlist(root)
     used: set[int] = set()
     for path in sorted((root / THESIS).rglob("*.tex")):
         rel = path.relative_to(root).as_posix()
-        if rel == NUMBERS:
+        if is_generated(rel):
             continue
         try:
             original = strip_comments(strip_verbatim(path.read_text("utf-8")))
+            if rel.startswith(FIGURES_DIR):
+                original = strip_drawings(original)
         except (OSError, UnicodeDecodeError) as error:
             errors.append(f"{rel}: không đọc được ({error})")
             continue
@@ -902,27 +963,66 @@ def check_references(root: Path, entries: list[BibEntry]) -> list[str]:
 # ---------------------------------------------------------------- danh mục bảng và hình
 
 
-def check_catalog(root: Path) -> list[str]:
-    files = set(json.loads(latest_manifest(root).read_text("utf-8"))["files"])
+def parse_catalog(root: Path) -> tuple[list[Any], list[str]]:
+    """Dòng `| T-… |` hoặc `| H-… |` ở đề cương mục 4.1: mã và đường dẫn trong gói."""
     sec, first = section((root / OUTLINE).read_text("utf-8"), "### 4.1", "### 4.2")
-    errors = []
-    count = 0
+    entries, errors = [], []
     for offset, line in enumerate(sec.splitlines()):
         if not re.match(r"^\| [TH]-", line):
             continue
-        m = re.match(r"^\| [TH]-[^|]+\| `([^`]+)`", line)
+        m = re.match(r"^\| ([TH]-[A-Za-z0-9-]+) \| `([^`]+)`", line)
         if not m:
             errors.append(
-                f"{OUTLINE}:{first + offset}: dòng danh mục thiếu đường dẫn trong backtick"
+                f"{OUTLINE}:{first + offset}: dòng danh mục cần mã [TH]-… và đường dẫn"
+                " trong backtick"
             )
             continue
-        count += 1
-        if PACK + m.group(1) not in files:
-            errors.append(
-                f"{OUTLINE}:{first + offset}: {m.group(1)} không có trong manifest của gói"
-            )
-    print(f"danh mục: {count} đường dẫn")
+        entries.append(assets.CatalogEntry(m.group(1), m.group(2), first + offset))
+    codes = [e.code for e in entries]
+    errors += [
+        f"{OUTLINE}: mã danh mục trùng {c}"
+        for c in sorted({c for c in codes if codes.count(c) > 1})
+    ]
+    return entries, errors
+
+
+def pack_file_set(root: Path) -> set[str]:
+    return set(json.loads(latest_manifest(root).read_text("utf-8"))["files"])
+
+
+def check_catalog(root: Path) -> list[str]:
+    files = pack_file_set(root)
+    entries, errors = parse_catalog(root)
+    for e in entries:
+        if PACK + e.path not in files:
+            errors.append(f"{OUTLINE}:{e.line}: {e.path} không có trong manifest của gói")
+    print(f"danh mục: {len(entries)} đường dẫn")
     return errors
+
+
+def build_tables(root: Path) -> tuple[dict[str, str], list[str]]:
+    entries, errors = parse_catalog(root)
+    if errors:
+        return {}, errors
+    return assets.build_tables(root, PACK, entries, pack_file_set(root))
+
+
+def check_tables(root: Path) -> list[str]:
+    entries, errors = parse_catalog(root)
+    if errors:
+        return errors
+    tables = [e for e in entries if e.code.startswith("T-")]
+    print(f"bảng sinh: {len(tables)} mục danh mục, so với {assets.TABLES_DIR}/")
+    return assets.check_tables(root, PACK, entries, pack_file_set(root))
+
+
+def check_figures(root: Path) -> list[str]:
+    entries, errors = parse_catalog(root)
+    if errors:
+        return errors
+    figures = [e for e in entries if e.code.startswith("H-")]
+    print(f"hình: {len(figures)} mục danh mục, so với {assets.FIGURES_RECORD}")
+    return assets.check_figures(root, PACK, entries)
 
 
 # ---------------------------------------------------------------- lệnh
@@ -960,6 +1060,8 @@ def check(root: Path) -> list[str]:
         ("số gõ tay", tex),
         ("bib", bib),
         ("danh mục", lambda: check_catalog(root)),
+        ("bảng sinh", lambda: check_tables(root)),
+        ("hình", lambda: check_figures(root)),
     ):
         errors += run_stage(name, stage)
     return errors
@@ -967,7 +1069,7 @@ def check(root: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=("build", "check"))
+    parser.add_argument("command", choices=("build", "figures", "check"))
     parser.add_argument(
         "--root", type=Path, default=REPO, help="gốc repo (chỉ đổi khi test trên bản chép tạm)"
     )
@@ -976,6 +1078,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "build":
         try:
             content, errors = build_numbers(root)
+            tables, table_errors = build_tables(root)
+            errors += table_errors
         except (OSError, ValueError, KeyError, TypeError) as error:
             errors = [f"build: {type(error).__name__}: {error}"]
         if not errors:
@@ -983,6 +1087,16 @@ def main(argv: list[str] | None = None) -> int:
             (root / NUMBERS).write_text(content, "utf-8")
             count = sum(line.startswith("\\newcommand") for line in content.splitlines())
             print(f"đã ghi {NUMBERS}: {count} macro")
+            assets.write_files(root, tables)
+            print(f"đã ghi {len(tables) - 1} bảng vào {assets.TABLES_DIR}/ và {assets.CATALOG_TEX}")
+    elif args.command == "figures":
+        try:
+            entries, errors = parse_catalog(root)
+            if not errors:
+                record = assets.build_figures(root, PACK, entries)
+                print(f"đã ghi {len(record['figures'])} hình (PDF, PNG) vào {assets.FIGURES_DIR}/")
+        except (OSError, ValueError) as error:
+            errors = [f"figures: {type(error).__name__}: {error}"]
     else:
         errors = check(root)
     for error in errors:

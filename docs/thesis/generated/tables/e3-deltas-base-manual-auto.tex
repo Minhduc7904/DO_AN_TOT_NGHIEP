@@ -1,0 +1,30 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e3-deltas-base-manual-auto.md (sha256 4492b1a89ec9dbd52411e0f412668311bc064c48d4eccea15fde9871d3a71547), bảng `table:e3-deltas-base-manual-auto`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E3 (mô tả): base-manual-auto, biến thể \ensuremath{-} rq4-full (Top-1/\allowbreak{}Top-3/\allowbreak{}MRR end-to-end, CI 95\% bootstrap ghép cặp)},
+  label = {tab:e3-deltas-base-manual-auto},
+]{
+  colspec = {X[0.59,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] X[1.41,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & Cặp & {Top-1 (mốc \ensuremath{\rightarrow}\\{}biến thể)} & \ensuremath{\Delta}Top-1 & \ensuremath{\Delta}Top-3 & \ensuremath{\Delta}MRR & {b\\{}(mốc\\{}đúng,\\{}biến\\{}thể\\{}sai)} & {c\\{}(biến\\{}thể\\{}đúng,\\{}mốc\\{}sai)} & {p (mô\\{}tả)} & {p Holm\\{}(mô\\{}tả)} & Trạng thái biến thể \\
+rq4-trace-keep50 & 16 & 1,000 \ensuremath{\rightarrow} 0,938 & {\ensuremath{-}0,062\\{}[\ensuremath{-}0,188; 0,000]} & {\ensuremath{-}0,062\\{}[\ensuremath{-}0,188; 0,000]} & {\ensuremath{-}0,047\\{}[\ensuremath{-}0,141; 0,000]} & 1 & 0 & 1,0000 & 1,0000 & ranked 16 \\
+rq4-trace-keep10 & 16 & 1,000 \ensuremath{\rightarrow} 0,688 & {\ensuremath{-}0,312\\{}[\ensuremath{-}0,438; \ensuremath{-}0,250]} & {\ensuremath{-}0,312\\{}[\ensuremath{-}0,438; \ensuremath{-}0,250]} & {\ensuremath{-}0,250\\{}[\ensuremath{-}0,375; \ensuremath{-}0,188]} & 5 & 0 & 0,0625 & 0,2500 & no\_\allowbreak{}matched\_\allowbreak{}incident 1; ranked 15 \\
+rq4-log-no-trace-id & 16 & 1,000 \ensuremath{\rightarrow} 1,000 & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 & 0 & 1,0000 & 1,0000 & ranked 16 \\
+rq4-drop-m & 16 & 1,000 \ensuremath{\rightarrow} 0,312 & {\ensuremath{-}0,688\\{}[\ensuremath{-}0,750; \ensuremath{-}0,562]} & {\ensuremath{-}0,688\\{}[\ensuremath{-}0,750; \ensuremath{-}0,562]} & {\ensuremath{-}0,688\\{}[\ensuremath{-}0,750; \ensuremath{-}0,562]} & 11 & 0 & 0,0010 & 0,0059 & no\_\allowbreak{}matched\_\allowbreak{}incident 11; ranked 5 \\
+rq4-drop-t & 16 & 1,000 \ensuremath{\rightarrow} 0,625 & {\ensuremath{-}0,375\\{}[\ensuremath{-}0,562; \ensuremath{-}0,250]} & {\ensuremath{-}0,312\\{}[\ensuremath{-}0,438; \ensuremath{-}0,250]} & {\ensuremath{-}0,281\\{}[\ensuremath{-}0,406; \ensuremath{-}0,188]} & 6 & 0 & 0,0312 & 0,1562 & no\_\allowbreak{}matched\_\allowbreak{}incident 1; ranked 15 \\
+rq4-drop-l & 16 & 1,000 \ensuremath{\rightarrow} 0,938 & {\ensuremath{-}0,062\\{}[\ensuremath{-}0,188; 0,000]} & {\ensuremath{-}0,062\\{}[\ensuremath{-}0,188; 0,000]} & {\ensuremath{-}0,062\\{}[\ensuremath{-}0,188; 0,000]} & 1 & 0 & 1,0000 & 1,0000 & no\_\allowbreak{}matched\_\allowbreak{}incident 1; ranked 15 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Họ \texttt{e3-\allowbreak{}telemetry} (m = 6) chỉ mô tả: p không dùng cho kết luận (bản đăng ký mục 2.3). Delta âm là giảm khi suy giảm.
+  \item Nguồn: compare/\allowbreak{}e3-variants-base-manual-auto.json: \texttt{conditions.\allowbreak{}\textless{}điều kiện\textgreater{}} (\texttt{reference}, \texttt{variant}, \texttt{delta\_\allowbreak{}ci}, \texttt{reference\_\allowbreak{}only\_\allowbreak{}top1}, \texttt{variant\_\allowbreak{}only\_\allowbreak{}top1}, \texttt{mcnemar\_\allowbreak{}p}, \texttt{mcnemar\_\allowbreak{}p\_\allowbreak{}holm}, \texttt{variant\_\allowbreak{}status\_\allowbreak{}counts})
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

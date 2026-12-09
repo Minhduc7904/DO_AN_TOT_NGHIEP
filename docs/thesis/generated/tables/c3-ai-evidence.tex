@@ -1,0 +1,26 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c3-tables.md (sha256 8022f144373401c25b22694254170181d9734871bf070e00474a6236d034ba5f), bảng `c3-table:ai-evidence`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {Evidence của \texttt{ai} ở \texttt{rq4-\allowbreak{}full} (kho evidence trước khi chọn)},
+  label = {tab:c3-ai-evidence},
+]{
+  colspec = {X[0.45,l] X[2.00,l] X[1.00,l] X[0.67,l] X[0.88,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & Metric vượt ngưỡng quy về \texttt{ai} (khóa, bên báo, z) & Nhóm trace quy về \texttt{ai} & Support theo modality & Mechanism, dependency \\
+test-c3-normal-mixed-r2 & \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} (bên báo \texttt{ai-\allowbreak{}worker}, z 999,5); \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}postgres} (bên báo \texttt{ai-\allowbreak{}worker}, z 3,5) & span client của \texttt{ai-\allowbreak{}worker} tới \texttt{ai-\allowbreak{}llm-\allowbreak{}provider}: 1 trace & metrics 1,00, traces 0,20, logs 0,00 & \texttt{dependency\_\allowbreak{}latency}, \texttt{ai-\allowbreak{}llm-\allowbreak{}provider} \\
+test-c3-normal-mixed-r3 & \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} (bên báo \texttt{ai-\allowbreak{}worker}, z 999,5) & span client của \texttt{ai-\allowbreak{}worker} tới \texttt{ai-\allowbreak{}llm-\allowbreak{}provider}: 2 trace & metrics 1,00, traces 0,40, logs 0,00 & \texttt{dependency\_\allowbreak{}latency}, \texttt{ai-\allowbreak{}llm-\allowbreak{}provider} \\
+test-c3-normal-mixed-r4 & \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} (bên báo \texttt{ai-\allowbreak{}worker}, z 999,5) & span client của \texttt{ai-\allowbreak{}worker} tới \texttt{ai-\allowbreak{}llm-\allowbreak{}provider}: 3 trace & metrics 1,00, traces 0,60, logs 0,00 & \texttt{dependency\_\allowbreak{}latency}, \texttt{ai-\allowbreak{}llm-\allowbreak{}provider} \\
+test-c3-healthy-spike-r5 & \texttt{edge.\allowbreak{}duration\_\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} (bên báo \texttt{ai-\allowbreak{}worker}, z 999,5) & span client của \texttt{ai-\allowbreak{}worker} tới \texttt{ai-\allowbreak{}llm-\allowbreak{}provider}: 2 trace & metrics 1,00, traces 0,40, logs 0,00 & \texttt{dependency\_\allowbreak{}latency}, \texttt{ai-\allowbreak{}llm-\allowbreak{}provider} \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Không có nhóm log nào quy về \texttt{ai} ở 4 run.
+  \item Nguồn: \texttt{evidence\_\allowbreak{}pool}, \texttt{evidence} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}rca-\allowbreak{}engine/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

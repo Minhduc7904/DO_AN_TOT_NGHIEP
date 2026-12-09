@@ -1,0 +1,30 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e3-deltas-simplerca.md (sha256 c2ffcd72dc8aa838736ff6cf7a3411e0dd3ef055a1f2dcbbd6e0a4a68fb3f91e), bảng `table:e3-deltas-simplerca`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E3 (mô tả): SimpleRCA, biến thể \ensuremath{-} rq4-full (Top-1/\allowbreak{}Top-3/\allowbreak{}MRR end-to-end, CI 95\% bootstrap ghép cặp)},
+  label = {tab:e3-deltas-simplerca},
+]{
+  colspec = {X[0.59,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] X[1.41,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & Cặp & {Top-1 (mốc \ensuremath{\rightarrow}\\{}biến thể)} & \ensuremath{\Delta}Top-1 & \ensuremath{\Delta}Top-3 & \ensuremath{\Delta}MRR & {b\\{}(mốc\\{}đúng,\\{}biến\\{}thể\\{}sai)} & {c\\{}(biến\\{}thể\\{}đúng,\\{}mốc\\{}sai)} & {p (mô\\{}tả)} & {p Holm\\{}(mô\\{}tả)} & Trạng thái biến thể \\
+rq4-trace-keep50 & 16 & 0,438 \ensuremath{\rightarrow} 0,438 & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 & 0 & 1,0000 & 1,0000 & ranked 16 \\
+rq4-trace-keep10 & 16 & 0,438 \ensuremath{\rightarrow} 0,312 & {\ensuremath{-}0,125\\{}[\ensuremath{-}0,312; 0,000]} & {\ensuremath{-}0,125\\{}[\ensuremath{-}0,312; 0,000]} & {\ensuremath{-}0,115\\{}[\ensuremath{-}0,281; 0,000]} & 2 & 0 & 0,5000 & 1,0000 & no\_\allowbreak{}matched\_\allowbreak{}incident 1; ranked 15 \\
+rq4-log-no-trace-id & 16 & 0,438 \ensuremath{\rightarrow} 0,438 & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 & 0 & 1,0000 & 1,0000 & ranked 16 \\
+rq4-drop-m & 16 & 0,438 \ensuremath{\rightarrow} 0,188 & {\ensuremath{-}0,250\\{}[\ensuremath{-}0,500; 0,000]} & {\ensuremath{-}0,312\\{}[\ensuremath{-}0,500; \ensuremath{-}0,062]} & {\ensuremath{-}0,308\\{}[\ensuremath{-}0,487; \ensuremath{-}0,126]} & 6 & 2 & 0,2891 & 1,0000 & no\_\allowbreak{}matched\_\allowbreak{}incident 11; ranked 5 \\
+rq4-drop-t & 16 & 0,438 \ensuremath{\rightarrow} 0,312 & {\ensuremath{-}0,125\\{}[\ensuremath{-}0,312; 0,000]} & {\ensuremath{-}0,125\\{}[\ensuremath{-}0,312; 0,000]} & {\ensuremath{-}0,113\\{}[\ensuremath{-}0,279; +0,004]} & 2 & 0 & 0,5000 & 1,0000 & no\_\allowbreak{}matched\_\allowbreak{}incident 1; ranked 15 \\
+rq4-drop-l & 16 & 0,438 \ensuremath{\rightarrow} 0,312 & {\ensuremath{-}0,125\\{}[\ensuremath{-}0,312; 0,000]} & {\ensuremath{-}0,125\\{}[\ensuremath{-}0,312; 0,000]} & {\ensuremath{-}0,110\\{}[\ensuremath{-}0,275; +0,006]} & 2 & 0 & 0,5000 & 1,0000 & no\_\allowbreak{}matched\_\allowbreak{}incident 1; ranked 15 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Họ \texttt{e3-\allowbreak{}telemetry} (m = 6) chỉ mô tả: p không dùng cho kết luận (bản đăng ký mục 2.3). Delta âm là giảm khi suy giảm.
+  \item Nguồn: compare/\allowbreak{}e3-variants-simplerca.json: \texttt{conditions.\allowbreak{}\textless{}điều kiện\textgreater{}} (\texttt{reference}, \texttt{variant}, \texttt{delta\_\allowbreak{}ci}, \texttt{reference\_\allowbreak{}only\_\allowbreak{}top1}, \texttt{variant\_\allowbreak{}only\_\allowbreak{}top1}, \texttt{mcnemar\_\allowbreak{}p}, \texttt{mcnemar\_\allowbreak{}p\_\allowbreak{}holm}, \texttt{variant\_\allowbreak{}status\_\allowbreak{}counts})
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

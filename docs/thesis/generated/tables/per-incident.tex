@@ -1,0 +1,28 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/runtime/summary/tables/per-incident.md (sha256 6fc026ac6231a10e266ce1cec81a67f095b139eee264639e7665333c4ae0b6ed).
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {\texttt{rca\_\allowbreak{}runtime\_\allowbreak{}per\_\allowbreak{}incident} (giây)},
+  label = {tab:per-incident},
+]{
+  colspec = {X[1.36,l] X[0.64,l] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & includes\_\allowbreak{}io & count & mean & median & min & max \\
+RCA engine & đọc một phần input & 54 & 1,519 & 1,224 & 1,024 & 2,807 \\
+base-manual-auto & đọc input & 54 & 0,370 & 0,345 & 0,264 & 0,729 \\
+BARO & không & 54 & 0,0352 & 0,0338 & 0,0259 & 0,0639 \\
+BARO: dựng ma trận metric, một lần mỗi run (\texttt{matrix\_\allowbreak{}seconds}) & đọc input & 48 & 14,702 & 14,613 & 14,009 & 15,930 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Mỗi giá trị là \texttt{T\_\allowbreak{}base\_\allowbreak{}seconds} của một incident trong một lần lặp (18 incident \ensuremath{\times} 3 lần lặp): \texttt{perf\_\allowbreak{}counter} quanh phần RCA của incident; không gồm đọc config, incident record và ghi kết quả.
+  \item I/\allowbreak{}O trong khoảng đo, theo code tại \texttt{599f9a0}: engine nạp span, log và bảng z trước vòng incident nhưng dựng graph từ \texttt{spans.\allowbreak{}parquet} và đọc \texttt{edge\_\allowbreak{}windows\_\allowbreak{}z.\allowbreak{}parquet} bên trong (\texttt{compute\_\allowbreak{}components}); base-manual-auto đọc \texttt{metrics.\allowbreak{}parquet}, \texttt{spans.\allowbreak{}parquet}, \texttt{logs.\allowbreak{}parquet} bên trong (\texttt{run\_\allowbreak{}manual}); BARO xếp hạng trên ma trận đã có trong bộ nhớ.
+  \item BARO dựng ma trận từ \texttt{metrics.\allowbreak{}parquet} một lần mỗi run, trước vòng incident (\texttt{matrix\_\allowbreak{}seconds}; chỉ ghi ở 16 run có incident \ensuremath{\times} 3 lần lặp). Run không có incident vẫn dựng ma trận (bảng bước RCA). Năm phương pháp còn lại không ghi \texttt{timings.\allowbreak{}jsonl} tại \texttt{599f9a0}.
+  \item Nguồn: \texttt{raw/\allowbreak{}rep\textless{}k\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}timings/\allowbreak{}\textless{}phương pháp\textgreater{}.\allowbreak{}jsonl}.
+\end{PackTableNotes}
+\end{PackTable}
