@@ -96,7 +96,9 @@ def test_source_value_changed(root: Path) -> None:
     data["summary"]["detection_delay"]["median_seconds"] = 90.04
     path.write_text(json.dumps(data), "utf-8")
     errors = errors_of(root)
-    assert any(ts.NUMBERS in e and "EOneDelayMedian}{81,8}" in e and "{90,0}" in e for e in errors)
+    assert any(
+        ts.NUMBERS in e and "EOneDelayMedian}{81{,}8}" in e and "{90{,}0}" in e for e in errors
+    )
 
 
 def test_macro_edited_by_hand(root: Path) -> None:
@@ -114,6 +116,14 @@ def test_numbers_file_missing(root: Path) -> None:
     assert any("chưa có file" in e for e in errors_of(root))
 
 
+def add_line(root: Path, line: str, preamble: bool = False) -> int:
+    """Thêm một dòng vào chương mẫu (cuối thân, hoặc cuối preamble); trả số dòng của nó."""
+    anchor = "\\begin{document}" if preamble else "\\end{document}"
+    chapter = root / ts.THESIS / "chapters/ket-qua.tex"
+    chapter.write_text(SAMPLE_TEX.replace(anchor, line + "\n" + anchor), "utf-8")
+    return SAMPLE_TEX.count("\n", 0, SAMPLE_TEX.index(anchor)) + 1
+
+
 @pytest.mark.parametrize(
     ("line", "token"),
     [
@@ -122,44 +132,104 @@ def test_numbers_file_missing(root: Path) -> None:
         ("p Holm là $0{,}0156$.", "0{,}0156"),
         ("Chênh 15--120 s.", "120"),
         ("Python 3.12 chạy.", "3.12"),
+        (r"Engine đúng \ETwoEngineTopOneHits/16 run.", "16"),
+        (r"Độ trễ C3 \EOneDelayCThreeMin-454,5 s.", "454,5"),
+        ("Tổng 2048 MiB.", "2048"),
+        ("Từ 2026 tới nay.", "2026"),
+        (r"\newcommand{\Hits}{16}Engine \Hits{} run.", "16"),
+        (r"\def\Hits{16}", "16"),
     ],
 )
 def test_hand_typed_number(root: Path, line: str, token: str) -> None:
-    chapter = root / ts.THESIS / "chapters/ket-qua.tex"
-    chapter.write_text(SAMPLE_TEX.replace("\\end{document}", line + "\n\\end{document}"), "utf-8")
-    line_no = SAMPLE_TEX.count("\n", 0, SAMPLE_TEX.index("\\end{document}")) + 1
+    """Báo đúng dòng và cột (cột tính theo ký tự, kể cả chữ có dấu)."""
+    line_no = add_line(root, line)
+    column = line.rindex(token) + 1
     errors = errors_of(root)
+    where = f"{ts.THESIS}/chapters/ket-qua.tex:{line_no}:{column}:"
+    assert any(e.startswith(where) and repr(token) in e for e in errors), errors
+
+
+def test_number_in_preamble_definition(root: Path) -> None:
+    line_no = add_line(root, r"\newcommand{\Hits}{16}", preamble=True)
     assert any(
-        e.startswith(f"{ts.THESIS}/chapters/ket-qua.tex:{line_no}:") and repr(token) in e
-        for e in errors
-    ), errors
-
-
-def test_allowlist_is_exact_and_scoped(root: Path) -> None:
-    chapter = root / ts.THESIS / "chapters/ket-qua.tex"
-    chapter.write_text(
-        SAMPLE_TEX.replace("\\end{document}", "Mức ý nghĩa 0,05 và 0,06.\n\\end{document}"), "utf-8"
+        e.startswith(f"{ts.THESIS}/chapters/ket-qua.tex:{line_no}:") for e in errors_of(root)
     )
-    allow = [
-        {"text": "0,05", "reason": "α của bản đăng ký", "file": f"{ts.THESIS}/chapters/ket-qua.tex"}
-    ]
-    (root / ts.ALLOWLIST).write_text(json.dumps(allow), "utf-8")
+
+
+@pytest.mark.parametrize("preamble", [True, False])
+@pytest.mark.parametrize(
+    "line", [r"\renewcommand{\ETwoSimpleB}{\ETwoBaroB}", r"\let\ETwoSimpleB\relax"]
+)
+def test_redefining_generated_macro(root: Path, line: str, preamble: bool) -> None:
+    line_no = add_line(root, line, preamble=preamble)
     errors = errors_of(root)
-    assert not any("'0,05'" in e for e in errors)
-    assert any("'0,06'" in e for e in errors)
-    allow[0]["file"] = f"{ts.THESIS}/chapters/khac.tex"
-    (root / ts.ALLOWLIST).write_text(json.dumps(allow), "utf-8")
+    where = f"{ts.THESIS}/chapters/ket-qua.tex:{line_no}:1:"
+    assert any(e.startswith(where) and "định nghĩa lại \\ETwoSimpleB" in e for e in errors), errors
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        r"\newcommand{\w}{0.5\textwidth}",
+        r"\newcommand{\pair}[2]{#1 và #2}",
+        r"\newcommand{\gap}{\vspace{3mm}}",
+        r"\setlength{\parindent}{1.27cm}",
+    ],
+)
+def test_layout_numbers_allowed(root: Path, line: str) -> None:
+    add_line(root, line, preamble=True)
+    add_line(root, line.replace("\\setlength", "\\hspace*{2em}\\setlength"))
+    assert errors_of(root) == []
+
+
+def write_allow(root: Path, entries: list[dict[str, str]]) -> None:
+    (root / ts.ALLOWLIST).write_text(json.dumps(entries, ensure_ascii=False), "utf-8")
+
+
+def test_allowlist_matches_only_its_context(root: Path) -> None:
+    rel = f"{ts.THESIS}/chapters/ket-qua.tex"
+    add_line(root, "Mức ý nghĩa 0,05; đo 3 lần lặp. Kết luận đúng ở artifact thứ 3 và 0,05.")
+    write_allow(
+        root,
+        [
+            {"text": "0,05", "context": "Mức ý nghĩa 0,05", "reason": "α đăng ký", "file": rel},
+            {"text": "3", "context": "đo 3 lần lặp", "reason": "số lần lặp của benchmark"},
+        ],
+    )
+    errors = [e for e in errors_of(root) if "số gõ tay" in e]
+    assert len(errors) == 2, errors  # `3` sau "artifact thứ" và `0,05` cuối câu
+    assert any("'3'" in e for e in errors) and any("'0,05'" in e for e in errors)
+
+
+def test_allowlist_file_scope(root: Path) -> None:
+    add_line(root, "Mức ý nghĩa 0,05.")
+    entry = {"text": "0,05", "context": "Mức ý nghĩa 0,05", "reason": "α"}
+    write_allow(root, [{**entry, "file": f"{ts.THESIS}/chapters/khac.tex"}])
     assert any("'0,05'" in e for e in errors_of(root))
+    write_allow(root, [entry])
+    assert errors_of(root) == []
 
 
-def test_allowlist_needs_reason(root: Path) -> None:
-    (root / ts.ALLOWLIST).write_text(json.dumps([{"text": "0,05"}]), "utf-8")
-    assert any("reason" in e for e in errors_of(root))
+@pytest.mark.parametrize(
+    ("entries", "message"),
+    [
+        ([{"text": "0,05", "context": "Mức ý nghĩa 0,05"}], "reason"),
+        ([{"text": "0,05", "reason": "α"}], "context"),
+        ([{"text": "5", "context": "Mức ý nghĩa 0,05", "reason": "α"}], "phải chứa nguyên số"),
+        ([{"text": "0,05", "context": "Mức ý nghĩa 0,05", "reason": "α"}], "không còn khớp"),
+    ],
+)
+def test_bad_or_unused_allowlist(root: Path, entries: list[dict[str, str]], message: str) -> None:
+    write_allow(root, entries)
+    assert any(ts.ALLOWLIST in e and message in e for e in errors_of(root))
 
 
-def test_generated_dir_not_scanned(root: Path) -> None:
-    """`numbers.tex` có số nhưng là file sinh, không bị quét."""
+def test_only_numbers_tex_skipped(root: Path) -> None:
+    """`numbers.tex` là file sinh, không bị quét; file khác trong `generated/` thì có."""
     assert not any(ts.NUMBERS in e and "số gõ tay" in e for e in errors_of(root))
+    extra = root / ts.THESIS / "generated/extra.tex"
+    extra.write_text("Engine 16 run.\n", "utf-8")
+    assert any(e.startswith(f"{ts.THESIS}/generated/extra.tex:1:8:") for e in errors_of(root))
 
 
 @pytest.mark.parametrize(
@@ -306,10 +376,14 @@ def test_formula_grammar() -> None:
 
 def test_render_matches_pack_formatter() -> None:
     fmt = ts.load_fmt(REPO)
-    assert ts.render(0.0625, ts.parse_formula("làm tròn 3 chữ số"), fmt) == "0,062"
-    assert ts.render(-0.125, ts.parse_formula("làm tròn 3 chữ số, có dấu"), fmt) == "−0,125"
-    assert ts.render(0.00001, ts.parse_formula("p"), fmt) == "\\textless{}0,0001"
-    assert ts.render(0.04996, ts.parse_formula("p"), fmt) == "0,049960"
+    assert ts.render(0.0625, ts.parse_formula("làm tròn 3 chữ số"), fmt) == "0{,}062"
+    signed = ts.parse_formula("làm tròn 3 chữ số, có dấu")
+    assert ts.render(-0.125, signed, fmt) == "\\ensuremath{-}0{,}125"
+    assert ts.render(0.4418, signed, fmt) == "+0{,}442"
+    assert ts.render(-0.0001, signed, fmt) == "0{,}000"
+    assert ts.render(0.00001, ts.parse_formula("p"), fmt) == "\\ensuremath{<}0{,}0001"
+    assert ts.render(0.04996, ts.parse_formula("p"), fmt) == "0{,}049960"
+    assert ts.render(16, ts.parse_formula("—"), fmt) == "16"
 
 
 def test_derived_and_wildcards_in_repo_numbers() -> None:
@@ -350,3 +424,70 @@ def test_cli_build_refuses_on_error(root: Path) -> None:
     result = run_cli("build", "--root", str(root))
     assert result.returncode == 1
     assert (root / ts.NUMBERS).read_text("utf-8") == before
+
+
+def test_derived_sum(root: Path) -> None:
+    set_row(
+        root, "\\EOneDelayMedian", r"| `\EOneDelayMedian` | — | `\EOneDetected + \EOneMissed` | — |"
+    )
+    content, errors = ts.build_numbers(root)
+    assert errors == []
+    assert "% số suy ra : \\EOneDetected + \\EOneMissed : — (16 + 0 = 16)" in content
+    assert "\\newcommand{\\EOneDelayMedian}{16}" in content
+
+
+def test_newest_manifest_selected(root: Path) -> None:
+    """Manifest có số phiên bản lớn nhất được chọn (tên lạ bị bỏ qua, như freeze_results)."""
+    freeze = root / ts.FREEZE_DIR
+    v1 = json.loads((freeze / "final-results-v1.json").read_text("utf-8"))
+    (freeze / "final-results-v2-draft.json").write_text("{}", "utf-8")
+    assert errors_of(root) == []
+    (freeze / "final-results-v2.json").write_text(json.dumps({**v1, "version": "final-results-v2"}))
+    errors = errors_of(root)
+    assert any(e.startswith(f"{ts.NUMBERS}:2:") and "final-results-v2" in e for e in errors)
+
+
+@pytest.mark.parametrize(
+    ("change", "stage"),
+    [
+        (lambda r: (r / ts.BIB).unlink(), "bib: FileNotFoundError"),
+        (
+            lambda r: (r / ts.OUTLINE).write_text(
+                (r / ts.OUTLINE).read_text("utf-8").replace("## 5.", "## Năm."), "utf-8"
+            ),
+            "macro: ValueError",
+        ),
+    ],
+)
+def test_structural_error_reported_not_raised(root: Path, change, stage: str) -> None:
+    change(root)
+    errors = errors_of(root)
+    assert any(e.startswith(stage) for e in errors), errors
+    result = run_cli("check", "--root", str(root))
+    assert result.returncode == 1
+    assert "Traceback" not in result.stderr
+
+
+def test_bib_url_in_howpublished_allowed(root: Path) -> None:
+    path = root / ts.BIB
+    text = path.read_text("utf-8").replace(
+        "@article{chandola2009anomaly,",
+        "@article{chandola2009anomaly,\n  howpublished = {\\url{https://x.org/a#sec?b=1&c=%20}},",
+        1,
+    )
+    path.write_text(text, "utf-8")
+    assert errors_of(root) == []
+
+
+def test_check_writes_nothing(root: Path) -> None:
+    def snapshot() -> dict[str, tuple[int, int]]:
+        return {
+            p.relative_to(root).as_posix(): (p.stat().st_size, p.stat().st_mtime_ns)
+            for p in root.rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts
+        }
+
+    before = snapshot()
+    assert errors_of(root) == []
+    assert run_cli("check", "--root", str(root)).returncode == 0
+    assert snapshot() == before

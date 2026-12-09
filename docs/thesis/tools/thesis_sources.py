@@ -27,6 +27,7 @@ import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -99,8 +100,11 @@ def parse_formula(text: str) -> Formula:
 
 def section(text: str, start: str, end: str) -> tuple[str, int]:
     """Đoạn từ `start` tới `end` và số dòng (đếm từ 1) của dòng đầu đoạn."""
-    i = text.index(start)
-    return text[i : text.index(end, i)], text.count("\n", 0, i) + 1
+    i = text.find(start)
+    j = text.find(end, i) if i >= 0 else -1
+    if i < 0 or j < 0:
+        raise ValueError(f"không thấy đoạn từ {start!r} tới {end!r}")
+    return text[i:j], text.count("\n", 0, i) + 1
 
 
 def parse_rows(root: Path) -> tuple[list[Row], list[str]]:
@@ -159,13 +163,15 @@ def load_fmt(root: Path) -> ModuleType:
 
 
 def latest_manifest(root: Path) -> Path:
-    found = sorted(
-        (root / FREEZE_DIR).glob("final-results-v*.json"),
-        key=lambda p: int(re.search(r"v(\d+)\.json$", p.name).group(1)),  # type: ignore[union-attr]
-    )
+    """Manifest có số phiên bản lớn nhất, cùng luật với `freeze_results.latest_manifest`."""
+    found = {}
+    for path in (root / FREEZE_DIR).glob("final-results-v*.json"):
+        number = path.stem.removeprefix("final-results-v")
+        if number.isdigit():
+            found[int(number)] = path
     if not found:
-        raise FileNotFoundError(f"không có manifest final-results-v*.json trong {FREEZE_DIR}")
-    return found[-1]
+        raise FileNotFoundError(f"không có manifest final-results-v<n>.json trong {FREEZE_DIR}")
+    return found[max(found)]
 
 
 def is_number(value: Any) -> bool:
@@ -241,7 +247,8 @@ def render(value: Any, formula: Formula, fmt: ModuleType) -> str:
         )
     if not re.fullmatch(r"<?[+−]?\d+(,\d+)?", text):
         raise ValueError(f"định dạng ra chuỗi lạ {text!r}")
-    return text.replace("<", "\\textless{}")
+    # Dùng được cả trong văn bản lẫn math mode: `{,}` không thêm khoảng sau dấu phẩy trong math.
+    return text.replace(",", "{,}").replace("<", "\\ensuremath{<}").replace("−", "\\ensuremath{-}")
 
 
 def describe(value: Any) -> str:
@@ -261,7 +268,8 @@ def build_numbers(root: Path) -> tuple[str, list[str]]:
         " sửa đề cương mục 5 rồi build lại.",
         f"% Gói: {manifest['version']}, manifest {manifest_path.relative_to(root).as_posix()}"
         f" (sha256 {sha}).",
-        f"% File nguồn tính từ {PACK}. Định dạng: {FMT} (dấu phẩy thập phân, dấu trừ U+2212).",
+        f"% File nguồn tính từ {PACK}. Định dạng: {FMT}; dấu phẩy viết {{,}},",
+        "% dấu trừ và < viết \\ensuremath{…} để dùng được cả trong văn bản lẫn math mode.",
         "% Mỗi macro: comment `file : trường : công thức (giá trị gốc)` rồi \\newcommand.",
         "",
     ]
@@ -333,7 +341,7 @@ def check_manifest(root: Path) -> list[str]:
 # ---------------------------------------------------------------- số gõ tay trong .tex
 
 # Lệnh có đối số không phải văn bản: bỏ đối số tùy chọn `[…]` và N đối số `{…}`
-# (None: mọi nhóm liền nhau).
+# (None: mọi nhóm liền nhau). Lệnh định nghĩa macro xử lý riêng: bỏ tên, quét thân.
 ALL_GROUPS = (
     "label ref eqref pageref autoref cref Cref nameref",
     "cite citep citet citeauthor citeyear nocite parencite textcite autocite",
@@ -341,7 +349,7 @@ ALL_GROUPS = (
     "usepackage RequirePackage documentclass bibliography bibliographystyle addbibresource",
     "url path nolinkurl",
     "setlength addtolength setcounter addtocounter vspace hspace vskip hskip rule cline cmidrule",
-    "newcommand renewcommand providecommand linespread fontsize",
+    "linespread fontsize",
 )
 NON_PROSE: dict[str, int | None] = {
     **dict.fromkeys(" ".join(ALL_GROUPS).split(), None),
@@ -368,6 +376,21 @@ ENV_ARGS = {
 VERBATIM_ENVS = ("verbatim", "verbatim*", "lstlisting", "minted", "Verbatim")
 NUMBER_RE = re.compile(r"\d+(?:(?:\{,\}|[.,])\d+)*")
 YEAR_RE = re.compile(r"(?:19|20)\d\d")
+DEFINE_RE = re.compile(r"\\(?:(?:(?:re)?new|provide)command\*?|[gex]?def|let)(?![A-Za-z])")
+# Độ dài TeX: số dính đơn vị (3cm, 2pt) hay hệ số của một độ dài (0.8\textwidth).
+LENGTH_RE = re.compile(
+    r"(?:pt|mm|cm|em|ex|in|bp|pc|sp|mu)(?![A-Za-z])"
+    r"|\s*\\(?:textwidth|linewidth|columnwidth|textheight|paperwidth|paperheight|baselineskip)"
+    r"(?![A-Za-z])"
+)
+
+
+@dataclass(frozen=True)
+class Definition:
+    name: str
+    start: int  # đầu lệnh định nghĩa
+    head_end: int  # sau tên và đối số tùy chọn
+    body: tuple[int, int] | None  # vị trí thân `{…}` (kể cả ngoặc); `\let` không có thân
 
 
 def blank(text: str, start: int, end: int) -> str:
@@ -390,12 +413,56 @@ def group_end(text: str, i: int, open_: str, close: str) -> int:
     return -1
 
 
+def definitions(text: str) -> list[Definition]:
+    r"""`\newcommand{\X}[1]{thân}`, `\renewcommand\X{…}`, `\def\X#1{…}`, `\let\X=\Y`."""
+    out = []
+    for m in DEFINE_RE.finditer(text):
+        i = m.end()
+        name = re.compile(r"\s*\{?\s*(\\[A-Za-z]+|\\.)\s*\}?").match(text, i)
+        if not name:
+            continue
+        i = name.end()
+        if m.group().startswith("\\let"):
+            out.append(Definition(name.group(1), m.start(), i, None))
+            continue
+        if "command" in m.group():
+            while (opt := re.compile(r"\s*\[").match(text, i)) is not None:
+                end = group_end(text, opt.end() - 1, "[", "]")
+                if end < 0:
+                    break
+                i = end
+        else:
+            param = re.compile(r"[^{]*").match(text, i)
+            i = param.end() if param else i
+        head_end = i
+        brace = re.compile(r"\s*\{").match(text, i)
+        end = group_end(text, brace.end() - 1, "{", "}") if brace else -1
+        body = (brace.end() - 1, end) if brace and end > 0 else None
+        out.append(Definition(name.group(1), m.start(), head_end, body))
+    return out
+
+
+def strip_comments(text: str) -> str:
+    return re.sub(r"(?<!\\)%[^\n]*", lambda m: " " * len(m.group()), text)
+
+
 def strip_tex(text: str) -> str:
-    """Xóa (thay bằng khoảng trắng) phần không phải văn bản: preamble, comment, verbatim,
-    đối số của lệnh trong `NON_PROSE`, đối số tùy chọn của `\\\\`."""
+    """Xóa (thay bằng khoảng trắng) phần không phải văn bản: comment, preamble trừ thân của
+    lệnh định nghĩa macro, verbatim, đối số của lệnh trong `NON_PROSE`, đối số tùy chọn của
+    `\\`, tên và đối số tùy chọn của lệnh định nghĩa macro. `text` đã bỏ comment."""
+    defs = definitions(text)
     if (m := re.search(r"\\begin\{document\}", text)) is not None:
-        text = blank(text, 0, m.end())
-    text = re.sub(r"(?<!\\)%[^\n]*", lambda m: " " * len(m.group()), text)
+        keep = sorted(d.body for d in defs if d.body and d.body[1] <= m.start())
+        cursor, out = 0, ""
+        for body_start, body_end in keep:
+            if body_start < cursor:
+                continue  # thân lồng trong thân đã giữ
+            out += blank(text[cursor:body_start], 0, body_start - cursor)
+            out += text[body_start:body_end]
+            cursor = body_end
+        text = out + blank(text[cursor : m.end()], 0, m.end() - cursor) + text[m.end() :]
+    for d in defs:  # bỏ tên và đối số tùy chọn, giữ thân để quét
+        text = blank(text, d.start, d.body[0] if d.body else d.head_end)
     for env in VERBATIM_ENVS:
         pattern = re.compile(
             r"\\begin\{" + re.escape(env) + r"\}.*?\\end\{" + re.escape(env) + r"\}", re.S
@@ -434,7 +501,16 @@ def strip_tex(text: str) -> str:
     return text
 
 
-def load_allowlist(root: Path) -> tuple[list[dict[str, str]], list[str]]:
+@dataclass(frozen=True)
+class Allow:
+    text: str
+    context: str
+    reason: str
+    file: str | None
+    index: int
+
+
+def load_allowlist(root: Path) -> tuple[list[Allow], list[str]]:
     path = root / ALLOWLIST
     if not path.exists():
         return [], []
@@ -442,50 +518,99 @@ def load_allowlist(root: Path) -> tuple[list[dict[str, str]], list[str]]:
         entries = json.loads(path.read_text("utf-8"))
     except json.JSONDecodeError as error:
         return [], [f"{ALLOWLIST}: JSON lỗi ({error})"]
-    errors = []
     if not isinstance(entries, list):
         return [], [f"{ALLOWLIST}: cần danh sách"]
+    out, errors = [], []
     for i, e in enumerate(entries):
+        keys = {"text", "context", "reason", "file"}
         if (
             not isinstance(e, dict)
-            or set(e) - {"text", "file", "reason"}
-            or not e.get("text")
-            or not e.get("reason")
+            or set(e) - keys
+            or not all(isinstance(e.get(k), str) and e[k] for k in ("text", "context", "reason"))
         ):
             errors.append(
-                f"{ALLOWLIST}[{i}]: mỗi mục cần `text` và `reason` (lý do), `file` tùy chọn"
+                f"{ALLOWLIST}[{i}]: mỗi mục cần `text`, `context` (đoạn chữ quanh số) và"
+                " `reason` (lý do); `file` tùy chọn"
             )
-    return [e for e in entries if isinstance(e, dict)], errors
+            continue
+        if e["text"] not in [m.group() for m in NUMBER_RE.finditer(e["context"])]:
+            errors.append(f"{ALLOWLIST}[{i}]: `context` phải chứa nguyên số {e['text']!r}")
+            continue
+        out.append(Allow(e["text"], e["context"], e["reason"], e.get("file"), i))
+    return out, errors
 
 
-def scan_tex(root: Path) -> list[str]:
+def allowed_at(entry: Allow, original: str, start: int, rel: str) -> bool:
+    """Số ở `start` nằm đúng chỗ của `text` trong một lần xuất hiện của `context`."""
+    if entry.file not in (None, rel):
+        return False
+    offsets = [m.start() for m in NUMBER_RE.finditer(entry.context) if m.group() == entry.text]
+    lo = max(0, start - len(entry.context))
+    for occ in re.finditer(re.escape(entry.context), original[lo : start + len(entry.context)]):
+        if any(lo + occ.start() + k == start for k in offsets):
+            return True
+    return False
+
+
+def is_identifier(text: str, start: int) -> bool:
+    r"""Chữ số dính sau chữ cái, chữ số, `_`; sau `-`, `.` mà trước đó là chữ cái, chữ số; sau `/`
+    mà trước đó là chữ cái (`16/16` là phân số):
+    RQ1, C6, Top-1, e1/fused.json, v1.0, test-…-s3001-20261202t…. Không tính khi chữ cái
+    đó là đuôi tên lệnh (`\ETwoFaultRuns/16`, `\EOneDelayCThreeMin-454,5`)."""
+    before = text[start - 1] if start else " "
+    before2 = text[start - 2] if start > 1 else " "
+    if before.isalnum() or before == "_":
+        prefix = text[:start]
+    elif (before in "-." and (before2.isalnum() or before2 == "_")) or (
+        before == "/" and (before2.isalpha() or before2 == "_")
+    ):
+        prefix = text[: start - 1]
+    else:
+        return False
+    return re.search(r"\\[A-Za-z]+$", prefix) is None
+
+
+def scan_tex(root: Path, generated: set[str]) -> list[str]:
     allow, errors = load_allowlist(root)
+    used: set[int] = set()
     for path in sorted((root / THESIS).rglob("*.tex")):
         rel = path.relative_to(root).as_posix()
-        if rel.startswith(THESIS + "/generated/"):
+        if rel == NUMBERS:
             continue
-        original = path.read_text("utf-8")
+        original = strip_comments(path.read_text("utf-8"))
+
+        def where(pos: int, src: str = original, name: str = rel) -> str:
+            line = src.count("\n", 0, pos) + 1
+            return f"{name}:{line}:{pos - (src.rfind(chr(10), 0, pos) + 1) + 1}"
+
+        for d in definitions(original):
+            if d.name in generated:
+                errors.append(
+                    f"{where(d.start)}: định nghĩa lại {d.name} (macro sinh từ gói);"
+                    f" sửa đề cương mục 5 rồi chạy `build`"
+                )
         text = strip_tex(original)
         for m in NUMBER_RE.finditer(text):
             token, start = m.group(), m.start()
-            before = text[start - 1] if start else " "
-            before2 = text[start - 2] if start > 1 else " "
-            if (
-                before.isalnum()
-                or before == "_"
-                or (before in "-./_" and (before2.isalnum() or before2 == "_"))
-            ):
-                continue  # định danh: RQ1, C6, Top-1, e1/fused.json, v1.0, test-…-s3001-20261202t…
-            if YEAR_RE.fullmatch(token):
+            if is_identifier(text, start) or text[start - 1 : start] == "#":
+                continue  # `#1` là tham số của macro
+            if LENGTH_RE.match(text, m.end()):
                 continue
-            if any(e.get("text") == token and e.get("file", rel) == rel for e in allow):
+            if YEAR_RE.fullmatch(token) and re.search(r"(?i)năm[\s~]+$", text[:start]):
                 continue
-            line = original.count("\n", 0, start) + 1
-            col = start - (original.rfind("\n", 0, start) + 1) + 1
+            hit = next((e for e in allow if allowed_at(e, original, start, rel)), None)
+            if hit is not None:
+                used.add(hit.index)
+                continue
             errors.append(
-                f"{rel}:{line}:{col}: số gõ tay {token!r}; dùng macro của numbers.tex"
-                f" hoặc thêm vào {ALLOWLIST} kèm lý do"
+                f"{where(start)}: số gõ tay {token!r}; dùng macro của numbers.tex"
+                f" hoặc thêm vào {ALLOWLIST} kèm ngữ cảnh và lý do"
             )
+    errors += [
+        f"{ALLOWLIST}[{e.index}]: không còn khớp chỗ nào ({e.text!r} trong {e.context!r}); xóa mục"
+        for e in allow
+        if e.index not in used
+    ]
     return errors
 
 
@@ -693,7 +818,9 @@ def check_bib(root: Path) -> tuple[list[BibEntry], list[str]]:
             if not any(e.fields.get(f, "").strip() for f in need.split("|")):
                 errors.append(f"{where}: @{e.type} thiếu trường {need.replace('|', ' hoặc ')}")
         for field, value in e.fields.items():
-            if field not in VERBATIM_FIELDS and re.search(r"(?<!\\)[&%#]", value):
+            # URL trong `\url{…}`, `\href{…}` (ví dụ howpublished của @misc) là verbatim.
+            prose = re.sub(r"\\(?:url|nolinkurl|href)\{[^{}]*\}", "", value)
+            if field not in VERBATIM_FIELDS and re.search(r"(?<!\\)[&%#]", prose):
                 errors.append(f"{where}: trường {field} có & % # chưa escape")
     return entries, errors
 
@@ -758,15 +885,40 @@ def check_catalog(root: Path) -> list[str]:
 # ---------------------------------------------------------------- lệnh
 
 
+Stage = Callable[[], list[str]]
+
+
+def run_stage(name: str, stage: Stage) -> list[str]:
+    """Một bước kiểm; lỗi cấu trúc (file thiếu, tiêu đề đổi, JSON hỏng) thành dòng lỗi có tên
+    bước thay vì traceback, và các bước sau vẫn chạy."""
+    try:
+        return stage()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return [f"{name}: {type(error).__name__}: {error}"]
+
+
 def check(root: Path) -> list[str]:
-    errors = check_numbers(root)
-    print(f"macro: {len(parse_rows(root)[0])} dòng ở đề cương mục 5, so với {NUMBERS}")
-    errors += check_manifest(root)
-    errors += scan_tex(root)
-    entries, bib_errors = check_bib(root)
-    errors += bib_errors
-    errors += check_references(root, entries)
-    errors += check_catalog(root)
+    def numbers() -> list[str]:
+        print(f"macro: {len(parse_rows(root)[0])} dòng ở đề cương mục 5, so với {NUMBERS}")
+        return check_numbers(root)
+
+    def tex() -> list[str]:
+        generated = {r.macro for r in parse_rows(root)[0]}
+        return scan_tex(root, generated)
+
+    def bib() -> list[str]:
+        entries, errors = check_bib(root)
+        return errors + check_references(root, entries)
+
+    errors: list[str] = []
+    for name, stage in (
+        ("macro", numbers),
+        ("manifest", lambda: check_manifest(root)),
+        ("số gõ tay", tex),
+        ("bib", bib),
+        ("danh mục", lambda: check_catalog(root)),
+    ):
+        errors += run_stage(name, stage)
     return errors
 
 
@@ -779,7 +931,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.command == "build":
-        content, errors = build_numbers(root)
+        try:
+            content, errors = build_numbers(root)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            errors = [f"build: {type(error).__name__}: {error}"]
         if not errors:
             (root / NUMBERS).parent.mkdir(parents=True, exist_ok=True)
             (root / NUMBERS).write_text(content, "utf-8")

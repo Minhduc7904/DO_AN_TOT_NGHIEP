@@ -50,14 +50,14 @@ python3 -I docs/thesis/tools/thesis_sources.py check   # thoát 1 khi có lệch
 
 Thêm số: thêm dòng vào bảng ở đề cương mục 5 (cú pháp ở đó), chạy `build`, commit cả đề cương và `numbers.tex`. Dùng trong LaTeX: `\input{generated/numbers.tex}` ở preamble, rồi viết `\ETwoSimpleTopOneHits/\ETwoFaultRuns`.
 
-**Quy tắc định dạng số.** `build` gọi chính `report/ftreport/fmt.py` của gói, hàm sinh mọi bảng trong gói, nên số trong văn bản in giống ô bảng:
-- dấu phẩy thập phân (0,0156), số chữ số theo cột công thức;
+**Quy tắc định dạng số.** `build` gọi chính `report/ftreport/fmt.py` của gói, hàm sinh các bảng trong `report/out/tables/`, nên số trong văn bản in giống ô của các bảng đó. Bảng runtime (`runtime/summary/tables/`) dùng hàm riêng của `runtime/summarize.py` có tách nghìn bằng khoảng trắng ("3 074"); macro không tách nghìn, nên số runtime từ 1000 trở lên sẽ in khác bảng runtime. Quy tắc:
+- dấu phẩy thập phân, số chữ số theo cột công thức; trong `numbers.tex` dấu phẩy viết `{,}` (0{,}0156) để math mode không chèn khoảng sau dấu phẩy;
 - làm tròn bằng f-string Python: giá trị nằm đúng giữa làm tròn về số chẵn (0,0625 in 0,062);
-- số âm dùng dấu U+2212 (−); `có dấu` in cả `+` cho số dương (+0,442), số làm tròn về 0 không có dấu;
-- `p` in 4 chữ số; dưới 0,0001 in `\textless{}0,0001`; làm tròn ra đúng 0,0500 mà p khác 0,05 thì in 6 chữ số;
+- số âm dùng dấu trừ của `fmt.py` (U+2212), trong `numbers.tex` viết `\ensuremath{-}`; `có dấu` in cả `+` cho số dương (+0,442), số làm tròn về 0 không có dấu;
+- `p` in 4 chữ số; dưới 0,0001 in `\ensuremath{<}0{,}0001`; làm tròn ra đúng 0,0500 mà p khác 0,05 thì in 6 chữ số;
 - số nguyên in nguyên; giá trị không nguyên mà cột công thức không ghi số chữ số thì `build` báo lỗi.
 
-Dấu U+2212 cần trình biên dịch đọc UTF-8 (XeLaTeX, LuaLaTeX); với pdflatex cần `\DeclareUnicodeCharacter{2212}{\textminus}`. Quyết khi có mẫu.
+Nhờ `{,}` và `\ensuremath{…}`, macro dùng được cả trong văn bản lẫn trong `$…$`, với mọi trình biên dịch (chưa biên dịch thử: máy chưa có TeX).
 
 `numbers.tex` ghi tên manifest và sha256 của nó ở đầu file. **Gói đổi thì ra `final-results-v2`** (luật của gói), chạy `build` (đọc manifest có số phiên bản lớn nhất), xem diff của `numbers.tex`, rồi `check`.
 
@@ -67,7 +67,7 @@ Dấu U+2212 cần trình biên dịch đọc UTF-8 (XeLaTeX, LuaLaTeX); với p
 
 1. **Macro khác gói:** sinh lại `numbers.tex` trong bộ nhớ và so từng dòng với file đã commit. Bắt được cả giá trị nguồn đổi lẫn macro sửa tay.
 2. **Gói khác manifest:** chạy `freeze_results.py check --hashes-only` của gói.
-3. **Số gõ tay** trong `docs/thesis/**/*.tex` (trừ `generated/`), mục dưới.
+3. **Số gõ tay** trong `docs/thesis/**/*.tex` (trừ đúng file `generated/numbers.tex`), và **định nghĩa lại macro sinh từ gói** (`\renewcommand`, `\def`, `\let` với tên trùng macro trong đề cương mục 5), mục dưới.
 4. **BibTeX hỏng:** parser riêng bằng thư viện chuẩn đọc `references.bib` như BibTeX: mục `@type{key, field = value}` hoặc `@type(...)`; giá trị `{…}`, `"…"`, số hoặc tên `@string`, nối bằng `#`; `@comment`, `@preamble`, `@string`. Báo:
    - ngoặc không cân, mục không đóng;
    - khóa trùng (không phân biệt hoa thường), trường lặp trong một mục;
@@ -80,12 +80,20 @@ Chưa kiểm bằng công cụ LaTeX/BibTeX thật (máy chưa có TeX). Parser 
 
 ### Số gõ tay
 
-Quét sau khi bỏ: preamble (trước `\begin{document}`), comment, môi trường `verbatim`, `lstlisting`, `minted`, `\verb`, và đối số của lệnh không phải văn bản (`\label`, `\ref`, `\cite…`, `\includegraphics`, `\url`, `\vspace`, đối số đầu của `\multicolumn`, `\multirow`, đối số đặc tả của `tabular`, `minipage`, …; danh sách ở `NON_PROSE`, `ENV_ARGS` trong script). Số còn lại là lỗi, trừ:
-- **định danh:** chữ số dính sau chữ cái, chữ số hoặc `_`, hay sau `-`, `.`, `/` mà trước đó là chữ cái hoặc chữ số: `RQ1`, `C6`, `Top-1`, `e1/fused.json`, `v1.0`, mã run `test-c2-…-s3001-20261202t…`;
-- **năm:** đúng 4 chữ số 1900–2099;
-- **allowlist** `tools/tex-allowlist.json`: danh sách `{"text": "0,05", "reason": "mức α của bản đăng ký", "file": "docs/thesis/…"}`. `text` khớp đúng nguyên số (số thập phân viết `0{,}05` thì ghi đúng như vậy), `reason` bắt buộc, `file` tùy chọn để giới hạn một file. Hằng số thiết kế ngoài gói (α, ngưỡng) mới đưa vào đây; số kết quả thì luôn qua macro.
+Quét sau khi bỏ: comment; preamble (trước `\begin{document}`) **trừ thân của lệnh định nghĩa macro**; môi trường `verbatim`, `lstlisting`, `minted`, `\verb`; tên và đối số tùy chọn của `\newcommand`, `\renewcommand`, `\providecommand`, `\def` (thân vẫn quét, ở preamble lẫn trong chương); đối số của lệnh không phải văn bản (`\label`, `\ref`, `\cite…`, `\includegraphics`, `\url`, `\vspace`, đối số đầu của `\multicolumn`, `\multirow`, đối số đặc tả của `tabular`, `minipage`, …; danh sách ở `NON_PROSE`, `ENV_ARGS` trong script). Số còn lại là lỗi, trừ:
+- **định danh:** chữ số dính sau chữ cái, chữ số hoặc `_`; sau `-`, `.` mà trước đó là chữ cái hoặc chữ số; sau `/` mà trước đó là chữ cái. Ví dụ `RQ1`, `C6`, `Top-1`, `e1/fused.json`, `v1.0`, mã run `test-c2-…-s3001-20261202t…`. Không tính khi chữ cái đứng trước là đuôi tên lệnh: `\ETwoFaultRuns/16`, `\EOneDelayCThreeMin-454,5` vẫn bị báo; `16/16` cũng bị báo cả hai số;
+- **tham số macro** `#1`;
+- **độ dài TeX:** số dính đơn vị (`3cm`, `2pt`, `1.5em`) hoặc hệ số của độ dài (`0.8\textwidth`);
+- **năm:** đúng 4 chữ số 1900–2099 đứng ngay sau chữ "năm" ("Năm 2026", "năm~2008"); năm ở chỗ khác đưa vào allowlist;
+- **allowlist** `tools/tex-allowlist.json`: danh sách `{"text": "0,05", "context": "mức ý nghĩa 0,05", "reason": "α của bản đăng ký", "file": "docs/thesis/…"}`.
+  - `text` là nguyên số như viết trong `.tex` (`0{,}05` thì ghi đúng như vậy); `context` là đoạn chữ quanh số, phải chứa `text`. Số chỉ được bỏ qua khi nằm đúng chỗ của `text` trong một lần xuất hiện của `context`, nên cùng số ở câu khác vẫn bị báo.
+  - `reason` bắt buộc; `file` tùy chọn để giới hạn một file.
+  - Mục không còn khớp chỗ nào thì `check` báo lỗi, để allowlist không giữ mục cũ.
+  - Chỉ đưa hằng số thiết kế ngoài gói (α, số lần lặp, ngưỡng) vào đây; số kết quả luôn qua macro.
 
-Quét là heuristic: số viết bằng chữ ("mười sáu") hay trong đối số của lệnh bị bỏ thì không bắt được. Review chương vẫn đối chiếu số với macro.
+Quét là heuristic: số viết bằng chữ ("mười sáu") hay nằm trong đối số của lệnh bị bỏ thì không bắt được. Review chương vẫn đối chiếu số với macro.
+
+Lỗi cấu trúc (file thiếu, tiêu đề đề cương đổi, JSON hỏng) in thành dòng `LỖI: <bước>: …` và các bước kiểm khác vẫn chạy.
 
 ### Test
 
