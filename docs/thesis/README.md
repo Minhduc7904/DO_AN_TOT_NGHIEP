@@ -67,7 +67,7 @@ Nhờ `{,}` và `\ensuremath{…}`, macro dùng được cả trong văn bản l
 
 1. **Macro khác gói:** sinh lại `numbers.tex` trong bộ nhớ và so từng dòng với file đã commit. Bắt được cả giá trị nguồn đổi lẫn macro sửa tay.
 2. **Gói khác manifest:** chạy `freeze_results.py check --hashes-only` của gói.
-3. **Số gõ tay** trong `docs/thesis/**/*.tex` (trừ đúng file `generated/numbers.tex`), và **định nghĩa lại macro sinh từ gói** (`\renewcommand`, `\def`, `\let` với tên trùng macro trong đề cương mục 5), mục dưới.
+3. **Số gõ tay** trong `docs/thesis/**/*.tex` (trừ đúng file `generated/numbers.tex`), và **định nghĩa lại macro sinh từ gói** (`\renewcommand`, `\DeclareRobustCommand`, `\RenewDocumentCommand`, `\def`, `\let`, … với tên trùng macro trong đề cương mục 5), mục dưới.
 4. **BibTeX hỏng:** parser riêng bằng thư viện chuẩn đọc `references.bib` như BibTeX: mục `@type{key, field = value}` hoặc `@type(...)`; giá trị `{…}`, `"…"`, số hoặc tên `@string`, nối bằng `#`; `@comment`, `@preamble`, `@string`. Báo:
    - ngoặc không cân, mục không đóng;
    - khóa trùng (không phân biệt hoa thường), trường lặp trong một mục;
@@ -80,20 +80,20 @@ Chưa kiểm bằng công cụ LaTeX/BibTeX thật (máy chưa có TeX). Parser 
 
 ### Số gõ tay
 
-Quét sau khi bỏ: comment; preamble (trước `\begin{document}`) **trừ thân của lệnh định nghĩa macro**; môi trường `verbatim`, `lstlisting`, `minted`, `\verb`; tên và đối số tùy chọn của `\newcommand`, `\renewcommand`, `\providecommand`, `\def` (thân vẫn quét, ở preamble lẫn trong chương); đối số của lệnh không phải văn bản (`\label`, `\ref`, `\cite…`, `\includegraphics`, `\url`, `\vspace`, đối số đầu của `\multicolumn`, `\multirow`, đối số đặc tả của `tabular`, `minipage`, …; danh sách ở `NON_PROSE`, `ENV_ARGS` trong script). Số còn lại là lỗi, trừ:
+Quét sau khi bỏ: môi trường `verbatim`, `lstlisting`, `minted`, `\verb`, URL trong `\url`, `\nolinkurl`, `\href` (bỏ trước comment, vì `%` trong đó không mở comment); comment; preamble (trước `\begin{document}`) **trừ thân của lệnh định nghĩa macro**; tên và đối số tùy chọn của `\newcommand`, `\renewcommand`, `\providecommand`, `\DeclareRobustCommand`, `\NewDocumentCommand` và họ xparse (cả đặc tả đối số), `\def` (thân vẫn quét, ở preamble lẫn trong chương; riêng thân của `\baselinestretch`, `\arraystretch` là hệ số dàn trang nên bỏ); đối số của lệnh không phải văn bản (`\label`, `\ref`, `\cite…`, `\includegraphics`, `\url`, `\vspace`, `\setstretch`, `\definecolor`, đặc tả màu của `\color`, `\textcolor`, đối số đầu của `\multicolumn`, `\multirow`, đối số đặc tả của `tabular`, `minipage`, …; danh sách ở `NON_PROSE`, `ENV_ARGS` trong script). Số còn lại là lỗi, trừ:
 - **định danh:** chữ số dính sau chữ cái, chữ số hoặc `_`; sau `-`, `.` mà trước đó là chữ cái hoặc chữ số; sau `/` mà trước đó là chữ cái. Ví dụ `RQ1`, `C6`, `Top-1`, `e1/fused.json`, `v1.0`, mã run `test-c2-…-s3001-20261202t…`. Không tính khi chữ cái đứng trước là đuôi tên lệnh: `\ETwoFaultRuns/16`, `\EOneDelayCThreeMin-454,5` vẫn bị báo; `16/16` cũng bị báo cả hai số;
-- **tham số macro** `#1`;
+- **tham số macro** `#1` (`\#16` là chữ `#16`, vẫn bị báo);
 - **độ dài TeX:** số dính đơn vị (`3cm`, `2pt`, `1.5em`) hoặc hệ số của độ dài (`0.8\textwidth`);
 - **năm:** đúng 4 chữ số 1900–2099 đứng ngay sau chữ "năm" ("Năm 2026", "năm~2008"); năm ở chỗ khác đưa vào allowlist;
 - **allowlist** `tools/tex-allowlist.json`: danh sách `{"text": "0,05", "context": "mức ý nghĩa 0,05", "reason": "α của bản đăng ký", "file": "docs/thesis/…"}`.
-  - `text` là nguyên số như viết trong `.tex` (`0{,}05` thì ghi đúng như vậy); `context` là đoạn chữ quanh số, phải chứa `text`. Số chỉ được bỏ qua khi nằm đúng chỗ của `text` trong một lần xuất hiện của `context`, nên cùng số ở câu khác vẫn bị báo.
+  - `text` là nguyên số như viết trong `.tex` (`0{,}05` thì ghi đúng như vậy); `context` là đoạn chữ quanh số, phải chứa `text` và có chữ cái (không được chỉ là số). Số chỉ được bỏ qua khi nằm đúng chỗ của `text` trong một lần xuất hiện của `context`, nên cùng số ở câu khác vẫn bị báo.
   - `reason` bắt buộc; `file` tùy chọn để giới hạn một file.
   - Mục không còn khớp chỗ nào thì `check` báo lỗi, để allowlist không giữ mục cũ.
   - Chỉ đưa hằng số thiết kế ngoài gói (α, số lần lặp, ngưỡng) vào đây; số kết quả luôn qua macro.
 
-Quét là heuristic: số viết bằng chữ ("mười sáu") hay nằm trong đối số của lệnh bị bỏ thì không bắt được. Review chương vẫn đối chiếu số với macro.
+Quét là heuristic: số viết bằng chữ ("mười sáu"), số nằm trong đối số của lệnh bị bỏ, hay số dính đơn vị TeX (`16mm`, `3cm`) thì không bắt được. Review chương vẫn đối chiếu số với macro.
 
-Lỗi cấu trúc (file thiếu, tiêu đề đề cương đổi, JSON hỏng) in thành dòng `LỖI: <bước>: …` và các bước kiểm khác vẫn chạy.
+Lỗi cấu trúc (file thiếu, tiêu đề đề cương đổi, JSON hỏng, `.tex` không phải UTF-8) in thành dòng `LỖI: <bước>: …` và các bước kiểm khác vẫn chạy.
 
 ### Test
 

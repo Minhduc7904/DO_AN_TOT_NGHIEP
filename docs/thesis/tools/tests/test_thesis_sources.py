@@ -138,6 +138,12 @@ def add_line(root: Path, line: str, preamble: bool = False) -> int:
         ("Từ 2026 tới nay.", "2026"),
         (r"\newcommand{\Hits}{16}Engine \Hits{} run.", "16"),
         (r"\def\Hits{16}", "16"),
+        (r"\DeclareRobustCommand{\Hits}{16}", "16"),
+        (r"\NewDocumentCommand{\Hits}{m}{16 #1}", "16"),
+        (r"Theo PR \#161.", "161"),
+        (r"Xem \url{https://x.org/a%20b} và 16 run.", "16"),
+        (r"Xem \href{https://x.org/a%20b}{trang} và 16 run.", "16"),
+        (r"Dùng \verb|%| với 16 run.", "16"),
     ],
 )
 def test_hand_typed_number(root: Path, line: str, token: str) -> None:
@@ -149,8 +155,16 @@ def test_hand_typed_number(root: Path, line: str, token: str) -> None:
     assert any(e.startswith(where) and repr(token) in e for e in errors), errors
 
 
-def test_number_in_preamble_definition(root: Path) -> None:
-    line_no = add_line(root, r"\newcommand{\Hits}{16}", preamble=True)
+@pytest.mark.parametrize(
+    "line",
+    [
+        r"\newcommand{\Hits}{16}",
+        r"\DeclareRobustCommand{\Hits}{16}",
+        r"\NewDocumentCommand{\Hits}{}{16}",
+    ],
+)
+def test_number_in_preamble_definition(root: Path, line: str) -> None:
+    line_no = add_line(root, line, preamble=True)
     assert any(
         e.startswith(f"{ts.THESIS}/chapters/ket-qua.tex:{line_no}:") for e in errors_of(root)
     )
@@ -158,7 +172,13 @@ def test_number_in_preamble_definition(root: Path) -> None:
 
 @pytest.mark.parametrize("preamble", [True, False])
 @pytest.mark.parametrize(
-    "line", [r"\renewcommand{\ETwoSimpleB}{\ETwoBaroB}", r"\let\ETwoSimpleB\relax"]
+    "line",
+    [
+        r"\renewcommand{\ETwoSimpleB}{\ETwoBaroB}",
+        r"\let\ETwoSimpleB\relax",
+        r"\DeclareRobustCommand{\ETwoSimpleB}{\ETwoBaroB}",
+        r"\RenewDocumentCommand{\ETwoSimpleB}{}{\ETwoBaroB}",
+    ],
 )
 def test_redefining_generated_macro(root: Path, line: str, preamble: bool) -> None:
     line_no = add_line(root, line, preamble=preamble)
@@ -174,6 +194,9 @@ def test_redefining_generated_macro(root: Path, line: str, preamble: bool) -> No
         r"\newcommand{\pair}[2]{#1 và #2}",
         r"\newcommand{\gap}{\vspace{3mm}}",
         r"\setlength{\parindent}{1.27cm}",
+        r"\renewcommand{\baselinestretch}{1.5}",
+        r"\newcommand{\U}{\setstretch{1.5}\fontsize{13}{15.6}\selectfont}",
+        r"\definecolor{x}{RGB}{0,51,102}\color[RGB]{0,51,102}",
     ],
 )
 def test_layout_numbers_allowed(root: Path, line: str) -> None:
@@ -216,6 +239,7 @@ def test_allowlist_file_scope(root: Path) -> None:
         ([{"text": "0,05", "context": "Mức ý nghĩa 0,05"}], "reason"),
         ([{"text": "0,05", "reason": "α"}], "context"),
         ([{"text": "5", "context": "Mức ý nghĩa 0,05", "reason": "α"}], "phải chứa nguyên số"),
+        ([{"text": "3", "context": "3", "reason": "x"}], "cần có chữ quanh số"),
         ([{"text": "0,05", "context": "Mức ý nghĩa 0,05", "reason": "α"}], "không còn khớp"),
     ],
 )
@@ -491,3 +515,12 @@ def test_check_writes_nothing(root: Path) -> None:
     assert errors_of(root) == []
     assert run_cli("check", "--root", str(root)).returncode == 0
     assert snapshot() == before
+
+
+def test_unreadable_tex_reported_by_name(root: Path) -> None:
+    bad = root / ts.THESIS / "chapters/hong.tex"
+    bad.write_bytes(b"Engine \xff 16 run.\n")
+    add_line(root, "Engine 16 run.")
+    errors = errors_of(root)
+    assert any(e.startswith(f"{ts.THESIS}/chapters/hong.tex: không đọc được") for e in errors)
+    assert any(e.startswith(f"{ts.THESIS}/chapters/ket-qua.tex:") for e in errors)  # vẫn quét tiếp

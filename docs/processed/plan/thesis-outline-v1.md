@@ -211,7 +211,7 @@ Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`, do `docs/
   - `làm tròn N chữ số`; `có dấu` là in cả `+` cho số dương như findings (+0,442);
   - `p`: định dạng p của bảng trong gói (4 chữ số; dưới 0,0001 in `<0,0001`; làm tròn ra đúng 0,0500 mà p khác 0,05 thì in 6 chữ số).
 
-Định dạng dùng chính `report/ftreport/fmt.py` của gói (hàm sinh bảng của `report/out/tables/`), nên số trong văn bản in giống số trong các bảng đó: dấu phẩy thập phân (0,0156), f-string Python (giá trị nằm đúng giữa làm tròn về số chẵn, ví dụ 0,0625 in 0,062), số âm dùng dấu U+2212.
+Định dạng dùng chính `report/ftreport/fmt.py` của gói (hàm sinh bảng của `report/out/tables/`), nên số trong văn bản in giống số trong các bảng đó: dấu phẩy thập phân (0,0156), f-string Python (giá trị nằm đúng giữa làm tròn về số chẵn, ví dụ 0,0625 in 0,062), số âm dùng dấu U+2212. Trong `numbers.tex`, dấu phẩy viết `{,}`, dấu trừ và `<` viết `\ensuremath{…}`, để macro dùng được cả trong math mode.
 
 Đây là danh sách cho các số chắc chắn xuất hiện trong chương kết quả; thêm macro khi viết, theo cùng luật. Các macro `\EOne…` (trừ `\EOneIforest…`) là số của detector `fused`; detector khác cần macro riêng, tên ghi rõ detector.
 

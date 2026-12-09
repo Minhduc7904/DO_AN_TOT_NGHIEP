@@ -349,7 +349,7 @@ ALL_GROUPS = (
     "usepackage RequirePackage documentclass bibliography bibliographystyle addbibresource",
     "url path nolinkurl",
     "setlength addtolength setcounter addtocounter vspace hspace vskip hskip rule cline cmidrule",
-    "linespread fontsize",
+    "linespread fontsize setstretch definecolor",
 )
 NON_PROSE: dict[str, int | None] = {
     **dict.fromkeys(" ".join(ALL_GROUPS).split(), None),
@@ -360,6 +360,8 @@ NON_PROSE: dict[str, int | None] = {
     "resizebox": 2,
     "multicolumn": 2,
     "multirow": 2,
+    "color": 1,  # đặc tả màu `[RGB]{0,51,102}`; chữ của \textcolor ở nhóm sau vẫn quét
+    "textcolor": 1,
 }
 ENV_ARGS = {
     "tabular": 1,
@@ -376,7 +378,12 @@ ENV_ARGS = {
 VERBATIM_ENVS = ("verbatim", "verbatim*", "lstlisting", "minted", "Verbatim")
 NUMBER_RE = re.compile(r"\d+(?:(?:\{,\}|[.,])\d+)*")
 YEAR_RE = re.compile(r"(?:19|20)\d\d")
-DEFINE_RE = re.compile(r"\\(?:(?:(?:re)?new|provide)command\*?|[gex]?def|let)(?![A-Za-z])")
+DEFINE_RE = re.compile(
+    r"\\(?:(?:(?:re)?new|provide)command\*?|DeclareRobustCommand\*?"
+    r"|(?:New|Renew|Provide|Declare)(?:Expandable)?DocumentCommand|[gex]?def|let)(?![A-Za-z])"
+)
+# Thân của các lệnh này là hệ số dàn trang của mẫu, không phải số liệu.
+LAYOUT_MACROS = {"\\baselinestretch", "\\arraystretch"}
 # Độ dài TeX: số dính đơn vị (3cm, 2pt) hay hệ số của một độ dài (0.8\textwidth).
 LENGTH_RE = re.compile(
     r"(?:pt|mm|cm|em|ex|in|bp|pc|sp|mu)(?![A-Za-z])"
@@ -425,7 +432,11 @@ def definitions(text: str) -> list[Definition]:
         if m.group().startswith("\\let"):
             out.append(Definition(name.group(1), m.start(), i, None))
             continue
-        if "command" in m.group():
+        if "DocumentCommand" in m.group():  # xparse: nhóm sau tên là đặc tả đối số
+            spec = re.compile(r"\s*\{").match(text, i)
+            end = group_end(text, spec.end() - 1, "{", "}") if spec else -1
+            i = end if end > 0 else i
+        elif "command" in m.group().lower():
             while (opt := re.compile(r"\s*\[").match(text, i)) is not None:
                 end = group_end(text, opt.end() - 1, "[", "]")
                 if end < 0:
@@ -442,27 +453,9 @@ def definitions(text: str) -> list[Definition]:
     return out
 
 
-def strip_comments(text: str) -> str:
-    return re.sub(r"(?<!\\)%[^\n]*", lambda m: " " * len(m.group()), text)
-
-
-def strip_tex(text: str) -> str:
-    """Xóa (thay bằng khoảng trắng) phần không phải văn bản: comment, preamble trừ thân của
-    lệnh định nghĩa macro, verbatim, đối số của lệnh trong `NON_PROSE`, đối số tùy chọn của
-    `\\`, tên và đối số tùy chọn của lệnh định nghĩa macro. `text` đã bỏ comment."""
-    defs = definitions(text)
-    if (m := re.search(r"\\begin\{document\}", text)) is not None:
-        keep = sorted(d.body for d in defs if d.body and d.body[1] <= m.start())
-        cursor, out = 0, ""
-        for body_start, body_end in keep:
-            if body_start < cursor:
-                continue  # thân lồng trong thân đã giữ
-            out += blank(text[cursor:body_start], 0, body_start - cursor)
-            out += text[body_start:body_end]
-            cursor = body_end
-        text = out + blank(text[cursor : m.end()], 0, m.end() - cursor) + text[m.end() :]
-    for d in defs:  # bỏ tên và đối số tùy chọn, giữ thân để quét
-        text = blank(text, d.start, d.body[0] if d.body else d.head_end)
+def strip_verbatim(text: str) -> str:
+    r"""Xóa môi trường verbatim, `\verb`, URL của `\url`, `\nolinkurl`, `\href`. Làm trước khi bỏ
+    comment, vì `%` trong các đoạn này không mở comment (`\url{…a%20b}`, `\verb|%|`)."""
     for env in VERBATIM_ENVS:
         pattern = re.compile(
             r"\\begin\{" + re.escape(env) + r"\}.*?\\end\{" + re.escape(env) + r"\}", re.S
@@ -472,6 +465,47 @@ def strip_tex(text: str) -> str:
     while (m := re.search(r"\\verb\*?([^A-Za-z\s])", text)) is not None:
         close = text.find(m.group(1), m.end())
         text = blank(text, m.start(), close + 1 if close >= 0 else len(text))
+    pos = 0
+    while (m := re.compile(r"\\(?:url|nolinkurl|href)\s*\{").search(text, pos)) is not None:
+        depth, i = 0, m.end() - 1
+        while i < len(text):  # trong URL, `\` không escape ngoặc; chỉ đếm `{` `}`
+            depth += (text[i] == "{") - (text[i] == "}")
+            i += 1
+            if depth == 0:
+                break
+        text = blank(text, m.start(), i)
+        pos = m.start() + 1
+    return text
+
+
+def strip_comments(text: str) -> str:
+    return re.sub(r"(?<!\\)%[^\n]*", lambda m: " " * len(m.group()), text)
+
+
+def strip_tex(text: str) -> str:
+    """Xóa (thay bằng khoảng trắng) phần không phải văn bản: preamble trừ thân của lệnh định
+    nghĩa macro, đối số của lệnh trong `NON_PROSE`, đối số tùy chọn của `\\`, tên và đối số
+    tùy chọn của lệnh định nghĩa macro. `text` đã qua `strip_verbatim` và `strip_comments`."""
+    defs = definitions(text)
+    if (m := re.search(r"\\begin\{document\}", text)) is not None:
+        keep = sorted(
+            d.body
+            for d in defs
+            if d.body and d.body[1] <= m.start() and d.name not in LAYOUT_MACROS
+        )
+        cursor, out = 0, ""
+        for body_start, body_end in keep:
+            if body_start < cursor:
+                continue  # thân lồng trong thân đã giữ
+            out += blank(text[cursor:body_start], 0, body_start - cursor)
+            out += text[body_start:body_end]
+            cursor = body_end
+        text = out + blank(text[cursor : m.end()], 0, m.end() - cursor) + text[m.end() :]
+    for d in defs:  # bỏ tên và đối số tùy chọn, giữ thân để quét
+        if d.name in LAYOUT_MACROS and d.body:
+            text = blank(text, d.start, d.body[1])
+        else:
+            text = blank(text, d.start, d.body[0] if d.body else d.head_end)
     text = re.sub(r"\\\\\*?\[[^\]\n]*\]", lambda m: " " * len(m.group()), text)
     pos = 0
     cmd = re.compile(
@@ -533,6 +567,9 @@ def load_allowlist(root: Path) -> tuple[list[Allow], list[str]]:
                 " `reason` (lý do); `file` tùy chọn"
             )
             continue
+        if not re.search(r"[^\W\d_]", e["context"]):
+            errors.append(f"{ALLOWLIST}[{i}]: `context` cần có chữ quanh số, không chỉ số")
+            continue
         if e["text"] not in [m.group() for m in NUMBER_RE.finditer(e["context"])]:
             errors.append(f"{ALLOWLIST}[{i}]: `context` phải chứa nguyên số {e['text']!r}")
             continue
@@ -577,7 +614,11 @@ def scan_tex(root: Path, generated: set[str]) -> list[str]:
         rel = path.relative_to(root).as_posix()
         if rel == NUMBERS:
             continue
-        original = strip_comments(path.read_text("utf-8"))
+        try:
+            original = strip_comments(strip_verbatim(path.read_text("utf-8")))
+        except (OSError, UnicodeDecodeError) as error:
+            errors.append(f"{rel}: không đọc được ({error})")
+            continue
 
         def where(pos: int, src: str = original, name: str = rel) -> str:
             line = src.count("\n", 0, pos) + 1
@@ -592,7 +633,9 @@ def scan_tex(root: Path, generated: set[str]) -> list[str]:
         text = strip_tex(original)
         for m in NUMBER_RE.finditer(text):
             token, start = m.group(), m.start()
-            if is_identifier(text, start) or text[start - 1 : start] == "#":
+            if is_identifier(text, start) or (
+                text[start - 1 : start] == "#" and text[start - 2 : start - 1] != "\\"
+            ):
                 continue  # `#1` là tham số của macro
             if LENGTH_RE.match(text, m.end()):
                 continue
