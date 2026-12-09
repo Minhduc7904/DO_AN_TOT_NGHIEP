@@ -7,7 +7,7 @@
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 22](../../plan-v0.4-24-weeks.md#tuần-22--freeze-hệ-thống-và-hợp-nhất-báo-cáo) |
 | Mục tiêu tuần | Chốt mốc phát hành của hệ thống (code, config, image, công cụ, file ngoài Git) và cách kiểm nó; viết runbook tái lập và kịch bản demo, thử trên clone sạch; hợp nhất tài liệu hệ thống thành nguồn cho chương thiết kế; chuẩn bị báo cáo đồ án LaTeX (đề cương toàn bộ, danh mục bảng và hình trỏ về gói `final-results-v1`, danh mục trích dẫn, công cụ sinh và kiểm số liệu) để viết các chương khi Bách đưa mẫu |
-| Trạng thái tuần | Hoàn thành phần task (09/12/2026) — bảng task lập ngày 08/12/2026 (PR #159), sau khi tuần 21 đóng (PR #158); task-01 hoàn thành (PR #160, `e723fe3`), task-02 hoàn thành (PR #161, `ab70fca`), task-03 hoàn thành (PR #162, `1f158d4`; tập dượt có bấm giờ và video chuyển tuần 23), task-04 hoàn thành (PR #163, `8989c81`), task-05 hoàn thành (PR #164, `dd388e8`), task-06 hoàn thành (PR #165, `05de2ea`); tập dượt có bấm giờ và video demo chuyển tuần 23; Gate R điều kiện 5 vẫn mở |
+| Trạng thái tuần | Hoàn thành phần task (09/12/2026) — bảng task lập ngày 08/12/2026 (PR #159), sau khi tuần 21 đóng (PR #158); task-01 hoàn thành (PR #160, `e723fe3`), task-02 hoàn thành (PR #161, `ab70fca`), task-03 hoàn thành (PR #162, `1f158d4`), task-04 hoàn thành (PR #163, `8989c81`), task-05 hoàn thành (PR #164, `dd388e8`), task-06 hoàn thành (PR #165, `05de2ea`); tập dượt có bấm giờ và video demo chuyển tuần 23; Gate R điều kiện 5 vẫn mở |
 
 > Tuần canonical là 27/12/2026–02/01/2027. Bảng được lập ngày 08/12/2026; task có thể bắt đầu sớm vì mọi đầu vào đã có trên `main`. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, Target chọn lọc, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -111,19 +111,21 @@ Kiểm trên `main` tại `05de2ea` (merge PR #165) ngày 09/12/2026.
   - Phần lấy `run_id` và guard của `run.sh` được sửa sau review. Bản đã sửa chạy trọn lần đầu ở task-03 (run `pilot-c6-normal-mixed-s41-20261208t071948z`).
   - Không có lỗi chặn; không sửa code hay Compose.
 - [ ] Kịch bản demo đã chạy thử trọn vẹn; video dự phòng đã quay hoặc ghi rõ dời sang tuần 23.
-  - Đạt một phần: mọi lệnh của kịch bản đã chạy trọn trên clone sạch (run C6, pipeline 65 s, evidence, đối chiếu ground truth), kể cả phương án dự phòng `AID`.
-  - Chưa làm: buổi tập có bấm giờ với lời nói và thao tác Grafana (DoD 3 của task-03). Quy trình hai run của kịch bản mục 3.2 chưa thử trọn.
+  - Đạt một phần: mọi lệnh của phần trình bày (kịch bản mục 3.3, 4.1) đã chạy trọn trên clone sạch (run C6, pipeline 65 s, evidence, đối chiếu ground truth), kể cả phương án dự phòng `AID`.
+  - Chưa làm: buổi tập có bấm giờ với lời nói và thao tác Grafana (DoD 3 của task-03; Grafana mới kiểm bằng API). Quy trình hai run của kịch bản mục 3.2 chưa thử trọn.
   - Video dời sang tuần 23 theo quyết định của Bách ngày 08/12/2026, quay cùng buổi tập.
 - [x] `freeze_results.py check --hashes-only` không lỗi trên `main` sau mọi PR của tuần: `errors: []`, 1.321 file (gói `final-results-v1` không đổi). `freeze.mjs check --allow-test-runs` cũng không lỗi (lệnh 1 ở trên). Không có thay đổi code nào cần cách kiểm thay thế.
 - [x] Tồn đọng và việc chuyển sang tuần 23 đã được ghi rõ.
   - **Báo cáo đồ án:**
     - Viết các chương bằng LaTeX khi Bách đưa mẫu của trường. Nguồn của từng mục ở [đề cương](../../thesis-outline-v1.md); số liệu chỉ qua macro của [`numbers.tex`](../../../../thesis/generated/numbers.tex).
     - Mỗi lần sửa `.tex` chạy `python3 -I docs/thesis/tools/thesis_sources.py check` (lệnh và luật ở [README](../../../../thesis/README.md)).
-    - Bách quyết cách biên dịch (cài bộ TeX lên máy, việc này cần Bách đồng ý; hoặc dùng Overleaf).
+    - Bách quyết cách biên dịch (cài bộ TeX lên máy, việc này cần Bách đồng ý; hoặc dùng Overleaf). Lần biên dịch đầu là lần đầu `references.bib` qua BibTeX hoặc biber thật (task-06 chỉ kiểm bằng parser tự viết).
+    - Đổi 9 hình SVG của gói sang PDF; cần công cụ chưa có trên máy (`rsvg-convert` hoặc Inkscape; [đề cương](../../thesis-outline-v1.md) mục 4.2). Đổi định dạng không đổi số; ghi sha256 của SVG nguồn.
     - Khi có mẫu thì làm thêm: trường `note` của 6 mục BibTeX `chưa kiểm` (style in trường này ra danh mục), viết hoa trong tiêu đề, ký tự `ı`, chuyển bảng Markdown của gói sang LaTeX (đề cương mục 4.2), 7 mục còn thiếu trong danh mục bảng và hình.
     - Sau khi viết: review chéo toàn bộ báo cáo (plan v0.4 tuần 23).
-  - **Demo:** buổi tập có bấm giờ (DoD 3 task-03) và quay video dự phòng trên run C6 chạy lại trước khi quay (khoảng 80 phút, việc nặng, chạy riêng); thử quy trình hai run ở mục 3.2 của kịch bản.
-  - **Slide, tập dượt và Q&A** (plan v0.4 tuần 23). Nguồn: [18](../../../explanations-v2/18-progress-summary-to-week-19.md) (dàn ý slide, câu dễ bị hỏi), [22](../../../explanations-v2/22-week-22-release-and-thesis-preparation.md).
+  - **Demo:** buổi tập có bấm giờ (DoD 3 task-03) và quay video dự phòng trên run C6 chạy lại trước khi quay (khoảng 80 phút, việc nặng, chạy riêng); thử quy trình hai run ở mục 3.2 của kịch bản; xem Grafana bằng mắt; nếu được thì thử B3 khi mất mạng (`demo_analyze.sh` gọi `uv run` không có `--offline`, kịch bản mục 5).
+    - Clone thử `~/DATN/runbook-clean-20261208` (ngoài repo) còn run thô và telemetry đã export của hai run pilot; giữ để dùng lại hay dọn do Bách quyết.
+  - **Slide, tập dượt và Q&A** (plan v0.4 tuần 23). Nguồn: [18](../../../explanations-v2/18-progress-summary-to-week-19.md) mục 11, 12 (dàn ý và câu dễ bị hỏi viết cho buổi báo cáo tiến độ, dùng làm nền), [22](../../../explanations-v2/22-week-22-release-and-thesis-preparation.md).
   - **Gate M6:** dựng mới và demo theo tài liệu (runbook mức 2, kịch bản demo), kiểm claim, số liệu và khả năng tái lập.
     - Plan v0.4 cần một người dựng và một người đóng vai hội đồng. Trong giai đoạn tự bắt kịp, Bách quyết ai đóng vai hội đồng.
     - *Gợi ý của agent (chưa phải quyết định):* làm cùng Gate R điều kiện 5 và buổi tập.

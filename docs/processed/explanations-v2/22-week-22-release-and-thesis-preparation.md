@@ -29,7 +29,7 @@ Tuần 21 niêm phong **bảng điểm**. Tuần 22 niêm phong **cái máy đã
 - **Mốc phát hành (task-01):** không viết công cụ mới. Gom những gì đã được giữ (code và config bởi `freeze.mjs check`, kết quả bởi `freeze_results.py check`) vào một tài liệu, thêm phần chưa ai ghi (digest image, phiên bản công cụ, sha256 lockfile, file ngoài Git của demo), mỗi phần có lệnh kiểm. Kèm luật: sau mốc không đổi code; có đổi thì Bách quyết và ghi changelog.
 - **Runbook (task-02):** ba mức, từ nhẹ tới nặng. Mức 1 kiểm gói kết quả và bảng, chỉ cần Git và Python, không cần Docker. Mức 2 dựng stack từ clone sạch và chạy một run pilot tới RCA (khoảng 1 giờ 40 phút). Mức 3 chạy lại thủ tục phân tích final test (chỉ mô tả, cần dữ liệu chỉ có trên máy Bách). Agent đã thử mức 1 và 2 trên clone sạch: đạt, engine xếp đúng `course` ở run C2.
 - **Demo (task-03):** 13 phút. Run C6 chạy **trước** buổi demo (workload dài 48 phút), trước hội đồng chỉ chạy lại phân tích (65 giây) và đọc evidence. C2 là dự phòng. Đã chạy thử trọn phần lệnh; buổi tập có bấm giờ và video dời sang tuần 23.
-- **Tài liệu hệ thống (task-04):** một tài liệu thay cho nhiều bản thiết kế rải rác: luồng dữ liệu, testbed, observability, workload, lỗi và ground truth, pipeline. 273 link tới code; 18 chỗ tài liệu cũ khác code được liệt kê.
+- **Tài liệu hệ thống (task-04):** một tài liệu thay cho nhiều bản thiết kế rải rác: luồng dữ liệu, testbed, observability, workload, lỗi và ground truth, pipeline. 273 link tới code, config và tài liệu; 18 chỗ tài liệu cũ khác code được liệt kê.
 - **Chuẩn bị báo cáo (task-05, task-06):** đề cương mọi chương, mỗi mục trỏ nguồn; danh mục 50 bảng và hình trỏ vào gói; 58 mục trích dẫn; 73 macro số liệu sinh tự động từ gói. Một lệnh `check` báo lỗi nếu số trong báo cáo lệch gói hoặc có số gõ tay.
 
 ## 1. Task-01: mốc phát hành hệ thống (PR #160)
@@ -61,8 +61,8 @@ Tuần 21 niêm phong **bảng điểm**. Tuần 22 niêm phong **cái máy đã
 | Mức | Làm gì | Cần gì | Agent đã thử |
 | --- | --- | --- | --- |
 | 1 | Kiểm gói kết quả và bảng | Git, Python 3.12 (script chỉ dùng thư viện chuẩn); không cần Docker | Đạt trên clone sạch: `freeze_results.py check --hashes-only` 1.321 file, 0 lỗi, các lệnh kiểm bảng thoát 0. Bảng runtime cần thư mục làm việc ngoài Git nên để riêng |
-| 2 | Dựng stack, chạy một run pilot tới RCA | Docker, file ngoài Git, ≥ 4 GB RAM trống | Đạt: build 16 image (14 phút), runner 65 phút, phân tích 18 phút; 1 incident, engine hạng 1 `course` trùng ground truth |
-| 3 | Chạy lại thủ tục phân tích final test | Run thô của campaign (608 MB) và thư mục làm việc 1,3 GB, chỉ có trên máy Bách | Chỉ mô tả |
+| 2 | Dựng stack, chạy một run pilot tới RCA | Docker, file ngoài Git, khoảng 8 GB RAM trống (runner từ chối khi dưới 4 GB) | Đạt: build 16 image (14 phút), runner 65 phút, phân tích 18 phút; 1 incident, engine hạng 1 `course` trùng ground truth |
+| 3 | Chạy lại thủ tục phân tích final test | Run thô của 23 run test (608 MB) và 10 run train, validation (khoảng 270 MB), model Isolation Forest, thư mục làm việc 1,3 GB; chỉ có trên máy Bách | Chỉ mô tả |
 
 **Run thử phải là run pilot.** Spec chép ra ngoài repo, bỏ `run_id` (runner tự sinh `pilot-…`), giữ `split: pilot`. Nếu lỡ chạy một run có `run_id` bắt đầu bằng `test-` ở commit khác freeze, `freeze.mjs check --allow-test-runs` sẽ lỗi. Script trong runbook có guard cho việc này.
 
@@ -85,9 +85,9 @@ Tuần 21 niêm phong **bảng điểm**. Tuần 22 niêm phong **cái máy đã
 | B5 đáp án | Ground truth sinh từ nhật ký tiêm lỗi, kiểm lại độc lập trên telemetry thô: `identity` |
 | B6 final test | Bảng `e2-per-case`, hình `e2-top1.svg` của gói; câu chữ đăng ký |
 
-**Vì sao C6 là case chính, và giới hạn phải nói ra.** C6 lan rõ, evidence đủ ba modality, có case study riêng. Nhưng ở C6 **mốc xếp hạng hằng và bốn baseline điểm bất thường cũng đúng 4/4**. Nghĩa là C6 chỉ cho thấy chuỗi evidence, không cho thấy engine hơn các phương pháp đó. Chỗ engine khác bốn baseline đó là C3, và ở C3 `base-manual-auto` cũng đúng 4/4 nhờ cùng luật quy về chủ sở hữu (file 21). Kịch bản ghi sẵn câu trả lời cho các câu hỏi này, kể cả vì sao run demo có P = 0 còn run case study có P = 1.
+**Vì sao C6 là case chính, và giới hạn phải nói ra.** C6 lan rõ, evidence đủ ba modality, có case study riêng. Nhưng ở C6 **mốc xếp hạng hằng và bốn baseline điểm bất thường cũng đúng 4/4**. Nghĩa là C6 chỉ cho thấy chuỗi evidence, không phân biệt được engine với các phương pháp đó. Chỗ engine khác bốn baseline đó là C3, và ở C3 `base-manual-auto` cũng đúng 4/4 nhờ cùng luật quy về chủ sở hữu (file 21). Kịch bản ghi sẵn câu trả lời cho các câu hỏi này, kể cả vì sao run demo có P = 0 còn run case study có P = 1.
 
-**Đã chạy thử:** run `pilot-c6-normal-mixed-s41-20261208t071948z` trên clone sạch, engine hạng 1 `identity` đúng, độ trễ phát hiện 73,7 s (run pilot, không so với khoảng của final test). Tổng duyệt mọi lệnh theo thứ tự, kể cả phương án dự phòng. **Chưa làm:** buổi tập có bấm giờ với lời nói và thao tác Grafana; thử trọn quy trình hai run; video dự phòng. Bách quyết ngày 08/12/2026 dời cả ba sang tuần 23, quay cùng buổi tập trên run C6 chạy lại.
+**Đã chạy thử:** run `pilot-c6-normal-mixed-s41-20261208t071948z` trên clone sạch, engine hạng 1 `identity` đúng, độ trễ phát hiện 73,7 s (run pilot, không so với khoảng của final test). Tổng duyệt mọi lệnh của mục 3.3 và 4.1 theo thứ tự, kể cả phương án dự phòng. **Chưa làm:** buổi tập có bấm giờ với lời nói và thao tác Grafana (Grafana mới kiểm bằng API); video dự phòng; thử trọn quy trình hai run của mục 3.2. Bách quyết ngày 08/12/2026 dời buổi tập và video sang tuần 23, quay cùng buổi tập trên run C6 chạy lại; quy trình hai run chưa thử, làm cùng buổi đó.
 
 **Một lỗi nhỏ của script tìm được:** `demo_analyze.sh --export` đọc `k6-summary.json` ở sai chỗ. Không sửa (code sau freeze); kịch bản không dùng cờ này.
 
@@ -97,11 +97,11 @@ Tuần 21 niêm phong **bảng điểm**. Tuần 22 niêm phong **cái máy đã
 
 **Sản phẩm.** [`system-overview-v1`](../architecture/system-overview-v1.md), 9 mục: luồng dữ liệu (sơ đồ Mermaid), testbed (11 runtime, hạ tầng, xác thực, sơ đồ), observability, workload, lỗi và ground truth, pipeline phân tích, pipeline thực nghiệm, **bảng phiên bản canonical** (13 chủ đề: bản nào là bản dùng), **18 chỗ tài liệu khác code**. Nguyên tắc: code đúng; mọi câu về hành vi có link tới dòng code.
 
-**Review đối chiếu 51 khẳng định với code** và tìm ra hai câu sai, đã sửa:
-- `REVOKE` không áp cho cả 6 DB như tài liệu ghi; `identity_db` không có;
-- không phải mọi runtime đều tải JWKS; chỉ `gateway` và 5 service API.
+**Review hai vòng**, đều đã sửa:
+- vòng 1 đối chiếu 51 khẳng định với code, tìm ra một câu sai: `REVOKE` không áp cho cả 6 DB như tài liệu ghi; `identity_db` không có;
+- vòng 2 kiểm các câu viết lại, tìm ra một câu mới sai: không phải mọi runtime đều tải JWKS; chỉ `gateway` và 5 service API.
 
-Một lệch không sửa được: `docker-compose/README.md` ghi Tempo 512 MiB, compose là 1536 MiB. README đó nằm ngoài `docs/`, không được sửa sau freeze. File [`05`](05-observability.md) của bộ này có cùng lỗi và đã sửa khi đóng tuần 22.
+Một lệch không sửa được: `docker-compose/README.md` ghi Tempo 512 MiB, compose là 1536 MiB. README đó nằm ngoài `docs/`, không được sửa sau freeze. Các file [`05`](05-observability.md), [`06`](06-stack-and-workflows-guide.md), [`08`](08-ai-rca-design.md) của bộ này có cùng lỗi và đã sửa khi đóng tuần 22.
 
 ## 5. Task-05: đề cương, danh mục bảng, hình và trích dẫn (PR #164)
 
@@ -113,7 +113,7 @@ Một lệch không sửa được: `docker-compose/README.md` ghi Tempo 512 MiB
 - **Trích dẫn:** [`references.bib`](../../thesis/references.bib) 58 mục, sinh từ metadata chính thức (Crossref, DataCite, arXiv); phủ 44/44 khóa của literature-matrix; 6 mục còn nhãn `chưa kiểm` kèm lý do.
 - **`docs/thesis/`** là thư mục mới, đăng ký trong `naming-rules`. Nó nằm dưới `docs/` nên pha B cho phép; không đặt trong `final-test-v1/` vì thêm thư mục con ở đó là đổi gói kết quả.
 
-**Một chỗ trích dễ sai:** findings mục 3, đoạn RQ1 ghi "F2, F4" nhưng nội dung là F6. Không sửa findings (thuộc gói); đề cương ghi khi viết thì trích F6.
+**Một chỗ trích dễ sai:** findings mục 3, đoạn RQ1 ghi "F2, F4"; F2 đúng, còn F4 phải là F6 theo nội dung. Không sửa findings (thuộc gói); đề cương ghi khi viết thì trích F6.
 
 ## 6. Task-06: công cụ số liệu cho LaTeX (PR #165)
 
@@ -153,15 +153,15 @@ chương viết \EOneDelayMedian thay vì gõ 81,8
 | Viết chương phương pháp, thực nghiệm, kết quả, giới hạn | **Dời** tới khi Bách đưa mẫu LaTeX; tuần này làm đề cương, danh mục, trích dẫn, công cụ số liệu | Báo cáo viết từ đầu theo mẫu của trường (Bách, 08/12/2026). Plan nói báo cáo viết tích lũy; nội dung tích lũy vẫn có (findings, explanations, tài liệu thiết kế) và là nguồn của đề cương |
 | Freeze figures và tables | Đã làm ở tuần 21 (gói `final-results-v1`); tuần này lập danh mục trỏ về gói | — |
 | Demo script **và recording** | Kịch bản xong, chạy thử phần lệnh; video và buổi tập có bấm giờ dời sang tuần 23 | Quyết định của Bách ngày 08/12/2026: quay cùng buổi tập trên run C6 chạy lại |
-| Clean-machine setup | Runbook mức 2 trên clone sạch, **cùng máy** | Không có máy thứ hai; chưa kiểm trên Windows. Gate M6 (tuần 23) mới là dựng mới trước người kiểm |
-| Mốc phát hành bằng manifest | Bằng tài liệu và lệnh kiểm có sẵn | Tránh thêm một nguồn sự thật song song với freeze manifest và gói kết quả |
+| Clean-machine setup | Runbook mức 2 trên clone sạch, **cùng máy** với campaign | Chưa kiểm trên máy khác hay trên Windows. Gate M6 (tuần 23) mới là dựng mới trước người kiểm |
+| Freeze code và config | Đã giữ từ tuần 19 bằng `freeze.mjs check`; tuần này ghi thành mốc phát hành bằng tài liệu và lệnh kiểm có sẵn, không viết manifest máy đọc mới (phương án đã cân nhắc rồi loại ở overview tuần 22) | Tránh thêm một nguồn sự thật song song với freeze manifest và gói kết quả |
 
 ## 8. Sang tuần 23
 
 Chi tiết ở overview tuần 22, mục tiêu chí kết thúc tuần.
 - **Báo cáo:** viết các chương khi có mẫu; số chỉ qua macro; chạy `check` sau mỗi lần sửa `.tex`; Bách quyết cách biên dịch (cài TeX cần Bách đồng ý, hoặc Overleaf); sau đó review chéo toàn bộ báo cáo.
 - **Demo:** buổi tập có bấm giờ và quay video dự phòng; thử quy trình hai run.
-- **Slide, tập dượt, Q&A.** File [`18`](18-progress-summary-to-week-19.md) có dàn ý slide và các câu dễ bị hỏi.
+- **Slide, tập dượt, Q&A.** Dàn ý và các câu dễ bị hỏi ở file [`18`](18-progress-summary-to-week-19.md) mục 11, 12 viết cho buổi báo cáo tiến độ; dùng làm nền cho slide bảo vệ.
 - **Gate M6:** dựng mới và demo theo tài liệu, kiểm claim, số liệu, khả năng tái lập. Trong giai đoạn tự bắt kịp, Bách quyết ai đóng vai hội đồng.
 - **Chờ Bách đồng ý rõ:** tag `v1.0`, tag `final-results-v1`.
 - **Chờ Bách làm:** Gate R điều kiện 5.

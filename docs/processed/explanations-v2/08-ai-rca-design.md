@@ -113,7 +113,7 @@ Phiếu kiểm tra: timestamp đúng UTC; `service.name` thuộc 11 tên chuẩn
 Bốn đặc điểm của testbed v2 mà engine phải chịu được:
 
 - **Độ trễ thu thập khác nhau** (log khoảng 2 giây, trace 2,5 giây, counter 4–10 giây): ghép ba nguồn phải chừa độ trễ, không thì sinh "thiếu dữ liệu" giả.
-- **Tempo dễ bị kill vì hết bộ nhớ** (giới hạn 512 MiB): truy vấn tuần tự, giới hạn số trace.
+- **Tempo dễ bị kill vì hết bộ nhớ** (giới hạn lúc viết 512 MiB, nay 1536 MiB): truy vấn tuần tự, giới hạn số trace.
 - **Trace gây nhiễu** (`scheduler-worker` thăm dò DB mỗi giây, trace `/ready`): luật lọc có version (`noise_filter_version`), áp dụng **như nhau** cho engine lẫn baseline thủ công.
 - **Tín hiệu chưa có:** pool kết nối PostgreSQL, tuổi message trong queue, độ trễ outbox, log khi worker xử lý command, nối trace `scheduler` → `scheduler-worker`. Engine không giả định chúng tồn tại và ghi việc thiếu vào kết quả.
 
