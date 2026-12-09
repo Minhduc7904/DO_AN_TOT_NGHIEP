@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-01_set-up-thesis-latex-skeleton` |
 | Tuần | `week-23_2027-01-03_to_2027-01-09` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -74,8 +74,8 @@ Theo quyết định ngày 09/12/2026, báo cáo viết thân chương trước,
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#168](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/168).
+- Kết quả review: review độc lập bằng agent (opus, high): 1 must-fix (`\begin{tikzpicture}` trong comment làm bộ quét bỏ sót đoạn văn), 8 should-fix, khoảng 12 nit; đã sửa hết (`dbee390`). Reviewer đối chiếu độc lập chữ của 61/61 bảng với nguồn: khớp. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp); merge theo chỉ thị của Bách.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 

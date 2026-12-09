@@ -15,7 +15,7 @@
 
 | Mã task | Task | Người phụ trách | Collaborator | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| [task-01_set-up-thesis-latex-skeleton](task-01_set-up-thesis-latex-skeleton.md) | Khung LaTeX trung tính (preamble tách riêng để thay bằng mẫu của trường), bảng LaTeX sinh từ bảng Markdown của gói, hình PDF đổi từ SVG của gói kèm sha256, mở rộng `thesis_sources.py check` cho bảng và hình sinh ra; có test | Bách | Không có | Cao | Đã giao |
+| [task-01_set-up-thesis-latex-skeleton](task-01_set-up-thesis-latex-skeleton.md) | Khung LaTeX trung tính (preamble tách riêng để thay bằng mẫu của trường), bảng LaTeX sinh từ bảng Markdown của gói, hình PDF đổi từ SVG của gói kèm sha256, mở rộng `thesis_sources.py check` cho bảng và hình sinh ra; có test | Bách | Không có | Cao | Chờ review |
 | [task-02_write-introduction-and-background-chapter](task-02_write-introduction-and-background-chapter.md) | Mở đầu và chương 1 (cơ sở lý thuyết, nghiên cứu liên quan) theo đề cương, trích dẫn từ `references.bib` | Bách | Không có | Cao | Đã giao |
 | [task-03_write-system-design-chapter](task-03_write-system-design-chapter.md) | Chương 2 (phân tích và thiết kế hệ thống), kèm hình kiến trúc, luồng dữ liệu, dòng thời gian lỗi và bảng case còn thiếu trong gói | Bách | Không có | Cao | Đã giao |
 | [task-04_write-method-and-experiment-chapters](task-04_write-method-and-experiment-chapters.md) | Chương 3 (phương pháp phát hiện và RCA) và chương 4 (thực nghiệm), kèm hình pipeline, bảng tham số và bảng RQ → E | Bách | Không có | Cao | Đã giao |
