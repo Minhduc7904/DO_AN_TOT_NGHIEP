@@ -1,0 +1,1297 @@
+{
+ "chandola2009anomaly": {
+  "doi": "10.1145/1541880.1541882",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Anomaly detection",
+  "subtitle": "A survey",
+  "author": [
+   [
+    "Varun",
+    "Chandola"
+   ],
+   [
+    "Arindam",
+    "Banerjee"
+   ],
+   [
+    "Vipin",
+    "Kumar"
+   ]
+  ],
+  "editor": [],
+  "container": "ACM Computing Surveys",
+  "publisher": "Association for Computing Machinery (ACM)",
+  "year": 2009,
+  "year_print": 2009,
+  "volume": "41",
+  "issue": "3",
+  "page": "1-58",
+  "article": null,
+  "isbn": null
+ },
+ "rousseeuw1993alternatives": {
+  "doi": "10.1080/01621459.1993.10476408",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Alternatives to the Median Absolute Deviation",
+  "subtitle": null,
+  "author": [
+   [
+    "Peter J.",
+    "Rousseeuw"
+   ],
+   [
+    "Christophe",
+    "Croux"
+   ]
+  ],
+  "editor": [],
+  "container": "Journal of the American Statistical Association",
+  "publisher": "Informa UK Limited",
+  "year": 1993,
+  "year_print": 1993,
+  "volume": "88",
+  "issue": "424",
+  "page": "1273-1283",
+  "article": null,
+  "isbn": null
+ },
+ "liu2008isolation": {
+  "doi": "10.1109/ICDM.2008.17",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Isolation Forest",
+  "subtitle": null,
+  "author": [
+   [
+    "Fei Tony",
+    "Liu"
+   ],
+   [
+    "Kai Ming",
+    "Ting"
+   ],
+   [
+    "Zhi-Hua",
+    "Zhou"
+   ]
+  ],
+  "editor": [],
+  "container": "2008 Eighth IEEE International Conference on Data Mining",
+  "publisher": "IEEE",
+  "year": 2008,
+  "year_print": 2008,
+  "volume": null,
+  "issue": null,
+  "page": "413-422",
+  "article": null,
+  "isbn": null
+ },
+ "mace2015pivot": {
+  "doi": "10.1145/2815400.2815415",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Pivot tracing",
+  "subtitle": "dynamic causal monitoring for distributed systems",
+  "author": [
+   [
+    "Jonathan",
+    "Mace"
+   ],
+   [
+    "Ryan",
+    "Roelke"
+   ],
+   [
+    "Rodrigo",
+    "Fonseca"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the 25th Symposium on Operating Systems Principles",
+  "publisher": "ACM",
+  "year": 2015,
+  "year_print": 2015,
+  "volume": null,
+  "issue": null,
+  "page": "378-393",
+  "article": null,
+  "isbn": null
+ },
+ "wu2020microrca": {
+  "doi": "10.1109/NOMS47738.2020.9110353",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "MicroRCA: Root Cause Localization of Performance Issues in Microservices",
+  "subtitle": null,
+  "author": [
+   [
+    "Li",
+    "Wu"
+   ],
+   [
+    "Johan",
+    "Tordsson"
+   ],
+   [
+    "Erik",
+    "Elmroth"
+   ],
+   [
+    "Odej",
+    "Kao"
+   ]
+  ],
+  "editor": [],
+  "container": "NOMS 2020 - 2020 IEEE/IFIP Network Operations and Management Symposium",
+  "publisher": "IEEE",
+  "year": 2020,
+  "year_print": 2020,
+  "volume": null,
+  "issue": null,
+  "page": "1-9",
+  "article": null,
+  "isbn": null
+ },
+ "liu2021microhecl": {
+  "doi": "10.1109/ICSE-SEIP52600.2021.00043",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "MicroHECL: High-Efficient Root Cause Localization in Large-Scale Microservice Systems",
+  "subtitle": null,
+  "author": [
+   [
+    "Dewei",
+    "Liu"
+   ],
+   [
+    "Chuan",
+    "He"
+   ],
+   [
+    "Xin",
+    "Peng"
+   ],
+   [
+    "Fan",
+    "Lin"
+   ],
+   [
+    "Chenxi",
+    "Zhang"
+   ],
+   [
+    "Shengfang",
+    "Gong"
+   ],
+   [
+    "Ziang",
+    "Li"
+   ],
+   [
+    "Jiayu",
+    "Ou"
+   ],
+   [
+    "Zheshun",
+    "Wu"
+   ]
+  ],
+  "editor": [],
+  "container": "2021 IEEE/ACM 43rd International Conference on Software Engineering: Software Engineering in Practice (ICSE-SEIP)",
+  "publisher": "IEEE",
+  "year": 2021,
+  "year_print": 2021,
+  "volume": null,
+  "issue": null,
+  "page": "338-347",
+  "article": null,
+  "isbn": null
+ },
+ "lee2023eadro": {
+  "doi": "10.1109/ICSE48619.2023.00150",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Eadro: An End-to-End Troubleshooting Framework for Microservices on Multi-source Data",
+  "subtitle": null,
+  "author": [
+   [
+    "Cheryl",
+    "Lee"
+   ],
+   [
+    "Tianyi",
+    "Yang"
+   ],
+   [
+    "Zhuangbin",
+    "Chen"
+   ],
+   [
+    "Yuxin",
+    "Su"
+   ],
+   [
+    "Michael R.",
+    "Lyu"
+   ]
+  ],
+  "editor": [],
+  "container": "2023 IEEE/ACM 45th International Conference on Software Engineering (ICSE)",
+  "publisher": "IEEE",
+  "year": 2023,
+  "year_print": 2023,
+  "volume": null,
+  "issue": null,
+  "page": "1750-1762",
+  "article": null,
+  "isbn": null
+ },
+ "lavin2015nab": {
+  "doi": "10.1109/ICMLA.2015.141",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Evaluating Real-Time Anomaly Detection Algorithms -- The Numenta Anomaly Benchmark",
+  "subtitle": null,
+  "author": [
+   [
+    "Alexander",
+    "Lavin"
+   ],
+   [
+    "Subutai",
+    "Ahmad"
+   ]
+  ],
+  "editor": [],
+  "container": "2015 IEEE 14th International Conference on Machine Learning and Applications (ICMLA)",
+  "publisher": "IEEE",
+  "year": 2015,
+  "year_print": 2015,
+  "volume": null,
+  "issue": null,
+  "page": "38-44",
+  "article": null,
+  "isbn": null
+ },
+ "schmidl2022anomaly": {
+  "doi": "10.14778/3538598.3538602",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Anomaly detection in time series",
+  "subtitle": "a comprehensive evaluation",
+  "author": [
+   [
+    "Sebastian",
+    "Schmidl"
+   ],
+   [
+    "Phillip",
+    "Wenig"
+   ],
+   [
+    "Thorsten",
+    "Papenbrock"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the VLDB Endowment",
+  "publisher": "Association for Computing Machinery (ACM)",
+  "year": 2022,
+  "year_print": 2022,
+  "volume": "15",
+  "issue": "9",
+  "page": "1779-1797",
+  "article": null,
+  "isbn": null
+ },
+ "yu2024survey": {
+  "doi": "10.1016/j.jnca.2024.103842",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "A survey on intelligent management of alerts and incidents in IT services",
+  "subtitle": null,
+  "author": [
+   [
+    "Qingyang",
+    "Yu"
+   ],
+   [
+    "Nengwen",
+    "Zhao"
+   ],
+   [
+    "Mingjie",
+    "Li"
+   ],
+   [
+    "Zeyan",
+    "Li"
+   ],
+   [
+    "Honglin",
+    "Wang"
+   ],
+   [
+    "Wenchi",
+    "Zhang"
+   ],
+   [
+    "Kaixin",
+    "Sui"
+   ],
+   [
+    "Dan",
+    "Pei"
+   ]
+  ],
+  "editor": [],
+  "container": "Journal of Network and Computer Applications",
+  "publisher": "Elsevier BV",
+  "year": 2024,
+  "year_print": 2024,
+  "volume": "224",
+  "issue": null,
+  "page": "103842",
+  "article": "103842",
+  "isbn": null
+ },
+ "fang2025rethinking": {
+  "doi": "10.1145/3797100",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Rethinking the Evaluation of Microservice RCA with a Fault Propagation-Aware Benchmark",
+  "subtitle": null,
+  "author": [
+   [
+    "Aoyang",
+    "Fang"
+   ],
+   [
+    "Songhan",
+    "Zhang"
+   ],
+   [
+    "Yifan",
+    "Yang"
+   ],
+   [
+    "Haotong",
+    "Wu"
+   ],
+   [
+    "Junjielong",
+    "Xu"
+   ],
+   [
+    "Xuyang",
+    "Wang"
+   ],
+   [
+    "Rui",
+    "Wang"
+   ],
+   [
+    "Manyi",
+    "Wang"
+   ],
+   [
+    "Qisheng",
+    "Lu"
+   ],
+   [
+    "Pinjia",
+    "He"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the ACM on Software Engineering",
+  "publisher": "Association for Computing Machinery (ACM)",
+  "year": 2026,
+  "year_print": 2026,
+  "volume": "3",
+  "issue": "FSE",
+  "page": "1605-1627",
+  "article": null,
+  "isbn": null
+ },
+ "pham2024howfar": {
+  "doi": "10.1145/3691620.3695065",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Root Cause Analysis for Microservice System based on Causal Inference: How Far Are We?",
+  "subtitle": null,
+  "author": [
+   [
+    "Luan",
+    "Pham"
+   ],
+   [
+    "Huong",
+    "Ha"
+   ],
+   [
+    "Hongyu",
+    "Zhang"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the 39th IEEE/ACM International Conference on Automated Software Engineering",
+  "publisher": "ACM",
+  "year": 2024,
+  "year_print": 2024,
+  "volume": null,
+  "issue": null,
+  "page": "706-715",
+  "article": null,
+  "isbn": null
+ },
+ "pham2025rcaeval": {
+  "doi": "10.1145/3701716.3715290",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "RCAEval: A Benchmark for Root Cause Analysis of Microservice Systems with Telemetry Data",
+  "subtitle": null,
+  "author": [
+   [
+    "Luan",
+    "Pham"
+   ],
+   [
+    "Hongyu",
+    "Zhang"
+   ],
+   [
+    "Huong",
+    "Ha"
+   ],
+   [
+    "Flora",
+    "Salim"
+   ],
+   [
+    "Xiuzhen",
+    "Zhang"
+   ]
+  ],
+  "editor": [],
+  "container": "Companion Proceedings of the ACM on Web Conference 2025",
+  "publisher": "ACM",
+  "year": 2025,
+  "year_print": 2025,
+  "volume": null,
+  "issue": null,
+  "page": "777-780",
+  "article": null,
+  "isbn": null
+ },
+ "pham2024baro": {
+  "doi": "10.1145/3660805",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "BARO: Robust Root Cause Analysis for Microservices via Multivariate Bayesian Online Change Point Detection",
+  "subtitle": null,
+  "author": [
+   [
+    "Luan",
+    "Pham"
+   ],
+   [
+    "Huong",
+    "Ha"
+   ],
+   [
+    "Hongyu",
+    "Zhang"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the ACM on Software Engineering",
+  "publisher": "Association for Computing Machinery (ACM)",
+  "year": 2024,
+  "year_print": 2024,
+  "volume": "1",
+  "issue": "FSE",
+  "page": "2214-2237",
+  "article": null,
+  "isbn": null
+ },
+ "zhang2025failure": {
+  "doi": "10.1145/3715005",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Failure Diagnosis in Microservice Systems: A Comprehensive Survey and Analysis",
+  "subtitle": null,
+  "author": [
+   [
+    "Shenglin",
+    "Zhang"
+   ],
+   [
+    "Sibo",
+    "Xia"
+   ],
+   [
+    "Wenzhao",
+    "Fan"
+   ],
+   [
+    "Binpeng",
+    "Shi"
+   ],
+   [
+    "Xiao",
+    "Xiong"
+   ],
+   [
+    "Zhenyu",
+    "Zhong"
+   ],
+   [
+    "Minghua",
+    "Ma"
+   ],
+   [
+    "Yongqian",
+    "Sun"
+   ],
+   [
+    "Dan",
+    "Pei"
+   ]
+  ],
+  "editor": [],
+  "container": "ACM Transactions on Software Engineering and Methodology",
+  "publisher": "Association for Computing Machinery (ACM)",
+  "year": 2025,
+  "year_print": 2026,
+  "volume": "35",
+  "issue": "1",
+  "page": "1-55",
+  "article": null,
+  "isbn": null
+ },
+ "chen2024rcacopilot": {
+  "doi": "10.1145/3627703.3629553",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Automatic Root Cause Analysis via Large Language Models for Cloud Incidents",
+  "subtitle": null,
+  "author": [
+   [
+    "Yinfang",
+    "Chen"
+   ],
+   [
+    "Huaibing",
+    "Xie"
+   ],
+   [
+    "Minghua",
+    "Ma"
+   ],
+   [
+    "Yu",
+    "Kang"
+   ],
+   [
+    "Xin",
+    "Gao"
+   ],
+   [
+    "Liu",
+    "Shi"
+   ],
+   [
+    "Yunjie",
+    "Cao"
+   ],
+   [
+    "Xuedong",
+    "Gao"
+   ],
+   [
+    "Hao",
+    "Fan"
+   ],
+   [
+    "Ming",
+    "Wen"
+   ],
+   [
+    "Jun",
+    "Zeng"
+   ],
+   [
+    "Supriyo",
+    "Ghosh"
+   ],
+   [
+    "Xuchao",
+    "Zhang"
+   ],
+   [
+    "Chaoyun",
+    "Zhang"
+   ],
+   [
+    "Qingwei",
+    "Lin"
+   ],
+   [
+    "Saravan",
+    "Rajmohan"
+   ],
+   [
+    "Dongmei",
+    "Zhang"
+   ],
+   [
+    "Tianyin",
+    "Xu"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the Nineteenth European Conference on Computer Systems",
+  "publisher": "ACM",
+  "year": 2024,
+  "year_print": 2024,
+  "volume": null,
+  "issue": null,
+  "page": "674-688",
+  "article": null,
+  "isbn": null
+ },
+ "locke2022logassist": {
+  "doi": "10.1109/TSE.2021.3083715",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "LogAssist: Assisting Log Analysis Through Log Summarization",
+  "subtitle": null,
+  "author": [
+   [
+    "Steven",
+    "Locke"
+   ],
+   [
+    "Heng",
+    "Li"
+   ],
+   [
+    "Tse-Hsun",
+    "Chen"
+   ],
+   [
+    "Weiyi",
+    "Shang"
+   ],
+   [
+    "Wei",
+    "Liu"
+   ]
+  ],
+  "editor": [],
+  "container": "IEEE Transactions on Software Engineering",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "year": 2022,
+  "year_print": 2022,
+  "volume": "48",
+  "issue": "9",
+  "page": "3227-3241",
+  "article": null,
+  "isbn": null
+ },
+ "ahmed2023recommending": {
+  "doi": "10.1109/ICSE48619.2023.00149",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Recommending Root-Cause and Mitigation Steps for Cloud Incidents using Large Language Models",
+  "subtitle": null,
+  "author": [
+   [
+    "Toufique",
+    "Ahmed"
+   ],
+   [
+    "Supriyo",
+    "Ghosh"
+   ],
+   [
+    "Chetan",
+    "Bansal"
+   ],
+   [
+    "Thomas",
+    "Zimmermann"
+   ],
+   [
+    "Xuchao",
+    "Zhang"
+   ],
+   [
+    "Saravan",
+    "Rajmohan"
+   ]
+  ],
+  "editor": [],
+  "container": "2023 IEEE/ACM 45th International Conference on Software Engineering (ICSE)",
+  "publisher": "IEEE",
+  "year": 2023,
+  "year_print": 2023,
+  "volume": null,
+  "issue": null,
+  "page": "1737-1749",
+  "article": null,
+  "isbn": null
+ },
+ "hart1988nasatlx": {
+  "doi": "10.1016/S0166-4115(08)62386-9",
+  "src": "crossref",
+  "type": "book-chapter",
+  "title": "Development of NASA-TLX (Task Load Index): Results of Empirical and Theoretical Research",
+  "subtitle": null,
+  "author": [],
+  "editor": [],
+  "container": "Advances in Psychology",
+  "publisher": "Elsevier",
+  "year": 1988,
+  "year_print": 1988,
+  "volume": null,
+  "issue": null,
+  "page": "139-183",
+  "article": null,
+  "isbn": [
+   "9780444703880"
+  ]
+ },
+ "brooke1996sus": {
+  "doi": "10.1201/9781498710411-35",
+  "src": "crossref",
+  "type": "book-chapter",
+  "title": "SUS: A 'Quick and Dirty' Usability Scale",
+  "subtitle": null,
+  "author": [],
+  "editor": [],
+  "container": "Usability Evaluation In Industry",
+  "publisher": "CRC Press",
+  "year": 1996,
+  "year_print": 1996,
+  "volume": null,
+  "issue": null,
+  "page": "207-212",
+  "article": null,
+  "isbn": [
+   "9780429157011"
+  ]
+ },
+ "kuzilek2017oulad": {
+  "doi": "10.1038/sdata.2017.171",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Open University Learning Analytics dataset",
+  "subtitle": null,
+  "author": [
+   [
+    "Jakub",
+    "Kuzilek"
+   ],
+   [
+    "Martin",
+    "Hlosta"
+   ],
+   [
+    "Zdenek",
+    "Zdrahal"
+   ]
+  ],
+  "editor": [],
+  "container": "Scientific Data",
+  "publisher": "Springer Science and Business Media LLC",
+  "year": 2017,
+  "year_print": null,
+  "volume": "4",
+  "issue": "1",
+  "page": null,
+  "article": "170171",
+  "isbn": null
+ },
+ "kizilcec2013deconstructing": {
+  "doi": "10.1145/2460296.2460330",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Deconstructing disengagement",
+  "subtitle": "analyzing learner subpopulations in massive open online courses",
+  "author": [
+   [
+    "René F.",
+    "Kizilcec"
+   ],
+   [
+    "Chris",
+    "Piech"
+   ],
+   [
+    "Emily",
+    "Schneider"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the Third International Conference on Learning Analytics and Knowledge",
+  "publisher": "ACM",
+  "year": 2013,
+  "year_print": 2013,
+  "volume": null,
+  "issue": null,
+  "page": "170-179",
+  "article": null,
+  "isbn": null
+ },
+ "vogele2018wessbas": {
+  "doi": "10.1007/s10270-016-0566-5",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "WESSBAS: extraction of probabilistic workload specifications for load testing and performance prediction—a model-driven approach for session-based application systems",
+  "subtitle": null,
+  "author": [
+   [
+    "Christian",
+    "Vögele"
+   ],
+   [
+    "André",
+    "van Hoorn"
+   ],
+   [
+    "Eike",
+    "Schulz"
+   ],
+   [
+    "Wilhelm",
+    "Hasselbring"
+   ],
+   [
+    "Helmut",
+    "Krcmar"
+   ]
+  ],
+  "editor": [],
+  "container": "Software &amp; Systems Modeling",
+  "publisher": "Springer Science and Business Media LLC",
+  "year": 2016,
+  "year_print": 2018,
+  "volume": "17",
+  "issue": "2",
+  "page": "443-477",
+  "article": null,
+  "isbn": null
+ },
+ "vanhoorn2008generating": {
+  "doi": "10.1007/978-3-540-69814-2_9",
+  "src": "crossref",
+  "type": "book-chapter",
+  "title": "Generating Probabilistic and Intensity-Varying Workload for Web-Based Software Systems",
+  "subtitle": null,
+  "author": [
+   [
+    "André",
+    "van Hoorn"
+   ],
+   [
+    "Matthias",
+    "Rohr"
+   ],
+   [
+    "Wilhelm",
+    "Hasselbring"
+   ]
+  ],
+  "editor": [],
+  "container": "Lecture Notes in Computer Science",
+  "publisher": "Springer Berlin Heidelberg",
+  "year": 2008,
+  "year_print": 2008,
+  "volume": null,
+  "issue": null,
+  "page": "124-143",
+  "article": null,
+  "isbn": [
+   "9783540698135",
+   "9783540698142"
+  ]
+ },
+ "paxson1995wide": {
+  "doi": "10.1109/90.392383",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Wide area traffic: the failure of Poisson modeling",
+  "subtitle": null,
+  "author": [
+   [
+    "V.",
+    "Paxson"
+   ],
+   [
+    "S.",
+    "Floyd"
+   ]
+  ],
+  "editor": [],
+  "container": "IEEE/ACM Transactions on Networking",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "year": 1995,
+  "year_print": 1995,
+  "volume": "3",
+  "issue": "3",
+  "page": "226-244",
+  "article": null,
+  "isbn": null
+ },
+ "feitelson2015workload": {
+  "doi": "10.1017/CBO9781139939690",
+  "src": "crossref",
+  "type": "monograph",
+  "title": "Workload Modeling for Computer Systems Performance Evaluation",
+  "subtitle": null,
+  "author": [
+   [
+    "Dror G.",
+    "Feitelson"
+   ]
+  ],
+  "editor": [],
+  "container": "",
+  "publisher": "Cambridge University Press",
+  "year": 2015,
+  "year_print": 2015,
+  "volume": null,
+  "issue": null,
+  "page": null,
+  "article": null,
+  "isbn": [
+   "9781107078239",
+   "9781139939690"
+  ]
+ },
+ "lu2025uxagent": {
+  "doi": "10.1145/3706599.3719729",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "UXAgent: An LLM Agent-Based Usability Testing Framework for Web Design",
+  "subtitle": null,
+  "author": [
+   [
+    "Yuxuan",
+    "Lu"
+   ],
+   [
+    "Bingsheng",
+    "Yao"
+   ],
+   [
+    "Hansu",
+    "Gu"
+   ],
+   [
+    "Jing",
+    "Huang"
+   ],
+   [
+    "Zheshen Jessie",
+    "Wang"
+   ],
+   [
+    "Yang",
+    "Li"
+   ],
+   [
+    "Jiri",
+    "Gesi"
+   ],
+   [
+    "Qi",
+    "He"
+   ],
+   [
+    "Toby Jia-Jun",
+    "Li"
+   ],
+   [
+    "Dakuo",
+    "Wang"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the Extended Abstracts of the CHI Conference on Human Factors in Computing Systems",
+  "publisher": "ACM",
+  "year": 2025,
+  "year_print": 2025,
+  "volume": null,
+  "issue": null,
+  "page": "1-12",
+  "article": null,
+  "isbn": null
+ },
+ "atil2025nondeterminism": {
+  "doi": "10.18653/v1/2025.eval4nlp-1.12",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Non-Determinism of “Deterministic” LLM System Settings in Hosted Environments",
+  "subtitle": null,
+  "author": [
+   [
+    "Berk",
+    "Atıl"
+   ],
+   [
+    "Sarp",
+    "Aykent"
+   ],
+   [
+    "Alexa",
+    "Chittams"
+   ],
+   [
+    "Lisheng",
+    "Fu"
+   ],
+   [
+    "Rebecca J.",
+    "Passonneau"
+   ],
+   [
+    "Evan",
+    "Radcliffe"
+   ],
+   [
+    "Guru Rajan",
+    "Rajagopal"
+   ],
+   [
+    "Adam",
+    "Sloan"
+   ],
+   [
+    "Tomasz",
+    "Tudrej"
+   ],
+   [
+    "Ferhan",
+    "Ture"
+   ],
+   [
+    "Zhe",
+    "Wu"
+   ],
+   [
+    "Lixinyu",
+    "Xu"
+   ],
+   [
+    "Breck",
+    "Baldwin"
+   ]
+  ],
+  "editor": [],
+  "container": "Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems",
+  "publisher": "Association for Computational Linguistics",
+  "year": 2025,
+  "year_print": 2025,
+  "volume": null,
+  "issue": null,
+  "page": "135-148",
+  "article": null,
+  "isbn": null
+ },
+ "mcnemar1947note": {
+  "doi": "10.1007/BF02295996",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages",
+  "subtitle": null,
+  "author": [
+   [
+    "Quinn",
+    "McNemar"
+   ]
+  ],
+  "editor": [],
+  "container": "Psychometrika",
+  "publisher": "Cambridge University Press (CUP)",
+  "year": 1947,
+  "year_print": 1947,
+  "volume": "12",
+  "issue": "2",
+  "page": "153-157",
+  "article": null,
+  "isbn": null
+ },
+ "efron1979bootstrap": {
+  "doi": "10.1214/aos/1176344552",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Bootstrap Methods: Another Look at the Jackknife",
+  "subtitle": null,
+  "author": [
+   [
+    "B.",
+    "Efron"
+   ]
+  ],
+  "editor": [],
+  "container": "The Annals of Statistics",
+  "publisher": "Institute of Mathematical Statistics",
+  "year": 1979,
+  "year_print": 1979,
+  "volume": "7",
+  "issue": "1",
+  "page": "1-26",
+  "article": null,
+  "isbn": null
+ },
+ "milani2022unistudium": {
+  "doi": "10.5281/zenodo.13763175",
+  "src": "datacite",
+  "title": "Unistudium 2022: students groups logs on moodle",
+  "author": [
+   [
+    "Alfredo",
+    "Milani"
+   ],
+   [
+    "GIulio",
+    "Biondi"
+   ],
+   [
+    "Valentina",
+    "Franzoni"
+   ]
+  ],
+  "publisher": "Zenodo",
+  "year": 2022,
+  "version": "V1.2",
+  "rights": [
+   "Creative Commons Attribution 4.0 International"
+  ]
+ },
+ "tatbul2018precision": {
+  "arxiv": "1803.03639",
+  "src": "arxiv",
+  "title": "Precision and Recall for Time Series",
+  "author": [
+   "Nesime Tatbul",
+   "Tae Jun Lee",
+   "Stan Zdonik",
+   "Mejbah Alam",
+   "Justin Gottschlich"
+  ],
+  "year": "2018",
+  "journal_ref": null,
+  "version": "3"
+ },
+ "jha2025itbench": {
+  "arxiv": "2502.05352",
+  "src": "arxiv",
+  "title": "ITBench: Evaluating AI Agents across Diverse Real-World IT Automation Tasks",
+  "author": [
+   "Saurabh Jha",
+   "Rohan Arora",
+   "Yuji Watanabe",
+   "Takumi Yanagawa",
+   "Yinfang Chen",
+   "Jackson Clark",
+   "Bhavya Bhavya",
+   "Mudit Verma",
+   "Harshit Kumar",
+   "Hirokuni Kitahara",
+   "Noah Zheutlin",
+   "Saki Takano",
+   "Divya Pathak",
+   "Felix George",
+   "Xinbo Wu",
+   "Bekir O. Turkkan",
+   "Gerard Vanloo",
+   "Michael Nidd",
+   "Ting Dai",
+   "Oishik Chatterjee",
+   "Pranjal Gupta",
+   "Suranjana Samanta",
+   "Pooja Aggarwal",
+   "Rong Lee",
+   "Pavankumar Murali",
+   "Jae-wook Ahn",
+   "Debanjana Kar",
+   "Ameet Rahane",
+   "Carlos Fonseca",
+   "Amit Paradkar",
+   "Yu Deng",
+   "Pratibha Moogi",
+   "Prateeti Mohapatra",
+   "Naoki Abe",
+   "Chandrasekhar Narayanaswami",
+   "Tianyin Xu",
+   "Lav R. Varshney",
+   "Ruchi Mahindru",
+   "Anca Sailer",
+   "Laura Shwartz",
+   "Daby Sow",
+   "Nicholas C. M. Fuller",
+   "Ruchir Puri"
+  ],
+  "year": "2025",
+  "journal_ref": null,
+  "version": "1"
+ },
+ "lu2025agentab": {
+  "arxiv": "2504.09723",
+  "src": "arxiv",
+  "title": "AgentA/B: Automated and Scalable Web A/BTesting with Interactive LLM Agents",
+  "author": [
+   "Yuxuan Lu",
+   "Ting-Yao Hsu",
+   "Hansu Gu",
+   "Limeng Cui",
+   "Yaochen Xie",
+   "William Headden",
+   "Bingsheng Yao",
+   "Akash Veeragouni",
+   "Jiapeng Liu",
+   "Sreyashi Nag",
+   "Jessie Wang",
+   "Dakuo Wang"
+  ],
+  "year": "2025",
+  "journal_ref": null,
+  "version": "4"
+ },
+ "castelo2026simgym": {
+  "arxiv": "2602.01443",
+  "src": "arxiv",
+  "title": "SimGym: Traffic-Grounded Browser Agents for Offline A/B Testing in E-Commerce",
+  "author": [
+   "Alberto Castelo",
+   "Zahra Zanjani Foumani",
+   "Ailin Fan",
+   "Keat Yang Koay",
+   "Vibhor Malik",
+   "Yuanzheng Zhu",
+   "Han Li",
+   "Meysam Feghhi",
+   "Ronie Uliana",
+   "Shuang Xie",
+   "Zhaoyu Zhang",
+   "Angelo Ocana Martins",
+   "Mingyu Zhao",
+   "Francis Pelland",
+   "Jonathan Faerman",
+   "Nikolas LeBlanc",
+   "Aaron Glazer",
+   "Andrew McNamara",
+   "Lingyun Wang",
+   "Zhong Wu"
+  ],
+  "year": "2026",
+  "journal_ref": null,
+  "version": "1"
+ }
+}

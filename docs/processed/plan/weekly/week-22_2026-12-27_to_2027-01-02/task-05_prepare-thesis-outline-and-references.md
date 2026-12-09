@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_prepare-thesis-outline-and-references` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Đã giao |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -66,22 +66,39 @@ Báo cáo đồ án viết bằng LaTeX, viết từ đầu toàn bộ. Bách đ
 
 ## Definition of Done
 
-- [ ] `naming-rules` có dòng cho `docs/thesis/` kèm lý do; `docs/thesis/README.md` có cấu trúc và luật số liệu.
-- [ ] Đề cương phủ mọi chương; mỗi mục có nguồn trong repo; mỗi RQ ở chương kết quả có đủ ba tầng và giới hạn liên quan.
-- [ ] Danh mục bảng và hình: mỗi mục trỏ tới file có thật trong gói, kiểm bằng một lệnh ghi trong PR; mục thiếu được ghi.
-- [ ] Mỗi mục BibTeX có nguồn đã kiểm hoặc nhãn `chưa kiểm`; cú pháp đã kiểm (task-06) hoặc ghi rõ chờ task-06.
-- [ ] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
+- [x] `naming-rules` có dòng cho `docs/thesis/` kèm lý do; `docs/thesis/README.md` có cấu trúc và luật số liệu.
+- [x] Đề cương phủ mọi chương; mỗi mục có nguồn trong repo; mỗi RQ ở chương kết quả có đủ ba tầng và giới hạn liên quan.
+- [x] Danh mục bảng và hình: mỗi mục trỏ tới file có thật trong gói, kiểm bằng một lệnh ghi trong PR; mục thiếu được ghi.
+- [x] Mỗi mục BibTeX có nguồn đã kiểm hoặc nhãn `chưa kiểm`; cú pháp đã kiểm (task-06) hoặc ghi rõ chờ task-06.
+- [x] `freeze_results.py check --hashes-only` không lỗi; `freeze.mjs check --allow-test-runs` không lỗi (hoặc cách kiểm thay thế ở overview tuần 22, mục rủi ro, nếu Bách đã duyệt sửa code).
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#164](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/164).
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 2 must-fix, 8 should-fix, 9 nit. Vòng 2: 0 must-fix, 2 should-fix, 4 nit. Đã sửa hết, trừ phần ghi tồn đọng; chi tiết ở phần tiến độ.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026 — lập card.
-- Ghi chú/tồn đọng: không.
+- Cập nhật gần nhất: 08/12/2026:
+  - `naming-rules` thêm dòng `docs/thesis/` kèm lý do; [`docs/thesis/README.md`](../../../../thesis/README.md): cấu trúc, luật số liệu, cách sinh lại trích dẫn, lệnh kiểm, biên dịch chờ mẫu;
+  - [`thesis-outline-v1.md`](../../thesis-outline-v1.md): đề cương mở đầu, 6 chương, phụ lục (mỗi mục có nguồn, bảng và hình, giới hạn); chương kết quả theo RQ1–RQ6 và E8, mỗi RQ ba tầng kèm mã giới hạn, sai lệch của findings; mục độ nhạy của thiết kế và hướng phát triển;
+  - danh mục bảng và hình: 50 file trong gói (41 bảng, 9 hình), 7 mục thiếu kèm cách có; cách đưa vào LaTeX;
+  - 56 macro số liệu (danh sách tối thiểu), mỗi macro có file, trường JSON và công thức; các số chưa có macro ghi rõ;
+  - [`references.bib`](../../../../thesis/references.bib): 58 mục sinh từ metadata chính thức (Crossref, DataCite, arXiv, trang dự án); 6 mục còn phần `chưa kiểm` kèm lý do; script ở `docs/thesis/tools/references/`.
+- Kiểm: `python3 -I docs/thesis/tools/check_thesis_sources.py` (từ gốc repo) cho "đạt":
+  - 50 đường dẫn của danh mục đều có trong manifest `final-results-v1.json`;
+  - 56 macro đều đi được tới giá trị, khớp số ở findings (ví dụ `\ETwoSimplePHolm` 0,015625, `\EOneDelayCSixMin` 62,412, `\EThreeKeepTenMrrDiff` 0,094);
+  - BibTeX: 58 khóa không trùng, ngoặc cân, đủ `title`, không có `&`, `%`, `#` chưa escape; phủ 44/44 khóa literature-matrix-v1; mọi khóa đề cương trích có trong `.bib`; dòng bảng sai khuôn và tên macro có ký tự ngoài chữ cái bị báo lỗi (đã thử các trường hợp âm: khóa trích sai, tên macro có chữ số, dòng danh mục mất backtick);
+  - sinh lại `.bib` từ metadata đã lưu cho ra file giống hệt;
+  - `freeze_results.py check --hashes-only` 1.321 file, `errors: []`; `freeze.mjs check --allow-test-runs` `errors: []`, `test_runs: 23`.
+  
+  Kiểm bằng công cụ LaTeX/BibTeX thật chờ task-06 (máy chưa có TeX).
+- Review độc lập (agent opus, high), vòng 1: 2 must-fix (note của NASA-TLX, SUS ghi sai nguồn tác giả; giới hạn của RQ5, RQ6 thiếu), 8 should-fix (mã F, L, D của RQ1–RQ4; giới hạn chưa phủ L35, L36 và chương 2.4; `generate_bib.py` bỏ mục mà không báo; luật năm WESSBAS; macro thiếu; `note` sẽ in ra danh mục; lệnh kiểm chưa commit), 9 nit. Vòng 2 (đã thử nhánh lỗi của `generate_bib.py`, `fetch_metadata.py` offline và các trường hợp âm của script kiểm): 0 must-fix, 2 should-fix (script kiểm bỏ qua dòng sai khuôn; chưa ghi cách làm tròn), 4 nit. Đã sửa hết, trừ phần ghi tồn đọng.
+- Khác card:
+  - thêm `docs/thesis/tools/` (script sinh, kiểm, metadata đã lấy) để việc kiểm tái lập được; card chỉ đòi `references.bib`;
+  - card bắt ghi `note = {chưa kiểm}`; các style BibTeX in trường `note`, nên trước khi biên dịch cần đổi trường hoặc lọc (đề cương mục 6, tồn đọng).
+- Ghi chú/tồn đọng: kiểm `.bib` bằng công cụ LaTeX ở task-06; xử lý `note`, viết hoa trong tiêu đề, ký tự `ı` khi có mẫu.

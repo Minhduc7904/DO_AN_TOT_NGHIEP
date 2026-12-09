@@ -1,0 +1,214 @@
+{
+ "li2021tracerca": {
+  "doi": "10.1109/iwqos52092.2021.9521340",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Practical Root Cause Localization for Microservice Systems via Trace Analysis",
+  "subtitle": null,
+  "author": [
+   [
+    "Zeyan",
+    "Li"
+   ],
+   [
+    "Junjie",
+    "Chen"
+   ],
+   [
+    "Rui",
+    "Jiao"
+   ],
+   [
+    "Nengwen",
+    "Zhao"
+   ],
+   [
+    "Zhijun",
+    "Wang"
+   ],
+   [
+    "Shuwei",
+    "Zhang"
+   ],
+   [
+    "Yanjun",
+    "Wu"
+   ],
+   [
+    "Long",
+    "Jiang"
+   ],
+   [
+    "Leiqin",
+    "Yan"
+   ],
+   [
+    "Zikai",
+    "Wang"
+   ],
+   [
+    "Zhekang",
+    "Chen"
+   ],
+   [
+    "Wenchi",
+    "Zhang"
+   ],
+   [
+    "Xiaohui",
+    "Nie"
+   ],
+   [
+    "Kaixin",
+    "Sui"
+   ],
+   [
+    "Dan",
+    "Pei"
+   ]
+  ],
+  "container": "2021 IEEE/ACM 29th International Symposium on Quality of Service (IWQOS)",
+  "year": 2021,
+  "year_print": 2021,
+  "volume": null,
+  "issue": null,
+  "page": "1-10",
+  "publisher": "IEEE"
+ },
+ "yu2021microrank": {
+  "doi": "10.1145/3442381.3449905",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "MicroRank: End-to-End Latency Issue Localization with Extended Spectrum Analysis in Microservice Environments",
+  "subtitle": null,
+  "author": [
+   [
+    "Guangba",
+    "Yu"
+   ],
+   [
+    "Pengfei",
+    "Chen"
+   ],
+   [
+    "Hongyang",
+    "Chen"
+   ],
+   [
+    "Zijie",
+    "Guan"
+   ],
+   [
+    "Zicheng",
+    "Huang"
+   ],
+   [
+    "Linxiao",
+    "Jing"
+   ],
+   [
+    "Tianjun",
+    "Weng"
+   ],
+   [
+    "Xinmeng",
+    "Sun"
+   ],
+   [
+    "Xiaoyun",
+    "Li"
+   ]
+  ],
+  "container": "Proceedings of the Web Conference 2021",
+  "year": 2021,
+  "year_print": 2021,
+  "volume": null,
+  "issue": null,
+  "page": "3087-3098",
+  "publisher": "ACM"
+ },
+ "yu2023nezha": {
+  "doi": "10.1145/3611643.3616249",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Nezha: Interpretable Fine-Grained Root Causes Analysis for Microservices on Multi-modal Observability Data",
+  "subtitle": null,
+  "author": [
+   [
+    "Guangba",
+    "Yu"
+   ],
+   [
+    "Pengfei",
+    "Chen"
+   ],
+   [
+    "Yufeng",
+    "Li"
+   ],
+   [
+    "Hongyang",
+    "Chen"
+   ],
+   [
+    "Xiaoyun",
+    "Li"
+   ],
+   [
+    "Zibin",
+    "Zheng"
+   ]
+  ],
+  "container": "Proceedings of the 31st ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering",
+  "year": 2023,
+  "year_print": 2023,
+  "volume": null,
+  "issue": null,
+  "page": "553-565",
+  "publisher": "ACM"
+ },
+ "li2022circa": {
+  "doi": "10.1145/3534678.3539041",
+  "src": "crossref",
+  "type": "proceedings-article",
+  "title": "Causal Inference-Based Root Cause Analysis for Online Service Systems with Intervention Recognition",
+  "subtitle": null,
+  "author": [
+   [
+    "Mingjie",
+    "Li"
+   ],
+   [
+    "Zeyan",
+    "Li"
+   ],
+   [
+    "Kanglin",
+    "Yin"
+   ],
+   [
+    "Xiaohui",
+    "Nie"
+   ],
+   [
+    "Wenchi",
+    "Zhang"
+   ],
+   [
+    "Kaixin",
+    "Sui"
+   ],
+   [
+    "Dan",
+    "Pei"
+   ]
+  ],
+  "container": "Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining",
+  "year": 2022,
+  "year_print": 2022,
+  "volume": null,
+  "issue": null,
+  "page": "3230-3240",
+  "publisher": "ACM"
+ }
+}
