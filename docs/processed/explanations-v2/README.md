@@ -4,14 +4,24 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 
 - Folder nằm trong repo (từ task-06 tuần 13), nên nội dung phải khớp code và tài liệu gốc.
 - Đây là tài liệu **giải thích lại**, không phải tài liệu gốc. Khi cần con số hoặc quyết định chính xác, mở tài liệu gốc được dẫn ở đầu mỗi file. Thứ tự tin cậy: code + test thật > bản đăng ký trước và freeze manifest (từ 02/12/2026) > ADR-007 và ADR-006 > plan v0.4 > ADR-001→005 > tài liệu kiến trúc > ghi chú này (chi tiết ở [`11-reading-guide.md`](11-reading-guide.md) mục 1).
-- **Trạng thái của folder: 07/12/2026.** `main` ở `0221db4` (merge PR #157, task-05 tuần 21). Đã xong phần việc tuần 13 → tuần 21 của plan v0.4: campaign test 22/22 slot, chạy thủ tục chấm, soát, **đọc kết quả E1–E5, E8** (tuần 20), **phân tích lỗi, Gate M5 và đóng băng gói kết quả** (tuần 21). File 01–11 viết ngày 17/11/2026 (đã thêm banner "Cập nhật 03/12/2026" ở chỗ lỗi thời); file 12–18 viết ngày 03/12/2026, file 19 viết ngày 04/12/2026, file 20 và 21 viết ngày 07/12/2026 (18, 01 cập nhật cùng ngày).
+- **Trạng thái của folder: 09/12/2026.** `main` ở `05de2ea` (merge PR #165, task-06 tuần 22). Đã xong phần việc tuần 13 → tuần 22 của plan v0.4: campaign test 22/22 slot, chạy thủ tục chấm, soát, **đọc kết quả E1–E5, E8** (tuần 20), **phân tích lỗi, Gate M5 và đóng băng gói kết quả** (tuần 21), **mốc phát hành, runbook, kịch bản demo, chuẩn bị báo cáo LaTeX** (tuần 22). File 01–11 viết ngày 17/11/2026 (đã thêm banner "Cập nhật 03/12/2026" ở chỗ lỗi thời); file 12–18 viết ngày 03/12/2026, file 19 viết ngày 04/12/2026, file 20 và 21 viết ngày 07/12/2026 (18, 01 cập nhật cùng ngày), file 22 viết ngày 09/12/2026 (18, 01, 05 cập nhật cùng ngày).
 
 ## Bộ này gồm hai phần
 
 | Phần | File | Trả lời câu hỏi |
 | --- | --- | --- |
 | **A. Nền tảng và thiết kế** (viết 17/11) | 01 → 11 | Đề tài là gì, testbed v2 thế nào, dữ liệu quan sát ra sao, thuật ngữ thực nghiệm, thiết kế AI/RCA, case và workload **theo thiết kế** |
-| **B. Đã làm gì, đo được gì** (viết 03–07/12) | 12 → 21 | Từng giai đoạn tuần 13 → 21: đã cài gì, quyết định vì sao, số đo thật, kết quả thi thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
+| **B. Đã làm gì, đo được gì** (viết 03–09/12) | 12 → 22 | Từng giai đoạn tuần 13 → 22: đã cài gì, quyết định vì sao, số đo thật, kết quả thi thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
+
+## Có gì mới ngày 09/12/2026 (tuần 22 xong)
+
+| Thay đổi | Đọc ở |
+| --- | --- |
+| Thêm file [`22`](22-week-22-release-and-thesis-preparation.md): **mốc phát hành** hệ thống và lệnh kiểm, **runbook** tái lập ba mức (mức 1, 2 đã chạy trên clone sạch), **kịch bản demo** 13 phút, **tài liệu hệ thống hợp nhất**, **đề cương báo cáo**, trích dẫn và **công cụ số liệu LaTeX** | [`22`](22-week-22-release-and-thesis-preparation.md) |
+| [`18`](18-progress-summary-to-week-19.md) thêm banner sau tuần 22; mục 3 (M6), 10 | [`18`](18-progress-summary-to-week-19.md) |
+| [`01`](01-project-overview.md) mục 6 sửa "vị trí hiện tại" | [`01`](01-project-overview.md) |
+| [`05`](05-observability.md) sửa giới hạn RAM của Tempo (512 MiB → 1536 MiB), theo [system-overview-v1](../architecture/system-overview-v1.md) mục 9 dòng 1 | [`05`](05-observability.md) mục 3, G5, 10.4 |
+| Nhóm 4 bên dưới: thêm mục 47–49 | Cuối file |
 
 ## Có gì mới ngày 08/12/2026 (quyết định của Bách, bảng task tuần 22)
 
@@ -90,7 +100,8 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 | [`19-week-19-test-campaign-and-analysis.md`](19-week-19-test-campaign-and-analysis.md) | 19 | Campaign test 22 run (sự cố Tempo 400, run bị ngắt và luật 8.6, tiêu chí khỏe), chạy `final-analysis.sh`, soát ground truth, chất lượng, lộ đề, độ thực; sự cố chồng tiến trình và cách chứng minh output không đổi |
 | [`20-week-20-final-test-results.md`](20-week-20-final-test-results.md) | 20 | **Kết quả thi thật:** script sinh bảng, E1 phát hiện, E2 khoanh vùng, E4 chi phí, E3 suy giảm, E5 bỏ từng phần, thời gian chạy và RQ5, case study C6; khác kế hoạch chỗ nào |
 | [`21-week-21-error-analysis-and-freeze.md`](21-week-21-error-analysis-and-freeze.md) | 21 | **Chữa bài:** phát lại có đo, vì sao C3 đúng và các lần trượt khi suy giảm, lỗi số học ở SimpleRCA, findings và 36 giới hạn, Gate M5, gói kết quả đóng băng `final-results-v1` và luật sau đóng băng |
-| [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md) | 13–21 | **Tổng kết tiến độ** cho báo cáo: dòng thời gian, mốc, số liệu, E1–E8, rủi ro, dàn ý slide, câu dễ bị hỏi |
+| [`22-week-22-release-and-thesis-preparation.md`](22-week-22-release-and-thesis-preparation.md) | 22 | **Chuẩn bị bàn giao:** mốc phát hành và luật sau mốc, runbook ba mức, kịch bản demo và giới hạn của C6, tài liệu hệ thống hợp nhất, đề cương báo cáo theo RQ ba tầng, macro số liệu và lệnh `check` |
+| [`18-progress-summary-to-week-19.md`](18-progress-summary-to-week-19.md) | 13–22 | **Tổng kết tiến độ** cho báo cáo: dòng thời gian, mốc, số liệu, E1–E8, rủi ro, dàn ý slide, câu dễ bị hỏi |
 | [`research-defense/`](research-defense/README.md) | — | Phần nghiên cứu đứng sau ADR-007 kèm tài liệu tham khảo, cho phản biện |
 
 Mỗi file kết thúc bằng **Tóm tắt** và **Câu hỏi tự kiểm tra** (đáp án ẩn, bấm để mở). Chỗ nào nhắc tới kết quả nghiên cứu đều ghi nguồn dạng "tên ngắn + năm + link" kèm khóa `[L-…]` của [`../plan/literature-matrix-v1.md`](../plan/literature-matrix-v1.md), để dùng lại khi viết báo cáo.
@@ -100,7 +111,7 @@ Mỗi file kết thúc bằng **Tóm tắt** và **Câu hỏi tự kiểm tra** 
 **Cần báo cáo tiến độ gấp** (khoảng 1–2 giờ):
 
 ```text
-18 tổng kết tiến độ → 20 (kết quả thi thật) → 01 mục 1–3 và 5.8 → 17, 19 (tuần 19) → lướt 12–16 phần "Đọc nhanh trong một phút"
+18 tổng kết tiến độ → 20 (kết quả thi thật) → 21, 22 phần "Đọc nhanh trong một phút" → 01 mục 1–3 và 5.8 → 17, 19 (tuần 19) → lướt 12–16 phần "Đọc nhanh trong một phút"
 ```
 
 **Đọc đầy đủ để hiểu và bảo vệ** (theo đúng thứ tự công việc):
@@ -110,7 +121,8 @@ Phần A (nền):   01 tổng quan → 02 khái niệm → 03 refactor → 04 ki
                 → 06 tự dựng stack + W1–W7 (Gate R, điều kiện 5)
                 → 07 thuật ngữ thực nghiệm → 09 case + workload (thiết kế) → 08 AI/RCA (thiết kế)
 Phần B (đã làm): 12 workload → 13 lỗi, runner, pilot, dataset → 14 phát hiện → 15 graph + baseline
-                → 16 engine + M4 → 17 niêm phong + đăng ký trước → 19 campaign + soát → 20 kết quả thi thật → 18 tổng kết
+                → 16 engine + M4 → 17 niêm phong + đăng ký trước → 19 campaign + soát → 20 kết quả thi thật
+                → 21 chữa bài + đóng băng → 22 mốc phát hành, demo, chuẩn bị báo cáo → 18 tổng kết
 Phản biện:      research-defense/ (đọc sau 17, vì một số kỳ vọng ở đó đã được thay bằng bản đăng ký trước)
 Tra cứu:        10 bảng tên, 11 lộ trình tài liệu gốc
 ```
@@ -198,3 +210,6 @@ Các chỗ dưới đây là **tài liệu gốc tự mâu thuẫn hoặc hồ s
 | 44 | Baseline SimpleRCA (`metric_alert`) so sánh số thực không dung sai trong luật 2σ | Chuỗi "đứng yên" khác ở chữ số cuối có độ lệch chuẩn cỡ 1e-19 nên cửa sổ bình thường cũng thành cảnh báo (25/628). Không đổi đúng/sai Top-1, Top-3 ở 7 điều kiện; ghi là sai lệch đã đo, không chạy lại (findings D12; PR #155, #156) |
 | 45 | Card task-04 tuần 21 ghi "không chạy lại gì" | Để kiểm điều kiện của mục 44, task-04 phát lại SimpleRCA 82 lần ở 6 điều kiện E3 (code niêm phong, trùng prediction); ghi là lệch so với card (findings D13) |
 | 46 | Case study C6 (PR #150) viết triệu chứng `gateway` "được giải thích qua mũi tên auth" | Đường engine ghi lại là mũi tên **sync**; mũi tên auth hòa cùng giá trị. **Đã sửa** case study mục 0, 3.3, 8 (PR #155) |
+| 47 | `docker-compose/README.md` mục xử lý sự cố và file [`05`](05-observability.md) ghi Tempo giới hạn 512 MiB | 1536 MiB từ 20/11/2026 (`observability/compose.yaml`). **File 05 đã sửa** (09/12/2026); README ngoài `docs/` không sửa được sau freeze, ghi ở [system-overview-v1](../architecture/system-overview-v1.md) mục 9 |
+| 48 | `aiops-platform/training/scripts/demo_analyze.sh --export` đọc `<run>/k6-summary.json` | Runner ghi ở `<run>/workload/`. Không sửa (code sau freeze); [kịch bản demo](../guides/demo-script-v1.md) không dùng cờ này (system-overview mục 9 dòng 17) |
+| 49 | Findings mục 3, đoạn RQ1, ghi "F2, F4" | Nội dung mô tả là F6 (run C4 trượt ở `drop-t`, `drop-l` do detector và luật gộp incident). Findings thuộc gói nên không sửa; [đề cương](../plan/thesis-outline-v1.md) mục 3 ghi trích F6 khi viết |

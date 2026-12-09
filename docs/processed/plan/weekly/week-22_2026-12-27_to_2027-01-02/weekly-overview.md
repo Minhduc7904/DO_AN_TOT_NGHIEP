@@ -139,7 +139,7 @@ Kiểm trên `main` tại `05de2ea` (merge PR #165) ngày 09/12/2026.
     - lần thử runbook và demo của agent cùng máy với campaign, không tính là bằng chứng Gate R hay Gate M6.
   - **Lệch tài liệu và code không sửa được sau freeze** (ghi ở [system-overview-v1](../../../architecture/system-overview-v1.md) mục 9 và card):
     - `docker-compose/README.md` ghi Tempo 512 MiB, compose là 1536 MiB;
-    - `scripts/demo_analyze.sh --export` đọc sai đường dẫn `k6-summary.json`, kịch bản không dùng cờ này.
+    - `aiops-platform/training/scripts/demo_analyze.sh --export` đọc sai đường dẫn `k6-summary.json`, kịch bản không dùng cờ này.
   - **Công cụ số liệu:**
     - CI không chạy test trong `docs/thesis/` (`.github/` không sửa sau freeze); chạy tay theo README;
     - bộ quét số gõ tay còn lọt số kèm đơn vị độ dài (`16mm`) trong văn xuôi;

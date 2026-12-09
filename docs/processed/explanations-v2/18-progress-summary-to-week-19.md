@@ -15,6 +15,8 @@
 > - E4: `base-manual-auto` mở 3–5 artifact; engine trả sẵn 2–5 evidence; thời gian máy mỗi incident (trung vị) của engine 1,20 s, của `base-manual-auto` 0,34 s.
 >
 > **Cập nhật 07/12/2026 (sau tuần 21):** phân tích lỗi, findings, Gate M5 và đóng băng gói kết quả đã xong (PR #153–#157); chi tiết ở [`21`](21-week-21-error-analysis-and-freeze.md). Gate M5 **đạt theo kiểm của task-04**, Bách xác nhận ngày 08/12/2026 (bổ sung 08/12). Từ giờ số liệu cho báo cáo chỉ lấy từ gói `final-results-v1`. Mục 7, 9, 10, 11 cập nhật theo tuần 21.
+>
+> **Cập nhật 09/12/2026 (sau tuần 22):** mốc phát hành hệ thống, runbook tái lập, kịch bản demo, tài liệu hệ thống hợp nhất, đề cương báo cáo và công cụ số liệu LaTeX đã xong (PR #160–#165); chi tiết ở [`22`](22-week-22-release-and-thesis-preparation.md). Mục 3 (M6) và 10 cập nhật theo tuần 22. Khi làm slide, mọi số lấy từ gói `final-results-v1`; kịch bản demo 13 phút ở [`demo-script-v1`](../guides/demo-script-v1.md).
 
 ---
 
@@ -57,7 +59,7 @@ Sổ ledger: run test đầu tiên bắt đầu 02/12 lúc 18:42 (giờ Việt N
 | **Freeze** (tuần 19) | Mọi cấu hình, code, giả thuyết bị khóa trước run test đầu tiên | **Xong**: `frozen_at` = `599f9a0` (02/12/2026 18:12:52 giờ Việt Nam) |
 | **Campaign test và soát** (tuần 19) | 22 run sau `frozen_at` trên đúng commit niêm phong; thủ tục chấm đã khóa; soát ground truth, chất lượng, lộ đề | **Xong** (PR #141, #142): 22/22 slot, Gate M3 16/16, soát đạt |
 | **M5** (cuối tuần 21) | Kết quả đánh giá, kết luận | **Cập nhật 07/12, xác nhận 08/12:** đạt theo kiểm của task-04 tuần 21, Bách xác nhận ngày 08/12/2026 (file 21) |
-| **M6** (tuần 23) | Bàn giao | Chưa tới |
+| **M6** (tuần 23) | Bàn giao: một người dựng mới và demo theo tài liệu, người kia kiểm claim, số liệu, khả năng tái lập | Chưa tới. **Tuần 22 đã chuẩn bị** (file 22): mốc phát hành có lệnh kiểm, runbook mức 1 và 2 chạy được trên clone sạch (cùng máy, do agent, không tính cho gate), kịch bản demo đã chạy thử phần lệnh; buổi tập có bấm giờ và video ở tuần 23 |
 
 ## 4. Hệ thống đã có, nhìn từ trên xuống
 
@@ -193,7 +195,8 @@ Sau tuần 19: artifact chấm E1–E5 trên 22 run test đã sinh với lineage
 | --- | --- |
 | Tuần 20 | **Đã xong 07/12/2026** (PR #145–#150): đọc artifact, E1–E5, E8, benchmark thời gian chạy; xem [`20`](20-week-20-final-test-results.md) |
 | Tuần 21 (M5) | **Đã xong 07/12/2026** (PR #153–#157): phát lại có đo, error analysis, findings và limitations, Gate M5 (đạt theo kiểm của task-04), gói `final-results-v1`; xem [`21`](21-week-21-error-analysis-and-freeze.md). E6, C1, C5, C7 không làm |
-| Tuần 22–23 (M6) | Đóng băng hệ thống, hợp nhất báo cáo, bàn giao |
+| Tuần 22 | **Đã xong phần task 09/12/2026** (PR #160–#165): mốc phát hành, runbook, kịch bản demo, tài liệu hệ thống, đề cương báo cáo, trích dẫn, công cụ số liệu; xem [`22`](22-week-22-release-and-thesis-preparation.md). Các chương báo cáo dời tới khi có mẫu LaTeX |
+| Tuần 23 (M6) | Viết các chương khi có mẫu, review chéo báo cáo, slide, buổi tập có bấm giờ và video demo, Gate M6, tag `v1.0` (chờ Bách đồng ý) |
 | Tuần 24 | Dự phòng |
 | Khi hoàn thiện đồ án (Bách quyết 08/12/2026) | Gate R điều kiện 5: Bách tự dựng stack theo [`06`](06-stack-and-workflows-guide.md) và tự giải thích W1–W7 |
 
