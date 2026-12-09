@@ -1,3 +1,5 @@
 # Cache Python khi chạy công cụ và test của báo cáo (.gitignore gốc không phủ thư mục này).
 __pycache__/
 .pytest_cache/
+# File trung gian và PDF của latexmk (latexmkrc).
+build/

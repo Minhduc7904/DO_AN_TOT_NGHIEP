@@ -1,0 +1,25 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c246-tables.md (sha256 65f56ad3d6b7996afb42c14836bac2702e6653595e0fd64d316ba94758f9acfb), bảng `c246-table:dropm-identity`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {\texttt{rq4-\allowbreak{}drop-\allowbreak{}m} ở C6: cửa sổ vượt của \texttt{identity} so với \texttt{detected\_\allowbreak{}\allowbreak{}at} (giây từ \texttt{fault\_\allowbreak{}\allowbreak{}start})},
+  label = {tab:c246-dropm-identity},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & {\texttt{detected\_\allowbreak{}\allowbreak{}at}\\{}của\\{}incident\\{}matched} & {Cửa sổ\\{}\texttt{identity}\\{}vượt\\{}(bắt\\{}đầu)} & {Cửa sổ\\{}\texttt{gateway} vượt\\{}(3 cửa sổ\\{}đầu)} \\
+\texttt{test-\allowbreak{}c6-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r2} & 67 & 282, 297 & 12, 27, 42, … \\
+\texttt{test-\allowbreak{}c6-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r3} & 65 & 280, 295 & 10, 25, 40, … \\
+\texttt{test-\allowbreak{}c6-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r4} & 68 & 283, 298 & 13, 28, 43, … \\
+\texttt{test-\allowbreak{}c6-\allowbreak{}healthy-\allowbreak{}spike-\allowbreak{}r5} & 62 & 277, 292 & 7, 22, 37, … \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Nguồn: \texttt{fault\_\allowbreak{}\allowbreak{}windows.\allowbreak{}flagged\_\allowbreak{}\allowbreak{}by\_\allowbreak{}\allowbreak{}service}, \texttt{incidents} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}degradation-\allowbreak{}detector.\allowbreak{}json} (\texttt{rq4-\allowbreak{}drop-\allowbreak{}m}).
+\end{PackTableNotes}
+\end{PackTable}

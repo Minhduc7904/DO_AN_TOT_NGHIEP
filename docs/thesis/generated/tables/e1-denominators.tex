@@ -1,0 +1,26 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e1-denominators.md (sha256 3576ec241dc4d7493d6380a5f7dd18f3d691ef7aca68746364ee0ff5f5da3c88), bảng `table:e1-denominators`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E1: mẫu số (protocol mục 20.6)},
+  label = {tab:e1-denominators},
+]{
+  colspec = {Q[l] Q[r] Q[r] Q[r] Q[l] X[0.61,l] X[1.82,l] Q[r] X[0.67,l] X[0.91,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Detector & Slot & {Run\\{}eligible} & {Bị\\{}loại} & {Loại\\{}theo\\{}lý do} & Quality & Run bị thay & K & R theo case & Version \\
+fused & 22 & 22 & 0 & không & partial 6; pass 16 & test-c2-normal-mixed-r4 (1): test-c2-normal-mixed-s3003-20261203t031910z & 4 & C2 4; C3 4; C4 4; C6 4 & detector-e1.v1, incident-e1.v1 \\
+static & 22 & 22 & 0 & không & partial 6; pass 16 & test-c2-normal-mixed-r4 (1): test-c2-normal-mixed-s3003-20261203t031910z & 4 & C2 4; C3 4; C4 4; C6 4 & detector-e1.v1, incident-e1.v1 \\
+robust\_\allowbreak{}z & 22 & 22 & 0 & không & partial 6; pass 16 & test-c2-normal-mixed-r4 (1): test-c2-normal-mixed-s3003-20261203t031910z & 4 & C2 4; C3 4; C4 4; C6 4 & detector-e1.v1, incident-e1.v1 \\
+iforest & 22 & 22 & 0 & không & partial 6; pass 16 & test-c2-normal-mixed-r4 (1): test-c2-normal-mixed-s3003-20261203t031910z & 4 & C2 4; C3 4; C4 4; C6 4 & detector-e1.v1, incident-e1.v1 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Loại theo lý do và run bị thay ghi \texttt{lý do/\allowbreak{}slot (số run):\allowbreak{} tên run}.
+  \item Nguồn: e1/\textless{}detector\textgreater{}.json: \texttt{summary.\allowbreak{}n\_\allowbreak{}\allowbreak{}slots}, \texttt{summary.\allowbreak{}eligible\_\allowbreak{}\allowbreak{}run\_\allowbreak{}\allowbreak{}ids}, \texttt{summary.\allowbreak{}excluded\_\allowbreak{}\allowbreak{}count}, \texttt{summary.\allowbreak{}excluded\_\allowbreak{}\allowbreak{}by\_\allowbreak{}\allowbreak{}reason}, \texttt{summary.\allowbreak{}included\_\allowbreak{}\allowbreak{}by\_\allowbreak{}\allowbreak{}quality}, \texttt{summary.\allowbreak{}replaced\_\allowbreak{}\allowbreak{}runs}, \texttt{summary.\allowbreak{}K}, \texttt{summary.\allowbreak{}R}, \texttt{detector\_\allowbreak{}\allowbreak{}config\_\allowbreak{}\allowbreak{}version}, \texttt{incident\_\allowbreak{}\allowbreak{}config\_\allowbreak{}\allowbreak{}version}
+\end{PackTableNotes}
+\end{PackTable}

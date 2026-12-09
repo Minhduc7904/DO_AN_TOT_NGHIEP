@@ -1,0 +1,25 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e2-descriptive.md (sha256 c77f4d3e4df59250dbca41f933be503fecf2a2e6a3fb0ae98a5df2dbd4291982), bảng `table:e2-descriptive`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {E2 (mô tả): RCA engine so với base-manual-auto, Earliest anomaly, Graph-aware simple},
+  label = {tab:e2-descriptive},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & Cặp & {b\\{}(engine\\{}đúng,\\{}phía\\{}kia\\{}sai)} & {c\\{}(phía\\{}kia\\{}đúng,\\{}engine\\{}sai)} & {Chênh lệch MRR\\{}(engine \ensuremath{-} phía\\{}kia)} \\
+base-manual-auto & 16 & 0 & 0 & {0,000\\{}[0,000; 0,000]} \\
+Earliest anomaly & 16 & 4 & 0 & {+0,225\\{}[+0,225; +0,225]} \\
+Graph-aware simple & 16 & 4 & 0 & {+0,167\\{}[+0,167; +0,167]} \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Không có hướng kỳ vọng, không kiểm định; p trong artifact không dùng cho kết luận (bản đăng ký mục 2.2).
+  \item Nguồn: compare/e2-descriptive.json: \texttt{comparisons.\allowbreak{}rq4-\allowbreak{}full-\allowbreak{}\textless{}phương pháp\textgreater{}}
+\end{PackTableNotes}
+\end{PackTable}

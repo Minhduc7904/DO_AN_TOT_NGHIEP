@@ -1,0 +1,27 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e1-healthy.md (sha256 7b837ad83ed20a072d4daac1f9325dedad39c1bc1efba5e26caf4aa4625b9dfd), bảng `table:e1-healthy`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {E1: báo động giả trên 6 run khỏe test và đoạn cao điểm healthy-spike},
+  label = {tab:e1-healthy},
+]{
+  colspec = {Q[l] Q[r] Q[r] X[1.00,l] Q[r] X[1.00,l] Q[r] X[1.00,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Detector & {Báo động\\{}giả/giờ khỏe\\{}(gộp)} & {Healthy-run\\{}FPR (gộp)} & normal-mixed: incident FP / giờ & {normal-\\{}mixed:\\{}run có\\{}FP} & healthy-spike: incident FP / giờ & {healthy-\\{}spike:\\{}run có\\{}FP} & Cao điểm healthy-spike: báo động giả / giờ \\
+fused & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 / 2,14 h = 0,000 & 0/3 & 0 / 2,15 h = 0,000 & 0/3 & 0 / 0,50 h = 0,000 \\
+static & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 / 2,14 h = 0,000 & 0/3 & 0 / 2,15 h = 0,000 & 0/3 & 0 / 0,50 h = 0,000 \\
+robust\_\allowbreak{}z & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 / 2,14 h = 0,000 & 0/3 & 0 / 2,15 h = 0,000 & 0/3 & 0 / 0,50 h = 0,000 \\
+iforest & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 / 2,14 h = 0,000 & 0/3 & 0 / 2,15 h = 0,000 & 0/3 & 0 / 0,50 h = 0,000 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item CI chỉ có ở số gộp; theo profile và cao điểm là số đo thô.
+  \item 3 run khỏe healthy-spike dùng chung một kế hoạch phiên (công bố trước điểm 5).
+  \item Nguồn: e1/\textless{}detector\textgreater{}.json: \texttt{summary.\allowbreak{}healthy}, \texttt{summary.\allowbreak{}healthy.\allowbreak{}by\_\allowbreak{}\allowbreak{}profile}, \texttt{summary.\allowbreak{}peak}, \texttt{bootstrap.\allowbreak{}statistics.\allowbreak{}fp\_\allowbreak{}\allowbreak{}per\_\allowbreak{}\allowbreak{}healthy\_\allowbreak{}\allowbreak{}hour}, \texttt{bootstrap.\allowbreak{}statistics.\allowbreak{}healthy\_\allowbreak{}\allowbreak{}run\_\allowbreak{}\allowbreak{}fpr}
+\end{PackTableNotes}
+\end{PackTable}

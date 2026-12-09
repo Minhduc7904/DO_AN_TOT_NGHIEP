@@ -1,0 +1,29 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/runtime/summary/tables/e4-time.md (sha256 b4dd565e6b0bcf4aaaa794f6250cc6862b61fe297a66cea9f9fe78fab6c1176e).
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {Thời gian E4 mỗi incident matched (giây; trung vị 3 lần lặp của mỗi incident)},
+  label = {tab:e4-time},
+]{
+  colspec = {X[1.11,l] X[0.89,l] Q[r] Q[l] Q[l] Q[l] Q[l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Đại lượng & Nhóm & count & mean & median & min & max \\
+\texttt{T\_\allowbreak{}\allowbreak{}engine} (RCA engine) & mọi incident & 16 & 1,4344 & 1,1968 & 1,0416 & 2,4624 \\
+\texttt{T\_\allowbreak{}\allowbreak{}engine} (RCA engine) & kết luận đúng & 16 & 1,4344 & 1,1968 & 1,0416 & 2,4624 \\
+\texttt{T\_\allowbreak{}\allowbreak{}engine} (RCA engine) & kết luận sai & 0 & không & không & không & không \\
+\texttt{T\_\allowbreak{}\allowbreak{}base} (base-manual-auto) & mọi incident & 16 & 0,3468 & 0,3416 & 0,2681 & 0,4861 \\
+\texttt{T\_\allowbreak{}\allowbreak{}base} (base-manual-auto) & kết luận đúng & 16 & 0,3468 & 0,3416 & 0,2681 & 0,4861 \\
+\texttt{T\_\allowbreak{}\allowbreak{}base} (base-manual-auto) & kết luận sai & 0 & không & không & không & không \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item 16 incident matched của tập run RCA (\texttt{matched\_\allowbreak{}\allowbreak{}incident\_\allowbreak{}\allowbreak{}id} trong \texttt{rca/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}rca-\allowbreak{}engine.\allowbreak{}json}), mỗi incident 3 lần lặp.
+  \item Đúng/sai lấy từ artifact đã freeze: \texttt{end\_\allowbreak{}\allowbreak{}to\_\allowbreak{}\allowbreak{}end\_\allowbreak{}\allowbreak{}top1\_\allowbreak{}\allowbreak{}hit} (engine), \texttt{diagnosis\_\allowbreak{}\allowbreak{}cost.\allowbreak{}conclusion\_\allowbreak{}\allowbreak{}correct} (base-manual-auto). Cả hai đúng 16/16 nên nhóm sai rỗng.
+  \item Không quy đổi thành thời gian của người (bản đăng ký mục 2.4). Giá trị từng lần lặp ở \texttt{e4.\allowbreak{}\textless{}phương pháp\textgreater{}.\allowbreak{}per\_\allowbreak{}\allowbreak{}incident} của \texttt{summary/\allowbreak{}summary.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

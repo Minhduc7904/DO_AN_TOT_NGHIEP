@@ -1,0 +1,63 @@
+{
+ "note": "Sinh tự động bởi docs/thesis/tools/thesis_sources.py figures. Không sửa tay.",
+ "tool": "rsvg-convert version 2.58.0",
+ "font_sans_serif": "NotoSans-Regular.ttf: \"Noto Sans\" \"Regular\"",
+ "source_date_epoch": 0,
+ "png_dpi": 192,
+ "figures": {
+  "e1-delay": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/report/out/figures/e1-delay.svg",
+   "source_sha256": "349a9311e0ddfa4683398b21208a00aaf31bb78f2341c0341500caf71de57e0a",
+   "pdf_sha256": "249c65e4963ee3d73a04b4f50530760024b55196cbfcd86e2c36a9dd3bd452df",
+   "png_sha256": "a0a0f9e4af24de7725a645ee9dfe37c252c0731563ed209313de002cec5bef01"
+  },
+  "e1-false-alarms": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/report/out/figures/e1-false-alarms.svg",
+   "source_sha256": "53a8b556e38d9078417dc8658678216e29ee95815f2bac1907332a9626d935e9",
+   "pdf_sha256": "25344771c771a36c4a600a9b0b5c1b3bb5c8ead3b57dcd8ab00f6eafff02ba40",
+   "png_sha256": "f4c5673cb0a7ce1a8852e27c36400be52ac30735fa2b52431e991cc00d48b34d"
+  },
+  "e2-top1": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/report/out/figures/e2-top1.svg",
+   "source_sha256": "90787f62b9d273960016ff4efd83a5ead4e57fe4653a48aae692d277e587a9a9",
+   "pdf_sha256": "9c68726a0f2dcac1cc4958a98f4ed867d86e6fa57919429bdd34573ec839aecc",
+   "png_sha256": "ba8175fb761908da306fdc080f55fae4a6a4631b453f8a70103917cc08a50ac5"
+  },
+  "e2-mrr": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/report/out/figures/e2-mrr.svg",
+   "source_sha256": "4cffa026e071ed028184eac8ecfca84e629c3ae87fa647499f2e883ef32766d7",
+   "pdf_sha256": "59cdc62ca844874ad57e1a58d6f245a39d7c83787df97d7c38f1379233550d8b",
+   "png_sha256": "006cd18193d47c7015e454f6fcf3ffcc21adc50662dc4ef8326a015a869a30b8"
+  },
+  "e3-delta-top1": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/report/out/figures/e3-delta-top1.svg",
+   "source_sha256": "de567b45fe5e5adc5d51a271337331739411e60e1987bbe00d249ce32bf8fe42",
+   "pdf_sha256": "9aea6889513d6deb7563b41f5c6844814ee3c2e80bb12f7ae82eb7cd6e559519",
+   "png_sha256": "26fb29e58476ac96b14faba4b497e2c831466cf3c13b873dcd948995fae7c58f"
+  },
+  "e3-delta-mrr": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/report/out/figures/e3-delta-mrr.svg",
+   "source_sha256": "8d9cc6338837cd1c451d8146ad3f522e433f4560b81e315411e5e4fd6dc980ad",
+   "pdf_sha256": "d5af9ede839407456ce15a58ae492ba238fdd80ad0b096aa13329b6320690644",
+   "png_sha256": "cf68f1de24d123afdc39438ab2b557f6c2768ba2602d993c21c42ef9d5abba17"
+  },
+  "e5-delta-top1": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/report/out/figures/e5-delta-top1.svg",
+   "source_sha256": "cdc9fe62741cd82200134323a56c5f115324da1b5c8b63fc20f3ae7ef9927f02",
+   "pdf_sha256": "7c950e2a574575f45416ab65c009a26ac3b40cc586f7e2280f1706a8cad5af86",
+   "png_sha256": "0f86a75da642be42372e50618e85e33b6f32a9576856e965e83bacbf57520660"
+  },
+  "e5-delta-mrr": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/report/out/figures/e5-delta-mrr.svg",
+   "source_sha256": "25258b8d3dfd609342c60ddcf2d39abd29f2b028620635b1f73067fe88bfaea7",
+   "pdf_sha256": "301fab533934ce7682a3c8c13053ab49872408a0df3e351cea61fbfc432815af",
+   "png_sha256": "1fdadaccc84080ec9c8acc044775ba007be8722158cef1e95481e3849d95abb9"
+  },
+  "c6-timeline": {
+   "source": "aiops-platform/training/evaluations/final-test-v1/case-study-c6/out/timeline.svg",
+   "source_sha256": "730cbc0ad073372b01ba75f300c435270e39f7869b475b18f0dfdd5214ae6cbb",
+   "pdf_sha256": "cc9735c2adf728830432ed825832a180ef0553b683d75a8756702b99289b57ae",
+   "png_sha256": "f1a04b1ef5858ca8787a1e86da92f6d486306178d5b7f74ec6fb0487295e4a4e"
+  }
+ }
+}

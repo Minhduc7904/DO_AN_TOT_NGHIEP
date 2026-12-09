@@ -1,0 +1,23 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/runtime/summary/tables/export.md (sha256 e3c4fc6b9441519afcfb8ab96571535bf80b4eeee529dbdd8e372f33b1e4eec5).
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {\texttt{telemetry\_\allowbreak{}\allowbreak{}query\_\allowbreak{}\allowbreak{}export\_\allowbreak{}\allowbreak{}time} (giây; 22 run, campaign test)},
+  label = {tab:export},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Đại lượng & count & mean & median & min & max \\
+Bước \texttt{export} của runner & 22 & 858,1 & 799,2 & 58,1 & 3 772,5 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item \texttt{finished\_\allowbreak{}\allowbreak{}at \ensuremath{-} started\_\allowbreak{}\allowbreak{}at} của \texttt{steps.\allowbreak{}export} trong \texttt{run-\allowbreak{}manifest.\allowbreak{}json} của campaign: truy vấn Prometheus, Tempo, Loki và ghi Parquet lúc stack còn chạy. Không đo lại trên máy rảnh; không cộng vào thời gian phân tích.
+  \item Nguồn: \texttt{\textasciitilde{}/\allowbreak{}DATN/\allowbreak{}final-\allowbreak{}analysis-\allowbreak{}v1/\allowbreak{}work/\allowbreak{}runs/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}run-\allowbreak{}manifest.\allowbreak{}json} (bản chép artifact campaign); từng run ở \texttt{telemetry\_\allowbreak{}\allowbreak{}query\_\allowbreak{}\allowbreak{}export\_\allowbreak{}\allowbreak{}seconds.\allowbreak{}per\_\allowbreak{}\allowbreak{}run} của \texttt{summary/\allowbreak{}summary.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

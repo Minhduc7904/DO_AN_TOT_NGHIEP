@@ -1,0 +1,52 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e1-delay.md (sha256 302c84d56a47f438cd1922188f6bdd79128788deb5016f33aa347a7df414ccd4), bảng `table:e1-delay`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E1: độ trễ phát hiện \texttt{detected\_\allowbreak{}\allowbreak{}at \ensuremath{-} fault\_\allowbreak{}\allowbreak{}start} (giây) của fault run matched},
+  label = {tab:e1-delay},
+]{
+  colspec = {Q[l] X[1.00,l] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Detector & Nhóm & Count & FN & Mean & Median & Giá trị từng run \\
+fused & Gộp & 16 & 0 & 146,6 & 81,8 & 62,4; 64,6; 66,2; 67,4; 67,5; 75,1; 79,2; 81,6; 82,1; 88,9; 148,6; 149,1; 158,6; 264,9; 434,4; 454,5 \\
+fused & C2 & 4 & 0 & 75,5 & 77,2 & 66,2; 75,1; 79,2; 81,6 \\
+fused & C3 & 4 & 0 & 325,7 & 349,7 & 149,1; 264,9; 434,4; 454,5 \\
+fused & C4 & 4 & 0 & 119,6 & 118,8 & 82,1; 88,9; 148,6; 158,6 \\
+fused & C6 & 4 & 0 & 65,5 & 66,0 & 62,4; 64,6; 67,4; 67,5 \\
+fused & Không trùng cao điểm & 12 & 0 & 138,7 & 84,1 & 64,6; 66,2; 67,4; 67,5; 75,1; 79,2; 88,9; 148,6; 149,1; 158,6; 264,9; 434,4 \\
+fused & Trùng cao điểm & 4 & 0 & 170,1 & 81,8 & 62,4; 81,6; 82,1; 454,5 \\
+static & Gộp & 16 & 0 & 160,6 & 89,7 & 67,5; 75,1; 77,4; 79,2; 79,6; 81,2; 81,6; 82,4; 97,1; 148,6; 149,1; 188,6; 208,9; 264,9; 434,4; 454,5 \\
+static & C2 & 4 & 0 & 79,3 & 80,2 & 75,1; 79,2; 81,2; 81,6 \\
+static & C3 & 4 & 0 & 325,7 & 349,7 & 149,1; 264,9; 434,4; 454,5 \\
+static & C4 & 4 & 0 & 160,8 & 168,6 & 97,1; 148,6; 188,6; 208,9 \\
+static & C6 & 4 & 0 & 76,7 & 78,5 & 67,5; 77,4; 79,6; 82,4 \\
+static & Không trùng cao điểm & 12 & 0 & 155,0 & 115,5 & 67,5; 75,1; 79,2; 79,6; 81,2; 82,4; 148,6; 149,1; 188,6; 208,9; 264,9; 434,4 \\
+static & Trùng cao điểm & 4 & 0 & 177,6 & 89,3 & 77,4; 81,6; 97,1; 454,5 \\
+robust\_\allowbreak{}z & Gộp & 16 & 0 & 146,6 & 81,8 & 62,4; 64,6; 66,2; 67,4; 67,5; 75,1; 79,2; 81,6; 82,1; 88,9; 148,6; 149,1; 158,6; 264,9; 434,4; 454,5 \\
+robust\_\allowbreak{}z & C2 & 4 & 0 & 75,5 & 77,2 & 66,2; 75,1; 79,2; 81,6 \\
+robust\_\allowbreak{}z & C3 & 4 & 0 & 325,7 & 349,7 & 149,1; 264,9; 434,4; 454,5 \\
+robust\_\allowbreak{}z & C4 & 4 & 0 & 119,6 & 118,8 & 82,1; 88,9; 148,6; 158,6 \\
+robust\_\allowbreak{}z & C6 & 4 & 0 & 65,5 & 66,0 & 62,4; 64,6; 67,4; 67,5 \\
+robust\_\allowbreak{}z & Không trùng cao điểm & 12 & 0 & 138,7 & 84,1 & 64,6; 66,2; 67,4; 67,5; 75,1; 79,2; 88,9; 148,6; 149,1; 158,6; 264,9; 434,4 \\
+robust\_\allowbreak{}z & Trùng cao điểm & 4 & 0 & 170,1 & 81,8 & 62,4; 81,6; 82,1; 454,5 \\
+iforest & Gộp & 16 & 0 & 149,4 & 85,7 & 66,2; 75,1; 77,4; 79,2; 79,6; 81,6; 82,4; 82,5; 88,9; 97,1; 148,6; 149,1; 158,6; 264,9; 404,4; 454,5 \\
+iforest & C2 & 4 & 0 & 75,5 & 77,2 & 66,2; 75,1; 79,2; 81,6 \\
+iforest & C3 & 4 & 0 & 318,2 & 334,7 & 149,1; 264,9; 404,4; 454,5 \\
+iforest & C4 & 4 & 0 & 123,3 & 122,8 & 88,9; 97,1; 148,6; 158,6 \\
+iforest & C6 & 4 & 0 & 80,5 & 81,0 & 77,4; 79,6; 82,4; 82,5 \\
+iforest & Không trùng cao điểm & 12 & 0 & 140,0 & 85,7 & 66,2; 75,1; 79,2; 79,6; 82,4; 82,5; 88,9; 148,6; 149,1; 158,6; 264,9; 404,4 \\
+iforest & Trùng cao điểm & 4 & 0 & 177,6 & 89,3 & 77,4; 81,6; 97,1; 454,5 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Config không có bootstrap cho độ trễ (bản đăng ký mục 2.1).
+  \item Nguồn: e1/\textless{}detector\textgreater{}.json: \texttt{summary.\allowbreak{}detection\_\allowbreak{}\allowbreak{}delay}, \texttt{.\allowbreak{}by\_\allowbreak{}\allowbreak{}case.\allowbreak{}\textless{}case\textgreater{}}, \texttt{.\allowbreak{}by\_\allowbreak{}\allowbreak{}align\_\allowbreak{}\allowbreak{}peak.\allowbreak{}\textless{}true\textbar{}\allowbreak{}false\textgreater{}}
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

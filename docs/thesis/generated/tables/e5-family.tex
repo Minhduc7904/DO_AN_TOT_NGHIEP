@@ -1,0 +1,30 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e5-family.md (sha256 b942b07d1da3e748c2fa1522d7974e4433566b24df873c3fb4abf61ca984c4ba), bảng `table:e5-family`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E5 (đăng ký): họ \texttt{e5-\allowbreak{}ablation}, m = 5 — bản engine đầy đủ so với từng ablation},
+  label = {tab:e5-family},
+]{
+  colspec = {X[0.71,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] X[1.29,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Biến thể & Cặp & {Top-1 (mốc \ensuremath{\rightarrow}\\{}biến thể)} & \ensuremath{\Delta}Top-1 & \ensuremath{\Delta}Top-3 & \ensuremath{\Delta}MRR & {b\\{}(mốc\\{}đúng,\\{}biến\\{}thể\\{}sai)} & {c\\{}(biến\\{}thể\\{}đúng,\\{}mốc\\{}sai)} & {p\\{}McNemar} & p Holm & {rca\_\allowbreak{}coverage\\{}(mốc \ensuremath{\rightarrow} biến\\{}thể)} & {Average\\{}Rank\\{}conditional\\{}(mốc \ensuremath{\rightarrow} biến\\{}thể)} & Kết luận \\
+e5-evidence-m & 16 & 1,000 \ensuremath{\rightarrow} 0,750 & {\ensuremath{-}0,250\\{}[\ensuremath{-}0,250; \ensuremath{-}0,250]} & {0,000\\{}[0,000; 0,000]} & {\ensuremath{-}0,125\\{}[\ensuremath{-}0,125; \ensuremath{-}0,125]} & 4 & 0 & 0,1250 & 0,6250 & 1,000 \ensuremath{\rightarrow} 1,000 & 1,00 \ensuremath{\rightarrow} 1,25 & không đủ bằng chứng để kết luận khác biệt \\
+e5-evidence-mt & 16 & 1,000 \ensuremath{\rightarrow} 1,000 & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 & 0 & 1,0000 & 1,0000 & 1,000 \ensuremath{\rightarrow} 1,000 & 1,00 \ensuremath{\rightarrow} 1,00 & không đủ bằng chứng để kết luận khác biệt \\
+e5-no-graph & 16 & 1,000 \ensuremath{\rightarrow} 0,750 & {\ensuremath{-}0,250\\{}[\ensuremath{-}0,250; \ensuremath{-}0,250]} & {0,000\\{}[0,000; 0,000]} & {\ensuremath{-}0,125\\{}[\ensuremath{-}0,125; \ensuremath{-}0,125]} & 4 & 0 & 0,1250 & 0,6250 & 1,000 \ensuremath{\rightarrow} 1,000 & 1,00 \ensuremath{\rightarrow} 1,25 & không đủ bằng chứng để kết luận khác biệt \\
+e5-no-temporal & 16 & 1,000 \ensuremath{\rightarrow} 1,000 & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 & 0 & 1,0000 & 1,0000 & 1,000 \ensuremath{\rightarrow} 1,000 & 1,00 \ensuremath{\rightarrow} 1,00 & không đủ bằng chứng để kết luận khác biệt \\
+e5-detector-robust-z & 16 & 1,000 \ensuremath{\rightarrow} 1,000 & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & {0,000\\{}[0,000; 0,000]} & 0 & 0 & 1,0000 & 1,0000 & 1,000 \ensuremath{\rightarrow} 1,000 & 1,00 \ensuremath{\rightarrow} 1,00 & không đủ bằng chứng để kết luận khác biệt \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Delta = ablation \ensuremath{-} đầy đủ; hướng kỳ vọng b \textgreater{} c (bản đăng ký mục 2.5). Đạt khi p Holm \textless{} 0,05 và b \textgreater{} c. p \ensuremath{\geq} 0,05 không có nghĩa ablation không làm giảm.
+  \item Mức tối thiểu: 8 cặp bất đồng cùng chiều (bản đăng ký mục 3).
+  \item Nguồn: compare/e5.json: \texttt{conditions.\allowbreak{}\textless{}biến thể\textgreater{}} (\texttt{reference}, \texttt{variant}, \texttt{delta\_\allowbreak{}\allowbreak{}ci}, \texttt{reference\_\allowbreak{}\allowbreak{}only\_\allowbreak{}\allowbreak{}top1}, \texttt{variant\_\allowbreak{}\allowbreak{}only\_\allowbreak{}\allowbreak{}top1}, \texttt{mcnemar\_\allowbreak{}\allowbreak{}p}, \texttt{mcnemar\_\allowbreak{}\allowbreak{}p\_\allowbreak{}\allowbreak{}holm}, \texttt{reference\_\allowbreak{}\allowbreak{}side}, \texttt{variant\_\allowbreak{}\allowbreak{}side})
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

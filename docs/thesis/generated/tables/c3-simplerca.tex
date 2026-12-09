@@ -1,0 +1,26 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c3-tables.md (sha256 8022f144373401c25b22694254170181d9734871bf070e00474a6236d034ba5f), bảng `c3-table:simplerca`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {SimpleRCA ở \texttt{rq4-\allowbreak{}full}: số cảnh báo theo service},
+  label = {tab:c3-simplerca},
+]{
+  colspec = {X[0.62,l] Q[r] X[0.85,l] Q[r] X[1.54,l] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & {Hạng\\{}\texttt{ai}} & Top-3 (số cảnh báo) & {Cảnh\\{}báo\\{}của\\{}\texttt{ai}} & Tín hiệu cảnh báo của hạng 1 & {Số\\{}service\\{}có cảnh\\{}báo} \\
+test-c3-normal-mixed-r2 & 6 & \texttt{media} 8, \texttt{media-\allowbreak{}worker} 7, \texttt{course} 6 & 4 & call\_\allowbreak{}count, cpu\_\allowbreak{}usage, downstream\_\allowbreak{}latency\_\allowbreak{}p95, duration\_\allowbreak{}mean, duration\_\allowbreak{}p95, duration\_\allowbreak{}p99, memory\_\allowbreak{}usage, request\_\allowbreak{}rate & 10 \\
+test-c3-normal-mixed-r3 & 7 & \texttt{media} 8, \texttt{ai-\allowbreak{}worker} 7, \texttt{course} 5 & 4 & call\_\allowbreak{}count, cpu\_\allowbreak{}usage, duration\_\allowbreak{}p95, duration\_\allowbreak{}p99, latency\_\allowbreak{}p95, latency\_\allowbreak{}p99, memory\_\allowbreak{}usage, request\_\allowbreak{}rate & 10 \\
+test-c3-normal-mixed-r4 & 1 & \texttt{ai} 10, \texttt{course} 8, \texttt{ai-\allowbreak{}worker} 7 & 10 & call\_\allowbreak{}count, cpu\_\allowbreak{}usage, downstream\_\allowbreak{}latency\_\allowbreak{}p95, duration\_\allowbreak{}mean, duration\_\allowbreak{}p95, duration\_\allowbreak{}p99, latency\_\allowbreak{}p50, latency\_\allowbreak{}p95, latency\_\allowbreak{}p99, request\_\allowbreak{}rate & 7 \\
+test-c3-healthy-spike-r5 & 9 & \texttt{course} 9, \texttt{media} 6, \texttt{ai-\allowbreak{}worker} 6 & 2 & call\_\allowbreak{}count, cpu\_\allowbreak{}usage, duration\_\allowbreak{}mean, duration\_\allowbreak{}p95, duration\_\allowbreak{}p99, latency\_\allowbreak{}p95, latency\_\allowbreak{}p99, memory\_\allowbreak{}usage, request\_\allowbreak{}rate & 10 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Điểm SimpleRCA của service là số cảnh báo (một cảnh báo mỗi metric của service). Mọi cảnh báo ở 4 run là metric: luật p95 span vào và luật log không cảnh báo service nào. \texttt{ai-\allowbreak{}worker} không có p95 span vào ở cả đoạn tham chiếu lẫn cửa sổ phân tích (cần ít nhất \texttt{min\_\allowbreak{}\allowbreak{}trace\_\allowbreak{}\allowbreak{}spans} = 5 span SERVER/CONSUMER mỗi đoạn), và không service nào có log khớp từ khóa (script kiểm).
+  \item Nguồn: \texttt{alerts}, \texttt{entry\_\allowbreak{}\allowbreak{}span\_\allowbreak{}\allowbreak{}p95\_\allowbreak{}\allowbreak{}ms}, \texttt{error\_\allowbreak{}\allowbreak{}log\_\allowbreak{}\allowbreak{}counts} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}simplerca/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}; hạng: \texttt{rca/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}simplerca.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

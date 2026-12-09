@@ -1,0 +1,27 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c3-tables.md (sha256 8022f144373401c25b22694254170181d9734871bf070e00474a6236d034ba5f), bảng `c3-table:engine-full`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {Engine ở \texttt{rq4-\allowbreak{}full}: cửa sổ vượt ngưỡng và thành phần điểm của \texttt{ai}, \texttt{ai-\allowbreak{}worker}},
+  label = {tab:c3-engine-full},
+]{
+  colspec = {X[0.48,l] X[2.06,l] X[0.73,l] Q[r] X[0.73,l] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Run & Cửa sổ vượt ngưỡng hoặc im lặng: service, \texttt{top\_\allowbreak{}\allowbreak{}key} \ensuremath{\rightarrow} candidate nhận & \texttt{ai}: A, T, P, E, V & {Điểm\\{}\texttt{ai}} & \texttt{ai-\allowbreak{}worker}: A, T, P, E, V & {Điểm\\{}\texttt{ai-\allowbreak{}worker}} & {Hạng\\{}\texttt{ai}} \\
+test-c3-normal-mixed-r2 & 4 ở \texttt{ai-\allowbreak{}worker}, \texttt{edge.\allowbreak{}duration\_\allowbreak{}\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} \ensuremath{\rightarrow} \texttt{ai-\allowbreak{}worker} & A 0,00, T 1,00, P 0,80, E 1,00, V 0,40 & 0,600 & A 1,00, T 0,77, P 0,00, E 0,00, V 0,00 & 0,454 & 1 \\
+test-c3-normal-mixed-r3 & 4 ở \texttt{ai-\allowbreak{}worker}, \texttt{edge.\allowbreak{}duration\_\allowbreak{}\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} \ensuremath{\rightarrow} \texttt{ai-\allowbreak{}worker} & A 0,00, T 1,00, P 0,80, E 1,00, V 0,47 & 0,607 & A 1,00, T 1,00, P 0,00, E 0,00, V 0,00 & 0,500 & 1 \\
+test-c3-normal-mixed-r4 & 4 ở \texttt{ai-\allowbreak{}worker}, \texttt{edge.\allowbreak{}duration\_\allowbreak{}\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} \ensuremath{\rightarrow} \texttt{ai-\allowbreak{}worker} & A 0,00, T 1,00, P 0,80, E 1,00, V 0,53 & 0,614 & A 1,00, T 1,00, P 0,00, E 0,00, V 0,00 & 0,500 & 1 \\
+test-c3-healthy-spike-r5 & 4 ở \texttt{ai-\allowbreak{}worker}, \texttt{edge.\allowbreak{}duration\_\allowbreak{}\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} \ensuremath{\rightarrow} \texttt{ai-\allowbreak{}worker} & A 0,00, T 1,00, P 0,80, E 1,00, V 0,47 & 0,607 & A 1,00, T 1,00, P 0,00, E 0,00, V 0,00 & 0,500 & 1 \\
+validation C3 & 4 ở \texttt{ai-\allowbreak{}worker}, \texttt{edge.\allowbreak{}duration\_\allowbreak{}\allowbreak{}p95@\allowbreak{}ai-\allowbreak{}worker\textbar{}\allowbreak{}ai-\allowbreak{}llm-\allowbreak{}provider} \ensuremath{\rightarrow} \texttt{ai-\allowbreak{}worker} & A 0,00, T 1,00, P 0,80, E 1,00, V 0,40 & 0,600 & A 1,00, T 1,00, P 0,00, E 0,00, V 0,00 & 0,500 & 1 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Điểm = 0,3\ensuremath{\cdot}A + 0,2\ensuremath{\cdot}T + 0,2\ensuremath{\cdot}P + 0,2\ensuremath{\cdot}E + 0,1\ensuremath{\cdot}V (cờ của \texttt{rca-\allowbreak{}engine.\allowbreak{}v1}); thành phần làm tròn 2 chữ số, điểm 3 chữ số.
+  \item Nguồn: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}\textless{}đích\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}rca-\allowbreak{}engine/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json} (\texttt{windows}, \texttt{components}, \texttt{combined\_\allowbreak{}\allowbreak{}scores}, \texttt{order}); validation: run \texttt{validation-\allowbreak{}c3-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}s2001-\allowbreak{}20261123t193231z}.
+\end{PackTableNotes}
+\end{PackTable}

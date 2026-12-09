@@ -1,0 +1,26 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e3-remaining.md (sha256 3893c8af315d18a9e86cf315949444c9e4e88205d310a80dcfce04b45d53e976), bảng `table:e3-remaining`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {E3 (mô tả): RCA engine so với base-manual-auto ở 4 điều kiện còn lại},
+  label = {tab:e3-remaining},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & Cặp & {b\\{}(engine\\{}đúng,\\{}manual\\{}sai)} & {c\\{}(manual\\{}đúng,\\{}engine\\{}sai)} & {Chênh lệch MRR\\{}(engine \ensuremath{-}\\{}manual)} \\
+rq4-trace-keep50 & 16 & 1 & 0 & {+0,047\\{}[0,000; +0,141]} \\
+rq4-log-no-trace-id & 16 & 0 & 0 & {0,000\\{}[0,000; 0,000]} \\
+rq4-drop-m & 16 & 0 & 2 & {\ensuremath{-}0,062\\{}[\ensuremath{-}0,125; 0,000]} \\
+rq4-drop-l & 16 & 0 & 0 & {0,000\\{}[0,000; 0,000]} \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Không kiểm định (bản đăng ký mục 2.3). CI lấy từ \texttt{compare-\allowbreak{}rca} của code đã freeze chạy riêng vì \texttt{final-\allowbreak{}analysis.\allowbreak{}sh} không gọi cho các điều kiện này (sai lệch so với thủ tục; overview tuần 20). Chưa chạy thì ghi \texttt{chưa có}.
+  \item Nguồn: Cặp, b, c: đếm từ \texttt{runs[].\allowbreak{}end\_\allowbreak{}\allowbreak{}to\_\allowbreak{}\allowbreak{}end\_\allowbreak{}\allowbreak{}top1\_\allowbreak{}\allowbreak{}hit} của rca/\textless{}điều kiện\textgreater{}/rca-engine.json và base-manual-auto.json; CI: compare/e3-remaining/\textless{}điều kiện\textgreater{}.json (\texttt{comparisons.\allowbreak{}\textless{}điều kiện\textgreater{}-\allowbreak{}base-\allowbreak{}manual-\allowbreak{}auto.\allowbreak{}mrr\_\allowbreak{}\allowbreak{}difference})
+\end{PackTableNotes}
+\end{PackTable}

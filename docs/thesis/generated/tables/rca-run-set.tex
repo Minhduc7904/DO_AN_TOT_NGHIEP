@@ -1,0 +1,29 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/rca-run-set.md (sha256 d30f37101597325981d8f0d87b48ac407cc2a43cc9bf8fa8c2e076a2c36c9c73), bảng `table:rca-run-set`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {RCA: tập run và mẫu số phía phát hiện theo điều kiện (detection artifact của tập run RCA)},
+  label = {tab:rca-run-set},
+]{
+  colspec = {X[1.01,l] Q[r] Q[r] Q[l] Q[l] Q[r] X[0.99,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & Slot & {Run\\{}eligible} & {Loại\\{}theo\\{}lý do} & {Run\\{}bị\\{}thay} & K & R theo case \\
+rq4-full & 16 & 16 & không & không & 4 & C2 4; C3 4; C4 4; C6 4 \\
+rq4-trace-keep50 & 16 & 16 & không & không & 4 & C2 4; C3 4; C4 4; C6 4 \\
+rq4-trace-keep10 & 16 & 16 & không & không & 4 & C2 4; C3 4; C4 4; C6 4 \\
+rq4-log-no-trace-id & 16 & 16 & không & không & 4 & C2 4; C3 4; C4 4; C6 4 \\
+rq4-drop-m & 16 & 16 & không & không & 4 & C2 4; C3 4; C4 4; C6 4 \\
+rq4-drop-t & 16 & 16 & không & không & 4 & C2 4; C3 4; C4 4; C6 4 \\
+rq4-drop-l & 16 & 16 & không & không & 4 & C2 4; C3 4; C4 4; C6 4 \\
+e5-detector-robust-z & 16 & 16 & không & không & 4 & C2 4; C3 4; C4 4; C6 4 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Nguồn: Tập run: sanity/rca-runs.txt (16 run, phải trùng \texttt{runs[].\allowbreak{}run\_\allowbreak{}\allowbreak{}id} của rca-engine.json mọi điều kiện và của detection.json); rca/\textless{}điều kiện\textgreater{}/detection.json: \texttt{summary.\allowbreak{}n\_\allowbreak{}\allowbreak{}slots}, \texttt{summary.\allowbreak{}eligible\_\allowbreak{}\allowbreak{}run\_\allowbreak{}\allowbreak{}ids}, \texttt{summary.\allowbreak{}excluded\_\allowbreak{}\allowbreak{}by\_\allowbreak{}\allowbreak{}reason}, \texttt{summary.\allowbreak{}replaced\_\allowbreak{}\allowbreak{}runs}, \texttt{summary.\allowbreak{}K}, \texttt{summary.\allowbreak{}R}
+\end{PackTableNotes}
+\end{PackTable}

@@ -1,0 +1,24 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/realism-summary.md (sha256 2c9c5c602202205904cbcee082349f146c877a3237684a3500ba7b3e11dbf45f), bảng `table:realism-summary`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {Độ thực theo profile: số run đạt v1, v2},
+  label = {tab:realism-summary},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Profile & Run & {Đạt\\{}v1} & {Đạt\\{}v2} \\
+normal-mixed & 15 & 0/15 & 15/15 \\
+healthy-spike & 7 & 0/7 & 6/7 \\
+Tổng & 22 & 0/22 & 21/22 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Nguồn: sanity/realism/\textless{}run\textgreater{}.json: \texttt{sources.\allowbreak{}\textless{}id\textgreater{}.\allowbreak{}passed}, \texttt{sources.\allowbreak{}\textless{}id\textgreater{}.\allowbreak{}v2.\allowbreak{}passed}
+\end{PackTableNotes}
+\end{PackTable}

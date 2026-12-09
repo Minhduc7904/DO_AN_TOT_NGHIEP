@@ -1,0 +1,27 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e1-pooled.md (sha256 2938df0a8ab3fddc187e1bdea5407d5145915fd410293ca28482366e28e5e07e), bảng `table:e1-pooled`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {E1: phát hiện gộp trên run test (CI 95\% bootstrap)},
+  label = {tab:e1-pooled},
+]{
+  colspec = {Q[l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Detector & {Fault\\{}run} & {Run\\{}khỏe} & TP & FP & FN & Recall & Precision & F1 & {Báo động\\{}giả/giờ (mọi\\{}run)} \\
+fused & 16 & 6 & 16 & 2 & 0 & {1,000\\{}[1,000; 1,000]} & {0,889\\{}[0,800; 1,000]} & {0,941\\{}[0,889; 1,000]} & {0,000\\{}[0,000; 0,000]} \\
+static & 16 & 6 & 16 & 2 & 0 & {1,000\\{}[1,000; 1,000]} & {0,889\\{}[0,800; 1,000]} & {0,941\\{}[0,889; 1,000]} & {0,000\\{}[0,000; 0,000]} \\
+robust\_\allowbreak{}z & 16 & 6 & 16 & 2 & 0 & {1,000\\{}[1,000; 1,000]} & {0,889\\{}[0,800; 1,000]} & {0,941\\{}[0,889; 1,000]} & {0,000\\{}[0,000; 0,000]} \\
+iforest & 16 & 6 & 16 & 4 & 0 & {1,000\\{}[1,000; 1,000]} & {0,800\\{}[0,667; 0,941]} & {0,889\\{}[0,800; 0,970]} & {0,157\\{}[0,000; 0,315]} \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Chỉ mô tả: không kết luận detector nào tốt hơn (bản đăng ký mục 2.1).
+  \item Báo động giả/giờ (mọi run) là \texttt{false\_\allowbreak{}\allowbreak{}alarms\_\allowbreak{}\allowbreak{}per\_\allowbreak{}\allowbreak{}hour}: báo động giả trên tổng giờ giám sát của cả fault run lẫn run khỏe; số trên giờ khỏe ở bảng \texttt{e1-\allowbreak{}healthy}.
+  \item Nguồn: e1/\textless{}detector\textgreater{}.json: \texttt{summary.\allowbreak{}pooled}, \texttt{bootstrap.\allowbreak{}statistics.\allowbreak{}\textless{}chỉ số\textgreater{}}
+\end{PackTableNotes}
+\end{PackTable}

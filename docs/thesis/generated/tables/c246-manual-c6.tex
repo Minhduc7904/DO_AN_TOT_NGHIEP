@@ -1,0 +1,27 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c246-tables.md (sha256 65f56ad3d6b7996afb42c14836bac2702e6653595e0fd64d316ba94758f9acfb), bảng `c246-table:manual-c6`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {\texttt{base-\allowbreak{}manual-\allowbreak{}auto} ở C6 theo điều kiện},
+  label = {tab:c246-manual-c6},
+]{
+  colspec = {Q[l] X[1.00,l] X[1.00,l] X[1.00,l] X[1.00,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & \texttt{test-\allowbreak{}c6-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r2} & \texttt{test-\allowbreak{}c6-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r3} & \texttt{test-\allowbreak{}c6-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r4} & \texttt{test-\allowbreak{}c6-\allowbreak{}healthy-\allowbreak{}spike-\allowbreak{}r5} \\
+\texttt{rq4-\allowbreak{}full} & 272 trace lỗi/chậm; span kết luận \texttt{gateway-\allowbreak{}identity} 3; phiếu \texttt{identity} 3; hạng 1 \texttt{identity} & 245 trace lỗi/chậm; span kết luận \texttt{gateway-\allowbreak{}identity} 3; phiếu \texttt{identity} 3; hạng 1 \texttt{identity} & 228 trace lỗi/chậm; span kết luận \texttt{gateway-\allowbreak{}identity} 3; phiếu \texttt{identity} 3; hạng 1 \texttt{identity} & 658 trace lỗi/chậm; span kết luận \texttt{course-\allowbreak{}identity-\allowbreak{}token} 3; phiếu \texttt{identity} 3; hạng 1 \texttt{identity} \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}m} & 272 trace lỗi/chậm; span kết luận \texttt{gateway-\allowbreak{}identity} 3; phiếu \texttt{identity} 3; hạng 1 \texttt{identity} & 245 trace lỗi/chậm; span kết luận \texttt{gateway-\allowbreak{}identity} 3; phiếu \texttt{identity} 3; hạng 1 \texttt{identity} & 228 trace lỗi/chậm; span kết luận \texttt{gateway-\allowbreak{}identity} 3; phiếu \texttt{identity} 3; hạng 1 \texttt{identity} & 658 trace lỗi/chậm; span kết luận \texttt{course-\allowbreak{}identity-\allowbreak{}token} 3; phiếu \texttt{identity} 3; hạng 1 \texttt{identity} \\
+\texttt{rq4-\allowbreak{}drop-\allowbreak{}t} & 0 trace lỗi/chậm \ensuremath{\rightarrow} \texttt{p95\_\allowbreak{}\allowbreak{}seconds}: \texttt{identity} 0,0476, \texttt{media} 0,0234; hạng 1 \texttt{identity} & 0 trace lỗi/chậm \ensuremath{\rightarrow} \texttt{p95\_\allowbreak{}\allowbreak{}seconds}: \texttt{identity} 0,0482, \texttt{course} 0,0209; hạng 1 \texttt{identity} & 0 trace lỗi/chậm \ensuremath{\rightarrow} \texttt{p95\_\allowbreak{}\allowbreak{}seconds}: \texttt{identity} 0,0484, \texttt{course} 0,0198; hạng 1 \texttt{identity} & 0 trace lỗi/chậm \ensuremath{\rightarrow} \texttt{error\_\allowbreak{}\allowbreak{}ratio}: \texttt{course} 0,0063, \texttt{identity} 0,0000; hạng 1 \texttt{course} \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Panel dashboard: \texttt{error\_\allowbreak{}\allowbreak{}ratio} nếu có candidate có tỉ lệ lỗi \textgreater{} 0, không thì \texttt{p95\_\allowbreak{}\allowbreak{}seconds} (\texttt{dashboard\_\allowbreak{}\allowbreak{}metric} của \texttt{rca/\allowbreak{}manual.\allowbreak{}py}); chỉ xét candidate.
+  \item Nguồn: \texttt{examined\_\allowbreak{}\allowbreak{}traces}, \texttt{votes}, \texttt{fallback}, \texttt{dashboard}, \texttt{dashboard\_\allowbreak{}\allowbreak{}metric} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}\textless{}điều kiện\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}base-\allowbreak{}manual-\allowbreak{}auto/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}; hạng 1: \texttt{rca/\allowbreak{}\textless{}điều kiện\textgreater{}/\allowbreak{}base-\allowbreak{}manual-\allowbreak{}auto.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

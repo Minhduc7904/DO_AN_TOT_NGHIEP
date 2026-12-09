@@ -1,0 +1,27 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e2-main.md (sha256 edc86ce85cc5c564c4441ea5d318246900df0f7bb15c86b9452d25f1d925b26b), bảng `table:e2-main`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {E2 (đăng ký): họ \texttt{e2-\allowbreak{}main}, m = 4 — RCA engine so với từng baseline, Top-1 end-to-end},
+  label = {tab:e2-main},
+]{
+  colspec = {X[0.71,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] X[1.29,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Baseline & Cặp & {b\\{}(engine\\{}đúng,\\{}baseline\\{}sai)} & {c\\{}(baseline\\{}đúng,\\{}engine\\{}sai)} & {p\\{}McNemar} & p Holm & {Chênh lệch MRR\\{}(engine \ensuremath{-}\\{}baseline)} & Kết luận \\
+Ngưỡng tĩnh & 16 & 4 & 0 & 0,1250 & 0,2500 & {+0,225\\{}[+0,225; +0,225]} & không đủ bằng chứng để kết luận khác biệt \\
+Max anomaly & 16 & 4 & 0 & 0,1250 & 0,2500 & {+0,156\\{}[+0,135; +0,167]} & không đủ bằng chứng để kết luận khác biệt \\
+SimpleRCA & 16 & 9 & 0 & 0,0039 & 0,0156 & {+0,442\\{}[+0,288; +0,563]} & đạt \\
+BARO & 16 & 9 & 0 & 0,0039 & 0,0156 & {+0,429\\{}[+0,305; +0,545]} & đạt \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Đạt khi p Holm \textless{} 0,05 và b \textgreater{} c (bản đăng ký mục 1.3). McNemar exact hai phía.
+  \item Mức tối thiểu: 8 cặp bất đồng cùng chiều (bản đăng ký mục 3).
+  \item Nguồn: compare/e2-main.json: \texttt{comparisons.\allowbreak{}rq4-\allowbreak{}full-\allowbreak{}\textless{}baseline\textgreater{}} (\texttt{primary\_\allowbreak{}\allowbreak{}only\_\allowbreak{}\allowbreak{}top1}, \texttt{other\_\allowbreak{}\allowbreak{}only\_\allowbreak{}\allowbreak{}top1}, \texttt{mcnemar\_\allowbreak{}\allowbreak{}p}, \texttt{mcnemar\_\allowbreak{}\allowbreak{}p\_\allowbreak{}\allowbreak{}holm}, \texttt{mrr\_\allowbreak{}\allowbreak{}difference})
+\end{PackTableNotes}
+\end{PackTable}

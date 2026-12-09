@@ -1,0 +1,33 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/runtime/summary/tables/tradeoff.md (sha256 561f03115725327b1b9cde696b6b5a2399c48e0d78ba8ac607bd219caddd6f62).
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {Trade-off RQ5 theo phương pháp RCA (mô tả, không thuộc giả thuyết đăng ký)},
+  label = {tab:tradeoff},
+]{
+  colspec = {X[0.56,l] Q[r] Q[r] X[0.56,l] Q[r] Q[r] X[1.41,l] Q[l] X[1.48,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & {Top-1\\{}end-\\{}to-\\{}end} & {MRR\\{}end-\\{}to-\\{}end} & \texttt{rca\_\allowbreak{}\allowbreak{}runtime\_\allowbreak{}\allowbreak{}per\_\allowbreak{}\allowbreak{}incident} trung vị (giây) & {Bước RCA\\{}trung vị\\{}mỗi run\\{}có\\{}incident\\{}(giây,\\{}gồm I/O)} & {Tham số đã\\{}chọn (lá\\{}\texttt{overrides})} & Modality đọc trực tiếp & {Fit\\{}riêng\\{}trên\\{}train} & Trường giải thích của hạng 1 (trên incident matched) \\
+RCA engine & 16/16 & 1,000 & 1,2240 & 1,286 & 6 & điểm fused, z-score feature, trace, log, graph (từ trace) & không & evidence 16/16; đường lan truyền 13/16; mechanism 16/16; điểm thành phần 16/16 \\
+Ngưỡng tĩnh & 12/16 & 0,775 & không ghi & 0,066 & 0 & điểm ngưỡng tĩnh & không & evidence 16/16 \\
+Max anomaly & 12/16 & 0,844 & không ghi & 0,089 & 0 & điểm fused & không & evidence 16/16 \\
+SimpleRCA & 7/16 & 0,558 & không ghi & 0,256 & 3 & feature metric, trace, log & không & evidence 16/16 \\
+BARO & 7/16 & 0,571 & 0,0338 & 14,770 & 2 & metric & không & evidence 16/16 \\
+base-manual-auto & 16/16 & 1,000 & 0,3452 & 0,352 & 3 & metric, trace, log & không & evidence 16/16; nhật ký thao tác 16/16 \\
+Earliest anomaly & 12/16 & 0,775 & không ghi & 0,067 & 0 & điểm fused & không & evidence 16/16 \\
+Graph-aware simple & 12/16 & 0,833 & không ghi & 1,087 & 2 & điểm fused, graph (từ trace) & không & evidence 16/16; đường lan truyền 7/16 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Chất lượng: \texttt{summary.\allowbreak{}end\_\allowbreak{}\allowbreak{}to\_\allowbreak{}\allowbreak{}end} của \texttt{rca/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}\textless{}phương pháp\textgreater{}.\allowbreak{}json} (n = 16 eligible fault run), cùng nguồn với bảng \texttt{e2-\allowbreak{}methods} của báo cáo RCA.
+  \item Runtime: \texttt{T\_\allowbreak{}\allowbreak{}base\_\allowbreak{}\allowbreak{}seconds} (chỉ 3 phương pháp ghi) và \texttt{steps[].\allowbreak{}seconds} của bước RCA (48 lần đo trên 16 run có incident).
+  \item Tham số: số giá trị lá trong \texttt{overrides} của khối phương pháp ở \texttt{configs/\allowbreak{}rca-\allowbreak{}engine-\allowbreak{}v1.\allowbreak{}json} (engine) hoặc \texttt{configs/\allowbreak{}rca-\allowbreak{}e2-\allowbreak{}v1.\allowbreak{}json} (baseline). Tham số cố định trong file config riêng của mỗi phương pháp không được đếm.
+  \item Modality và fit: đọc từ code tại \texttt{599f9a0} (ghi nguồn ở \texttt{MODALITY} của \texttt{summarize.\allowbreak{}py}). Điểm fused và z-score dùng baseline chung fit trên train của detector; không phương pháp nào có bước fit riêng.
+  \item Giải thích: số \texttt{RcaIncidentResult} (trên 16 incident matched) có trường không rỗng: \texttt{ranking[0].\allowbreak{}evidence}, \texttt{propagation\_\allowbreak{}\allowbreak{}path}, \texttt{mechanism}, \texttt{components}, và \texttt{operation\_\allowbreak{}\allowbreak{}log}. Chỉ đếm trường có mặt, không chấm chất lượng giải thích.
+\end{PackTableNotes}
+\end{PackTable}

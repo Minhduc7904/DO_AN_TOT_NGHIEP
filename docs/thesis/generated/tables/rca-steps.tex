@@ -1,0 +1,32 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/runtime/summary/tables/rca-steps.md (sha256 d2f6661acec4d578d06b241a6a54f7a9197cf79e9b05a935e4965d08d82d8109).
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {Thời gian bước RCA theo phương pháp (giây, gồm I/O; 48 lần đo trên run có incident)},
+  label = {tab:rca-steps},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & count & mean & median & min & max & {median\\{}khi\\{}không có\\{}incident\\{}(18 lần\\{}đo)} \\
+RCA engine & 48 & 1,770 & 1,286 & 1,077 & 5,486 & 0,065 \\
+Ngưỡng tĩnh & 48 & 0,067 & 0,066 & 0,062 & 0,099 & 0,077 \\
+Max anomaly & 48 & 0,084 & 0,089 & 0,064 & 0,128 & 0,065 \\
+SimpleRCA & 48 & 0,360 & 0,256 & 0,186 & 1,324 & 0,006 \\
+BARO & 48 & 14,849 & 14,770 & 14,152 & 16,077 & 14,611 \\
+base-manual-auto & 48 & 0,425 & 0,352 & 0,275 & 1,286 & 0,011 \\
+Earliest anomaly & 48 & 0,074 & 0,067 & 0,063 & 0,109 & 0,063 \\
+Graph-aware simple & 48 & 1,504 & 1,087 & 0,945 & 4,370 & 0,062 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Một số mỗi lần đo: tổng thời gian lệnh của phương pháp cho mọi incident của run (16 run fault: 14 run 1 incident, 2 run C3 2 incident). Bốn baseline điểm bất thường chạy qua \texttt{rca-\allowbreak{}baselines -\allowbreak{}-\allowbreak{}baseline \textless{}tên\textgreater{}}.
+  \item Cột cuối: 6 run khỏe không có incident. Lệnh đọc input và incident record rỗng rồi thoát; BARO vẫn dựng ma trận metric trước khi xét incident.
+  \item Lệnh chạy trong tiến trình của \texttt{analyze} (không khởi động trình thông dịch mới); lệnh đầu tiên dùng một thư viện chịu thời gian import của thư viện đó.
+  \item Nguồn: \texttt{steps[].\allowbreak{}seconds} của \texttt{pipeline-\allowbreak{}manifest.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

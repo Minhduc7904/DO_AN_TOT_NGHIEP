@@ -1,0 +1,30 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/e2-conditional.md (sha256 e21ca93415b7e61d7e283e8dedc08ac5e8856d171cceec466342dc8a27bb950d), bảng `table:e2-conditional`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\footnotesize}
+\begin{longtblr}[
+  caption = {E2: RCA conditional (chỉ run có incident matched và output; rq4-full)},
+  label = {tab:e2-conditional},
+]{
+  colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Phương pháp & {n\\{}conditional} & Top-1 & Top-3 & MRR & {Average\\{}Rank} \\
+RCA engine & 16 & {1,000\\{}[1,000; 1,000]} & {1,000\\{}[1,000; 1,000]} & {1,000\\{}[1,000; 1,000]} & 1,00 \\
+Ngưỡng tĩnh & 16 & {0,750\\{}[0,750; 0,750]} & {0,750\\{}[0,750; 0,750]} & {0,775\\{}[0,775; 0,775]} & 3,25 \\
+Max anomaly & 16 & {0,750\\{}[0,750; 0,750]} & {1,000\\{}[1,000; 1,000]} & {0,844\\{}[0,833; 0,865]} & 1,44 \\
+SimpleRCA & 16 & {0,438\\{}[0,312; 0,625]} & {0,625\\{}[0,438; 0,812]} & {0,558\\{}[0,437; 0,712]} & 3,50 \\
+BARO & 16 & {0,438\\{}[0,312; 0,625]} & {0,625\\{}[0,438; 0,750]} & {0,571\\{}[0,455; 0,695]} & 3,81 \\
+base-manual-auto & 16 & {1,000\\{}[1,000; 1,000]} & {1,000\\{}[1,000; 1,000]} & {1,000\\{}[1,000; 1,000]} & 1,00 \\
+Earliest anomaly & 16 & {0,750\\{}[0,750; 0,750]} & {0,750\\{}[0,750; 0,750]} & {0,775\\{}[0,775; 0,775]} & 3,25 \\
+Graph-aware simple & 16 & {0,750\\{}[0,750; 0,750]} & {1,000\\{}[1,000; 1,000]} & {0,833\\{}[0,833; 0,833]} & 1,50 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Chỉ số chính là end-to-end; conditional báo kèm (protocol mục 20.3).
+  \item Nguồn: rca/rq4-full/\textless{}phương pháp\textgreater{}.json: \texttt{summary.\allowbreak{}conditional}, \texttt{statistics.\allowbreak{}variant.\allowbreak{}conditional}
+\end{PackTableNotes}
+\end{PackTable}

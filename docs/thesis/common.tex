@@ -1,0 +1,46 @@
+% =====================================================================================
+% Gói và lệnh dùng chung, không phụ thuộc mẫu của trường (task-01 tuần 23). Nạp sau
+% template.tex. Bảng và hình sinh từ gói `final-results-v1` dùng các môi trường ở đây; đổi
+% kiểu trình bày bảng thì sửa ở đây, không sửa file trong generated/.
+% =====================================================================================
+
+\usepackage{amsmath}
+\usepackage{pifont}          % \ding{55} (dấu ✗ trong bảng sinh)
+% \checkmark có ở unicode-math hoặc amssymb (tùy mẫu); không có thì dùng dấu của pifont.
+\AtBeginDocument{\providecommand{\checkmark}{\ding{51}}}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{pdflscape}       % bảng nhiều cột in ngang trang
+\usepackage{enumitem}
+\usepackage{tabularray}      % bảng sinh từ gói (longtblr)
+
+% Hình sinh từ gói ở generated/figures/; hình vẽ tay ở figures/.
+\graphicspath{{generated/figures/}{figures/}}
+
+% Số liệu: chỉ qua macro sinh từ gói (README, mục Luật số liệu).
+\input{generated/numbers.tex}
+
+% ---- Bảng sinh từ gói (generated/tables/<tên>.tex, nhãn tab:<tên>)
+% Đối số: cỡ chữ của bảng, do bộ sinh chọn theo số cột.
+\newenvironment{PackTable}[1]{\par\medskip#1}{\par\medskip}
+\newenvironment{PackTableNotes}{%
+  \begin{itemize}[nosep,leftmargin=1.5em,label=--]%
+}{\end{itemize}}
+\DefTblrTemplate{contfoot-text}{default}{Còn tiếp ở trang sau}
+\DefTblrTemplate{conthead-text}{default}{(tiếp theo)}
+\SetTblrStyle{caption-tag}{font=\bfseries}
+
+% ---- Danh mục xem trước (catalog.tex)
+\newcommand{\PackCatalogTable}[2]{%
+  \section*{#1}\noindent{\small\texttt{generated/tables/#2.tex}}\par%
+  \input{generated/tables/#2}%
+}
+\newcommand{\PackCatalogFigure}[3]{%
+  \section*{#1}\noindent{\small\texttt{generated/figures/#2.pdf}}\par%
+  \begin{center}\includegraphics[width=\linewidth]{#2.pdf}\par\footnotesize Nguồn: #3\end{center}%
+}
+
+% ---- Quy ước nhãn: chap:, sec:, tab:, fig:, eq:, app:. Bảng sinh từ gói có sẵn nhãn
+% tab:<tên file>; hình sinh từ gói không có nhãn (chương tự đặt figure, caption, label).
+
+\usepackage[hidelinks]{hyperref}

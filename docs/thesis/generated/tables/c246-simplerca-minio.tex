@@ -1,0 +1,26 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c246-tables.md (sha256 65f56ad3d6b7996afb42c14836bac2702e6653595e0fd64d316ba94758f9acfb), bảng `c246-table:simplerca-minio`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {SimpleRCA ở C4: dữ liệu \texttt{duration\_\allowbreak{}\allowbreak{}p95} của cạnh tới \texttt{media-\allowbreak{}minio} trong hai đoạn},
+  label = {tab:c246-simplerca-minio},
+]{
+  colspec = {X[0.48,l] Q[r] Q[r] X[1.21,l] X[1.31,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & {Đoạn tham\\{}chiếu (giây\\{}từ\\{}\texttt{fault\_\allowbreak{}\allowbreak{}start})} & {Cửa sổ\\{}phân\\{}tích} & \texttt{media \ensuremath{\rightarrow} media-\allowbreak{}minio} & \texttt{media-\allowbreak{}worker \ensuremath{\rightarrow} media-\allowbreak{}minio} \\
+test-c4-normal-mixed-r2 & \ensuremath{-}641–\ensuremath{-}41 & \ensuremath{-}41–89 & tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 6/7 (0,005, 0,850, 0,912 s); cảnh báo \texttt{duration\_\allowbreak{}\allowbreak{}p95} kích hoạt ở \texttt{0.\allowbreak{}9124999999999999} s & tham chiếu 2/39 cửa sổ có giá trị (0,005 s); phân tích 3/7 (0,005, 0,950 s); cảnh báo \texttt{duration\_\allowbreak{}\allowbreak{}p95} kích hoạt ở \texttt{0.\allowbreak{}95} s \\
+test-c4-normal-mixed-r3 & \ensuremath{-}626–\ensuremath{-}26 & \ensuremath{-}26–149 & tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850, 0,912 s); không có cảnh báo \texttt{duration\_\allowbreak{}\allowbreak{}p95} & tham chiếu 0/39 cửa sổ có giá trị; phân tích 2/10 (0,950 s); không có cảnh báo \texttt{duration\_\allowbreak{}\allowbreak{}p95} \\
+test-c4-normal-mixed-r4 & \ensuremath{-}616–\ensuremath{-}16 & \ensuremath{-}16–159 & tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,850 s); không có cảnh báo \texttt{duration\_\allowbreak{}\allowbreak{}p95} & tham chiếu 0/39 cửa sổ có giá trị; phân tích 4/10 (0,950 s); không có cảnh báo \texttt{duration\_\allowbreak{}\allowbreak{}p95} \\
+test-c4-healthy-spike-r5 & \ensuremath{-}648–\ensuremath{-}48 & \ensuremath{-}48–82 & tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 7/7 (0,005, 0,487, 0,700, 0,850 s); cảnh báo \texttt{duration\_\allowbreak{}\allowbreak{}p95} kích hoạt ở \texttt{0.\allowbreak{}004749999999999999} s & tham chiếu 19/39 cửa sổ có giá trị (0,005 s); phân tích 5/7 (0,005, 0,950 s); cảnh báo \texttt{duration\_\allowbreak{}\allowbreak{}p95} kích hoạt ở \texttt{0.\allowbreak{}95} s \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Cửa sổ 30 s nằm trọn trong đoạn; giá trị là \texttt{duration\_\allowbreak{}\allowbreak{}p95} khác nhau của các cửa sổ có lời gọi. Cảnh báo ghi giá trị của cửa sổ phân tích đầu tiên vượt luật, ở thực thể đầu tiên (theo thứ tự) của (owner, bảng, cột) vượt luật. Luật metric của SimpleRCA không cảnh báo chuỗi không có giá trị ở đoạn tham chiếu hoặc ở cửa sổ phân tích (\texttt{rules.\allowbreak{}metric} của \texttt{configs/\allowbreak{}simplerca-\allowbreak{}v1.\allowbreak{}json}); script kiểm không có cảnh báo nào khi thiếu dữ liệu.
+  \item Nguồn: \texttt{minio\_\allowbreak{}\allowbreak{}edges} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}degradation-\allowbreak{}detector.\allowbreak{}json} (bảng \texttt{edge\_\allowbreak{}\allowbreak{}windows} của feature 30 s); đoạn và cảnh báo: \texttt{windows}, \texttt{alerts} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}simplerca/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

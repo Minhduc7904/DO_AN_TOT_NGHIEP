@@ -1,0 +1,25 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c3-tables.md (sha256 8022f144373401c25b22694254170181d9734871bf070e00474a6236d034ba5f), bảng `c3-table:async-edge`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\small}
+\begin{longtblr}[
+  caption = {Cạnh async \texttt{ai \ensuremath{\rightarrow} ai-\allowbreak{}worker} trong graph engine dựng cho incident matched},
+  label = {tab:c3-async-edge},
+]{
+  colspec = {X[1.67,l] X[0.83,l] X[0.83,l] X[0.83,l] X[0.83,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Điều kiện & \texttt{test-\allowbreak{}c3-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r2} & \texttt{test-\allowbreak{}c3-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r3} & \texttt{test-\allowbreak{}c3-\allowbreak{}normal-\allowbreak{}mixed-\allowbreak{}r4} & \texttt{test-\allowbreak{}c3-\allowbreak{}healthy-\allowbreak{}spike-\allowbreak{}r5} \\
+\texttt{rq4-\allowbreak{}full} & 1 trace & 2 trace & 3 trace & 3 trace \\
+\texttt{rq4-\allowbreak{}trace-\allowbreak{}keep50} & không có & 1 trace & 1 trace & 2 trace \\
+\texttt{rq4-\allowbreak{}trace-\allowbreak{}keep10} & không có & không có & không có & không có \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Graph dựng từ span trong 600 s trước \texttt{detected\_\allowbreak{}\allowbreak{}at}; \texttt{trace\_\allowbreak{}\allowbreak{}calls} là số trace quan sát được cạnh. \texttt{explaining\_\allowbreak{}\allowbreak{}arcs} chỉ dùng cạnh async đã quan sát; không có cạnh thì đường giải thích dùng cạnh thiết kế shared-resource \texttt{ai \ensuremath{\leftrightarrow} ai-\allowbreak{}worker} (prior 0,3).
+  \item Nguồn: \texttt{graph\_\allowbreak{}\allowbreak{}edges} (\texttt{observed}, \texttt{trace\_\allowbreak{}\allowbreak{}calls}) của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}\textless{}điều kiện\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}rca-\allowbreak{}engine/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}

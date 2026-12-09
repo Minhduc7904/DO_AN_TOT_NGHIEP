@@ -56,8 +56,8 @@ def copy(src_root: Path, dst_root: Path, rel: str) -> None:
 @pytest.fixture
 def root(tmp_path: Path) -> Path:
     """Bản chép tối thiểu của repo: đề cương, bib, matrix, numbers.tex, fmt.py, manifest, file nguồn
-    của mọi macro, một chương mẫu và `freeze_results.py` giả thoát 0 (kiểm manifest thật ở test
-    trên repo)."""
+    của mọi macro, nguồn và file sinh của bảng, hình trong danh mục, một chương mẫu và
+    `freeze_results.py` giả thoát 0 (kiểm manifest thật ở test trên repo)."""
     for rel in (ts.OUTLINE, ts.MATRIX, ts.BIB, ts.NUMBERS, ts.FMT, ts.ALLOWLIST):
         copy(REPO, tmp_path, rel)
     copy(REPO, tmp_path, ts.latest_manifest(REPO).relative_to(REPO).as_posix())
@@ -67,6 +67,13 @@ def root(tmp_path: Path) -> Path:
         if row.file == "—":
             continue
         for path in REPO.glob(ts.PACK + row.file):
+            copy(REPO, tmp_path, path.relative_to(REPO).as_posix())
+    entries, errors = ts.parse_catalog(REPO)
+    assert not errors
+    for entry in entries:  # nguồn của bảng và hình sinh (task-01 tuần 23)
+        copy(REPO, tmp_path, ts.PACK + entry.path)
+    for path in (REPO / ts.assets.GENERATED).rglob("*"):
+        if path.is_file() and path.relative_to(REPO).as_posix() != ts.NUMBERS:
             copy(REPO, tmp_path, path.relative_to(REPO).as_posix())
     stub = tmp_path / ts.FREEZE_DIR / "freeze_results.py"
     stub.write_text("import sys\nsys.exit(0)\n", "utf-8")
@@ -425,9 +432,12 @@ def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
 
 def test_cli_build_then_check(root: Path) -> None:
     (root / ts.NUMBERS).unlink()
+    shutil.rmtree(root / ts.assets.TABLES_DIR)
     built = run_cli("build", "--root", str(root))
     assert built.returncode == 0, built.stdout
     assert (root / ts.NUMBERS).read_text("utf-8") == (REPO / ts.NUMBERS).read_text("utf-8")
+    table = ts.assets.TABLES_DIR + "/e2-main.tex"
+    assert (root / table).read_text("utf-8") == (REPO / table).read_text("utf-8")
     assert run_cli("check", "--root", str(root)).returncode == 0
     chapter = root / ts.THESIS / "chapters/ket-qua.tex"
     chapter.write_text(

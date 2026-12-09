@@ -1,0 +1,32 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/error-analysis/out/c246-tables.md (sha256 65f56ad3d6b7996afb42c14836bac2702e6653595e0fd64d316ba94758f9acfb), bảng `c246-table:baro`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{landscape}
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {BARO ở C4, C6 (\texttt{rq4-\allowbreak{}full}): cột metric có điểm cao nhất},
+  label = {tab:c246-baro},
+]{
+  colspec = {X[0.29,l] Q[l] Q[r] X[1.30,l] X[1.24,l] X[1.18,l]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & {Root\\{}cause} & {Hạng\\{}root\\{}cause} & 3 cột điểm cao nhất & 3 cột cao nhất của root cause & Cột của dependency bị fault \\
+test-c4-normal-mixed-r2 & \texttt{media} & 9 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 128,6; \texttt{ai\_\allowbreak{}\allowbreak{}cpu} 44,4; \texttt{scheduler\_\allowbreak{}\allowbreak{}cpu} 17,2 & \texttt{media\_\allowbreak{}\allowbreak{}cpu} 4,54; \texttt{media\_\allowbreak{}\allowbreak{}latency} 2,18; \texttt{media\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}media-\allowbreak{}postgres} 1,40 & \texttt{media\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}media-\allowbreak{}minio} 1,20; \texttt{media\_\allowbreak{}\allowbreak{}dep-\allowbreak{}latency-\allowbreak{}90@\allowbreak{}media-\allowbreak{}minio} 0,90; \texttt{media-\allowbreak{}worker\_\allowbreak{}\allowbreak{}dep-\allowbreak{}latency-\allowbreak{}90@\allowbreak{}media-\allowbreak{}minio} 0,90; \texttt{media-\allowbreak{}worker\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}media-\allowbreak{}minio} 0,40 \\
+test-c4-normal-mixed-r3 & \texttt{media} & 2 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 145,9; \texttt{media\_\allowbreak{}\allowbreak{}cpu} 37,3; \texttt{media-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 16,9 & \texttt{media\_\allowbreak{}\allowbreak{}cpu} 37,31; \texttt{media\_\allowbreak{}\allowbreak{}mem} 1,26 & không có \\
+test-c4-normal-mixed-r4 & \texttt{media} & 2 & \texttt{media-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 33,6; \texttt{media\_\allowbreak{}\allowbreak{}cpu} 21,2; \texttt{scheduler\_\allowbreak{}\allowbreak{}cpu} 13,5 & \texttt{media\_\allowbreak{}\allowbreak{}cpu} 21,23; \texttt{media\_\allowbreak{}\allowbreak{}mem} 1,69; \texttt{media\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}media-\allowbreak{}postgres} 1,00 & không có \\
+test-c4-healthy-spike-r5 & \texttt{media} & 1 & \texttt{media\_\allowbreak{}\allowbreak{}latency} 438,4; \texttt{scheduler-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 17,0; \texttt{ai-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 14,6 & \texttt{media\_\allowbreak{}\allowbreak{}latency} 438,40; \texttt{media\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}media-\allowbreak{}postgres} 7,00; \texttt{media\_\allowbreak{}\allowbreak{}workload} 3,00 & \texttt{media\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}media-\allowbreak{}minio} 1,20; \texttt{media\_\allowbreak{}\allowbreak{}dep-\allowbreak{}latency-\allowbreak{}90@\allowbreak{}media-\allowbreak{}minio} 0,75; \texttt{media-\allowbreak{}worker\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}media-\allowbreak{}minio} 0,40 \\
+test-c6-normal-mixed-r2 & \texttt{identity} & 8 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 95,0; \texttt{course\_\allowbreak{}\allowbreak{}latency} 11,6; \texttt{course\_\allowbreak{}\allowbreak{}mem} 7,7 & \texttt{identity\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}identity-\allowbreak{}postgres} 3,75; \texttt{identity\_\allowbreak{}\allowbreak{}workload} 3,33; \texttt{identity\_\allowbreak{}\allowbreak{}mem} 2,76 & (không có dependency) \\
+test-c6-normal-mixed-r3 & \texttt{identity} & 7 & \texttt{ai-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 60,7; \texttt{media-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 9,7; \texttt{scheduler-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 9,4 & \texttt{identity\_\allowbreak{}\allowbreak{}mem} 3,58; \texttt{identity\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}identity-\allowbreak{}postgres} 3,29; \texttt{identity\_\allowbreak{}\allowbreak{}workload} 2,77 & (không có dependency) \\
+test-c6-normal-mixed-r4 & \texttt{identity} & 9 & \texttt{course\_\allowbreak{}\allowbreak{}latency} 11,4; \texttt{scheduler-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 9,8; \texttt{course\_\allowbreak{}\allowbreak{}mem} 8,8 & \texttt{identity\_\allowbreak{}\allowbreak{}dep-\allowbreak{}workload@\allowbreak{}identity-\allowbreak{}postgres} 2,59; \texttt{identity\_\allowbreak{}\allowbreak{}cpu} 2,49; \texttt{identity\_\allowbreak{}\allowbreak{}workload} 2,46 & (không có dependency) \\
+test-c6-healthy-spike-r5 & \texttt{identity} & 9 & \texttt{course\_\allowbreak{}\allowbreak{}dep-\allowbreak{}latency-\allowbreak{}90@\allowbreak{}course-\allowbreak{}identity-\allowbreak{}token} 100,0; \texttt{course\_\allowbreak{}\allowbreak{}dep-\allowbreak{}latency-\allowbreak{}90@\allowbreak{}course-\allowbreak{}postgres} 20,3; \texttt{ai-\allowbreak{}worker\_\allowbreak{}\allowbreak{}cpu} 9,7 & \texttt{identity\_\allowbreak{}\allowbreak{}latency} 1,00; \texttt{identity\_\allowbreak{}\allowbreak{}dep-\allowbreak{}latency-\allowbreak{}90@\allowbreak{}identity-\allowbreak{}postgres} 0,37; \texttt{identity\_\allowbreak{}\allowbreak{}workload} \ensuremath{-}0,10 & (không có dependency) \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Điểm service của BARO là điểm cao nhất trong các cột của service.
+  \item Nguồn: \texttt{metric\_\allowbreak{}\allowbreak{}scores} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}baro/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}; hạng: \texttt{rca/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}baro.\allowbreak{}json}.
+\end{PackTableNotes}
+\end{PackTable}
+\end{landscape}

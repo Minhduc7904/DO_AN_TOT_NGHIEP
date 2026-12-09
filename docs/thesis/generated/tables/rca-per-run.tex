@@ -1,0 +1,39 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay.
+% Nguồn: aiops-platform/training/evaluations/final-test-v1/report/out/tables/rca-per-run.md (sha256 b2b49e14cf9377455adc458ea7de58bf476fed9f4a2abf03953960d1b625dff5), bảng `table:rca-per-run`.
+% Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
+\begin{PackTable}{\scriptsize}
+\begin{longtblr}[
+  caption = {RCA theo run (rq4-full): \ensuremath{\checkmark}/\ding{55} Top-1 end-to-end, kèm hạng của service gốc},
+  label = {tab:rca-per-run},
+]{
+  colspec = {X[1.00,l] Q[l] Q[r] Q[l] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r] Q[r]},
+  colsep = 4pt,
+  rowhead = 1,
+  row{1} = {font=\bfseries},
+  hline{1,Z} = {0.08em},
+  hline{2} = {0.05em},
+}
+Slot & Case & {Lần\\{}lặp} & {Cao\\{}điểm} & {RCA\\{}engine} & {Ngưỡng\\{}tĩnh} & {Max\\{}anomaly} & SimpleRCA & BARO & {base-\\{}manual-\\{}auto} & {Earliest\\{}anomaly} & {Graph-\\{}aware\\{}simple} \\
+test-c2-normal-mixed-r2 & C2 & 2 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c2-normal-mixed-r3 & C2 & 3 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c2-normal-mixed-r4 & C2 & 4 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c2-healthy-spike-r5 & C2 & 5 & có & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c3-normal-mixed-r2 & C3 & 2 & không & \ensuremath{\checkmark} 1 & \ding{55} 10 & \ding{55} 3 & \ding{55} 6 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 10 & \ding{55} 3 \\
+test-c3-normal-mixed-r3 & C3 & 3 & không & \ensuremath{\checkmark} 1 & \ding{55} 10 & \ding{55} 3 & \ding{55} 7 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 10 & \ding{55} 3 \\
+test-c3-normal-mixed-r4 & C3 & 4 & không & \ensuremath{\checkmark} 1 & \ding{55} 10 & \ding{55} 2 & \ensuremath{\checkmark} 1 & \ding{55} 3 & \ensuremath{\checkmark} 1 & \ding{55} 10 & \ding{55} 3 \\
+test-c3-healthy-spike-r5 & C3 & 5 & có & \ensuremath{\checkmark} 1 & \ding{55} 10 & \ding{55} 3 & \ding{55} 9 & \ding{55} 5 & \ensuremath{\checkmark} 1 & \ding{55} 10 & \ding{55} 3 \\
+test-c4-normal-mixed-r2 & C4 & 2 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 9 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c4-normal-mixed-r3 & C4 & 3 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 5 & \ding{55} 2 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c4-normal-mixed-r4 & C4 & 4 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 7 & \ding{55} 2 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c4-healthy-spike-r5 & C4 & 5 & có & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c6-normal-mixed-r2 & C6 & 2 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 3 & \ding{55} 8 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c6-normal-mixed-r3 & C6 & 3 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 3 & \ding{55} 7 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c6-normal-mixed-r4 & C6 & 4 & không & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 3 & \ding{55} 9 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+test-c6-healthy-spike-r5 & C6 & 5 & có & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ding{55} 6 & \ding{55} 9 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 & \ensuremath{\checkmark} 1 \\
+\end{longtblr}
+\begin{PackTableNotes}
+  \item Hạng \texttt{—}: không có ranking đánh giá được (miss end-to-end).
+  \item Lần lặp 2–4 cùng kế hoạch phiên và lịch fault, chỉ khác seed; lần lặp 5 ở cao điểm healthy-spike (công bố trước điểm 14). Mô tả theo plan v0.4 tuần 20.
+  \item Nguồn: rca/rq4-full/\textless{}phương pháp\textgreater{}.json: \texttt{runs[].\allowbreak{}end\_\allowbreak{}\allowbreak{}to\_\allowbreak{}\allowbreak{}end\_\allowbreak{}\allowbreak{}top1\_\allowbreak{}\allowbreak{}hit}, \texttt{runs[].\allowbreak{}predicted\_\allowbreak{}\allowbreak{}rank}
+\end{PackTableNotes}
+\end{PackTable}
