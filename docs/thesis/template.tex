@@ -36,8 +36,15 @@
 \usepackage[autostyle=false,style=english]{csquotes}
 \usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=99,language=english,autolang=none]{biblatex}
 \addbibresource{references.bib}
+% babel đặt ngôn ngữ chính là tiếng Việt; biblatex chưa có tệp chuỗi tiếng Việt nên dùng tiếng Anh.
+\DeclareLanguageMapping{vietnamese}{english}
 % Trường `note` của references.bib ghi nguồn đã kiểm (dành cho nhóm), không in ra danh mục.
 \DeclareSourcemap{\maps[datatype=bibtex]{\map{\step[fieldset=note,null]}}}
+% Danh mục có URL, DOI dài: cho ngắt dòng trong URL và giãn khoảng trắng thay vì tràn lề.
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+\AtBeginBibliography{\setlength{\emergencystretch}{3em}}
 
 % ---- Thông tin bìa: theo mô tả đề tài đã đăng ký
 % (docs/processed/description/Mo_ta_de_tai_DATN_260811_125322_day_du.md); bố cục bìa theo mẫu.
@@ -88,3 +95,6 @@
 
 % Bắt đầu phần phụ lục.
 \newcommand{\ThesisAppendices}{\appendix}
+
+% Gói nạp sau cùng, ở cuối common.tex. Mẫu tự nạp hyperref thì để lệnh này rỗng.
+\newcommand{\ThesisLatePackages}{\usepackage[hidelinks]{hyperref}}

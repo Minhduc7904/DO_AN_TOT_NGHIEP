@@ -79,18 +79,32 @@ def split_cells(line: str) -> list[str]:
 
 
 def parse_block(text: str, marker: str | None, where: str) -> Block:
+    """Đúng thứ tự: một dòng tiêu đề, một bảng (các dòng `|` liền nhau), rồi ghi chú. Dòng trống
+    chỉ được nằm giữa các phần, không nằm trong bảng."""
     titles, table, notes = [], [], []
+    stage = "title"  # title → table → notes
     for raw in text.splitlines():
         line = raw.rstrip()
         if not line:
+            if stage == "table" and table:
+                stage = "after-table"
             continue
         if line.startswith("**") and line.endswith("**") and len(line) > 4:
+            if stage != "title" or titles:
+                raise AssetError(f"{where}: dòng tiêu đề thứ hai hoặc nằm sau bảng: {line!r}")
             titles.append(line[2:-2])
         elif line.startswith("|"):
+            if stage == "title":
+                stage = "table"
+            if stage != "table":
+                raise AssetError(f"{where}: bảng thứ hai hoặc bảng bị dòng trống cắt: {line!r}")
             table.append(line)
         elif line.startswith("- "):
+            if not table:
+                raise AssetError(f"{where}: ghi chú nằm trước bảng: {line!r}")
+            stage = "notes"
             notes.append(line[2:])
-        elif line.startswith("  ") and notes:
+        elif line.startswith("  ") and stage == "notes":
             notes[-1] += " " + line.strip()
         else:
             raise AssetError(f"{where}: dòng không thuộc tiêu đề, bảng hay ghi chú: {line!r}")
@@ -99,12 +113,16 @@ def parse_block(text: str, marker: str | None, where: str) -> Block:
     if len(table) < 3 or not SEPARATOR_RE.match(table[1]):
         raise AssetError(f"{where}: bảng cần dòng đầu, dòng `| --- |` và ít nhất một dòng số liệu")
     header = split_cells(table[0])
-    rows = [split_cells(line) for line in table[2:]]
     if len(split_cells(table[1])) != len(header):
         raise AssetError(f"{where}: dòng `| --- |` khác số cột của dòng đầu")
-    for i, row in enumerate(rows, start=1):
+    rows = []
+    for i, line in enumerate(table[2:], start=1):
+        if SEPARATOR_RE.match(line):
+            raise AssetError(f"{where}: dòng {i} là dòng `| --- |` thứ hai (hai bảng dính nhau?)")
+        row = split_cells(line)
         if len(row) != len(header):
             raise AssetError(f"{where}: dòng {i} có {len(row)} ô, dòng đầu có {len(header)}")
+        rows.append(row)
     return Block(marker, titles[0], header, rows, notes)
 
 
@@ -128,8 +146,7 @@ def block_name(entry: CatalogEntry, block: Block, count: int) -> str:
     """Tên file và nhãn: mã danh mục bỏ `T-`; file nhiều khối thêm tên trong marker."""
     if count == 1:
         return entry.name
-    if block.marker is None:
-        raise AssetError(f"{entry.path}: file nhiều bảng mà có khối không marker")
+    assert block.marker is not None  # parse_tables: file nhiều khối thì mọi khối có marker
     return f"{entry.name}-{block.marker.split(':', 1)[1]}"
 
 
@@ -149,6 +166,9 @@ ESCAPES = {
     "<": r"\textless{}",
     ">": r"\textgreater{}",
     "|": r"\textbar{}",
+    # Dấu nháy ASCII: in thẳng thì ligature TeX của phông (fontspec mặc định) đổi thành nháy cong.
+    '"': r"\textquotedbl{}",
+    "'": r"\textquotesingle{}",
 }
 # Ký hiệu có thể thiếu trong phông chữ của mẫu: in bằng math hoặc pifont.
 SYMBOLS = {
@@ -168,7 +188,10 @@ SYMBOLS = {
 }
 # Ký tự in thẳng: dấu câu Unicode phổ biến có trong mọi phông văn bản.
 PLAIN = set("–—…“”‘’")
-BREAK_AFTER = set("./_-|@:=,")
+BREAK_AFTER = set("./-|@:=,")  # trong `code`; `_` đã có chỗ ngắt ở ESCAPES
+# Hai ký tự liền nhau mà ligature TeX ghép thành ký tự khác (`--` thành gạch dài, `,,` thành „):
+# chèn `{}` giữa để in đúng như nguồn.
+LIGATURE_PAIRS = {"--", ",,", "!`", "?`", "``"}
 
 
 def escape_char(ch: str) -> str:
@@ -182,13 +205,26 @@ def escape_char(ch: str) -> str:
 
 
 def escape(text: str) -> str:
-    return "".join(escape_char(ch) for ch in text)
+    """Chữ thường: escape từng ký tự, chặn ligature TeX, cho ngắt dòng sau `/` đứng trước chữ cái
+    (đường dẫn như `compare/e3-remaining/<điều kiện>.json`; phân số `0/3` không ngắt)."""
+    out = []
+    for i, ch in enumerate(text):
+        if i and text[i - 1] + ch in LIGATURE_PAIRS:
+            out.append("{}")
+        out.append(escape_char(ch))
+        if ch == "/" and i + 1 < len(text) and text[i + 1].isalpha():
+            out.append(r"\allowbreak{}")
+    return "".join(out)
 
 
 def code(text: str) -> str:
     """`code` → \\texttt{…} có chỗ ngắt dòng sau `.`, `_`, `-`, `/`, `|`, `@`, `:`, `=`, `,`."""
-    out = "".join(escape_char(ch) + (r"\allowbreak{}" if ch in BREAK_AFTER else "") for ch in text)
-    return r"\texttt{" + out + "}"
+    out = []
+    for i, ch in enumerate(text):
+        if i and text[i - 1] + ch in LIGATURE_PAIRS:
+            out.append("{}")
+        out.append(escape_char(ch) + (r"\allowbreak{}" if ch in BREAK_AFTER else ""))
+    return r"\texttt{" + "".join(out) + "}"
 
 
 INLINE_RE = re.compile(r"`([^`]*)`|\*\*(.+?)\*\*")
@@ -221,12 +257,14 @@ def is_numeric(cell: str) -> bool:
 
 
 def words(text: str) -> list[str]:
-    """Tách theo khoảng trắng, không cắt trong `code`."""
-    out, current, in_code = [], "", False
-    for ch in text:
-        if ch == "`":
+    """Tách theo khoảng trắng, không cắt trong `code` hay **đậm**."""
+    out, current, in_code, in_bold = [], "", False, False
+    for i, ch in enumerate(text):
+        if ch == "`" and not in_bold:
             in_code = not in_code
-        if ch == " " and not in_code:
+        if ch == "*" and text[i : i + 2] == "**" and not in_code and not current.endswith("*"):
+            in_bold = not in_bold
+        if ch == " " and not in_code and not in_bold:
             if current:
                 out.append(current)
             current = ""
@@ -240,7 +278,8 @@ def pieces(text: str) -> list[tuple[str, str]]:
     với mảnh trước: " " hoặc "")."""
     out: list[tuple[str, str]] = []
     for word in words(text):
-        parts = re.split(r"(?<=[^-\s]-)(?=[^-])", word) if "`" not in word else [word]
+        protected = "`" in word or "**" in word
+        parts = [word] if protected else re.split(r"(?<=[^-\s]-)(?=[^-])", word)
         out += [(part, " " if i == 0 else "") for i, part in enumerate(parts)]
     return out
 
@@ -374,10 +413,7 @@ def table_tex(name: str, block: Block, source: str, sha: str) -> str:
         " & ".join(head) + r" \\",
     ]
     for row in block.rows:
-        rendered = [
-            cell(body_lines(c, col.fixed and col.align == "r"))
-            for c, col in zip(row, cols, strict=True)
-        ]
+        rendered = [cell(body_lines(c, col.align == "r")) for c, col in zip(row, cols, strict=True)]
         lines.append(" & ".join(rendered) + r" \\")
     lines.append(r"\end{longtblr}")
     if block.notes:
@@ -457,11 +493,11 @@ def check_tables(
 
 
 def write_files(root: Path, files: dict[str, str]) -> None:
-    """Ghi bảng sinh ra; xóa file cũ trong `generated/tables/` không còn trong danh mục."""
+    """Ghi bảng sinh ra; xóa mọi file khác trong `generated/tables/` (chỉ chứa file sinh)."""
     tables = root / TABLES_DIR
     tables.mkdir(parents=True, exist_ok=True)
-    for old in tables.glob("*.tex"):
-        if old.relative_to(root).as_posix() not in files:
+    for old in tables.iterdir():
+        if old.is_file() and old.relative_to(root).as_posix() not in files:
             old.unlink()
     for rel, content in files.items():
         (root / rel).write_text(content, "utf-8")
@@ -491,7 +527,12 @@ def convert(svg: Path, target: Path, kind: str) -> None:
     if kind == "png":
         args += ["-d", str(PNG_DPI), "-p", str(PNG_DPI)]
     env = {**os.environ, "SOURCE_DATE_EPOCH": "0"}
-    subprocess.run([*args, str(svg)], check=True, env=env, capture_output=True)
+    try:
+        subprocess.run([*args, str(svg)], check=True, env=env, capture_output=True, text=True)
+    except subprocess.CalledProcessError as error:
+        raise AssetError(
+            f"rsvg-convert lỗi ({error.returncode}) với {svg.name}: {error.stderr.strip()}"
+        ) from error
 
 
 def build_figures(root: Path, pack: str, entries: list[CatalogEntry]) -> dict[str, object]:

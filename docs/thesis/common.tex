@@ -22,7 +22,8 @@
 
 % ---- Bảng sinh từ gói (generated/tables/<tên>.tex, nhãn tab:<tên>)
 % Đối số: cỡ chữ của bảng, do bộ sinh chọn theo số cột.
-\newenvironment{PackTable}[1]{\par\medskip#1}{\par\medskip}
+% Ghi chú dưới bảng có đường dẫn, tên trường dài: cho giãn khoảng trắng thay vì tràn lề.
+\newenvironment{PackTable}[1]{\par\medskip#1\setlength{\emergencystretch}{3em}}{\par\medskip}
 \newenvironment{PackTableNotes}{%
   \begin{itemize}[nosep,leftmargin=1.5em,label=--]%
 }{\end{itemize}}
@@ -40,7 +41,9 @@
   \begin{center}\includegraphics[width=\linewidth]{#2.pdf}\par\footnotesize Nguồn: #3\end{center}%
 }
 
-% ---- Quy ước nhãn: chap:, sec:, tab:, fig:, eq:, app:. Bảng sinh từ gói có sẵn nhãn
-% tab:<tên file>; hình sinh từ gói không có nhãn (chương tự đặt figure, caption, label).
+% ---- Quy ước nhãn: chap:, sec:, tab:, fig:, eq:, app: (README, mục Quy ước). Bảng sinh từ gói
+% có sẵn nhãn tab:<tên file>; hình sinh từ gói không có nhãn (chương tự đặt figure, caption,
+% label).
 
-\usepackage[hidelinks]{hyperref}
+% Gói phải nạp sau cùng (hyperref): do template.tex quyết, vì mẫu của trường thường tự nạp.
+\ThesisLatePackages

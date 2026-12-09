@@ -14,7 +14,7 @@ Thư mục chứa nguồn LaTeX, BibTeX và công cụ của báo cáo đồ án
 | `template.tex` | **Phần phụ thuộc mẫu của trường**: lớp tài liệu, cỡ chữ, lề, phông, ngôn ngữ, cấu hình trích dẫn, bìa, mục lục; bản hiện tại là mẫu trung tính | Trung tính, chờ mẫu |
 | `common.tex` | Gói và lệnh không phụ thuộc mẫu: hình, bảng sinh từ gói, `numbers.tex`, hyperref | Có |
 | `chapters/`, `appendices/`, `frontmatter/` | Mở đầu (`00-introduction.tex`), chương 1–6, phụ lục A–F, tóm tắt; mỗi file ghi task viết nó | Khung (task-02 đến task-05, task-10) |
-| `figures/` | Hình vẽ tay (đề cương mục 4.3) kèm nguồn; luật ở `figures/README.md` | Rỗng |
+| `figures/` | Hình vẽ tay bằng TikZ (đề cương mục 4.3); luật ở `figures/README.md` | Rỗng |
 | `catalog.tex` | Tài liệu xem trước mọi bảng, hình sinh từ gói và toàn bộ `references.bib`; không thuộc báo cáo | Có |
 | `latexmkrc` | Cấu hình `latexmk`: XeLaTeX, biber, file ra ở `build/` (không commit) | Có |
 | `tools/thesis_sources.py` | Sinh macro số liệu và bảng (`build`), đổi hình (`figures`), kiểm nguồn của báo cáo (`check`); task-06 tuần 22, mở rộng ở task-01 tuần 23 | Có |
@@ -92,7 +92,7 @@ Parser theo cú pháp của BibTeX nên một lỗi ngoặc trong mục có th�
 
 ### Số gõ tay
 
-Quét sau khi bỏ: môi trường `verbatim`, `lstlisting`, `minted`, `tikzpicture` (hình vẽ tay, luật ở `figures/README.md`), `\verb`, URL trong `\url`, `\nolinkurl`, `\href` (bỏ trước comment, vì `%` trong đó không mở comment); comment; preamble (trước `\begin{document}`) **trừ thân của lệnh định nghĩa macro**; tên và đối số tùy chọn của `\newcommand`, `\renewcommand`, `\providecommand`, `\DeclareRobustCommand`, `\NewDocumentCommand` và họ xparse (cả đặc tả đối số), `\def` (thân vẫn quét, ở preamble lẫn trong chương; riêng thân của `\baselinestretch`, `\arraystretch` là hệ số dàn trang nên bỏ); đối số của lệnh không phải văn bản (`\label`, `\ref`, `\cite…`, `\includegraphics`, `\url`, `\vspace`, `\setstretch`, `\definecolor`, `\ding`, tên và số đối số của `\newenvironment`, đặc tả màu của `\color`, `\textcolor`, đối số đầu của `\multicolumn`, `\multirow`, đối số đặc tả của `tabular`, `minipage`, …; danh sách ở `NON_PROSE`, `ENV_ARGS` trong script). Số còn lại là lỗi, trừ:
+Quét sau khi bỏ: môi trường `verbatim`, `lstlisting`, `minted`, `tikzpicture` **chỉ trong `figures/`** (hình vẽ tay, luật ở `figures/README.md`; bỏ sau comment, nên `\begin{tikzpicture}` trong comment không làm mất đoạn văn), `\verb`, URL trong `\url`, `\nolinkurl`, `\href` (bỏ trước comment, vì `%` trong đó không mở comment); comment; preamble (trước `\begin{document}`) **trừ thân của lệnh định nghĩa macro**; tên và đối số tùy chọn của `\newcommand`, `\renewcommand`, `\providecommand`, `\DeclareRobustCommand`, `\NewDocumentCommand` và họ xparse (cả đặc tả đối số), `\def` (thân vẫn quét, ở preamble lẫn trong chương; riêng thân của `\baselinestretch`, `\arraystretch` là hệ số dàn trang nên bỏ); đối số của lệnh không phải văn bản (`\label`, `\ref`, `\cite…`, `\includegraphics`, `\url`, `\vspace`, `\setstretch`, `\definecolor`, `\ding`, tên và số đối số của `\newenvironment`, đặc tả màu của `\color`, `\textcolor`, đối số đầu của `\multicolumn`, `\multirow`, đối số đặc tả của `tabular`, `minipage`, …; danh sách ở `NON_PROSE`, `ENV_ARGS` trong script). Số còn lại là lỗi, trừ:
 - **định danh:** chữ số dính sau chữ cái, chữ số hoặc `_`; sau `-`, `.` mà trước đó là chữ cái hoặc chữ số; sau `/` mà trước đó là chữ cái. Ví dụ `RQ1`, `C6`, `Top-1`, `e1/fused.json`, `v1.0`, mã run `test-c2-…-s3001-20261202t…`. Không tính khi chữ cái đứng trước là đuôi tên lệnh: `\ETwoFaultRuns/16`, `\EOneDelayCThreeMin-454,5` vẫn bị báo; `16/16` cũng bị báo cả hai số;
 - **tham số macro** `#1` (`\#16` là chữ `#16`, vẫn bị báo);
 - **độ dài TeX:** số dính đơn vị (`3cm`, `2pt`, `1.5em`) hoặc hệ số của độ dài (`0.8\textwidth`);
@@ -143,12 +143,20 @@ latexmk -c            # dọn file trung gian
 
 - **XeLaTeX + biber** (chọn ở `template.tex`, kèm lý do): XeLaTeX đọc thẳng UTF-8 và phông OpenType nên tiếng Việt và ký tự như "ı" trong `references.bib` in đúng; biblatex + biber hiểu `url`, `doi`, `eprint`, `version`, `eid` mà BibTeX cổ điển bỏ qua và không đổi chữ hoa trong tiêu đề.
 - **Trường `note`** của `references.bib` (nguồn đã kiểm, dành cho nhóm) bị bỏ khi in (`\DeclareSourcemap` ở `template.tex`). Mẫu của trường dùng style khác thì xử lý lại ở task-06.
-- **Overleaf hoặc máy khác:** tải lên cả thư mục `docs/thesis/` (kể cả `generated/`), chọn Compiler: XeLaTeX. Phông TeX Gyre có trong TeX Live nên chữ giống nhau. Không cần `rsvg-convert` vì hình PDF đã commit.
-- Lần biên dịch đầu (09/12/2026, TeX Live 2023): `main.tex` và `catalog.tex` không lỗi; `catalog.tex` 0 ký tự thiếu phông, mọi mục `references.bib` qua biber.
+- **Overleaf hoặc máy khác:** tải lên cả thư mục `docs/thesis/` (kể cả `generated/`), chọn Compiler: XeLaTeX. Phông TeX Gyre có trong TeX Live nên chữ giống nhau. Không cần `rsvg-convert` vì hình PDF đã commit. **Chưa thử trên Overleaf**; `latexmkrc` đặt thư mục ra `build/` có thể đụng cấu hình của Overleaf, nên bỏ file này khi tải lên.
+- Lần biên dịch đầu (09/12/2026, TeX Live 2023, biên dịch sạch từ `build/` rỗng):
+  - `main.tex`: 18 trang, không lỗi, không tràn lề; cảnh báo duy nhất là danh mục tham khảo rỗng (chương chưa trích dẫn).
+  - `catalog.tex`: 95 trang, không lỗi, 0 ký tự thiếu phông, cả 58 mục `references.bib` qua biber, không cảnh báo của biblatex. Còn 32 chỗ tràn lề nhỏ trong ô bảng (lớn nhất khoảng 25pt, 11 chỗ trên 10pt), do từ dài không ngắt được trong cột hẹp; xử lý khi chương dùng bảng đó nếu thấy xấu.
+
+## Quy ước
+
+- **Nhãn:** `chap:` (chương), `sec:` (mục), `tab:` (bảng), `fig:` (hình), `eq:` (công thức), `app:` (phụ lục); phần sau là `kebab-case`. Bảng sinh từ gói có sẵn nhãn `tab:<tên file>` (ví dụ `tab:e2-main`), không đặt lại. Hình sinh từ gói không có nhãn: chương đặt `figure`, `caption`, `label{fig:<tên>}`.
+- **File:** mỗi chương một file trong `chapters/` (`00-introduction.tex` … `06-conclusion.tex`), mỗi phụ lục một file trong `appendices/`, tóm tắt ở `frontmatter/abstract.tex`. `main.tex` gọi chúng bằng `\include`.
+- **Số:** chỉ qua macro (mục Luật số liệu); mỗi lần sửa `.tex` chạy `check` và biên dịch `main.tex`.
 
 ## Thay mẫu
 
-Khi có mẫu của trường, **chỉ thay `template.tex`**; chương, phụ lục, `common.tex`, `main.tex` giữ nguyên. Mẫu mới phải định nghĩa các lệnh mà `main.tex` và `catalog.tex` gọi (mục "Giao diện" cuối `template.tex`): `\ThesisFrontMatter` (bìa, cam đoan, tóm tắt, mục lục, danh mục), `\ThesisUnnumberedChapter{…}` (Mở đầu), `\ThesisBibliography`, `\ThesisAppendices`. Nếu mẫu dùng pdfLaTeX và BibTeX:
-- thêm gói tiếng Việt của mẫu (ví dụ `vietnam`), `amssymb` (cho `\checkmark`; không có thì `common.tex` dùng dấu của pifont);
-- `\addbibresource` và `\printbibliography` (trong `\ThesisBibliography`) đổi thành `\bibliographystyle`, `\bibliography`; tiêu đề trong `references.bib` đã bọc `{}` cho từ viết tắt;
-- biên dịch `catalog.tex` để kiểm lại bảng, hình (bề rộng vùng chữ khác thì bảng có thể cần trang ngang khác: sửa hằng số `PORTRAIT_PT`, `LANDSCAPE_PT` của `pack_assets.py`, chạy `build`).
+Khi có mẫu của trường, phần thay chính là `template.tex`; chương, phụ lục, `common.tex`, `main.tex` giữ nguyên. Mẫu mới phải định nghĩa các lệnh mà `main.tex`, `catalog.tex`, `common.tex` gọi (mục "Giao diện" cuối `template.tex`): `\ThesisFrontMatter` (bìa, cam đoan, tóm tắt, mục lục, danh mục), `\ThesisUnnumberedChapter{…}` (Mở đầu), `\ThesisBibliography`, `\ThesisAppendices`, `\ThesisLatePackages` (gói nạp sau cùng; hiện là `hyperref`, mẫu tự nạp thì để rỗng). Ngoài `template.tex`, ba chỗ còn phụ thuộc mẫu:
+- **`latexmkrc`:** XeLaTeX (`$pdf_mode = 5`); mẫu dùng pdfLaTeX thì đổi sang `$pdf_mode = 1`.
+- **Hằng số dàn bảng của `pack_assets.py`:** `PORTRAIT_PT`, `LANDSCAPE_PT` (bề rộng vùng chữ dọc, ngang theo lề và khổ giấy) và `SIZES` (cỡ chữ của `\small`, `\footnotesize`, `\scriptsize` theo cỡ chữ thân 13pt). Đổi thì chạy `build` rồi biên dịch `catalog.tex` xem lại bảng.
+- **Gói tiếng Việt và ký hiệu:** mẫu dùng pdfLaTeX thì thêm gói tiếng Việt của mẫu (ví dụ `vietnam`) và `amssymb` (cho `\checkmark`; không có thì `common.tex` dùng dấu của pifont); `\addbibresource` và `\printbibliography` (trong `\ThesisBibliography`) đổi thành `\bibliographystyle`, `\bibliography`; tiêu đề trong `references.bib` đã bọc `{}` cho từ viết tắt.

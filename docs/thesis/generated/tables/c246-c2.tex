@@ -14,12 +14,12 @@
   hline{2} = {0.05em},
 }
 Slot & {Độ\\{}trễ\\{}(s)} & Engine hạng 1 (A, T, P, E, V) & Hạng 2 & Mechanism, component & Triệu chứng & Phiếu \texttt{base-\allowbreak{}manual-\allowbreak{}auto} \\
-test-c2-normal-mixed-r2 & 66,2 & \texttt{course} 0,967 (A 1,00, T 1,00, P 1,00, E 1,00, V 0,67) & \texttt{ai} 0,419 & \texttt{dependency\_\allowbreak{}\allowbreak{}latency}, \texttt{course-\allowbreak{}postgres} & \texttt{ai-\allowbreak{}worker}, \texttt{course} & \texttt{course} 3 \\
-test-c2-normal-mixed-r3 & 79,2 & \texttt{course} 0,767 (A 1,00, T 1,00, P 0,00, E 1,00, V 0,67) & \texttt{media} 0,000 & \texttt{dependency\_\allowbreak{}\allowbreak{}latency}, \texttt{course-\allowbreak{}postgres} & \texttt{course} & \texttt{course} 3 \\
-test-c2-normal-mixed-r4 & 75,1 & \texttt{course} 0,767 (A 1,00, T 1,00, P 0,00, E 1,00, V 0,67) & \texttt{media} 0,001 & \texttt{dependency\_\allowbreak{}\allowbreak{}latency}, \texttt{course-\allowbreak{}postgres} & \texttt{course} & \texttt{course} 3 \\
-test-c2-healthy-spike-r5 & 81,6 & \texttt{course} 1,000 (A 1,00, T 1,00, P 1,00, E 1,00, V 1,00) & \texttt{ai-\allowbreak{}worker} 0,504 & \texttt{dependency\_\allowbreak{}\allowbreak{}latency}, \texttt{course-\allowbreak{}postgres} & \texttt{ai-\allowbreak{}worker}, \texttt{course}, \texttt{gateway} & \texttt{course} 3 \\
+test-c2-normal-mixed-r2 & 66,2 & \texttt{course} 0,967 (A 1,00, T 1,00, P 1,00, E 1,00, V 0,67) & \texttt{ai} 0,419 & \texttt{dependency\_\allowbreak{}latency}, \texttt{course-\allowbreak{}postgres} & \texttt{ai-\allowbreak{}worker}, \texttt{course} & \texttt{course} 3 \\
+test-c2-normal-mixed-r3 & 79,2 & \texttt{course} 0,767 (A 1,00, T 1,00, P 0,00, E 1,00, V 0,67) & \texttt{media} 0,000 & \texttt{dependency\_\allowbreak{}latency}, \texttt{course-\allowbreak{}postgres} & \texttt{course} & \texttt{course} 3 \\
+test-c2-normal-mixed-r4 & 75,1 & \texttt{course} 0,767 (A 1,00, T 1,00, P 0,00, E 1,00, V 0,67) & \texttt{media} 0,001 & \texttt{dependency\_\allowbreak{}latency}, \texttt{course-\allowbreak{}postgres} & \texttt{course} & \texttt{course} 3 \\
+test-c2-healthy-spike-r5 & 81,6 & \texttt{course} 1,000 (A 1,00, T 1,00, P 1,00, E 1,00, V 1,00) & \texttt{ai-\allowbreak{}worker} 0,504 & \texttt{dependency\_\allowbreak{}latency}, \texttt{course-\allowbreak{}postgres} & \texttt{ai-\allowbreak{}worker}, \texttt{course}, \texttt{gateway} & \texttt{course} 3 \\
 \end{longtblr}
 \begin{PackTableNotes}
-  \item Nguồn: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}\{rca-\allowbreak{}engine,\allowbreak{}base-\allowbreak{}manual-\allowbreak{}auto\}/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}; độ trễ: \texttt{detection\_\allowbreak{}\allowbreak{}delay\_\allowbreak{}\allowbreak{}s} của \texttt{degradation-\allowbreak{}detector.\allowbreak{}json}.
+  \item Nguồn: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}rq4-\allowbreak{}full/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}\{rca-\allowbreak{}engine,\allowbreak{}base-\allowbreak{}manual-\allowbreak{}auto\}/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}; độ trễ: \texttt{detection\_\allowbreak{}delay\_\allowbreak{}s} của \texttt{degradation-\allowbreak{}detector.\allowbreak{}json}.
 \end{PackTableNotes}
 \end{PackTable}

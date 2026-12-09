@@ -20,11 +20,13 @@ Có lỗi thì không ghi file nào.
 2. gói khớp manifest: `freeze_results.py check --hashes-only`;
 3. quét `.tex` của báo cáo tìm số gõ tay không qua macro (luật và allowlist ở README); file sinh
    (`numbers.tex`, `pack-catalog.tex`, `generated/tables/`) không quét vì đã kiểm bằng sinh lại;
+   `tikzpicture` trong `figures/` không quét;
 4. `references.bib`: cú pháp (parser riêng, thư viện chuẩn), khóa trùng, trường bắt buộc theo loại
-   mục, `& % #` chưa escape, phủ khóa của literature-matrix, khóa đề cương trích có trong bib;
-5. danh mục bảng và hình (đề cương mục 4.1) có trong manifest của gói;
-6. bảng sinh ra trùng bảng sinh lại từ gói, không thiếu, không thừa file;
-7. hình: sha256 của SVG trong gói và của PDF, PNG đã commit trùng `figures.json`.
+   mục, `& % #` chưa escape;
+5. phủ khóa của literature-matrix, khóa đề cương trích có trong bib;
+6. danh mục bảng và hình (đề cương mục 4.1) có trong manifest của gói;
+7. bảng sinh ra trùng bảng sinh lại từ gói, không thiếu, không thừa file;
+8. hình: sha256 của SVG trong gói và của PDF, PNG đã commit trùng `figures.json`.
 
 `--root` chỉ dùng cho test trên bản chép tạm; mặc định là gốc repo chứa script.
 """
@@ -411,9 +413,11 @@ ENV_ARGS = {
     "subfigure": 1,
 }
 VERBATIM_ENVS = ("verbatim", "verbatim*", "lstlisting", "minted", "Verbatim")
-# Hình vẽ tay: tọa độ, kích thước và nhãn tham số trong `tikzpicture` không phải số liệu kết quả
-# (luật ở README: số kết quả trong hình vẫn phải qua macro). Bỏ cả môi trường khi quét.
+# Hình vẽ tay: tọa độ, kích thước và nhãn tham số trong `tikzpicture` không phải số liệu kết quả.
+# Chỉ bỏ khi quét file trong FIGURES_DIR (luật ở figures/README.md: số kết quả trong hình vẫn phải
+# qua macro); `tikzpicture` đặt thẳng trong chương vẫn bị quét.
 DRAWING_ENVS = ("tikzpicture",)
+FIGURES_DIR = THESIS + "/figures/"
 NUMBER_RE = re.compile(r"\d+(?:(?:\{,\}|[.,])\d+)*")
 YEAR_RE = re.compile(r"(?:19|20)\d\d")
 DEFINE_RE = re.compile(
@@ -492,10 +496,9 @@ def definitions(text: str) -> list[Definition]:
 
 
 def strip_verbatim(text: str) -> str:
-    r"""Xóa môi trường verbatim, `tikzpicture`, `\verb`, URL của `\url`, `\nolinkurl`, `\href`.
-    Làm trước khi bỏ comment, vì `%` trong các đoạn này không mở comment (`\url{…a%20b}`,
-    `\verb|%|`)."""
-    for env in (*VERBATIM_ENVS, *DRAWING_ENVS):
+    r"""Xóa môi trường verbatim, `\verb`, URL của `\url`, `\nolinkurl`, `\href`. Làm trước khi bỏ
+    comment, vì `%` trong các đoạn này không mở comment (`\url{…a%20b}`, `\verb|%|`)."""
+    for env in VERBATIM_ENVS:
         pattern = re.compile(
             r"\\begin\{" + re.escape(env) + r"\}.*?\\end\{" + re.escape(env) + r"\}", re.S
         )
@@ -519,6 +522,18 @@ def strip_verbatim(text: str) -> str:
 
 def strip_comments(text: str) -> str:
     return re.sub(r"(?<!\\)%[^\n]*", lambda m: " " * len(m.group()), text)
+
+
+def strip_drawings(text: str) -> str:
+    """Xóa môi trường `tikzpicture`. Làm sau khi bỏ comment, để `\\begin{tikzpicture}` trong
+    comment không ghép với `\\end{tikzpicture}` thật và xóa mất đoạn văn ở giữa."""
+    for env in DRAWING_ENVS:
+        pattern = re.compile(
+            r"\\begin\{" + re.escape(env) + r"\}.*?\\end\{" + re.escape(env) + r"\}", re.S
+        )
+        while (m := pattern.search(text)) is not None:
+            text = blank(text, m.start(), m.end())
+    return text
 
 
 def strip_tex(text: str) -> str:
@@ -660,6 +675,8 @@ def scan_tex(root: Path, generated: set[str]) -> list[str]:
             continue
         try:
             original = strip_comments(strip_verbatim(path.read_text("utf-8")))
+            if rel.startswith(FIGURES_DIR):
+                original = strip_drawings(original)
         except (OSError, UnicodeDecodeError) as error:
             errors.append(f"{rel}: không đọc được ({error})")
             continue
@@ -1078,7 +1095,7 @@ def main(argv: list[str] | None = None) -> int:
             if not errors:
                 record = assets.build_figures(root, PACK, entries)
                 print(f"đã ghi {len(record['figures'])} hình (PDF, PNG) vào {assets.FIGURES_DIR}/")
-        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        except (OSError, ValueError) as error:
             errors = [f"figures: {type(error).__name__}: {error}"]
     else:
         errors = check(root)

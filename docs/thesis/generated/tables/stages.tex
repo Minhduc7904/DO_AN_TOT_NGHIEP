@@ -16,12 +16,12 @@
 Bước & includes\_\allowbreak{}io & count & mean & median & min & max \\
 Toàn lệnh \texttt{analyze} (wall-clock, GNU time) & có & 66 & 56,872 & 55,660 & 51,630 & 69,530 \\
 \texttt{quality} (báo riêng) & có & 66 & 21,486 & 21,183 & 20,116 & 24,089 \\
-\texttt{feature\_\allowbreak{}\allowbreak{}extraction\_\allowbreak{}\allowbreak{}time} (\texttt{features}) & có & 66 & 15,420 & 15,072 & 14,235 & 18,014 \\
-\texttt{detector\_\allowbreak{}\allowbreak{}inference\_\allowbreak{}\allowbreak{}time} (\texttt{apply\_\allowbreak{}\allowbreak{}baseline} + 2 \ensuremath{\times} \texttt{detect}) & có & 66 & 0,707 & 0,700 & 0,659 & 0,843 \\
-\texttt{incident\_\allowbreak{}\allowbreak{}correlation\_\allowbreak{}\allowbreak{}time} (\texttt{incidents}) & có & 66 & 0,063 & 0,057 & 0,053 & 0,091 \\
+\texttt{feature\_\allowbreak{}extraction\_\allowbreak{}time} (\texttt{features}) & có & 66 & 15,420 & 15,072 & 14,235 & 18,014 \\
+\texttt{detector\_\allowbreak{}inference\_\allowbreak{}time} (\texttt{apply\_\allowbreak{}baseline} + 2 \ensuremath{\times} \texttt{detect}) & có & 66 & 0,707 & 0,700 & 0,659 & 0,843 \\
+\texttt{incident\_\allowbreak{}correlation\_\allowbreak{}time} (\texttt{incidents}) & có & 66 & 0,063 & 0,057 & 0,053 & 0,091 \\
 \end{longtblr}
 \begin{PackTableNotes}
-  \item Mỗi bước là \texttt{perf\_\allowbreak{}\allowbreak{}counter} quanh một lệnh \texttt{aiops-\allowbreak{}training} mà \texttt{analyze} gọi trong cùng tiến trình (\texttt{steps[].\allowbreak{}seconds} của \texttt{pipeline-\allowbreak{}manifest.\allowbreak{}json}): gồm đọc/ghi file và import lần đầu của lệnh, không gồm khởi động trình thông dịch.
+  \item Mỗi bước là \texttt{perf\_\allowbreak{}counter} quanh một lệnh \texttt{aiops-\allowbreak{}training} mà \texttt{analyze} gọi trong cùng tiến trình (\texttt{steps[].\allowbreak{}seconds} của \texttt{pipeline-\allowbreak{}manifest.\allowbreak{}json}): gồm đọc/\allowbreak{}ghi file và import lần đầu của lệnh, không gồm khởi động trình thông dịch.
   \item Toàn lệnh gồm thêm khởi động \texttt{uv} và Python, chép đầu vào, các bước RCA (bảng sau) và ghi manifest, tóm tắt.
   \item Nguồn: \texttt{raw/\allowbreak{}rep\textless{}k\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}pipeline-\allowbreak{}manifest.\allowbreak{}json}, \texttt{time-\allowbreak{}v.\allowbreak{}txt}; giá trị thô ở \texttt{summary/\allowbreak{}raw-\allowbreak{}values.\allowbreak{}csv}.
 \end{PackTableNotes}

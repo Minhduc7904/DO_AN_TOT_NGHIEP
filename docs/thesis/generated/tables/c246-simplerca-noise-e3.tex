@@ -13,7 +13,7 @@
   hline{1,Z} = {0.08em},
   hline{2} = {0.05em},
 }
-Điều kiện & {Fault\\{}run có\\{}incident\\{}matched} & {Cảnh\\{}báo\\{}metric} & {Chỉ\\{}do\\{}nhiễu} & {Run đổi\\{}đúng/sai\\{}Top-1} & {Run đổi\\{}đúng/sai\\{}Top-3} & {Run đổi\\{}service\\{}hạng 1} & Hạng root cause: trước \ensuremath{\rightarrow} sau khi bỏ nhiễu \\
+Điều kiện & {Fault\\{}run có\\{}incident\\{}matched} & {Cảnh\\{}báo\\{}metric} & {Chỉ\\{}do\\{}nhiễu} & {Run đổi\\{}đúng/\allowbreak{}sai\\{}Top-1} & {Run đổi\\{}đúng/\allowbreak{}sai\\{}Top-3} & {Run đổi\\{}service\\{}hạng 1} & Hạng root cause: trước \ensuremath{\rightarrow} sau khi bỏ nhiễu \\
 \texttt{rq4-\allowbreak{}full} & 16 & 628 & 25 & 0 & 0 & 2 & test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 6 \ensuremath{\rightarrow} 5 \\
 \texttt{rq4-\allowbreak{}trace-\allowbreak{}keep50} & 16 & 628 & 25 & 0 & 0 & 1 & test-c4-normal-mixed-r3 5 \ensuremath{\rightarrow} 4; test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 6 \ensuremath{\rightarrow} 5 \\
 \texttt{rq4-\allowbreak{}trace-\allowbreak{}keep10} & 15 & 584 & 26 & 0 & 0 & 2 & test-c4-normal-mixed-r3 5 \ensuremath{\rightarrow} 4; test-c6-normal-mixed-r3 3 \ensuremath{\rightarrow} 2; test-c6-normal-mixed-r4 3 \ensuremath{\rightarrow} 2; test-c6-healthy-spike-r5 6 \ensuremath{\rightarrow} 5 \\
@@ -24,7 +24,7 @@
 \end{longtblr}
 \begin{PackTableNotes}
   \item Cùng phép tính và dung sai với bảng trước. Run không có incident matched là miss ở mọi phương pháp (end-to-end), không có cảnh báo để xét; \texttt{rq4-\allowbreak{}drop-\allowbreak{}m} không có feature metric nên không có cảnh báo metric.
-  \item Run đổi service hạng 1: service xếp đầu khác đi khi bỏ nhiễu; ở mọi run như vậy cả hai service đều không phải root cause (cột đổi đúng/sai Top-1).
-  \item Nguồn: \texttt{runs}, \texttt{conditions} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}simplerca-\allowbreak{}noise.\allowbreak{}json} (\texttt{simplerca\_\allowbreak{}\allowbreak{}noise.\allowbreak{}py}); cảnh báo đã ghi: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}\textless{}điều kiện\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}simplerca/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}.
+  \item Run đổi service hạng 1: service xếp đầu khác đi khi bỏ nhiễu; ở mọi run như vậy cả hai service đều không phải root cause (cột đổi đúng/\allowbreak{}sai Top-1).
+  \item Nguồn: \texttt{runs}, \texttt{conditions} của \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}simplerca-\allowbreak{}noise.\allowbreak{}json} (\texttt{simplerca\_\allowbreak{}noise.\allowbreak{}py}); cảnh báo đã ghi: \texttt{error-\allowbreak{}analysis/\allowbreak{}out/\allowbreak{}\textless{}điều kiện\textgreater{}/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}simplerca/\allowbreak{}\textless{}incident\textgreater{}.\allowbreak{}json}.
 \end{PackTableNotes}
 \end{PackTable}

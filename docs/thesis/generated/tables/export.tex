@@ -3,7 +3,7 @@
 % Chỉ đổi cú pháp Markdown sang LaTeX; chữ và số trong ô giữ nguyên.
 \begin{PackTable}{\footnotesize}
 \begin{longtblr}[
-  caption = {\texttt{telemetry\_\allowbreak{}\allowbreak{}query\_\allowbreak{}\allowbreak{}export\_\allowbreak{}\allowbreak{}time} (giây; 22 run, campaign test)},
+  caption = {\texttt{telemetry\_\allowbreak{}query\_\allowbreak{}export\_\allowbreak{}time} (giây; 22 run, campaign test)},
   label = {tab:export},
 ]{
   colspec = {X[1.00,l] Q[r] Q[r] Q[r] Q[r] Q[r]},
@@ -17,7 +17,7 @@
 Bước \texttt{export} của runner & 22 & 858,1 & 799,2 & 58,1 & 3 772,5 \\
 \end{longtblr}
 \begin{PackTableNotes}
-  \item \texttt{finished\_\allowbreak{}\allowbreak{}at \ensuremath{-} started\_\allowbreak{}\allowbreak{}at} của \texttt{steps.\allowbreak{}export} trong \texttt{run-\allowbreak{}manifest.\allowbreak{}json} của campaign: truy vấn Prometheus, Tempo, Loki và ghi Parquet lúc stack còn chạy. Không đo lại trên máy rảnh; không cộng vào thời gian phân tích.
-  \item Nguồn: \texttt{\textasciitilde{}/\allowbreak{}DATN/\allowbreak{}final-\allowbreak{}analysis-\allowbreak{}v1/\allowbreak{}work/\allowbreak{}runs/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}run-\allowbreak{}manifest.\allowbreak{}json} (bản chép artifact campaign); từng run ở \texttt{telemetry\_\allowbreak{}\allowbreak{}query\_\allowbreak{}\allowbreak{}export\_\allowbreak{}\allowbreak{}seconds.\allowbreak{}per\_\allowbreak{}\allowbreak{}run} của \texttt{summary/\allowbreak{}summary.\allowbreak{}json}.
+  \item \texttt{finished\_\allowbreak{}at \ensuremath{-} started\_\allowbreak{}at} của \texttt{steps.\allowbreak{}export} trong \texttt{run-\allowbreak{}manifest.\allowbreak{}json} của campaign: truy vấn Prometheus, Tempo, Loki và ghi Parquet lúc stack còn chạy. Không đo lại trên máy rảnh; không cộng vào thời gian phân tích.
+  \item Nguồn: \texttt{\textasciitilde{}/\allowbreak{}DATN/\allowbreak{}final-\allowbreak{}analysis-\allowbreak{}v1/\allowbreak{}work/\allowbreak{}runs/\allowbreak{}\textless{}run\textgreater{}/\allowbreak{}run-\allowbreak{}manifest.\allowbreak{}json} (bản chép artifact campaign); từng run ở \texttt{telemetry\_\allowbreak{}query\_\allowbreak{}export\_\allowbreak{}seconds.\allowbreak{}per\_\allowbreak{}run} của \texttt{summary/\allowbreak{}summary.\allowbreak{}json}.
 \end{PackTableNotes}
 \end{PackTable}

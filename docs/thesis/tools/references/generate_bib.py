@@ -24,9 +24,11 @@ def pages(p): return p.replace('-','--') if p else None
 # Tên riêng viết hoa chữ đầu mà style BibTeX đổi sang chữ thường (sentence case) sẽ làm sai.
 PROPER={'Python','Poisson','Bayesian','Numenta','Unistudium','Grafana','Docker','Compose','Tempo','Loki','Prometheus',
  'Dapper','Eadro','Nezha','Toxiproxy','Microsoft','Google','Meta'}
+PHRASES=['Open University']  # tên riêng nhiều từ
 def protect(title):
     """Bọc {} quanh từ viết tắt, từ có chữ hoa giữa từ (BARO, MicroRCA, AgentA/B, NASA-TLX) và tên riêng ở PROPER,
     để style BibTeX hạ chữ thường trong tiêu đề không làm hỏng chúng (task-01 tuần 23). biblatex mặc định không đổi chữ."""
+    for ph in PHRASES: title=title.replace(ph,'{'+ph+'}')
     out=[]
     for tok in title.split(' '):
         m=re.fullmatch(r"([(\[`'\"]*)(.*?)([)\]:;,.?!'\"]*)",tok)
