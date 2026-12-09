@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_build-thesis-number-tool` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -77,8 +77,8 @@ Công cụ viết bằng Python, chỉ dùng thư viện chuẩn, đặt ở `do
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#165](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/165).
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 1 must-fix, 6 should-fix, 5 nit. Vòng 2: 0 must-fix, 2 should-fix, 6 nit. Đã sửa hết, trừ nit luật độ dài (ghi ở README); chi tiết ở phần tiến độ.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 

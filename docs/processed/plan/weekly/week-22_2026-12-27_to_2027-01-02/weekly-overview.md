@@ -22,7 +22,7 @@
 | [task-03_prepare-demo-script](task-03_prepare-demo-script.md) | Kịch bản demo có thời lượng (dựng stack, tải, tiêm lỗi, phát hiện, RCA kèm evidence, đối chiếu ground truth), phương án dự phòng, chạy thử trọn vẹn; video dự phòng do Bách quay | Bách | Không có | Cao | Hoàn thành |
 | [task-04_consolidate-system-documentation](task-04_consolidate-system-documentation.md) | Một tài liệu hệ thống hợp nhất (kiến trúc, observability, workload, pipeline thực nghiệm), đối chiếu với code tại mốc phát hành, chỉ ra phiên bản canonical của từng tài liệu thiết kế | Bách | Không có | Trung bình | Hoàn thành |
 | [task-05_prepare-thesis-outline-and-references](task-05_prepare-thesis-outline-and-references.md) | Đề cương toàn bộ báo cáo đồ án (mỗi mục trỏ nguồn), danh mục bảng và hình trỏ về gói `final-results-v1`, danh mục trích dẫn (BibTeX nháp); đăng ký thư mục `docs/thesis/` trong `naming-rules` | Bách | Không có | Cao | Hoàn thành |
-| [task-06_build-thesis-number-tool](task-06_build-thesis-number-tool.md) | Công cụ sinh macro LaTeX cho số liệu từ gói `final-results-v1` và kiểm số liệu (macro khớp gói, gói khớp manifest, không có số gõ tay trong `.tex`), kèm kiểm cú pháp BibTeX; có test | Bách | Không có | Cao | Đang thực hiện |
+| [task-06_build-thesis-number-tool](task-06_build-thesis-number-tool.md) | Công cụ sinh macro LaTeX cho số liệu từ gói `final-results-v1` và kiểm số liệu (macro khớp gói, gói khớp manifest, không có số gõ tay trong `.tex`), kèm kiểm cú pháp BibTeX; có test | Bách | Không có | Cao | Chờ review |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
