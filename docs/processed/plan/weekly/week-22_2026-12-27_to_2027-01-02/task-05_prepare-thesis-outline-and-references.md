@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-05_prepare-thesis-outline-and-references` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Chờ review |
+| Trạng thái | Hoàn thành |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
@@ -77,13 +77,13 @@ Báo cáo đồ án viết bằng LaTeX, viết từ đầu toàn bộ. Bách đ
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#164](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/164).
-- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 2 must-fix, 8 should-fix, 9 nit. Vòng 2: 0 must-fix, 2 should-fix, 4 nit. Đã sửa hết, trừ phần ghi tồn đọng; chi tiết ở phần tiến độ.
+- Kết quả review: review độc lập bằng agent (opus, high), 2 vòng. Vòng 1: 2 must-fix, 8 should-fix, 9 nit. Vòng 2: 0 must-fix, 2 should-fix, 4 nit. Đã sửa hết, trừ phần ghi tồn đọng; chi tiết ở phần tiến độ. GitGuardian báo nhầm một tuple tên tác giả trong script sinh BibTeX (commit `8468229`) là secret: code đổi sang chuỗi ở `dc1a058` (BibTeX sinh ra không đổi), Bách đánh dấu báo nhầm trên GitGuardian. Không có GitHub `APPROVED` (giai đoạn tự bắt kịp). CI GitHub đạt trước khi merge. PR #164 được merge ngày 09/12/2026 theo chỉ thị của Bách ("tôi là Bách, merge #164") bằng merge commit `dd388e8`; card chuyển `Hoàn thành` ở nhánh task-06 (ghi nhận hậu kiểm).
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 08/12/2026:
+- Cập nhật gần nhất: 09/12/2026 — đã merge PR #164 (merge commit `dd388e896703a7a2cb99185e415f17632e547da5`). Trước đó, 08/12/2026:
   - `naming-rules` thêm dòng `docs/thesis/` kèm lý do; [`docs/thesis/README.md`](../../../../thesis/README.md): cấu trúc, luật số liệu, cách sinh lại trích dẫn, lệnh kiểm, biên dịch chờ mẫu;
   - [`thesis-outline-v1.md`](../../thesis-outline-v1.md): đề cương mở đầu, 6 chương, phụ lục (mỗi mục có nguồn, bảng và hình, giới hạn); chương kết quả theo RQ1–RQ6 và E8, mỗi RQ ba tầng kèm mã giới hạn, sai lệch của findings; mục độ nhạy của thiết kế và hướng phát triển;
   - danh mục bảng và hình: 50 file trong gói (41 bảng, 9 hình), 7 mục thiếu kèm cách có; cách đưa vào LaTeX;

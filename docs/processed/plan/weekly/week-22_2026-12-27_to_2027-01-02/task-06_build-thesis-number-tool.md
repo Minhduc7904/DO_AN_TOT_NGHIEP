@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-06_build-thesis-number-tool` |
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
-| Trạng thái | Đã giao |
+| Trạng thái | Đang thực hiện |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
