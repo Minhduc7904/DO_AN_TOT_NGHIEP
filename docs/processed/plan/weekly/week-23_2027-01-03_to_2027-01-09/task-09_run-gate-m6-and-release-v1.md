@@ -25,10 +25,13 @@ Plan v0.4 tuần 23: bàn giao **Planned Final Release v1.0** (source, Compose v
   - claim: danh sách claim chính của báo cáo và slide, mỗi claim trỏ bằng chứng (findings, gói);
   - số liệu: `thesis_sources.py check`, script kiểm số trên slide, `freeze_results.py check --hashes-only`;
   - tái lập: lệnh kiểm mốc ở [mốc phát hành](../../../architecture/system-release-baseline-v1.md) mục 8, runbook mức 1.
-- **Buổi Gate M6:** Bách dựng mới và demo theo tài liệu. Người đóng vai hội đồng do Bách quyết (overview, Quyết định cần chốt). Ghi biên bản: từng mục đạt hay không, lỗi gặp, thời gian.
+- **Buổi Gate M6:** Bách dựng mới và demo theo tài liệu. Theo [plan v0.4](../../plan-v0.4-24-weeks.md) mục 0.1 (giai đoạn tự bắt kịp), Bách chạy lại từ môi trường sạch theo checklist và ghi trung thực là ngoại lệ của quy trình hai người; có thêm người kiểm hay không do Bách quyết (overview, Quyết định cần chốt). Ghi biên bản: từng mục đạt hay không, lỗi gặp, thời gian.
+- **Cập nhật báo cáo theo biên bản:** chương 4 (sai lệch Gate M6) và phụ lục E (tái lập, demo) nhắc kết quả Gate M6 và buổi tập; sửa trong PR của task này, chạy lại `thesis_sources.py check`.
 - **Gate R điều kiện 5** (Bách tự dựng stack từ máy sạch theo README và giải thích W1–W7, mở từ tuần 13): nếu Bách làm cùng buổi, ghi bằng chứng và đóng điều kiện ở overview tuần 13. Không thì giữ mở, ghi rõ.
-- **Ghi chú phát hành v1.0:** liệt kê từng thành phần bàn giao của plan kèm vị trí, commit, cách kiểm; thay đổi từ mốc `599f9a0` tới commit phát hành (chỉ `docs/` nếu không có thay đổi được duyệt); giới hạn đã biết. Nếu có thay đổi sau mốc thì ghi vào changelog phát hành của mốc (mục 10).
-- **Tag:** chuẩn bị lệnh tag `v1.0` (commit phát hành) và `final-results-v1`. Chỉ tạo và push khi Bách đồng ý rõ; chưa đồng ý thì ghi đang chờ.
+- **Ghi chú phát hành v1.0:** liệt kê từng thành phần bàn giao của plan kèm vị trí, commit, cách kiểm; thay đổi từ mốc `599f9a0` tới commit phát hành (chỉ trong năm đường dẫn được phép của pha B, [mốc phát hành](../../../architecture/system-release-baseline-v1.md) mục 2 và lệnh 3 mục 8, nếu không có thay đổi được duyệt); giới hạn đã biết.
+- **Commit phát hành:** merge commit của PR task này (gồm ghi chú phát hành). Buổi Gate M6 dựng ở `main` trước đó; phần code trùng `599f9a0` vì sau mốc chỉ đổi đường dẫn pha B. Ghi cả hai commit.
+- **Lệnh kiểm mốc:** lệnh 7 và 9 là đo lại; số đo khác bản đã ghi thì ra `system-release-baseline-v2` (luật 5 mục 10), không sửa tại chỗ. Lệnh 8 cần run thô chỉ có trên máy của Bách. Nếu có thay đổi sau mốc thì ghi vào changelog phát hành của mốc (mục 10).
+- **Tag:** chuẩn bị lệnh tag `v1.0` (commit phát hành) và `final-results-v1` (commit đích theo [README của gói](../../../../../aiops-platform/training/evaluations/final-test-v1/results-freeze/README.md): merge commit của PR gói). Chỉ tạo và push khi Bách đồng ý rõ; chưa đồng ý thì ghi đang chờ.
 
 ### Không thực hiện
 
@@ -43,7 +46,7 @@ Plan v0.4 tuần 23: bàn giao **Planned Final Release v1.0** (source, Compose v
 - Rủi ro/giả định:
   - Buổi dựng mới và run khoảng 80 phút, việc nặng: kiểm `free -h`, một việc nặng mỗi lúc.
   - "Máy sạch": cùng máy với campaign thì ghi là giới hạn (như tuần 22); máy khác thì ghi cấu hình.
-  - Không có buổi của Bách trong tuần: Gate M6 chưa đạt, chuyển tuần 24 (buffer), ghi rõ.
+  - Không có buổi của Bách trong tuần, hoặc task-06, task-07 xong sát hạn: Gate M6 chưa đạt, chuyển tuần 24 (buffer), ghi rõ.
 
 ## Sản phẩm kỳ vọng
 

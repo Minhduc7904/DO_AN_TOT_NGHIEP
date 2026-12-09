@@ -29,7 +29,7 @@ Viết bằng LaTeX phần Mở đầu và Chương 1 (Cơ sở lý thuyết và
 ### Không thực hiện
 
 - Không viết chương 2 trở đi.
-- Không trích tài liệu chưa có trong `references.bib` mà không kiểm metadata (mục `chưa kiểm` ghi rõ trong `note`).
+- Chỉ trích khóa đã có trong `references.bib`; thêm khóa mới thì kiểm metadata, chưa kiểm được thì ghi `chưa kiểm` trong `note`.
 - Không gõ tay số kết quả; số trong Mở đầu (nếu có) qua macro.
 
 ## Đầu vào và phụ thuộc
@@ -47,7 +47,7 @@ Viết bằng LaTeX phần Mở đầu và Chương 1 (Cơ sở lý thuyết và
 
 ## Definition of Done
 
-- [ ] Đủ các mục của đề cương cho Mở đầu và Chương 1; mỗi mục có trích dẫn theo đề cương.
+- [ ] Đủ các mục của đề cương cho Mở đầu và Chương 1; mỗi mục của chương 1 có trích dẫn theo đề cương.
 - [ ] Mọi khóa `\cite` có trong `references.bib`; `thesis_sources.py check` không lỗi (không có số gõ tay).
 - [ ] Biên dịch được cùng khung (hoặc ghi rõ chưa biên dịch và lý do); không có tham chiếu hay trích dẫn chưa giải quyết trong log.
 - [ ] Review độc lập không còn must-fix; không có câu "tốt hơn", "ngang", "tương đương" cho giả thuyết không đạt.

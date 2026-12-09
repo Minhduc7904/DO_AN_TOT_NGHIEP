@@ -13,11 +13,11 @@ Folder này là **ghi chú cá nhân của Bách** để hiểu lại toàn bộ
 | **A. Nền tảng và thiết kế** (viết 17/11) | 01 → 11 | Đề tài là gì, testbed v2 thế nào, dữ liệu quan sát ra sao, thuật ngữ thực nghiệm, thiết kế AI/RCA, case và workload **theo thiết kế** |
 | **B. Đã làm gì, đo được gì** (viết 03–09/12) | 12 → 22 | Từng giai đoạn tuần 13 → 22: đã cài gì, quyết định vì sao, số đo thật, kết quả thi thật, khác thiết kế chỗ nào, điểm yếu; tổng kết tiến độ |
 
-## Có gì mới ngày 09/12/2026 (quyết định của Bách, bảng task tuần 23)
+## Có gì mới ngày 09/12/2026, sau khi đóng tuần 22 (quyết định của Bách, bảng task tuần 23)
 
 | Thay đổi | Đọc ở |
 | --- | --- |
-| Bách chọn **viết thân các chương trước bằng LaTeX trung tính, ghép mẫu của trường sau** (thay quyết định 08/12 "chương viết khi có mẫu") và **slide bảo vệ làm bằng PowerPoint**. Bảng task tuần 23: khung LaTeX, bốn task viết chương, review toàn bộ, slide và Q&A, tập dượt demo và video, Gate M6 và phát hành v1.0 | [Overview tuần 23](../plan/weekly/week-23_2027-01-03_to_2027-01-09/weekly-overview.md) |
+| Bách chọn **viết thân các chương trước bằng LaTeX trung tính, ghép mẫu của trường sau** (thay quyết định 08/12 "chương viết khi có mẫu") và **slide bảo vệ làm bằng PowerPoint**. Bảng task tuần 23 (10 task): khung LaTeX, bốn task viết chương, phụ lục và tóm tắt, review toàn bộ, slide và Q&A, tập dượt demo và video, Gate M6 và phát hành v1.0 | [Overview tuần 23](../plan/weekly/week-23_2027-01-03_to_2027-01-09/weekly-overview.md) |
 
 ## Có gì mới ngày 09/12/2026 (tuần 22 xong)
 

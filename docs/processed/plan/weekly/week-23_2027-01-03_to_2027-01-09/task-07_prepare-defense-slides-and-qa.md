@@ -10,7 +10,7 @@
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Cao |
-| Hạn dự kiến | 08/01/2027 |
+| Hạn dự kiến | 09/01/2027 |
 | Nhánh thực hiện | `feat/week-23/task-07-prepare-defense-slides-and-qa` |
 
 ## Yêu cầu và phạm vi
@@ -21,11 +21,11 @@ Plan v0.4 tuần 23 ghi "slide, rehearsal, Q&A". Theo quyết định của Bác
 
 - **Slide bảo vệ:**
   - mạch trình bày: vấn đề, mục tiêu và RQ, testbed và dữ liệu, phương pháp, thiết kế đánh giá, kết quả theo RQ (ba tầng, rút gọn), demo, hạn chế, kết luận;
-  - thời lượng theo yêu cầu của trường (Bách cho biết; chưa có thì giả định 15–20 phút, ghi giả định) và chừa chỗ cho demo theo [kịch bản demo](../../../guides/demo-script-v1.md);
-  - hình và bảng lấy từ gói (PNG hoặc PDF đổi từ SVG của task-01), không vẽ lại số;
+  - thời lượng theo yêu cầu của trường (Bách cho biết). Chưa có thì giả định phần slide 15–20 phút, riêng với demo 13 phút của [kịch bản demo](../../../guides/demo-script-v1.md); ghi giả định và tổng thời lượng dự kiến của buổi bảo vệ;
+  - hình kết quả là PNG đổi từ SVG của gói ở task-01 (kèm sha256 SVG nguồn), không vẽ lại số. Chưa có công cụ đổi thì Bách chèn SVG trực tiếp bằng PowerPoint, ghi trong PR;
   - ghi chú người nói (speaker notes) cho mỗi slide;
   - câu chữ kết quả theo findings, như báo cáo (không "tốt hơn", "ngang", "tương đương" cho giả thuyết không đạt).
-- **Cách tạo slide:** script sinh `.pptx` từ nguồn có thể review (ví dụ dàn ý Markdown hoặc Python), để sửa số hay câu chữ thì sinh lại. Thư viện tạo slide không thêm vào `pyproject.toml`: dùng `uv run --with` ngoài project hoặc script có khai báo phụ thuộc riêng, ghi lệnh trong README. Bách vẫn sửa tay được file `.pptx`; sửa tay thì chạy lại script kiểm số.
+- **Cách tạo slide:** script sinh `.pptx` từ nguồn có thể review (ví dụ dàn ý Markdown hoặc Python), để sửa số hay câu chữ thì sinh lại. Thư viện tạo slide không thêm vào `pyproject.toml`: dùng `uv run --no-project --with python-pptx …` (không chạm `aiops-platform/training/uv.lock`) hoặc script có khai báo phụ thuộc riêng, ghi lệnh trong README. Bách vẫn sửa tay được file `.pptx`; sửa tay thì chạy lại script kiểm số.
 - **Script kiểm số trên slide:** đọc chữ trong `.pptx` (định dạng zip và XML, thư viện chuẩn), tìm mọi số, đối chiếu với giá trị macro sinh từ gói (`numbers.tex`) hoặc danh sách cho phép kèm lý do (như `tex-allowlist.json`); thoát 1 khi có số không có nguồn. Có test.
 - **Bộ câu hỏi Q&A:** các câu hội đồng dễ hỏi (vì sao testbed tự dựng, dữ liệu bán thực có thực không, vì sao không đủ bằng chứng, C6 dễ, engine so với cách thủ công, giới hạn lớn nhất, tái lập thế nào, đóng góp riêng của từng thành viên…). Mỗi câu có câu trả lời ngắn và nguồn (mục báo cáo, findings, gói). Nền là [explanations-v2/18](../../../explanations-v2/18-progress-summary-to-week-19.md) mục 11, 12 và [22](../../../explanations-v2/22-week-22-release-and-thesis-preparation.md).
 
@@ -57,7 +57,7 @@ Plan v0.4 tuần 23 ghi "slide, rehearsal, Q&A". Theo quyết định của Bác
 - [ ] Slide đủ mạch trình bày, có speaker notes; thời lượng ước tính trong khoảng mục tiêu (ghi giả định).
 - [ ] Script kiểm số chạy trên slide không báo lệch; test đạt, có test cho số không có nguồn.
 - [ ] Mọi hình kết quả trên slide lấy từ gói; câu chữ kết quả không vi phạm luật của findings.
-- [ ] Q&A có câu trả lời và nguồn cho mỗi câu; review độc lập không còn must-fix.
+- [ ] Q&A có câu trả lời và nguồn cho mỗi câu; mọi số trong Q&A trỏ đúng macro hoặc bảng của gói; review độc lập không còn must-fix.
 - [ ] `freeze_results.py check --hashes-only` và `freeze.mjs check --allow-test-runs` không lỗi; diff chỉ trong `docs/`.
 
 ## Liên kết hồ sơ thực hiện

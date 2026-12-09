@@ -20,6 +20,7 @@
 Hoàn tất phần demo còn mở từ tuần 22: DoD 3 của [task-03 tuần 22](../week-22_2026-12-27_to_2027-01-02/task-03_prepare-demo-script.md) (tập có bấm giờ) và video dự phòng (Bách dời sang tuần 23 ngày 08/12/2026).
 
 - **Chuẩn bị (agent):**
+  - chạy trên clone sạch ngoài repo tại `main` mới nhất (hoặc dùng lại `~/DATN/runbook-clean-20261208` nếu Bách chọn giữ, overview mục Quyết định cần chốt); dòng runner ghi thêm vào `ledger.jsonl` nằm trong clone, không commit;
   - chạy trọn quy trình hai run của [kịch bản demo](../../../guides/demo-script-v1.md) mục 3.2 (C2 rồi C6, giữ stack cho Grafana), lần đầu thử trọn quy trình này;
   - thử phương án dự phòng khi mất mạng ở kịch bản mục 5 (`demo_analyze.sh` gọi `uv run` không có `--offline`): ghi kết quả, và nếu cần thì ghi lệnh thay thế trong kịch bản, không sửa script;
   - ghi thời gian thực của từng bước vào nhật ký của kịch bản (mục 7).
@@ -27,7 +28,7 @@ Hoàn tất phần demo còn mở từ tuần 22: DoD 3 của [task-03 tuần 22
   - tập trọn phần trình bày theo kịch bản mục 4 với lời nói và thao tác Grafana, bấm giờ từng bước; tổng thời lượng trong khoảng mục tiêu (10–15 phút);
   - xem Grafana bằng mắt (tuần 22 mới kiểm bằng API); panel thiếu hay khó đọc thì dùng Explore, không thêm dashboard;
   - sửa kịch bản theo buổi tập.
-- **Video dự phòng (Bách quay):** quay màn hình theo kịch bản trên run C6 vừa chạy. Lưu ngoài Git; card ghi nơi lưu, thời lượng, sha256.
+- **Video dự phòng (Bách quay):** quay màn hình theo kịch bản trên run C6 vừa chạy, trong 24 giờ sau run (Prometheus, Loki, Tempo chỉ giữ dữ liệu 24 giờ, kịch bản mục 1). Lưu ngoài Git; card này ghi nơi lưu, thời lượng, sha256; kịch bản mục 6 (đang ghi nơi lưu ở card task-03 tuần 22) sửa để trỏ về card này.
 - **Clone thử tuần 22** (`~/DATN/runbook-clean-20261208`): xử lý theo quyết định của Bách (overview, Quyết định cần chốt).
 
 ### Không thực hiện
