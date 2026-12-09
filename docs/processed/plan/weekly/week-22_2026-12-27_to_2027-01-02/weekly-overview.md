@@ -7,7 +7,7 @@
 | Tuần | `week-22_2026-12-27_to_2027-01-02` |
 | Nguồn plan canonical | [Plan v0.4 — Tuần 22](../../plan-v0.4-24-weeks.md#tuần-22--freeze-hệ-thống-và-hợp-nhất-báo-cáo) |
 | Mục tiêu tuần | Chốt mốc phát hành của hệ thống (code, config, image, công cụ, file ngoài Git) và cách kiểm nó; viết runbook tái lập và kịch bản demo, thử trên clone sạch; hợp nhất tài liệu hệ thống thành nguồn cho chương thiết kế; chuẩn bị báo cáo đồ án LaTeX (đề cương toàn bộ, danh mục bảng và hình trỏ về gói `final-results-v1`, danh mục trích dẫn, công cụ sinh và kiểm số liệu) để viết các chương khi Bách đưa mẫu |
-| Trạng thái tuần | Đang thực hiện — bảng task lập ngày 08/12/2026 (PR #159), sau khi tuần 21 đóng (PR #158); task-01 hoàn thành (PR #160, `e723fe3`), task-02 hoàn thành (PR #161, `ab70fca`), task-03 hoàn thành (PR #162, `1f158d4`; tập dượt có bấm giờ và video chuyển tuần 23), task-04 hoàn thành (PR #163, `8989c81`), task-05 hoàn thành (PR #164, `dd388e8`), task-06 hoàn thành (PR #165, `05de2ea`) |
+| Trạng thái tuần | Hoàn thành phần task (09/12/2026) — bảng task lập ngày 08/12/2026 (PR #159), sau khi tuần 21 đóng (PR #158); task-01 hoàn thành (PR #160, `e723fe3`), task-02 hoàn thành (PR #161, `ab70fca`), task-03 hoàn thành (PR #162, `1f158d4`; tập dượt có bấm giờ và video chuyển tuần 23), task-04 hoàn thành (PR #163, `8989c81`), task-05 hoàn thành (PR #164, `dd388e8`), task-06 hoàn thành (PR #165, `05de2ea`); tập dượt có bấm giờ và video demo chuyển tuần 23; Gate R điều kiện 5 vẫn mở |
 
 > Tuần canonical là 27/12/2026–02/01/2027. Bảng được lập ngày 08/12/2026; task có thể bắt đầu sớm vì mọi đầu vào đã có trên `main`. Hạn task là mốc dự kiến. Theo quyết định của Bách (19/11/2026), phạm vi MVP làm đầy đủ, Target chọn lọc, không áp dụng phương án nén lịch của plan v0.4 mục 9 chỉ vì trễ lịch.
 
@@ -92,10 +92,63 @@
 
 ## Tiêu chí kết thúc tuần
 
-- [ ] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
-- [ ] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD.
-- [ ] Mốc phát hành có tài liệu và lệnh kiểm; lệnh kiểm đạt trên `main` sau mọi PR của tuần.
-- [ ] Runbook mức 1 và 2 đã chạy được trên clone sạch theo đúng các bước viết, hoặc ghi rõ lỗi chặn và quyết định của Bách.
+Kiểm trên `main` tại `05de2ea` (merge PR #165) ngày 09/12/2026.
+
+- [x] Các task ưu tiên cao có trạng thái và bằng chứng được cập nhật.
+- [x] Các task hoàn thành đã liên kết đến PR và bằng chứng DoD (6/6 card `Hoàn thành`, PR #160–#165). Card task-03 còn DoD 3 chưa tick (tập có bấm giờ), ghi rõ trong card và ở tiêu chí demo bên dưới.
+- [x] Mốc phát hành có tài liệu và lệnh kiểm; lệnh kiểm đạt trên `main` sau mọi PR của tuần. Tài liệu: [system-release-baseline-v1](../../../architecture/system-release-baseline-v1.md). Kết quả các lệnh ở mục 8 của tài liệu, chạy trên `05de2ea`:
+  - lệnh 1: `errors: []`, `test_runs: 23`; có hai cảnh báo được phép, cộng 7 cảnh báo vắng file ngoài Git của checkout;
+  - lệnh 2, với `--require-external` trỏ vào thư mục load và models của checkout freeze: `errors: []`, chỉ còn hai cảnh báo được phép;
+  - lệnh 3 không in gì;
+  - lệnh 4: `errors: []`, 1.321 file;
+  - lệnh 5: `OK` hai lần;
+  - lệnh 6: 16 image `aiops-lms-*` và 7 image có tag trùng mục 3.1;
+  - lệnh 8: 7 dòng, mỗi image 23 lần, `golang` 36 lần.
+  
+  Lệnh 7 (digest qua mạng hoặc image đã kéo), lệnh 9 (chỉ ghi nhận) và lệnh 10 (tải lại log Moodle) không chạy lại; kết quả ngày 08/12 ở task-01.
+- [x] Runbook mức 1 và 2 đã chạy được trên clone sạch theo đúng các bước viết (task-02, clone tại `e723fe3`).
+  - Mức 2: run `pilot-c2-normal-mixed-s41-20261208t045200z` tới RCA, engine hạng 1 đúng ground truth.
+  - Phần lấy `run_id` và guard của `run.sh` được sửa sau review. Bản đã sửa chạy trọn lần đầu ở task-03 (run `pilot-c6-normal-mixed-s41-20261208t071948z`).
+  - Không có lỗi chặn; không sửa code hay Compose.
 - [ ] Kịch bản demo đã chạy thử trọn vẹn; video dự phòng đã quay hoặc ghi rõ dời sang tuần 23.
-- [ ] `freeze_results.py check --hashes-only` không lỗi trên `main` sau mọi PR của tuần (gói `final-results-v1` không đổi). `freeze.mjs check --allow-test-runs` cũng không lỗi, hoặc dùng cách kiểm thay thế ở mục rủi ro nếu Bách đã duyệt sửa code.
-- [ ] Tồn đọng và việc chuyển sang tuần 23 (viết các chương khi có mẫu LaTeX, slide, tập dượt, Gate M6, tag phát hành) đã được ghi rõ.
+  - Đạt một phần: mọi lệnh của kịch bản đã chạy trọn trên clone sạch (run C6, pipeline 65 s, evidence, đối chiếu ground truth), kể cả phương án dự phòng `AID`.
+  - Chưa làm: buổi tập có bấm giờ với lời nói và thao tác Grafana (DoD 3 của task-03). Quy trình hai run của kịch bản mục 3.2 chưa thử trọn.
+  - Video dời sang tuần 23 theo quyết định của Bách ngày 08/12/2026, quay cùng buổi tập.
+- [x] `freeze_results.py check --hashes-only` không lỗi trên `main` sau mọi PR của tuần: `errors: []`, 1.321 file (gói `final-results-v1` không đổi). `freeze.mjs check --allow-test-runs` cũng không lỗi (lệnh 1 ở trên). Không có thay đổi code nào cần cách kiểm thay thế.
+- [x] Tồn đọng và việc chuyển sang tuần 23 đã được ghi rõ.
+  - **Báo cáo đồ án:**
+    - Viết các chương bằng LaTeX khi Bách đưa mẫu của trường. Nguồn của từng mục ở [đề cương](../../thesis-outline-v1.md); số liệu chỉ qua macro của [`numbers.tex`](../../../../thesis/generated/numbers.tex).
+    - Mỗi lần sửa `.tex` chạy `python3 -I docs/thesis/tools/thesis_sources.py check` (lệnh và luật ở [README](../../../../thesis/README.md)).
+    - Bách quyết cách biên dịch (cài bộ TeX lên máy, việc này cần Bách đồng ý; hoặc dùng Overleaf).
+    - Khi có mẫu thì làm thêm: trường `note` của 6 mục BibTeX `chưa kiểm` (style in trường này ra danh mục), viết hoa trong tiêu đề, ký tự `ı`, chuyển bảng Markdown của gói sang LaTeX (đề cương mục 4.2), 7 mục còn thiếu trong danh mục bảng và hình.
+    - Sau khi viết: review chéo toàn bộ báo cáo (plan v0.4 tuần 23).
+  - **Demo:** buổi tập có bấm giờ (DoD 3 task-03) và quay video dự phòng trên run C6 chạy lại trước khi quay (khoảng 80 phút, việc nặng, chạy riêng); thử quy trình hai run ở mục 3.2 của kịch bản.
+  - **Slide, tập dượt và Q&A** (plan v0.4 tuần 23). Nguồn: [18](../../../explanations-v2/18-progress-summary-to-week-19.md) (dàn ý slide, câu dễ bị hỏi), [22](../../../explanations-v2/22-week-22-release-and-thesis-preparation.md).
+  - **Gate M6:** dựng mới và demo theo tài liệu (runbook mức 2, kịch bản demo), kiểm claim, số liệu và khả năng tái lập.
+    - Plan v0.4 cần một người dựng và một người đóng vai hội đồng. Trong giai đoạn tự bắt kịp, Bách quyết ai đóng vai hội đồng.
+    - *Gợi ý của agent (chưa phải quyết định):* làm cùng Gate R điều kiện 5 và buổi tập.
+  - **Chờ Bách đồng ý rõ:**
+    - tag phát hành `v1.0` (plan v0.4 tuần 23);
+    - tag `final-results-v1`;
+    - cài bộ TeX.
+  - **Chờ Bách làm:** Gate R điều kiện 5, khi hoàn thiện đồ án.
+  - **Giới hạn mới của tuần, ghi vào báo cáo:**
+    - 26/51 script phân tích thêm sau freeze không được băm, nhưng output của chúng đã băm (task-01);
+    - không có bản ghi phiên bản Docker, Compose và Node của máy lúc campaign;
+    - tag image không phải digest;
+    - lần thử runbook và demo của agent cùng máy với campaign, không tính là bằng chứng Gate R hay Gate M6.
+  - **Lệch tài liệu và code không sửa được sau freeze** (ghi ở [system-overview-v1](../../../architecture/system-overview-v1.md) mục 9 và card):
+    - `docker-compose/README.md` ghi Tempo 512 MiB, compose là 1536 MiB;
+    - `scripts/demo_analyze.sh --export` đọc sai đường dẫn `k6-summary.json`, kịch bản không dùng cờ này.
+  - **Công cụ số liệu:**
+    - CI không chạy test trong `docs/thesis/` (`.github/` không sửa sau freeze); chạy tay theo README;
+    - bộ quét số gõ tay còn lọt số kèm đơn vị độ dài (`16mm`) trong văn xuôi;
+    - macro không tách nghìn.
+  - **Sơ đồ Mermaid** của tài liệu hệ thống chưa xem bằng renderer cục bộ.
+  - **Mang tiếp từ tuần 15–21:**
+    - cơ chế Tempo nhận lát cuối với `start` = `end`;
+    - campaign sau chạy kèm `sample-docker-stats.mjs`;
+    - export chờ tới `time_end` + 10 s;
+    - bộ ngưỡng tĩnh `loose` biên hẹp ở C2/C4;
+    - chạy thử trên Windows.
+  - **Lịch:** tuần canonical 23 là 03/01–09/01/2027; công việc đang đi trước lịch khoảng 3 tuần. Phần viết báo cáo phụ thuộc thời điểm có mẫu (mục rủi ro). Tuần 24 là buffer, không dùng để tăng scope.
