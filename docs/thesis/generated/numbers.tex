@@ -1,0 +1,151 @@
+% Sinh tự động bởi docs/thesis/tools/thesis_sources.py build. Không sửa tay: sửa đề cương mục 5 rồi build lại.
+% Gói: final-results-v1, manifest aiops-platform/training/evaluations/final-test-v1/results-freeze/final-results-v1.json (sha256 abbb284fb5bcd4347a8f217744333716c913d5db5811cf1a1d12a0cce2d84658).
+% File nguồn tính từ aiops-platform/training/evaluations/final-test-v1/. Định dạng: aiops-platform/training/evaluations/final-test-v1/report/ftreport/fmt.py (dấu phẩy thập phân, dấu trừ U+2212).
+% Mỗi macro: comment `file : trường : công thức (giá trị gốc)` rồi \newcommand.
+
+% e1/fused.json : summary.detection_delay.count : — (16)
+\newcommand{\EOneDetected}{16}
+% e1/fused.json : summary.detection_delay.fn : — (0)
+\newcommand{\EOneMissed}{0}
+% e1/fused.json : summary.detection_delay.median_seconds : làm tròn 1 chữ số (81.8125)
+\newcommand{\EOneDelayMedian}{81,8}
+% e1/fused.json : summary.detection_delay.by_case.C6.values_seconds : min, làm tròn 1 chữ số (62.412)
+\newcommand{\EOneDelayCSixMin}{62,4}
+% e1/fused.json : summary.detection_delay.by_case.C6.values_seconds : max, làm tròn 1 chữ số (67.546)
+\newcommand{\EOneDelayCSixMax}{67,5}
+% e1/fused.json : summary.detection_delay.by_case.C3.values_seconds : min, làm tròn 1 chữ số (149.061)
+\newcommand{\EOneDelayCThreeMin}{149,1}
+% e1/fused.json : summary.detection_delay.by_case.C3.values_seconds : max, làm tròn 1 chữ số (454.463)
+\newcommand{\EOneDelayCThreeMax}{454,5}
+% e1/fused.json : summary.healthy.n_runs : — (6)
+\newcommand{\EOneHealthyRuns}{6}
+% e1/fused.json : summary.healthy.hours : làm tròn 2 chữ số (4.2894463889)
+\newcommand{\EOneHealthyHours}{4,29}
+% e1/fused.json : summary.healthy.fp_incidents : — (0)
+\newcommand{\EOneHealthyFp}{0}
+% rca/rq4-full/rca-engine.json : summary.end_to_end.top1_hits : — (16)
+\newcommand{\ETwoEngineTopOneHits}{16}
+% rca/rq4-full/base-manual-auto.json : summary.end_to_end.top1_hits : — (16)
+\newcommand{\ETwoManualTopOneHits}{16}
+% rca/rq4-full/static-threshold.json : summary.end_to_end.top1_hits : — (12)
+\newcommand{\ETwoStaticTopOneHits}{12}
+% rca/rq4-full/max-anomaly.json : summary.end_to_end.top1_hits : — (12)
+\newcommand{\ETwoMaxTopOneHits}{12}
+% rca/rq4-full/simplerca.json : summary.end_to_end.top1_hits : — (7)
+\newcommand{\ETwoSimpleTopOneHits}{7}
+% rca/rq4-full/baro.json : summary.end_to_end.top1_hits : — (7)
+\newcommand{\ETwoBaroTopOneHits}{7}
+% rca/rq4-full/rca-engine.json : summary.end_to_end.n : — (16)
+\newcommand{\ETwoFaultRuns}{16}
+% rca/rq4-full/static-threshold.json : summary.per_case.C3.end_to_end.top1_hits : — (0)
+\newcommand{\ETwoStaticCThreeHits}{0}
+% compare/e2-main.json : comparisons.rq4-full-simplerca.primary_only_top1 : — (9)
+\newcommand{\ETwoSimpleB}{9}
+% compare/e2-main.json : comparisons.rq4-full-simplerca.other_only_top1 : — (0)
+\newcommand{\ETwoSimpleC}{0}
+% compare/e2-main.json : comparisons.rq4-full-simplerca.mcnemar_p_holm : p (0.015625)
+\newcommand{\ETwoSimplePHolm}{0,0156}
+% compare/e2-main.json : comparisons.rq4-full-baro.primary_only_top1 : — (9)
+\newcommand{\ETwoBaroB}{9}
+% compare/e2-main.json : comparisons.rq4-full-baro.mcnemar_p_holm : p (0.015625)
+\newcommand{\ETwoBaroPHolm}{0,0156}
+% compare/e2-main.json : comparisons.rq4-full-static-threshold.primary_only_top1 : — (4)
+\newcommand{\ETwoStaticB}{4}
+% compare/e2-main.json : comparisons.rq4-full-static-threshold.mcnemar_p_holm : p (0.25)
+\newcommand{\ETwoStaticPHolm}{0,2500}
+% compare/e2-main.json : comparisons.rq4-full-max-anomaly.primary_only_top1 : — (4)
+\newcommand{\ETwoMaxB}{4}
+% compare/e2-main.json : comparisons.rq4-full-max-anomaly.mcnemar_p_holm : p (0.25)
+\newcommand{\ETwoMaxPHolm}{0,2500}
+% compare/e2-main.json : comparisons.rq4-full-simplerca.mrr_difference.point : làm tròn 3 chữ số, có dấu (0.4418650794)
+\newcommand{\ETwoSimpleMrrDiff}{+0,442}
+% compare/e3-family.json : hypotheses.e3-trace-keep10.primary_only_top1 : — (1)
+\newcommand{\EThreeKeepTenB}{1}
+% compare/e3-family.json : hypotheses.e3-trace-keep10.other_only_top1 : — (0)
+\newcommand{\EThreeKeepTenC}{0}
+% compare/e3-family.json : hypotheses.e3-trace-keep10.mcnemar_p_holm : p (1.0)
+\newcommand{\EThreeKeepTenPHolm}{1,0000}
+% compare/e3-family.json : hypotheses.e3-drop-t.primary_only_top1 : — (1)
+\newcommand{\EThreeDropTB}{1}
+% compare/e3-family.json : hypotheses.e3-drop-t.mcnemar_p_holm : p (1.0)
+\newcommand{\EThreeDropTPHolm}{1,0000}
+% compare/e5.json : conditions.e5-no-graph.reference_only_top1 : — (4)
+\newcommand{\EFiveNoGraphB}{4}
+% compare/e5.json : conditions.e5-no-graph.mcnemar_p_holm : p (0.625)
+\newcommand{\EFiveNoGraphPHolm}{0,6250}
+% compare/e5.json : conditions.e5-evidence-m.reference_only_top1 : — (4)
+\newcommand{\EFiveEvidenceMB}{4}
+% compare/e5.json : conditions.e5-no-temporal.reference_only_top1 : — (0)
+\newcommand{\EFiveNoTemporalB}{0}
+% compare/e2-main.json : comparisons.rq4-full-static-threshold.other_only_top1 : — (0)
+\newcommand{\ETwoStaticC}{0}
+% compare/e2-main.json : comparisons.rq4-full-max-anomaly.other_only_top1 : — (0)
+\newcommand{\ETwoMaxC}{0}
+% compare/e2-main.json : comparisons.rq4-full-baro.other_only_top1 : — (0)
+\newcommand{\ETwoBaroC}{0}
+% compare/e2-main.json : comparisons.rq4-full-simplerca.mcnemar_p : p (0.00390625)
+\newcommand{\ETwoSimplePRaw}{0,0039}
+% compare/e2-main.json : comparisons.rq4-full-static-threshold.mcnemar_p : p (0.125)
+\newcommand{\ETwoStaticPRaw}{0,1250}
+% compare/e2-main.json : comparisons.rq4-full-simplerca.mrr_difference.ci_low : làm tròn 3 chữ số, có dấu (0.2881944444)
+\newcommand{\ETwoSimpleMrrDiffLow}{+0,288}
+% compare/e2-main.json : comparisons.rq4-full-simplerca.mrr_difference.ci_high : làm tròn 3 chữ số, có dấu (0.5631969246)
+\newcommand{\ETwoSimpleMrrDiffHigh}{+0,563}
+% compare/e3-family.json : hypotheses.e3-drop-t.other_only_top1 : — (0)
+\newcommand{\EThreeDropTC}{0}
+% compare/e3-family.json : hypotheses.e3-trace-keep10.mrr_difference.point : làm tròn 3 chữ số, có dấu (0.09375)
+\newcommand{\EThreeKeepTenMrrDiff}{+0,094}
+% compare/e3-family.json : hypotheses.e3-trace-keep10.mrr_difference.ci_low : làm tròn 3 chữ số, có dấu (0.0625)
+\newcommand{\EThreeKeepTenMrrDiffLow}{+0,062}
+% compare/e3-family.json : hypotheses.e3-trace-keep10.mrr_difference.ci_high : làm tròn 3 chữ số, có dấu (0.15625)
+\newcommand{\EThreeKeepTenMrrDiffHigh}{+0,156}
+% compare/e3-family.json : hypotheses.e3-drop-t.mrr_difference.point : làm tròn 3 chữ số, có dấu (0.09375)
+\newcommand{\EThreeDropTMrrDiff}{+0,094}
+% compare/e3-family.json : hypotheses.e3-drop-t.mrr_difference.ci_low : làm tròn 3 chữ số, có dấu (0.0625)
+\newcommand{\EThreeDropTMrrDiffLow}{+0,062}
+% compare/e3-family.json : hypotheses.e3-drop-t.mrr_difference.ci_high : làm tròn 3 chữ số, có dấu (0.15625)
+\newcommand{\EThreeDropTMrrDiffHigh}{+0,156}
+% compare/e5.json : conditions.e5-no-graph.variant_only_top1 : — (0)
+\newcommand{\EFiveNoGraphC}{0}
+% compare/e5.json : conditions.e5-no-graph.mcnemar_p : p (0.125)
+\newcommand{\EFiveNoGraphPRaw}{0,1250}
+% compare/e4-engine.json : runs[*].evidence_top1 : min (2)
+\newcommand{\EFourEngineEvidenceMin}{2}
+% compare/e4-engine.json : runs[*].evidence_top1 : max (5)
+\newcommand{\EFourEngineEvidenceMax}{5}
+% e1/iforest.json : summary.false_alarm_rate.per_hour : làm tròn 3 chữ số (0.1572809892)
+\newcommand{\EOneIforestFpPerHour}{0,157}
+% số suy ra : \ETwoFaultRuns − \ETwoSimpleTopOneHits : — (16 − 7 = 9)
+\newcommand{\ETwoSimpleTopOneMisses}{9}
+% rca/rq4-full/base-manual-auto.json : summary.diagnosis_cost.*.artifacts_to_conclusion_correct.min : min (3)
+\newcommand{\EFourManualArtifactsMin}{3}
+% rca/rq4-full/base-manual-auto.json : summary.diagnosis_cost.*.artifacts_to_conclusion_correct.max : max (5)
+\newcommand{\EFourManualArtifactsMax}{5}
+% rca/rq4-full/base-manual-auto.json : summary.diagnosis_cost.*.correct_at_artifact.min : min (3)
+\newcommand{\EFourManualCorrectAtMin}{3}
+% rca/rq4-full/base-manual-auto.json : summary.diagnosis_cost.*.correct_at_artifact.max : max (3)
+\newcommand{\EFourManualCorrectAtMax}{3}
+% runtime/summary/summary.json : e4.rca-engine.median_of_repeats.all.median : làm tròn 2 chữ số (1.19685)
+\newcommand{\EFourTEngineMedian}{1,20}
+% runtime/summary/summary.json : e4.rca-engine.median_of_repeats.all.min : làm tròn 2 chữ số (1.0416)
+\newcommand{\EFourTEngineMin}{1,04}
+% runtime/summary/summary.json : e4.rca-engine.median_of_repeats.all.max : làm tròn 2 chữ số (2.4624)
+\newcommand{\EFourTEngineMax}{2,46}
+% runtime/summary/summary.json : e4.base-manual-auto.median_of_repeats.all.median : làm tròn 2 chữ số (0.3416)
+\newcommand{\EFourTBaseMedian}{0,34}
+% runtime/summary/summary.json : e4.base-manual-auto.median_of_repeats.all.min : làm tròn 2 chữ số (0.2681)
+\newcommand{\EFourTBaseMin}{0,27}
+% runtime/summary/summary.json : e4.base-manual-auto.median_of_repeats.all.max : làm tròn 2 chữ số (0.4861)
+\newcommand{\EFourTBaseMax}{0,49}
+% runtime/summary/summary.json : metrics.rca_step:rca-engine.median : làm tròn 2 chữ số (1.286)
+\newcommand{\RFiveEngineStepMedian}{1,29}
+% runtime/summary/summary.json : metrics.rca_step:base-manual-auto.median : làm tròn 2 chữ số (0.352)
+\newcommand{\RFiveBaseStepMedian}{0,35}
+% runtime/summary/summary.json : metrics.rca_step:baro.median : làm tròn 1 chữ số (14.7695)
+\newcommand{\RFiveBaroStepMedian}{14,8}
+% sanity/realism/*.json : sources.*.passed : số phần tử (22)
+\newcommand{\RealismRuns}{22}
+% sanity/realism/*.json : sources.*.passed : đếm true (0)
+\newcommand{\RealismVOnePassed}{0}
+% sanity/realism/*.json : sources.*.v2.passed : đếm true (21)
+\newcommand{\RealismVTwoPassed}{21}

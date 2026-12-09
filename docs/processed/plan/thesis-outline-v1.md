@@ -9,7 +9,7 @@
 ## 1. Cách dùng
 
 - Mỗi mục ghi: nội dung chính, tài liệu nguồn trong repo, bảng và hình dùng, giới hạn và sai lệch phải nêu. Khi viết, mở nguồn, viết lại cho người đọc báo cáo; không chép nguyên tài liệu kỹ thuật.
-- **Số liệu:** chỉ từ gói `final-results-v1`, qua macro (mục 5; công cụ là task-06). Không tính số mới.
+- **Số liệu:** chỉ từ gói `final-results-v1`, qua macro (mục 5; công cụ `docs/thesis/tools/thesis_sources.py` của task-06). Không tính số mới.
 - **Câu chữ:**
   - kết quả đăng ký, mô tả và khám phá viết tách nhau, theo [findings](../architecture/final-test-findings-v1.md) mục 1.1;
   - phép kiểm không đạt viết "không đủ bằng chứng để kết luận khác biệt"; không viết "tốt hơn", "ngang", "tương đương";
@@ -182,7 +182,7 @@ Mỗi RQ ba tầng như overview tuần 22 (tầng cơ chế đọc kèm L29: m�
 ### 4.2. Cách đưa vào LaTeX
 
 - **Hình SVG:** đổi sang PDF (ví dụ `rsvg-convert -f pdf` hoặc Inkscape). Máy chưa có công cụ này (overview tuần 22, mục rủi ro); chọn công cụ khi có mẫu. Đổi định dạng không vẽ lại, không đổi số. Ghi sha256 của SVG nguồn bên cạnh file PDF để kiểm.
-- **Bảng Markdown:** chuyển sang LaTeX bằng script (task-06 hoặc khi viết), đọc file trong gói, không gõ tay. Bảng có chú thích "Nguồn: …" giữ chú thích thành caption hoặc ghi chú bảng. Bảng rộng (ví dụ `e2-methods` 11 cột) cần xoay trang hoặc tách cột; quyết khi có mẫu.
+- **Bảng Markdown:** chuyển sang LaTeX bằng script viết khi có mẫu (task-06 không làm phần này), đọc file trong gói, không gõ tay. Bảng có chú thích "Nguồn: …" giữ chú thích thành caption hoặc ghi chú bảng. Bảng rộng (ví dụ `e2-methods` 11 cột) cần xoay trang hoặc tách cột; quyết khi có mẫu.
 
 ### 4.3. Thiếu trong gói
 
@@ -198,11 +198,22 @@ Báo cáo cần nhưng gói chưa có. Không cái nào cần tính số mới.
 | T-params | Tham số detector, incident, engine | Chép từ config đã freeze (`detector-e1-v1.json`, `incident-e1-v1.json`, `rca-engine-v1.json`) |
 | T-cases | Bốn case và cơ chế lỗi | Chép từ system-overview mục 5.1 |
 
-## 5. Số liệu dùng trong văn bản (đầu vào macro của task-06)
+## 5. Số liệu dùng trong văn bản (nguồn của macro)
 
-Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tính từ `aiops-platform/training/evaluations/final-test-v1/`; đường dẫn JSON viết bằng dấu chấm, `[*]` là mọi phần tử của danh sách. Tên macro LaTeX chỉ gồm chữ cái. Số in theo cách viết của findings: dấu phẩy thập phân (0,0156), số chữ số thập phân ghi ở cột công thức, làm tròn và định dạng như renderer của gói (`report/ftreport/fmt.py`: f-string Python, nên giá trị nằm đúng giữa làm tròn về số chẵn, ví dụ 0,0625 in 0,062; số âm dùng dấu U+2212). "Có dấu" là in cả dấu `+` cho số dương như findings (+0,442).
+Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`, do `docs/thesis/tools/thesis_sources.py build` sinh từ bảng này (cách dùng ở [README của `docs/thesis/`](../../thesis/README.md)). Bảng này là danh sách canonical: thêm macro thì thêm dòng ở đây rồi chạy `build`.
 
-Đây là danh sách tối thiểu cho các số chắc chắn xuất hiện trong chương kết quả; task-06 thêm macro khi cần, theo cùng luật (mỗi macro một trường JSON của gói).
+- **Tên macro:** chỉ gồm chữ cái.
+- **File:** tính từ `aiops-platform/training/evaluations/final-test-v1/` và phải có trong manifest của gói. File có `*` (ví dụ `sanity/realism/*.json`) là mọi file khớp, gộp giá trị của mọi file. `—` là số suy ra từ macro khác.
+- **Trường JSON:** đường dẫn viết bằng dấu chấm. `*` là mọi giá trị của dict hoặc mọi phần tử của danh sách; `tên[*]` là mọi phần tử của danh sách `tên`. Với số suy ra, cột này ghi công thức `\A − \B` hoặc `\A + \B` theo hai macro ở dòng trước, dùng giá trị gốc chưa làm tròn.
+- **Công thức** (các phần cách nhau bởi dấu phẩy; phần lạ thì công cụ báo lỗi):
+  - `—`: số nguyên in nguyên;
+  - phép gộp, bắt buộc khi trường hay file có `*`: `min`, `max`, `đếm true`, `số phần tử`;
+  - `làm tròn N chữ số`; `có dấu` là in cả `+` cho số dương như findings (+0,442);
+  - `p`: định dạng p của bảng trong gói (4 chữ số; dưới 0,0001 in `<0,0001`; làm tròn ra đúng 0,0500 thì in 6 chữ số).
+
+Định dạng dùng chính `report/ftreport/fmt.py` của gói (hàm sinh bảng), nên số trong văn bản in giống số trong bảng: dấu phẩy thập phân (0,0156), f-string Python (giá trị nằm đúng giữa làm tròn về số chẵn, ví dụ 0,0625 in 0,062), số âm dùng dấu U+2212.
+
+Đây là danh sách cho các số chắc chắn xuất hiện trong chương kết quả; thêm macro khi viết, theo cùng luật.
 
 | Macro | File trong gói | Trường JSON | Công thức |
 | --- | --- | --- | --- |
@@ -226,28 +237,28 @@ Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tín
 | `\ETwoStaticCThreeHits` | `rca/rq4-full/static-threshold.json` | `summary.per_case.C3.end_to_end.top1_hits` | — |
 | `\ETwoSimpleB` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.primary_only_top1` | — |
 | `\ETwoSimpleC` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.other_only_top1` | — |
-| `\ETwoSimplePHolm` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mcnemar_p_holm` | làm tròn 4 chữ số |
+| `\ETwoSimplePHolm` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mcnemar_p_holm` | p |
 | `\ETwoBaroB` | `compare/e2-main.json` | `comparisons.rq4-full-baro.primary_only_top1` | — |
-| `\ETwoBaroPHolm` | `compare/e2-main.json` | `comparisons.rq4-full-baro.mcnemar_p_holm` | làm tròn 4 chữ số |
+| `\ETwoBaroPHolm` | `compare/e2-main.json` | `comparisons.rq4-full-baro.mcnemar_p_holm` | p |
 | `\ETwoStaticB` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.primary_only_top1` | — |
-| `\ETwoStaticPHolm` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.mcnemar_p_holm` | làm tròn 4 chữ số |
+| `\ETwoStaticPHolm` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.mcnemar_p_holm` | p |
 | `\ETwoMaxB` | `compare/e2-main.json` | `comparisons.rq4-full-max-anomaly.primary_only_top1` | — |
-| `\ETwoMaxPHolm` | `compare/e2-main.json` | `comparisons.rq4-full-max-anomaly.mcnemar_p_holm` | làm tròn 4 chữ số |
+| `\ETwoMaxPHolm` | `compare/e2-main.json` | `comparisons.rq4-full-max-anomaly.mcnemar_p_holm` | p |
 | `\ETwoSimpleMrrDiff` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.point` | làm tròn 3 chữ số, có dấu |
 | `\EThreeKeepTenB` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.primary_only_top1` | — |
 | `\EThreeKeepTenC` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.other_only_top1` | — |
-| `\EThreeKeepTenPHolm` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mcnemar_p_holm` | làm tròn 4 chữ số |
+| `\EThreeKeepTenPHolm` | `compare/e3-family.json` | `hypotheses.e3-trace-keep10.mcnemar_p_holm` | p |
 | `\EThreeDropTB` | `compare/e3-family.json` | `hypotheses.e3-drop-t.primary_only_top1` | — |
-| `\EThreeDropTPHolm` | `compare/e3-family.json` | `hypotheses.e3-drop-t.mcnemar_p_holm` | làm tròn 4 chữ số |
+| `\EThreeDropTPHolm` | `compare/e3-family.json` | `hypotheses.e3-drop-t.mcnemar_p_holm` | p |
 | `\EFiveNoGraphB` | `compare/e5.json` | `conditions.e5-no-graph.reference_only_top1` | — |
-| `\EFiveNoGraphPHolm` | `compare/e5.json` | `conditions.e5-no-graph.mcnemar_p_holm` | làm tròn 4 chữ số |
+| `\EFiveNoGraphPHolm` | `compare/e5.json` | `conditions.e5-no-graph.mcnemar_p_holm` | p |
 | `\EFiveEvidenceMB` | `compare/e5.json` | `conditions.e5-evidence-m.reference_only_top1` | — |
 | `\EFiveNoTemporalB` | `compare/e5.json` | `conditions.e5-no-temporal.reference_only_top1` | — |
 | `\ETwoStaticC` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.other_only_top1` | — |
 | `\ETwoMaxC` | `compare/e2-main.json` | `comparisons.rq4-full-max-anomaly.other_only_top1` | — |
 | `\ETwoBaroC` | `compare/e2-main.json` | `comparisons.rq4-full-baro.other_only_top1` | — |
-| `\ETwoSimplePRaw` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mcnemar_p` | làm tròn 4 chữ số |
-| `\ETwoStaticPRaw` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.mcnemar_p` | làm tròn 4 chữ số |
+| `\ETwoSimplePRaw` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mcnemar_p` | p |
+| `\ETwoStaticPRaw` | `compare/e2-main.json` | `comparisons.rq4-full-static-threshold.mcnemar_p` | p |
 | `\ETwoSimpleMrrDiffLow` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.ci_low` | làm tròn 3 chữ số, có dấu |
 | `\ETwoSimpleMrrDiffHigh` | `compare/e2-main.json` | `comparisons.rq4-full-simplerca.mrr_difference.ci_high` | làm tròn 3 chữ số, có dấu |
 | `\EThreeDropTC` | `compare/e3-family.json` | `hypotheses.e3-drop-t.other_only_top1` | — |
@@ -258,15 +269,32 @@ Mỗi dòng là một macro của `docs/thesis/generated/numbers.tex`. File tín
 | `\EThreeDropTMrrDiffLow` | `compare/e3-family.json` | `hypotheses.e3-drop-t.mrr_difference.ci_low` | làm tròn 3 chữ số, có dấu |
 | `\EThreeDropTMrrDiffHigh` | `compare/e3-family.json` | `hypotheses.e3-drop-t.mrr_difference.ci_high` | làm tròn 3 chữ số, có dấu |
 | `\EFiveNoGraphC` | `compare/e5.json` | `conditions.e5-no-graph.variant_only_top1` | — |
-| `\EFiveNoGraphPRaw` | `compare/e5.json` | `conditions.e5-no-graph.mcnemar_p` | làm tròn 4 chữ số |
+| `\EFiveNoGraphPRaw` | `compare/e5.json` | `conditions.e5-no-graph.mcnemar_p` | p |
 | `\EFourEngineEvidenceMin` | `compare/e4-engine.json` | `runs[*].evidence_top1` | min |
 | `\EFourEngineEvidenceMax` | `compare/e4-engine.json` | `runs[*].evidence_top1` | max |
 | `\EOneIforestFpPerHour` | `e1/iforest.json` | `summary.false_alarm_rate.per_hour` | làm tròn 3 chữ số |
+| `\ETwoSimpleTopOneMisses` | — | `\ETwoFaultRuns − \ETwoSimpleTopOneHits` | — |
+| `\EFourManualArtifactsMin` | `rca/rq4-full/base-manual-auto.json` | `summary.diagnosis_cost.*.artifacts_to_conclusion_correct.min` | min |
+| `\EFourManualArtifactsMax` | `rca/rq4-full/base-manual-auto.json` | `summary.diagnosis_cost.*.artifacts_to_conclusion_correct.max` | max |
+| `\EFourManualCorrectAtMin` | `rca/rq4-full/base-manual-auto.json` | `summary.diagnosis_cost.*.correct_at_artifact.min` | min |
+| `\EFourManualCorrectAtMax` | `rca/rq4-full/base-manual-auto.json` | `summary.diagnosis_cost.*.correct_at_artifact.max` | max |
+| `\EFourTEngineMedian` | `runtime/summary/summary.json` | `e4.rca-engine.median_of_repeats.all.median` | làm tròn 2 chữ số |
+| `\EFourTEngineMin` | `runtime/summary/summary.json` | `e4.rca-engine.median_of_repeats.all.min` | làm tròn 2 chữ số |
+| `\EFourTEngineMax` | `runtime/summary/summary.json` | `e4.rca-engine.median_of_repeats.all.max` | làm tròn 2 chữ số |
+| `\EFourTBaseMedian` | `runtime/summary/summary.json` | `e4.base-manual-auto.median_of_repeats.all.median` | làm tròn 2 chữ số |
+| `\EFourTBaseMin` | `runtime/summary/summary.json` | `e4.base-manual-auto.median_of_repeats.all.min` | làm tròn 2 chữ số |
+| `\EFourTBaseMax` | `runtime/summary/summary.json` | `e4.base-manual-auto.median_of_repeats.all.max` | làm tròn 2 chữ số |
+| `\RFiveEngineStepMedian` | `runtime/summary/summary.json` | `metrics.rca_step:rca-engine.median` | làm tròn 2 chữ số |
+| `\RFiveBaseStepMedian` | `runtime/summary/summary.json` | `metrics.rca_step:base-manual-auto.median` | làm tròn 2 chữ số |
+| `\RFiveBaroStepMedian` | `runtime/summary/summary.json` | `metrics.rca_step:baro.median` | làm tròn 1 chữ số |
+| `\RealismRuns` | `sanity/realism/*.json` | `sources.*.passed` | số phần tử |
+| `\RealismVOnePassed` | `sanity/realism/*.json` | `sources.*.passed` | đếm true |
+| `\RealismVTwoPassed` | `sanity/realism/*.json` | `sources.*.v2.passed` | đếm true |
 
-Chưa đặt macro, task-06 hoặc lúc viết xác định trường:
-- số runtime (RQ5): báo cáo runtime đo theo nhiều ranh giới (mỗi run, mỗi incident; L26), chọn đúng ranh giới khi viết;
-- số artifact `base-manual-auto` mở (E4, 3–5): nguồn ghi ở dòng "Nguồn" của bảng `e4-manual-cost` (`rca/rq4-full/base-manual-auto.json`, `summary.diagnosis_cost.<case>.artifacts_to_conclusion_correct`); cú pháp đường dẫn ở trên chưa duyệt được khóa của dict, task-06 thêm khi mở rộng công cụ;
-- độ thực workload của 22 run test (v2 đạt 21/22, v1 0/22): bảng `realism-summary`, nguồn là 22 file trong `sanity/realism/`, cần đếm;
+Task-06 đã thêm: số artifact `base-manual-auto` mở (E4), thời gian `T_engine`, `T_base` (E4, cùng nguồn với bảng `e4-time`), thời gian bước RCA trung vị mỗi run có incident của engine, `base-manual-auto`, BARO (RQ5, cùng ranh giới I/O; findings mục 3), độ thực workload (bảng `realism-summary`) và một số suy ra (số run SimpleRCA trượt Top-1).
+
+Chưa đặt macro, lúc viết xác định trường:
+- các số runtime khác của RQ5: báo cáo runtime đo theo nhiều ranh giới (mỗi run, mỗi incident; L26), chọn đúng ranh giới khi viết;
 - Top-1 theo điều kiện E3 và các delta còn lại: bảng `e3-deltas-*`.
 
 ## 6. Danh mục trích dẫn
@@ -279,4 +307,4 @@ Chưa đặt macro, task-06 hoặc lúc viết xác định trường:
 - **Còn phần chưa kiểm (6 mục, `note` bắt đầu bằng `chưa kiểm`):** tác giả của NASA-TLX (Hart, Staveland) và SUS (Brooke), vì Crossref không có trường tác giả và literature-matrix lấy từ trang tổng quan; Holm 1979 (không có DOI, JSTOR chặn truy cập tự động); Wilson (năm suy từ đường dẫn); số trang của Schroeder 2006; nơi đăng NeurIPS của Tatbul 2018.
 - **Luật năm:** bài có số tập lấy năm của bản in, ghi năm bản online vào `note`. Hai mục bị ảnh hưởng: WESSBAS (bản in 2018, online 2016) và khảo sát của Zhang và cs. (bản in 2026, online 2025; khóa vẫn là `zhang2025failure`). Fang và cs.: Crossref ghi 2026 (vol. 3, FSE); repo gọi Fang2025 theo bản arXiv.
 - Chưa dùng ở đề cương nhưng giữ trong `.bib` để không mất nguồn đã kiểm: NASA-TLX, SUS, LogAssist (đánh giá với người dùng; E7 không áp dụng) và UXAgent, AgentA/B, SimGym, LLMNondet (LLM đóng vai người dùng).
-- **Tồn đọng cho lúc biên dịch:** style BibTeX và biblatex chuẩn in trường `note`, nên dòng "Đã kiểm: …" sẽ hiện trong danh mục tham khảo; cần đổi sang trường không in (ví dụ `annote`) hoặc lọc khi biên dịch. Tiêu đề chưa bọc `{}` cho từ viết tắt (BARO, RCA, LLM) nên style có thể hạ chữ thường; `version`, `url`, `eid` bị BibTeX cổ điển bỏ qua; chữ `ı` trong "Atıl" cần gói hỗ trợ khi dùng pdflatex. Quyết khi có mẫu (task-06 hoặc tuần viết).
+- **Tồn đọng cho lúc biên dịch:** style BibTeX và biblatex chuẩn in trường `note`, nên dòng "Đã kiểm: …" sẽ hiện trong danh mục tham khảo; cần đổi sang trường không in (ví dụ `annote`) hoặc lọc khi biên dịch. Tiêu đề chưa bọc `{}` cho từ viết tắt (BARO, RCA, LLM) nên style có thể hạ chữ thường; `version`, `url`, `eid` bị BibTeX cổ điển bỏ qua; chữ `ı` trong "Atıl" cần gói hỗ trợ khi dùng pdflatex. Quyết khi có mẫu (tuần viết). Task-06 chỉ kiểm cú pháp, khóa và trường bắt buộc bằng parser thư viện chuẩn (`thesis_sources.py check`), chưa biên dịch thật.
