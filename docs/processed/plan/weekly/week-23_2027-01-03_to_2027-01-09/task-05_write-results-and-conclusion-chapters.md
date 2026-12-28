@@ -28,6 +28,7 @@ Viết bằng LaTeX phần trả lời câu hỏi nghiên cứu: Chương 5 (K�
   - Câu RQ6 với `base-manual-auto` (b = c = 0) viết đúng như đề cương: không có cặp bất đồng nên không có dữ liệu để phân biệt; không viết "ngang".
   - Mục thảo luận **độ nhạy của thiết kế** (16 fault run, khác biệt chỉ ở 4 run C3; mức tối thiểu cặp bất đồng; C6 dễ với mốc xếp hạng hằng) và chuyển "hướng phát triển" sang chương 6.
 - **Chương 6:** kết luận ở mức tầng đăng ký kèm mức bằng chứng; hạn chế theo nhóm (findings §6.1–§6.5); hướng phát triển (đề cương mục 6.3).
+- **Trọng tâm theo [ADR-008](../../../adr/adr-008-refocus-on-diagnosis-support-v1.md) (đề xuất):** kiểm trạng thái ADR trước khi viết. Được chấp nhận thì phần thảo luận và kết luận xoay quanh RQ6 (hệ thống hỗ trợ chẩn đoán tới đâu, phần nào chưa đo). E3 không đạt vẫn nêu đầy đủ. E9 chỉ có mục riêng khi đã chạy; chưa chạy thì vào hướng phát triển.
 - Thêm số còn thiếu: thêm dòng vào đề cương mục 5, chạy `build`, commit cả đề cương và `numbers.tex` (README `docs/thesis/` mục Số liệu). Không tính số mới ngoài gói.
 
 ### Không thực hiện

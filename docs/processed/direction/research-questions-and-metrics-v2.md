@@ -6,6 +6,8 @@
 >
 > **Cập nhật 17/11/2026 ([ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md)):** RQ1–RQ6 giữ nguyên, nhưng được trả lời qua bộ bằng chứng **E1–E8** (bảng ánh xạ ở mục 1.1). RQ4 đổi sang **quan sát suy giảm** (giữ 50% và 10% trace, log mất `trace_id`, mất một modality) thay cho "bỏ 50% trace"; RQ6 thêm hai baseline đã công bố (**SimpleRCA**, **BARO**), **chi phí chẩn đoán** (số artifact phải mở), đối chứng ngoài RCAEval và thử nghiệm người within-subject (hai mục sau là Target); chỉ số chính Top-1 và MRR kèm random/xếp hạng hằng, bootstrap CI 95%, McNemar exact. Độ thực của workload là **điều kiện tiên quyết** của mọi RQ (mục 2.6), không phải RQ mới. Nguồn tham khảo dùng mã khóa của [literature-matrix-v1](../plan/literature-matrix-v1.md). Khi đoạn chi tiết mâu thuẫn, ADR-007 được ưu tiên, sau đó tới ADR-006.
 >
+> **Đề xuất 28/12/2026 ([ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md), chờ xác nhận):** RQ6 làm câu hỏi trọng tâm; thêm bằng chứng bổ sung E9 (LLM chẩn đoán có và không có báo cáo của engine). RQ1–RQ5, H6 và kết quả final test không đổi. E7 đã ra khỏi kế hoạch từ 19/11/2026.
+>
 > **Cập nhật R-13:** `auth` và `student` đã gộp thành service `identity` ([ADR-005](../adr/adr-005-merge-auth-student-into-identity-v1.md)); tài liệu được sửa tại chỗ theo topology 7 service + 4 worker (11 runtime). Các số đo chưa đo lại sau khi gộp được ghi rõ ở chỗ dùng.
 >
 > **Trạng thái:** Đề xuất. Bản đầu ghi "chờ Đức tự xác nhận (refactor do một mình Đức làm, không cần Bách review)" và đánh dấu lựa chọn chưa có nguồn là "đề xuất chờ Đức xác nhận"; từ 17/11/2026, trong giai đoạn tự bắt kịp (ADR-006, ADR-007), Bách tự quyết các điểm đó và chốt trong bản đăng ký trước ở mốc freeze tuần 19 của [plan-v0.4](../plan/plan-v0.4-24-weeks.md); Đức xác nhận khi repo ổn định tới phase RCA.
@@ -46,8 +48,9 @@ Lập luận của ADR-007: khi quan sát đầy đủ và tải đơn giản, l
 | E4 | Chi phí chẩn đoán: số artifact `base-manual-auto` phải mở và thời gian, so với bằng chứng engine trả sẵn | MVP | RQ6, RQ5 | mục 15.4 |
 | E5 | Ablation: bỏ từng modality, bỏ graph, bỏ temporal, thay detector học máy bằng z-score | MVP | RQ1, RQ2, RQ3 | mục 10–12 |
 | E6 | Đối chứng ngoài trên RCAEval RE2 (Online Boutique, Train Ticket) | Target | RQ6 (tổng quát) | mục 15.7 |
-| E7 | Thử nghiệm người within-subject | Target | RQ6 | mục 15.3 |
+| E7 | Thử nghiệm người within-subject | Target — **không làm** (ra khỏi kế hoạch 19/11/2026, không có người tham gia hợp lệ) | RQ6 | mục 15.3 |
 | E8 | Case study C6: chuỗi bằng chứng của engine cạnh đường truy vết thủ công | MVP | RQ6 (diễn giải), RQ5 | mục 15.8 |
+| E9 | LLM chẩn đoán có và không có báo cáo của engine | **Đề xuất, chưa chạy** ([ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md)); nghiên cứu bổ sung, đặt ra sau khi biết kết quả final test | RQ6 (mục 8.6) | [llm-diagnosis-study-protocol-v1](../architecture/llm-diagnosis-study-protocol-v1.md) |
 
 ## 2. Quy ước đánh giá chung
 
@@ -460,6 +463,16 @@ Báo cáo **theo từng case C1–C7**, không gộp thành một con số, vì 
 
 Không tạo composite score kết hợp độ đúng và thời gian.
 
+### 8.6. Hiện trạng và câu hỏi bổ sung (đề xuất 28/12/2026)
+
+**Đã trả lời được gì.** Trên final test, engine và `base-manual-auto` cùng đúng 16/16 khi đủ dữ liệu, nên H6 không được xác nhận về độ đúng. Phần thời gian của người trong H6 **chưa được đo**, vì E7 không làm. Câu chữ kết quả theo [findings](../architecture/final-test-findings-v1.md).
+
+**Câu hỏi bổ sung (E9, chờ [ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md) được chấp nhận).** Khi dùng LLM để tìm nguyên nhân sự cố, đưa thêm báo cáo của engine có làm LLM tốn ít công hơn mà không giảm độ đúng không?
+
+- So **LLM không có báo cáo** với **LLM có báo cáo**. Thước đo chính là token; độ đúng Top-1 là thước đo phụ, luôn đọc cùng.
+- LLM **không** thay cho người trong H6. Kết quả E9 không dùng để kết luận về thời gian của người.
+- E9 đặt ra sau khi biết kết quả final test, nên báo cáo tách riêng và không sửa kết luận của RQ1–RQ6.
+
 ## 9. Bảng ánh xạ RQ → input → phương pháp → metric
 
 | RQ | Phép so sánh/ablation | Telemetry/ground truth chính | Baseline/phương pháp | Metric chính |
@@ -520,6 +533,7 @@ Baseline:   T_base   = thời gian chạy của luật baseline trên incident
 - Run được phân tích offline từ artifact nên `created_at` của `RcaIncidentResult` không dùng làm thời gian chẩn đoán.
 - `T_human` và `T_engine` khác bản chất (người đọc dashboard so với pipeline chạy), nên chỉ mô tả cạnh nhau, không kết luận định lượng "nhanh hơn bao nhiêu lần" khi chưa có cách chuẩn hóa; cách chuẩn hóa là câu hỏi mở chờ Đức.
 - Báo cáo theo từng case: count, trung vị, min, max và số `timed_out` của người; không dùng trung bình duy nhất.
+- **Hiện trạng (28/12/2026):** `T_human` không có số liệu vì E7 không làm. Thời gian của LLM trong E9 là đại lượng khác, định nghĩa ở [llm-diagnosis-study-protocol-v1](../architecture/llm-diagnosis-study-protocol-v1.md) mục 7, không ghi vào `T_human`.
 
 ## 11. Metric thứ yếu — báo cáo của agent (chỉ khi làm MCP/agent)
 

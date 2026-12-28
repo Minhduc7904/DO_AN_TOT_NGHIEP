@@ -41,9 +41,11 @@ Kết quả tự trả lời: baseline đó đúng 16/16. Nó được dùng cù
 
 **5. "Vì sao không dùng LLM/agent để chẩn đoán cho hiện đại?"**
 
-Nằm ngoài phạm vi đã chốt (ADR-006). Lý do: LLM trả lời không lặp lại y hệt giữa các lần chạy (`[L-LLMNondet]`), nên khó kiểm và khó khóa trước khi thi; và cần tài nguyên vượt máy của đề tài. Engine dùng công thức cộng điểm, nên mỗi kết luận tính lại được bằng tay.
+Đưa LLM **vào trong hệ thống** nằm ngoài phạm vi đã chốt (ADR-006). Lý do: LLM trả lời không lặp lại y hệt giữa các lần chạy (`[L-LLMNondet]`), nên khó kiểm và khó khóa trước khi thi; và cần tài nguyên vượt máy của đề tài. Engine dùng công thức cộng điểm, nên mỗi kết luận tính lại được bằng tay.
 
 *Nếu cần dẫn số:* trên hai bộ đề công khai dành cho LLM, kết quả còn thấp. OpenRCA: mô hình tốt nhất trong bài giải đúng 11,34% sự cố (`[L-OpenRCA]`, https://iclr.cc/virtual/2025/poster/32093). ITBench: agent giải được 11,4% tình huống vận hành (`[L-ITBench]`, https://proceedings.mlr.press/v267/jha25a.html). Phải nói kèm hai điều: đây là số lúc bài công bố năm 2025, mô hình mới hơn đã đạt cao hơn; và đề của họ khác đề của em, nên không so trực tiếp với 16/16 được. Bản arXiv đầu tiên của ITBench ghi 13,8%; dùng số 11,4% của bản chính thức.
+
+*Nếu hỏi tiếp "giờ LLM tự trace được, cần gì engine?":* đây là câu hỏi đúng và em **chưa có số liệu** để trả lời. Nhóm đã viết kế hoạch đo (E9): cho cùng một LLM tìm nguyên nhân, một bên có báo cáo của engine, một bên không, rồi so số token và tỉ lệ đúng. Kế hoạch đang là đề xuất ([ADR-008](../../adr/adr-008-refocus-on-diagnosis-support-v1.md)), chưa chạy. Khi đã có kết quả thì thay đoạn này bằng số thật.
 
 **6. "Top-3 đạt 75% có phải tốt không?"**
 
@@ -140,4 +142,5 @@ Chưa. Mọi phân tích chạy **sau khi run kết thúc**, trên dữ liệu �
 
 - Nói được: dây chuyền tự động đúng 16/16 trên bốn case; đạt so với SimpleRCA và BARO; đánh giá đăng ký trước, công bố cả phần không đạt; traffic học viên là phiên thật.
 - Không nói được: hơn thủ công, bền hơn khi thiếu dữ liệu, học máy giảm báo động giả, giúp người nhanh hơn X phút.
-- Phần chưa làm (RCAEval, thử với người, LLM viết nhân vật) thì nói là chưa làm.
+- Phần chưa làm (RCAEval, thử với người, LLM viết nhân vật, thử với LLM chẩn đoán) thì nói là chưa làm.
+- Kết quả trên LLM, nếu sau này có, không được nói thành kết quả trên người.

@@ -186,6 +186,7 @@ ADR-007 quyết định bốn việc:
 | E6 | Chạy engine trên bộ benchmark công khai RCAEval | Không, quyết định dừng ở MVP (09/12/2026) |
 | E7 | Thử với người thật | Không, không tìm được người tham gia hợp lệ (19/11/2026) |
 | E8 | Kể kỹ một trường hợp (C6) | Có, chỉ mô tả |
+| E9 | Cho LLM tìm nguyên nhân, có và không có báo cáo của engine | **Mới đề xuất** ([ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md), 28/12/2026), chưa chạy |
 
 **Vì sao không cho AI agent đóng vai người dùng** (mức 3)? Agent chậm, khoảng 8 giây mỗi bước (`[L-UXAgent]`, https://arxiv.org/abs/2504.09407). Hành vi lệch người thật, 6,05 so với 15,96 thao tác mỗi phiên (`[L-AgentAB]`, https://arxiv.org/abs/2504.09723). Kết quả mỗi lần một khác ngay cả khi đặt temperature 0 (`[L-LLMNondet]`, https://arxiv.org/abs/2408.04667), nên thí nghiệm không tái lập được. Lập luận đầy đủ: [`research-defense/`](research-defense/README.md).
 

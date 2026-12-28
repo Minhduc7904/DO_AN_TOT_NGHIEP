@@ -49,6 +49,9 @@
   - **RAM:** task-08 và task-09 dựng stack và chạy run (khoảng 80 phút mỗi run). Kiểm `free -h` trước (`available` ≥ 4 GB, runner từ chối dưới 4.000 MB), một việc nặng mỗi lúc; không chạy run khi đang biên dịch LaTeX hay đổi hình. Run thử là run pilot (`split: pilot`, `run_id` không bắt đầu bằng `test-`), spec chép ra ngoài repo; không commit `runs/`, output demo, video hay `results/`.
   - **Gate M6 và Gate R điều kiện 5 cần Bách làm trực tiếp.** Lần dựng của agent không tính là bằng chứng (overview tuần 22). Không có buổi của Bách thì task-09 dừng ở checklist và ghi chú phát hành, Gate M6 chưa đạt.
 - Quyết định cần chốt (Bách):
+  - **[ADR-008](../../../adr/adr-008-refocus-on-diagnosis-support-v1.md) (đề xuất 28/12/2026).** Cần chốt **trước task-02**, vì nó đổi trọng tâm của mở đầu, kết luận, tóm tắt và slide. Hai phần chốt riêng:
+    - lấy RQ6 làm trọng tâm: chỉ đổi cách trình bày, không cần chạy thêm;
+    - làm E9 (LLM chẩn đoán có và không có báo cáo của engine, [kế hoạch đo](../../../architecture/llm-diagnosis-study-protocol-v1.md)): là ngoại lệ với quyết định "dừng ở MVP" ngày 09/12/2026. **Chưa có card, chưa giao ai.** Được duyệt thì lập card riêng và ghi thay đổi vào plan theo mục 12 của plan v0.4. E9 trễ thì cắt E9, không lùi báo cáo.
   - **Mẫu LaTeX và yêu cầu của trường** (số trang, cỡ chữ, lề, style trích dẫn, trang bìa): đưa khi có.
   - **Người kiểm ở Gate M6.** Plan v0.4 tuần 23 cần một người dựng và demo, một người đóng vai hội đồng. Plan v0.4 mục 0.1 (giai đoạn tự bắt kịp) đã quy định: Bách chạy lại từ môi trường sạch theo checklist và ghi trung thực là ngoại lệ. Còn cần chốt có thêm người kiểm hay không. *Gợi ý của agent:* thêm một agent review độc lập (không đọc kết luận của agent viết) kiểm claim và số liệu theo checklist của task-09; vẫn ghi là ngoại lệ.
   - **Tag** `v1.0` và `final-results-v1`: chỉ tạo khi Bách đồng ý rõ.

@@ -47,6 +47,8 @@ Dự đoán đó đã xảy ra: trên tập test cả hai cùng đúng 16/16. N�
 
 **Ba điều không được nói:** engine tốt hơn làm thủ công; engine bền hơn khi thiếu dữ liệu; học máy giảm báo động giả so với ngưỡng cố định.
 
+**Hướng trình bày đang đề xuất** ([ADR-008](../../adr/adr-008-refocus-on-diagnosis-support-v1.md), 28/12/2026, chờ xác nhận): hệ thống là công cụ **hỗ trợ**, không đua với người trực. Câu hỏi đổi từ "ai đúng hơn?" sang "có đỡ tốn công hơn không?". Câu hỏi này hiện **chưa có số liệu trả lời**: E4 chỉ mô tả và chưa đo người nào. Thí nghiệm bổ sung E9 (LLM tự tìm nguyên nhân, có và không có báo cáo của engine) được thiết kế để trả lời một phần, nhưng chỉ cho LLM, không cho người.
+
 ## 3. Tám bằng chứng E1–E8
 
 Mỗi bằng chứng trả lời một câu hỏi khác nhau. Bảng dưới là bản tóm tắt; mỗi dòng được giải thích đủ (làm thế nào, đọc số ra sao, được nói gì) ở file [`20`](../20-week-20-final-test-results.md).

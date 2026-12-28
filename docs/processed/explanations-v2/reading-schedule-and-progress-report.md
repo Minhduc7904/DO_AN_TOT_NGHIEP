@@ -156,6 +156,8 @@ V (0,10): bao nhiêu loại dữ liệu cùng xác nhận? (<code>16</code> mụ
 | 5 | Hạn chế | 1 phút | Mẫu nhỏ. Mới thử 4 loại lỗi mà engine được phát triển cùng. Chưa thử với người thật. |
 | 6 | Còn lại | 1 phút | Viết các chương báo cáo, slide, tập demo, Gate M6, và điều kiện 5 của Gate R (tự dựng hệ thống). Kế hoạch: tuần 03–09/01/2027, dự phòng 10–16/01/2027. |
 
+**Cần xin ý kiến giảng viên** (nói sau ý 6, khoảng 30 giây): nhóm muốn lấy câu hỏi "hệ thống giúp chẩn đoán đỡ tốn công tới đâu" làm trọng tâm, giữ nguyên kết quả giả thuyết chính không đạt, và làm thêm một thí nghiệm nhỏ cho LLM tìm nguyên nhân khi có và không có báo cáo của engine. Hỏi rõ hai điều: có đồng ý đổi trọng tâm không, và có nên làm thí nghiệm này không. Nội dung: [ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md).
+
 **Số liệu cho ý 4**
 
 | Nội dung | Kết quả | Được kết luận gì |

@@ -16,16 +16,19 @@
   - finding khám phá ghi mức bằng chứng (findings mục 1.2).
 - **Ký hiệu nguồn:** `findings §6.2 L5` là findings mục 6.2, giới hạn L5. Trong đề cương, mã `L…` (giới hạn), `D…` (sai lệch, findings mục 7) và `F…` (finding khám phá, findings mục 5.1) **luôn là mã của findings**, không phải khóa tài liệu tham khảo; khóa tài liệu tham khảo viết dạng khóa BibTeX (`liu2008isolation`). Trong `references.bib`, khóa của literature-matrix ghi dạng `literature-matrix: L5`.
 
+- **Trọng tâm (đề xuất, [ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md), chờ xác nhận):** hệ thống là công cụ hỗ trợ chẩn đoán, RQ6 là câu hỏi trọng tâm. Kiểm trạng thái ADR trước khi viết. Dòng nào ghi "nếu ADR-008 được chấp nhận" thì bỏ qua khi ADR chưa được chấp nhận. Giả thuyết chính E3 không đạt vẫn phải nêu trong tóm tắt, chương 5 và chương 6.
+- **Không viết "giúp người nhanh hơn"**: đồ án chưa đo người nào.
+
 ## 2. Đề cương theo chương
 
 ### Mở đầu
 
 | Mục | Nội dung chính | Nguồn | Bảng, hình |
 | --- | --- | --- | --- |
-| Bối cảnh và vấn đề | LMS chạy trên microservice; khi có sự cố, người trực phải tìm service gốc trong metric, trace, log của nhiều service | [khung định hướng v1](../direction/khung-dinh-huong-tong-the-lms-microservice-ai-rca-v1.md), [ADR-002](../adr/adr-002-ai-primary-root-cause-analysis-v1.md) | — |
+| Bối cảnh và vấn đề | LMS chạy trên microservice; khi có sự cố, người trực phải tìm service gốc trong metric, trace, log của nhiều service. Nêu bằng chứng việc này tốn công (`zhou2021fault`) và việc truy vết đang được giao dần cho LLM (`xu2025openrca`, `jiang2026krca`) | [khung định hướng v1](../direction/khung-dinh-huong-tong-the-lms-microservice-ai-rca-v1.md), [ADR-002](../adr/adr-002-ai-primary-root-cause-analysis-v1.md) | — |
 | Mục tiêu | Testbed LMS có observability, workload bán thực, tiêm lỗi; pipeline phát hiện và RCA kèm evidence; đánh giá có đăng ký trước | [project-scope-v2](../direction/project-scope-v2.md), [ADR-006](../adr/adr-006-trim-project-scope-v1.md), [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md) | — |
-| Câu hỏi nghiên cứu | RQ1 modality, RQ2 graph, RQ3 temporal, RQ4 robustness, RQ5 trade-off, RQ6 đối chứng ngưỡng, baseline, thủ công; ánh xạ sang E1–E8 | [research-questions-and-metrics-v2](../direction/research-questions-and-metrics-v2.md) mục 1.1, 3–8 | Bảng RQ → E (vẽ từ tài liệu RQ) |
-| Phạm vi | MVP đầy đủ, Target chọn lọc, Stretch không làm; 4 case C2, C3, C4, C6; E6 không làm, E7 không áp dụng | ADR-006, [findings](../architecture/final-test-findings-v1.md) mục 0, §6.5 | — |
+| Câu hỏi nghiên cứu | RQ1 modality, RQ2 graph, RQ3 temporal, RQ4 robustness, RQ5 trade-off, RQ6 đối chứng ngưỡng, baseline, thủ công; ánh xạ sang E1–E8. Nếu ADR-008 được chấp nhận: nêu RQ6 trước và ghi rõ E9 là câu hỏi bổ sung đặt ra sau khi biết kết quả | [research-questions-and-metrics-v2](../direction/research-questions-and-metrics-v2.md) mục 1.1, 3–8 | Bảng RQ → E (vẽ từ tài liệu RQ) |
+| Phạm vi | MVP đầy đủ, Target chọn lọc, Stretch không làm; 4 case C2, C3, C4, C6; E6 không làm, E7 không áp dụng; E9 chỉ nêu nếu ADR-008 được chấp nhận và đã chạy | ADR-006, [findings](../architecture/final-test-findings-v1.md) mục 0, §6.5 | — |
 | Đóng góp | Testbed và bộ dữ liệu có ground truth kiểm độc lập; engine RCA có evidence; quy trình đánh giá đăng ký trước, freeze, gói kết quả băm | [tổng quan hệ thống](../architecture/system-overview-v1.md), findings | — |
 | Cấu trúc báo cáo | Tóm tắt từng chương | Mục 2 của đề cương này | — |
 
@@ -36,7 +39,7 @@
 | 1.1 Microservice, observability | Ba modality metric, trace, log; tracing phân tán; OpenTelemetry | [explanations-v2/02](../explanations-v2/02-basic-concepts.md), [05](../explanations-v2/05-observability.md) | `sigelman2010dapper`, `mace2015pivot`, `opentelemetry`, `prometheus`, `grafanatempo`, `grafanaloki` |
 | 1.2 Phát hiện bất thường | Ngưỡng tĩnh, robust z (MAD), Isolation Forest; đánh giá theo khoảng | [literature-matrix-v0](literature-matrix-v0.md) mục 2–4, [analysis blueprint v1](../architecture/analysis-anomaly-rca-blueprint-v1.md) | `chandola2009anomaly`, `rousseeuw1993alternatives`, `liu2008isolation`, `tatbul2018precision`, `lavin2015nab`, `schmidl2022anomaly`, `pedregosa2011scikit` |
 | 1.3 Phân tích nguyên nhân gốc | Phương pháp dựa trên graph, nhân quả, đa modality; benchmark và vấn đề đánh giá | literature-matrix-v1 mục 3, [research-defense/01](../explanations-v2/research-defense/01-why-these-two-questions.md), [03](../explanations-v2/research-defense/03-proving-ai-contribution.md) | `wu2020microrca`, `liu2021microhecl`, `lee2023eadro`, `li2021tracerca`, `yu2021microrank`, `yu2023nezha`, `li2022circa`, `ikram2022rcd`, `pham2024baro`, `pham2024howfar`, `pham2025rcaeval`, `fang2025rethinking`, `zhang2025failure` |
-| 1.4 AIOps và quản lý sự cố | Tự động hóa chẩn đoán, LLM cho RCA (bối cảnh, không thuộc phạm vi) | literature-matrix-v1 | `yu2024survey`, `chen2024rcacopilot`, `ahmed2023recommending`, `xu2025openrca`, `jha2025itbench`, `meta2024incident` |
+| 1.4 AIOps và quản lý sự cố | Tự động hóa chẩn đoán, LLM cho RCA (bối cảnh, không thuộc phạm vi) | literature-matrix-v1 | `yu2024survey`, `chen2024rcacopilot`, `ahmed2023recommending`, `xu2025openrca`, `jha2025itbench`, `meta2024incident`, `jiang2026krca`; công sức chẩn đoán thủ công: `zhou2021fault` |
 | 1.5 Mô hình hóa workload | Workload phiên, mô hình mở và đóng, think time, dữ liệu log học tập | [research-defense/02](../explanations-v2/research-defense/02-semi-real-data.md), [workload-design-v1](../architecture/workload-design-v1.md) | `vogele2018wessbas`, `vanhoorn2008generating`, `paxson1995wide`, `schroeder2006open`, `wilson2011think`, `feitelson2015workload`, `milani2022unistudium`, `kuzilek2017oulad`, `kizilcec2013deconstructing`, `k6` |
 | 1.6 Thống kê cho so sánh cặp | McNemar, hiệu chỉnh Holm, bootstrap theo tầng | [evaluation-protocol-v1](../architecture/evaluation-protocol-v1.md), [bản đăng ký trước](../architecture/final-test-preregistration-v1.md) mục 1.3, 3 | `mcnemar1947note`, `holm1979simple`, `efron1979bootstrap` |
 
@@ -71,7 +74,7 @@ Giới hạn phải nêu: L8 (engine phát triển trên pilot cùng bốn case)
 
 | Mục | Nội dung chính | Nguồn | Bảng, hình |
 | --- | --- | --- | --- |
-| 4.1 Bộ bằng chứng E1–E8 | Ánh xạ RQ → E; E6, E7 không làm | research-questions-and-metrics-v2 mục 1.1; findings mục 0 | Bảng RQ → E |
+| 4.1 Bộ bằng chứng E1–E8 | Ánh xạ RQ → E; E6, E7 không làm. Nếu có E9: mục riêng "nghiên cứu bổ sung", nêu ngày đặt câu hỏi và cách đo theo [kế hoạch đo](../architecture/llm-diagnosis-study-protocol-v1.md) | research-questions-and-metrics-v2 mục 1.1; findings mục 0 | Bảng RQ → E |
 | 4.2 Dataset | 32 slot: train, validation, test; seed theo split; chia ngày log | [dataset-v1](../architecture/dataset-v1.md); system-overview mục 7.2 | `rca-run-set`, `e1-denominators`, `rca-denominators` |
 | 4.3 Thủ tục đánh giá | Metric (Top-k, MRR, báo động giả/giờ, độ trễ), giả thuyết, họ kiểm định, mức tối thiểu | [protocol v1](../architecture/evaluation-protocol-v1.md); bản đăng ký trước | — |
 | 4.4 Freeze và tính tái lập | Freeze code, phân tích đã đăng ký, gói kết quả băm; runbook | system-overview mục 7.2; [mốc phát hành](../architecture/system-release-baseline-v1.md); [runbook](../guides/reproducibility-runbook-v1.md) | — |
@@ -85,13 +88,15 @@ Xem mục 3. Thêm hai mục thảo luận theo quyết định ở overview tu�
 - **Độ nhạy của thiết kế:** 16 fault run, khác biệt giữa engine và bốn baseline điểm bất thường chỉ nằm ở 4 run C3; mức tối thiểu cặp bất đồng của từng họ (findings §6.2 L6); C6 dễ với mốc xếp hạng hằng (L18). Nguồn: findings mục 0, 2.2, §6.2.
 - **Hướng phát triển:** chuyển sang chương 6.
 
+- **Kết quả bổ sung E9 (chỉ khi đã chạy):** mục riêng sau RQ6, không trộn vào ba tầng của RQ6. Số của E9 không nằm trong gói `final-results-v1`, nên cần nguồn macro riêng trước khi viết.
+
 ### Chương 6. Kết luận và hướng phát triển
 
 | Mục | Nội dung chính | Nguồn |
 | --- | --- | --- |
 | 6.1 Kết luận | Trả lời RQ1–RQ6 ở mức tầng đăng ký, kèm mức bằng chứng | findings mục 0, 3 |
 | 6.2 Hạn chế | Tóm tắt findings mục 6 theo nhóm: dữ liệu, thiết kế đánh giá, baseline, đo lường, phạm vi | findings §6.1–§6.5 |
-| 6.3 Hướng phát triển | Nhiều case hơn và run độc lập để kiểm định có lực; case nhiều tín hiệu thay cho C3; người đánh giá thật (E7); nối async bằng `message_id`; log của worker; các mục Target, Stretch chưa làm | findings §6, F1, F3, L15, L16, L20; ADR-006 |
+| 6.3 Hướng phát triển | Nhiều case hơn và run độc lập để kiểm định có lực; case nhiều tín hiệu thay cho C3; người đánh giá thật (E7); LLM chẩn đoán có và không có báo cáo của engine (E9, nếu chưa chạy); nối async bằng `message_id`; log của worker; các mục Target, Stretch chưa làm | findings §6, F1, F3, L15, L16, L20; ADR-006 |
 
 ### Phụ lục
 
@@ -301,7 +306,7 @@ Chưa đặt macro, lúc viết xác định trường:
 
 ## 6. Danh mục trích dẫn
 
-[`docs/thesis/references.bib`](../../thesis/references.bib): 58 mục, sinh từ metadata chính thức ngày 08/12/2026 (Crossref theo DOI, DataCite cho bộ log Moodle, arXiv API, trang dự án hoặc nhà xuất bản). Cách sinh lại và lệnh kiểm ở [README của thư mục](../../thesis/README.md).
+[`docs/thesis/references.bib`](../../thesis/references.bib): 60 mục, sinh từ metadata chính thức ngày 08/12/2026, thêm 2 mục ngày 28/12/2026 (Crossref theo DOI, DataCite cho bộ log Moodle, arXiv API, trang dự án hoặc nhà xuất bản). Cách sinh lại và lệnh kiểm ở [README của thư mục](../../thesis/README.md).
 
 - 43 mục phủ đủ 44 khóa của [literature-matrix-v1](literature-matrix-v1.md) (L1–L12 và khóa `L-…`; L8 và `L-Eadro` là cùng một bài), giữ khóa cũ ở dòng chú thích. Bốn bài trước đây chỉ có link GitHub (TraceRCA, MicroRank, Nezha, CIRCA) nay có DOI, tìm theo đúng tiêu đề trên Crossref. OpenRCA, trước đây ghi "chưa xác minh", nay lấy trích dẫn từ README chính thức.
 - 4 mục phương pháp: McNemar, Holm, bootstrap (Efron), thư viện scikit-learn.

@@ -16,6 +16,7 @@ dois={
  'vanhoorn2008generating':'10.1007/978-3-540-69814-2_9','paxson1995wide':'10.1109/90.392383','feitelson2015workload':'10.1017/CBO9781139939690',
  'lu2025uxagent':'10.1145/3706599.3719729','atil2025nondeterminism':'10.18653/v1/2025.eval4nlp-1.12',
  'mcnemar1947note':'10.1007/BF02295996','efron1979bootstrap':'10.1214/aos/1176344552',
+ 'zhou2021fault':'10.1109/TSE.2018.2887384',
 }
 out={}
 old=json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else {}
@@ -40,7 +41,7 @@ try:
 except Exception as e: out['milani2022unistudium']={'error':str(e)}
 # arXiv
 ns={'a':'http://www.w3.org/2005/Atom','x':'http://arxiv.org/schemas/atom'}
-arx={'tatbul2018precision':'1803.03639','jha2025itbench':'2502.05352','lu2025agentab':'2504.09723','castelo2026simgym':'2602.01443'}
+arx={'tatbul2018precision':'1803.03639','jha2025itbench':'2502.05352','lu2025agentab':'2504.09723','castelo2026simgym':'2602.01443','jiang2026krca':'2607.01788'}
 for k,i in arx.items():
     try:
         root=ET.fromstring(get('http://export.arxiv.org/api/query?id_list='+i))

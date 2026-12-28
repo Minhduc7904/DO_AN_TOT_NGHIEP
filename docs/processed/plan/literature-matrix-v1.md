@@ -52,6 +52,8 @@ Khóa dạng tên dùng trong một số tài liệu cho các mục kế thừa:
 | **L-Eadro** | C. Lee, T. Yang, Z. Chen, Y. Su, M. R. Lyu, "Eadro: An End-to-End Troubleshooting Framework for Microservices on Multi-source Data," ICSE 2023. arXiv:2302.05092. | https://arxiv.org/abs/2302.05092 | CC BY 4.0 | không tải (không phải tài liệu chính) | 04 bảng phụ |
 | **L-OpenRCA** | OpenRCA (Microsoft), benchmark RCA cho LLM, ICLR 2025. Tên bài và danh sách tác giả **chưa xác minh** (trang dự án không mở được lúc tra cứu); khi trích, lấy trích dẫn từ README của repo. | https://github.com/microsoft/OpenRCA | mã MIT | không tải | 04 bảng phụ |
 | **L-ITBench** | S. Jha và cs., "ITBench: Evaluating AI Agents across Diverse Real-World IT Automation Tasks," arXiv:2502.05352, 2025. | https://arxiv.org/abs/2502.05352 | CC BY-NC-ND 4.0 | không tải | 04 bảng phụ |
+| **L-KRCA** | J. Jiang, J. Feng, Y. Luo và cs., "KRCA: An Efficient Root Cause Analysis System in Hyper-scale Microservice Systems via Agentic AI," arXiv:2607.01788, 2026 (bản v3). Số giảm thời gian chẩn đoán là so trước và sau triển khai, không phải thí nghiệm có đối chứng. | https://arxiv.org/abs/2607.01788 | CC BY 4.0 | không tải | ADR-008, kế hoạch đo E9 |
+| **L-Zhou2021** | X. Zhou, X. Peng, T. Xie, J. Sun, C. Ji, W. Li, D. Ding, "Fault Analysis and Debugging of Microservice Systems: Industrial Survey, Benchmark System, and Empirical Study," *IEEE Trans. Softw. Eng.*, vol. 47, no. 2, pp. 243–260, 2021, doi:10.1109/TSE.2018.2887384. | https://doi.org/10.1109/TSE.2018.2887384 | — | không tải | ADR-008 (công sức truy vết thủ công) |
 | **L-MetaRCA** | Meta Engineering, "Leveraging AI for efficient incident response," blog kỹ thuật, 24/06/2024. | https://engineering.fb.com/2024/06/24/data-infrastructure/leveraging-ai-for-efficient-incident-response/ | — | không tải | 04 (đo bằng backtest, cảnh báo gợi ý sai) |
 
 ### 3.2. Đánh giá với người dùng
@@ -105,6 +107,7 @@ Khóa dạng tên dùng trong một số tài liệu cho các mục kế thừa:
 | E5 ablation | L-Nezha, L-RCACopilot |
 | E6 đối chứng ngoài | L-RCAEval, L-BARO |
 | E7 thử nghiệm người | L-LogAssist, L-Ahmed2023, L-NASA-TLX, L-SUS |
+| E9 LLM có và không có báo cáo của engine (đề xuất, ADR-008) | L-OpenRCA, L-ITBench, L-KRCA, L-LLMNondet, L-MetaRCA (gợi ý sai có thể đánh lừa) |
 
 ## 5. Các điểm dễ trích sai (đối chiếu nguồn 17/11/2026)
 
