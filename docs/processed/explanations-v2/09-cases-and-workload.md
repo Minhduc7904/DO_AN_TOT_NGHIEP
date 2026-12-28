@@ -1,45 +1,37 @@
 # Các case lỗi và workload mô phỏng người dùng
 
-> **File này giải thích gì:** bảy case lỗi C1–C7 của testbed v2 (bốn case MVP được kể kỹ: người dùng thấy gì, lỗi gây ra thế nào, đáp án là gì, lỗi lan đi đâu, nhìn thấy bằng tín hiệu nào, vì sao truy vết thủ công tốn công hơn, còn thiếu dữ liệu gì), và thiết kế workload mô phỏng hành vi người dùng theo góp ý giữa kỳ. Cuối file nói ngắn cách ghép hai thứ này để chứng minh AI có ích, cùng lịch tuần 13–15.
+> **File này giải thích gì:** các "vụ án" mà đồ án dùng để thử AI, và "đám đông" người dùng ảo làm nền cho các vụ án đó. Bốn case đã chạy thật (C2, C3, C4, C6) được kể kỹ: người dùng thấy gì, lỗi được gây ra thế nào, đáp án là gì, lỗi lan đi đâu, nhìn thấy bằng tín hiệu nào. Phần workload giải thích vì sao học viên ảo phát lại phiên học thật thay vì bắn request đều. Mỗi chỗ đều đặt thiết kế ban đầu cạnh điều đã xảy ra khi chạy thật.
 >
 > **Nguồn gốc (canonical):**
 >
-> - Case: [`../architecture/complex-case-catalogue-and-rca-result-v0.md`](../architecture/complex-case-catalogue-and-rca-result-v0.md) (mục 1–3), [`../architecture/data-ownership-and-fault-matrix-v2.md`](../architecture/data-ownership-and-fault-matrix-v2.md) (mục 5–6, fault FA–FH)
-> - Đánh giá: [`../architecture/evaluation-protocol-v1.md`](../architecture/evaluation-protocol-v1.md) (mục 4.2, 5.2–5.5, 7.3, 8.4, 15)
-> - Quyết định: [`../adr/adr-006-trim-project-scope-v1.md`](../adr/adr-006-trim-project-scope-v1.md) (mục 3–5), [`../adr/adr-004-service-access-token-and-api-surfaces-v1.md`](../adr/adr-004-service-access-token-and-api-surfaces-v1.md), [`../adr/adr-005-merge-auth-student-into-identity-v1.md`](../adr/adr-005-merge-auth-student-into-identity-v1.md)
+> - Case theo thiết kế: [`../architecture/complex-case-catalogue-and-rca-result-v0.md`](../architecture/complex-case-catalogue-and-rca-result-v0.md) (mục 1–3), [`../architecture/data-ownership-and-fault-matrix-v2.md`](../architecture/data-ownership-and-fault-matrix-v2.md) (mục 5–6, fault FA–FH)
+> - Case khi chạy thật: [`../architecture/fault-pilot-report-v1.md`](../architecture/fault-pilot-report-v1.md), [`fault-manifest-v2.json`](../../../aiops-platform/faults/manifests/fault-manifest-v2.json)
+> - Workload: [`../architecture/workload-design-v1.md`](../architecture/workload-design-v1.md), [`../architecture/workload-realism-report-v1.md`](../architecture/workload-realism-report-v1.md), tham số ở [`../../../aiops-platform/load/params/`](../../../aiops-platform/load/params/)
+> - Đánh giá và kết quả: [`../architecture/evaluation-protocol-v1.md`](../architecture/evaluation-protocol-v1.md) (mục 4.2, 5.2–5.5, 7.3, 8.4, 15), [`../architecture/final-test-findings-v1.md`](../architecture/final-test-findings-v1.md)
+> - Quyết định: [`../adr/adr-006-trim-project-scope-v1.md`](../adr/adr-006-trim-project-scope-v1.md) (mục 3–5), [`../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md`](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md), [`../adr/adr-004-service-access-token-and-api-surfaces-v1.md`](../adr/adr-004-service-access-token-and-api-surfaces-v1.md), [`../adr/adr-005-merge-auth-student-into-identity-v1.md`](../adr/adr-005-merge-auth-student-into-identity-v1.md)
 > - Phạm vi và kế hoạch: [`../direction/project-scope-v2.md`](../direction/project-scope-v2.md) (mục 3.4), [`../plan/plan-v0.4-24-weeks.md`](../plan/plan-v0.4-24-weeks.md) (mục 0, giai đoạn 5, mục 8–9)
-> - Code đã đối chiếu: [`../../../lms/services/course/src/application/use-cases/courses/export-courses-csv.use-case.ts`](../../../lms/services/course/src/application/use-cases/courses/export-courses-csv.use-case.ts), [`../../../lms/services/ai/src/application/use-cases/jobs/run-job.use-case.ts`](../../../lms/services/ai/src/application/use-cases/jobs/run-job.use-case.ts), [`../../../lms/services/ai/src/config/env.schema.ts`](../../../lms/services/ai/src/config/env.schema.ts), [`../../../lms/services/media/src/application/use-cases/cleanup/cleanup-media.use-case.ts`](../../../lms/services/media/src/application/use-cases/cleanup/cleanup-media.use-case.ts), [`../../../lms/services/media/src/config/env.schema.ts`](../../../lms/services/media/src/config/env.schema.ts), [`../../../lms/packages/common/src/auth/service-token.provider.ts`](../../../lms/packages/common/src/auth/service-token.provider.ts)
+> - Code LMS đã đối chiếu: [`export-courses-csv.use-case.ts`](../../../lms/services/course/src/application/use-cases/courses/export-courses-csv.use-case.ts), [`run-job.use-case.ts`](../../../lms/services/ai/src/application/use-cases/jobs/run-job.use-case.ts), [`ai/env.schema.ts`](../../../lms/services/ai/src/config/env.schema.ts), [`cleanup-media.use-case.ts`](../../../lms/services/media/src/application/use-cases/cleanup/cleanup-media.use-case.ts), [`media/env.schema.ts`](../../../lms/services/media/src/config/env.schema.ts), [`service-token.provider.ts`](../../../lms/packages/common/src/auth/service-token.provider.ts)
 >
-> Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
+> Khi ghi chú này khác code hoặc tài liệu gốc thì code và tài liệu gốc đúng.
 >
-> **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch)
+> **Trạng thái:** viết 17/11/2026 như bản thiết kế. Soát lại 28/12/2026: thân bài đã ghi thực tế (pilot 20–23/11, dataset 23–25/11, đợt thi thật 02–03/12). Quá trình chi tiết đọc ở file [`12`](12-week-13-15-semi-real-workload.md) (workload) và [`13`](13-week-14-15-faults-runner-pilot-dataset.md) (gây lỗi, pilot).
 
-> **Cập nhật 03/12/2026, đọc trước khi đọc tiếp.** File này kể các case và workload **theo thiết kế** lúc chưa có code. Từ tuần 14 tới tuần 15 của plan, cả 4 case MVP đã chạy pilot và workload đã làm xong, nên nhiều mô tả bên dưới đã đổi. Mục 0 ("chưa có dòng code nào") không còn đúng. Bảng tóm tắt:
->
-> | Mục | Ghi ở file này (17/11) | Thực tế sau pilot và workload thật | Đọc ở |
-> | --- | --- | --- | --- |
-> | 2.1 C2 | Proxy chưa có; chưa chạy | Trễ 200 ms ở `course` → PostgreSQL; lộ sau khoảng 10 giây; trùng cao điểm `healthy-spike` thì **cạn pool**, 75–81% request lỗi 504 | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
-> | 2.2 C3 | Kết cục `FAILED` hoặc `WORKER_INTERRUPTED` chờ pilot | Stub trễ 30 ± 5 giây trong 900 giây; job vẫn **hoàn tất** (dưới timeout 240 giây); triệu chứng chỉ lộ khi có job AI đến (275–305 giây) | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
-> | 2.3 C4 | Chuỗi media `PENDING` → job dọn xóa tệp (`UPLOAD_ABANDONED`) | Bỏ chuỗi job dọn khỏi mô tả case; trễ 300 ms ở `media` → MinIO; triệu chứng ngoài đường request là `media-worker` tạo thumbnail chậm (100–155 giây) | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
-> | 2.4 C6 | Khoảng yên lặng 70–74 giây | **10–20 giây** ở tải thường (1,2–10 giây khi trùng cao điểm); nhánh worker mất token chưa xác nhận | [`13`](13-week-14-15-faults-runner-pilot-dataset.md) |
-> | 2 (chung) | `base-manual-auto` chưa viết; C4 dự đoán khó cho baseline | Đã cài; trên validation và demo đúng **4/4**, kể cả C4 | [`15`](15-week-17-graph-and-rca-baselines.md) |
-> | 4.4 | Học viên dùng mức 2; tham số "chưa chốt" | Học viên dùng **mức 2+** (phát lại phiên thật); mức 2 chỉ cho giảng viên/admin/job lịch, tham số đã chốt có nguồn | [`12`](12-week-13-15-semi-real-workload.md) |
-> | 4.4–4.6 | Nhịp tải nén 30–60 phút, kiểm theo "phân phối mục tiêu" | Một run 48 phút (2.880 giây); học viên dùng đúng giờ thật của log; kiểm chứng bằng **hold-out** và tiêu chí v1/v2 | [`12`](12-week-13-15-semi-real-workload.md) |
-> | 4.5 | Hai profile khỏe theo plan v0.3; ba profile đối chứng chưa chốt | `normal-mixed@v1`, `healthy-spike@v1` đã đóng băng; không thêm profile đối chứng | [`12`](12-week-13-15-semi-real-workload.md) |
-> | 6 | Lịch tuần 13–15 chia A (Đức)/B (Bách); nén lịch có thể bỏ C3 | Bách làm hết theo ngoại lệ; không nén lịch; C3 giữ; Gate M3 đạt | [`13`](13-week-14-15-faults-runner-pilot-dataset.md), [`18`](18-progress-summary-to-week-19.md) |
-
-Khái niệm nền (service, worker, queue, command, outbox, timeout, retry, circuit breaker, token, JWKS, service token, trace, span, metric, log, k6) ở [khái niệm nền](02-basic-concepts.md). Các khái niệm thực nghiệm (run, ground truth, validation/test, campaign) ở [khái niệm thực nghiệm](07-experiment-concepts.md). Lịch sử vì sao có các case này ở [đợt tái cấu trúc](03-refactor-v1-to-v2.md).
+Khái niệm nền (service, worker, queue, command, timeout, retry, token, JWKS, service token, trace, span, metric, log, k6) ở [khái niệm nền](02-basic-concepts.md). Các khái niệm thực nghiệm (run, ground truth, validation/test, campaign) ở [khái niệm thực nghiệm](07-experiment-concepts.md). Lịch sử vì sao có các case này ở [đợt tái cấu trúc](03-refactor-v1-to-v2.md).
 
 ---
 
 ## 0. Đọc nhanh trong một phút
 
-**Ý chính:** muốn chứng minh "thám tử AI" có ích, cần hai thứ:
+**Ý chính:** muốn thử "thám tử AI", cần hai thứ:
 
-1. **Vụ án có đáp án** (case): cố tình gây một lỗi ở một chỗ đã biết, ghi lại đáp án, rồi xem AI và cách làm thủ công có tìm ra không, mất bao lâu.
+1. **Vụ án có đáp án** (case): cố tình gây một lỗi ở một chỗ đã biết, ghi lại đáp án, rồi xem AI và các cách làm khác có tìm ra không.
 2. **Đám đông giống thật** (workload): người dùng ảo đi lại, nghỉ, bỏ dở, thử lại như người thật. Nhờ vậy camera (telemetry) có cái để quay, và vụ án xảy ra giữa tiếng ồn bình thường của một ngày học.
 
-Đến 17/11/2026 **chưa có dòng code nào** cho fault injector, workload k6, dataset hay RCA engine (thư mục `aiops-platform/load/`, `faults/`, `training/` chưa tạo). Mọi thứ trong file này là thiết kế, trừ những chỗ ghi rõ "đã chạy".
+**Đã làm tới đâu:**
+
+- Bốn case C2, C3, C4, C6 đã chạy thật, đều tái lập được. Chạy thử (pilot) làm **3 trong 4 case phải sửa mô tả**, vì hệ thống không phản ứng đúng như dự đoán trên giấy. C1, C5, C7 không làm.
+- Học viên ảo **phát lại phiên học thật** từ một log Moodle công khai. Giảng viên và admin theo mô hình tự đặt, vì không có log công khai cho hai vai này.
+- Đợt thi thật có 16 lần chạy có lỗi (4 case × 4 lần) và 6 lần chạy khỏe.
 
 ---
 
@@ -47,71 +39,91 @@ Khái niệm nền (service, worker, queue, command, outbox, timeout, retry, cir
 
 ### 1.1. Ba từ cần phân biệt
 
-- **Fault** (FA–FH): cơ chế gây lỗi, bật/tắt được, tái lập được, không sửa code nghiệp vụ. Ví dụ "chèn trễ vào MinIO".
+- **Fault** (FA–FH): cơ chế gây lỗi. Nó bật/tắt được, tái lập được, và không sửa code nghiệp vụ. Ví dụ "chèn trễ vào MinIO".
 - **Case** (C1–C7): kịch bản gồm một fault, chuỗi nhân quả dự kiến và **ground truth** (đáp án: service nào là nguyên nhân gốc, thành phần nào, kiểu lỗi gì, bật lúc nào, tắt lúc nào).
-- **Trạng thái kiểm chứng** của case (catalogue mục 3):
-  - **Đã chạy:** cơ chế gây lỗi đã chạy thật, có số đo.
-  - **Đã đo tín hiệu:** các tín hiệu cần để nhận ra case đã có trong telemetry, nhưng cơ chế gây lỗi chưa chạy.
-  - **Giả thuyết:** chuỗi nhân quả chưa kiểm chứng.
+- **Trạng thái kiểm chứng** của case: chuỗi nhân quả đã được thấy thật tới mức nào. Đánh giá dùng ba mức (evaluation-protocol-v1 mục 3.2):
+  - `run`: chuỗi nhân quả đã chạy thật trong pilot, tín hiệu đã đo, tham số đã chốt.
+  - `signals_measured`: telemetry đã có tín hiệu cần thiết, nhưng cơ chế gây lỗi chưa chạy.
+  - `hypothesis`: chuỗi nhân quả chưa kiểm chứng.
 
-Tiêu chí "case phức tạp" ban đầu (ADR-002): nguyên nhân gốc nằm **ngoài đường đi của request bị lỗi**. ADR-006 nói thẳng một giới hạn: trace đã nối xuyên RabbitMQ, nên ở C3–C6 span lỗi của nguyên nhân **thường nằm ngay trong trace**. Vì vậy giá trị của AI phải đo bằng **chi phí và độ ổn định** của chẩn đoán, không phải bằng "người không tìm ra".
+**Tiêu chí "case phức tạp" ban đầu** (ADR-002) là nguyên nhân gốc nằm **ngoài đường đi của request bị lỗi**. ADR-006 nói thẳng một giới hạn của tiêu chí này: trace đã nối xuyên RabbitMQ, nên ở C3–C6 span chậm hoặc lỗi của nguyên nhân thường nằm ngay trong trace. Vì vậy đồ án không lập luận rằng "người không tìm ra", mà đo các cách chẩn đoán trên cùng một bộ lần chạy.
 
 ### 1.2. Bảng bảy case
 
-| Case | Người dùng thấy gì | Fault | Nguyên nhân gốc (`root_cause_service` / component) | Mức (ADR-006) | Trạng thái |
+| Case | Người dùng thấy gì (khi chạy thật) | Fault | Nguyên nhân gốc (`root_cause_service` / component) | Mức (ADR-006) | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| C1 | Upload xong mà bước hoàn tất chậm/timeout | FB | `notification-worker` / `notification-worker-rabbitmq` | Target | Đã đo tín hiệu; chuỗi lan sang `media-worker` là **giả thuyết** |
-| C2 | Mọi thao tác học (ghi danh, làm quiz) chậm đột ngột | FC (viết lại) | `course` / `course-postgres` | **MVP** | Tín hiệu đã có; cơ chế mới (chèn trễ) **chưa chạy** |
-| C3 | Job AI soạn bài treo, tài liệu mãi "đang trích" | FD | `ai` / `ai-llm-provider` | **MVP** | Đã đo tín hiệu; LLM stub chậm chưa chạy |
-| C4 | Ảnh/tệp vừa upload biến mất sau một thời gian | FA | `media` / `media-minio` | **MVP** | Đã đo tín hiệu; chèn trễ chưa chạy |
-| C5 | Đợt gửi thông báo hàng loạt thiếu người nhận | FE | `identity` / `identity-postgres` | Target | Đã đo tín hiệu; chèn trễ chưa chạy |
-| C6 | Đăng nhập lỗi ngay; sau một khoảng yên lặng (70–74 giây khi test với TTL 60 giây) mọi trang lỗi 504 | FG | `identity` / `identity` | **MVP** | **Đã chạy** (smoke `tracing-smoke`) |
-| C7 | Nhiều service trả 401 cùng lúc dù hạ tầng khỏe | FH | `identity` / `identity-jwks` | Target | Đã đo tín hiệu; đổi khóa chưa chạy |
+| C1 | (dự kiến) Upload xong mà bước hoàn tất chậm/timeout | FB | `notification-worker` / `notification-worker-rabbitmq` | Target | Không làm; chuỗi lan còn là giả thuyết |
+| C2 | Mọi thao tác học chậm; vào cao điểm thì lỗi 504 hàng loạt | FC (viết lại) | `course` / `course-postgres` | **MVP** | `run` |
+| C3 | Job AI soạn bài chậm hơn 30 giây nhưng vẫn xong | FD | `ai` / `ai-llm-provider` | **MVP** | `run` |
+| C4 | Upload chậm, ảnh thu nhỏ (thumbnail) đến muộn | FA | `media` / `media-minio` | **MVP** | `run` |
+| C5 | (dự kiến) Đợt thông báo hàng loạt thiếu người nhận | FE | `identity` / `identity-postgres` | Target | Không làm; mới đo tín hiệu |
+| C6 | Đăng nhập lỗi ngay; sau 10–20 giây mọi trang lỗi 5xx | FG | `identity` / `identity` | **MVP** | `run` |
+| C7 | (dự kiến) Nhiều service trả 401 cùng lúc | FH | `identity` / `identity-jwks` | Target | Không làm; mới đo tín hiệu |
 
-FF (quá tải CPU/bộ nhớ) không có case riêng; CPU và RAM chỉ là bằng chứng phụ.
+FF (quá tải CPU/bộ nhớ) không có case riêng.
 
 ### 1.3. Vì sao bốn case MVP là C2, C3, C4, C6
 
-- **Bốn nguyên nhân gốc ở bốn service khác nhau:** `course`, `ai`, `media`, `identity`. Nếu giữ C5, C7 thì ba case cùng đáp án `identity`, một bảng xếp hạng cố định "luôn đặt `identity` đầu" đã ăn điểm dễ (ADR-005: Top-3 khoảng 71% trên 7 case).
-- **C6 đã chạy thật**, các case còn lại có tín hiệu sẵn.
-- **Mỗi case lặp `R = 5` lần**: 1 run cho validation (chỉnh ngưỡng, trọng số), 4 run cho test cuối. Tổng 20 run có lỗi. Ít case nhưng nhiều lần lặp để báo cáo được độ dao động.
+- **Bốn nguyên nhân gốc ở bốn service khác nhau:** `course`, `ai`, `media`, `identity`. Nếu giữ cả C5 và C7 thì ba case cùng đáp án `identity`. Khi đó một bảng xếp hạng cố định "luôn đặt `identity` đầu" ăn điểm dễ (ADR-005 tính Top-3 khoảng 71% trên 7 case).
+- **Tín hiệu đã sẵn:** lúc chọn, C6 đã chạy thử và ba case kia đã có tín hiệu trong telemetry.
+- **Mỗi case lặp `R = 5` lần:** lần 1 cho validation (thi thử, để chỉnh ngưỡng và trọng số), lần 2–5 cho test (thi thật). Tổng 20 run có lỗi, trong đó 16 run test.
 
-Lưu ý (ghi chú này tự tính, chưa có trong tài liệu): với bốn đáp án khác nhau trong 10 ứng viên, một xếp hạng cố định vẫn có thể đặt ba trong bốn đáp án vào Top-3, tức **Top-3 = 3/4 = 75%** khi tính đều theo case, nhưng **Top-1 chỉ 1/4 = 25%**. Vì vậy với bộ MVP, Top-1 và MRR phân biệt tốt hơn Top-3, và mốc "xếp hạng cố định" (evaluation-protocol-v1 mục 18.4) vẫn cần báo cạnh kết quả.
+**Bốn case khác đáp án vẫn chưa đủ chặn việc ăn điểm nhờ đoán mò.** Đồ án luôn báo kèm một mốc gọi là **xếp hạng hằng**: một danh sách cố định, không nhìn dữ liệu, bắt đầu bằng `identity, course, media, …`. Danh sách này luôn có ba trong bốn đáp án ở ba hạng đầu, còn `ai` ở hạng 9. Vì vậy:
+
+- Top-3 của nó là 3/4 = **75%**, dù nó không biết gì.
+- Top-1 của nó chỉ là 1/4 = **25%** (đúng ở C6).
+- MRR của nó là (1 + 1/2 + 1/3 + 1/9) / 4 = **0,486**.
+
+Kết quả thi thật khớp với tính tay này: 4/16 ở Top-1, 0,750 ở Top-3. Bài học: với bộ bốn case này, **Top-1 và MRR phân biệt được các phương pháp, Top-3 thì không**. Ý nghĩa của Top-1, Top-3, MRR ở [khái niệm nền](02-basic-concepts.md) mục 8.5.
 
 ### 1.4. Điều kiện để một case được vào đợt chấm chính thức
 
 Theo evaluation-protocol-v1 mục 5.2, phải đủ cả năm:
 
 1. Fault injector bật/tắt được, tái lập được, có thời điểm bắt đầu/kết thúc và cách reset.
-2. Triệu chứng dự kiến xuất hiện thật trong lần chạy thử (pilot). Không xảy ra thì phải sửa mô tả case hoặc loại, ghi lý do, không âm thầm bỏ.
+2. Triệu chứng dự kiến xuất hiện thật trong pilot. Không xảy ra thì phải sửa mô tả case hoặc loại, có ghi lý do.
 3. Tín hiệu bắt buộc có mặt, hoặc chỗ thiếu được ghi là giới hạn của case.
 4. Có ground truth hợp lệ theo schema `RunGroundTruth`.
 5. Pilot đã chạy và đã chốt thời lượng các pha, cường độ lỗi, độ trễ lan truyền.
+
+Cả bốn case MVP đạt đủ năm điều kiện sau pilot 20–23/11/2026. Điều kiện 2 là điều kiện có tác dụng nhất: C3, C4 phải sửa mô tả, C6 phải sửa số đo khoảng yên lặng.
 
 ---
 
 ## 2. Bốn case MVP
 
-Trước khi vào từng case, cần biết "người truy vết thủ công" được mô phỏng thế nào, vì mỗi case sẽ so với nó.
+Mỗi case dưới đây kể theo cùng một trình tự: câu chuyện, cơ chế, đáp án, đường lan, tín hiệu, và việc truy vết thủ công khó dễ ra sao. Chỗ nào thực tế khác thiết kế thì cả hai được ghi cạnh nhau.
 
-**`base-manual-auto`** (ADR-006, mục 3.2): một chương trình bắt chước SRE thật. Từ triệu chứng, nó lấy các trace lỗi hoặc chậm nhất trong cửa sổ sự cố, đi theo **span CLIENT lỗi hoặc chậm nằm sâu nhất**, rồi kết luận service sở hữu span đó. Nếu trace dẫn sang service khác qua cạnh bất đồng bộ hoặc cạnh xác thực, nó được đi theo. Nó chỉ dùng thứ người thật có: metric theo service, trace, log theo `trace_id`. Luật chi tiết (ngưỡng nào, quy đổi trace thành xếp hạng thế nào) **chưa viết**; sẽ chọn trên validation và chốt trước khi chấm test.
+**Đối thủ "người truy vết thủ công".** Mỗi case so engine với một chương trình tên `base-manual-auto`. Nó làm theo một quy trình cố định bắt chước kỹ sư vận hành:
 
-Hình dung như một thám tử giỏi nhưng làm theo một quy trình cố định: luôn lần theo dấu chân sâu nhất trong hồ sơ.
+1. Xem 2 bảng dashboard: tỉ lệ lỗi 5xx và độ trễ p95 theo service.
+2. Tìm các trace có span lỗi hoặc span dài từ 1 giây trở lên.
+3. Mở từng trace, đi theo nhánh lỗi hoặc chậm tới span gọi ra ngoài (CLIENT) nằm sâu nhất. Nó được đi xuyên qua hàng đợi và lời gọi xin token.
+4. Kết luận **chủ sở hữu** của thứ mà span đó gọi tới. Bảng tra chủ sở hữu (`owner-map`) nói, ví dụ, `course-postgres` thuộc `course`.
+5. Dừng khi có 3 trace cùng cho kết luận, hoặc khi đã mở 10 trace. Không có trace nào kết luận được thì xem log, rồi xếp hạng theo dashboard.
+
+Hình dung như một thám tử làm theo quy trình: luôn lần theo dấu chân sâu nhất trong hồ sơ. Nó **là chương trình, không phải người thật**. Thiết kế chi tiết ở [file 15](15-week-17-graph-and-rca-baselines.md).
+
+**Kết quả thi thật theo case** (số run đặt đúng thủ phạm ở hạng 1, trên 4 run mỗi case):
+
+| Phương pháp | C2 | C3 | C4 | C6 |
+| --- | --- | --- | --- | --- |
+| RCA engine | 4/4 | 4/4 | 4/4 | 4/4 |
+| `base-manual-auto` | 4/4 | 4/4 | 4/4 | 4/4 |
+| Bốn baseline chỉ dựa trên điểm bất thường | 4/4 | **0/4** | 4/4 | 4/4 |
+| SimpleRCA (đã công bố) | 4/4 | 1/4 | 2/4 | 0/4 |
+| BARO (đã công bố) | 4/4 | 2/4 | 1/4 | 0/4 |
+| Xếp hạng hằng (mốc) | 0/4 | 0/4 | 0/4 | 4/4 |
+
+"Bốn baseline chỉ dựa trên điểm bất thường" là Max anomaly, Earliest anomaly, ngưỡng tĩnh và Graph-aware simple. Bảng này chỉ mô tả; kết luận thống kê ở [file 20](20-week-20-final-test-results.md).
 
 ### 2.1. C2 — Mọi thao tác học chậm vì database của `course` chậm (case đối chứng dễ)
 
-**Câu chuyện.** Giữa buổi học, sinh viên bấm "ghi danh", "làm quiz", "xem tiến độ": tất cả chậm hẳn. Không có thông báo lỗi, chỉ là chờ lâu.
+**Câu chuyện.** Giữa buổi học, sinh viên bấm "ghi danh", "làm quiz", "xem tiến độ": tất cả chậm hẳn. Ngày thường thì không có thông báo lỗi, chỉ là chờ lâu. Đúng giờ cao điểm thì khác hẳn: trang báo lỗi hàng loạt.
 
-**Vì sao phải viết lại.** Bản cũ của C2 (FC) nói "nhiều export CSV khối lượng lớn giữ kết nối DB làm cạn pool". Code không làm vậy: export đọc **từng khối 500 dòng** theo khóa tăng dần, chính để không giữ một truy vấn dài.
+**Vì sao phải viết lại.** Bản cũ của C2 nói "nhiều lần xuất CSV khối lượng lớn giữ kết nối database làm cạn pool". Code không làm vậy: `export-courses-csv.use-case.ts` (dòng 8 và 14–16) đọc **từng khối 500 dòng** theo `id` tăng dần, chính là để không giữ một truy vấn dài. Vì cơ chế cũ không thể xảy ra, ADR-006 đổi sang chèn trễ có kiểm soát.
 
-```text
-export-courses-csv.use-case.ts
-  dòng 8:      EXPORT_CHUNK_SIZE = 500
-  dòng 14–16:  "Sinh CSV theo từng khối bằng keyset (id tăng dần): bộ nhớ không phụ thuộc số khóa học
-                và không giữ một truy vấn dài trên DB."
-```
-
-**Cơ chế gây lỗi (ADR-006, đã cài ở PR #75 tuần 13).** Proxy **toxiproxy** tên `course-to-postgres` đứng giữa `course` và PostgreSQL; lệnh `node aiops-platform/faults/fault-control.mjs latency course-to-postgres 200` làm mỗi lượt trả lời của DB chậm thêm 200 ms. Đo thử: p50 của `course-postgres` từ ~2,5 ms lên ~175–204 ms, gỡ ra thì về lại. Proxy luôn nằm trên đường đi kể cả run khỏe (chỉ thêm ~0,02 ms mỗi truy vấn).
+**Cơ chế gây lỗi.** Một proxy (trạm trung chuyển, dùng phần mềm toxiproxy) tên `course-to-postgres` đứng giữa `course` và PostgreSQL. Khi bật lỗi, mỗi lượt trả lời của database chậm thêm **200 ± 20 ms**, kéo dài **600 giây**. Proxy luôn nằm trên đường đi, kể cả ở run khỏe, để hai loại run chỉ khác nhau ở chỗ có bật lỗi hay không. Lúc không bật, nó chỉ thêm khoảng 0,02 ms mỗi truy vấn.
 
 **Ground truth.** `fault_type=dependency_latency`, `root_cause_service=course`, `root_cause_component=course-postgres`.
 
@@ -120,25 +132,29 @@ export-courses-csv.use-case.ts
 ```text
 proxy chèn trễ ──> course-postgres ──> course (mọi route) ──> gateway ──> người dùng thấy chậm
                                            │
-                                           └─ dự kiến: ai-worker gọi course (ai-context…) cũng chậm theo
+                                           └─ ai-worker gọi course cũng chậm, nhưng chỉ khi có job AI đang chạy
 ```
+
+**Chạy thật thấy gì.** Cùng một lỗi cho hai kết cục khác nhau tùy tải:
+
+- **Tải thường** (`normal-mixed`): truy vấn trung bình từ 1,3 lên 289 ms, lộ sau khoảng 10 giây, **không có span lỗi**. Người dùng gần như không bỏ đi (2 phiên mất kiên nhẫn trong cả cửa sổ lỗi).
+- **Trùng cao điểm** (`healthy-spike`): 75–81% request lỗi **504**. Lý do là database chỉ có một số kết nối cố định. Mỗi truy vấn giữ kết nối lâu thêm 200 ms, nên khi đông người thì mọi kết nối đều bận và truy vấn mới phải xếp hàng. Thời gian một truy vấn (tính cả chờ) nhảy từ 0,6 ms lên 60,7 giây, trong khi gateway chỉ chờ 5 giây rồi trả 504.
+
+Đây là điều thiết kế không lường trước: "chậm 200 ms" không phải một mức lỗi cố định, mức độ nặng nhẹ phụ thuộc số người đang dùng.
 
 **Tín hiệu nhìn thấy được.**
 
 - `lms_dependency_duration_seconds{dependency_identity="course-postgres"}` tăng **đồng loạt ở mọi `operation_name`**.
-- Trong trace của route `course`, các span `course-postgres *` dài ra; không có span lỗi (nếu trễ chưa vượt timeout).
-- Độ trễ `gateway-course` tăng; CPU/RAM của `course` là bằng chứng phụ.
+- Trong trace của route `course`, các span `course-postgres *` dài ra.
+- Độ trễ cạnh `gateway-course` tăng.
 
-**Truy vết thủ công: dễ, và đó là chủ ý.** `base-manual-auto` mở trace chậm nhất của một route `course`, thấy span sâu nhất chậm là `course-postgres …`, thuộc `course`, kết luận đúng. ADR-006 gọi C2 là **case đối chứng dễ**: baseline thủ công được kỳ vọng tìm ra, để phép so sánh trung thực. Ở case này AI chỉ có thể hơn về thời gian và số thứ phải mở, không hơn về độ đúng.
+**Truy vết thủ công: dễ, và đó là chủ ý.** Mở trace chậm nhất của một route `course` là thấy ngay span `course-postgres …`. ADR-006 đặt C2 làm **case đối chứng dễ**, để phép so sánh có cả chỗ đối thủ được kỳ vọng làm đúng. Kết quả đúng như dự kiến: mọi phương pháp, kể cả SimpleRCA và BARO, đều đúng 4/4.
 
-**Còn thiếu.**
+**Giới hạn còn lại.** Không có metric của pool kết nối, nên dữ liệu không phân biệt được "pool cạn" với "database chậm".
 
-- Proxy chèn trễ chưa có.
-- Chưa có metric pool kết nối PostgreSQL, nên không phân biệt được "pool cạn" với "DB chậm" (catalogue mục 1.5). Với cơ chế chèn trễ mới thì đây là "DB chậm", nên giới hạn này ít ảnh hưởng hơn bản cũ.
+### 2.2. C3 — Job AI soạn bài chậm vì nhà cung cấp LLM chậm
 
-### 2.2. C3 — Job AI soạn bài treo vì nhà cung cấp LLM chậm
-
-**Câu chuyện.** Giảng viên bấm "AI soạn bài". Màn hình báo job đang chạy (`RUNNING`) rất lâu rồi thất bại. Tài liệu PDF vừa đính kèm thì mãi hiện "đang trích nội dung" (`EXTRACTING`).
+**Câu chuyện.** Giảng viên bấm "AI soạn bài". Bình thường job xong trong chớp mắt (vì LLM là bản giả lập). Lần này màn hình hiện "đang chạy" hơn 30 giây rồi mới xong. Không ai thấy thông báo lỗi nào.
 
 **Luồng liên quan (W6).**
 
@@ -151,85 +167,92 @@ Tài liệu: media ══(command extract)══> ai-worker; PDF và ảnh đư�
 
 (`─>` gọi HTTP đồng bộ, `══>` command qua RabbitMQ.)
 
-**Cơ chế gây lỗi dự kiến.** Một **LLM stub** (nhà cung cấp LLM giả, chạy trong Compose) trả lời chậm hoặc lỗi ngắt quãng. Stub chỉnh được độ trễ/lỗi: chưa có, plan xếp vào tuần 13.
+**Cơ chế gây lỗi.** Một **LLM stub** (nhà cung cấp LLM giả, chạy trong Compose) được chỉnh để trả lời chậm **30 giây cộng ngẫu nhiên 0–5 giây**, không trả lỗi, trong **900 giây**.
 
-**Ground truth.** `fault_type=dependency_latency`, `root_cause_service=ai`, `root_cause_component=ai-llm-provider`. Chú ý: **chủ sở hữu** là `ai`, nhưng **tiến trình** chạm vào LLM là `ai-worker`.
+**Ground truth.** `fault_type=dependency_latency`, `root_cause_service=ai`, `root_cause_component=ai-llm-provider`. Chú ý điểm mấu chốt của case này: **chủ sở hữu** của kết nối tới LLM là `ai`, nhưng **tiến trình** thực sự gọi LLM là `ai-worker`.
 
-**Đường lan dự kiến (catalogue).**
+**Thiết kế dự đoán gì và thực tế ra sao.**
 
-```text
-LLM chậm ──> ai-worker giữ job lâu ──> job/tài liệu của ai treo ──> course thấy lỗi muộn (ai-worker → course)
-```
+| | Thiết kế (catalogue) | Chạy thật |
+| --- | --- | --- |
+| Kết cục của job | Kẹt rồi thất bại (`FAILED` hoặc `WORKER_INTERRUPTED`) | **Vẫn hoàn tất** |
+| Tài liệu đính kèm | Mãi "đang trích nội dung" | Không đổi (42 ms) |
+| Đường lan | LLM → `ai-worker` → `ai` → `course` | Chỉ `ai-llm-provider → ai-worker` |
+| Người dùng | Thấy lỗi muộn | Request lỗi 0,08%, chỉ chờ lâu hơn |
 
-**Đối chiếu code (điểm chưa kiểm chứng).** Hai giá trị mặc định trong `ai/src/config/env.schema.ts`: một lần gọi LLM tối đa `AI_COMPLETION_TIMEOUT_MS = 240000` (4 phút); lease của job `AI_WORKER_LEASE_MS = 600000` (10 phút), và lease được gia hạn trước mỗi lượt gọi model. Trong `run-job.use-case.ts`, lỗi khi chạy (kể cả lỗi gọi LLM) làm job `FAILED` với mã lỗi tương ứng; mã `WORKER_INTERRUPTED` chỉ xuất hiện khi command được giao lại trong lúc job còn `RUNNING` và lease đã hết hạn. Vậy với "stub chậm" đơn thuần, kết cục hay gặp có thể là `FAILED` với mã lỗi của lời gọi LLM, chứ không chắc là `WORKER_INTERRUPTED` như catalogue mô tả. Pilot phải xác nhận triệu chứng thật rồi sửa mô tả case cho khớp (điều kiện 2 ở mục 1.4).
+Lý do nằm ở các giới hạn thời gian trong code. Một lần gọi LLM được phép kéo dài tới 240 giây (`AI_COMPLETION_TIMEOUT_MS`), nên trễ 30–35 giây chưa chạm giới hạn và job không hỏng. Workload chỉ upload tệp TXT, mà TXT được đọc thẳng chứ không qua LLM, nên việc trích tài liệu cũng không chậm. Mô tả case và đáp án về đường lan đã được sửa theo số đo này.
+
+**Triệu chứng đến muộn, và độ muộn do lịch người dùng quyết định.** Lỗi bật lên mà không có job AI nào thì không ai thấy gì. Mỗi phiên giảng viên dùng AI phải tạo khóa học, thêm bài, upload và đồng bộ tài liệu trước, mất 3–4 phút, rồi mới tạo job. Ở pilot, job AI đầu tiên tới sau khi bật lỗi từ 14 giây tới 329 giây tùy lần chạy. Vì vậy thời lượng lỗi được kéo từ 600 lên 900 giây, để cả lần chạy có job tới muộn vẫn kịp lộ. Ở đợt thi thật, detector báo sau 149, 265, 434 và 454 giây, chậm nhất trong bốn case.
 
 **Tín hiệu nhìn thấy được.**
 
-- Span CLIENT `ai-llm-provider POST chat/completions` dài hoặc lỗi trong trace luồng Job AI (trace này dài, đo được 37 span ở R-12).
+- Span CLIENT `ai-llm-provider POST chat/completions` dài hơn 30 giây.
 - `lms_dependency_duration_seconds{dependency_identity="ai-llm-provider"}` tăng.
-- Span CONSUMER `ai-worker--run-ai-job-v1` kéo dài.
+- Span CONSUMER `ai-worker--run-ai-job-v1` kéo dài; message `run-ai-job` chưa xác nhận xong dồn lại ở hàng đợi.
 
-**Vì sao truy vết thủ công tốn công hơn.**
+**Đây là case duy nhất tách được các phương pháp ở nhóm điểm bất thường.** Mọi triệu chứng đều hiện ở `ai-worker`, còn bản thân `ai` gần như không có gì bất thường. Phương pháp nào kết luận "ai kêu to nhất là thủ phạm" sẽ chọn `ai-worker` và trượt. Đó là điều xảy ra với cả bốn baseline dựa trên điểm bất thường, ở cả bốn run.
 
-- Triệu chứng người dùng thấy là **trạng thái** job, đọc qua request hỏi trạng thái. Request đó thường vẫn trả nhanh và thành công, chỉ có nội dung là "đang chạy" (dự kiến, chưa đo). Trace chậm nằm ở **luồng nền** của worker, không phải ở request người dùng gửi lúc nhìn thấy lỗi.
-- Phải chuyển từ trace "hỏi trạng thái" sang trace "worker chạy job", trace dài nhiều chặng, có cả vòng `course → ai → ai-worker → course`.
-- Bẫy chấm điểm: span chậm thuộc tiến trình `ai-worker`, nhưng đáp án là `ai`. Nếu luật "kết luận service sở hữu span" trả `ai-worker` thì trượt Top-1 theo chấm chính thức. evaluation-protocol-v1 mục 4.2 đề xuất báo thêm **owner-level Top-K** (gộp `ai` và `ai-worker`) làm số phụ; đề xuất này chờ xác nhận. RCA engine cũng phải quy đổi đúng chủ sở hữu.
+Thiết kế lo rằng `base-manual-auto` cũng sẽ trượt vì lý do này. Thực tế nó đúng 4/4, vì nó dùng chung bảng chủ sở hữu với engine: span chậm gọi tới `ai-llm-provider`, và bảng ghi `ai-llm-provider` thuộc `ai`. Vì vậy **không được nói engine đúng C3 nhờ một năng lực mà quy trình thủ công không có**.
 
-**Còn thiếu.** LLM stub chỉnh được độ trễ; log có cấu trúc khi worker xử lý command (hiện worker chỉ có access log `/ready`); triệu chứng cuối cùng chưa kiểm chứng (đoạn trên). Plan v0.3 mục 9 cho phép **bỏ C3** nếu LLM stub chưa ổn định sau tuần 14 (khi phải nén lịch).
+**Giới hạn còn lại.** C3 dựa vào một tín hiệu duy nhất (cạnh `ai-worker → ai-llm-provider`), nên kết quả ở case này mong manh hơn ba case kia. Ảnh hưởng cụ thể ở [file 21](21-week-21-error-analysis-and-freeze.md).
 
-### 2.3. C4 — Tệp vừa upload biến mất vì MinIO chậm (lỗi lộ muộn)
+### 2.3. C4 — Upload và thumbnail chậm vì MinIO chậm
 
-**Câu chuyện.** Giảng viên upload ảnh bìa khóa học. Bước "hoàn tất upload" chậm hoặc báo timeout. Họ đi làm việc khác. Nửa tiếng sau quay lại: ảnh không còn, khóa học mất thumbnail.
+**Câu chuyện.** Giảng viên upload ảnh bìa khóa học. Bước "hoàn tất upload" chậm thấy rõ, và ảnh thu nhỏ hiện ra muộn hơn thường lệ. Không có gì hỏng hay mất.
 
-**Luồng liên quan (W4 và W7).**
+**Luồng liên quan (W4).**
 
 ```text
-W4: client ─> gateway ─> media (xin "ý định upload") ─> client đẩy thẳng file lên MinIO
-         ─> media (upload-complete: kiểm kích thước + SHA-256, copy tmp/ → thư mục ngày, xóa tmp/)
-         ─> media READY ══> media-worker tạo thumbnail
-W7: scheduler-worker ─> media (cleanup) ─> MinIO remove-object
+client ─> gateway ─> media (xin "ý định upload") ─> client đẩy thẳng file lên MinIO
+       ─> media (upload-complete: kiểm kích thước + SHA-256, copy tmp/ → thư mục ngày, xóa tmp/)
+       ─> media READY ══> media-worker tạo thumbnail
 ```
 
-**Cơ chế gây lỗi dự kiến.** Chèn trễ hoặc ngắt kết nối giữa `media` và MinIO trong lúc upload/hoàn tất. Proxy trước MinIO: chưa có, plan xếp vào tuần 13.
+**Cơ chế gây lỗi.** Hai proxy `media-to-minio` và `media-worker-to-minio` chèn trễ **300 ± 30 ms** vào mỗi lượt trả lời của MinIO, trong **600 giây**. Client đẩy file thẳng lên MinIO không đi qua proxy, nên bước đó không chậm.
 
 **Ground truth.** `fault_type=dependency_latency`, `root_cause_service=media`, `root_cause_component=media-minio`.
 
-**Đường lan dự kiến, đối chiếu với code.** Catalogue mô tả "media `PENDING` kẹt, usage chưa gắn, `scheduler-worker` coi là không dùng và xóa". Code cho thấy chuỗi cụ thể như sau (chưa chạy thật):
+**Thiết kế dự đoán gì.** Tên cũ của case là "tệp vừa upload biến mất". Chuỗi dự kiến là: MinIO chậm → upload kẹt ở trạng thái `PENDING` → nhiều phút sau, job dọn media coi đó là upload bỏ dở và **xóa tệp**. Nếu xảy ra, đây sẽ là case khó truy vết nhất: lúc tệp biến mất thì MinIO đã khỏe lại, và trace của job dọn trông hoàn toàn bình thường.
+
+**Vì sao chuỗi đó không xảy ra.** Pilot cho thấy ba lý do, và chuỗi này đã bị bỏ khỏi mô tả case:
+
+- Trễ 300 ms chỉ làm upload **chậm**, không làm **hỏng**. Không có span lỗi nào, và không phiên nào kết thúc bất thường trong cửa sổ lỗi.
+- Media chỉ bị coi là bỏ dở sau hạn upload 900 giây cộng 15 phút ân hạn, tức 30 phút. Sau khi lỗi bật ở phút 18, một run 48 phút không còn đủ thời gian cho việc đó.
+- Job dọn chạy một lần lúc "2 giờ sáng" của ngày nén, tức phút thứ 4 của run, trước khi lỗi bật.
+
+**Đường lan thật.**
 
 ```text
-MinIO chậm
-  └─> upload-complete chậm/timeout ở gateway         (đợt triệu chứng 1: ngay lập tức)
-       └─> media còn PENDING
-            └─> gắn usage bị từ chối (usage-attacher: media chưa READY)
-                 └─> job dọn media (scheduler-worker → media cleanup):
-                      media PENDING quá hạn upload + thời gian ân hạn
-                      → chuyển FAILED (lý do UPLOAD_ABANDONED) và xóa object trên MinIO
-                                                     (đợt triệu chứng 2: muộn nhiều phút)
+MinIO chậm ─┬─> media ─> gateway          (upload và đọc tệp chậm)
+            └─> media-worker              (tạo thumbnail chậm, ngoài đường request)
 ```
 
-Các mốc thời gian mặc định trong `media/src/config/env.schema.ts`: hạn upload `MEDIA_UPLOAD_EXPIRES_SECONDS = 900` (15 phút), ân hạn `MEDIA_CLEANUP_PENDING_GRACE_MINUTES = 15`. Nhánh "xóa media `READY` không còn usage" thì đợi `MEDIA_CLEANUP_DEFAULT_RETENTION_HOURS = 168` giờ (tối thiểu 1 giờ; regression đặt 0 để test). Job dọn chạy theo biểu thức CRON do admin tạo, không có lịch cố định trong code. Tham số cụ thể cho case: chưa chốt.
+**Chạy thật thấy gì.** Mỗi lời gọi MinIO từ khoảng 1–3 ms lên khoảng 300 ms; `get-object` lên 598 ms vì phải hỏi MinIO hai lượt. Triệu chứng lộ sau 100–155 giây ở tải thường, 25–35 giây vào cao điểm. Giống C3, độ trễ này do **lượt upload đầu tiên tới muộn**, không do lỗi. Tỉ lệ request lỗi chỉ 0,12%.
 
 **Tín hiệu nhìn thấy được.**
 
-- Span `media-minio *` chậm hoặc lỗi ở cả `media` và `media-worker`; `lms_dependency_*{dependency_identity="media-minio"}` tăng.
-- Trace "Dọn media theo lịch" có số lần `media-minio remove-object` bất thường.
+- Span `media-minio *` chậm ở cả `media` và `media-worker`, không có span lỗi.
+- `lms_dependency_duration_seconds{dependency_identity="media-minio"}` tăng.
 
-**Vì sao truy vết thủ công tốn công hơn.** Đây là case khó nhất trong bốn.
+**Truy vết thủ công: thực tế không khó.** Thiết kế từng ghi C4 là case khó nhất cho baseline thủ công. Dự đoán đó dựa trên chuỗi "tệp biến mất", nên khi chuỗi bị bỏ thì lý do khó cũng mất theo: span `media-minio` chậm nằm ngay trong trace upload. `base-manual-auto` đúng 4/4.
 
-- Đợt 1 (upload chậm) thì dễ: span `media-minio` chậm nằm ngay trong trace.
-- Đợt 2 (tệp biến mất) xảy ra **nhiều phút sau**, lúc MinIO đã khỏe lại. Trace của job dọn dẹp ở thời điểm đó **trông bình thường**: nó xóa thành công, đúng việc của nó. "Hung thủ" đã rời hiện trường từ lâu.
-- `scheduler` và `scheduler-worker` **không cùng trace** (worker đọc việc từ database, không có trace context nối sang). Không có sợi chỉ nào nối đợt 2 về đợt 1.
-- Lý do mất tệp (`UPLOAD_ABANDONED`) được ghi vào database của `media`; telemetry chỉ thấy các lần `remove-object` thành công, không thấy lý do.
+### 2.4. C6 — Cả hệ thống lỗi 5xx sau một khoảng yên lặng vì `identity` ngừng
 
-**Còn thiếu.** Proxy trước MinIO; độ trễ thật giữa đợt 1 và đợt 2 chưa đo; nối trace `scheduler` → `scheduler-worker` chưa có. Thêm một vấn đề thiết kế phép chấm: evaluation-protocol-v1 mục 7.3 yêu cầu thời gian lỗi bật phải dài hơn độ trễ triệu chứng của chính case; với C4, nếu đợt 2 đến sau 30 phút thì run phải rất dài hoặc phải rút ngắn các mốc trên. Chưa chốt.
+**Câu chuyện.** Đột nhiên không ai đăng nhập được. Người đang dùng dở vẫn bấm được bình thường thêm vài giây tới vài chục giây. Rồi **mọi trang** báo lỗi cùng lúc, kể cả trang khóa học và upload, dù `course` và `media` vẫn khỏe.
 
-### 2.4. C6 — Cả hệ thống lỗi 504 sau một khoảng yên lặng vì `identity` ngừng
+**Cơ chế gây lỗi.** Lệnh `docker pause` đóng băng tiến trình `identity` trong **300 giây**.
 
-**Câu chuyện.** Đột nhiên không ai đăng nhập được (504). Người đang dùng dở thì vẫn bấm được bình thường thêm một lúc (khoảng một phút khi test với TTL 60 giây; với cấu hình mặc định có thể tới vài phút, chưa đo). Rồi **mọi trang** báo lỗi 504 cùng lúc, kể cả trang khóa học, upload, dù `course` và `media` vẫn khỏe.
+**Vì sao có khoảng yên lặng.** Gateway cần một **service token** (thẻ ra vào) để gọi các service phía sau, và `identity` là nơi cấp thẻ. Code `service-token.provider.ts` xử lý như sau:
 
-**Cơ chế gây lỗi.** `docker pause` container `identity` (đóng băng tiến trình). Khi test, đặt `IDENTITY_SERVICE_TOKEN_TTL_SECONDS=60` (mặc định 600) để rút ngắn khoảng yên lặng.
+- Khi thẻ đã qua 50% thời hạn, gateway xin thẻ mới **ở nền**.
+- Nếu xin không được, gateway **tạm dùng thẻ cũ** chừng nào nó còn hạn.
+- Khi thẻ cũ hết hạn hẳn, mọi lời gọi ra phía sau đều thất bại.
 
-**Vì sao có khoảng yên lặng.** Theo ADR-004, gateway giữ một service token (thẻ ra vào) để gọi các service phía sau. Code `service-token.provider.ts`: token được làm mới **ở nền** khi qua 50% thời hạn; nếu làm mới lỗi thì **tạm dùng token cũ còn hạn** (stale-while-error), chỉ khi hết hạn hẳn mới báo lỗi. Thẻ của bạn còn hạn nên bảo vệ vẫn cho qua, dù phòng cấp thẻ đã đóng cửa. Hết hạn thẻ thì không ai qua được.
+Ví von: phòng cấp thẻ đã đóng cửa, nhưng thẻ trong túi bạn còn hạn nên bảo vệ vẫn cho qua. Hết hạn thì không ai qua được.
+
+Thời hạn thẻ (TTL) mặc định là 600 giây. Đồ án đặt **60 giây cho mọi run**, cả run khỏe, để khoảng yên lặng đủ ngắn mà hai loại run vẫn cùng cấu hình.
+
+**Vì sao khoảng yên lặng là 10–20 giây chứ không phải 70–74 giây.** Bản thiết kế ghi 70–74 giây, lấy từ một lần chạy thử nhanh. Pilot đo được 10–20 giây ở tải thường và 1,2–10 giây vào cao điểm. Hai con số không mâu thuẫn: lúc `identity` bị đóng băng, thẻ đang có của gateway còn lại bao nhiêu giây là chuyện ngẫu nhiên trong khoảng 0–60 giây. Lần chạy thử trúng lúc thẻ vừa mới cấp, còn pilot trúng lúc thẻ sắp hết hạn. Đáp án của case vì vậy ghi một khoảng cho phép là 0–90 giây.
 
 **Ground truth.** `fault_type=dependency_unavailable`, `root_cause_service=identity`, `root_cause_component=identity`.
 
@@ -237,45 +260,45 @@ Các mốc thời gian mặc định trong `media/src/config/env.schema.ts`: h�
 
 ```text
 identity bị pause
-  ├─> đăng nhập: gateway ─> identity  ⟶ 504 ngay
-  └─> (token người dùng còn hạn: vẫn 200)
-      … 70–74 giây sau (TTL 60 giây) …
-      gateway không lấy được service token mới (gateway-identity-token lỗi)
-        ⟶ MỌI route qua gateway 504; request không tới service đích
-      worker cũng hỏng dần khi token <worker>-identity-token của chúng hết hạn
+  ├─> đăng nhập: gateway ─> identity  ⟶ lỗi sau 5 giây chờ
+  └─> (thẻ của gateway còn hạn: các trang khác vẫn chạy)
+      … 10–20 giây sau …
+      gateway không xin được thẻ mới (gateway-identity-token lỗi)
+        ⟶ MỌI route qua gateway lỗi 5xx; request không tới service đích
 unpause ⟶ phục hồi
 ```
 
+Thiết kế còn một nhánh: các worker cũng hỏng dần khi thẻ của chúng hết hạn. Nhánh này **chưa được xác nhận**: ở pilot chỉ `ai-worker` lỗi đúng một lần.
+
 **Tín hiệu nhìn thấy được.**
 
-- Span CLIENT lỗi `gateway-identity-token POST /internal/v1/auth/service-token` ngay trong span gốc của gateway; trace **không có** span của service đích.
+- Span CLIENT lỗi `gateway-identity-token POST /internal/v1/auth/service-token` ngay trong span gốc của gateway. 889 trên 892 trace lỗi **không có** span của service đích.
 - `lms_dependency_error_count_total{dependency_identity="gateway-identity-token"}` tăng.
-- Log `dependency.failure` có `span_id` khớp đúng span lỗi.
+- Log `dependency.failure` có `span_id` khớp đúng span lỗi (892/892).
+- **`identity` im lặng**: bộ đếm CPU của nó đứng yên suốt thời gian pause. Đây là dấu hiệu trực tiếp nhất, và hệ thống có cờ riêng cho nó là `telemetry_silent`.
 
-**Phát hiện 17/11/2026: service bị pause mất lô span cuối.** Khi chạy `tracing-smoke`, mọi span của `identity` trong khoảng **2 giây trước lúc pause** không tới Tempo, dù log cùng thời điểm đã vào Loki (catalogue mục 2, quy ước 5). Cách giải thích hợp lý (chưa kiểm chứng trong tài liệu): span được gom thành lô rồi gửi định kỳ, container bị đóng băng trước khi kịp gửi lô cuối. Hệ quả:
+**Service bị pause mất lô span cuối.** Khi chạy thử, mọi span của `identity` trong khoảng 2 giây trước lúc pause không tới được kho trace, dù log cùng thời điểm đã tới. Cách giải thích hợp lý (chưa kiểm chứng trong tài liệu) là span được gom thành lô rồi mới gửi, và tiến trình bị đóng băng trước khi kịp gửi lô cuối. Hai hệ quả:
 
-- Không được dùng "span cuối cùng của `identity`" để đoán lúc lỗi bắt đầu; `fault_start` lấy từ nhật ký của injector.
-- RCA engine phải chịu được việc service gốc **im lặng** (không có span nào), thay vì phát span lỗi.
-- Smoke `logs-smoke` được sửa: thử tối đa 5 log gần nhất thay vì chỉ log mới nhất (PR #73).
+- Không dùng "span cuối cùng của `identity`" để đoán lúc lỗi bắt đầu. Mốc này lấy từ nhật ký của bộ gây lỗi.
+- RCA phải coi **sự im lặng** của một service là bất thường, thay vì chờ nó phát ra span lỗi.
 
-**Vì sao truy vết thủ công tốn công hơn, và chỗ nó lại dễ.** Nói trung thực:
+**Truy vết thủ công: nhiều triệu chứng nhưng manh mối rõ.** Triệu chứng lan ra mọi route, và nơi có nhiều lỗi nhất là `gateway`. Tuy vậy span lỗi `gateway-identity-token` nằm ngay trong trace và chỉ thẳng về `identity`, nên `base-manual-auto` đúng 4/4.
 
-- **Chỗ dễ:** đăng nhập lỗi ngay chỉ thẳng vào `identity`. Sau khoảng yên lặng, span lỗi `gateway-identity-token` nằm ngay trong trace; theo cạnh xác thực sẽ tới `identity`. `base-manual-auto` (được đi theo cạnh xác thực) nhiều khả năng tìm đúng.
-- **Chỗ tốn công:** triệu chứng lan rộng ra **mọi route** cùng lúc, nhiều dashboard cùng đỏ; service nhiều lỗi nhất là `gateway` (không phải ứng viên); `identity` lại **im lặng**, không có span lỗi nào của chính nó; và đợt lỗi rộng đến **sau** lúc lỗi bắt đầu 70–74 giây. Cách "service nào bất thường nhất là thủ phạm" (Max anomaly) sẽ chỉ sai vào `gateway`.
+Thiết kế còn dự đoán cách "ai bất thường nhất là thủ phạm" sẽ chỉ nhầm vào `gateway`. Điều này **không xảy ra**, vì hai lý do: `gateway` không nằm trong danh sách ứng viên, và detector tính sự im lặng của `identity` là bất thường. Max anomaly đúng 4/4.
 
-**Còn thiếu.** Khoảng yên lặng với TTL mặc định 600 giây chưa đo; giới hạn tốc độ cho `POST /internal/v1/auth/service-token` chưa làm (evaluation-protocol-v1 mục 8.4 ghi là giới hạn). C6 mới chạy ở mức smoke, chưa phải run dataset có workload và ground truth.
+**Giới hạn cần nói khi bảo vệ.** Đáp án của C6 là `identity`, cũng là hạng 1 của xếp hạng hằng. Một danh sách không nhìn dữ liệu cũng đúng 4/4 ở case này, nên đúng ở C6 một mình không chứng minh được gì nhiều.
 
 ---
 
 ## 3. Ba case Target: C1, C5, C7
 
-**Ý chính:** chỉ làm khi bốn case MVP đã xong và còn thời gian (plan v0.4 tuần 21, sau mốc M4). Một case Target chỉ được chấm khi chuỗi nhân quả đã chạy thật.
+**Ý chính:** ba case này được để dành cho lúc còn thời gian, và cuối cùng **không làm**. Quyết định ngày 09/12/2026 là dừng ở phạm vi MVP.
 
-| Case | Nói gọn | Vì sao chưa vào MVP |
+| Case | Nói gọn | Vì sao không vào MVP |
 | --- | --- | --- |
-| C1 | Batch thông báo cực lớn (seed 100.000 người nhận) làm `notification-worker` dồn việc; được cho là kéo theo `media-worker` chậm, upload hoàn tất bị timeout | Chuỗi lan là **giả thuyết**: mỗi worker có queue riêng, nên `media-worker` chỉ chậm theo khi broker hoặc PostgreSQL bị tranh chấp tài nguyên. Cần cạnh "tài nguyên dùng chung" (đã xuống Target) |
-| C5 | `identity-postgres` chậm lúc `notification-worker` lấy danh sách người nhận, batch thành `PARTIAL_FAILED`, thiếu người nhận, log không có lỗi | Gốc là `identity`, trùng C6; thêm vào thì xếp hạng cố định ăn điểm dễ |
-| C7 | Đổi khóa ký `IDENTITY_SIGNING_KEY_PEM` mà không giữ khóa cũ; hết cache JWKS thì nhiều service trả 401 cùng lúc | Gốc là `identity`, trùng C6; cơ chế đổi khóa chưa chạy |
+| C1 | Đợt thông báo cực lớn (100.000 người nhận) làm `notification-worker` dồn việc, được cho là kéo theo `media-worker` chậm | Chuỗi lan là **giả thuyết**: mỗi worker có hàng đợi riêng, nên chỉ xảy ra khi RabbitMQ hoặc PostgreSQL bị tranh chấp |
+| C5 | `identity-postgres` chậm lúc `notification-worker` lấy danh sách người nhận. Thiết kế dự kiến đợt gửi thiếu người; đọc code thì cả đợt thành `FAILED` sau 5 lần thử | Gốc là `identity`, trùng C6 |
+| C7 | Đổi khóa ký của `identity` mà không giữ khóa cũ; hết cache thì nhiều service trả 401 | Gốc là `identity`, trùng C6; cơ chế chưa chạy |
 
 ---
 
@@ -283,176 +306,222 @@ unpause ⟶ phục hồi
 
 ### 4.1. Vì sao "k6 bắn request đều" chưa đủ
 
-**Ý chính:** người thật không gõ cửa đều đặn như máy đếm nhịp. Nếu tải nền phẳng, AI học sai "thế nào là bình thường" và phép thử không giống đời thật.
+**Ý chính:** người thật không gõ cửa đều đặn như máy đếm nhịp. Nếu tải nền phẳng, AI học sai "thế nào là bình thường" và phép thử không giống đời thật. k6 là công cụ tạo người dùng ảo gửi request ([khái niệm nền](02-basic-concepts.md) mục 7.4).
 
-Góp ý giữa kỳ yêu cầu traffic gần hành vi người dùng thật (plan v0.3 mục 0, nay là plan v0.4 mục 0.2). Người thật có những điều tải đều không có:
+Góp ý giữa kỳ yêu cầu traffic gần hành vi người dùng thật. Người thật có những điều tải đều không có:
 
 - **Đi theo phiên và mục tiêu:** đăng nhập, xem khóa, học vài bài, làm quiz, thoát. Thao tác sau phụ thuộc thao tác trước.
 - **Có lúc nghỉ:** đọc bài vài phút rồi mới bấm tiếp.
-- **Phản ứng với lỗi:** thử lại, bỏ khi chờ quá lâu, đăng nhập lại khi bị 401. Các phản ứng này **đổi tải đúng lúc có sự cố**, ví dụ ở C6 người dùng đăng nhập lại liên tục dồn thêm request vào `gateway` và `identity`.
-- **Đông vắng theo giờ:** sát hạn quiz thì cao điểm. Detector phải học rằng cao điểm như vậy là **bình thường**, không báo động giả.
+- **Phản ứng với lỗi:** thử lại, bỏ khi chờ quá lâu, đăng nhập lại khi bị 401. Các phản ứng này **đổi tải đúng lúc có sự cố**.
+- **Đông vắng theo giờ:** detector phải học rằng cao điểm là **bình thường**, không được báo động.
 
 ### 4.2. Ba mức gợi ý và lựa chọn của nhóm
 
-| Mức | Giảng viên gợi ý | Nhóm làm? | Lý do |
+| Mức | Giảng viên gợi ý | Nhóm làm? | Dùng cho ai |
 | --- | --- | --- | --- |
-| 1 | Giả lập **chuỗi request** theo luồng nghiệp vụ | Có | Nền tảng, dễ làm, tái lập được |
-| 2 | Mô phỏng hành vi: User Profile → Goal → Behavior Model → Next Action → System Response → Update User State → Next Action | Có | Đáp ứng đúng góp ý, vẫn tái lập được nhờ seed |
-| 3 | AI agent (LLM) đóng vai người dùng | Chỉ dạng **offline**, Stretch | Chạy agent trực tiếp thì chậm (~8 s mỗi bước, bản v2 của bài UXAgent, `[L-UXAgent]` https://arxiv.org/abs/2504.09407), lệch người thật (agent 6,05 so với người 15,96 thao tác/phiên, `[L-AgentAB]` https://arxiv.org/abs/2504.09723) và không tái lập được (`[L-LLMNondet]` https://arxiv.org/abs/2408.04667). Dạng offline: LLM sinh persona và nội dung **một lần**, đóng băng thành file, k6 chỉ đọc |
+| 1 | Giả lập **chuỗi request** theo luồng nghiệp vụ | Có | Kiểm nhanh và làm đối thủ khi so độ thực |
+| 2 | Mô phỏng hành vi: tính cách → mục tiêu → chọn thao tác → xem phản hồi → cập nhật trạng thái | Có | Giảng viên, admin, job lịch |
+| **2+** | (nhóm thêm, ADR-007) **Phát lại phiên thật** từ log công khai | Có | **Học viên**, tức phần lớn tải |
+| 3 | AI agent (LLM) đóng vai người dùng | Không | — |
 
-**Cập nhật ADR-007 (17/11/2026): thêm mức 2+.** Sau nghiên cứu, nhóm thấy mức 2 vẫn là "giả lập hoàn toàn" (xác suất chuyển là số tự đặt). Vì vậy học viên chuyển sang **mức 2+**: phát lại **phiên thật** của người học từ log Moodle công khai Unistudium 2022 (1.234 người, 208.109 sự kiện, ghi tới giây, CC BY 4.0, `[L-Unistudium]` https://zenodo.org/records/13763175). Mức 2 chỉ còn cho giảng viên, admin và job lịch. Chi tiết dễ hiểu: [`research-defense/02-semi-real-data.md`](research-defense/02-semi-real-data.md); thiết kế: `workload-design-v1.md` mục 13 (PR #78).
+**Vì sao thêm mức 2+.** Ở mức 2, xác suất "sau khi đọc bài thì làm quiz" là con số nhóm tự đặt. Hội đồng có thể hỏi: ai nói người thật làm vậy? Mức 2+ trả lời bằng cách không tự đặt nữa: học viên ảo đi đúng chuỗi thao tác và đúng khoảng nghỉ của một người học thật. Nguồn là log Moodle công khai Unistudium 2022 (1.234 người, 208.109 sự kiện, ghi tới giây, CC BY 4.0, `[L-Unistudium]` https://zenodo.org/records/13763175).
 
-### 4.3. Mức 1: chuỗi request theo luồng (plan tuần 13)
+**Vì sao giảng viên và admin vẫn ở mức 2.** Không có log công khai nào cho hai vai này, nên tham số của họ là giả định và được ghi rõ là giả định.
 
-> **Đã cài** ở PR #76: `aiops-platform/load/run-k6.sh level-1` (image `grafana/k6:1.3.0`), mỗi hành trình một nhóm người dùng ảo cố định; run 2 phút cho 7/7 hành trình, 737 request, 0 lỗi ngoài mong đợi.
+**Vì sao không làm mức 3.** LLM trả lời mỗi lần một khác nên không tái lập được (`[L-LLMNondet]` https://arxiv.org/abs/2408.04667). Nó chậm, khoảng 8 giây mỗi bước (`[L-UXAgent]` https://arxiv.org/abs/2504.09407), nên không tạo được tải cho hàng trăm người. Nó còn lệch người thật: 6,05 so với 15,96 thao tác mỗi phiên (`[L-AgentAB]` https://arxiv.org/abs/2504.09723).
 
-Mỗi kịch bản k6 đi trọn một hành trình W1–W7 trên dữ liệu seed: đăng ký/đăng nhập (W1), soạn khóa học (W2), ghi danh và học (W3), upload media (W4), gửi thông báo hàng loạt (W5), AI soạn bài (W6), dọn media (W7). Ý nghĩa từng workflow ở [hướng dẫn dựng stack và workflow](06-stack-and-workflows-guide.md).
+### 4.3. Mức 1: chuỗi request theo luồng
 
-Lưu ý dữ liệu (evaluation-protocol-v1 mục 5.5): media do seeder tạo **không có tệp thật** trong MinIO, nên luồng W4 không được dùng media seed trừ khi đã tạo tệp thật.
+Mỗi kịch bản k6 đi trọn một hành trình trên dữ liệu có sẵn: đăng ký/đăng nhập (W1), soạn khóa học (W2), ghi danh và học (W3), upload media (W4), thông báo hàng loạt (W5), AI soạn bài (W6), dọn media (W7). Ý nghĩa từng luồng ở [hướng dẫn dựng stack và workflow](06-stack-and-workflows-guide.md).
 
-### 4.4. Mức 2: người dùng ảo có tính cách (plan tuần 13–14)
+Lệnh chạy là `aiops-platform/load/run-k6.sh level-1` (PR #76). Mức 1 không dùng để chạy thí nghiệm có lỗi. Nó dùng để kiểm nhanh hệ thống còn chạy đúng, và làm "đối thủ đơn giản" khi so độ thực ở cuối mục 4.4.
 
-Mỗi người dùng ảo (virtual user của k6) **giữ trạng thái riêng**: profile, mục tiêu, token, tiến độ, độ kiên nhẫn, số lỗi đã gặp. Ở mỗi bước, nó chọn việc tiếp theo dựa trên trạng thái đó.
+### 4.4. Mức 2 và mức 2+: người dùng ảo có phiên và phản ứng
 
-**User Profile (tính cách).** Plan v0.3 liệt kê:
+**Ý chính:** cả hai mức đều chạy theo **phiên** và đều phản ứng với hệ thống. Khác nhau ở chỗ "bước tiếp theo là gì" lấy từ đâu: mức 2+ lấy từ phiên thật đã ghi, mức 2 lấy từ bảng xác suất tự đặt.
 
-| Vai | Kiểu | Hành vi gợi ý trong plan |
-| --- | --- | --- |
-| Sinh viên | Chăm chỉ | Học đều, hoàn thành bài trước hạn |
-| Sinh viên | Nước rút trước hạn ("nước đến chân mới nhảy") | Dồn vào sát hạn quiz, tạo cao điểm |
-| Sinh viên | Xem lướt rồi bỏ dở | Mở khóa học, xem vài trang, bỏ |
-| Giảng viên | — | Soạn bài, upload, dùng AI soạn bài |
-| Admin | — | Gửi thông báo hàng loạt |
+**Mức 2+, học viên: phát lại phiên thật.** Cách biến log thành người dùng ảo:
 
-Mỗi profile có **tỉ lệ trong quần thể, mức kiên nhẫn, thời gian có sẵn**. Con số cụ thể: chưa chốt.
+1. Cắt log của mỗi người thành **phiên**: nghỉ quá 30 phút thì tính là phiên mới. Được 34.248 phiên, phiên giữa danh sách (trung vị) có 3 thao tác.
+2. Đổi mỗi sự kiện Moodle thành thao tác của LMS, ví dụ "xem trang bài học" thành "đọc bài". Đổi được 95,2% số dòng.
+3. Mỗi run chồng 4 ngày của log lên nhau để đủ đông, rồi nén một ngày 24 giờ còn **48 phút**.
+4. Mỗi người dùng ảo nhận một phiên, làm đúng chuỗi thao tác và nghỉ đúng số giây như người thật.
 
-**Goal (mục tiêu).** Ví dụ trong plan: hoàn thành bài trước hạn, ôn quiz, xem lướt khóa học.
+Chỉ **giờ bắt đầu phiên** bị nén. Khoảng nghỉ giữa hai thao tác giữ nguyên, vì nén nó thì người dùng ảo sẽ bấm nhanh gấp 30 lần người thật.
 
-**Behavior Model (mô hình hành vi).** Một **máy trạng thái** trên các thao tác W1–W7: mỗi trạng thái là một màn hình/thao tác, mỗi mũi tên có xác suất chuyển, và xác suất **phụ thuộc mục tiêu và trạng thái** của người dùng. Ví dụ minh họa dưới đây do ghi chú này vẽ, **không phải thiết kế đã chốt**, mọi xác suất là chữ `p` chưa có số:
+Ban đầu thiết kế định rải giờ bắt đầu phiên bằng công thức ngẫu nhiên (Poisson) theo một đường cong trong ngày. Sau đó đổi sang dùng thẳng giờ thật trong log, vì đã có số thật thì không cần công thức mô phỏng nó ([file 12](12-week-13-15-semi-real-workload.md) mục 3.1).
+
+**Mức 2, giảng viên và admin: máy trạng thái.** Mỗi trạng thái là một thao tác, mỗi mũi tên có một xác suất. Bảng xác suất phụ thuộc **mục tiêu** của phiên. Ví dụ thật, giảng viên có mục tiêu "upload tài liệu" (`I2` trong `staff-assumed-v1.json`):
 
 ```text
-Sinh viên "nước rút", mục tiêu: làm quiz trước hạn (minh họa)
-
-  [Đăng nhập W1] ──> [Xem khóa đã ghi danh W3] ──p──> [Học bài W3] ──p──> [Làm quiz W3] ──> [Nộp] ──> [Thoát]
-        ▲                     │                            │                   │
-        │                     └──p──> [Thoát sớm]          └──p──> [Nghỉ]      └── lỗi 5xx: thử lại có giãn cách
-        │                                                                          hết kiên nhẫn: bỏ dở
-        └──────────── gặp 401: đăng nhập lại ─────────────────────────────────────┘
+[Đăng nhập] ─0,5─> [Thư viện media] ─0,8─> [Upload] ─0,6──> [Gắn vào bài] ─0,4─> [Thoát]
+            ─0,5─> [Danh sách khóa] ─0,9─>    │  ▲               │
+                                              │  └─────0,3───────┘
+                                              ├─0,25─> [Upload] thêm tệp nữa
+                                              ├─0,10─> [Thư viện media]
+                                              └─0,05─> [Thoát]
 ```
 
-**Thời gian nghỉ giữa thao tác.** Theo **phân phối log-normal** (plan v0.3). Hình dung: đa số lần nghỉ ngắn, thỉnh thoảng có lần nghỉ rất dài (đi pha cà phê). Tham số phân phối: chưa chốt.
+(Các mũi tên phụ bị lược cho gọn.) Giảng viên có 90 phiên mỗi ngày nén, chia theo bốn mục tiêu: soạn bài 0,45, upload 0,30, dùng AI 0,20, xem tổng quan 0,05. Tỉ lệ dùng AI cố ý đặt cao hơn ước đoán để C3 có đủ job trong lúc lỗi bật.
 
-**System Response → Update User State (phản ứng khi hệ thống trả lời).** Theo plan v0.3:
+**Tính cách và độ kiên nhẫn.** Mỗi phiên rút một mức kiên nhẫn, là số giây chờ tối đa trước khi thấy "chậm":
 
-| Hệ thống trả | Người dùng ảo làm gì | Trạng thái cập nhật |
+| Vai | Kiểu | Kiên nhẫn (trung vị) | Tỉ lệ phiên học viên, ngày thường / sát hạn |
+| --- | --- | --- | --- |
+| Học viên | Chăm chỉ | 8 s | 0,69 / 0,53 |
+| Học viên | Nước rút trước hạn | 6 s, sát hạn 12 s | 0,22 / 0,38 |
+| Học viên | Xem lướt rồi bỏ dở | 4 s | 0,09 / 0,09 |
+| Giảng viên | — | 10 s | |
+| Admin | — | 15 s | |
+
+Tỉ lệ ba kiểu học viên suy từ dữ liệu công khai OULAD. Số giây kiên nhẫn là giả định.
+
+**Thời gian nghỉ giữa thao tác.** Học viên dùng khoảng nghỉ thật của log (trung vị 15 giây, cắt trần 300 giây). Giảng viên và admin rút từ **phân phối log-normal**: đa số lần nghỉ ngắn, thỉnh thoảng có lần rất dài. Trung vị khoảng 7 giây khi chỉ chuyển trang và 43 giây khi soạn nội dung.
+
+**Phản ứng khi hệ thống trả lời.** Áp dụng cho cả hai mức:
+
+| Hệ thống trả | Người dùng ảo làm gì |
+| --- | --- |
+| Thành công | Đi bước tiếp theo |
+| Chậm hơn mức kiên nhẫn | Ghi một lần "chậm"; đủ 2–4 lần tùy kiểu người thì bỏ phiên |
+| Chậm hơn **hai lần** mức kiên nhẫn | Bỏ phiên ngay |
+| Lỗi tạm thời (mất kết nối, 429, 502, 503, 504) | Thử lại tối đa 2 lần, khoảng chờ tăng dần. Thao tác ghi dữ liệu không tự lặp; người dùng có 50% khả năng tự bấm lại một lần |
+| Lỗi 500 | Không thử lại. Một nửa bỏ qua thao tác, một nửa thoát |
+| 401 | Xin token mới; không được thì đăng nhập lại; vẫn không được thì phiên kết thúc |
+| Đủ 3 thao tác lỗi | Bỏ phiên |
+
+Ví dụ ở C6: `identity` bị đóng băng nên không đăng nhập được, và 295 phiên kết thúc với lý do `auth_failed`. Ở C2 lúc cao điểm: các request 504 thử lại vẫn hỏng, nên 2.054 phiên kết thúc vì đủ 3 lỗi. Đây chính là "tải đổi theo sự cố" mà mục 4.1 nói tới.
+
+**Tái lập và nhật ký.** Mỗi run có một `workload_seed`. Cùng seed thì cùng kế hoạch phiên (ai, lúc nào, làm gì): thử hai lần, kế hoạch trùng 269/269 phiên. Chuỗi thao tác chạy thật trùng 265/269 phiên (98,5%), không phải 100%, vì người dùng ảo còn phản ứng với phản hồi thật; bốn phiên lệch là do thử lại sau lỗi mạng. Mọi request thật đều được ghi nhật ký. Seed của test không dùng lại từ train hay validation.
+
+**Kiểm tra traffic có giống thật không.** Ban đầu định so với "phân phối mục tiêu" do nhóm tự đặt. Sau đó đổi sang so với **hold-out**: 31 ngày cuối của log được cất riêng, không dùng để sinh tải. Đo ba nguồn trên cùng thước:
+
+| Nguồn | Đạt tiêu chí v1 (7 ngưỡng cố định) | Đạt tiêu chí v2 (so với dao động của ngày thật) |
 | --- | --- | --- |
-| Thành công | Đi bước tiếp theo theo máy trạng thái | Tiến độ tăng |
-| Lỗi 5xx | Thử lại, giãn cách tăng dần giữa các lần (backoff) | Số lỗi tăng, kiên nhẫn giảm |
-| Chờ quá mức kiên nhẫn | Bỏ ngang phiên | Phiên kết thúc |
-| 401 | Đăng nhập lại | Token mới |
+| Mức 1 | 0/7 | Không |
+| Mức 2 thuần | 1/7 | Không |
+| Mức 2+ | 6/7, trượt trung vị thời lượng phiên | Đạt ở 10/10 run train/validation, 21/22 run test |
 
-Số lần thử lại, độ giãn cách, ngưỡng kiên nhẫn: chưa chốt.
+v2 được thêm vì v1 có một ngưỡng quá chặt: hai nửa của **chính log thật** đã lệch nhau 37% ở đại lượng bị trượt, trong khi v1 chỉ cho lệch 10%. v2 được viết và chốt **trước** khi chạy các run dùng làm bằng chứng, và kết quả v1 vẫn báo kèm. Hai điều phải nói cùng kết quả này:
 
-**Nhịp tải trong ngày.** Số phiên bắt đầu theo một **đường cong trong ngày**, nén một ngày còn **30–60 phút** chạy, có **cao điểm trước hạn quiz** (plan v0.3). Hình dạng đường cong cụ thể: chưa chốt.
+- "Giống thật" chỉ đúng theo tiêu chí v2 và **chỉ cho học viên**.
+- Nó không chứng minh người học trong log Moodle giống người dùng của LMS đồ án. LMS này không có người dùng thật để so.
 
-**Tái lập và nhật ký.** Bộ sinh số ngẫu nhiên có **seed**: cùng seed thì cùng chuỗi hành động. Mỗi run **ghi nhật ký thao tác thực tế** (người dùng ảo nào làm gì, lúc nào). Seed của test cuối không được dùng lại từ train/validation (evaluation-protocol-v1 mục 5.5).
-
-**Nguồn tham số.** Plan yêu cầu một **bảng tham số kèm nguồn** (tài liệu, dữ liệu hành vi học trực tuyến công khai). Cụ thể dùng nguồn nào: chưa chốt. Rủi ro đã ghi ở plan mục 8: tham số không có nguồn hoặc phân phối sinh ra lệch mục tiêu → mọi tham số phải có nguồn, báo cáo độ khớp phân phối.
-
-**Kiểm tra traffic có giống thật không (plan tuần 14).** So traffic sinh ra với phân phối mục tiêu theo bốn thứ: **tỉ lệ thao tác, độ dài phiên, thời gian nghỉ, đường cong tải**. Phía AI (B) review thêm: mô hình hành vi có đủ đa dạng và đủ nhiễu nền cho detector không.
+Cách đo và các giới hạn đầy đủ ở [file 12](12-week-13-15-semi-real-workload.md) mục 5 và 6. Cách trả lời hội đồng ở [`research-defense/02-semi-real-data.md`](research-defense/02-semi-real-data.md).
 
 ### 4.5. Các profile workload dùng khi chạy thí nghiệm
 
-Plan v0.3 tuần 14 bắt buộc hai profile "khỏe" (không có lỗi):
+**Profile** là một cấu hình tải có phiên bản, đóng băng trước khi chạy. Có hai profile, cả hai đều "khỏe" (tự chúng không gây lỗi):
 
-- **normal mixed traffic:** một ngày bình thường, trộn mọi luồng; cũng là tải nền chạy song song với mọi case để tạo nhiễu.
-- **healthy high-load spike:** tải tăng vọt nhưng không có lỗi, để đo báo động giả.
+| Profile | Hình dung | Quy mô một run | Dùng để |
+| --- | --- | --- | --- |
+| `normal-mixed@v1` | Một ngày học bình thường, trộn mọi luồng | khoảng 1.200 phiên học viên, 4,8 request/giây | Tải nền của phần lớn run |
+| `healthy-spike@v1` | Một ngày sát hạn nộp bài | khoảng 4.200 phiên học viên, 17,8 request/giây | Đo báo động giả lúc đông, và đặt lỗi trùng cao điểm |
 
-evaluation-protocol-v1 mục 5.4 còn **đề xuất** ba profile đối chứng: batch thông báo lớn khỏe (cho C1), upload media cao điểm khỏe (cho C4), job AI khỏe với LLM stub nhanh (cho C3). Mục đích: detector không được học "batch lớn = bất thường". Ba profile này chưa chốt.
+Ở đợt thi thật, mỗi case có 3 run trên `normal-mixed` và 1 run đặt lỗi trùng cao điểm của `healthy-spike`. Sáu run khỏe chia đều hai profile.
 
-### 4.6. Những gì về workload chưa chốt
+**Làm sao biết hai profile chưa làm hệ thống quá tải.** Nhóm tăng tải dần để tìm điểm gãy. Tới 5,6 phiên mỗi giây hệ thống vẫn chưa gãy, và máy tạo tải hết RAM trước. Vì vậy 5,6 là cận dưới của điểm gãy thật. Đỉnh của hai profile là 1,18 và 4,3 phiên mỗi giây, đều dưới mức đó.
 
-Plan v0.3 và ADR-006 mới chốt **khung**; các điểm sau là **đề xuất, chưa chốt**: tỉ lệ từng profile, xác suất chuyển trạng thái, tham số log-normal, số lần thử lại và giãn cách, ngưỡng kiên nhẫn, hình dạng đường cong ngày, số người dùng ảo, nguồn dữ liệu tham số, số run khỏe mỗi profile. Tất cả nằm trong "tài liệu thiết kế workload v1", bàn giao của tuần 13 trong plan.
+Ban đầu protocol đề xuất thêm ba profile khỏe đối chứng (batch thông báo lớn, upload cao điểm, job AI khỏe), để detector không học "đông việc = bất thường". Sau đó **không thêm**: batch thông báo lớn chỉ phục vụ C1, còn `normal-mixed` đã có sẵn 16–31 lượt upload và 7–11 lời gọi LLM trong cửa sổ đối chứng mà bộ đo không báo nhầm.
+
+### 4.6. Những gì về workload đã chốt, và chỗ nào vẫn là giả định
+
+Ngày 17/11 mọi tham số còn để ngỏ. Nay tất cả đã chốt trong `workload-design-v1` và các file `params/*.json`. Điều cần nhớ khi bảo vệ là **độ tin của từng nhóm số khác nhau**:
+
+| Nhóm tham số | Lấy từ đâu |
+| --- | --- |
+| Chuỗi thao tác, khoảng nghỉ, giờ bắt đầu phiên của học viên | **Log thật** |
+| Tỉ lệ ba kiểu học viên | Suy từ dữ liệu công khai OULAD |
+| Mức kiên nhẫn, số lần thử lại, ngưỡng bỏ phiên | **Giả định**, dựa vào các mốc 1 s và 10 s của Nielsen |
+| Mọi hành vi của giảng viên, admin | **Giả định** |
+| Mức tải | Đo điểm gãy rồi chọn thấp hơn |
 
 ---
 
-## 5. Ghép workload và case để chứng minh AI có ích
+## 5. Ghép workload và case để thử AI
 
-**Ý chính:** mỗi run có lỗi = tải nền giống thật + một case bật/tắt có đáp án. Trên cùng run đó, RCA engine và `base-manual-auto` cùng chẩn đoán, rồi so bằng bốn thước đo của RQ6 (ADR-006 mục 3).
+**Ý chính:** mỗi run có lỗi = tải nền giống thật + một case bật/tắt có đáp án. Trên cùng run đó, engine và mọi baseline cùng chẩn đoán từ **cùng một incident**, rồi so kết quả.
 
 ```text
 reset + seed ──> workload (seed cố định) ──> bật fault ──> tắt fault ──> xuất telemetry + ground truth
                                                                               │
                                     ┌─────────────────────────────────────────┴──────────────┐
                                     ▼                                                        ▼
-                              RCA engine                                            base-manual-auto
+                              RCA engine                              7 baseline (gồm base-manual-auto)
                                     └──────────────> so trên cùng run <──────────────────────┘
 ```
 
-| Thước đo RQ6 | Đo gì | Workload góp phần thế nào |
-| --- | --- | --- |
-| Độ chính xác Top-K | Engine và baseline có đặt đúng service lên đầu không | Nhiễu nền làm "service bất thường nhất" không còn trùng thủ phạm |
-| Thời gian | Từ lúc incident được khai báo tới khi có kết luận đúng | — |
-| Số artifact phải mở | Bao nhiêu trace, panel, truy vấn log baseline thủ công phải mở | Nhiều trace bình thường xen lẫn làm việc lọc tốn công hơn |
-| Độ ổn định dưới nhiễu | Kết quả khi nhiều triệu chứng cùng lúc và có tải nền | Retry, đăng nhập lại, bỏ dở tạo triệu chứng phụ đồng thời |
+Thiết kế đặt bốn thước đo cho câu hỏi "AI có hỗ trợ được gì" (RQ6). Bảng dưới ghi điều đo được ở đợt thi thật:
 
-Kỳ vọng trung thực theo từng case: C2 baseline thủ công tìm đúng (đối chứng); C6 baseline có thể đúng nhưng phải qua nhiều triệu chứng; C3 và C4 là nơi AI có cơ hội hơn về chi phí. Nếu AI không vượt baseline, plan mục 8 yêu cầu báo cáo trung thực theo từng case. Chi tiết engine, baseline và cách chấm: [thiết kế AI/RCA](08-ai-rca-design.md).
+| Thước đo | Đo gì | Kết quả |
+| --- | --- | --- |
+| Độ chính xác | Thủ phạm có ở hạng 1 không | Engine 16/16, `base-manual-auto` 16/16; không có run nào hai bên khác nhau |
+| Thời gian | Máy mất bao lâu từ khi có incident tới khi ra kết luận | Trung vị 1,20 s và 0,34 s; hai số có phạm vi đo khác nhau, và không phải thời gian của người |
+| Số artifact phải mở | Bao nhiêu trace, panel, truy vấn log | `base-manual-auto` mở 3–5; engine trả sẵn 2–5 bằng chứng |
+| Độ bền khi thiếu dữ liệu | Kết quả khi bỏ bớt trace, metric, log | Không đủ bằng chứng để kết luận khác biệt |
+
+**So kỳ vọng với thực tế theo case.** Trước khi chạy, nhóm kỳ vọng C2 dễ cho cả hai bên, C6 qua được, còn C3 và C4 là nơi engine có cơ hội hơn quy trình thủ công. Kết quả là `base-manual-auto` đúng ở cả bốn case, kể cả C3 và C4. Với C4, lý do khó đã mất khi chuỗi "tệp biến mất" không xảy ra. Với C3, bảng chủ sở hữu dùng chung đã giúp cả hai bên.
+
+Vì vậy dữ liệu này **không cho phép nói engine hơn quy trình thủ công**. Chỗ engine khác các phương pháp còn lại nằm ở C3 (so với baseline điểm bất thường) và ở C3, C4, C6 (so với SimpleRCA và BARO). Cách trình bày trước hội đồng ở [thiết kế AI/RCA](08-ai-rca-design.md) mục 7.
 
 ---
 
 ## 6. Lịch tuần 13–15 và mốc M3
 
-**Ý chính:** ba tuần này biến thiết kế ở file này thành thứ chạy được. Chỉ bắt đầu sau khi **Gate R** đạt ([đợt tái cấu trúc](03-refactor-v1-to-v2.md), mục 7).
+**Ý chính:** ba tuần này của plan biến thiết kế thành thứ chạy được. Kế hoạch chia việc cho hai người; thực tế Bách làm toàn bộ theo ngoại lệ một người.
 
-| Tuần (plan) | A (Đức, platform) | B (Bách, AI/dữ liệu) | Bàn giao |
-| --- | --- | --- | --- |
-| 13 | Tài liệu thiết kế workload (profile, goal, máy trạng thái, phản ứng lỗi, nhịp tải, bảng tham số có nguồn); k6 mức 1; LLM stub chỉnh được độ trễ/lỗi; proxy chèn trễ trước MinIO và `course-postgres` | Lớp lấy telemetry theo run và cửa sổ thời gian (truy vấn trace tuần tự vì Tempo giới hạn bộ nhớ; xuất ngay sau run vì chỉ giữ 24 giờ); từ điển dữ liệu; kiểm tra chất lượng dữ liệu (đủ 11 runtime, cờ `telemetry_silent`) | Thiết kế workload v1, k6 mức 1, pipeline xuất dữ liệu, LLM stub và proxy |
-| 14 | k6 mức 2 (người dùng ảo có trạng thái, seed, nhật ký thao tác); hai profile khỏe; báo cáo kiểm chứng traffic; fault manifest và bật/tắt cho C2, C3, C4, C6 | `RunGroundTruth` tối thiểu và script đối chiếu khoảng lỗi với telemetry; triệu chứng và đường lan dự kiến cho 4 case; feature pipeline v0 (cửa sổ 60 giây, bước 15 giây) | k6 mức 2, fault manifest 4 case, schema ground truth ổn định |
-| 15 | Runner: reset-and-seed → workload → bật lỗi → ghi ground truth → xuất artifact; pilot mỗi case một run cùng run khỏe, sửa tới khi cả 4 chuỗi nhân quả chạy thật; thu tập train khỏe và tập validation | Kiểm nhãn và ground truth; chia train/validation/test theo run; feature pipeline v1 có kiểm tra chống lộ đề | 4 case tái lập được, dataset v0, runbook |
+| Tuần (plan) | Kế hoạch bàn giao | Thực tế (2026) |
+| --- | --- | --- |
+| 13 | Thiết kế workload v1, k6 mức 1, công cụ xuất telemetry, LLM stub và proxy | Xong 17/11, PR #75–#78, #80, #81 |
+| 14 | k6 mức 2, hai profile khỏe, fault manifest 4 case, schema đáp án, feature v0 | Xong 18–19/11, PR #82–#91. Học viên đổi sang mức 2+ theo ADR-007 |
+| 15 | Runner một lệnh, pilot 4 case, dataset, feature v1 chống lộ đề | Xong 19–25/11, PR #92–#101, #108. Thêm tiêu chí độ thực v2 |
 
-**Mốc M3 — Workload, fault và dataset v0** (cuối tuần 15 của plan): workload mô phỏng hành vi người dùng, 4 case MVP tái lập được, ground truth và dataset v0. **Gate M3:** hai thành viên đổi case cho nhau, mỗi người tự chạy, reset, xuất telemetry và xác nhận ground truth.
+**Gate M3** hỏi: workload đã có chưa, 4 case có tái lập được không, đáp án có tin được không. Plan yêu cầu hai thành viên đổi case cho nhau để kiểm chéo. Thay vào đó, các case được chạy lại từ môi trường sạch và đáp án được đối chiếu bằng một script viết độc lập. Gate đạt ngày 23/11/2026 (PR #96, [file 13](13-week-14-15-faults-runner-pilot-dataset.md) mục 9). Khi bảo vệ cần nói rõ đây là ngoại lệ một người, không phải kiểm chéo hai người.
 
-Lưu ý lịch: plan ghi "số tuần là thứ tự công việc". Theo lịch thật hôm nay đã là tuần 16, nên "tuần 13–15" của plan sẽ rơi vào sau tuần 16. Nếu thời gian còn lại không đủ, plan mục 9 cho phép nén lịch theo thứ tự, trong đó có **gộp tuần 13 và 14 của workload** (làm mức 1 và 2 trong một tuần, chỉ giữ hai profile khỏe bắt buộc) và **bỏ C3** nếu LLM stub chưa ổn. Không được cắt ground truth, chia dữ liệu chống lộ đề, và đối chứng với `base-manual-auto`.
+Plan có sẵn phương án cắt bớt nếu trễ (gộp tuần 13–14, bỏ C3). Không phương án nào phải dùng.
 
 ---
 
 ## Tóm tắt
 
-- Case = fault + chuỗi nhân quả + ground truth. Bảy case C1–C7; chỉ C6 đã chạy thật, các case khác mới đo tín hiệu (C1 còn là giả thuyết).
-- Case MVP: C2, C3, C4, C6 (bốn nguyên nhân gốc `course`, `ai`, `media`, `identity`), mỗi case 5 lần lặp, tổng 20 run có lỗi. C1, C5, C7 là Target.
-- C2 viết lại thành chèn trễ `course` → `course-postgres` vì export CSV thật đọc từng khối 500 dòng; C2 là case đối chứng dễ.
-- C3: chủ sở hữu `ai` khác tiến trình `ai-worker`; triệu chứng cuối (`FAILED` hay `WORKER_INTERRUPTED`) cần pilot xác nhận.
-- C4 khó nhất: đợt triệu chứng thứ hai (tệp biến mất) đến muộn, trace dọn dẹp trông bình thường, scheduler và worker không cùng trace.
-- C6 đã đo: đăng nhập 504 ngay, mọi route 504 sau 70–74 giây (TTL 60 giây); `identity` im lặng và mất lô span khoảng 2 giây trước pause.
-- Workload: nhóm làm mức 1 (chuỗi request W1–W7) và mức 2 (người dùng ảo có profile, mục tiêu, máy trạng thái, nghỉ theo log-normal, thử lại/bỏ dở/đăng nhập lại, đường cong ngày nén 30–60 phút, seed và nhật ký); không làm mức 3 vì không tái lập được và không tạo được tải.
-- Nhiều tham số workload và fault còn "đề xuất, chưa chốt"; chưa có dòng code nào cho injector, k6, dataset, RCA engine.
-- Giá trị của AI được đo bằng Top-K, thời gian, số artifact phải mở và độ ổn định dưới nhiễu, so với `base-manual-auto` trên cùng run.
+- Case = fault + chuỗi nhân quả + đáp án. Bốn case C2, C3, C4, C6 đã chạy thật, mỗi case 1 run validation và 4 run test. C1, C5, C7 không làm.
+- Bốn đáp án ở bốn service khác nhau, nhưng một danh sách cố định vẫn đạt Top-3 75%. Vì vậy nhìn Top-1 và MRR.
+- **C2:** database của `course` chậm thêm 200 ms. Ngày thường chỉ chậm; trùng cao điểm thì cạn kết nối và 75–81% request lỗi 504.
+- **C3:** LLM chậm 30–35 giây, job vẫn hoàn tất. Mọi triệu chứng ở `ai-worker` nhưng đáp án là `ai`; đây là case làm bốn baseline điểm bất thường trượt cả 4 run.
+- **C4:** upload và thumbnail chậm. Chuỗi "tệp biến mất" trong thiết kế không xảy ra và đã bị bỏ.
+- **C6:** `identity` bị đóng băng. Đăng nhập lỗi ngay, mọi trang lỗi sau 10–20 giây vì thẻ của gateway hết hạn. Xếp hạng hằng cũng đúng ở case này.
+- **Workload:** học viên phát lại phiên thật từ log Moodle (mức 2+); giảng viên và admin theo máy trạng thái với tham số giả định (mức 2). Người dùng ảo biết chờ, thử lại, đăng nhập lại và bỏ đi.
+- Traffic học viên đạt tiêu chí độ thực v2, không đạt v1. Kết luận chỉ cho học viên.
+- `base-manual-auto` đúng ở cả 16 run test, kể cả C3 và C4, trái với kỳ vọng lúc thiết kế.
 
 ## Câu hỏi tự kiểm tra
 
 1. Vì sao C2 phải viết lại, và cơ chế mới là gì?
-   <details><summary>Đáp án</summary>Bản cũ nói export CSV giữ kết nối DB lâu, nhưng code export đọc từng khối 500 dòng theo keyset để không giữ truy vấn dài. Cơ chế mới là proxy chèn trễ có kiểm soát giữa `course` và `course-postgres`.</details>
+   <details><summary>Đáp án</summary>Bản cũ nói xuất CSV giữ kết nối database lâu, nhưng code đọc từng khối 500 dòng để không giữ truy vấn dài, nên cơ chế đó không thể xảy ra. Cơ chế mới là proxy chèn trễ 200 ± 20 ms giữa `course` và `course-postgres`.</details>
 
 2. Vì sao gọi C2 là "case đối chứng dễ", và có hại gì không?
-   <details><summary>Đáp án</summary>Span chậm `course-postgres` nằm ngay trong trace của `course`, nên baseline thủ công được kỳ vọng tìm đúng. Không hại: nó làm phép so sánh trung thực; AI chỉ có thể hơn về thời gian và số thứ phải mở.</details>
+   <details><summary>Đáp án</summary>Span chậm `course-postgres` nằm ngay trong trace của `course`, nên baseline thủ công được kỳ vọng tìm đúng. Không hại: nó làm phép so sánh trung thực, vì bộ đề có cả chỗ đối thủ được kỳ vọng làm đúng. Ở đợt thi thật mọi phương pháp đều đúng 4/4.</details>
 
-3. Ở C3, vì sao luật "kết luận service sở hữu span" có thể bị chấm trượt?
-   <details><summary>Đáp án</summary>Span LLM chậm thuộc tiến trình `ai-worker`, còn đáp án `root_cause_service` là `ai` (chủ sở hữu). Trả `ai-worker` thì trượt Top-1 theo chấm chính; owner-level Top-K chỉ là số phụ đề xuất.</details>
+3. Ở C3, vì sao bốn baseline dựa trên điểm bất thường trượt, còn `base-manual-auto` thì không?
+   <details><summary>Đáp án</summary>Triệu chứng nằm hết ở `ai-worker` (tiến trình gọi LLM), còn đáp án là `ai` (chủ sở hữu kết nối LLM). Baseline chọn "ai bất thường nhất" nên ra `ai-worker`. `base-manual-auto` tra bảng chủ sở hữu, thấy `ai-llm-provider` thuộc `ai`, nên ra đúng. Engine cũng dùng bảng này.</details>
 
-4. Điều gì làm C4 khó truy vết thủ công nhất?
-   <details><summary>Đáp án</summary>Tệp biến mất nhiều phút sau khi MinIO đã khỏe lại; trace của job dọn dẹp trông bình thường; `scheduler` và `scheduler-worker` không cùng trace; lý do `UPLOAD_ABANDONED` nằm trong database chứ không trong telemetry.</details>
+4. Vì sao thiết kế nói C4 khó truy vết nhất, mà thực tế `base-manual-auto` đúng 4/4?
+   <details><summary>Đáp án</summary>Dự đoán dựa trên chuỗi "tệp biến mất nhiều phút sau, khi MinIO đã khỏe lại". Chuỗi đó không xảy ra: trễ 300 ms không làm hỏng upload, media chỉ bị coi là bỏ dở sau 30 phút, và job dọn chạy trước khi lỗi bật. Còn lại chỉ là upload chậm, với span `media-minio` chậm nằm ngay trong trace.</details>
 
-5. Vì sao ở C6 các trang khác vẫn chạy được khoảng một phút sau khi `identity` bị pause?
-   <details><summary>Đáp án</summary>Gateway còn service token cũ chưa hết hạn và được phép dùng tiếp khi làm mới lỗi (stale-while-error). Hết hạn token (TTL 60 giây khi test) thì mọi route 504; đo được sau 70–74 giây.</details>
+5. Vì sao ở C6 các trang khác vẫn chạy được một lúc sau khi `identity` bị pause, và vì sao con số lúc thì 10–20 giây, lúc thì 70–74 giây?
+   <details><summary>Đáp án</summary>Gateway còn service token chưa hết hạn và được phép dùng tiếp khi xin mới thất bại. Hết hạn thì mọi route lỗi. Khoảng chờ phụ thuộc lúc pause thì token còn lại bao nhiêu giây, nên mỗi lần chạy một khác. Pilot đo 10–20 giây; 70–74 giây là số của lần chạy thử nhanh.</details>
 
-6. Phát hiện ngày 17/11/2026 về `docker pause` ảnh hưởng gì tới C6?
-   <details><summary>Đáp án</summary>Span của `identity` trong khoảng 2 giây trước pause không tới Tempo. Vì vậy không dùng span cuối của `identity` để đoán lúc lỗi bắt đầu (lấy từ injector), và RCA engine phải chịu được service gốc im lặng.</details>
+6. `docker pause` ảnh hưởng gì tới telemetry của C6?
+   <details><summary>Đáp án</summary>Span của `identity` trong khoảng 2 giây trước pause không tới kho trace, rồi `identity` im lặng hoàn toàn. Vì vậy mốc bắt đầu lỗi lấy từ nhật ký bộ gây lỗi, và detector phải coi im lặng là bất thường (`telemetry_silent`).</details>
 
 7. Vì sao nhóm không làm mức 3 (AI agent đóng vai người dùng)?
-   <details><summary>Đáp án</summary>Không tái lập được (cùng đầu vào LLM có thể hành xử khác) và không tạo được tải đủ lớn (plan v0.3 mục 0, nay là plan v0.4 mục 0.2).</details>
+   <details><summary>Đáp án</summary>Không tái lập được (cùng đầu vào LLM có thể hành xử khác), quá chậm để tạo tải cho hàng trăm người, và số thao tác mỗi phiên lệch xa người thật.</details>
 
-8. Kể bốn cách người dùng ảo mức 2 phản ứng với hệ thống.
-   <details><summary>Đáp án</summary>Thành công thì đi bước tiếp; 5xx thì thử lại với giãn cách tăng dần; chờ quá mức kiên nhẫn thì bỏ ngang; 401 thì đăng nhập lại.</details>
+8. Kể các cách người dùng ảo phản ứng với hệ thống.
+   <details><summary>Đáp án</summary>Thành công thì đi tiếp. Lỗi tạm thời (429, 502, 503, 504, mất kết nối) thì thử lại tối đa 2 lần, giãn cách tăng dần. Lỗi 500 thì bỏ qua thao tác hoặc thoát. Chậm nhiều lần, hoặc chậm quá hai lần mức kiên nhẫn, thì bỏ phiên. 401 thì xin token mới rồi đăng nhập lại. Đủ 3 thao tác lỗi thì bỏ phiên.</details>
 
 9. Làm sao biết traffic sinh ra "giống thật"?
-   <details><summary>Đáp án</summary>Mọi tham số phải có nguồn, và so traffic sinh ra với phân phối mục tiêu theo tỉ lệ thao tác, độ dài phiên, thời gian nghỉ, đường cong tải (báo cáo kiểm chứng traffic ở tuần 14).</details>
+   <details><summary>Đáp án</summary>So với 31 ngày log cất riêng (hold-out), về số thao tác, thời lượng, khoảng nghỉ và tỉ lệ loại thao tác. Học viên bán thực đạt tiêu chí v2 ở 10/10 run train/validation và 21/22 run test, trong khi mức 1 và mức 2 thuần không đạt. Không run nào đạt tiêu chí v1. Kết luận chỉ cho học viên và không chứng minh log Moodle giống người dùng của LMS này.</details>
+
+10. Hội đồng hỏi: "Bốn case này do các bạn tự chọn, có phải chọn case dễ cho AI không?"
+    <details><summary>Đáp án</summary>Tiêu chí chọn được ghi trước khi có engine: bốn nguyên nhân gốc ở bốn service khác nhau và tín hiệu đã sẵn (ADR-006). C2 được đưa vào có chủ ý làm case dễ cho đối thủ. Kết quả cũng không nghiêng một phía: quy trình thủ công tự động đúng cả 16 run. Giới hạn phải nhận là chỉ có bốn case, và engine được phát triển trên chính bốn dạng lỗi này, nên không suy rộng sang loại lỗi khác được.</details>

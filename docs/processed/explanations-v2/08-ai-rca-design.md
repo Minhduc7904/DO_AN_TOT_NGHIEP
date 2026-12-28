@@ -1,49 +1,27 @@
 # Thiết kế phần AI/RCA và cách chứng minh AI có ích
 
-> **File này giải thích gì:** RCA engine (hệ thống phát hiện sự cố và xếp hạng nguyên nhân của đồ án) hoạt động từng bước ra sao; phần nào thật sự là học máy; so với những baseline nào; chấm điểm thế nào; sáu câu hỏi nghiên cứu RQ1–RQ6; cách trả lời góp ý giữa kỳ "truy vết thủ công vẫn tìm ra, vậy AI giúp gì?" bằng bộ bằng chứng E1–E8 của ADR-007; phạm vi và lịch của phần AI. Đây là phần Bách làm chính và phải bảo vệ trước hội đồng.
+> **File này giải thích gì:** RCA engine (chương trình phát hiện sự cố và xếp hạng nguyên nhân của đồ án) hoạt động từng bước ra sao, phần nào là học máy, so với những đối thủ nào và chấm điểm thế nào. Mục 7 trả lời góp ý giữa kỳ "truy vết thủ công vẫn tìm ra, vậy AI giúp gì?" bằng kết quả thi thật. File kể theo hướng "vì sao thiết kế như vậy", và đặt điều đã làm thật ngay cạnh thiết kế.
 >
 > **Nguồn gốc (canonical):**
 >
-> - [ADR-006](../adr/adr-006-trim-project-scope-v1.md) (vai trò "hỗ trợ", phần học máy, `base-manual-auto` mới, case MVP)
-> - [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md) (bộ bằng chứng E1–E8, baseline SimpleRCA và BARO, đăng ký trước, cách báo cáo), đề xuất gốc kèm số liệu nghiên cứu: [realism-and-ai-contribution-strategy-v1](../direction/realism-and-ai-contribution-strategy-v1.md); danh mục tài liệu tham khảo: [literature-matrix-v1](../plan/literature-matrix-v1.md); giải thích dễ hiểu: [`research-defense/`](research-defense/README.md)
-> - [ADR-002](../adr/adr-002-ai-primary-root-cause-analysis-v1.md) (quyết định cũ, một phần đã bị ADR-006 thay)
-> - [analysis-anomaly-rca-blueprint-v1](../architecture/analysis-anomaly-rca-blueprint-v1.md) (mục 1, 5–20)
-> - [evaluation-protocol-v1](../architecture/evaluation-protocol-v1.md) (mục 4, 5, 9–18)
-> - [telemetry-and-ground-truth-schema-v1](../architecture/telemetry-and-ground-truth-schema-v1.md) (mục 9.1, 12)
-> - [complex-case-catalogue-and-rca-result-v0](../architecture/complex-case-catalogue-and-rca-result-v0.md) (mục 1–3, mục 5 schema kết quả)
-> - [research-questions-and-metrics-v2](../direction/research-questions-and-metrics-v2.md), [project-scope-v2](../direction/project-scope-v2.md)
-> - [plan-v0.4](../plan/plan-v0.4-24-weeks.md) (mục 0, 4, 7, 8, 9 và tuần 13–21; thay [plan-v0.3](../plan/plan-v0.3-24-weeks.md))
-> - Code: [`tracing-smoke.mjs`](../../../lms/test/observability/tracing-smoke.mjs) (C6), [`aiops-platform/README.md`](../../../aiops-platform/README.md) (hiện trạng thư mục); `aiops-platform/training/` và [telemetry-data-dictionary-v2](../architecture/telemetry-data-dictionary-v2.md) trên nhánh PR #77/#79 (chưa merge)
+> - Quyết định: [ADR-006](../adr/adr-006-trim-project-scope-v1.md) (vai trò "hỗ trợ", phần học máy, `base-manual-auto` mới, case MVP), [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md) (bộ bằng chứng E1–E8, SimpleRCA và BARO, đăng ký trước), [ADR-002](../adr/adr-002-ai-primary-root-cause-analysis-v1.md) (quyết định cũ, một phần đã bị ADR-006 thay)
+> - Thiết kế: [analysis-anomaly-rca-blueprint-v1](../architecture/analysis-anomaly-rca-blueprint-v1.md) (mục 1, 5–20), [evaluation-protocol-v1](../architecture/evaluation-protocol-v1.md) (mục 4, 5, 6.1, 9–18), [complex-case-catalogue-and-rca-result-v0](../architecture/complex-case-catalogue-and-rca-result-v0.md) (mục 5, schema kết quả), [research-questions-and-metrics-v2](../direction/research-questions-and-metrics-v2.md), [project-scope-v2](../direction/project-scope-v2.md), [plan-v0.4](../plan/plan-v0.4-24-weeks.md)
+> - Kết quả: [bản đăng ký trước](../architecture/final-test-preregistration-v1.md), [final-test-findings-v1](../architecture/final-test-findings-v1.md), [case study C6](../architecture/final-test-case-study-c6-v1.md)
+> - Tài liệu tham khảo: [literature-matrix-v1](../plan/literature-matrix-v1.md); giải thích dễ hiểu ở [`research-defense/`](research-defense/README.md)
+> - Code và cấu hình: [`aiops_training/`](../../../aiops-platform/training/src/aiops_training/), [`configs/`](../../../aiops-platform/training/configs/)
 >
-> Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên. Lưu ý: evaluation protocol, analysis blueprint, research questions có đoạn chi tiết viết trước ADR-007 (ví dụ RQ4 "bỏ 50% trace"); gặp chỗ mâu thuẫn thì theo ADR-007.
+> Khi ghi chú này khác code hoặc tài liệu gốc thì code và tài liệu gốc đúng.
 >
-> Trạng thái tại: 17/11/2026 (tuần 16 theo lịch), sau ADR-007, plan v0.4 và 5 PR của tuần 13 (#75–#79, chưa merge)
+> **Trạng thái:** viết 17/11/2026 như bản thiết kế, khi chưa có code. Soát lại 28/12/2026: mọi phần đã cài, đã khóa (02/12/2026) và đã có kết quả thi thật (02–03/12, công bố tới 07/12). Cách cài chi tiết đọc ở file [`14`](14-week-16-anomaly-detection.md) (phát hiện), [`15`](15-week-17-graph-and-rca-baselines.md) (graph, baseline), [`16`](16-week-18-rca-engine-and-m4.md) (engine).
 
-> **Cập nhật 03/12/2026, đọc trước khi đọc tiếp.** File này là **thiết kế ban đầu** của phần AI/RCA, viết khi chưa có code. Ý tưởng chính (dây chuyền, 5 thành phần điểm, học máy không giám sát, quy về chủ sở hữu, chấm toàn trình, E1–E8) vẫn đúng và nên đọc để hiểu "vì sao". Nhưng từ tuần 16 tới tuần 19 mọi phần đã được **cài, chọn trên validation và niêm phong**, và nhiều con số đã đổi. Bảng dưới là những chỗ đã đổi; phần đã làm thật đọc ở [`14`](14-week-16-anomaly-detection.md) (phát hiện), [`15`](15-week-17-graph-and-rca-baselines.md) (graph, baseline), [`16`](16-week-18-rca-engine-and-m4.md) (engine, M4), [`17`](17-week-19-freeze-and-preregistration.md) (niêm phong, đăng ký trước).
->
-> | Mục | Ghi ở file này (17/11) | Thực tế (03/12) | Đọc ở |
-> | --- | --- | --- | --- |
-> | Đầu file, Tóm tắt | Chưa có dòng code nào của engine | Engine, 7 baseline, bộ chấm, pipeline một lệnh đã có và đã khóa | [`16`](16-week-18-rca-engine-and-m4.md) |
-> | 2.2, 5.1 | Cửa sổ 60 giây bước 15; `late_tolerance` = 90 giây | Cửa sổ **30 giây** bước 15; mở incident sau **4** cửa sổ liên tiếp; `late_tolerance` = 30 + 3 × 15 = **75 giây** | [`14`](14-week-16-anomaly-detection.md) |
-> | 2.4 | Detector A–D; Isolation Forest nhận feature thô có CPU/RSS; trọng số gộp 0,4/0,4/0,2 | Cài 4 detector: ngưỡng tĩnh, robust z, Isolation Forest (một model mỗi service, đầu vào là 11 tín hiệu triệu chứng đã chuẩn hóa, không có CPU/RAM), `fused`; z-score thường không cài; `fused` chọn **trọng số bằng nhau** | [`14`](14-week-16-anomaly-detection.md) |
-> | 2.5 | `persistence 3`, `merge_gap 60`; gộp theo graph | persistence 4, merge gap 300 giây, recovery 3; gộp incident **chỉ theo thời gian**, graph chỉ dùng ở bước xếp hạng | [`14`](14-week-16-anomaly-detection.md) |
-> | 2.6 | Bảng quy về chủ sở hữu "chờ xác nhận" | `owner-map.v1` đã chốt, dùng chung cho engine và `base-manual-auto`; cạnh `scheduler → scheduler-worker` là cạnh thiết kế "bàn giao qua DB" | [`15`](15-week-17-graph-and-rca-baselines.md) |
-> | 2.7 | Cách tính A, T, P, E, V là đề xuất | Đã cài cụ thể (ví dụ A của service im lặng = 1; P theo loại cạnh, đường dài tối đa 2); trọng số 0,30/0,20/0,20/0,20/0,10 giữ nguyên sau khi so trên validation | [`16`](16-week-18-rca-engine-and-m4.md) |
-> | 2.9 | Ví dụ JSON C6 có `propagation_path: ["identity","gateway"]`; ngưỡng `insufficient_evidence` chốt trên validation | Ở demo C6 `propagation_path` rỗng (P = 0, đúng thiết kế); ngưỡng `insufficient_evidence` là **luật cố định khai báo trước**, không chọn trên validation | [`16`](16-week-18-rca-engine-and-m4.md), [`17`](17-week-19-freeze-and-preregistration.md) |
-> | 4.1 | Luật C3 (`ai` hay `ai-worker`) còn mở; "chậm" nên so theo route | Đã chốt: `base-manual-auto` dùng chung `owner-map.v1`, `ai-llm-provider` → `ai`; "chậm" là ngưỡng tuyệt đối 1000 ms cộng luật nhánh chiếm ưu thế | [`15`](15-week-17-graph-and-rca-baselines.md) |
-> | 5.3 | Xếp cố định MRR ≈ 0,52 | Mốc xếp hạng hằng trong bộ chấm: MRR 0,486 | [`15`](15-week-17-graph-and-rca-baselines.md) |
-> | 5.2, 5.4 | So engine với từng baseline bằng McNemar; có `T_human` | Chỉ họ `e2-main` (ngưỡng tĩnh, Max anomaly, SimpleRCA, BARO) có kiểm định; `base-manual-auto` chỉ mô tả; không có `T_human` (E7 không áp dụng) | [`17`](17-week-19-freeze-and-preregistration.md) |
-> | 6 | Giả thuyết H1–H6 sẽ đăng ký; ablation `M`/`M+T`/`M+T+L` | Bản đăng ký thật dùng **E1–E5**; ablation E5 là 5 điều kiện cố định (bằng chứng M, M+T, bỏ graph, bỏ thời gian, detector robust z); mất nguồn dữ liệu đo ở E3 | [`17`](17-week-19-freeze-and-preregistration.md) |
-> | 7.4–7.6 | Dự đoán chưa kiểm chứng theo case | Validation và demo: engine 4/4, `base-manual-auto` 4/4; engine chỉ khác các baseline điểm bất thường ở C3; C4 thì `base-manual-auto` vẫn đúng | [`15`](15-week-17-graph-and-rca-baselines.md), [`16`](16-week-18-rca-engine-and-m4.md) |
-> | 7.4 | E3 "bỏ 50% trace" là một phép thử | E3 có **6 biến thể** và là **giả thuyết chính** (engine > `base-manual-auto` ở 10% trace và mất trace) | [`17`](17-week-19-freeze-and-preregistration.md) |
-> | 8 | Lịch theo plan v0.3; Target có thử nghiệm người | Lịch theo plan v0.4, M4 ở tuần 18 (đạt); E7 không áp dụng | [`18`](18-progress-summary-to-week-19.md) |
+Thuật ngữ thực nghiệm (run, validation/test, ground truth, window…) ở [thuật ngữ thực nghiệm](07-experiment-concepts.md). Các case và workload ở [case và workload](09-cases-and-workload.md). Thống kê và học máy ở [khái niệm nền](02-basic-concepts.md) nhóm 8.
 
-Hai điều cần biết trước khi đọc (viết ngày 17/11/2026):
+**Đọc nhanh trong một phút:**
 
-- **Chưa có dòng code nào của RCA engine** (feature, detector, incident, graph, xếp hạng); nay đã có, xem banner trên. Tuần 13 mới có **đầu vào** của nó: export telemetry của một run ra file Parquet và kiểm chất lượng (`aiops-platform/training/`, PR #77 và #79, chưa merge); cùng với k6 mức 1 (`load/`, PR #76) và công cụ gây lỗi (`faults/`, PR #75). `evaluation/` chưa tạo. Mọi thuật toán, ngưỡng, trọng số dưới đây là **đề xuất** trong tài liệu thiết kế, chưa kiểm chứng trên dữ liệu.
-- **Một số đoạn trong tài liệu gốc còn giọng cũ của ADR-002** ("AI là bên truy vết chính, không cần người", "phần chính là huấn luyện mô hình"). ADR-006 đã thay các ý đó; ghi chú này viết theo ADR-006.
-
-Thuật ngữ thực nghiệm (run, split, ground truth, window…) đã giải thích ở [thuật ngữ thực nghiệm](07-experiment-concepts.md). Các case và workload ở [case và workload](09-cases-and-workload.md).
+- Engine nhận telemetry của một lần chạy, tự phát hiện sự cố, rồi trả danh sách service nghi phạm theo thứ tự, mỗi nghi phạm kèm bằng chứng. Nó **hỗ trợ** người trực, không thay người kết luận.
+- Phần học máy là **phát hiện bất thường**, học từ lúc hệ thống khỏe, không cần nhãn lỗi. Phần xếp hạng nguyên nhân là công thức cộng điểm, giải thích được, không học.
+- Thi thật trên 16 lần chạy có lỗi: engine đúng 16/16. SimpleRCA và BARO, hai phương pháp đã công bố, đúng 7/16 mỗi bên; phép kiểm **đạt**.
+- `base-manual-auto`, chương trình bắt chước người truy vết thủ công, **cũng đúng 16/16**. Giả thuyết chính, rằng engine đúng nhiều hơn nó khi thiếu trace, **không đạt**: không đủ bằng chứng để kết luận khác biệt.
 
 ---
 
@@ -77,13 +55,13 @@ Tên đề tài đã đăng ký là "phát hiện bất thường và **hỗ tr�
 
 | Điểm | ADR-002 (cũ) | ADR-006 (hiện hành) |
 | --- | --- | --- |
-| Vai trò | AI truy vết chính, kết luận không cần người | AI **tự động** phát hiện incident và đưa ra **danh sách nghi phạm kèm bằng chứng** để **hỗ trợ** người vận hành |
-| Học máy | "Phần chính là huấn luyện mô hình" | Detector không giám sát fit trên run khỏe; ngưỡng và trọng số hiệu chỉnh trên validation |
-| Ranker học có nhãn | Phần chính | Stretch |
-| Chứng minh giá trị | "Người không tìm ra, AI tìm ra" | So **chi phí và độ ổn định** của chẩn đoán |
+| Vai trò | AI truy vết chính, không cần người | AI tự phát hiện incident và đưa **danh sách nghi phạm kèm bằng chứng** để hỗ trợ người vận hành |
+| Học máy | "Phần chính là huấn luyện mô hình" | Detector không giám sát học từ run khỏe; ngưỡng và trọng số chọn trên validation |
+| Mô hình xếp hạng học từ nhãn | Phần chính | Stretch (không làm) |
+| Chứng minh giá trị | "Người không tìm ra, AI tìm ra" | So độ đúng, chi phí và độ ổn định trên cùng bộ run |
 | MCP/agent LLM | Thứ yếu | Ngoài phạm vi |
 
-Hình dung: RCA engine không phải "thám tử thay cảnh sát", mà là **trợ lý trực ca**: tự phát hiện có chuyện, lập sẵn danh sách nghi phạm theo thứ tự, kèm vật chứng chỉ đúng chỗ. Người vận hành vẫn là người kết luận cuối cùng. Kết quả gọi là **xếp hạng ứng viên nguyên nhân**, không tuyên bố "đã chứng minh nhân quả", vì telemetry chỉ là dữ liệu quan sát.
+Hình dung engine là **trợ lý trực ca**: tự phát hiện có chuyện, lập sẵn danh sách nghi phạm theo thứ tự, kèm vật chứng chỉ đúng chỗ. Người vận hành vẫn kết luận cuối cùng. Kết quả gọi là **xếp hạng ứng viên nguyên nhân**. Đồ án không tuyên bố "đã chứng minh nhân quả", vì telemetry chỉ là dữ liệu quan sát.
 
 ---
 
@@ -91,82 +69,82 @@ Hình dung: RCA engine không phải "thám tử thay cảnh sát", mà là **tr
 
 ```text
 ① nhận telemetry + kiểm chất lượng
-② chia window 60s, bước 15s
-③ tính feature (theo service và theo cạnh)
+② chia window 30 giây, bước 15 giây
+③ tính feature (theo service, theo cạnh gọi, theo hàng đợi)
 ④ chấm điểm bất thường → gộp điểm metric / trace / log
 ⑤ mở incident  (NORMAL → SUSPECTED → OPEN → RECOVERING → RESOLVED)
-⑥ dựng graph phụ thuộc động (cạnh đồng bộ, bất đồng bộ, xác thực)
-⑦ xếp hạng nghi phạm  R(s) = 0.30·A + 0.20·T + 0.20·P + 0.20·E + 0.10·V
-⑧ chọn bằng chứng + timeline
+⑥ dựng graph phụ thuộc từ trace
+⑦ xếp hạng nghi phạm  R(s) = 0,30·A + 0,20·T + 0,20·P + 0,20·E + 0,10·V
+⑧ chọn bằng chứng
 ⑨ ghi RcaIncidentResult  (ranked | insufficient_evidence)
-⑩ (offline) chấm với RunGroundTruth
+⑩ (bước riêng, sau cùng) chấm với đáp án
 ```
 
-RCA engine là **một chương trình Python** (gom nhiều module trong một khối, chạy bằng dòng lệnh), chạy **ngoài luồng**: đọc telemetry sau, không nằm trên đường xử lý request của LMS.
+Engine là **một chương trình Python chạy bằng dòng lệnh**. Lệnh `aiops-training analyze` đi trọn từ ① tới ⑨. Nó đọc telemetry đã xuất ra file, không nằm trên đường xử lý request của LMS, nên không làm LMS chậm đi.
 
 ### 2.1. Bước ①: nhận dữ liệu và kiểm chất lượng
 
-**Ý chính:** trước khi phân tích, mỗi run có một phiếu kiểm tra (`TelemetryQualityReport`). Run không đạt bị đánh `invalid` hoặc `partial`, không lẳng lặng vào kết quả chính.
+**Ý chính:** trước khi phân tích, mỗi run có một phiếu kiểm tra (`quality-report`) với ba mức `pass`, `partial`, `fail`. `partial` nghĩa là dùng được nhưng có chỗ thiếu đã ghi rõ. `fail` thì engine từ chối kết luận.
 
-Phiếu kiểm tra: timestamp đúng UTC; `service.name` thuộc 11 tên chuẩn; span thiếu cha, cặp PRODUCER/CONSUMER không nối được; metric bị hở; log `dependency.failure` có `trace_id`/`span_id`; dữ liệu phủ đủ các pha. **Đã cài ở tuần 13** (PR #79) phần lớn các mục này, trả `pass`/`partial`/`fail`; phần "phủ đủ các pha" chờ fault manifest ở tuần 14–15. Chi tiết: [`05-observability.md`](05-observability.md) mục 10.6.
+Phiếu kiểm những thứ như: thời gian đúng UTC, tên service thuộc 11 tên chuẩn, span có thiếu cha không, metric có bị hở không, log lỗi có kèm `trace_id` không, dữ liệu có phủ đủ các pha của run không. Chi tiết ở [`05-observability.md`](05-observability.md) mục 10.6.
 
-Bốn đặc điểm của testbed v2 mà engine phải chịu được:
+Bốn đặc điểm của hệ thống mà engine phải chịu được:
 
-- **Độ trễ thu thập khác nhau** (log khoảng 2 giây, trace 2,5 giây, counter 4–10 giây): ghép ba nguồn phải chừa độ trễ, không thì sinh "thiếu dữ liệu" giả.
-- **Tempo dễ bị kill vì hết bộ nhớ** (giới hạn lúc viết 512 MiB, nay 1536 MiB): truy vấn tuần tự, giới hạn số trace.
-- **Trace gây nhiễu** (`scheduler-worker` thăm dò DB mỗi giây, trace `/ready`): luật lọc có version (`noise_filter_version`), áp dụng **như nhau** cho engine lẫn baseline thủ công.
-- **Tín hiệu chưa có:** pool kết nối PostgreSQL, tuổi message trong queue, độ trễ outbox, log khi worker xử lý command, nối trace `scheduler` → `scheduler-worker`. Engine không giả định chúng tồn tại và ghi việc thiếu vào kết quả.
+- **Ba nguồn đến lệch giờ.** Log tới sau khoảng 2 giây, trace 2,5 giây, bộ đếm metric 4–10 giây. Cắt dữ liệu quá sát thì tưởng là thiếu, nên thời điểm phát hiện luôn cộng thêm 10 giây chờ.
+- **Tempo (kho trace) dễ hết bộ nhớ.** Vì vậy trace được xuất tuần tự và có giới hạn số lượng.
+- **Có trace gây nhiễu.** `scheduler-worker` hỏi database mỗi giây, còn hệ thống tự gọi `/ready` để kiểm sức khỏe. Bộ lọc `noise.v1` bỏ những thứ này, áp dụng **như nhau** cho engine và mọi baseline.
+- **Có tín hiệu không tồn tại:** pool kết nối PostgreSQL, tuổi message trong hàng đợi, log nghiệp vụ của worker. Engine ghi việc thiếu vào kết quả chứ không đoán.
 
-**Bảy kiểu "không có số"** phải phân biệt, cấm điền 0 máy móc: thật sự bằng 0; không có traffic; không áp dụng (ví dụ feature HTTP của worker); tín hiệu testbed chưa đo (ví dụ log của worker: `not_instrumented`); không thu được metric hoặc service im lặng; trace bị mất; nguồn log hỏng. Riêng **service im lặng** có cờ `telemetry_silent`: đây là bằng chứng chính về `identity` ở C6 (container bị pause không phát gì). Tuần 13 phát hiện: runtime ngừng mà Prometheus **vẫn có mẫu** của nó thêm ~5 phút với giá trị đứng yên, nên cờ được tính từ việc bộ đếm CPU **không tăng** hơn 30 giây (đã cài ở PR #79, thử với `scheduler`). Dùng cờ này làm **feature xếp hạng** vẫn là đề xuất chưa kiểm chứng.
+**"Không có số" khác với "bằng 0".** Đây là chỗ dễ sai nhất khi làm dữ liệu vận hành. Một ô trống có thể vì không có ai gọi, vì tín hiệu không áp dụng cho worker, vì trace bị mất, hoặc vì service đã chết. Điền 0 cho tất cả thì service chết trông giống service khỏe và rảnh. Engine giữ ô trống là trống.
+
+Riêng **service im lặng** có cờ `telemetry_silent`. Khi một tiến trình ngừng, Prometheus vẫn trả giá trị cũ của nó thêm khoảng 5 phút, nên "mất số liệu" không phải dấu hiệu đúng. Dấu hiệu đúng là bộ đếm CPU **không tăng nữa**. Ban đầu cờ này chỉ là đề xuất; nay nó là bằng chứng đầu tiên engine đưa ra cho `identity` ở case C6.
 
 ### 2.2. Bước ②: chia window
 
-**Ý chính:** cắt thời gian thành ô 60 giây, trượt mỗi 15 giây (giá trị khởi điểm, chốt sau pilot). Ô ghép tín hiệu phải ít nhất 15 giây vì độ trễ thu thập. Metric, span, log cùng xếp vào một ô để so được với nhau; span CONSUMER xếp theo thời điểm bắt đầu của chính nó. Case có độ trễ nhân quả dài (C4 nhiều phút, C6 tới thời hạn sống của token dịch vụ, gọi tắt TTL) cần thêm một **cửa sổ gộp incident** dài hơn ô feature; giá trị chưa có.
+**Ý chính:** cắt thời gian thành ô 30 giây, mỗi ô lệch ô trước 15 giây. Metric, span, log cùng xếp vào một ô để so được với nhau.
+
+Ban đầu thiết kế để ô 60 giây. Trên validation, cả ô 60 giây lẫn ô 30 giây đều có cấu hình bắt đủ 4/4 lỗi mà không báo động giả. Ô 30 giây được chọn vì chỉ cần 75 giây dữ liệu để kết luận, so với 120–135 giây. Bước chọn này làm trước khi khóa cấu hình ([file 14](14-week-16-anomaly-detection.md) mục 9.2).
 
 ### 2.3. Bước ③: feature, tức "con số tóm tắt" của mỗi ô
 
-**Ý chính:** mỗi ô sinh hai bảng: một dòng cho mỗi service (`ServiceWindowFeature`) và một dòng cho mỗi cạnh bên gọi → bên được gọi (`EdgeWindowFeature`).
+**Ý chính:** mỗi ô sinh ba bảng: một dòng cho mỗi service, một dòng cho mỗi **cạnh** (bên gọi → thứ được gọi), một dòng cho mỗi hàng đợi. Detector không dùng mọi cột, chỉ dùng **11 tín hiệu triệu chứng**:
 
-| Nguồn | Ví dụ feature | Ghi chú |
-| --- | --- | --- |
-| Metric của service | tốc độ request, tỷ lệ lỗi (tách 4xx/5xx), độ trễ p50/p95/p99, CPU, RSS, tỷ số so với mức bình thường | Bỏ route `/health`, `/ready` |
-| Metric của dependency | `dep_error_rate`, `dep_timeout_rate`, `dep_latency_p95` theo từng `dependency_identity` | Hai feature đề xuất: độ trễ tăng đều trên mọi `operation_name` (nhắm C2), số service cùng lỗi trên một loại cạnh (nhắm C6, C7) |
-| Trace | tỷ lệ span lỗi, `span_duration_p95`, `consumer_start_delay_p95`, `span_missing_downstream` | `consumer_start_delay_p95` = CONSUMER bắt đầu muộn bao lâu so với PRODUCER cùng trace, thay cho "tuổi message" chưa đo được. `span_missing_downstream` (trace lỗi mà không có span của service đích, dấu hiệu C6) là đề xuất chưa kiểm chứng |
-| Queue | `queue_ready`, `queue_unacked`, `queue_consumers`, độ dốc | Mô tả **worker tiêu thụ**, không phải nguyên nhân |
-| Log | số log lỗi, số `dependency.failure` theo cạnh, mẫu log mới | Log không đưa nguyên văn vào model; số trong log thay bằng `<*>` để gom thành mẫu câu. Worker gần như không có log nghiệp vụ nên log là nguồn yếu ở phía worker |
+| Bảng | Tín hiệu dùng để phát hiện |
+| --- | --- |
+| Service | tỉ lệ request lỗi, độ trễ p95, độ trễ p95 của các lời gọi đi, tỉ lệ span lỗi, tỉ lệ log lỗi |
+| Cạnh | tỉ lệ lỗi, tỉ lệ timeout, độ trễ p95 |
+| Hàng đợi | số message đang chờ, số message đang xử lý, số worker đang nhận việc |
 
-Ví dụ C2 (chèn trễ trước `course-postgres`): trong các ô có lỗi, `lms_dependency_duration_seconds` của cạnh `course-postgres` tăng đều trên mọi truy vấn; độ trễ p95 của `course` tăng; cạnh `gateway-course` chậm theo; không có span lỗi. Số đo tuần 13 (PR #75): trễ 200 ms ở proxy làm trung vị `course-postgres` từ 0,0025 s lên khoảng 0,175 s.
+**Vì sao không dùng CPU, RAM, số request?** Đó là số đo **tải**, không phải triệu chứng. Đưa chúng vào thì detector dễ báo động mỗi lần đông người, dù đông người là chuyện bình thường. Thiết kế ban đầu có CPU và RAM trong đầu vào của Isolation Forest; bản cài đã bỏ vì lý do này.
 
-Hai bẫy khi tính feature (phát hiện tuần 13, [`05-observability.md`](05-observability.md) mục 10): (1) runtime ngừng thì series của nó "đứng yên" ~5 phút chứ không biến mất, nên feature phải dựa vào **mức tăng**; (2) bộ đếm lỗi xuất hiện lần đầu giữa cửa sổ là series mới, `increase()` của Prometheus bỏ mẫu đầu, nên feature phải tính từ giá trị thô và coi giá trị trước đó là 0.
+Bản thiết kế còn đề xuất vài feature nhắm riêng từng case (CONSUMER bắt đầu muộn, trace lỗi mà không có span của service đích, độ trễ tăng đều trên mọi thao tác, mẫu câu log mới). Chúng **không được cài**; cả bốn case dùng chung 11 tín hiệu trên.
+
+Hai bẫy khi tính, phát hiện ở tuần 13: phải dựa vào **mức tăng** của bộ đếm chứ không phải giá trị; và bộ đếm lỗi xuất hiện lần đầu giữa ô thì phải coi giá trị trước đó là 0, nếu không sẽ bỏ sót đúng lỗi đầu tiên.
 
 ### 2.4. Bước ④: chấm điểm bất thường
 
-**Ý chính:** câu hỏi ở bước này là "ô này của service X có lạ không?". Có nhiều cách, từ đơn giản tới phức tạp:
+**Ý chính:** câu hỏi ở bước này là "ô này của service X có lạ không?". Đồ án cài bốn cách trả lời, gọi là bốn **detector**, để so với nhau:
 
-| Ký hiệu | Cách | Ý tưởng | Tầng |
-| --- | --- | --- | --- |
-| A | Ngưỡng cố định | `tỷ lệ lỗi > ngưỡng` thì báo. Dễ hiểu, là mốc tối thiểu | MVP |
-| B | Z-score | Lệch bao nhiêu "độ lệch chuẩn" so với trung bình | MVP (phụ) |
-| C | **Robust z-score** | Như B nhưng dùng trung vị và MAD (độ lệch trung vị). Baseline thống kê được ưu tiên | MVP |
-| D | **Isolation Forest** | Mô hình học máy nhìn nhiều feature cùng lúc | MVP |
-| E | Change-point | Tìm **thời điểm** dữ liệu đổi trạng thái, để ước lượng lúc lỗi bắt đầu | Target |
-| | Học sâu (autoencoder, LSTM) | Chỉ xét khi các cách trên có điểm yếu rõ | Stretch |
+| Detector | Ý tưởng | Ngưỡng đã khóa |
+| --- | --- | --- |
+| Ngưỡng tĩnh (`static`) | Vượt vạch cố định thì báo, như cảnh báo vận hành thông thường | lỗi 10%, p95 2 giây… |
+| Robust z (`robust_z`) | Lệch bao nhiêu so với bình thường **của chính service đó** | z > 5 |
+| **Isolation Forest** (`iforest`) | Mô hình học máy nhìn 11 tín hiệu cùng lúc | 0,780 |
+| **`fused`** | Trung bình điểm của ba nguồn metric, trace, log | 1,769 |
 
-**Vì sao C tốt hơn B.** Độ trễ bình thường `100, 102, 98, 101` nhưng có một lần lạc `5000`. Trung bình bị kéo lên khoảng 1080, nên mọi giá trị khác trông "bình thường". Trung vị vẫn khoảng 101.
+`fused` được chọn trước làm detector **nuôi bước xếp hạng**. Mọi baseline cũng dùng incident của `fused`, để khi so kết quả thì chỉ cách xếp hạng khác nhau. Hai hạng mục khác trong thiết kế không cài: z-score thường (robust z đã thay thế) và học sâu (Stretch).
 
-```text
-robust_z = 0.6745 × (x − median) / MAD
-```
-
-**Isolation Forest hiểu đơn giản.** Mô hình cắt dữ liệu ngẫu nhiên nhiều lần. Điểm bình thường nằm giữa đám đông, cần rất nhiều nhát mới tách riêng ra được; điểm lạ nằm lẻ loi, vài nhát là tách xong. Càng ít nhát càng bất thường. Ưu điểm: bắt được kiểu "độ trễ hơi cao + CPU hơi cao + lỗi cạnh hơi nhiều" mà từng ngưỡng riêng lẻ không bắt được. Đầu vào là vector feature của một service trong một ô (độ trễ, lỗi, CPU, RSS, lỗi/độ trễ dependency, span lỗi, queue, log lỗi). Worker không có feature HTTP nên dùng vector con hoặc detector riêng, chọn sau pilot. Mô hình lưu kèm danh sách feature, bộ chuẩn hóa, tham số, các run dùng để fit, commit code.
-
-**Gộp ba nguồn.**
+**Vì sao dùng trung vị thay cho trung bình.** Độ trễ bình thường là `100, 102, 98, 101`, có một lần lạc `5000`. Trung bình bị kéo lên khoảng 1.080, nên mọi giá trị bất thường vừa phải đều trông bình thường. Trung vị vẫn là 101. Robust z dùng trung vị và MAD (trung vị của khoảng cách từ mỗi giá trị tới trung vị), nên một lần lạc không làm hỏng thước đo:
 
 ```text
-điểm_service = w_m × điểm_metric + w_t × điểm_trace + w_l × điểm_log      (w_m + w_t + w_l = 1)
+robust_z = (x − trung vị) / thang đo        thang đo = 1,4826 × MAD, và không nhỏ hơn một mức sàn
 ```
 
-Config mẫu ghi 0.4 / 0.4 / 0.2 (minh họa, chưa tune); baseline đơn giản là chia đều. Thiếu nguồn nào thì dùng phương án dự phòng đã định trước; với worker, thiếu log là chuyện thường chứ không phải ngoại lệ. Lưu cả ba điểm thành phần để giải thích.
+Ví dụ thật ở C2 trên validation: p95 của `course` lúc khỏe có trung vị 0,0200 giây, thang đo 0,01 giây. Khi có lỗi, một ô đo được 0,1225 giây. Vậy z = (0,1225 − 0,0200) / 0,01 ≈ 10,25, vượt ngưỡng 5.
+
+**Isolation Forest hiểu đơn giản.** Mô hình cắt dữ liệu ngẫu nhiên nhiều lần. Điểm bình thường nằm giữa đám đông, cần nhiều nhát mới tách ra được. Điểm lạ nằm lẻ loi, vài nhát là tách xong. Càng ít nhát càng bất thường. Mỗi service có một mô hình riêng, học từ 4 run khỏe của tập train.
+
+**Gộp ba nguồn.** Mỗi nguồn lấy z lớn nhất của nó, rồi tính trung bình các nguồn **có dữ liệu**. Cũng ở ô C2 trên: metric 10,25, trace 0, log 0, nên điểm `fused` = 10,25 / 3 = 3,42, vượt 1,769. Thiết kế ban đầu ghi trọng số mẫu 0,4 / 0,4 / 0,2; validation chọn trọng số bằng nhau.
 
 ### 2.5. Bước ⑤: mở incident
 
@@ -176,206 +154,207 @@ Config mẫu ghi 0.4 / 0.4 / 0.2 (minh họa, chưa tune); baseline đơn giản
 NORMAL → SUSPECTED (nghi) → OPEN (mở) → RECOVERING (đang hồi) → RESOLVED (xong)
 ```
 
-- **Mở khi:** điểm gộp vượt ngưỡng **ít nhất 3 bước liên tiếp** (3 × 15 giây), hoặc nhiều tín hiệu liên quan cùng bất thường. Config mẫu: `persistence_steps: 3`, `merge_gap_seconds: 60`, `recovery_steps: 3` (minh họa).
-- **Gộp:** bất thường gần nhau về thời gian, cùng nhánh graph hoặc cùng luồng nghiệp vụ thì thành **một** incident. C6 làm lỗi ở nhiều nơi cùng lúc (gateway và các worker khi token của chúng hết hạn) nên phải là một incident có nhiều `affected_services`, không phải nhiều incident.
-- **Lỗi lộ muộn:** C6 lan rộng sau 70–74 giây (TTL 60), C4 cách nguyên nhân nhiều phút. Khoảng gộp phải cho phép khoảng cách này mà không gộp nhầm hai sự cố độc lập; giá trị chốt sau pilot.
-- **`estimated_start_time`:** engine tự ước lượng lúc lỗi bắt đầu, từ ô bất thường đầu tiên, từ change-point (Target), hoặc từ bằng chứng sớm nhất đủ tin cậy.
-- Khi incident sang `OPEN`, engine tự chạy bước xếp hạng; trace nhiễu đã bị lọc trước nên không tự mở incident.
+- **Mở khi** cùng một dấu hiệu vượt ngưỡng ở **4 ô liên tiếp**, tức kéo dài khoảng 75 giây. Một cú chớp vài giây không đủ.
+- **Đóng khi** có 3 ô sạch liên tiếp.
+- **Gộp theo thời gian:** các bất thường mở cách nhau không quá 300 giây thì thành **một** incident có nhiều service bị ảnh hưởng. Luật đầy đủ ở [file 14](14-week-16-anomaly-detection.md) mục 6.4.
+- **`detected_at`** (lúc hệ thống biết) là cuối ô thứ tư cộng 10 giây chờ dữ liệu. **`estimated_start_time`** là lúc engine ước lượng lỗi bắt đầu, lấy từ ô bất thường đầu tiên.
+
+Thiết kế ban đầu còn định gộp theo graph (cùng nhánh gọi nhau thì gộp). Bản cài **không** làm vậy, vì hai lý do. Graph dùng ở bước gộp rồi lại dùng ở bước xếp hạng thì không đo riêng được đóng góp của nó. Và mỗi run chỉ có một lỗi, nên lợi ích chính của gộp theo graph (tách các sự cố xảy ra cùng lúc) không có chỗ dùng.
 
 ### 2.6. Bước ⑥: graph phụ thuộc động
 
-**Ý chính:** với mỗi run/ô, engine dựng graph **từ span thật**: node là service, cạnh là "ai gọi ai". Gọi là "động" vì mỗi ô có thể khác nhau tùy luồng nào đang chạy. Bản đồ thiết kế (cạnh `e01–e29` trong service catalogue v2) chỉ dùng để **kiểm tra** graph: phát hiện cạnh lạ, cạnh đảo chiều, cạnh mất do thiếu trace.
+**Ý chính:** engine dựng sơ đồ "ai gọi ai" **từ trace thật** của 600 giây trước lúc phát hiện. Gọi là "động" vì mỗi lần dựng có thể khác nhau, tùy luồng nào đang chạy.
 
-| Loại cạnh | Lấy từ đâu | Ví dụ | Tầng |
-| --- | --- | --- | --- |
-| Đồng bộ (`sync`) | Span CLIENT/SERVER cùng trace, metric `lms_dependency_*` dạng `<bên gọi>-<bên nhận>` | `gateway → course`, `course → ai`, `ai-worker → course` | MVP |
-| Bất đồng bộ (`async`) | Cặp span PRODUCER → CONSUMER cùng `trace_id` (command qua RabbitMQ) | `ai → ai-worker`, `media → media-worker` | MVP |
-| Xác thực (`auth`) | Cạnh thiết kế **luôn tồn tại**, vì token chỉ làm mới khoảng 5 phút một lần nên đa số ô không có lời gọi nào | `<service>-identity-token`, `<service>-identity-jwks` → `identity` | MVP |
-| Tới hạ tầng (`dependency`) | Span CLIENT và metric tới PostgreSQL, MinIO, SMTP, LLM provider | `course-postgres`, `media-minio`, `ai-llm-provider` | MVP, chỉ là bằng chứng |
-| Dùng chung (`shared-resource`) | Topology thiết kế: hai service cùng dùng một broker hay một instance PostgreSQL | Cần cho C1 | Target |
+| Loại cạnh | Lấy từ đâu | Ví dụ |
+| --- | --- | --- |
+| Đồng bộ (`sync`) | Span của lời gọi HTTP | `gateway → course` |
+| Bất đồng bộ (`async`) | Cặp gửi/nhận message cùng trace | `ai → ai-worker` |
+| Xác thực (`auth`) | Trace, cộng sơ đồ thiết kế | mọi service → `identity` |
+| Tới hạ tầng (`dependency`) | Span tới PostgreSQL, MinIO, SMTP, LLM | `course → course-postgres` |
+| Bàn giao (`handoff`) | Sơ đồ thiết kế | `scheduler → scheduler-worker` (qua bảng job trong database) |
 
-Ba điểm riêng của graph v2:
+Cạnh xác thực phải lấy thêm từ sơ đồ thiết kế, vì token chỉ xin lại định kỳ nên nhiều ô không có lời gọi nào để thấy.
 
-- **Có vòng:** `course → ai` (HTTP) và `ai-worker → course` (HTTP) tạo vòng `course → ai → course`. Thuật toán không được giả định graph không có vòng, phải giới hạn độ dài đường đi và không đếm một triệu chứng hai lần.
-- **Cạnh `scheduler → scheduler-worker` không có trong trace** (hai bên chỉ gặp nhau qua bảng job trong `scheduler_db`). Graph thêm nó như cạnh thiết kế "bàn giao qua DB". Đây là chỗ C4 bị đứt chuỗi trace.
-- **Hạ tầng không bao giờ là nghi phạm.** Tín hiệu gắn với hạ tầng được **quy về service chủ sở hữu**:
+**Hai điểm riêng của graph này:**
 
-| Tín hiệu ở | Quy về ứng viên |
+- **Có vòng.** `course` gọi `ai`, rồi `ai-worker` gọi lại `course`. Thuật toán vì vậy giới hạn đường đi tối đa 2 bước và không đi qua một service hai lần.
+- **Hạ tầng không bao giờ là nghi phạm.** Database chậm thì service **sở hữu** nó chịu trách nhiệm. Bảng tra này tên là `owner-map.v1`:
+
+| Tín hiệu ở | Quy về |
 | --- | --- |
-| `<service>-postgres`, `<service>-rabbitmq` | `<service>` |
+| `course-postgres`, `course-rabbitmq` (tương tự với service khác) | `course` |
 | `media-minio` | `media` |
 | `notification-smtp` | `notification-worker` |
-| `ai-llm-provider` | `ai` (process thật sự gọi provider là `ai-worker`) |
-| Cạnh HTTP `<bên gọi>-<bên nhận>` | `<bên nhận>` |
-| `<bên gọi>-identity-token`, `<bên gọi>-identity-jwks` | `identity` |
+| `ai-llm-provider` | **`ai`**, dù tiến trình gọi LLM là `ai-worker` |
+| Lời gọi HTTP `<bên gọi>-<bên nhận>` | bên nhận |
+| `*-identity-token`, `*-identity-jwks` | `identity` |
 
-Bảng này là đề xuất chờ xác nhận. Trọng số cạnh ở MVP chỉ dựa trên số lời gọi đã chuẩn hóa; bản Target cộng thêm mức tăng độ trễ và lỗi của cạnh.
+Dòng `ai-llm-provider → ai` quyết định kết quả ở C3, nên phải nói rõ nguồn gốc: luật này có trong bản thiết kế từ trước khi có engine, và `base-manual-auto` cũng dùng đúng bảng này.
 
 ### 2.7. Bước ⑦: xếp hạng nghi phạm, phần quan trọng nhất
 
-**Vì sao không chọn "service bất thường nhất".** Người hét to nhất ở hiện trường chưa chắc là thủ phạm. Ở C6, `gateway` lỗi 504 trên mọi route, nhưng `gateway` thậm chí không nằm trong danh sách ứng viên. Trong 10 ứng viên còn lại, `course` và `media` đột ngột mất traffic (request không tới), còn `identity` thì **im lặng** nên không có điểm bất thường nào để so. Một cách xếp "ai lạ nhất đứng đầu" rất dễ chọn sai (nhận xét của người viết, chưa kiểm chứng). Cách "ai lạ sớm nhất" cũng sai khi nguyên nhân không có thời điểm bắt đầu riêng rõ ràng.
+**Vì sao không chọn "service bất thường nhất".** Người hét to nhất ở hiện trường chưa chắc là thủ phạm. Ở C3, `ai-worker` là nơi duy nhất thấy lời gọi LLM chậm, nên nó có điểm bất thường cao nhất. Nhưng thứ bị hỏng là kết nối thuộc về `ai`. Chọn "ai bất thường nhất" thì sai cả bốn lần.
 
-**Năm thành phần điểm cho mỗi ứng viên `s`:**
+**Năm điểm cho mỗi ứng viên `s`,** mỗi điểm nằm trong khoảng 0 tới 1:
 
-| Ký hiệu | Tên | Hỏi gì | C6: `identity` | C2: `course` |
-| --- | --- | --- | --- | --- |
-| **A(s)** | Mức bất thường | s lạ tới đâu? | Khó đo: im lặng, không có điểm | Cao: độ trễ tăng trên mọi route |
-| **T(s)** | Đi trước về thời gian | s có dấu hiệu **sớm hơn** triệu chứng không? Với service im lặng, lúc bắt đầu im lặng là mốc | Cao: im lặng từ lúc pause, trước khi lỗi lan rộng hơn một phút | Cao: `course-postgres` chậm trước `gateway-course` |
-| **P(s)** | Khớp hướng lan truyền | Nếu s là thủ phạm thì triệu chứng có lan **ngược lên** đúng hướng không? | Cao: nhiều service cùng lỗi trên cạnh `*-identity-token`, sau một khoảng yên lặng | Cao: `gateway` gọi `course` và chậm theo |
-| **E(s)** | Cạnh hỏng thuộc về s | Cạnh đi ra của s, hoặc hạ tầng s sở hữu, có chậm/lỗi không? | Cao: `gateway-identity-token` quy về `identity` | Rất cao: `course-postgres` thuộc `course` |
-| **V(s)** | Độ mạnh bằng chứng | Metric, span, log ủng hộ s nhiều đến đâu? Bị chiết khấu khi telemetry của s thiếu | Trung bình: bằng chứng nằm ở phía bên gọi | Cao |
-
-Hai cột ví dụ là suy luận để hiểu công thức, không phải kết quả đo.
-
-**Công thức gộp ("Hướng 1", phương án MVP):**
+| Điểm | Hỏi gì | Trọng số |
+| --- | --- | ---: |
+| **A** | s bất thường tới đâu, so với người bất thường nhất? | 0,30 |
+| **T** | s có dấu hiệu **sớm** không? | 0,20 |
+| **P** | Nếu s là thủ phạm, triệu chứng ở **các service khác** có nằm đúng phía lỗi sẽ lan tới không? | 0,20 |
+| **E** | Các kết nối **thuộc về** s có hỏng không? | 0,20 |
+| **V** | Bao nhiêu nguồn (metric, trace, log) cùng xác nhận? | 0,10 |
 
 ```text
-R(s) = 0.30·A(s) + 0.20·T(s) + 0.20·P(s) + 0.20·E(s) + 0.10·V(s)
+R(s) = 0,30·A(s) + 0,20·T(s) + 0,20·P(s) + 0,20·E(s) + 0,10·V(s)
 ```
 
-Các trọng số kế thừa từ bản thiết kế trước refactor, **chưa kiểm chứng trên topology v2**. Chỉ được hiệu chỉnh trên validation hoặc đánh giá bằng phân tích độ nhạy (thử thay trọng số xem thứ hạng đổi bao nhiêu); không sửa sau khi xem kết quả test.
+**Ví dụ thật, C3 trên validation:**
 
-**Lan truyền theo từng loại cạnh** (đề xuất, chưa kiểm chứng): mỗi loại cạnh có cách hiểu riêng, không áp nguyên công thức đồng bộ.
+| | A | T | P | E | V | R |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ai` (đáp án) | 0,001 | 1 | 0,8 | 1 | 0,4 | 0 + 0,20 + 0,16 + 0,20 + 0,04 = **0,60** |
+| `ai-worker` | 1 | 1 | 0 | 0 | 0 | 0,30 + 0,20 = **0,50** |
 
-- **Đồng bộ:** lỗi ở bên được gọi lan ngược lên bên gọi; `P(s)` cộng dồn theo các service bị ảnh hưởng phía trên, có tính "s xuất hiện trước hoặc cùng lúc".
-- **Bất đồng bộ:** triệu chứng nằm ở **queue của worker tiêu thụ** (CONSUMER bắt đầu muộn, backlog tăng), không ở bên gửi; nếu dependency riêng của worker vẫn bình thường mà backlog vẫn tăng thì nguyên nhân ở chỗ khác.
-- **Xác thực:** chấp nhận độ trễ tới khoảng TTL token; bằng chứng chính là **độ rộng** (nhiều service cùng lỗi một loại cạnh); `identity` được cộng điểm khi nó im lặng hoặc khi `*-identity-jwks` phải tải lại khóa.
-- **Dùng chung** (Target): chỉ cộng khi không có đường nào khác giải thích được triệu chứng.
+Cột A cho `ai-worker` thắng tuyệt đối. `ai` vượt lên nhờ E (kết nối hỏng là của nó) và P (nó giải thích được triệu chứng ở `ai-worker`). Bỏ một trong hai điểm đó thì `ai-worker` lại đứng đầu. Phép tính từng điểm ở [file 16](16-week-18-rca-engine-and-m4.md) mục 3.0.
 
-**Tính tất định** (cùng đầu vào thì cùng kết quả): khi bằng điểm, phá hòa theo thứ tự cố định `identity < course < media < media-worker < notification < notification-worker < scheduler < scheduler-worker < ai < ai-worker`. Thứ tự này chỉ để kết quả lặp lại được, không có nghĩa service nào dễ là thủ phạm hơn.
+**Service im lặng xử lý riêng.** Bản thiết kế lo rằng ở C6, `identity` không phát gì nên không có điểm A. Bản cài giải quyết bằng một luật: im lặng được coi là bất thường cao nhất, A = 1.
+
+**Lỗi lan khác nhau theo loại cạnh.** Lỗi ở bên được gọi lan ngược về bên gọi (`sync`), và engine tin mức 1. Qua hàng đợi (`async`), lỗi có thể đi cả hai chiều, mức tin 0,8. Xác thực (`auth`) cho phép trễ tới 90 giây, vì token cũ còn dùng được một lúc; các cạnh khác chỉ 15 giây.
+
+**Trọng số lấy từ đâu.** Chúng kế thừa từ bản thiết kế cũ. Trên validation, bốn bộ cấu hình được so cho kết quả như nhau (4/4), nên luật đã khai báo trước là giữ bộ mặc định. Nói cách khác, validation **không chứng minh** bộ trọng số này là tốt nhất; nó chỉ không cho lý do để đổi.
+
+**Khi bằng điểm,** thứ hạng theo một thứ tự cố định bắt đầu bằng `identity, course, media, …`. Thứ tự này chỉ để chạy lại ra đúng kết quả cũ, không có nghĩa service nào dễ là thủ phạm hơn.
 
 ### 2.8. Bước ⑧: bằng chứng
 
-**Ý chính:** mỗi nghi phạm phải kèm bằng chứng máy đọc được, **do engine chọn và nén sẵn**, trả lời: tín hiệu nào lạ, bình thường là bao nhiêu và lúc sự cố là bao nhiêu, bắt đầu khi nào, span/log/cạnh nào liên quan, bằng chứng ủng hộ hay phản bác.
+**Ý chính:** điểm số chỉ nói "nghi ai". Bằng chứng nói "vì sao", và người trực phải mở lại được nó.
 
-- Mỗi bằng chứng tham chiếu lại được dữ liệu gốc: `service.name` + `trace_id`/`span_id` (với trace, log), hoặc tên metric + nhãn + khoảng thời gian (với metric).
-- Không cộng thô số lượng bằng chứng, vì log có hàng nghìn dòng sẽ "đè" metric; phải chuẩn hóa theo nguồn và bỏ trùng.
-- Mọi chuỗi lấy từ log/trace là **dữ liệu không tin cậy**: engine không coi chúng là chỉ dẫn và giới hạn độ dài phần tóm tắt.
+- Mỗi nghi phạm có tối đa **5 bằng chứng**, chọn xoay vòng metric → trace → log. Không đếm thô số lượng, vì hàng nghìn dòng log sẽ đè mất một metric quan trọng.
+- Mỗi bằng chứng ghi giá trị lúc sự cố, mức bình thường, lúc bắt đầu, và mã để mở lại (`trace_id`, `span_id`, hoặc tên metric kèm nhãn và khoảng thời gian).
+- Bằng chứng có hướng: `supports` (ủng hộ) hoặc `refutes` (đã xem, không thấy gì).
+- Chuỗi lấy từ log là **dữ liệu không tin cậy**: engine dựng câu tóm tắt từ các trường có cấu trúc, không chép nguyên văn.
 
 ### 2.9. Bước ⑨: kết quả `RcaIncidentResult`
 
-**Ý chính:** mỗi incident cho ra một file JSON bất biến. Schema nằm ở một chỗ duy nhất: catalogue case mục 5.2.
+**Ý chính:** mỗi incident cho ra một file JSON, ghi một lần và không sửa. File gồm: incident nào, triệu chứng đầu tiên, danh sách xếp hạng, và với mỗi nghi phạm là điểm, năm điểm thành phần, kiểu hỏng, đường lan, bằng chứng.
 
-```text
-RcaIncidentResult
-- rca_result_schema_version   "0"
-- incident_id, run_id (null khi giám sát thật), created_at, window {start, end}
-- telemetry_quality           tham chiếu phiếu chất lượng (thiếu tín hiệu gì)
-- verdict                     "ranked" | "insufficient_evidence"
-- model {name, version, graph_ref, config_ref}
-- symptom {service, signal, first_seen}
-- ranking[]                   rỗng khi insufficient_evidence
-    - rank, candidate {service, component, dependency_identity}, score
-    - mechanism               loại lỗi dự đoán (dependency_latency, ...)
-    - propagation_path[]      chuỗi service từ nguồn tới triệu chứng
-    - evidence[] {kind, service, trace_id/span_id hoặc metric/labels/window, summary}
-```
-
-Một phần tử `ranking[]` minh họa cho C6 (giá trị trong `<...>` là chỗ giữ chỗ):
+Hạng 1 thật của run C6 trong case study (rút gọn, `test-c6-normal-mixed-r2`):
 
 ```json
 {
   "rank": 1,
-  "candidate": { "service": "identity", "component": "identity", "dependency_identity": "gateway-identity-token" },
-  "score": "<score>",
+  "candidate": { "service": "identity", "component": "identity", "dependency_identity": null },
+  "score": 1.0,
+  "components": { "A": 1.0, "T": 1.0, "P": 1.0, "E": 1.0, "V": 1.0 },
   "mechanism": "dependency_unavailable",
-  "propagation_path": ["identity", "gateway"],
+  "propagation_path": ["identity", "ai-worker"],
   "evidence": [
-    { "kind": "trace", "service": "gateway", "trace_id": "<trace_id>", "span_id": "<span_id>",
-      "summary": "CLIENT gateway-identity-token lỗi, trace không có span của service đích" },
-    { "kind": "metric", "service": "gateway", "metric": "lms_dependency_error_count_total",
-      "labels": { "dependency_identity": "gateway-identity-token" },
-      "window": { "start": "<utc>", "end": "<utc>" }, "summary": "tăng sau khoảng yên lặng" }
+    { "kind": "metric", "service": "identity", "metric": "telemetry_silent", "stance": "supports",
+      "summary": "identity im lặng (không còn telemetry) từ 2026-12-02T22:20:15Z" },
+    { "kind": "trace", "service": "gateway", "stance": "supports",
+      "summary": "155 span CLIENT lỗi của gateway (gateway-identity) trong 155 trace; chậm nhất 5002 ms" },
+    { "kind": "log", "service": "gateway", "stance": "supports",
+      "summary": "155 log dependency.failure của gateway: gateway-identity (timeout)" },
+    { "kind": "metric", "service": "gateway", "metric": "edge.duration_p95", "stance": "supports",
+      "summary": "edge.duration_p95 tại gateway|gateway-identity: 9.732 (z 968), …" },
+    { "kind": "trace", "service": "gateway", "stance": "supports",
+      "summary": "115 span CLIENT lỗi của gateway (gateway-identity-token) trong 115 trace; chậm nhất 3002 ms" }
   ]
 }
 ```
 
-**`insufficient_evidence` (không đủ chứng cứ).** Engine phải tự biết khi nào **không** kết luận: trả `verdict = "insufficient_evidence"` và `ranking` rỗng khi thiếu tín hiệu cần cho cơ chế đang nghi; khi không ứng viên nào vượt ngưỡng điểm hoặc hạng 1 và hạng 2 sát nhau quá; khi chỉ thấy triệu chứng ở `gateway` mà không có bằng chứng ở đâu khác. Ngưỡng chưa có, chốt trên validation. Để engine không "né" case khó bằng cách từ chối, đánh giá báo riêng tỷ lệ `insufficient_evidence` và tính nó là **trượt** ở điểm toàn trình (mục 5.2).
+Đọc thành lời: "Nghi `identity`, kiểu hỏng là không dùng được. Nó ngừng phát tín hiệu từ 22:20:15. Trong cửa sổ phân tích có 155 lời gọi từ `gateway` tới nó bị quá giờ, và 115 lần xin token bị lỗi." Lỗi thật được bật lúc 22:20:02.
 
-Nơi lưu đề xuất: `aiops-platform/training/results/<run_id hoặc ngày>/<incident_id>.json` kèm `manifest.json`; thư mục chưa tồn tại. Phần "nơi lưu cho MCP đọc" không còn là yêu cầu vì MCP đã ngoài phạm vi.
+**`insufficient_evidence` (không đủ chứng cứ).** Engine được quyền không kết luận. Thiết kế định đặt ngưỡng điểm rồi chọn trên validation. Bản cài đổi thành luật cố định khai báo trước. Lý do: trên validation, run nào có incident cũng là run lỗi, nên ngưỡng từ chối nào cũng chỉ có thể làm mất điểm, không có căn cứ để chọn. Engine từ chối khi phiếu chất lượng là `fail`, hoặc khi **không nghi phạm nào** có bằng chứng ủng hộ. Từ chối bị tính là **trượt** khi chấm, để engine không né case khó. Trên 16 run test có dữ liệu đầy đủ, engine từ chối 0 lần.
 
 ---
 
 ## 3. Phần nào là "học máy" thật, phần nào không
 
-**Ý chính:** theo ADR-006 mục 2, phần học máy là **detector không giám sát** (học "bình thường" mà không cần nhãn lỗi) fit trên run khỏe, cộng với **hiệu chỉnh** ngưỡng và trọng số trên validation. Không gọi đây là "huấn luyện mô hình có giám sát".
+**Ý chính:** phần học máy là **detector không giám sát**. Nó học "bình thường trông thế nào" từ run khỏe, không cần ai gắn nhãn lỗi. Phần xếp hạng nguyên nhân **không học**.
 
-| Thành phần | Học hoặc chỉnh từ đâu | Bản chất |
+| Thành phần | Lấy từ đâu | Bản chất |
 | --- | --- | --- |
-| Bộ chuẩn hóa, trung vị/MAD theo service | Healthy run của tập train | Thống kê |
-| Isolation Forest | Healthy run của tập train | **Học máy không giám sát** |
-| Ngưỡng detector, trọng số gộp M/T/L, số bước kéo dài | Validation | Hiệu chỉnh tham số |
-| Trọng số `w1..w5` của `R(s)`, ngưỡng `insufficient_evidence` | Validation | Hiệu chỉnh tham số |
-| Graph phụ thuộc | Dựng lại từ trace của từng run | Suy ra từ dữ liệu, không học |
-| Ranker học có nhãn ("Hướng 2") | Fault run có nhãn, tách riêng | **Học máy có giám sát**: Stretch |
+| Trung vị, MAD của từng tín hiệu | 4 run khỏe của train | Thống kê |
+| Isolation Forest | 4 run khỏe của train | **Học máy không giám sát** |
+| Ngưỡng của Isolation Forest và `fused` | Phân bố điểm trên train khỏe | Thống kê |
+| Độ dài ô, số ô liên tiếp, ngưỡng z, trọng số gộp | So trên validation | Chọn tham số |
+| Trọng số của `R(s)`, độ dài đường trong graph | So trên validation, hòa thì giữ mặc định | Chọn tham số |
+| Graph phụ thuộc | Dựng từ trace của từng run | Suy ra từ dữ liệu, không học |
+| Mô hình xếp hạng học từ nhãn ("Hướng 2") | — | **Không làm** (Stretch) |
 
-**"Hướng 2" là gì.** Mỗi cặp (incident, ứng viên) thành một dòng gồm năm điểm thành phần, đặc trưng đồ thị (khoảng cách tới triệu chứng theo từng loại cạnh, số service triệu chứng ở phía dưới…) và nhãn "có trùng đáp án không"; một mô hình như hồi quy logistic hay gradient boosting học cách xếp hạng. Loại mô hình chưa chọn.
+**"Hướng 2" là gì.** Đưa cho máy nhiều sự cố kèm đáp án, để nó tự học cách xếp hạng thay cho công thức cộng điểm ở mục 2.7. Đồ án không làm, vì bốn lý do:
 
-**Vì sao không huấn luyện trên fault run:**
+1. **Quy chế cấm** dùng lại run lỗi của validation và test làm dữ liệu huấn luyện. Muốn học có nhãn phải tạo thêm một tập run lỗi riêng.
+2. **Quá ít dữ liệu.** Chỉ có 20 run lỗi với 4 đáp án khác nhau. Máy dễ **học thuộc** kiểu "thấy cạnh token lỗi thì đáp `identity`".
+3. **Không đo được khả năng tổng quát.** Test dùng lại đúng bốn case của validation. Muốn biết máy có học được quy luật chung không thì phải giữ lại một loại lỗi nó chưa từng thấy.
+4. **Công thức cộng điểm giải thích được.** Mỗi thứ hạng tách ra được thành năm điểm, hợp với vai trò hỗ trợ người trực.
 
-1. **Quy chế cấm.** Evaluation protocol mục 5.3 cấm dùng lại fault run của validation/test làm dữ liệu huấn luyện. Muốn học có nhãn phải có một tập fault run riêng, tức một "phần mở rộng quy chế" riêng.
-2. **Quá ít dữ liệu.** Cả campaign chỉ có 20 fault run trên 4 case với 4 đáp án khác nhau. Mô hình học từ chừng ấy dễ **học thuộc** kiểu "thấy cạnh token lỗi thì đáp `identity`" chứ không học được quy luật chung.
-3. **Không đo được khả năng tổng quát.** Quy chế không giữ lại case nào "chưa từng thấy" cho test (mục 4.4); muốn chứng minh ranker học được thì cần kiểu "bỏ một case ra để test", hiện chỉ là đề xuất.
-4. **Hướng 1 dễ giải thích hơn**: mỗi thứ hạng tách được thành năm điểm thành phần, hợp với vai trò "hỗ trợ" người vận hành.
+**Điểm mạnh của cách không giám sát:** detector chỉ học "bình thường", nên về nguyên tắc vẫn báo được lỗi kiểu mới chưa từng thấy. Đây là lập luận từ thiết kế; đồ án chưa thử với lỗi ngoài bốn case.
 
-**Điểm mạnh của cách không giám sát**: detector học "bình thường" chứ không học "lỗi X trông thế nào", nên về nguyên tắc vẫn báo được lỗi kiểu mới chưa từng thấy.
+**Câu nói gợi ý trước hội đồng:** "Phát hiện bất thường dùng học máy không giám sát, học từ dữ liệu vận hành khỏe. Xếp hạng nguyên nhân là mô hình chấm điểm giải thích được, kết hợp đồ thị phụ thuộc và thứ tự thời gian. Mọi cấu hình khóa trước khi thi. Tham số detector chọn trên validation; trọng số xếp hạng giữ theo thiết kế, vì validation không phân biệt được các bộ trọng số."
 
-Cách nói trước hội đồng gợi ý: "Phát hiện bất thường bằng học máy không giám sát, học từ dữ liệu vận hành khỏe; xếp hạng nguyên nhân bằng mô hình chấm điểm có giải thích, kết hợp đồ thị phụ thuộc và thứ tự thời gian, tham số hiệu chỉnh trên tập validation tách biệt."
-
-**Lưu ý của người viết:** tập validation chỉ có 4 fault run. Chỉnh 5 trọng số trên 4 run dễ "khớp" đúng 4 run đó. Blueprint cho phép thay việc tune bằng phân tích độ nhạy; nên báo cả hai.
+**Giới hạn phải nhận:** validation chỉ có 4 run lỗi, một run mỗi case. Nhiều cấu hình cùng đúng 4/4, nên validation không phân biệt được chúng.
 
 ---
 
 ## 4. Các baseline để so sánh
 
-**Ý chính:** "baseline" là phương pháp đơn giản dùng làm mốc. Phương pháp đề xuất chỉ có giá trị khi hơn được các mốc này, hoặc phải nói thật nếu không hơn.
+**Ý chính:** baseline là phương pháp khác dùng làm mốc. Điểm của engine chỉ có nghĩa khi đặt cạnh chúng. Bảy baseline đều nhận **cùng incident, cùng telemetry, cùng 10 ứng viên** như engine, chỉ khác cách suy luận.
 
-| Baseline | Làm gì | Dùng cho | Điểm yếu dự kiến |
-| --- | --- | --- | --- |
-| Ngưỡng cố định (Baseline A) | Báo khi tỷ lệ lỗi, độ trễ, CPU, độ sâu queue vượt ngưỡng cấu hình sẵn | Phát hiện; đối chứng phát hiện của RQ6 (mô phỏng cách vận hành thủ công) | Ngưỡng thấp thì báo nhầm khi tải cao; ngưỡng cao thì báo muộn |
-| Max anomaly | Ai có điểm bất thường cao nhất đứng đầu | RQ2 | Chọn triệu chứng "kêu to" thay vì nguyên nhân |
-| Earliest anomaly | Ai bất thường sớm nhất đứng đầu | RQ3 | Sai khi nguyên nhân im lặng hoặc không có lúc bắt đầu riêng |
-| Graph-aware simple | Điểm bất thường + quan hệ trên graph, **chỉ cạnh đồng bộ** | RQ2 | Không thấy cạnh bất đồng bộ và xác thực |
-| `base-manual-auto` | Mô phỏng cách kỹ sư vận hành tra thủ công (xem dưới) | RQ6 | Là mô phỏng, không phải người thật |
-| **SimpleRCA** (ADR-007, tuần 17) | Đếm cảnh báo theo service: metric vượt 3-sigma/P95, trace chậm gấp ≥ 3 lần mức thường, log có từ khóa lỗi; service nhiều cảnh báo nhất đứng đầu (Fang et al. 2025, `[L-Fang2025]`, https://arxiv.org/abs/2510.04711) | E2, E3 | Không có graph, không có thời gian; nhưng nghiên cứu cho thấy nó thường ngang hoặc hơn SOTA |
-| **BARO** (ADR-007, tuần 17) | Tìm thời điểm dữ liệu đổi trạng thái (Bayesian online change point) rồi xếp hạng service bằng kiểm định phi tham số (trung vị/IQR) (Pham et al., FSE 2024, `[L-BARO]`, https://arxiv.org/abs/2405.09330; mã nguồn trong RCAEval, giấy phép MIT) | E2, E6 | Chỉ dùng metric |
-| Xếp hạng cố định, xếp hạng ngẫu nhiên | Không nhìn dữ liệu | Mốc tham chiếu, **luôn báo kèm** (ADR-006, ADR-007) | Cho biết điểm Top-K cao có thật sự cần telemetry không |
-| **Đề xuất (Hướng 1)** | `R(s)` với A, T, P, E, V | Mọi RQ, E1–E8 | Trọng số chưa kiểm chứng |
+| Baseline | Cách nghĩ | Đúng hạng 1 ở test |
+| --- | --- | ---: |
+| Max anomaly | "Ai kêu to nhất là thủ phạm" | 12/16 |
+| Earliest anomaly | "Ai kêu đầu tiên là thủ phạm" | 12/16 |
+| Ngưỡng tĩnh | "Ai vượt nhiều vạch đỏ nhất là thủ phạm" | 12/16 |
+| Graph-aware simple | Như Max anomaly, cộng điểm nếu bên gọi mình cũng kêu | 12/16 |
+| `base-manual-auto` | Bắt chước người trực lần theo trace (mục 4.1) | 16/16 |
+| **SimpleRCA** (đã công bố) | Đếm số cảnh báo của mỗi service từ metric, trace, log | 7/16 |
+| **BARO** (đã công bố) | Metric của ai lệch xa thói quen nhất | 7/16 |
+| *RCA engine* | *R(s) với A, T, P, E, V* | *16/16* |
+| Mốc: xếp hạng hằng | Danh sách cố định, không nhìn dữ liệu | 4/16 |
+| Mốc: ngẫu nhiên | Xáo trộn có seed | 0/16 |
 
-SimpleRCA và BARO là **baseline đã công bố**: người ngoài đã dùng và kiểm, nhóm không tự đặt ra. Có chúng trong bảng chính thì kết quả khó bị chê "so với đối thủ yếu do mình dựng". Plan v0.4 mục 9 cấm cắt cả hai khi nén lịch: phải giữ ít nhất một.
+Bốn dòng đầu là **nhóm điểm bất thường**. Cả bốn trượt đúng 4 run C3, vì lý do ở mục 2.7.
+
+**Vì sao cần SimpleRCA và BARO.** Nếu mọi đối thủ đều do nhóm tự dựng, hội đồng có quyền nghi nhóm dựng đối thủ yếu. Hai phương pháp này do người ngoài công bố (Fang et al. 2025, `[L-Fang2025]`, https://arxiv.org/abs/2510.04711; Pham et al., FSE 2024, `[L-BARO]`, https://arxiv.org/abs/2405.09330). Trước khi dùng, nhóm chạy lại BARO trên 90 case công khai của RCAEval và ra kết quả khớp số đã công bố (Top-1 0,667), để chắc rằng không cài sai đối thủ. SimpleRCA không có mã nguồn công khai nên phải cài theo mô tả trong bài. BARO chỉ đọc metric, còn SimpleRCA không dùng graph và thứ tự thời gian; đó là giới hạn có sẵn của chúng.
+
+**Vì sao cần hai mốc "đoán mù".** Chúng cho biết điểm bao nhiêu thì đạt được mà không cần nhìn dữ liệu (mục 5.3).
 
 ### 4.1. `base-manual-auto`: định nghĩa cũ và mới
 
-**Định nghĩa cũ** (ADR-002, blueprint 12.6 bản trước): "ngưỡng + tìm trace lỗi/chậm nhất **theo đường request của triệu chứng**", tức baseline **không được nhìn ra ngoài đường request**.
+Đây là đối thủ quan trọng nhất, vì nó đại diện cho câu hỏi của hội đồng: "người ta tự truy vết thì sao?".
 
-Vì sao bị coi là "tự chứng minh": các case được **chọn đúng vì** nguyên nhân nằm ngoài đường request. So với một đối thủ bị cấm nhìn đúng chỗ đó thì thắng là chắc, giống thi chạy mà buộc chân đối thủ. Hội đồng dễ bác bỏ. Thêm nữa, trace của testbed v2 đã **nối xuyên RabbitMQ**, nên ở C3–C6 span lỗi của nguyên nhân nằm ngay trong trace; một kỹ sư thật sẽ thấy nó.
+**Định nghĩa cũ** (ADR-002) chỉ cho nó tìm trace lỗi **trong đường request của triệu chứng**. Cách này bị coi là "tự chứng minh": các case được chọn đúng vì nguyên nhân nằm ngoài đường request, rồi đối thủ lại bị cấm nhìn ra ngoài đó. Giống thi chạy mà buộc chân đối thủ. Nó cũng sai thực tế, vì trace của hệ thống đã nối xuyên hàng đợi, một kỹ sư thật sẽ thấy.
 
-**Định nghĩa mới** (ADR-006 mục 3.2), mô phỏng cách kỹ sư vận hành làm thật:
+**Định nghĩa mới** (ADR-006) mô phỏng cách kỹ sư làm thật. Bản đã cài:
 
 ```text
-1. Từ triệu chứng, lấy các trace lỗi/chậm nhất trong cửa sổ incident.
-2. Đi theo span CLIENT lỗi hoặc chậm SÂU NHẤT.
-3. Nếu trace dẫn sang service khác qua cạnh bất đồng bộ hoặc xác thực → được đi theo.
-4. Kết luận: service sở hữu span đó.
+1. Xem 2 bảng dashboard: tỉ lệ lỗi 5xx và độ trễ p95 theo service.
+2. Tìm trace có span lỗi, hoặc span dài từ 1.000 ms.
+3. Mở từng trace, đi theo nhánh lỗi/chậm tới span gọi ra ngoài SÂU NHẤT
+   (được đi qua cả hàng đợi và lời gọi xác thực).
+4. Kết luận chủ sở hữu của thứ mà span đó gọi tới, theo cùng owner-map với engine.
+5. Dừng khi 3 trace cùng kết luận một service, hoặc đã mở 10 trace.
+   Không trace nào kết luận được thì tra log, rồi lùi về dashboard.
 ```
 
 Minh họa với C6:
 
 ```text
-GET /api/v1/...            [gateway, SERVER]  504
+GET /api/v1/...            [gateway, SERVER]  5xx
  └─ gateway-identity-token POST /internal/v1/auth/service-token  [gateway, CLIENT]  LỖI
     (không có span của course: request không tới service đích)
-→ span CLIENT lỗi sâu nhất là cạnh xác thực → được đi theo sang identity
+→ span lỗi sâu nhất gọi tới identity → kết luận identity
 ```
 
-Nhiều khả năng baseline cũng tìm ra `identity` ở C6 (dự đoán của người viết, chưa kiểm chứng). Đó là điều bình thường và phải báo cáo.
+Nó không được dùng mô hình đã học, graph, điểm bất thường hay đáp án. Nó ghi lại từng thứ đã mở, để đo công sức (mục 5.4).
 
-Ràng buộc của quy chế: chạy trên **cùng run, cùng 10 ứng viên, cùng đáp án** như engine; chỉ dùng tín hiệu một người có (metric tốc độ/lỗi/độ trễ theo service, trace, log theo `trace_id`), không dùng mô hình đã học, graph model, điểm bất thường học từ run khỏe hay đáp án; xuất cùng schema `RcaIncidentResult`, xếp đủ 10 ứng viên; luật chi tiết chọn trên validation, có version, niêm phong trước test. Plan tuần 17 thêm: **đếm số trace/panel phải mở**.
+**Hai điểm luật còn mở lúc thiết kế, và cách đã chốt:**
 
-**Các điểm luật còn mở (gợi ý của người viết):**
-
-- **Quy về chủ sở hữu:** ở C3, span chậm sâu nhất là `ai-llm-provider POST chat/completions` do process `ai-worker` phát, nhưng đáp án là `ai`. Nếu baseline kết luận theo `service.name` của span (`ai-worker`) còn engine dùng bảng quy về chủ sở hữu (mục 2.6) thì engine thắng nhờ quy ước, không nhờ phân tích. Nên cho baseline dùng **cùng bảng quy đổi**, và báo thêm điểm theo chủ sở hữu (gộp `X` với `X-worker`) như quy chế đã đề xuất.
-- **"Chậm" so với cái gì:** job AI luôn có trace dài vì gọi LLM. Nếu "chậm nhất" là độ dài tuyệt đối, baseline có thể bị trace AI bình thường đánh lừa ở C2, C4. Một luật công bằng nên so theo từng route; cần chốt trên validation.
+- **Quy về chủ sở hữu ở C3.** Nếu engine đổi `ai-worker` thành `ai` còn đối thủ thì không, engine thắng nhờ quy ước chứ không nhờ phân tích. Vì vậy hai bên dùng chung `owner-map.v1`.
+- **"Chậm" so với cái gì.** Thiết kế gợi ý so theo từng loại request. Bản cài dùng mốc cố định 1.000 ms, cộng luật "đi vào nhánh con nào chiếm từ nửa thời gian trở lên". Trên validation, mốc 500 ms và 1.000 ms cho cùng kết luận.
 
 ---
 
@@ -383,22 +362,22 @@ Ràng buộc của quy chế: chạy trên **cùng run, cùng 10 ứng viên, c�
 
 ### 5.1. Phát hiện: ghép incident với đáp án
 
-Mỗi fault run hợp lệ có **một** đáp án với `fault_start`, `fault_end`.
+**Ý chính:** đáp án ghi lỗi bật lúc nào, tắt lúc nào. Incident rơi đúng khoảng đó thì là phát hiện đúng.
 
-- **Báo trước khi lỗi bắt đầu là báo nhầm** (`early_tolerance_seconds = 0`), kể cả khi incident đó còn mở lúc lỗi bắt đầu.
-- **Được báo trễ một khoảng tính sẵn:** `late_tolerance = window + max(0, số_bước_kéo_dài − 1) × bước`. Với giá trị khởi điểm 60/15/3: 60 + 2 × 15 = **90 giây** (phép tính minh họa). Khoảng được chấp nhận là `[fault_start, fault_end + late_tolerance]`. Khoảng này **không** bù độ trễ lan truyền của case; độ trễ đó xử lý bằng cách cho fault chạy đủ lâu.
-- **Nhiều incident:** incident sớm nhất trong khoảng chấp nhận là **đúng (TP)**; mọi incident khác là **báo nhầm (FP)**; không có incident nào thì là **bỏ sót (FN)**.
+- **Báo trước khi lỗi bật là báo nhầm**, kể cả khi incident đó còn mở lúc lỗi bắt đầu.
+- **Được báo trễ một khoảng tính sẵn** sau khi lỗi tắt, đủ để gom 4 ô liên tiếp: `late_tolerance` = 30 + 3 × 15 = **75 giây**. (Thiết kế ban đầu với ô 60 giây là 90 giây.)
+- **Nhiều incident trong một run:** cái sớm nhất trong khoảng chấp nhận là đúng (TP). Mọi cái khác là báo nhầm (FP). Không có cái nào thì là bỏ sót (FN).
 
 | Chỉ số | Công thức | Nghĩa |
 | --- | --- | --- |
 | Precision | TP / (TP + FP) | Trong các lần báo động, bao nhiêu phần đúng |
 | Recall | TP / (TP + FN) | Trong các sự cố thật, bắt được bao nhiêu phần |
-| F1 | 2·P·R / (P + R) | Cân bằng hai chỉ số trên |
-| Detection Delay | `detected_at − fault_start` | Phát hiện sau bao lâu; chỉ tính cho TP |
-| FPR | số healthy run test có ≥ 1 incident / tổng healthy run test | Tỷ lệ run khỏe bị báo động bậy |
-| FP mỗi giờ khỏe | số incident báo nhầm / số giờ chạy khỏe | Mức "ồn" của cảnh báo |
+| Độ trễ phát hiện | `detected_at − fault_start` | Phát hiện sau bao lâu |
+| Báo nhầm mỗi giờ khỏe | số lần báo nhầm / số giờ chạy khỏe | Mức "ồn" của cảnh báo |
 
-Riêng **C6 báo Detection Delay tách riêng**, vì delay chứa luôn khoảng yên lặng (tối thiểu cỡ 70–74 giây với TTL 60), không do detector chậm. Mẫu số bằng 0 thì ghi `null`, không tự quy ước 0 hay 1.
+Ví dụ thật: ở test, `fused` có 16 TP, 0 FN và 2 FP. Hai FP này là incident mở thêm lần nữa ở C3, khi lỗi vẫn là lỗi cũ. Vậy recall = 16/16 = 1, precision = 16/18 = 0,889. Trên 6 run khỏe (4,29 giờ) không có báo nhầm nào.
+
+Độ trễ phải đọc **theo từng case**, vì nó gồm cả thời gian triệu chứng chưa lộ. C3 mất 149–454 giây vì triệu chứng chỉ có khi job AI gọi LLM, và cần hai lời gọi gần nhau mới đủ 4 ô.
 
 ### 5.2. Xếp hạng nguyên nhân
 
@@ -406,191 +385,203 @@ Riêng **C6 báo Detection Delay tách riêng**, vì delay chứa luôn khoảng
 | --- | --- |
 | Top-1 | Đáp án đứng hạng 1 |
 | Top-3 | Đáp án nằm trong 3 hạng đầu |
-| MRR | Trung bình của `1 / hạng của đáp án`: hạng 1 được 1 điểm, hạng 2 được 0,5, hạng 3 được 0,33… |
-| Average Rank | Hạng trung bình của đáp án, dùng bổ sung |
+| MRR | Trung bình của `1 / hạng của đáp án`: hạng 1 được 1 điểm, hạng 2 được 0,5, hạng 3 được 0,33 |
+
+**Top-1 và MRR là chỉ số chính.** Ví dụ thật về MRR: Max anomaly đúng hạng 1 ở 12 run; ở 4 run C3, đáp án đứng hạng 3, 3, 2, 3. MRR = (12 × 1 + 1/3 + 1/3 + 1/2 + 1/3) / 16 = 13,5 / 16 = **0,844**.
 
 **Hai cách lấy mẫu số**, đây là ý quan trọng:
 
-- **Có điều kiện:** chỉ các run đã phát hiện incident **và** có xếp hạng.
-- **Toàn trình (end-to-end):** **mọi** fault run hợp lệ; run không phát hiện được, không có xếp hạng, hoặc `insufficient_evidence` đều tính **trượt** (Top-1, Top-3 trượt, `1/hạng = 0`). Bắt buộc cho RQ1, RQ4 và so sánh với baseline thủ công.
+- **Có điều kiện:** chỉ tính các run đã phát hiện được và có xếp hạng.
+- **Toàn trình (end-to-end):** tính **mọi** run lỗi. Không phát hiện được, hoặc từ chối kết luận, thì tính **trượt**. Đây là cách dùng để kết luận.
 
-Kèm `rca_coverage = số run có xếp hạng / số fault run hợp lệ`.
+Ví dụ thật cho thấy vì sao phải dùng toàn trình. Khi bỏ hẳn metric (điều kiện `drop-m` của E3), engine chỉ phát hiện được 5 trong 16 run, và trong 5 run đó đúng hạng 1 ở 3 run, hạng 2 ở 2 run:
 
-Theo ADR-007 mục 5: **Top-1 và MRR là chỉ số chính**, Top-3 báo kèm; luôn kèm hai mốc random và xếp hạng hằng; báo **theo từng case**; kèm **khoảng tin cậy 95% bằng bootstrap** (lấy mẫu lại các incident nhiều lần để thấy kết quả dao động bao nhiêu); so engine với từng baseline bằng **kiểm định ghép cặp McNemar exact** (chỉ đếm các incident mà hai bên cho kết quả khác nhau). Mẫu nhỏ nên không tuyên bố "có ý nghĩa thống kê" khi kiểm định không đạt.
-
-Ví dụ giả định để hiểu công thức (không phải kết quả): C6 có 4 run test; đáp án đứng hạng 1, 2, (không đủ chứng cứ), 1.
-
-| Chỉ số | Có điều kiện (mẫu 3) | Toàn trình (mẫu 4) |
+| Chỉ số | Có điều kiện (trên 5) | Toàn trình (trên 16) |
 | --- | --- | --- |
-| Top-1 | 2/3 ≈ 67% | 2/4 = 50% |
-| Top-3 | 3/3 = 100% | 3/4 = 75% |
-| MRR | 2,5/3 ≈ 0,83 | 2,5/4 = 0,625 |
-| `rca_coverage` | 3/4 = 75% | |
+| Top-1 | 3/5 = 60% | 3/16 = 19% |
+| Top-3 | 5/5 = 100% | 5/16 = 31% |
+| MRR | (3 + 2 × 0,5) / 5 = 0,80 | 4 / 16 = 0,25 |
 
-Chỉ chấm ở **mức service**: `root_cause_component` chỉ là chẩn đoán phụ. Danh sách ứng viên cố định gồm **10** service/worker (bỏ `gateway`, vì không fault nào có nguyên nhân ở `gateway`); mọi phương pháp phải xếp đủ 10, không được bỏ ứng viên vì thiếu dữ liệu của nó.
+Chỉ nhìn cột giữa thì tưởng engine vẫn ổn khi mất metric. Cột phải mới nói đúng điều người vận hành gặp.
+
+**So hai phương pháp** bằng phép kiểm McNemar: chỉ đếm những run mà hai bên cho kết quả khác nhau, rồi hỏi "có thể do may rủi không?". Thử nhiều phép kiểm cùng lúc thì phải nâng tiêu chuẩn lên (hiệu chỉnh Holm). Giải thích kèm ví dụ ở [khái niệm nền](02-basic-concepts.md) mục 8.7, 8.8 và [file 20](20-week-20-final-test-results.md) mục 0.1. Không đạt thì chỉ được viết "không đủ bằng chứng để kết luận khác biệt".
+
+Chấm ở **mức service**, trên 10 ứng viên cố định. `gateway` không nằm trong danh sách, vì không case nào có nguyên nhân ở đó. Mọi phương pháp phải xếp đủ 10, không được lặng lẽ bỏ ứng viên thiếu dữ liệu.
 
 ### 5.3. Rủi ro "Top-3 bão hòa"
 
-**Ý chính:** khi số đáp án khác nhau quá ít, một cách xếp hạng **không nhìn dữ liệu** vẫn đạt Top-3 cao.
+**Ý chính:** khi có ít đáp án khác nhau, một danh sách **không nhìn dữ liệu** vẫn đạt Top-3 cao.
 
-- Trước refactor (v1): F1–F5 chỉ có 3 đáp án khác nhau, nên xếp cố định ba service đó đạt Top-3 = 100%.
-- Bảy case v2: 5 đáp án khác nhau, `identity` chiếm 3 case; xếp cố định tốt nhất đạt Top-3 ≈ 71%, Top-1 ≈ 43% (evaluation protocol mục 18.4).
-- **Bốn case MVP** (phép tính của người viết, giả định số run test bằng nhau mỗi case): 4 đáp án khác nhau (`course`, `ai`, `media`, `identity`). Xếp cố định ba trong bốn service ở đầu đạt **Top-3 = 75%**, Top-1 = 25%, MRR ≈ 0,52. Xếp ngẫu nhiên trên 10 ứng viên: Top-1 = 10%, Top-3 = 30%, MRR ≈ 0,29.
+| Bộ đề | Số đáp án khác nhau | Danh sách cố định đạt |
+| --- | --- | --- |
+| Bản cũ F1–F5 | 3 | Top-3 100% |
+| Bảy case C1–C7 | 5 (`identity` chiếm 3 case) | Top-3 khoảng 71%, Top-1 khoảng 43% |
+| **Bốn case MVP** | 4 | **Top-3 75%, Top-1 25%** |
 
-Như vậy bộ case MVP **giảm** rủi ro ở Top-1 nhưng **không giảm** ở Top-3. Khi báo cáo phải: đọc Top-3 cùng Top-1, MRR và kết quả **từng case**; luôn đặt cạnh hai mốc xếp cố định và xếp ngẫu nhiên; ghi rõ số case `K` và số lần lặp `R`.
+Với bốn case MVP, danh sách của bộ chấm (`identity, course, media, media-worker, …, ai, ai-worker`) đặt đáp án ở hạng 1, 2, 3 và 9. MRR = (1 + 1/2 + 1/3 + 1/9) / 4 = **0,486**, đúng bằng số đo ở test. Bản thiết kế từng ghi 0,52; đó là khi cố tình xếp cả bốn đáp án vào bốn hạng đầu. Xếp ngẫu nhiên kỳ vọng Top-1 10%, Top-3 30%, MRR khoảng 0,293.
 
-Lưu ý: bản đầu evaluation protocol mục 18.4 ghi xếp ngẫu nhiên Top-1 = 1/11, Top-3 = 3/11 (tính trên 11 service); với danh sách ứng viên 10 thì đúng là 1/10 và 3/10, đã sửa ở PR #74.
+Vì vậy bộ bốn case giảm được rủi ro ở Top-1 nhưng **không giảm ở Top-3**. Khi báo cáo phải đọc Top-1, MRR, kết quả từng case, và luôn đặt cạnh hai mốc đoán mù.
 
 ### 5.4. Thời gian chẩn đoán và số artifact
 
-```text
-T_engine = thời gian chạy bước RCA trên một incident (đo thật)
-T_base   = thời gian chạy luật base-manual-auto trên incident
-T_human  = từ lúc nhận mô tả triệu chứng tới lúc nộp đáp án (chỉ khi làm thử nghiệm người, Target)
-```
+**Ý chính:** đo xem mỗi cách tốn bao nhiêu. Phần này chỉ mô tả, không có phép kiểm.
 
-- Mốc bắt đầu chung là lúc incident được khai báo (`detected_at`). Detection Delay và độ trễ thu thập báo riêng, không cộng ngầm.
-- Run được phân tích lại offline nên `created_at` của kết quả **không** dùng làm thời gian chẩn đoán.
-- `T_human` và `T_engine` khác bản chất (người đọc dashboard so với máy chạy cả dây chuyền xử lý): chỉ mô tả cạnh nhau, **không kết luận "nhanh hơn bao nhiêu lần"**.
-- **Số artifact phải mở** (trace, panel, truy vấn log) của baseline thủ công là thước đo gần nhất cho công sức của người, khi chưa có thử nghiệm người thật.
-- Không tạo một điểm tổng hợp gộp độ đúng và thời gian.
+- **Số artifact phải mở** của `base-manual-auto`: mỗi bảng dashboard, mỗi trace, mỗi lần tra log tính là một. Đây là thước gần nhất cho công sức của người khi chưa có người thật.
+- **`T_engine`, `T_base`:** thời gian **máy** chạy bước RCA của hai bên. Hai số có phạm vi đọc/ghi file khác nhau, nên không chia cho nhau.
+- **`T_human`** (thời gian của người) có trong thiết kế nhưng **không đo**, vì thử nghiệm với người đã bỏ khỏi kế hoạch.
+
+Từ các số này **không kết luận được** "nhanh hơn người bao nhiêu lần".
 
 ---
 
 ## 6. Sáu câu hỏi nghiên cứu RQ1–RQ6
 
-| RQ | Hỏi gì | So sánh | Đo bằng |
+**Ý chính:** RQ là điều đồ án muốn biết. E1–E8 là các phép đo để trả lời. Bốn câu đầu được trả lời là "không đủ bằng chứng để kết luận khác biệt", và đó là câu trả lời hợp lệ, vì cách đọc kết quả đã chốt trước khi thi.
+
+| RQ | Hỏi gì | Đo bằng | Trả lời |
 | --- | --- | --- | --- |
-| RQ1 | Thêm trace và log vào metric có giúp phát hiện và tìm nguyên nhân tốt hơn không? | `M` vs `M+T` vs `M+T+L` (M = metric, T = trace, L = log) | Precision/Recall/F1/FPR/Delay; Top-1/Top-3/MRR toàn trình |
-| RQ2 | Graph phụ thuộc từ trace có giúp xếp hạng tốt hơn chỉ nhìn mức bất thường không? | Max anomaly vs graph-aware; cùng công thức có/không phần graph | Top-1/Top-3/MRR, Average Rank |
-| RQ3 | Thứ tự thời gian có giúp tách nguyên nhân khỏi triệu chứng không? | Có/không thành phần `T`; thêm Earliest anomaly | Top-1/Top-3/MRR |
-| RQ4 = **E3** | Khi telemetry thiếu thì kết quả giảm ra sao? | Đầy đủ vs **giữ 50% và 10% trace** (lấy mẫu cả trace, seed cố định), **log mất `trace_id`**, **mất một nguồn** (ADR-007 thay định nghĩa cũ chỉ "bỏ 50% trace"); so cặp trên cùng run, cả engine lẫn `base-manual-auto`, SimpleRCA | Giá trị tuyệt đối và độ chênh của mọi chỉ số |
-| RQ5 | Đổi lại chất lượng thì tốn bao nhiêu (thời gian chạy, CPU, RAM, độ phức tạp, khả năng giải thích)? | Bảng đánh đổi giữa các biến thể đã chạy ở RQ1–RQ4, RQ6 | Thời gian từng bước, CPU/RAM đỉnh, kích thước artifact, chi phí thêm do gắn telemetry vào service |
-| RQ6 | So với truy vết thủ công, engine có chẩn đoán đúng hơn, rẻ hơn, ổn định hơn không? | Engine vs `base-manual-auto`, Max anomaly, SimpleRCA, BARO (E2); detector vs ngưỡng cố định (E1); chi phí (E4) | Top-1/MRR theo case (kèm CI), thời gian tới kết luận đúng, số artifact phải mở, độ ổn định qua các lần lặp |
+| RQ1 | Thêm trace và log vào metric có giúp không? | E5: chỉ dùng bằng chứng metric; bỏ log | Không đủ bằng chứng. Mô tả: chỉ còn metric thì trượt 4 run C3; bỏ log không đổi run nào |
+| RQ2 | Graph phụ thuộc có giúp xếp hạng không? | E5: tắt graph | Không đủ bằng chứng. Mô tả: tắt thì trượt 4 run C3 |
+| RQ3 | Thứ tự thời gian có giúp không? | E5: tắt T | Không đủ bằng chứng. Mô tả: không đổi run nào |
+| RQ4 | Khi thiếu telemetry, engine có đúng nhiều hơn `base-manual-auto` không? | E3 | Không đủ bằng chứng. Mỗi điều kiện chỉ khác nhau 1 run |
+| RQ5 | Tốn bao nhiêu thời gian, đọc bao nhiêu dữ liệu, giải thích được gì? | Đo thời gian chạy | Chỉ mô tả: bước xếp hạng mất trung vị 1,29 giây mỗi run |
+| RQ6 | So với ngưỡng cố định, truy vết thủ công và phương pháp đã công bố thì sao? | E1, E2, E4 | Đạt với SimpleRCA, BARO; các phần còn lại ở mục 7.4 |
 
-Quan hệ RQ ↔ bằng chứng của ADR-007: RQ1–RQ3 và ablation là **E5**; RQ4 là **E3**; RQ6 gồm **E1** (phát hiện), **E2** (khoanh vùng), **E4** (chi phí); **E8** là case study C6; **E6** (RCAEval) và **E7** (thử nghiệm người) là Target, bổ sung cho RQ6.
+**Ablation** là cách trả lời RQ1–RQ3: tháo đúng một bộ phận của engine, giữ nguyên mọi thứ khác, rồi xem có hỏng không.
 
-**Giả thuyết đi kèm** (sẽ được **đăng ký trước** ở tuần 19, cùng cấu hình và ngưỡng, trước khi chạy run test):
+**Giả thuyết đã đổi so với bản thiết kế.** Ban đầu có một nhóm giả thuyết H1–H6 viết theo RQ. Bản đăng ký trước ([final-test-preregistration-v1](../architecture/final-test-preregistration-v1.md), khóa 02/12/2026, trước lần thi đầu tiên) thay bằng E1–E5, vì mỗi giả thuyết phải gắn với đúng một phép đo và một tập run. Trong đó:
 
-- H1: thêm trace/log cải thiện ít nhất một nhóm chỉ số, đổi lại tốn tài nguyên hơn. Log của worker gần như không có nên giá trị của `L` bị giới hạn ở case liên quan worker.
-- H2: graph giúp tách nguyên nhân khỏi triệu chứng phía trên (C6: triệu chứng ở `gateway`; C3: vòng `course → ai → course`).
-- H3: nguyên nhân thường có dấu hiệu trước triệu chứng; với C6 nguyên nhân có từ `fault_start` nhưng chỉ thấy gián tiếp qua cạnh `gateway-identity-token`.
-- H4: thiếu trace làm RCA dựa vào graph giảm mạnh hơn phát hiện dựa vào metric. Bỏ nguyên trace thì mất cả phía request lẫn phía worker của luồng bất đồng bộ; nối lại bằng `message_id` **chưa kiểm chứng** được.
-- H6: ở case phức tạp, engine xếp đúng tốt hơn baseline thủ công; nếu số liệu không ủng hộ thì báo trung thực, không sửa case hay cách đo để thắng.
+- **E3 là giả thuyết chính.** Lý do: ở validation, engine và `base-manual-auto` đều đã đúng 4/4 khi đủ dữ liệu, nên chỗ duy nhất còn có thể thấy khác biệt là khi thiếu dữ liệu.
+- **E3 rộng hơn thiết kế.** Ban đầu chỉ có một phép thử "bỏ 50% trace". Bản đăng ký có 6 điều kiện: giữ 50% trace, giữ 10% trace, log mất `trace_id`, mất hẳn metric, mất hẳn trace, mất hẳn log. Chỉ hai điều kiện (giữ 10% trace, mất hẳn trace) có phép kiểm.
+- **E5 có 5 biến thể cố định:** chỉ bằng chứng metric; bỏ bằng chứng log; tắt graph; tắt thời gian; thay `fused` bằng robust z.
 
-**Ablation** (thí nghiệm bỏ bớt một thành phần để đo giá trị của nó):
-
-| Ablation | Tầng |
-| --- | --- |
-| `M` / `M+T` / `M+T+L` | MVP |
-| Có / không graph | MVP |
-| Có / không thời gian (`T`) | MVP |
-| Thay detector học máy bằng z-score | MVP (E5, ADR-007) |
-| Có / không điểm bằng chứng (`V`) | Target nếu thiếu thời gian |
-| Tách theo từng loại cạnh (bỏ async, bỏ auth, bỏ shared) | Target |
-| Ranker học (Hướng 2) vs Hướng 1 | Chỉ khi làm Stretch |
-| Nhiều mức thiếu trace | MVP ở hai mức 50% và 10% (E3); thêm mức khác là Target |
-
-Nguyên tắc chung: mỗi phép so sánh **chỉ đổi đúng biến đang kiểm tra**, còn lại giữ nguyên (cùng run, cùng ứng viên, cùng đáp án, cùng cấu hình đã niêm phong).
+Ablation theo từng loại cạnh và ablation điểm V không làm (Target).
 
 ---
 
 ## 7. Trả lời góp ý giữa kỳ: "truy vết thủ công vẫn tìm ra, vậy AI giúp gì?"
 
+Đây là mục quan trọng nhất cho buổi bảo vệ. Mục 7.1–7.3 giải thích cách hiểu câu hỏi. Mục 7.4–7.6 đặt kỳ vọng cạnh kết quả thật. Mục 7.7–7.8 là điểm yếu và câu trả lời.
+
 ### 7.1. Hiểu đúng câu hỏi
 
-Plan v0.3 ghi yêu cầu của giảng viên: "chứng minh việc áp dụng ML/AI giúp chẩn đoán **hiệu quả hơn hoặc nhanh hơn** truy vết thủ công, vì truy vết thủ công vẫn có thể tìm ra nguyên nhân". Giảng viên **đã chấp nhận** rằng người tra thủ công tìm ra được. Câu hỏi thật là: tìm ra **với chi phí bao nhiêu, có ổn định không, có sớm không**.
+Góp ý của giảng viên: "chứng minh việc áp dụng ML/AI giúp chẩn đoán **hiệu quả hơn hoặc nhanh hơn** truy vết thủ công, vì truy vết thủ công vẫn có thể tìm ra nguyên nhân". Giảng viên **đã chấp nhận** rằng người tra thủ công tìm ra được. Câu hỏi thật là: tìm ra **với chi phí bao nhiêu, có ổn định không, có sớm không**.
 
-So sánh đời thường: một bác sĩ giỏi đọc phim vẫn chẩn đoán đúng. Máy sàng lọc tự động không thay bác sĩ, nhưng nó báo sớm ca bất thường, khoanh sẵn vùng cần nhìn, mỗi lần đọc cho kết quả như nhau, và không mệt lúc ba giờ sáng. Giá trị nằm ở đó.
+So sánh đời thường: bác sĩ giỏi đọc phim vẫn chẩn đoán đúng. Máy sàng lọc không thay bác sĩ; nó báo ca bất thường, khoanh sẵn vùng cần nhìn, và mỗi lần đọc cho cùng một kết quả. So sánh này nói về **vai trò** của engine. Engine có làm người trực nhanh hơn thật không thì đồ án chưa đo.
 
 ### 7.2. Hai lập luận đã bỏ
 
-**"Người không tìm ra, AI tìm ra."** ADR-002 định chứng minh bằng case mà người không tìm ra, với baseline thủ công bị giới hạn trong đường request. ADR-006 bỏ cách này vì:
+**"Người không tìm ra, AI tìm ra."** ADR-002 định chứng minh theo hướng này. ADR-006 bỏ vì hai lý do. Đó là so sánh tự chứng minh (mục 4.1). Và nó không đúng sự thật: trace nối xuyên hàng đợi, nên ở các case này dấu vết của nguyên nhân nằm ngay trong trace. Kết quả thi xác nhận: `base-manual-auto` đúng 16/16.
 
-- Đó là so sánh **tự chứng minh** (mục 4.1).
-- Trace đã nối xuyên RabbitMQ, nên ở C3–C6 **span lỗi của nguyên nhân nằm ngay trong trace**. Nói "người không tìm ra" là không đúng sự thật.
-
-**"AI thắng mọi case."** ADR-007 bỏ luôn kỳ vọng này, vì nghiên cứu cho thấy baseline đơn giản rất mạnh (mục 7.3). Hứa thắng mọi case mà kết quả hòa thì cả báo cáo mất tin cậy; nói trước chỗ nào hòa thì kết quả hòa vẫn là kết quả có giá trị.
+**"AI thắng mọi case."** ADR-007 bỏ kỳ vọng này trước khi có kết quả, vì nghiên cứu cho thấy baseline đơn giản rất mạnh (mục 7.3). Hứa thắng mọi case rồi không thắng thì cả báo cáo mất tin cậy.
 
 ### 7.3. Vì sao không hứa "thắng mọi case": baseline đơn giản rất mạnh
 
-**Ý chính:** trong nghiên cứu RCA microservice, phương pháp phức tạp thường **không** hơn rõ cách đơn giản; và benchmark có tải "đồ chơi" làm mọi phương pháp trông giỏi hơn thật.
+**Ý chính:** trong nghiên cứu RCA cho microservice, phương pháp phức tạp thường không hơn rõ cách đơn giản. Và khi đề thi quá dễ, phương pháp nào trông cũng giỏi.
 
 | Kết quả nghiên cứu | Nguồn |
 | --- | --- |
-| Đánh giá 21 phương pháp RCA và 9 phương pháp tìm quan hệ nhân quả: "không phương pháp nào nổi bật ở mọi tình huống"; nhiều phương pháp nhân quả cho kết quả gần như chọn ngẫu nhiên (Dummy); NSigma, BARO chạy khoảng 0,01 giây mỗi case mà vẫn cạnh tranh | Pham et al., ASE 2024 (`[L-Pham2024ASE]`, https://arxiv.org/abs/2408.13729) |
-| SimpleRCA (đếm cảnh báo theo service) thắng các phương pháp mới nhất trên 7/11 bộ dữ liệu (Top@1); tác giả kết luận benchmark hiện tại "có thể phóng đại tiến bộ" | Fang et al. 2025 (`[L-Fang2025]`, https://arxiv.org/abs/2510.04711) |
-| Tải của các benchmark cũ chỉ 0,14–4,35 (ví dụ trên Train-Ticket) request/giây và gọi tới ít service (RE2-TT chỉ phủ 27/69 service). Đổi sang tải theo máy trạng thái (16,47 request/giây, phủ 84% service): Top-1 trung bình của 11 phương pháp còn **0,21**; Nezha từ 0,87 xuống **0,04** | Fang et al. 2025 (như trên); Nezha: Yu et al., FSE 2023 (`[L-Nezha]`, https://github.com/IntelligentDDS/Nezha) |
-| Số đã công bố trên RCAEval RE2-TT (độ chính xác Top-1): BARO đa nguồn 0,69; TraceRCA 0,66; PDiagnose 0,48; CIRCA 0,32; MicroRank 0,16. Một luật kiểu "service nào có nhiều trace bất thường" (TraceRCA) đứng sát phương pháp tốt nhất | Pham et al., RCAEval, WWW 2025 Companion (`[L-RCAEval]`, https://arxiv.org/abs/2412.17015); TraceRCA: Li et al., IWQoS 2021 (`[L-TraceRCA]`, https://github.com/NetManAIOps/TraceRCA) |
+| Đánh giá 21 phương pháp RCA: không phương pháp nào nổi bật ở mọi tình huống; vài phương pháp dựa trên nhân quả gần như chọn ngẫu nhiên; NSigma và BARO chỉ mất khoảng 0,01 giây mỗi case | Pham et al., ASE 2024 (`[L-Pham2024ASE]`, https://arxiv.org/abs/2408.13729) |
+| SimpleRCA (đếm cảnh báo theo service) có Top-1 cao hơn phương pháp mới nhất trên 7/11 bộ dữ liệu, thấp hơn trên 4/11 | Fang et al. 2025 (`[L-Fang2025]`, https://arxiv.org/abs/2510.04711) |
+| Trên bộ dữ liệu mới, khó và giống thật hơn, Top-1 trung bình của 11 phương pháp chỉ còn 0,21, cao nhất 0,37; Nezha từ 0,87 xuống 0,04 | Fang et al. 2025 |
+| Trên bộ RE2-TT (Train Ticket), Top-1: BARO đa nguồn 0,69; TraceRCA 0,66; PDiagnose 0,48; CIRCA 0,32; MicroRank 0,16 | Pham et al., RCAEval, WWW 2025 Companion (`[L-RCAEval]`, https://arxiv.org/abs/2412.17015), bảng 6 |
 
-**Hệ quả cho đồ án.** `base-manual-auto` ("đi theo span lỗi/chậm sâu nhất") về bản chất gần TraceRCA và SimpleRCA, tức là một baseline **mạnh**. Ở C2, C3, C4 span lỗi nằm ngay trong trace, nên nếu chỉ so Top-K khi quan sát đầy đủ và tải đơn giản thì engine **nhiều khả năng chỉ hòa**. Nhóm nói trước điều này, và chọn đo ở những chỗ có lý do để khác biệt (mục 7.4). Đồng thời, đo trên **tải bán thực** chứ không phải tải đều, để tránh đúng cái bẫy "tải đồ chơi" mà Fang et al. chỉ ra.
+**Hai chỗ dễ trích sai.** Bộ dữ liệu mới của Fang et al. đổi nhiều thứ cùng lúc (tải, độ sâu lời gọi, loại lỗi, cách lọc case), nên không được nói Nezha tụt "chỉ vì tải". Và con số "tải của benchmark cũ chỉ 0,14–4,35 request/giây" là bốn ví dụ trên hệ Train-Ticket, không phải mọi benchmark.
 
-So sánh đời thường: một bài kiểm tra quá dễ thì học sinh giỏi và học sinh trung bình đều được 10 điểm; muốn thấy khác biệt phải ra đề có "nhiễu" giống đời thật, và phải chấm thêm thời gian làm bài, số lần lật sách.
+**Hệ quả cho đồ án.** `base-manual-auto` về bản chất gần TraceRCA: đi theo span lỗi hoặc chậm nhất. TraceRCA là một phương pháp mạnh trong bảng trên. Vì vậy từ lúc thiết kế, nhóm đã ghi rằng khi đủ dữ liệu, nhiều khả năng sẽ không thấy khác biệt giữa engine và nó. Kết quả thi đúng như vậy: hai bên cùng đúng 16/16.
 
-### 7.4. Lập luận trung tâm và bộ bằng chứng E1–E8
+### 7.4. Lập luận ban đầu và bộ bằng chứng E1–E8
 
-Lập luận (ADR-007 mục 3): *khi quan sát đầy đủ và tải đơn giản, luật đơn giản hoặc người đã đủ tìm ra nguyên nhân; nhóm báo cáo trung thực điều này. RCA engine tạo giá trị ở bốn chỗ: phát hiện sự cố trong nhiễu của tải thật, giữ độ chính xác khi quan sát bị thiếu, giảm công sức và thời gian chẩn đoán, và chạy tự động, ổn định trên mọi incident.*
+**Lập luận lúc thiết kế** (ADR-007 mục 3): khi đủ dữ liệu, luật đơn giản hoặc người đã đủ tìm ra nguyên nhân; engine có thể tạo giá trị ở bốn chỗ: phát hiện sự cố trong nhiễu của tải thật (E1), giữ độ đúng khi thiếu dữ liệu (E3), giảm công sức (E4), và chạy tự động, ổn định (E2). Mỗi chỗ được biến thành một phép đo.
 
-| Chỗ engine tạo giá trị | Bằng chứng | Đo bằng | So với | Mức |
-| --- | --- | --- | --- | --- |
-| **Phát hiện** trong nhiễu của tải thật | **E1** | Báo động giả mỗi giờ trên run khỏe có cao điểm trước hạn quiz; độ trễ phát hiện; recall trên run có lỗi | Cảnh báo ngưỡng cố định | MVP |
-| **Khoanh vùng** đúng, ổn định | **E2** | Top-1, MRR (chính), Top-3; theo từng case; CI bootstrap 95%; McNemar exact; có run lỗi trùng cao điểm tải | Random, xếp hạng hằng, ngưỡng tĩnh, `base-manual-auto`, SimpleRCA, BARO | MVP |
-| **Giữ độ chính xác khi quan sát thiếu** | **E3** | Cùng chỉ số khi giữ 50%/10% trace, log mất `trace_id`, mất một nguồn | `base-manual-auto`, SimpleRCA trên cùng bản cắt bớt | MVP |
-| **Giảm công sức** | **E4** | Số trace, panel, truy vấn log phải mở; thời gian tới kết luận đúng | `base-manual-auto` | MVP |
-| Thành phần nào đóng góp | **E5** | Ablation: bỏ từng nguồn, bỏ graph, bỏ thời gian, thay detector bằng z-score | Chính engine | MVP |
-| Giải thích được | **E8** | Case study C6: chuỗi bằng chứng của engine (lỗi ở gateway, nguyên nhân ở `identity` im lặng, cờ `telemetry_silent`) cạnh đường truy vết thủ công | Truy vết thủ công | MVP |
-| Không chỉ khớp đề tự ra | **E6** | Chạy engine trên RCAEval RE2 (Online Boutique, Train Ticket) qua adapter, đặt cạnh số đã công bố; tái lập BARO trước để kiểm pipeline | Số công bố | Target |
-| Hiệu quả với người thật | **E7** | Within-subject, mỗi người 4 incident, nửa dùng Grafana thủ công, nửa có báo cáo engine; thời gian, đúng/sai, số thứ đã mở, NASA-TLX rút gọn, SUS | Chính người đó khi không có engine | Target |
+**Kết quả thật, trên 16 run lỗi và 6 run khỏe:**
 
-Bốn trục cũ của ADR-006 (phát hiện, khoanh vùng, chi phí, độ ổn định) vẫn đúng; ADR-007 biến chúng thành các phép đo cụ thể ở trên và thêm "quan sát thiếu" (E3).
-
-**Vì sao E3 quan trọng.** Ở hệ thống thật, trace thường bị **lấy mẫu** (chỉ giữ một phần) để tiết kiệm; testbed thì giữ 100%. Một baseline chỉ dựa vào trace (như `base-manual-auto`, SimpleRCA phần trace) có thể sụp khi thiếu trace, còn engine dùng cả metric và log có cơ hội giữ được. Đây là **giả thuyết**, phải đo; nếu không đúng thì báo cáo đúng như vậy.
-
-**Thử nghiệm người (E7)** lấy mẫu từ LogAssist (IEEE TSE 2022 (online 2021), `[L-LogAssist]`, https://ece.uwaterloo.ca/~wshang/pubs/TSE2021_LogAssist.pdf): 19 người, mỗi người làm cả hai điều kiện; tổng thời gian giảm 42,49%, nhưng hai task dễ nhất lại **chậm hơn** khi có công cụ, và chỉ 2/6 task có ý nghĩa thống kê. Bài học: mẫu nhỏ thì báo mô tả và khoảng tin cậy, không hứa "nhanh hơn X lần". Chưa tìm thấy nghiên cứu có kiểm soát nào đo kỹ sư làm RCA microservice có/không có công cụ; nghiên cứu gần nhất cho 25 người phụ trách sự cố chấm gợi ý nguyên nhân (Ahmed et al., ICSE 2023, `[L-Ahmed2023]`, https://arxiv.org/abs/2301.03797).
-
-### 7.5. Vì sao kỳ vọng engine có lợi thế ở những chỗ đó
-
-Các lý do dưới là **giả thuyết của người viết**, dựa trên thiết kế; phải kiểm chứng bằng dữ liệu campaign.
-
-1. **Ngưỡng cố định khó đặt dưới tải thật (E1).** Tải bán thực có nhịp theo giờ và cao điểm trước hạn quiz lấy từ log Moodle; người dùng mức 2 còn thử lại khi gặp 5xx, đăng nhập lại khi 401, bỏ dở khi chờ lâu. Ngưỡng thấp thì báo nhầm lúc cao điểm khỏe; ngưỡng cao thì báo muộn. Detector học "bình thường" của từng service từ run khỏe (gồm cả profile tải cao) nên có cơ hội cân bằng tốt hơn.
-2. **"Trace chậm nhất" dễ bị nhiễu nền đánh lừa (E2).** LMS có thao tác vốn dĩ chậm (job AI gọi LLM, upload file). Engine so mỗi service với mức bình thường **của chính nó** (robust z-score), nên một job AI dài bình thường không bị coi là lạ. Lợi thế này nhỏ đi nếu luật baseline đã so "chậm" theo từng route (mục 4.1). Lỗi trùng cao điểm tải làm khó cả hai, nhưng khó baseline hơn.
-3. **Nhiều triệu chứng cùng lúc (E2, E4).** Ở C6, `gateway` và các worker lần lượt lỗi khi token của từng bên hết hạn, vào các thời điểm khác nhau. Engine gộp thành **một** incident có nhiều service bị ảnh hưởng và **một** danh sách nghi phạm; người tra thủ công đứng trước nhiều trace lỗi rải rác và phải tự chọn.
-4. **Lỗi đến muộn, lan lệch giờ (E2, E8).**
-   - **C6:** khi lỗi lan rộng (70–74 giây sau pause với TTL 60; với TTL mặc định 600 giây chưa đo), `identity` đã im lặng hơn một phút. Thành phần `T` lấy lúc bắt đầu im lặng làm mốc, nên `identity` "đi trước" triệu chứng dù không có span lỗi nào của chính nó. Lưu ý phát hiện tuần 13: lúc im lặng, metric của `identity` vẫn còn ~5 phút với giá trị đứng yên, nên "im lặng" phải đo bằng bộ đếm không tăng.
-   - **C3:** triệu chứng không phải request lỗi: job AI chạy rất lâu (`RUNNING`), tài liệu kẹt `EXTRACTING`, `course` thấy lỗi muộn ở cạnh `ai-worker → course`; kết cục cuối là `FAILED` (ví dụ `AI_PROVIDER_ERROR` khi provider lỗi, đã đo tuần 13) hoặc vẫn `COMPLETED` nếu chỉ chậm vừa phải. Nguyên nhân (`ai-llm-provider`) xảy ra trước, ở process `ai-worker`, còn đáp án là chủ sở hữu `ai`; graph lại có vòng `course → ai → course`.
-   - **C4:** còn khó hơn với trace: media kẹt `PENDING`, rồi nhiều phút sau job dọn của `scheduler-worker` coi là **upload bỏ dở** (`UPLOAD_ABANDONED`) và xóa. `scheduler` và `scheduler-worker` **không cùng trace**, nên chuỗi trace bị đứt ở đúng chỗ đó. Engine có cạnh thiết kế "bàn giao qua DB" và thành phần thời gian. Độ trễ thật chưa đo.
-5. **Chi phí (E4).** Engine trả một `RcaIncidentResult` có sẵn thứ hạng và vật chứng chỉ đúng chỗ. Baseline thủ công phải mở lần lượt panel, trace, truy vấn log; số artifact phải mở đo đúng phần công này.
-6. **Quan sát thiếu (E3).** Như mục 7.4: khi trace bị lấy mẫu hoặc log mất `trace_id`, cách dựa một nguồn mất nhiều thông tin hơn cách gộp ba nguồn.
-
-### 7.6. Kỳ vọng trung thực theo từng case MVP
-
-Dự đoán của người viết, chưa kiểm chứng:
-
-| Case | Baseline thủ công có tìm ra không? | Chỗ engine có thể hơn | Chỗ engine có thể thua hoặc hòa |
+| Bằng chứng | Kỳ vọng | Kết quả | Được nói |
 | --- | --- | --- | --- |
-| C2 | Có. ADR-006 cố ý đặt C2 làm **case đối chứng dễ** | Phát hiện dưới nhiễu nền (E1); ít artifact phải mở (E4); khi thiếu trace (E3) | Khoanh vùng khi quan sát đầy đủ nhiều khả năng hòa, kể cả với SimpleRCA |
-| C3 | Tùy luật quy về chủ sở hữu (`ai` hay `ai-worker`) | Triệu chứng muộn, không phải request lỗi; vòng phụ thuộc | Log worker là `not_instrumented`; điểm chia giữa `ai` và `ai-worker` |
-| C4 | Khó hơn: triệu chứng ở trace khác, muộn nhiều phút | Thời gian + cạnh thiết kế `scheduler → scheduler-worker` | Độ trễ chưa đo; triệu chứng có thể rơi ra ngoài khoảng chấm; engine cũng có thể trượt |
-| C6 | Nhiều khả năng có, nhờ được đi theo cạnh xác thực | Gộp nhiều triệu chứng; thời gian im lặng; phát hiện sớm; case study E8 | `identity` im lặng nên `A(identity)` không có dữ liệu; cờ `telemetry_silent` mới thử với `scheduler`, chưa thử với `identity` |
+| **E1** phát hiện | Ít báo nhầm hơn ngưỡng tĩnh | Cả hai bắt 16/16 và 0 lần báo nhầm trên run khỏe | Không phân biệt được hai detector về báo nhầm |
+| **E2** khoanh vùng | Đúng nhiều hơn 4 đối thủ | Engine 16/16; SimpleRCA, BARO 7/16; ngưỡng tĩnh, Max anomaly 12/16 | **Đạt** với SimpleRCA, BARO. Không đủ bằng chứng với hai cái còn lại |
+| **E3** thiếu dữ liệu (**giả thuyết chính**) | Đúng nhiều hơn `base-manual-auto` | Giữ 10% trace: 12 và 11. Mất trace: 11 và 10 | Không đủ bằng chứng để kết luận khác biệt |
+| **E4** công sức | Mở ít thứ hơn | Thủ công mở 3–5 thứ; engine trả sẵn 2–5 bằng chứng | Chỉ mô tả, không quy ra thời gian của người |
+| **E5** ablation | Tháo bộ phận nào cũng kém đi | Tháo graph, hoặc chỉ dùng metric: trượt 4 run C3. Ba biến thể khác: không đổi | Không đủ bằng chứng ở cả 5 biến thể |
+| **E8** case study C6 | Chuỗi bằng chứng đọc được | Cả hai cách cùng chỉ ra `identity` | Chỉ mô tả, một run |
+| **E6** dữ liệu ngoài | Chạy engine trên RCAEval | **Không làm** (dừng ở MVP, 09/12/2026); chỉ tái lập BARO | Chưa có bằng chứng ngoài testbed này |
+| **E7** thử với người | 2–3 người dùng thử | **Không làm** (bỏ 19/11/2026) | Không có số liệu về người |
+
+**Vì sao thắng 9 run thì đạt, thắng 4 run thì không.** Engine hơn BARO ở 9 run và không thua run nào. Nếu hai bên thật ra như nhau, chuyện lệch hẳn một phía cả 9 lần có xác suất 2 × 0,5⁹ ≈ 0,004. Hiệu chỉnh cho 4 phép kiểm (nhân 4) thành 0,016, vẫn dưới mức 0,05: đạt. Với Max anomaly chỉ có 4 run khác nhau: 2 × 0,5⁴ = 0,125, tự nó đã trên 0,05. Bốn run đó đều là C3. Với 16 run và 4 phép kiểm, cần ít nhất 8 run khác nhau cùng chiều mới đạt.
+
+**Vì sao "cùng đúng 16/16" không được nói là hai phương pháp như nhau.** Phép kiểm chỉ học được từ những run mà hai bên khác nhau. Ở đây không có run nào như vậy, tức là **không có dữ liệu để phân biệt**. Giống hai học sinh cùng được 10 điểm ở một đề dễ: đề đó không cho biết ai giỏi hơn, cũng không chứng minh hai em giỏi như nhau.
+
+**Vì sao E3 từng được kỳ vọng.** Hệ thống thật thường chỉ giữ một phần trace để tiết kiệm. `base-manual-auto` sống nhờ trace, còn engine có thêm metric, log và graph. Nhưng trên test, hai bên trượt gần như ở cùng các run (mục 7.5 điểm 6).
+
+### 7.5. Vì sao từng kỳ vọng engine có lợi thế, và điều thật sự xảy ra
+
+Sáu lý do dưới đây viết lúc thiết kế, khi chưa có dữ liệu. Giữ lại vì hội đồng có thể hỏi "sao em nghĩ AI sẽ giúp?".
+
+1. **Ngưỡng cố định khó đặt dưới tải thật (E1).**
+   - *Kỳ vọng:* đặt thấp thì báo nhầm lúc đông, đặt cao thì báo muộn; detector học "bình thường" của từng service sẽ tránh được cả hai.
+   - *Thực tế:* ngưỡng tĩnh không báo nhầm lần nào trên run khỏe, kể cả trong cao điểm. Một cách hiểu (suy luận): tải cao điểm vẫn nằm trong sức chịu của LMS khỏe, nên không sinh triệu chứng để báo nhầm. Độ trễ phát hiện của hai bên trùng nhau ở 9/16 run, 7 run còn lại chênh 15–120 giây.
+2. **"Trace chậm nhất" dễ bị thao tác vốn dĩ chậm đánh lừa (E2).**
+   - *Kỳ vọng:* job AI bình thường cũng lâu, nên cách thủ công dễ chọn nhầm.
+   - *Thực tế:* không xảy ra. `base-manual-auto` kết luận đúng ngay từ trace đầu tiên ở cả 16 run.
+3. **Nhiều triệu chứng cùng lúc (E2, E4).**
+   - *Kỳ vọng:* ở C6, người tra đứng trước nhiều trace lỗi rải rác, còn engine gom thành một incident.
+   - *Thực tế:* engine gom đúng thành một incident. Nhưng trong case study, cả ba trace mà cách thủ công mở đều chỉ về `identity`, nên sự rải rác không gây khó.
+4. **Lỗi lộ muộn (E2, E8).**
+   - *Kỳ vọng:* C6 im lặng 70–74 giây trước khi lan rộng; C4 bị đứt chuỗi trace ở job dọn dẹp; thành phần thời gian T sẽ giúp.
+   - *Thực tế:* C6 chỉ im lặng 10–20 giây, chuỗi đứt ở C4 không xảy ra ([09](09-cases-and-workload.md) mục 2.3, 2.4). Tắt T không đổi run nào.
+5. **Chi phí (E4).**
+   - *Kỳ vọng:* cách thủ công phải mở nhiều thứ.
+   - *Thực tế:* chỉ 3–5 thứ: 2 bảng dashboard và 1–3 trace. Lỗi ở bốn case này tạo trace rất khác thường nên dễ thấy.
+6. **Quan sát thiếu (E3).**
+   - *Kỳ vọng:* mất trace thì cách thủ công sụp, engine còn metric và log.
+   - *Thực tế:* cả hai cùng giảm. Engine cũng dựa vào trace ở C3, vì mũi tên `ai → ai-worker` trong graph chỉ dựng từ 1–3 trace. Mất metric thì engine đúng 3/16 và cách thủ công 5/16, vì detector không còn thấy độ trễ và chỉ mở được incident ở 5 run.
+
+**Bài học chung.** Bốn case MVP có một điểm giống nhau: lỗi nằm ngay ở service gốc và để lại dấu vết lớn. Đề như vậy không tách được phương pháp tinh vi khỏi luật đơn giản nhưng hợp lý. Đây là nhận xét rút ra từ kết quả, chưa được kiểm bằng case khó hơn.
+
+### 7.6. Kỳ vọng và kết quả theo từng case MVP
+
+| Case | Dự đoán lúc thiết kế | Kết quả test (đúng / 4 run) |
+| --- | --- | --- |
+| C2 | Dễ, dùng làm đối chứng; nhiều cách sẽ cùng đúng | Mọi phương pháp 4/4 |
+| C3 | Tùy luật quy về chủ sở hữu | Engine 4, thủ công 4; bốn baseline điểm bất thường **0**; SimpleRCA 1; BARO 2 |
+| C4 | Khó nhất với cách thủ công | Không khó: engine, thủ công, bốn baseline điểm bất thường đều 4; SimpleRCA 2; BARO 1 |
+| C6 | Cách thủ công có thể đúng; engine có thể gặp khó vì `identity` im lặng | Engine, thủ công, bốn baseline điểm bất thường đều 4; SimpleRCA 0; BARO 0 |
+
+**C3 cần nói thẳng.** Engine khác bốn baseline điểm bất thường chỉ ở case này. Nhưng bằng chứng về `ai` là **một** tín hiệu duy nhất, do `ai-worker` ghi. Nó được chuyển sang `ai` nhờ bảng `owner-map`, và `base-manual-auto` cũng đúng nhờ cùng bảng đó. Vậy C3 cho thấy luật quy về chủ sở hữu có ích, không cho thấy engine có năng lực riêng.
+
+**C6 cũng có giới hạn.** Đáp án `identity` đứng đầu danh sách cố định, nên mốc đoán mù cũng đúng 4/4 ở case này. Giá trị của C6 nằm ở chuỗi bằng chứng (mục 2.9), không nằm ở việc đúng.
 
 ### 7.7. Điểm yếu phải nói thẳng
 
-- **Ở nhiều case, span lỗi của nguyên nhân nằm ngay trong trace**, và baseline đơn giản nói chung rất mạnh (mục 7.3). Lập luận không dựa vào "người không tìm ra" hay "AI thắng mọi case"; baseline tìm ra ở vài case là kết quả bình thường.
-- **Chuỗi nhân quả mới chạy thật ở C6**, một lần, ở mức kiểm tra nhanh (smoke test). C2, C3, C4 đã có công cụ gây lỗi và số đo tác động trực tiếp (tuần 13), chưa chạy thành run có ground truth.
-- **Ít dữ liệu:** 16 run test, 4 run mỗi case. Luôn kèm khoảng tin cậy bootstrap; kiểm định McNemar có thể không đạt và phải báo đúng như vậy. Biến thể để có 32–40 incident là Target.
-- **Top-3 bão hòa:** xếp cố định đã đạt 75% Top-3 trên 4 case MVP (mục 5.3); vì vậy Top-1 và MRR là chỉ số chính.
-- **Tự ra đề tự chấm:** case, testbed, baseline thủ công đều do nhóm làm. Cách giảm: đăng ký trước ở tuần 19, baseline đã công bố (SimpleRCA, BARO), và nếu kịp thì RCAEval (E6).
-- **Thời gian chưa so được với người thật:** `T_engine` và `T_base` đều là thời gian máy chạy; thử nghiệm người (E7) là Target. Không được nói "AI nhanh hơn người X lần".
-- **Baseline thủ công là mô phỏng do chính nhóm viết.** Cách giảm thiên vị: luật chọn trên validation, có version, đăng ký trước, cùng bộ lọc nhiễu và cùng bảng quy đổi như engine.
-- **Telemetry còn thiếu:** log worker (`not_instrumented`), metric pool DB, nối trace `scheduler` → `scheduler-worker`.
+- **Giả thuyết chính không đạt.** Không đủ bằng chứng rằng engine đúng nhiều hơn `base-manual-auto` khi thiếu trace.
+- **Ít dữ liệu và các run không độc lập.** 16 run chỉ gồm 4 kiểu lỗi, mỗi kiểu lặp 4 lần. Phép kiểm vì vậy chỉ thấy được khác biệt lớn.
+- **Engine được phát triển trên chính bốn kiểu lỗi này.** Test dùng lần chạy mới, không dùng loại lỗi mới. Không nói được engine sẽ đúng với lỗi khác.
+- **Trọng số chưa được chứng minh.** Validation cho mọi bộ trọng số cùng kết quả.
+- **Tự ra đề, tự chấm.** Hệ thống, case và quy trình thủ công đều do nhóm làm. Cách giảm: đăng ký trước, baseline đã công bố, cùng `owner-map` và bộ lọc nhiễu cho mọi bên. E6 (dữ liệu ngoài) không làm nên điểm này còn nguyên.
+- **`base-manual-auto` là chương trình, không phải người.** Nó cũng nhận sẵn incident từ detector `fused`, nên không đo được việc người trực tự nhận ra sự cố.
+- **Không có số liệu về người**, nên không nói "nhanh hơn người" hay "giảm công sức X%".
+- **Chưa chấm chất lượng bằng chứng.** Đồ án đếm bằng chứng và cho xem ví dụ, chưa nhờ ai đánh giá chúng có dễ hiểu không.
+- **Quy chế chấm chưa có người thứ hai xác nhận.** Phần này làm theo ngoại lệ một người.
 
-Nếu kết quả cho thấy engine gần ngang baseline, plan v0.4 (bảng rủi ro) đã định sẵn cách xử lý: báo cáo trung thực theo từng case, trọng tâm vào E1, E3, E4 và tính tự động; trích Pham et al. 2024 và Fang et al. 2025 để cho thấy kết quả "hòa" cũng là điều nghiên cứu đã gặp.
+Danh sách đầy đủ (36 giới hạn, các sai lệch thủ tục) ở [final-test-findings-v1](../architecture/final-test-findings-v1.md) mục 6, 7.
 
 ### 7.8. Gợi ý câu trả lời ngắn trước hội đồng
 
-Gợi ý của người viết, cần sửa theo kết quả thật sau campaign:
+Bản này viết theo kết quả thật.
 
-> "Nhóm đồng ý rằng người vận hành có kinh nghiệm vẫn tìm ra nguyên nhân, vì trace của hệ thống đã nối xuyên hàng đợi; nghiên cứu gần đây cũng cho thấy luật đơn giản thường ngang các phương pháp phức tạp. Vì vậy nhóm không so 'AI tìm ra, người không tìm ra' và không hứa 'AI thắng mọi case'. Nhóm đo ở bốn chỗ: phát hiện sự cố dưới tải bán thực, phát lại từ log Moodle thật, so với cảnh báo ngưỡng cố định; độ chính xác Top-1 và MRR theo từng case, so với random, `base-manual-auto` và hai baseline đã công bố SimpleRCA, BARO; độ chính xác khi trace bị lấy mẫu hoặc log mất `trace_id`; và số artifact, thời gian để tới kết luận đúng. Cấu hình và giả thuyết được đăng ký trước khi chạy run test. Case nào engine hòa hoặc thua, nhóm báo đầy đủ."
+> "Nhóm đồng ý rằng truy vết thủ công vẫn tìm ra nguyên nhân, và kết quả của nhóm cũng cho thấy điều đó. Nhóm viết một chương trình bắt chước cách người trực lần theo dashboard và trace. Khi đủ dữ liệu, nó đúng 16 trên 16 lần, engine cũng 16 trên 16, nên không có dữ liệu để phân biệt hai cách.
+>
+> Nhóm đăng ký trước giả thuyết rằng khi thiếu trace, engine sẽ đúng nhiều hơn. Kết quả là không đủ bằng chứng để kết luận khác biệt, và nhóm báo đúng như vậy.
+>
+> Phần đạt được là: so với hai phương pháp đã công bố, SimpleRCA và BARO, engine đúng nhiều hơn, 16 so với 7 trên 16 lần, và phép kiểm đạt. Engine chạy tự động từ dữ liệu giám sát tới danh sách nghi phạm, mỗi nghi phạm kèm bằng chứng mở lại được. Vai trò của nó là hỗ trợ người trực. Nhóm chưa thử với người thật nên không nói nó nhanh hơn người."
+
+**Nếu bị hỏi tiếp:**
+
+- **"Vậy sao không dùng luôn cách thủ công cho gọn?"** Trên bốn case này, xét riêng việc chỉ đúng service thì chưa có bằng chứng để chọn engine thay nó. Khác biệt thấy được là ở đầu ra: engine trả thêm điểm từng thành phần, kiểu hỏng và bằng chứng từ nhiều nguồn; quy trình kia trả nhật ký các bước đã mở. Cách nào giúp người trực hơn thì phải thử với người.
+- **"Học máy đóng góp gì?"** Học máy nằm ở phát hiện. Cả bốn detector, gồm cả ngưỡng tĩnh, đều bắt 16/16. Vì vậy trên test này chưa thấy học máy hơn ngưỡng tĩnh. Điều nói được là detector học từ dữ liệu khỏe chạy được dưới tải phát lại từ log thật mà không báo nhầm trên 6 run khỏe; riêng Isolation Forest có 2 lần báo trước khi lỗi bật.
+- **"Giả thuyết chính không đạt thì đồ án còn lại gì?"** Một hệ thống thử có đáp án và tải dựng từ log thật; một dây chuyền phân tích chạy bằng một lệnh; một quy trình đánh giá khóa trước khi thi; và kết quả, gồm cả phần không đạt, kèm giải thích vì sao.
+
+**Không được nói:** "engine ngang người", "engine tốt hơn cách thủ công", "bền hơn khi thiếu dữ liệu", "nhanh hơn X lần", "chứng minh được nguyên nhân".
 
 ---
 
@@ -598,44 +589,45 @@ Gợi ý của người viết, cần sửa theo kết quả thật sau campaign
 
 ### 8.1. MVP, Target, Stretch, ngoài phạm vi
 
-| Tầng | Hạng mục của phần AI/RCA |
-| --- | --- |
-| **MVP** | Export telemetry theo run + kiểm chất lượng; feature service/cạnh; ngưỡng cố định, robust z-score, Isolation Forest; gộp M/T/L có dự phòng; incident có `estimated_start_time`; graph động với cạnh đồng bộ, bất đồng bộ, xác thực; Max anomaly, Earliest anomaly, Graph-aware simple, `base-manual-auto`; ranker Hướng 1 có bằng chứng và `insufficient_evidence`; một lệnh từ `run_id` ra kết quả; đánh giá RQ1–RQ6 trên 4 case × 5 run; ablation modality/graph/thời gian; một phép thử độ bền (bỏ 50% trace) |
-| **Target** | Change-point; cạnh dùng chung và ablation theo từng loại cạnh; case C1, C5, C7; thử nghiệm người thật 2–3 người; ablation điểm bằng chứng; nhiều mức bỏ trace; mẫu log nâng cao; bộ dữ liệu công khai bên ngoài |
-| **Stretch** | Ranker học có giám sát (Hướng 2); mô hình học sâu; tìm quan hệ nhân quả đầy đủ; RCA mức component hoặc instance làm chỉ số chính; nhiều lỗi cùng lúc |
-| **Ngoài phạm vi** | MCP server và agent LLM đọc kết quả RCA; LLM thay engine để xếp hạng; tính năng LMS mới |
+MVP là phần bắt buộc, Target là phần làm nếu còn thời gian, Stretch là hướng mở. Ngày 09/12/2026 nhóm chốt dừng ở MVP.
 
-### 8.2. Lịch theo plan v0.3
+| Tầng | Hạng mục của phần AI/RCA | Trạng thái |
+| --- | --- | --- |
+| **MVP** | Xuất telemetry và kiểm chất lượng; feature; 4 detector; vòng đời incident; graph; engine có bằng chứng; 7 baseline; một lệnh từ run tới kết quả; E1–E5 và E8 trên 4 case × 5 run | Xong |
+| **Target** | Tìm điểm đổi trạng thái; cạnh dùng chung; case C1, C5, C7; ablation theo loại cạnh và điểm V; E6; E7 | Không làm (E6 mới tái lập BARO) |
+| **Stretch** | Mô hình xếp hạng học từ nhãn; học sâu; suy luận nhân quả đầy đủ; nhiều lỗi cùng lúc | Không làm |
+| **Ngoài phạm vi** | MCP server và agent LLM đọc kết quả; dùng LLM để xếp hạng | — |
 
-Plan ghi rõ: "số tuần trong plan là **thứ tự công việc**". Theo lịch, Gate R lẽ ra xong cuối tuần 12, nhưng đến 17/11/2026 (tuần 16 theo lịch) phần AI vẫn chưa có dòng code nào; ADR-006 và các sửa của Gate R mới merge hôm đó. Các tuần dưới đây vì vậy sẽ **dịch theo** ngày Gate R thật sự đạt (trạng thái nghiệm thu Gate R chưa kiểm chứng trong ghi chú này).
+### 8.2. Lịch: kế hoạch và thực tế
 
-| Tuần (thứ tự) | B — Bách (AI primary) | A — Đức (collaborator/platform) | Mốc |
+Số tuần trong plan là **thứ tự công việc**, không phải tuần theo lịch. Ngày 17/11/2026 phần AI chưa có dòng code nào; tới 07/12/2026 đã có kết quả thi và phân tích lỗi. Thiết kế chia việc cho hai người, thực tế Bách làm phần này theo ngoại lệ một người.
+
+| Tuần plan | Việc của phần AI | Ngày làm thật | Mốc |
 | --- | --- | --- | --- |
-| 13 | Lớp đọc/export Prometheus, Tempo, Loki theo run; từ điển dữ liệu; kiểm chất lượng (11 runtime, thiếu nguồn, `telemetry_silent`) | Thiết kế workload, k6 mức 1, LLM stub, proxy chèn trễ | |
-| 14 | `RunGroundTruth` tối thiểu + script đối chiếu; triệu chứng và đường lan dự kiến 4 case; dây chuyền tính feature v0 (60s/15s) | k6 mức 2; fault manifest C2, C3, C4, C6 | |
-| 15 | Kiểm nhãn và đáp án; chia train/validation/test theo run; dây chuyền tính feature v1 có kiểm tra chống lộ đề | Chương trình chạy thí nghiệm, pilot, dataset v0 | **M3** |
-| 16 | Ngưỡng cố định, robust z-score, Isolation Forest fit trên healthy train; gộp M/T/L; vòng đời incident | Bộ chấm Precision/Recall/F1/FPR/Delay; baseline cảnh báo ngưỡng cố định cho RQ6; kiểm báo nhầm trên tải cao | |
-| 17 | Graph động (sync, async, xác thực); Max anomaly, Earliest anomaly, Graph-aware simple | `base-manual-auto` + đếm trace/panel phải mở; bộ chấm Top-K; kiểm graph với catalogue | |
-| 18 | Ranker Hướng 1 (A/T/P/E/V), hiệu chỉnh trên validation; bằng chứng; `RcaIncidentResult`; `insufficient_evidence` | CLI một lệnh `run_id` → Top-3 + bằng chứng; demo | **M4** |
-| 19 | Chạy dây chuyền phân tích trên toàn bộ run, tính chỉ số, kiểm lộ đề | Niêm phong; final test 4 case × 4 run + healthy với seed mới | |
-| 20 | RQ1–RQ5: modality, graph, thời gian, bỏ 50% trace, đánh đổi | RQ6 theo từng case: phát hiện, khoanh vùng, chi phí, độ ổn định | |
-| 21 | Việc chung của hai người: phân tích lỗi theo case, kết luận, giới hạn; Target nếu còn thời gian (thử nghiệm người thật, C1/C5/C7) | (việc chung) | **M5** |
+| 13 | Xuất telemetry, kiểm chất lượng | 17/11 | |
+| 14 | Đáp án, feature bản đầu | 18–19/11 | |
+| 15 | Chạy thử 4 case, bộ dữ liệu đầu tiên | 19–25/11 | **M3** đạt |
+| 16 | Detector, vòng đời incident | 25/11 | |
+| 17 | Graph, 7 baseline | 25/11–01/12 | |
+| 18 | Engine, demo trên run mới | 01–02/12 | **M4** đạt |
+| 19 | Khóa, đăng ký trước, 22 run thi | 02–04/12 | |
+| 20 | Đọc kết quả E1–E5, E8 | 04–07/12 | |
+| 21 | Phân tích lỗi, kết luận, giới hạn | 07/12 | **M5** đạt |
 
-**Nếu thiếu thời gian** (plan mục 9), cắt theo thứ tự, dừng ngay khi đủ: bỏ mọi Target; gộp tuần 13–14 phần workload; giảm `R` từ 5 xuống 4; gộp tuần 20–21, chỉ giữ RQ1, RQ2, RQ6 và một kết quả độ bền; bỏ C3 nếu LLM stub chưa ổn định; dùng tuần 24. **Không được cắt:** Gate R, ground truth, chia tập chống lộ đề, đối chứng với `base-manual-auto`.
+M5 "đạt" nghĩa là mọi câu hỏi nghiên cứu đã có câu trả lời, không có nghĩa mọi giả thuyết đều đạt. Bảng đầy đủ kèm PR ở [file 18](18-progress-summary-to-week-19.md) mục 2.
 
 ---
 
 ## Tóm tắt
 
-- RCA engine **hỗ trợ** người vận hành: tự phát hiện incident và đưa danh sách nghi phạm kèm bằng chứng; không tuyên bố chứng minh nhân quả. Chưa có dòng code nào.
-- Dây chuyền: kiểm chất lượng → window 60s/15s → feature → chấm bất thường → incident → graph động → `R(s) = 0.30·A + 0.20·T + 0.20·P + 0.20·E + 0.10·V` → bằng chứng → `RcaIncidentResult`.
-- Học máy thật là detector không giám sát (Isolation Forest, thống kê robust) fit trên run khỏe; ngưỡng và trọng số chỉ hiệu chỉnh trên validation; ranker học có nhãn là Stretch vì quy chế cấm và dữ liệu quá ít.
-- Hạ tầng không bao giờ là nghi phạm; tín hiệu được quy về service chủ sở hữu (ví dụ `*-identity-token` → `identity`).
-- Baseline: ngưỡng cố định, Max anomaly, Earliest anomaly, Graph-aware simple, `base-manual-auto` định nghĩa mới (được đi theo cạnh bất đồng bộ và xác thực), cùng hai mốc xếp cố định/ngẫu nhiên.
-- Chấm theo incident: báo trước lỗi là báo nhầm; incident sớm nhất trong khoảng chấp nhận là đúng; RCA báo cả điểm có điều kiện và toàn trình, `insufficient_evidence` là trượt.
-- Top-3 bão hòa vẫn còn: xếp cố định đạt 75% Top-3 trên 4 case MVP; phải đọc Top-1, MRR, từng case.
-- Trả lời góp ý giữa kỳ bằng bốn trục: phát hiện, khoanh vùng, chi phí, độ ổn định; nói thẳng rằng span lỗi thường nằm ngay trong trace.
-- Lịch: tuần 16–18 làm detector, graph, ranker (M4); tuần 19–21 campaign và đánh giá (M5); tuần thực tế dịch theo ngày Gate R đạt.
+- Engine **hỗ trợ** người vận hành: tự phát hiện incident, trả danh sách nghi phạm kèm bằng chứng. Nó không chứng minh nhân quả.
+- Dây chuyền: kiểm chất lượng → ô 30 giây, bước 15 giây → feature → điểm bất thường → incident → graph → `R(s) = 0,30·A + 0,20·T + 0,20·P + 0,20·E + 0,10·V` → bằng chứng → `RcaIncidentResult`.
+- Học máy là detector không giám sát (Isolation Forest, thống kê bền) học từ 4 run khỏe. Phần xếp hạng không học; trọng số chọn trên validation và hòa nên giữ mặc định.
+- Hạ tầng không bao giờ là nghi phạm; tín hiệu quy về service sở hữu qua `owner-map.v1`, dùng chung cho engine và `base-manual-auto`.
+- Chấm toàn trình: không phát hiện được hoặc từ chối kết luận đều là trượt. Đọc Top-1, MRR, từng case, luôn kèm mốc đoán mù (Top-3 75% mà không cần nhìn dữ liệu).
+- Kết quả: engine 16/16, `base-manual-auto` 16/16 (không có dữ liệu để phân biệt). Đạt so với SimpleRCA, BARO (7/16). Không đủ bằng chứng so với ngưỡng tĩnh, Max anomaly (12/16).
+- Giả thuyết chính E3 không đạt: mỗi điều kiện thiếu trace chỉ có 1 run hai bên khác nhau.
+- E6 và E7 không làm, nên chưa có bằng chứng ngoài testbed này và chưa có số liệu về người.
 
 ## Câu hỏi tự kiểm tra
 
@@ -645,52 +637,62 @@ Plan ghi rõ: "số tuần trong plan là **thứ tự công việc**". Theo l�
 Từ "AI truy vết chính, kết luận không cần người" thành "tự động phát hiện incident và xếp hạng nghi phạm kèm bằng chứng để hỗ trợ người vận hành", đúng tên đề tài đã đăng ký.
 </details>
 
-2. Năm thành phần của `R(s)` là gì, trọng số khởi điểm bao nhiêu?
+2. Năm thành phần của `R(s)` là gì, trọng số bao nhiêu, lấy từ đâu?
 
 <details><summary>Đáp án</summary>
-A mức bất thường 0,30; T đi trước về thời gian 0,20; P khớp hướng lan truyền 0,20; E cạnh hỏng thuộc về s 0,20; V độ mạnh bằng chứng 0,10. Trọng số chưa kiểm chứng trên v2.
+A mức bất thường 0,30; T dấu hiệu sớm 0,20; P khớp hướng lan truyền 0,20; E kết nối hỏng thuộc về s 0,20; V số nguồn xác nhận 0,10. Trọng số kế thừa từ bản thiết kế. Trên validation các bộ so sánh đều đúng 4/4 nên giữ mặc định; chưa có bằng chứng đây là bộ tốt nhất.
 </details>
 
-3. Phần nào của engine là học máy, và vì sao không huấn luyện ranker trên fault run?
+3. Phần nào của engine là học máy, và vì sao không học xếp hạng từ các run lỗi?
 
 <details><summary>Đáp án</summary>
-Isolation Forest (không giám sát) và thống kê robust fit trên run khỏe; ngưỡng/trọng số chỉ hiệu chỉnh trên validation. Không huấn luyện trên fault run vì quy chế cấm dùng lại fault run validation/test, chỉ có 20 fault run với 4 đáp án (dễ học thuộc), và không có case "chưa thấy" để đo tổng quát.
+Detector không giám sát (Isolation Forest, cùng thống kê bền) học từ run khỏe. Không học xếp hạng từ run lỗi vì quy chế cấm dùng lại run lỗi của validation và test, chỉ có 20 run lỗi với 4 đáp án (dễ học thuộc), không có loại lỗi "chưa thấy" để đo tổng quát, và công thức cộng điểm dễ giải thích hơn.
 </details>
 
 4. Vì sao định nghĩa cũ của `base-manual-auto` bị coi là "tự chứng minh"?
 
 <details><summary>Đáp án</summary>
-Baseline bị cấm nhìn ra ngoài đường request, trong khi case được chọn chính vì nguyên nhân nằm ngoài đường request, nên engine thắng là chắc. Hơn nữa trace đã nối xuyên RabbitMQ nên kỹ sư thật vẫn thấy span lỗi.
+Nó bị cấm nhìn ra ngoài đường request, trong khi case được chọn chính vì nguyên nhân nằm ngoài đường request, nên engine thắng là chắc. Hơn nữa trace đã nối xuyên hàng đợi nên kỹ sư thật vẫn thấy dấu vết.
 </details>
 
 5. Một run có `verdict = "insufficient_evidence"` được tính thế nào ở điểm toàn trình?
 
 <details><summary>Đáp án</summary>
-Tính là trượt: Top-1 và Top-3 trượt, <code>1/hạng = 0</code>; đồng thời đếm riêng số run <code>insufficient_evidence</code>. Nó không vào điểm có điều kiện.
+Tính là trượt: Top-1 và Top-3 trượt, <code>1/hạng = 0</code>. Nhờ vậy engine không thể né case khó bằng cách từ chối. Trên 16 run test với dữ liệu đầy đủ, engine từ chối 0 lần.
 </details>
 
-6. Với 4 case MVP, một cách xếp hạng cố định đạt Top-3 bao nhiêu? Hệ quả khi báo cáo?
+6. Với 4 case MVP, một danh sách cố định đạt Top-3 bao nhiêu? Hệ quả khi báo cáo?
 
 <details><summary>Đáp án</summary>
-Khoảng 75% Top-3 (25% Top-1), theo phép tính với số run mỗi case bằng nhau. Vì vậy không kết luận chỉ bằng Top-3; phải đọc Top-1, MRR, từng case và so với mốc xếp cố định, xếp ngẫu nhiên.
+75% Top-3, 25% Top-1, MRR 0,486. Vì vậy không kết luận bằng Top-3; phải đọc Top-1, MRR, từng case và đặt cạnh mốc danh sách cố định, mốc ngẫu nhiên.
 </details>
 
-7. Bốn trục dùng để trả lời "AI giúp gì khi người vẫn tìm ra" là gì?
+7. Bốn chỗ kỳ vọng engine có giá trị là gì, và kết quả ra sao?
 
 <details><summary>Đáp án</summary>
-Phát hiện (sớm hơn, ít báo nhầm hơn ngưỡng cố định), khoanh vùng (Top-K theo case so với <code>base-manual-auto</code>), chi phí (thời gian tới kết luận đúng, số artifact phải mở), độ ổn định (qua các lần lặp, dưới nhiễu nền).
+Phát hiện (E1): bắt 16/16, nhưng ngưỡng tĩnh cũng vậy và cả hai không báo nhầm trên run khỏe, nên không phân biệt được về báo nhầm. Khoanh vùng (E2): đạt so với SimpleRCA và BARO, không đủ bằng chứng so với ngưỡng tĩnh và Max anomaly. Thiếu dữ liệu (E3): không đủ bằng chứng để kết luận khác biệt với <code>base-manual-auto</code>. Công sức (E4): chỉ mô tả, thủ công mở 3–5 thứ, engine trả sẵn 2–5 bằng chứng.
 </details>
 
 8. Vì sao không được nói "AI nhanh hơn người X lần"?
 
 <details><summary>Đáp án</summary>
-Thử nghiệm người thật chỉ là Target; <code>T_engine</code> và <code>T_base</code> đều là thời gian máy chạy, còn <code>T_human</code> khác bản chất nên chỉ mô tả cạnh nhau, chưa có cách chuẩn hóa.
+Đồ án không đo người thật: E7 đã bỏ. <code>T_engine</code> và <code>T_base</code> đều là thời gian máy chạy, lại đo hai phạm vi đọc file khác nhau.
 </details>
 
-9. Ở C3, điều gì có thể làm phép so sánh với baseline thủ công thiếu công bằng?
+9. Ở C3, điều gì có thể làm phép so với cách thủ công thiếu công bằng, và đã xử lý thế nào?
 
 <details><summary>Đáp án</summary>
-Span chậm nằm ở process <code>ai-worker</code> nhưng đáp án là <code>ai</code>. Nếu engine quy về chủ sở hữu còn baseline thì không, engine thắng nhờ quy ước. Nên cho baseline dùng cùng bảng quy đổi và báo thêm điểm theo chủ sở hữu.
+Lời gọi chậm nằm ở tiến trình <code>ai-worker</code> nhưng đáp án là <code>ai</code>. Nếu chỉ engine được quy về chủ sở hữu thì nó thắng nhờ quy ước. Vì vậy hai bên dùng chung <code>owner-map.v1</code>. Bốn baseline điểm bất thường gắn điểm theo nơi thấy tín hiệu nên trượt cả 4 run C3; khác biệt đó đến từ luật quy đổi, không phải năng lực riêng của engine.
 </details>
-</content>
-</invoke>
+
+10. Engine và `base-manual-auto` cùng đúng 16/16. Vì sao không được kết luận hai cách như nhau?
+
+<details><summary>Đáp án</summary>
+Phép kiểm chỉ dùng những run mà hai bên cho kết quả khác nhau, và ở đây không có run nào. Không có dữ liệu để phân biệt thì không kết luận được khác, cũng không kết luận được như nhau.
+</details>
+
+11. Engine đúng thêm 4 run so với Max anomaly mà phép kiểm vẫn không đạt. Tính lại và giải thích.
+
+<details><summary>Đáp án</summary>
+Bốn run khác nhau, cùng chiều: p = 2 × 0,5<sup>4</sup> = 0,125, lớn hơn 0,05 ngay cả trước khi hiệu chỉnh. Cần ít nhất 8 run khác nhau cùng chiều. Hơn nữa cả bốn run đều là C3, tức một kiểu lỗi lặp lại.
+</details>

@@ -1,12 +1,12 @@
 # Bảng tra tên định danh testbed v2
 
-> **File này giải thích gì:** bảng tra nhanh các tên cố định khi đọc metric, trace, log của testbed LMS v2: 11 `service.name`, `dependency_identity` theo runtime, quy tắc đặt tên, queue và command, `operation_name`, mã lỗi, biến môi trường quan trọng cho RCA, tên dễ nhầm, tên cũ v1 → v2.
+> **File này giải thích gì:** bảng tra nhanh các tên cố định của đồ án. Mục 1–9 là tên thấy trong metric, trace, log của testbed LMS v2 (service, dependency, queue, mã lỗi, biến môi trường). Mục 9b–9d là tên của phần thí nghiệm và phân tích (lỗi, run, config, biến thể, gói kết quả). Mục 10 đổi tên cũ sang tên mới. Đây là file để tra, không cần đọc từ đầu tới cuối.
 >
 > **Nguồn gốc (canonical):** [`../architecture/service-catalogue-and-topology-v2.md`](../architecture/service-catalogue-and-topology-v2.md) (mục 2, 6); [`../architecture/dependency-resilience-policy-v2.md`](../architecture/dependency-resilience-policy-v2.md) (mục 2, 8); [`../architecture/http-and-event-contracts-v2.md`](../architecture/http-and-event-contracts-v2.md) (mục 2, 6); [`../architecture/complex-case-catalogue-and-rca-result-v0.md`](../architecture/complex-case-catalogue-and-rca-result-v0.md) (mục 1, 2); [`../adr/adr-005-merge-auth-student-into-identity-v1.md`](../adr/adr-005-merge-auth-student-into-identity-v1.md); code [`../../../lms/test/observability/metrics-smoke.mjs`](../../../lms/test/observability/metrics-smoke.mjs), [`../../../lms/contracts/src/commands/`](../../../lms/contracts/src/commands/), [`../../../lms/packages/observability/src/http-client-span-attributes.ts`](../../../lms/packages/observability/src/http-client-span-attributes.ts), [`../../../docker-compose/compose.yaml`](../../../docker-compose/compose.yaml).
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
 >
-> Trạng thái tại: 17/11/2026 (tuần 16 theo lịch)
+> **Trạng thái:** soát lại 28/12/2026 với code và config ở `main` (`1385e19`, 09/12/2026).
 
 Đi kèm [kiến trúc testbed v2](04-testbed-architecture.md); khái niệm trace/span/metric/label xem [khái niệm nền](02-basic-concepts.md).
 
@@ -135,7 +135,7 @@ Giá trị là mặc định code; ghi "Compose" khi Compose đặt khác.
 
 | Biến | Giá trị | Liên quan |
 | --- | --- | --- |
-| `IDENTITY_SERVICE_TOKEN_TTL_SECONDS` | 600 | Khoảng yên lặng của C6 |
+| `IDENTITY_SERVICE_TOKEN_TTL_SECONDS` | 600; **60** ở stack thí nghiệm (đặt qua `FAULTS_SERVICE_TOKEN_TTL_SECONDS`) | Khoảng yên lặng của C6 |
 | `IDENTITY_JWKS_CACHE_TTL_MS`, `IDENTITY_JWKS_MIN_REFETCH_MS` | 300.000; 10.000 | Độ trễ lộ lỗi C7 |
 | `IDENTITY_ALLOW_EPHEMERAL_SIGNING_KEY` | `false`, Compose `true` | Khởi động lại `identity` = đổi khóa |
 | `GATEWAY_UPSTREAM_TIMEOUT_MS` | 30.000, Compose **5.000** | Hạn chờ cửa ngoài |
@@ -164,7 +164,7 @@ Giá trị là mặc định code; ghi "Compose" khi Compose đặt khác.
 - **`http_route_template`, `operation_name`, `http_route`:** route phía server (metric), thao tác phía bên gọi (dependency), field trong log.
 - **`e03`, `e09`:** đã bỏ ở R-13, giữ số.
 
-## 9b. Tên mới của tuần 13 (PR #75–#79, chưa merge lúc viết)
+## 9b. Tên của tuần 13: gây lỗi, workload, export
 
 | Tên | Là gì | Ở đâu |
 | --- | --- | --- |
@@ -179,10 +179,10 @@ Giá trị là mặc định code; ghi "Compose" khi Compose đặt khác.
 | `telemetry_silent` | Cờ: bộ đếm CPU của runtime không tăng quá 30 s (runtime chết/bị pause) | quality report |
 | `not_instrumented` | Trạng thái: tín hiệu chưa được code phát (ví dụ log của 4 worker) | quality report |
 | mức 2+ | Phát lại phiên thật của học viên từ log Moodle (ADR-007) | `workload-design-v1.md` mục 13 |
-| E1–E8 | Tám nhóm bằng chứng đóng góp của RCA engine (ADR-007) | `research-defense/03-proving-ai-contribution.md` |
+| E1–E8 | Tám nhóm bằng chứng về đóng góp của RCA engine (ADR-007); E6, E7 không làm | [`research-defense/03`](research-defense/03-proving-ai-contribution.md) |
 | SimpleRCA, BARO | Hai baseline đã công bố, đã cài ở tuần 17 | `[L-Fang2025]`, `[L-BARO]` trong literature-matrix-v1 |
 
-## 9c. Tên mới của tuần 14 → 19 (đã merge, cập nhật 03/12/2026)
+## 9c. Tên của tuần 14 → 19: thí nghiệm, phân tích, cấu hình
 
 **Workload và lỗi**
 
@@ -211,12 +211,15 @@ Giá trị là mặc định code; ghi "Compose" khi Compose đặt khác.
 
 | Lệnh | Làm gì |
 | --- | --- |
-| `export`, `quality`, `ground-truth`, `features`, `fit-baseline`, `check-leakage` | Export, kiểm chất lượng, ghi đáp án, tính feature, học mức bình thường trên train, kiểm lộ đề |
+| `export`, `quality`, `ground-truth`, `symptoms` | Export, kiểm chất lượng, ghi đáp án, đo độ trễ từ lúc bật lỗi tới triệu chứng đầu tiên (pilot) |
+| `features`, `fit-baseline`, `apply-baseline`, `check-leakage` | Tính feature, học mức bình thường trên train, đổi feature thành robust z, kiểm lộ đề |
 | `detect`, `fit-iforest`, `incidents`, `select-detectors`, `evaluate-detection` | Phát hiện bất thường, mở incident, chọn và chấm detector |
 | `build-graph`, `validate-graph` | Dựng và kiểm đồ thị phụ thuộc động |
 | `rca-baselines`, `base-manual-auto`, `simplerca`, `baro`, `select-rca-baselines` | Chạy và chọn baseline RCA |
+| `baro-re2-check` | Đối chiếu bản cài BARO với bộ dữ liệu RCAEval RE2 |
 | `rca-engine`, `select-rca-engine`, `evaluate-rca`, `compare-rca` | Chạy, chọn, chấm engine |
-| `degrade`, `compare-variants`, `compare-family` | Tạo biến thể suy giảm (E3), so ghép cặp (E3, E5) |
+| `degrade`, `degradation-feasibility`, `degradation-report` | Tạo biến thể suy giảm (E3), kiểm trước xem có làm được không, in bảng |
+| `compare-variants`, `compare-family` | So ghép cặp biến thể với mốc, hoặc hai phương pháp (E3, E5) |
 | `analyze` | Pipeline một lệnh (Gate M4): từ telemetry của một run ra kết quả RCA |
 
 **Cấu hình đã khóa** (`aiops-platform/training/configs/`)
@@ -229,6 +232,9 @@ Giá trị là mặc định code; ghi "Compose" khi Compose đặt khác.
 | `rca-engine.v1` | `rca-engine-v1.json` | Engine đã chọn (tuần 18) |
 | `degradation.v1` | `degradation-v1.json` | 6 biến thể E3 (tuần 18) |
 | `rca-comparison.v1` | `rca-comparison-v1.json` | Các họ so ghép cặp E3/E5 (tuần 19) |
+| `detection-evaluation.v1`, `rca-evaluation.v1` | `detection-evaluation-v1.json`, `rca-evaluation-v1.json` | Luật chấm phát hiện (E1) và chấm RCA, gồm bootstrap, McNemar |
+| `rca-baselines.v1`, `base-manual-auto.v1`, `simplerca.v1`, `baro.v1` | file cùng tên, đuôi `-v1.json` | Luật chạy của từng phương pháp đối chứng |
+| `service-candidates.v1` | `service-candidates-v1.json` | 10 nghi phạm và thứ tự phá hòa |
 | `*-candidates-v*` | `detection-candidates-v2.json`, `rca-candidates-v1.json`, `rca-candidates-v2.json` | Danh sách ứng viên khai báo trước khi chọn trên validation |
 
 **Tên biến thể E3 và E5**
@@ -242,6 +248,26 @@ Giá trị là mặc định code; ghi "Compose" khi Compose đặt khác.
 | `e5-evidence-m`, `e5-evidence-mt` | Engine chỉ dùng bằng chứng metric / metric + trace |
 | `e5-no-graph`, `e5-no-temporal` | Engine bỏ đồ thị / bỏ thành phần thời gian |
 | `e5-detector-robust-z` | Engine chạy trên incident của detector robust z thay vì `fused` |
+
+**Họ phép kiểm** (nhiều phép so gom lại để hiệu chỉnh Holm, xem [`02`](02-basic-concepts.md) mục 8.8)
+
+| Họ | Số phép (m) | So gì |
+| --- | ---: | --- |
+| `e2-main` | 4 | Engine với BARO, SimpleRCA, Max anomaly, ngưỡng tĩnh |
+| `e3-engine-vs-manual` | 2 | Engine với `base-manual-auto` ở `rq4-trace-keep10` và `rq4-drop-t` |
+| `e5-ablation` | 5 | Engine đầy đủ với năm biến thể `e5-*` |
+
+## 9d. Tên của tuần 20 → 23: kết quả, phát hành, báo cáo
+
+| Tên | Là gì | Ở đâu / đọc |
+| --- | --- | --- |
+| `final-test-v1/` | Mọi kết quả của 22 run test: `e1` (phát hiện), `rca`, `compare`, `runtime`, `sanity`, `error-analysis`, `case-study-c6` | `aiops-platform/training/evaluations/`; [`20`](20-week-20-final-test-results.md) |
+| `render.py` (`build`, `verify`, `check`) | Sinh bảng từ kết quả; kiểm bảng trong báo cáo có khớp không | `final-test-v1/report/` |
+| `final-results-v1` | Gói kết quả đã đóng băng, kèm sha256 từng file | `final-test-v1/results-freeze/`; [`21`](21-week-21-error-analysis-and-freeze.md) |
+| `freeze_results.py check` | Kiểm gói kết quả chưa bị sửa (`--hashes-only`: chỉ cần Python) | `final-test-v1/results-freeze/` |
+| `system-release-baseline-v1` | Mốc phát hành hệ thống: code, image, lockfile, file ngoài Git, cách kiểm | `docs/processed/architecture/`; [`22`](22-week-22-release-and-thesis-preparation.md) |
+| `reproducibility-runbook-v1`, `demo-script-v1` | Cách dựng lại theo ba mức; kịch bản demo | `docs/processed/guides/` |
+| `thesis_sources.py` (`build`, `figures`, `check`) | Sinh số liệu, bảng, hình cho báo cáo LaTeX; kiểm số trong báo cáo khớp gói | `docs/thesis/tools/` |
 
 ## 10. Tên cũ v1 (trước refactor) → v2
 
@@ -264,6 +290,7 @@ Giá trị là mặc định code; ghi "Compose" khi Compose đặt khác.
 - `operation_name` là route template, không chứa ID; Gateway chỉ ghi HTTP method.
 - `DEPENDENCY_*` luôn kèm `details.dependency`; 4xx nghiệp vụ không phải sự cố.
 - Mã cạnh v1 và v2 trùng số khác nghĩa: luôn ghi phiên bản khi trích.
+- Tiền tố của tên thí nghiệm: `rq4-` là dữ liệu bị làm thiếu (E3), `e5-` là engine bị tháo bớt (E5), `test-`/`validation-`/`train-`/`pilot-`/`demo-` ở đầu `run_id` là tập của run.
 
 ## Câu hỏi tự kiểm tra
 
@@ -299,5 +326,12 @@ JWKS: `gateway`, `course`, `media`, `notification`, `scheduler`, `ai`. Token: `g
 <details><summary>Đáp án</summary>
 
 Không, đó là cấu hình client sai. `identity` chết thì thấy `DEPENDENCY_TIMEOUT`/`DEPENDENCY_UNAVAILABLE` với `details.dependency=<caller>-identity-token`.
+
+</details>
+
+6. `rq4-drop-t` và `e5-evidence-m` khác nhau thế nào?
+<details><summary>Đáp án</summary>
+
+`rq4-drop-t` làm thiếu **dữ liệu**: bỏ hẳn trace, mọi phương pháp cùng nhận dữ liệu thiếu. `e5-evidence-m` tháo bớt **engine**: dữ liệu vẫn đủ, engine chỉ được dùng bằng chứng từ metric.
 
 </details>

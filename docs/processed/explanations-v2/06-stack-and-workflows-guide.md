@@ -1,36 +1,42 @@
 # Hướng dẫn tự dựng testbed và hiểu 7 luồng W1–W7
 
-> **File này giải thích gì:** cách tự dựng toàn bộ testbed (LMS + bộ quan sát) trên máy của bạn theo từng bước, cách tạo traffic cho từng luồng nghiệp vụ, cách tìm và đọc trace trong Grafana, và giải thích chi tiết 7 luồng W1–W7 kèm **trace thật** chụp từ stack. Đây là tài liệu để hoàn thành **điều kiện 5 của Gate R**: tự dựng stack từ máy sạch theo README và tự giải thích được W1–W7. Phần J (mới) hướng dẫn dùng thêm các công cụ của tuần 13: lớp gây lỗi, k6 mức 1, export và kiểm chất lượng telemetry.
+> **File này giải thích gì:** cách tự dựng testbed (LMS + bộ quan sát) trên máy của bạn, rồi hiểu 7 luồng nghiệp vụ W1–W7 bằng **trace thật**. Phần A–F và phần I là những gì cần cho **điều kiện 5 của Gate R**: tự dựng stack từ máy sạch và tự giải thích được W1–W7. Phần J làm thêm: gây lỗi, tạo tải, export dữ liệu, chạy trọn một run.
 >
 > **Nguồn gốc (canonical):**
 >
-> - [`../../../README.md`](../../../README.md), [`../../../lms/README.md`](../../../lms/README.md), [`../../../docker-compose/README.md`](../../../docker-compose/README.md), [`../../../postman/README.md`](../../../postman/README.md)
-> - [`../architecture/service-catalogue-and-topology-v2.md`](../architecture/service-catalogue-and-topology-v2.md) (mục 7: workflow view)
-> - [`../../../lms/test/regression/`](../../../lms/test/regression/) (7 workflow), [`../../../lms/test/observability/support/flow-matrix.mjs`](../../../lms/test/observability/support/flow-matrix.mjs) (span bắt buộc của từng luồng)
-> - [`../architecture/complex-case-catalogue-and-rca-result-v0.md`](../architecture/complex-case-catalogue-and-rca-result-v0.md) (case C1–C7)
-> - [`../plan/plan-v0.4-24-weeks.md`](../plan/plan-v0.4-24-weeks.md) (Gate R, giữ nguyên từ plan v0.3)
-> - Phần J: README của `aiops-platform/faults/` (PR #75), `aiops-platform/load/` (PR #76), `aiops-platform/training/` (PR #77, #79), đọc trên nhánh PR cho tới khi merge
+> - Dựng stack: [`../../../README.md`](../../../README.md), [`../../../lms/README.md`](../../../lms/README.md), [`../../../docker-compose/README.md`](../../../docker-compose/README.md), [`../../../postman/README.md`](../../../postman/README.md)
+> - Tái lập và demo: [`../guides/reproducibility-runbook-v1.md`](../guides/reproducibility-runbook-v1.md), [`../guides/demo-script-v1.md`](../guides/demo-script-v1.md), [`../guides/m4-clean-environment-checklist-v1.md`](../guides/m4-clean-environment-checklist-v1.md)
+> - Luồng W1–W7: [`../architecture/service-catalogue-and-topology-v2.md`](../architecture/service-catalogue-and-topology-v2.md) (mục 7), [`../../../lms/test/regression/`](../../../lms/test/regression/) (7 kịch bản), [`../../../lms/test/observability/support/flow-matrix.mjs`](../../../lms/test/observability/support/flow-matrix.mjs) (span bắt buộc của từng luồng)
+> - Case: [`../architecture/complex-case-catalogue-and-rca-result-v0.md`](../architecture/complex-case-catalogue-and-rca-result-v0.md) (C1–C7), [`../architecture/fault-pilot-report-v1.md`](../architecture/fault-pilot-report-v1.md) (triệu chứng đo thật của C2, C3, C4, C6)
+> - Phần J: README của [`faults/`](../../../aiops-platform/faults/README.md), [`load/`](../../../aiops-platform/load/README.md), [`training/`](../../../aiops-platform/training/README.md), [`experiments/`](../../../aiops-platform/experiments/README.md)
+> - Gate R: [`../plan/plan-v0.4-24-weeks.md`](../plan/plan-v0.4-24-weeks.md)
 >
-> Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
+> Khi ghi chú này khác code hoặc tài liệu gốc thì code đúng, rồi tới tài liệu gốc (thứ tự đầy đủ ở [`11-reading-guide.md`](11-reading-guide.md) mục 1).
 >
-> **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch), sau ADR-007, plan v0.4 và 5 PR của tuần 13 (#75–#79, chưa merge). Mọi lệnh và trace ở phần A–I đã được chạy thật ngày 17/11/2026 trên một bản clone mới của `main` (commit `a4545fb`), theo đúng README; các commit sau đó trên `main` (PR #74) chỉ sửa tài liệu. Lệnh ở phần J chép từ README của các PR tuần 13 (đã chạy khi làm PR), chưa chạy lại trên `main` vì PR chưa merge.
+> **Trạng thái:** viết 17/11/2026. Mọi lệnh và trace ở phần A–I đã chạy thật ngày đó, trên một bản clone mới của `main` (commit `a4545fb`). **Soát lại 28/12/2026** với `main` tại `1385e19` bằng cách đọc compose, `package.json`, script và README, không chạy lại stack. Số mili giây trong các trace vì vậy là số của ngày 17/11/2026; máy bạn sẽ ra số khác, nhưng hình dạng cây span phải giống. Lệnh ở phần J chép từ README và runbook.
 
 ---
 
 ## Cách dùng file này
 
-Tổng thời gian dự kiến: **2–3 tiếng**, chia làm 3 chặng:
+Tổng thời gian dự kiến: **2–3 tiếng**, chia làm 3 chặng. Phần J tính riêng.
 
 | Chặng | Việc | Thời gian ước lượng |
 | --- | --- | --- |
 | 1 | Phần A–C: chuẩn bị máy, dựng stack, kiểm tra stack sống | 30–60 phút (lần đầu build image lâu nhất) |
 | 2 | Phần D–E: học cách tạo traffic và đọc trace | 20 phút |
 | 3 | Phần F: đi qua W1–W7, mỗi luồng: chạy → mở trace → **tự giải thích bằng lời của mình** | 60–90 phút |
-| (sau) | Phần J: lớp gây lỗi, k6 mức 1, export + kiểm chất lượng (cần merge PR #75–#79 trước; không thuộc Gate R) | 30–45 phút |
+| (thêm) | Phần J: lớp gây lỗi, k6 mức 1, export và kiểm chất lượng; không thuộc Gate R | 30–45 phút, chưa tính J5 |
+
+Ba điều cần biết trước khi bắt đầu:
+
+1. **Bạn phải tự làm.** Điều kiện 5 của Gate R kiểm hiểu biết của người làm đồ án, không kiểm stack. Agent đã dựng stack từ môi trường sạch hai lần (Gate M4 ngày 01/12/2026 và thử runbook ngày 08/12/2026), nhưng cả hai lần đều được ghi rõ là không tính. Theo quyết định ngày 08/12/2026, bạn làm điều kiện này khi hoàn thiện đồ án; tới nay nó vẫn mở.
+2. **File này để học, runbook để tái lập.** Ở đây bạn dựng stack rồi đi từng luồng để hiểu. Muốn kiểm lại kết quả đã công bố hoặc chạy trọn một run thí nghiệm thì theo [runbook tái lập](../guides/reproducibility-runbook-v1.md); mục J5 tóm tắt cách dùng.
+3. **Trước khi xóa bất cứ thứ gì, đọc B7.** Mục đó nói lệnh nào xóa dữ liệu của stack, và dữ liệu campaign nằm ở đâu.
 
 Các khái niệm như service, worker, trace, span, outbox, token… đã giải thích ở [`02-basic-concepts.md`](02-basic-concepts.md). Nếu gặp từ lạ, mở file đó.
 
-Ký hiệu trong sơ đồ: `→` là gọi đồng bộ (HTTP, chờ trả lời); `⇒` là gửi command bất đồng bộ qua RabbitMQ; `[x]` là tên runtime.
+Ký hiệu trong sơ đồ: `→` là gọi đồng bộ (HTTP, chờ trả lời); `⇒` là gửi command bất đồng bộ qua RabbitMQ; `[x]` là tên runtime (một chương trình đang chạy, là service hoặc worker). Tên dạng `media-minio` hay `course-postgres` là `dependency_identity`: tên của một kết nối, ghép từ bên gọi và thứ được gọi.
 
 ---
 
@@ -41,10 +47,14 @@ Ký hiệu trong sơ đồ: `→` là gọi đồng bộ (HTTP, chờ trả lờ
 | Thứ cần có | Ghi chú |
 | --- | --- |
 | Docker Engine + Docker Compose v2 | Lệnh `docker compose version` phải chạy được |
-| RAM | Stack đầy đủ (LMS + observability) có 21 container; thêm lớp gây lỗi (phần J) là 23. README khuyên cấp cho Docker khoảng **8 GB**. Máy 15 GB thì nên đóng bớt trình duyệt, Discord… khi chạy, và kiểm `free -h` trước lệnh nặng |
+| RAM | Khoảng **8 GB** cho Docker. Kiểm `free -h` trước lệnh nặng; máy 15 GB thì đóng bớt trình duyệt, Discord… |
+| Đĩa | Khoảng 14 GB cho image của stack đầy đủ cộng lớp gây lỗi (đo ngày 08/12/2026) |
+| Git | Để lấy code |
 | Node.js `22.13.1` | Cài qua `nvm` |
 | pnpm `11.19.0` | Đi kèm Node qua Corepack, không cài riêng |
 | Cổng trống | Xem bảng ở A4 |
+
+Stack đầy đủ có 21 container; thêm lớp gây lỗi của phần J là 23.
 
 ## A2. Kiểm tra Docker đang trỏ đúng chỗ
 
@@ -66,7 +76,7 @@ docker ps                    # phải chạy được, không báo lỗi
 
 ## A3. Cài đúng phiên bản Node và pnpm
 
-Repo **ghim cứng** phiên bản: Node `22.13.1`, pnpm `11.19.0`. Sai phiên bản thì pnpm từ chối chạy với lỗi `ERR_PNPM_UNSUPPORTED_ENGINE`.
+Repo ghim Node `22.13.1` và pnpm `11.19.0`. Sai bản pnpm thì lệnh bị từ chối với lỗi `ERR_PNPM_UNSUPPORTED_ENGINE`. Lệch bản Node trong cùng dòng 22 thì chưa chắc bị chặn: hai lần dựng ngày 01/12 và 08/12/2026 dùng Node `22.22.0` vẫn cài và chạy được. Vẫn nên dùng `22.13.1`, vì image của LMS cũng build bằng đúng bản đó.
 
 ```bash
 cd <thư-mục-repo>/lms
@@ -78,7 +88,7 @@ corepack enable         # bật Corepack để nó tự chọn đúng pnpm
 pnpm --version          # phải là 11.19.0 khi đang đứng trong lms/
 ```
 
-**Luôn chạy lệnh `pnpm` từ bên trong thư mục `lms/`.** Corepack chọn phiên bản pnpm theo file `lms/package.json`. Đứng ở thư mục gốc repo (không có `package.json`) thì nó dùng pnpm mặc định của máy (trên máy bạn là `9.15.9`) và sẽ bị chặn.
+**Luôn chạy lệnh `pnpm` từ bên trong thư mục `lms/`.** Corepack chọn phiên bản pnpm theo file `lms/package.json`. Đứng ở thư mục gốc repo (không có `package.json`) thì nó dùng pnpm mặc định của máy (trên máy bạn lúc viết là `9.15.9`) và sẽ bị chặn.
 
 ## A4. Các cổng sẽ bị chiếm
 
@@ -97,7 +107,7 @@ Kiểm tra không có chương trình nào khác đang dùng các cổng sau (`s
 
 `scheduler` bên trong mạng Docker dùng cổng `3008`, nhưng ra ngoài máy được đổi thành `3018`, vì `3008` đã dành cho Grafana.
 
-Nếu một cổng đã bị chiếm, ví dụ Loki `3100`, đặt biến trước mọi lệnh compose: `LOKI_PORT=13100 docker compose ...`.
+Nếu một cổng đã bị chiếm, ví dụ Loki `3100`, đặt biến trước mọi lệnh compose: `LOKI_PORT=13100 docker compose ...`. Riêng cổng `3000` nên để trống: runner thí nghiệm (J5) luôn gọi gateway ở `127.0.0.1:3000`.
 
 ---
 
@@ -107,10 +117,19 @@ Tất cả lệnh ở phần này chạy từ **thư mục gốc repo**, trừ k
 
 ## B1. Lấy code mới nhất
 
+Có hai cách. **Lấy bằng chứng Gate R thì dùng cách 1**, vì điều kiện ghi là "từ máy sạch".
+
 ```bash
+# Cách 1: clone mới vào thư mục riêng
+cd ~ && git clone https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP.git datn && cd datn
+git status --short        # phải rỗng
+
+# Cách 2: dùng lại thư mục đang có, để học
 git switch main
 git pull --ff-only
 ```
+
+**Clone mới chưa đủ để gọi là sạch.** Dữ liệu của stack nằm trong Docker volume, và volume đi theo tên project (`aiops-lms`) chứ không theo thư mục code. Nếu máy còn volume từ lần dựng trước, clone mới sẽ dùng lại dữ liệu cũ. Bước kiểm nằm ở B5.
 
 ## B2. Cài thư viện
 
@@ -128,7 +147,9 @@ Kết quả mong đợi: dòng cuối dạng `Done in …s using pnpm v11.19.0`.
 cp docker-compose/.env.example docker-compose/.env
 ```
 
-File `.env` chứa mật khẩu dùng thử (không phải bí mật thật) và được Git bỏ qua. Biến `COMPOSE_PROJECT_NAME=aiops-lms` quyết định tiền tố tên container, ví dụ `aiops-lms-course-1`.
+File `.env` chứa mật khẩu dùng thử (không phải bí mật thật) và được Git bỏ qua. Biến `COMPOSE_PROJECT_NAME=aiops-lms` quyết định tiền tố tên container (`aiops-lms-course-1`), tên volume và tên mạng.
+
+**Cẩn thận:** lệnh trên ghi đè `.env` đang có. Nếu bạn đã sửa `.env` (đổi cổng chẳng hạn) thì bỏ qua bước này.
 
 ## B4. Kiểm tra cấu hình Compose có hợp lệ không
 
@@ -139,6 +160,14 @@ docker compose --env-file docker-compose/.env -f docker-compose/compose.full.yam
 Không in gì nghĩa là hợp lệ. File `compose.full.yaml` **ghép** LMS (`docker-compose/compose.yaml`) với bộ quan sát (`aiops-platform/observability/compose.yaml`).
 
 ## B5. Build và khởi động toàn bộ
+
+Trước tiên, xem máy còn dữ liệu của lần dựng cũ không:
+
+```bash
+docker volume ls --filter name=aiops-lms_
+```
+
+Danh sách rỗng là sạch. Nếu có volume, hãy đọc B7 rồi quyết định: giữ để học tiếp trên dữ liệu cũ, hoặc xóa bằng `down --volumes` để bắt đầu lại từ đầu.
 
 ```bash
 COMPOSE_PARALLEL_LIMIT=1 docker compose --env-file docker-compose/.env -f docker-compose/compose.full.yaml up --build -d --wait
@@ -154,7 +183,7 @@ Giải thích từng phần của lệnh:
 | `-d` | Chạy nền, trả lại terminal |
 | `--wait` | Chỉ báo xong khi **mọi** container đã "healthy" (qua bài kiểm tra sức khỏe) |
 
-Lần đầu trên máy chưa có cache, việc build image mất khá lâu (tải image nền, cài thư viện, biên dịch TypeScript). Các lần sau nhanh hơn nhiều nhờ cache.
+Lần đầu trên máy chưa có cache, việc build image mất khá lâu (tải image nền, cài thư viện, biên dịch TypeScript). Số đo tham khảo ngày 08/12/2026: build tuần tự 16 image không dùng cache mất 14 phút 21 giây. Các lần sau nhanh hơn nhiều nhờ cache. Nếu vẫn hết RAM, build từng service bằng vòng lặp ở [runbook](../guides/reproducibility-runbook-v1.md) mục 2.4, rồi chạy lại lệnh trên.
 
 Khi khởi động, mỗi service có database tự chạy `prisma migrate deploy` để tạo bảng, và `identity` tự tạo 3 tài khoản mẫu.
 
@@ -173,13 +202,49 @@ Hạ tầng LMS (5):   postgres, rabbitmq, minio, minio-init, mailpit
 Quan sát (5):      otel-collector, prometheus, tempo, loki, grafana
 ```
 
-`minio-init` là container phụ chạy một lần để tạo 5 bucket trong MinIO.
+`minio-init` là container phụ: nó tạo 5 bucket trong MinIO rồi nằm chờ. Nó không thoát, vì `--wait` coi container đã thoát là lỗi.
+
+## B7. Dữ liệu nằm ở đâu, lệnh nào xóa nó
+
+Máy bạn có hai loại dữ liệu, nằm ở hai chỗ khác nhau. Loại thứ nhất dựng lại được trong vài phút. Loại thứ hai mất là mất hẳn.
+
+**Loại 1: dữ liệu của stack, trong Docker volume.** Project `aiops-lms` có 7 volume, tên thật có tiền tố `aiops-lms_`:
+
+- nghiệp vụ: `postgres-data`, `minio-data`, `rabbitmq-data`;
+- quan sát: `prometheus-data`, `tempo-data`, `loki-data`, `grafana-data`.
+
+| Lệnh | Tác động lên volume |
+| --- | --- |
+| `docker compose … down` | Giữ nguyên |
+| `docker compose … down --volumes` | **Xóa cả 7**: khóa học, tài khoản, trace, metric, log |
+| Runner `run-experiment.mjs --confirm-reset aiops-lms` (J5) | **Tự xóa cả 7** rồi dựng lại |
+| `pnpm run test:regression`, `test:observability`, `test:postman` | Xóa volume của project test riêng (`aiops-lms-test-*`), không đụng `aiops-lms` |
+| `pnpm run testbed:reset` | Xóa volume của project `aiops-lms-local` |
+| Seeder chạy lại (J3) | Giữ volume; xóa rồi nạp lại các dòng seed cũ |
+
+Các lệnh `pnpm run test:…` và `testbed:reset` dùng cùng cổng với stack của bạn, nên phải `down` stack trước khi chạy. Hai clone trên cùng máy, nếu cùng tên project, dùng chung một bộ volume: xóa ở clone này là mất ở clone kia.
+
+**Loại 2: dữ liệu campaign, là file trên đĩa.** Đây là bằng chứng của đồ án, không nằm trong Git và chỉ có trên máy bạn:
+
+| Thư mục | Chứa gì |
+| --- | --- |
+| `~/DATN/wt-frozen-final-test-v1/aiops-platform/experiments/runs` | 23 run test thô (608 MB) |
+| `~/DATN/wt-w15-t04/aiops-platform/experiments/runs` | Các run train và validation |
+| `~/DATN/final-analysis-v1` | Thư mục làm việc của phân tích cuối (1,3 GB); trỏ tới hai thư mục trên bằng symlink |
+
+Ngoài ra `~/DATN/runbook-clean-20261208` còn run thô của hai run pilot tuần 22; tổng quan tuần 23 khuyên giữ tới khi tập dượt demo xong.
+
+`down --volumes` **không** xóa loại này. Những việc phải tránh là:
+
+- xóa, đổi tên hoặc di chuyển ba thư mục trên;
+- dựng stack hay chạy runner từ `wt-frozen-final-test-v1`: worktree đó giữ đúng code đã niêm phong;
+- chạy nguyên trạng `driver.sh` của phân tích cuối: script ghi thẳng vào hai thư mục freeze và analysis (runbook mục 3).
 
 ---
 
 # Phần C — Kiểm tra stack sống và các trang quản trị
 
-## C1. Ba lệnh kiểm tra nhanh
+## C1. Hai lệnh kiểm tra nhanh
 
 ```bash
 curl --fail http://localhost:3003/ready     # course: sẵn sàng, đã nối được PostgreSQL
@@ -220,7 +285,7 @@ Ba tài khoản mẫu (mật khẩu đều là `example-password`):
 | `instructor@example.test` | giảng viên | `POST /api/v1/auth/instructor/login` |
 | `student@example.test` | học viên | `POST /api/v1/auth/student/login` |
 
-Đăng nhập **sai cửa** (ví dụ học viên vào cửa giảng viên) sẽ bị từ chối.
+Đăng nhập **sai cửa** (ví dụ học viên vào cửa giảng viên) sẽ bị từ chối với `401`.
 
 ## C3. Các trang quản trị nên mở thử
 
@@ -231,7 +296,7 @@ Ba tài khoản mẫu (mật khẩu đều là `example-password`):
 | RabbitMQ | http://localhost:15672 | `lms` / `lms-local-only` | Xem các queue, số message đang chờ |
 | Prometheus | http://localhost:9090 | không cần | Gõ thẳng truy vấn metric |
 
-**MinIO console (`9001`) hiện không mở được**, dù README có nhắc. Image MinIO đang dùng không còn giao diện web, chỉ còn API ở cổng `9000`. Đây là một điểm README cần sửa.
+**MinIO console (`9001`) không mở được, và đó là bình thường.** Compose vẫn mở cổng này, nhưng image MinIO đang dùng không còn giao diện web, chỉ còn API ở cổng `9000`.
 
 ---
 
@@ -261,10 +326,14 @@ node --test test/regression/auth-register-login.regression.mjs
 | W3 | `enroll-and-learn.regression.mjs` | không |
 | W4 | `media-upload.regression.mjs` | không |
 | W5 | `notification-batch-email.regression.mjs` | không |
-| W6 | `ai-lesson.regression.mjs` | **provider AI giả** (mục F6) |
+| W6 | `ai-lesson.regression.mjs` | **provider AI giả** (mục F6); thiếu thì test tự bỏ qua, không báo lỗi |
 | W7 | `media-cleanup-scheduler.regression.mjs` | **khởi động lại `media` với thời gian giữ bằng 0** (mục F7) |
 
-Ngoài ra có thể chạy bằng Postman/newman (`postman/README.md`), hoặc gõ `curl` tay như mục C2.
+Các biến `export` chỉ có hiệu lực trong terminal đang mở; mở terminal mới thì đặt lại.
+
+Đừng nhầm với `pnpm run test:regression`. Lệnh đó tự dựng một stack test riêng không có bộ quan sát, chạy cả 7 kịch bản rồi dọn đi, nên không để lại trace cho bạn xem.
+
+Ngoài ra có thể tạo traffic bằng Postman/newman (`postman/README.md`), hoặc gõ `curl` tay như mục C2.
 
 ## D2. Tìm trace trong Grafana
 
@@ -284,7 +353,7 @@ Từ một span, bấm biểu tượng **Logs for this span** để nhảy sang 
 
 Dashboard có sẵn: **Dashboards → AIOps LMS — Service overview**, gồm 4 nhóm biểu đồ: RED theo service, RED theo route, dependency và hàng đợi (broker), trace lỗi và log lỗi gần đây.
 
-**Lưu ý:** Tempo bị giới hạn RAM (lúc viết là 512 MiB; nay 1536 MiB, nâng sau hai lần OOM ngày 18/11 và 20/11/2026) và từng bị tắt vì hết bộ nhớ khi bị truy vấn hàng nghìn trace cùng lúc. Đừng chọn khoảng thời gian quá dài với giới hạn số trace quá lớn.
+**Lưu ý:** Tempo bị giới hạn 1536 MiB RAM. Nó từng bị tắt vì hết bộ nhớ khi phải trả hàng nghìn trace cùng lúc, ở cả hai mức giới hạn cũ (512 MiB và 1 GiB). Vì vậy đừng vừa chọn khoảng thời gian dài vừa đặt giới hạn số trace lớn.
 
 ## D3. Đọc một cây span: 6 mẹo
 
@@ -298,9 +367,9 @@ tên span  [runtime] LOẠI  thời gian
 1. **Span gốc của gateway luôn tên `POST /api/v1/*path`** (hoặc `GET`/`PATCH`…). `*path` nghĩa là "mọi đường dẫn", vì gateway chỉ chuyển tiếp. Muốn biết đường dẫn thật, nhìn span `SERVER` của service bên dưới, ví dụ `POST /api/v1/courses/:course_id/lessons`.
 2. **Tên span CLIENT có dạng `<dependency_identity> <operation_name>`**, ví dụ `course-postgres lesson.create` = "`course` gọi `course-postgres`, thao tác tạo bài học". Bảng tra tên ở [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md).
 3. **`:course_id`, `:studentId`… là chỗ trống của mẫu đường dẫn**, không phải ID thật. Đây là cách giữ label metric không chứa ID (sửa ngày 17/11/2026).
-4. **Span PRODUCER (gửi command) nằm *dưới* span ghi database**, ví dụ dưới `course-postgres lesson.create`. Lý do: command được ghi vào outbox **trong lúc** ghi database, kèm "số hồ sơ" `traceparent` lúc đó. Relay gửi command **sau**, có khi sau khi người dùng đã nhận response, nhưng vẫn gắn vào đúng chỗ trong trace.
+4. **Span PRODUCER (gửi command) nằm *dưới* span ghi database**, ví dụ dưới `course-postgres lesson.create`. Command được ghi vào outbox **trong lúc** ghi database, kèm `traceparent` (số hồ sơ của trace) lúc đó. Relay, tiến trình nhỏ chuyển command từ outbox sang RabbitMQ, gửi đi **sau**, có khi sau khi người dùng đã nhận response. Nhờ `traceparent` đã lưu, span gửi vẫn gắn vào đúng chỗ trong trace.
 5. **Span CONSUMER (worker xử lý) có thể kéo dài sau khi span gốc đã kết thúc.** Gateway trả lời trong 12 ms, nhưng worker gửi email mất thêm 140 ms. Trên waterfall, thanh của worker thò ra ngoài thanh gốc. Điều này bình thường với luồng bất đồng bộ.
-6. **Span lấy token (`…-identity-token`) và JWKS (`…-identity-jwks`) chỉ thỉnh thoảng xuất hiện**, khi cache hết hạn và service phải xin lại. Phần lớn request không có chúng. Đây là lý do khi `identity` chết, lỗi xuất hiện **rải rác và muộn** (case C6).
+6. **Span lấy token (`…-identity-token`) và JWKS (`…-identity-jwks`) chỉ thỉnh thoảng xuất hiện**, khi cache hết hạn và service phải xin lại. Phần lớn request không có chúng. Vì token còn trong cache, khi `identity` chết các request khác vẫn chạy thêm một lúc rồi mới lỗi (case C6).
 
 ---
 
@@ -320,7 +389,8 @@ tên span  [runtime] LOẠI  thời gian
        │          │       ▲              worker]        worker]        │
        │          └───────┘ (usage)   → identity       → media         → course, media,
        │                              → SMTP                           → nhà cung cấp LLM
-       └── mọi service xin service token và tải JWKS từ identity
+       ├── tải JWKS (khóa công khai để kiểm token): gateway và mọi service có API
+       └── xin service token: gateway, course, media, notification-worker, scheduler-worker, ai-worker
 ```
 
 | ID | Luồng | Runtime tham gia | Đồng bộ / bất đồng bộ | Hạ tầng chạm tới |
@@ -340,6 +410,8 @@ Từ W1 tới W7, độ phức tạp tăng dần. W3 đơn giản nhất (chỉ 
 # Phần F — Đi qua từng luồng
 
 Mỗi luồng gồm: câu chuyện người dùng → đường đi → chạy thử → trace thật → đọc trace → điểm dễ hỏng và case liên quan → **tự giải thích** (phần bạn tự làm, có đáp án tham khảo để đối chiếu sau).
+
+Các mã C1–C7 là **case**: kịch bản lỗi được thiết kế để thử engine (chi tiết ở [`09-cases-and-workload.md`](09-cases-and-workload.md)). Bốn case **MVP** (C2, C3, C4, C6) là phần bắt buộc và đã chạy thật: chạy thử ở *pilot* tháng 11/2026, rồi chạy lấy kết quả ở *final test* tháng 12/2026. Ba case **Target** (C1, C5, C7) là phần làm thêm; quyết định ngày 09/12/2026 là không làm, nên mọi điều nói về chúng ở đây là dự kiến. "Trung vị" là giá trị đứng giữa khi xếp các số theo thứ tự ([`02`](02-basic-concepts.md) mục 8.1).
 
 ## F1. W1 — Đăng ký và đăng nhập
 
@@ -363,9 +435,11 @@ Các thao tác chính trong kịch bản regression:
 | Đăng nhập học viên | `POST /api/v1/auth/student/login` | access token + refresh token |
 | Xem tài khoản | `GET /api/v1/auth/me`, `GET /api/v1/students/me` | cùng một id |
 | Đổi token | `POST /api/v1/auth/refresh` | token mới; dùng lại refresh token cũ → `401` (xoay vòng) |
-| Sai mật khẩu / sai cửa / email lạ | `POST /api/v1/auth/<cửa>/login` | bị từ chối |
+| Sai mật khẩu / sai cửa / email lạ | `POST /api/v1/auth/<cửa>/login` | cả ba đều `401` cùng một mã lỗi |
 | Admin tạo giảng viên | `POST /api/v1/auth/accounts` | học viên gọi → `403` |
 | Không token / token rác / tự khai danh tính | bất kỳ | không token → `401`; có token học viên mà tự khai là admin → vẫn `403` |
+
+Ba kiểu đăng nhập hỏng trả về giống hệt nhau là cố ý: người dò mật khẩu không biết được email nào có tài khoản.
 
 "Tự khai danh tính" là kẻ gian tự thêm header `x-principal-id`, `x-principal-role` để giả làm người khác. Gateway **xóa** các header này rồi tự điền lại từ token thật, nên không giả được.
 
@@ -405,8 +479,8 @@ POST /api/v1/*path                         [gateway]  SERVER  38.1ms
 
 ### Điểm dễ hỏng và case liên quan
 
-- `identity` chết → đăng nhập lỗi **ngay** (`504` tại `gateway-identity`), nhưng các request khác còn chạy một thời gian rồi mới lỗi hàng loạt: **C6** (MVP).
-- `identity` đổi khóa ký mà không giữ khóa cũ → sau khi cache JWKS 5 phút hết hạn, nhiều service trả `401` cùng lúc: **C7** (Target).
+- `identity` ngừng phản hồi → đăng nhập lỗi **ngay**: gateway chờ hết 5 giây rồi trả `504` ở `gateway-identity`. Các request khác vẫn chạy tới khi service token của gateway hết hạn, rồi mới lỗi hàng loạt. Đây là **C6** (MVP).
+- `identity` đổi khóa ký mà không giữ khóa cũ → sau khi cache JWKS 5 phút hết hạn, nhiều service trả `401` cùng lúc: **C7** (Target, không làm; đây là dự kiến theo thiết kế, chưa chạy).
 
 ### Tự giải thích (phần của bạn)
 
@@ -415,7 +489,7 @@ Trả lời bằng lời của mình, rồi mới mở đáp án:
 1. Vì sao đăng ký chỉ có một span database dù tạo hai bản ghi?
    <details><summary>Đáp án tham khảo</summary>Tài khoản và hồ sơ student được tạo trong cùng một transaction, được bọc chung trong một lời gọi <code>observeDependency</code> tên <code>account.create-student</code>.</details>
 2. Nếu `identity-postgres` chậm thêm 2 giây, span nào dài ra? Người dùng thấy gì?
-   <details><summary>Đáp án tham khảo</summary>Span <code>identity-postgres account.find-by-email</code> (hoặc <code>account.create-student</code>) dài ra, kéo theo span SERVER của identity, span <code>gateway-identity</code> và span gốc. Người dùng thấy đăng nhập/đăng ký chậm hơn khoảng 2 giây; chưa lỗi nếu chưa vượt timeout của gateway.</details>
+   <details><summary>Đáp án tham khảo</summary>Span <code>identity-postgres account.find-by-email</code> (hoặc <code>account.create-student</code>) dài ra, kéo theo span SERVER của identity, span <code>gateway-identity</code> và span gốc. Đăng nhập có <b>hai</b> thao tác database nên chậm thêm khoảng 4 giây; đăng ký có một nên chậm thêm ít nhất 2 giây. Gateway chỉ chờ 5 giây, nên đăng nhập đã sát ngưỡng: chậm thêm chút nữa là người dùng nhận <code>504</code>.</details>
 3. Sau khi đăng nhập, khi học viên xem khóa học (W3), `identity` có tham gia không?
    <details><summary>Đáp án tham khảo</summary>Thường không: gateway kiểm token bằng JWKS đã cache, không hỏi identity. Identity chỉ xuất hiện khi gateway cần tải lại JWKS hoặc xin service token mới.</details>
 
@@ -483,8 +557,8 @@ POST /api/v1/*path                                   [gateway]      SERVER   6.1
 
 ### Điểm dễ hỏng và case liên quan
 
-- `course-postgres` chậm → mọi thao tác của `course` chậm, không có span lỗi: **C2** (MVP, bản viết lại theo ADR-006 là chèn trễ trên kết nối `course` → `course-postgres`).
-- Đồng bộ usage chỉ gắn những media đã `READY`. Ảnh còn `PENDING` (W4 chưa xong) thì chưa được gắn usage: một mắt xích của **C4**.
+- Kết nối `course` → `course-postgres` chậm → mọi thao tác của `course` chậm theo, không có span lỗi: **C2** (MVP).
+- Đồng bộ usage chỉ gắn những media đã `READY`. Ảnh còn `PENDING` (W4 chưa xong) bị bỏ qua: job đồng bộ ghi `PARTIAL_FAILED`, nhưng không có span lỗi nào. Hậu quả có thể có của việc này kể ở F7.
 
 ### Tự giải thích
 
@@ -541,7 +615,7 @@ Ngắn, thẳng, chỉ hai service. Nếu luồng này chậm, nghi phạm gần
 
 ### Điểm dễ hỏng và case liên quan
 
-- **C2** (MVP): chèn trễ trên kết nối `course` → `course-postgres`. Mọi span `course-postgres …` dài ra đồng loạt, không có span lỗi. Đây là **case đối chứng dễ**: kỳ vọng cả RCA engine lẫn baseline truy vết thủ công đều tìm ra, để phép so sánh trung thực.
+- **C2** (MVP): chèn trễ 200 ms trên kết nối `course` → `course-postgres`. Mọi span `course-postgres …` dài ra đồng loạt, không có span lỗi. Đây là **case đối chứng dễ**: từ khi thiết kế đã kỳ vọng cả RCA engine lẫn baseline truy vết thủ công đều tìm ra. Final test đúng như vậy: engine và cả 7 baseline đều đúng 4/4 run C2.
 
 ### Tự giải thích
 
@@ -561,26 +635,29 @@ Người dùng tải một ảnh lên (ví dụ ảnh bìa khóa học, ảnh tr
 ### Đường đi: upload qua 3 bước, file **không đi qua** `media`
 
 ```text
-1) Xin phép:     Người dùng → [gateway] → [media] → media-postgres (tạo bản ghi PENDING)
-                                             └→ MinIO (tạo "đường dẫn tải lên tạm" có hạn)
-2) Tải file:     Người dùng ──────────────PUT file thẳng──────────────→ MinIO   (KHÔNG có trace)
-3) Xác nhận:     Người dùng → [gateway] → [media] → MinIO (kiểm, băm, chép sang chỗ chính, xóa bản tạm)
-                                             → media-postgres (READY... )
-                                             └─(outbox)⇒ [media-worker] → MinIO (ghi thumbnail)
+1) Xin phép:     Người dùng → [gateway] → [media] → ký "phiếu tải lên" có hạn 15 phút (tính tại chỗ, không gọi MinIO)
+                                             → media-postgres (tạo bản ghi PENDING)
+2) Tải file:     Người dùng ───────POST biểu mẫu kèm phiếu, gửi thẳng───────→ MinIO   (KHÔNG có trace)
+3) Xác nhận:     Người dùng → [gateway] → [media] → MinIO (kiểm, băm, nhận dạng, chép sang chỗ chính)
+                                             → media-postgres (READY)
+                                             → MinIO (xóa bản tạm)
+                                             └─(outbox)⇒ [media-worker] → MinIO (đọc ảnh gốc, ghi thumbnail)
                                                                          → media-postgres
 ```
 
-Vì sao file không đi qua `media`? File có thể lớn; đẩy thẳng vào kho (MinIO) đỡ tải cho service. `media` chỉ "cấp phiếu" và "nghiệm thu".
+Vì sao file không đi qua `media`? File có thể lớn; đẩy thẳng vào kho (MinIO) đỡ tải cho service. `media` chỉ "cấp phiếu" và "nghiệm thu". Kỹ thuật này gọi là *presigned POST*: `media` ký sẵn một biểu mẫu, MinIO kiểm chữ ký rồi nhận file mà không cần hỏi lại `media`.
 
 **Hệ quả cho RCA:** bước 2 (tải file vào MinIO) **không có span nào**, vì MinIO không gắn OpenTelemetry. Nếu bước này chậm, trace không cho thấy.
 
 | Bước | Endpoint | Ghi chú |
 | --- | --- | --- |
-| Xin phép upload | `POST /api/v1/media/upload-intents` | trả đường dẫn tải lên tạm |
-| Tải file | `PUT <đường dẫn tạm>` vào MinIO | không qua gateway |
+| Xin phép upload | `POST /api/v1/media/upload-intents` | trả URL của MinIO và các trường của biểu mẫu đã ký |
+| Tải file | `POST <URL của MinIO>` | gửi thẳng, không qua gateway |
 | Xác nhận | `POST /api/v1/media/:media_id/upload-complete` | `media` tự nhận dạng loại file (MIME) |
-| Đọc nội dung | `GET /api/v1/media/:media_id/content` | công khai qua gateway (không cần token), hỗ trợ đọc từng đoạn (Range); bảo vệ bằng id khó đoán; code đặt `Cache-Control: public, max-age=300` (trình duyệt được lưu đệm 5 phút); bản đầu ADR-006 và contracts v2 ghi nhầm `no-store`, đã đính chính ở PR #74 |
-| Avatar | đặt avatar cho từng vai trò; `/api/v1/auth/me` trả `avatar_url` | |
+| Đọc nội dung | `GET /api/v1/media/:media_id/content` | công khai, đọc được từng đoạn (Range) |
+| Avatar | đặt avatar cho từng vai trò | `/api/v1/auth/me` trả `avatar_url` |
+
+Đọc nội dung không cần token: thứ bảo vệ file là id khó đoán. Response có `Cache-Control: public, max-age=300`, tức trình duyệt được giữ bản sao 5 phút.
 
 ### Chạy thử
 
@@ -637,20 +714,21 @@ POST /api/v1/*path                                       [gateway]      SERVER 1
 ### Đọc trace
 
 - Trace bước 1 có thêm hai span "thỉnh thoảng mới có" (mẹo 6 ở D3): gateway xin **service token** mới (`gateway-identity-token`, 34 ms) và `media` tải **JWKS** (`media-identity-jwks`, 13 ms). Đây là lần gọi đầu sau khi stack khởi động, cache còn trống.
-- Bước 3 làm nhiều việc với MinIO: kiểm file có thật (`stat-object`), tính mã băm (`hash-object`), đọc vài byte đầu để nhận dạng loại file (`get-object`), chép từ chỗ tạm sang chỗ chính (`copy-object`), xóa bản tạm (`remove-object`).
+- Span `media-minio presign-upload` chỉ 0,5 ms vì `media` tự tính chữ ký, không gửi gì sang MinIO. Khi MinIO chậm, span này không dài ra.
+- Bước 3 mới thật sự làm việc với MinIO: kiểm file có thật (`stat-object`), tính mã băm (`hash-object`), đọc vài byte đầu để nhận dạng loại file (`get-object`), chép từ chỗ tạm sang chỗ chính (`copy-object`), xóa bản tạm (`remove-object`).
 - Thumbnail được tạo **sau**, trong `media-worker`: đọc ảnh gốc, ghi ảnh thu nhỏ (`put-object`), tạo bản ghi media cho thumbnail và usage nối thumbnail với ảnh gốc.
 
 ### Điểm dễ hỏng và case liên quan
 
-- **C4** (MVP): chèn trễ hoặc ngắt kết nối `media` ↔ MinIO trong lúc upload/xác nhận. Media kẹt ở `PENDING`, usage chưa gắn (W2 chỉ gắn media `READY`). Khi job dọn dẹp (W7) chạy, media `PENDING` đã quá hạn upload (mặc định 900 giây) cộng 15 phút ân hạn bị coi là **upload bỏ dở**: chuyển `FAILED` với lý do `UPLOAD_ABANDONED` và object trong MinIO bị **xóa**. Lỗi lộ ra **muộn và ở `scheduler-worker`/`media`**, trong khi nguyên nhân là `media` ↔ MinIO.
-- **C1** (Target): đợt thông báo khổng lồ ở W5 làm chậm `notification-worker`, tranh chấp tài nguyên dùng chung, khiến `upload-complete` của W4 chậm, dù `media` không có lỗi gì.
+- **C4** (MVP): MinIO trả lời chậm thêm 300 ms cho cả `media` và `media-worker`, kéo dài 600 giây. Upload chậm đi nhưng không hỏng: không có span lỗi. Dấu hiệu hiện ở hai nơi. Trên đường request, span `media-minio …` dài ra và `gateway → media` chậm theo. Ngoài đường request, `media-worker` tạo thumbnail chậm. Pilot tháng 11/2026 đo span `media → MinIO` từ trung vị 1,2 ms lên 302 ms.
+- **C1** (Target, không làm): giả thuyết là một đợt thông báo khổng lồ ở W5 giành tài nguyên dùng chung, khiến `upload-complete` của W4 chậm dù `media` không có lỗi gì. Chưa chạy để kiểm.
 
 ### Tự giải thích
 
 1. Vì sao trace của W4 không cho biết việc tải file lên MinIO mất bao lâu?
-   <details><summary>Đáp án tham khảo</summary>Vì người dùng PUT file thẳng vào MinIO qua đường dẫn tạm, không qua service nào có OpenTelemetry; MinIO không phát span. Chỉ bước xin phép và bước xác nhận có trace.</details>
-2. Kể lại chuỗi C4 theo thứ tự thời gian, từ lúc MinIO chậm tới lúc ảnh bị xóa.
-   <details><summary>Đáp án tham khảo</summary>MinIO chậm/ngắt → bước xác nhận upload lỗi hoặc treo → media kẹt PENDING → đồng bộ usage (W2) bỏ qua media chưa READY (job đồng bộ ghi PARTIAL_FAILED, không có span lỗi) → khi job dọn dẹp (W7) chạy sau hạn upload + 15 phút ân hạn, media bị coi là upload bỏ dở: FAILED <code>UPLOAD_ABANDONED</code>, object bị xóa → khóa học mất ảnh; triệu chứng lộ ở scheduler-worker/media, muộn so với lúc gây lỗi.</details>
+   <details><summary>Đáp án tham khảo</summary>Vì người dùng gửi file thẳng vào MinIO bằng biểu mẫu đã ký, không qua service nào có OpenTelemetry; MinIO không phát span. Chỉ bước xin phép và bước xác nhận có trace.</details>
+2. Ở C4, giảng viên có thấy lỗi không? Bạn sẽ tìm dấu hiệu ở đâu?
+   <details><summary>Đáp án tham khảo</summary>Không thấy lỗi, chỉ thấy bước xác nhận upload lâu hơn. Mở trace <code>upload-complete</code>: mọi span <code>media-minio …</code> dài thêm khoảng 300 ms, còn <code>media-postgres …</code> vẫn nhanh. Nhìn tiếp xuống <code>media-worker</code>: span đọc và ghi MinIO cũng dài. Hai runtime khác nhau cùng chậm ở một phụ thuộc chung là MinIO.</details>
 
 ---
 
@@ -717,25 +795,25 @@ POST /api/v1/*path                                           [gateway]          
 
 ### Đọc trace
 
-- Admin nhận trả lời sau **12 ms**, nhưng công việc thật kéo dài thêm **~190 ms** trong worker (snapshot 46 ms + dispatch 144 ms). Với 10 người thì nhẹ; với 100.000 người (kịch bản C1) thì kéo dài rất lâu.
+- Admin nhận trả lời sau **12 ms**, nhưng công việc thật kéo dài thêm **~190 ms** trong worker (snapshot 46 ms + dispatch 144 ms). Với 10 người thì nhẹ; một đợt tối đa được 100.000 người thì kéo dài rất lâu.
 - `identity` xuất hiện **giữa chừng**, được gọi bởi worker chứ không phải bởi admin. Nếu `identity` chậm, đợt gửi bị ảnh hưởng dù admin không hề gọi `identity`.
-- Mỗi email là một span `notification-smtp smtp.send` (~50 ms). Đây là chỗ tốn thời gian nhất.
+- Mỗi email là một span `notification-smtp smtp.send` (~50 ms). Đây là chỗ tốn thời gian nhất. 10 email mà cả bước dispatch chỉ mất 144 ms, vì worker gửi 5 email một lúc (`NOTIFICATION_DISPATCH_CONCURRENCY=5`): hai lượt × 50 ms ≈ 100 ms, phần còn lại là ghi database.
 - Hai lượt PRODUCER → CONSUMER nối tiếp nhau trong **cùng một trace**: "số hồ sơ" `traceparent` đã đi qua RabbitMQ hai lần mà không đứt.
 
 Thông báo đơn lẻ (19 span) còn cho thấy worker **xin service token** (`notification-worker-identity-token`) và gọi `GET /internal/v1/students/:studentId`, mẫu đường dẫn có tham số, đúng với bản sửa `operation_name`.
 
 ### Điểm dễ hỏng và case liên quan
 
-- **C5** (Target): `identity-postgres` chậm đúng lúc worker lấy danh sách học viên → đợt gửi `PARTIAL_FAILED`, thiếu người nhận, **log không có lỗi**. Nguyên nhân ở `identity`, triệu chứng ở `notification`.
-- **C1** (Target): đợt gửi rất lớn + `notification-worker` bị làm chậm → dồn hàng trong RabbitMQ, tranh chấp tài nguyên dùng chung, ảnh hưởng tới W4.
-- `notification-worker` cũng cần service token: khi `identity` chết, worker lỗi **muộn hơn** gateway, vào thời điểm token **của chính nó** hết hạn (C6).
+- **C5** (Target, không làm): `identity-postgres` chậm đúng lúc worker lấy danh sách học viên. Nguyên nhân ở `identity`, triệu chứng ở `notification`. Trong trace trên, đó là span `notification-worker-identity GET /internal/v1/students` và `identity-postgres student.list` dài ra. Việc chèn trễ chưa từng chạy.
+- **C1** (Target, không làm): đợt gửi rất lớn làm dồn hàng trong RabbitMQ và giành tài nguyên dùng chung, có thể ảnh hưởng tới W4. Đây cũng là giả thuyết chưa kiểm.
+- `notification-worker` cũng cần service token. Theo code, khi `identity` chết (C6), worker lỗi vào thời điểm token **của chính nó** hết hạn, không cùng lúc với gateway. Hai run C6 của pilot chưa thấy worker này lỗi trong 300 giây gây lỗi.
 
 ### Tự giải thích
 
 1. Vì sao admin nhận "OK" rất nhanh dù việc gửi email chưa xong?
    <details><summary>Đáp án tham khảo</summary>Vì <code>notification</code> chỉ ghi đợt gửi và ghi command vào outbox rồi trả lời; việc lấy danh sách và gửi email do <code>notification-worker</code> làm sau qua hai command snapshot và dispatch.</details>
-2. Ở C5, vì sao "log không có lỗi" mà đợt gửi vẫn thiếu người nhận? Truy vết thủ công sẽ dễ đi nhầm hướng nào?
-   <details><summary>Đáp án tham khảo</summary>Vì việc chậm ở identity-postgres làm kết quả danh sách học viên bị thiếu/ngắt chứ không ném lỗi rõ ràng; người truy vết dễ nghi <code>notification-worker</code> hoặc SMTP (nơi thấy triệu chứng) thay vì identity.</details>
+2. Theo code, nếu `identity-postgres` chậm đúng lúc worker lấy danh sách học viên thì đợt gửi ra sao? Người truy vết dễ đi nhầm hướng nào?
+   <details><summary>Đáp án tham khảo</summary>Worker lấy danh sách theo trang 100 người và chờ mỗi trang tối đa 3 giây. Chậm dưới 3 giây thì đợt gửi vẫn đủ người, chỉ lâu hơn. Quá 3 giây thì lời gọi lỗi, command được thử lại tới 5 lần, rồi cả đợt thành <code>FAILED</code>. Người truy vết dễ nghi <code>notification-worker</code> hoặc SMTP, vì triệu chứng nằm ở đợt gửi. (Danh mục case dự kiến kết cục là <code>PARTIAL_FAILED</code>, thiếu người nhận; theo code, trạng thái đó chỉ xuất hiện khi một phần <b>email</b> gửi lỗi. C5 chưa chạy nên chưa kiểm được.)</details>
 3. Đếm xem W5 chạm tới bao nhiêu runtime và bao nhiêu loại hạ tầng.
    <details><summary>Đáp án tham khảo</summary>4 runtime (gateway, notification, notification-worker, identity), cộng media-worker nếu thông báo có ảnh; hạ tầng: notification-postgres, identity-postgres, RabbitMQ, SMTP (Mailpit).</details>
 
@@ -758,12 +836,15 @@ Giảng viên → [gateway] → [course] → [media]  (tài liệu nào đang g�
                                                   → [course]  ghi kết quả (ai-content / ai-quizzes)
                                                         └─(outbox)⇒ [media-worker] (đồng bộ usage)
 
-Trích văn bản: [course] → [ai] ⇒ ai.document.extract ⇒ [ai-worker] → [media] (đọc nội dung file) → trích → ai-postgres
+Trích văn bản, hai đường vào cùng một queue:
+  a) ngay lúc upload:  [media] (upload-complete, nếu upload bật extract_text) ⇒ ai.document.extract ⇒ [ai-worker]
+  b) yêu cầu sau:      [course] POST …/ai-documents/sync → [ai]               ⇒ ai.document.extract ⇒ [ai-worker]
+  rồi [ai-worker] → [media] (đọc nội dung file) → trích → ai-postgres
 ```
 
-`course` gọi `ai`, rồi `ai-worker` lại gọi **ngược** về `course`. Vòng này được chấp nhận vì một chiều là bất đồng bộ (`course` chỉ tạo job, không đứng chờ). Nhưng nó làm việc truy vết khó hơn: lỗi ở `ai-worker → course` có thể là do `course`, cũng có thể là do `ai-worker` giữ việc quá lâu.
+`course` gọi `ai`, rồi `ai-worker` lại gọi **ngược** về `course`. Vòng này được chấp nhận vì một chiều là bất đồng bộ (`course` chỉ tạo job, không đứng chờ). Nhưng nó làm việc truy vết khó hơn: lỗi ở `ai-worker → course` có thể do `course`, cũng có thể do `ai-worker` giữ việc quá lâu.
 
-Hai cấu hình thời gian quan trọng: `AI_COMPLETION_TIMEOUT_MS` (chờ LLM tối đa bao lâu) và `AI_WORKER_LEASE_MS` (worker "giữ chỗ" một job tối đa bao lâu). Lease phải lớn hơn timeout của LLM. Giá trị mặc định xem ở [`04-testbed-architecture.md`](04-testbed-architecture.md).
+Hai cấu hình thời gian quan trọng: `AI_COMPLETION_TIMEOUT_MS` (chờ LLM tối đa bao lâu, mặc định 240 giây) và `AI_WORKER_LEASE_MS` (worker "giữ chỗ" một job tối đa bao lâu, mặc định 600 giây). Lease phải lớn hơn timeout của LLM; nếu không, job bị giao cho lượt khác khi lượt đầu còn đang chờ LLM. Chi tiết ở [`04-testbed-architecture.md`](04-testbed-architecture.md) mục 8.5.
 
 ### Chạy thử: cần provider AI giả
 
@@ -784,7 +865,9 @@ node --test test/regression/ai-lesson.regression.mjs
 
 `aiops-lms_lms-network` là tên mạng Docker của stack (tiền tố là `COMPOSE_PROJECT_NAME`). Xong thì xóa provider: `docker rm -f aiops-lms-ai-provider`.
 
-Nếu đang chạy lớp gây lỗi của tuần 13 (phần J), **không** dựng provider giả này (trùng cổng `18081`); dùng `llm-stub` có sẵn theo mục J1.
+**Đọc kỹ dòng kết quả.** Thiếu biến `REGRESSION_AI_PROVIDER_URL` thì test tự **bỏ qua** (`skipped`) chứ không báo lỗi. Nhìn lướt tưởng đã qua, nhưng không có trace W6 nào được tạo.
+
+Nếu đang chạy lớp gây lỗi (phần J), **không** dựng provider giả này (trùng cổng `18081`); dùng `llm-stub` có sẵn theo mục J1.
 
 Truy vấn TraceQL: `{ resource.service.name = "gateway" } && { resource.service.name = "course" } && { resource.service.name = "ai" } && { resource.service.name = "ai-worker" }`.
 
@@ -827,14 +910,18 @@ Trace trích văn bản tài liệu (34 span) còn cho thấy `course` xin servi
 
 ### Điểm dễ hỏng và case liên quan
 
-- **C3** (MVP): provider LLM trả chậm hoặc lỗi ngắt quãng. Job AI chạy rất lâu (`RUNNING`), tài liệu lâu ở `EXTRACTING`; `course` thấy lỗi **muộn** ở cạnh `ai-worker → course`. Kết cục thật phụ thuộc tham số: đo ngày 17/11/2026 bằng LLM stub (PR #75), trễ 2000±500 ms thì job vẫn `COMPLETED` (lời gọi LLM trung bình 2,36 giây); lỗi 100% thì job `FAILED` với `AI_PROVIDER_ERROR`. `WORKER_INTERRUPTED` chỉ xuất hiện khi command được giao lại lúc job đã quá lease. Nguyên nhân gốc: `root_cause_service=ai`, thành phần `ai-llm-provider` (chủ sở hữu là `ai`, nhưng process thực sự gọi provider là `ai-worker`).
+- **C3** (MVP): provider LLM trả chậm. Cấu hình đã chốt là mỗi lời gọi chậm thêm 30–35 giây (30 giây cố định cộng 0–5 giây ngẫu nhiên), kéo dài 900 giây.
+  - *Chuyện gì xảy ra:* 30 giây vẫn dưới timeout 240 giây, nên job **vẫn hoàn tất**, chỉ là rất lâu. Ở pilot, span xử lý job của `ai-worker` tăng từ 53 ms lên trung vị 33,3 giây, và job dồn lại ở `ai-worker`.
+  - *Ai thấy gì:* giảng viên thấy job đứng `RUNNING`. `gateway`, `course` và `ai` không có triệu chứng; chỉ 0,08% request lỗi trong run đó.
+  - *Nguyên nhân gốc ghi trong đáp án:* `root_cause_service=ai`, thành phần `ai-llm-provider`. `ai` là service sở hữu kết nối tới provider, dù tiến trình thật sự gọi là `ai-worker`.
+  - *Khi nào thành lỗi thật:* provider trả lỗi 100% thì job `FAILED` với `AI_PROVIDER_ERROR` (đã thử 17/11/2026). Trễ vượt 240 giây thì lời gọi hết giờ; cấu hình thí nghiệm không dùng mức này.
 
 ### Tự giải thích
 
-1. Ở C3, giảng viên thấy gì và thấy khi nào? Vì sao không thấy lỗi ngay lúc bấm "tạo job"?
-   <details><summary>Đáp án tham khảo</summary>Lúc bấm, course trả lời ngay (job đã được tạo và giao cho ai-worker qua RabbitMQ). Lỗi chỉ lộ ra sau đó: job đứng RUNNING lâu, rồi kết thúc <code>FAILED</code> với mã lỗi của lời gọi LLM (ví dụ <code>AI_PROVIDER_ERROR</code>), hoặc vẫn <code>COMPLETED</code> nếu chỉ chậm vừa phải; giảng viên chỉ thấy khi xem trạng thái job.</details>
+1. Ở C3, giảng viên thấy gì và thấy khi nào? Vì sao lúc bấm "tạo job" không thấy gì lạ?
+   <details><summary>Đáp án tham khảo</summary>Lúc bấm, course trả lời ngay, vì job chỉ được ghi lại và giao cho ai-worker qua RabbitMQ. Sau đó, khi xem trạng thái, giảng viên thấy job <code>RUNNING</code> hơn 30 giây rồi mới <code>COMPLETED</code>. Chỉ khi provider trả lỗi thì job mới <code>FAILED</code>, ví dụ với mã <code>AI_PROVIDER_ERROR</code>.</details>
 2. Vì sao vòng `course → ai ⇒ ai-worker → course` làm truy vết thủ công khó hơn?
-   <details><summary>Đáp án tham khảo</summary>Vì lỗi xuất hiện ở cạnh ai-worker → course, dễ khiến người truy vết nghi course; trong khi nguyên nhân có thể là ai-worker giữ job quá lâu vì LLM chậm. Một service đóng hai vai trong cùng trace, và thời điểm lỗi cách xa thời điểm gây lỗi.</details>
+   <details><summary>Đáp án tham khảo</summary>Vì <code>course</code> đóng hai vai trong cùng một trace: bên nhận yêu cầu ở đầu, bên bị gọi ngược ở cuối. Thấy cạnh <code>ai-worker → course</code> có vấn đề thì chưa biết course chậm thật hay ai-worker tới muộn vì LLM chậm. Thêm nữa, việc xảy ra sau khi giảng viên đã nhận trả lời, nên nhìn response thì không thấy gì.</details>
 
 ---
 
@@ -858,11 +945,14 @@ Admin → [gateway] → [scheduler] → scheduler-postgres   (tạo job, tạo "
 
 Điểm khác các luồng trước: **không dùng RabbitMQ**. `scheduler-worker` tự **hỏi database định kỳ** (mỗi 1 giây theo `SCHEDULER_WORKER_POLL_MS=1000`). Vì vậy trace dọn dẹp **không nối** với trace của request admin bấm "chạy". Nó là một trace riêng, bắt đầu từ `scheduler-worker`.
 
-Hai mốc thời gian bảo vệ dữ liệu: media `PENDING` chỉ bị dọn sau một khoảng ân hạn; media `READY` không có usage chỉ bị dọn khi quá **thời gian giữ** (`retention_hours`). Trên stack bình thường, thời gian giữ tối thiểu là **1 giờ** (`MEDIA_CLEANUP_MIN_RETENTION_HOURS=1`), nên không thể yêu cầu "dọn ngay".
+Hai mốc thời gian bảo vệ dữ liệu khỏi bị dọn nhầm:
+
+- Media `PENDING` (upload dở) chỉ bị dọn khi đã quá hạn upload 15 phút cộng thêm 15 phút ân hạn.
+- Media `READY` không có usage chỉ bị dọn khi quá **thời gian giữ** (`retention_hours`, mặc định 168 giờ). Thời gian giữ tối thiểu là **1 giờ** (`MEDIA_CLEANUP_MIN_RETENTION_HOURS=1`), nên trên stack bình thường không thể yêu cầu "dọn ngay".
 
 ### Chạy thử: phải hạ thời gian giữ tối thiểu xuống 0
 
-Kịch bản regression tạo job với `retention_hours: 0` để dọn ngay. Trên stack bình thường yêu cầu này bị từ chối (đã thử ngày 17/11/2026: 2 bước kiểm tra fail). Khởi động lại riêng `media` với biến ghi đè:
+Kịch bản regression tạo job với `retention_hours: 0` để dọn ngay. Trên stack bình thường yêu cầu này bị `media` từ chối, lần chạy job kết thúc `FAILED` (đã thử ngày 17/11/2026: 2 bước kiểm tra fail). Khởi động lại riêng `media` với biến ghi đè:
 
 ```bash
 # Từ thư mục gốc repo
@@ -873,7 +963,7 @@ cd lms
 node --test test/regression/media-cleanup-scheduler.regression.mjs
 ```
 
-Biến môi trường gõ trên dòng lệnh **được ưu tiên hơn** giá trị trong `.env`. Muốn trả lại như cũ, chạy lại lệnh `up -d --wait media` không có biến đó.
+Biến môi trường gõ trên dòng lệnh **được ưu tiên hơn** giá trị trong `.env`. **Xong W7 nhớ trả lại như cũ:** chạy lại lệnh `up -d --wait media` không có biến đó. Quên bước này thì một job dọn đặt thời gian giữ 0 giờ sẽ xóa ngay mọi media chưa gắn vào đâu.
 
 Truy vấn TraceQL: `{ resource.service.name = "scheduler-worker" && name =~ "scheduler-worker-media.*" }`.
 
@@ -901,14 +991,21 @@ scheduler-worker-media POST /internal/v1/media/cleanup   [scheduler-worker] CLIE
 
 ### Điểm dễ hỏng và case liên quan
 
-- **C4** (MVP): đây là nơi **hậu quả** của C4 lộ ra. Media bị dọn "đúng luật" (nhánh `media.list-stale-pending`: `PENDING` quá hạn upload + ân hạn → `FAILED UPLOAD_ABANDONED`, xóa object) nhưng thực ra là do MinIO chậm ở W4 làm media không kịp `READY`. Người truy vết thủ công thấy job dọn dẹp xóa ảnh và dễ kết luận "lỗi ở job dọn dẹp". Lưu ý: nhánh "media `READY` không có usage" (`media.list-unused-ready`) là nhánh khác, chỉ xóa sau thời gian giữ (mặc định 168 giờ).
+W7 không phải nơi gây lỗi của case MVP nào, nhưng nó có thể là nơi **hậu quả của một lỗi khác** lộ ra. Đọc code sẽ thấy một chuỗi như sau:
+
+1. Kết nối `media` ↔ MinIO hỏng đúng lúc xác nhận upload (W4), nên ảnh kẹt ở `PENDING`.
+2. Đồng bộ usage (W2) bỏ qua ảnh chưa `READY`, không báo lỗi nào.
+3. Quá 30 phút, job dọn coi ảnh là upload bỏ dở: chuyển `FAILED` với lý do `UPLOAD_ABANDONED` và xóa file trong MinIO.
+4. Bài học mất ảnh. Người truy vết thấy job dọn xóa ảnh và dễ kết luận "lỗi ở job dọn".
+
+**Chuỗi này chưa từng xảy ra trong thí nghiệm.** Ban đầu nó nằm trong mô tả của C4, sau pilot thì bị bỏ, vì ba lý do. Lỗi của C4 chỉ làm MinIO chậm 300 ms, upload vẫn xong nên không ảnh nào kẹt. Từ lúc gây lỗi tới hết run không đủ 30 phút để ảnh bị coi là bỏ dở. Và job dọn chạy ở phút 4, trước khi lỗi bắt đầu ở phút 18. C4 thật là "upload chậm và thumbnail chậm" như mô tả ở F4.
 
 ### Tự giải thích
 
 1. Vì sao trace dọn dẹp không nối với request admin bấm "chạy job"?
    <details><summary>Đáp án tham khảo</summary>Vì request của admin chỉ ghi một "lần chạy" vào scheduler-postgres; scheduler-worker tự hỏi DB định kỳ rồi mới gọi media. Không có traceparent nào được chuyển từ request admin sang worker, và worker không có span gốc cho mỗi lần chạy.</details>
-2. Ở C4, nơi thấy triệu chứng và nơi có nguyên nhân cách nhau bao xa (về service và về thời gian)?
-   <details><summary>Đáp án tham khảo</summary>Triệu chứng: scheduler-worker/media xóa ảnh, lộ ra khi job dọn chạy (sau thời gian giữ, mặc định tính bằng giờ). Nguyên nhân: kết nối media ↔ MinIO lúc upload, xảy ra từ trước đó rất lâu; khác service, khác luồng, khác thời điểm.</details>
+2. Trong chuỗi "upload hỏng → job dọn xóa ảnh", nơi thấy triệu chứng và nơi có nguyên nhân cách nhau bao xa? Vì sao thí nghiệm C4 không tạo ra chuỗi này?
+   <details><summary>Đáp án tham khảo</summary>Triệu chứng ở luồng dọn (<code>scheduler-worker → media</code>), nguyên nhân ở luồng upload (<code>media</code> ↔ MinIO): khác luồng, và cách nhau ít nhất 30 phút. C4 không tạo ra nó vì trễ 300 ms không làm upload hỏng, cửa sổ lỗi chỉ 10 phút, và job dọn đã chạy từ phút 4 của run.</details>
 
 ---
 
@@ -921,7 +1018,11 @@ docker compose --env-file docker-compose/.env -f docker-compose/compose.full.yam
 docker compose --env-file docker-compose/.env -f docker-compose/compose.full.yaml down --volumes  # dừng và XÓA SẠCH dữ liệu
 ```
 
-Dùng `down` nếu mai muốn học tiếp với dữ liệu cũ; dùng `down --volumes` nếu muốn lần sau bắt đầu lại từ trạng thái sạch.
+Dùng `down` nếu mai muốn học tiếp với dữ liệu cũ.
+
+**Cảnh báo:** `down --volumes` xóa cả 7 volume của `aiops-lms`, gồm mọi trace bạn vừa ghi `trace_id` làm bằng chứng. Chụp màn hình các trace cần giữ trước khi chạy. Lệnh này không đụng tới dữ liệu campaign (B7).
+
+Nếu đang ghép lớp gây lỗi (J1), thêm `-f aiops-platform/faults/compose.faults.yaml` vào lệnh `down`, nếu không `toxiproxy` và `llm-stub` sẽ còn lại.
 
 ---
 
@@ -930,15 +1031,17 @@ Dùng `down` nếu mai muốn học tiếp với dữ liệu cũ; dùng `down --
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 | --- | --- | --- |
 | `failed to connect to the docker API at …/desktop/docker.sock` | Đang chọn Docker Desktop nhưng Desktop không chạy | `docker context use default` (A2) |
-| `ERR_PNPM_UNSUPPORTED_ENGINE` | Chạy `pnpm` ngoài thư mục `lms/`, hoặc sai bản Node | `cd lms`, `nvm use`, `hash -r` (A3) |
+| `ERR_PNPM_UNSUPPORTED_ENGINE` | Chạy `pnpm` ngoài thư mục `lms/` nên sai bản pnpm, hoặc sai bản Node | `cd lms`, `nvm use`, `hash -r` (A3) |
 | `node --version` vẫn báo bản cũ sau `nvm use` | Shell nhớ đường dẫn cũ | `hash -r` |
 | `port is already allocated` | Cổng bị chương trình khác chiếm | Tắt chương trình đó hoặc đổi cổng qua biến, ví dụ `LOKI_PORT=13100` (A4) |
 | Build báo `cannot allocate memory` | Build song song nhiều image, thiếu RAM | `COMPOSE_PARALLEL_LIMIT=1`, đóng bớt ứng dụng (B5) |
-| Container báo lỗi bảng/database cũ | Volume còn dữ liệu từ testbed v1 | `down --volumes` rồi `up` lại |
-| W6 fail ngay | Chưa dựng provider AI giả hoặc sai tên mạng Docker | F6 |
+| Container báo lỗi bảng/database cũ | Volume còn dữ liệu từ lần dựng cũ | Đọc B7, rồi `down --volumes` và `up` lại |
+| W6 báo `skipped`, không có trace | Chưa đặt `REGRESSION_AI_PROVIDER_URL` | F6 |
+| W6 fail | Provider AI giả chưa chạy hoặc sai tên mạng Docker | F6 |
 | W7 fail 2 bước | Thời gian giữ tối thiểu là 1 giờ | Khởi động lại `media` với `MEDIA_CLEANUP_MIN_RETENTION_HOURS=0` (F7) |
-| Grafana không ra trace | Chưa có traffic, hoặc khoảng thời gian chọn sai | Chạy một regression, chọn "Last 15 minutes" |
-| Tempo đột nhiên không trả lời | Tempo hết bộ nhớ (giới hạn 1536 MiB; lúc viết là 512 MiB) khi bị truy vấn quá nhiều | Truy vấn ít trace hơn; `up -d --wait tempo` để chạy lại |
+| Grafana không ra trace | Chưa có traffic, khoảng thời gian chọn sai, hoặc trace đã quá 24 giờ | Chạy một regression, chọn "Last 15 minutes" |
+| Tempo đột nhiên không trả lời | Tempo hết bộ nhớ (giới hạn 1536 MiB) khi bị truy vấn quá nhiều | Truy vấn ít trace hơn; `up -d --wait tempo` để chạy lại |
+| Mọi thứ chậm hoặc lỗi lạ sau khi chơi phần J | Quên gỡ lỗi đã bật | `clear`, `llm reset`, `container unpause identity` (J2) |
 | `port is already allocated` ở cổng `18081` | Provider AI giả (F6) và `llm-stub` (J1) cùng dùng cổng này | Chỉ dùng một trong hai; khi có lớp fault thì dùng `llm-stub` |
 | `fault-control.mjs` báo không kết nối được `127.0.0.1:8474` | Chưa ghép `compose.faults.yaml`, hoặc ghép sai thứ tự `-f` | Làm lại J1 |
 | `aiops-training export` từ chối cửa sổ | Cửa sổ đã quá 24 giờ, kho telemetry đã xóa | Chạy run mới rồi export ngay |
@@ -954,6 +1057,7 @@ Sau khi đi hết các phần trên, ghi một file ngắn (ví dụ trong `work
 
 - Ngày thực hiện: …
 - Máy/cách dựng: clone mới / pull `main` tại commit …; Docker context …; Node …; pnpm …
+- Volume trước khi dựng (`docker volume ls --filter name=aiops-lms_`): rỗng / đã xóa / dùng lại
 - Thời gian từ lúc bắt đầu tới khi 21 thành phần healthy: …
 - Chỗ README thiếu hoặc sai mà tôi gặp: …
 
@@ -961,15 +1065,16 @@ Sau khi đi hết các phần trên, ghi một file ngắn (ví dụ trong `work
 - Luồng làm gì (góc nhìn người dùng):
 - Đi qua runtime nào, cạnh nào đồng bộ, cạnh nào bất đồng bộ:
 - Chạm hạ tầng nào:
+- Kết quả regression (W6 phải là pass, không phải skipped):
 - trace_id tôi đã mở trong Grafana:
 - Nếu <một thành phần> hỏng thì triệu chứng hiện ở đâu, khi nào:
 ```
 
 ---
 
-# Phần J — Mở rộng tuần 13: lớp gây lỗi, k6 mức 1, export và kiểm chất lượng
+# Phần J — Làm thêm: gây lỗi, tạo tải, export và kiểm chất lượng
 
-> **Cần merge trước.** `aiops-platform/faults/`, `load/`, `training/` hiện chỉ có trên nhánh của PR #75, #76, #77/#79 (chưa merge). Đợi các PR vào `main` (thứ tự dự kiến #78 → #75 → #76 → #77 → #79), rồi lấy code mới như B1. Phần này **không** thuộc điều kiện 5 của Gate R; làm sau khi đã quen phần A–F.
+Phần này dùng các công cụ của mảng AIOps, nằm trong `aiops-platform/` trên `main`. J1–J4 cho bạn thử từng công cụ bằng tay. J5 chỉ cách chạy trọn một run như lúc làm thí nghiệm. Phần này **không** thuộc điều kiện 5 của Gate R; làm sau khi đã quen phần A–F.
 
 Trước mỗi bước nặng (dựng stack, chạy k6), kiểm `free -h`: cột `available` nên còn từ 4 GB. Không chạy k6 cùng lúc với build hay test.
 
@@ -983,9 +1088,10 @@ docker compose --env-file docker-compose/.env \
 ```
 
 - File fault phải đứng **sau** `compose.full.yaml`: Compose tính đường dẫn tương đối theo thư mục của file đầu tiên. Mọi lệnh `ps`, `down` sau đó cũng phải kèm đủ hai `-f`.
-- Kết quả: **23 container** healthy (21 cũ + `toxiproxy` + `llm-stub`).
+- Lệnh ghép thêm vào stack đang chạy, dùng tiếp volume cũ, không xóa gì. Kết quả: **23 container** healthy (21 cũ + `toxiproxy` + `llm-stub`).
 - Thêm hai cổng trên loopback: `8474` (API điều khiển toxiproxy), `18081` (LLM stub).
-- Không cần sửa LMS: file này chỉ đổi địa chỉ kết nối của `course` (PostgreSQL) và `media`, `media-worker` (MinIO) sang toxiproxy. Proxy luôn nằm trên đường đi, kể cả lúc không gây lỗi.
+- Không cần sửa LMS: file này chỉ đổi địa chỉ kết nối của `course` (PostgreSQL) và `media`, `media-worker` (MinIO) sang toxiproxy, một proxy biết giữ gói tin lại để tạo trễ. Proxy luôn nằm trên đường đi, kể cả lúc không gây lỗi.
+- File này cũng rút hạn của service token từ 600 giây xuống **60 giây**, để C6 lộ ra nhanh. Stack thường không đổi.
 
 Kiểm nhanh (Node 22 như A3):
 
@@ -1003,29 +1109,43 @@ node --test test/regression/ai-lesson.regression.mjs
 
 ## J2. Bật và tắt lỗi bằng `fault-control.mjs`
 
-Từ thư mục gốc repo. Mỗi lệnh in **một dòng JSON** có `ts` (giờ UTC): đây là dấu vết thời điểm gây lỗi thật, sau này runner ghi vào nhật ký run làm `fault_start`/`fault_end`.
+Từ thư mục gốc repo. Mỗi lệnh in **một dòng JSON** có `ts` (giờ UTC), là dấu vết của thời điểm gây lỗi thật. Khi chạy thí nghiệm, `fault-schedule.mjs` làm việc này theo lịch và ghi các dòng đó vào nhật ký run, để tính `fault_start` và `fault_end`.
 
 ```bash
 CLI=aiops-platform/faults/fault-control.mjs
 
-node $CLI latency course-to-postgres 200          # C2: mỗi lượt trả lời từ PostgreSQL chậm thêm 200 ms
-node $CLI latency media-to-minio 300 --jitter 50  # C4: MinIO chậm phía media
-node $CLI disconnect media-worker-to-minio        # C4: cắt hẳn kết nối media-worker → MinIO
-node $CLI reconnect media-worker-to-minio         # bật lại proxy đó
-node $CLI clear                                   # gỡ mọi lỗi, bật lại mọi proxy
+# C2: PostgreSQL của course chậm
+node $CLI latency course-to-postgres 200 --jitter 20
 
-node $CLI llm set --latency-ms 30000 --jitter-ms 5000   # C3: provider chậm
-node $CLI llm set --error-rate 0.3 --error-status 503   # C3: lỗi ngắt quãng (chuỗi lỗi theo seed)
-node $CLI llm reset                                     # về mặc định
+# C4: MinIO chậm ở cả hai phía
+node $CLI latency media-to-minio 300 --jitter 30
+node $CLI latency media-worker-to-minio 300 --jitter 30
+
+# C3: provider LLM chậm
+node $CLI llm set --latency-ms 30000 --jitter-ms 5000
+
+# C6: identity ngừng phản hồi (docker pause)
+node $CLI container pause identity
+node $CLI container unpause identity
+
+# Gỡ lỗi: luôn chạy sau khi thử xong
+node $CLI clear            # gỡ mọi lỗi ở proxy, bật lại mọi proxy
+node $CLI llm reset        # LLM stub về mặc định
 ```
 
-Thử một vòng: bật `latency course-to-postgres 200`, chạy regression W3 (F3), mở trace ghi danh. Mỗi span `course-postgres …` dài thêm khoảng 200 ms; số đo khi làm PR: `GET /api/v1/courses` từ trung vị 2 ms lên 204 ms. Xong thì `clear`. Lưu ý: bước người dùng tải tệp thẳng lên MinIO (W4 bước 2) **không** đi qua proxy, nên lỗi MinIO chỉ tác động phía `media`/`media-worker`.
+Bốn cường độ trên là cường độ đã chốt cho thí nghiệm. CLI còn vài lệnh không dùng trong thí nghiệm nhưng đáng thử: `disconnect <proxy>` và `reconnect <proxy>` cắt rồi nối lại hẳn một kết nối; `llm set --error-rate 0.3 --error-status 503` làm provider thỉnh thoảng trả lỗi.
 
-C6 không dùng CLI này mà `docker pause` container `identity` như `tracing-smoke`; nhớ `docker unpause` sau đó.
+**Thử C2.** Bật lệnh C2, chạy regression W3 (F3), mở trace ghi danh: mỗi span `course-postgres …` dài thêm khoảng 200 ms. Số đo ngày 17/11/2026: `GET /api/v1/courses` từ trung vị 2 ms lên 204 ms. Xong thì `clear`.
+
+**Thử C6.** Pause `identity`, rồi đăng nhập: lỗi `504` sau 5 giây. Gọi tiếp `GET /api/v1/courses` bằng token đã lấy từ trước: vẫn chạy, rồi bắt đầu lỗi trong khoảng một phút, khi service token 60 giây của gateway hết hạn. Xong thì `unpause`.
+
+Bước người dùng gửi file thẳng lên MinIO (W4 bước 2) **không** đi qua proxy, nên lỗi MinIO chỉ tác động phía `media` và `media-worker`.
 
 ## J3. Chạy k6 mức 1
 
-Nạp dữ liệu seed profile `small` một lần (1 000 học viên, 10 giảng viên; mật khẩu `seed-password`):
+Mức 1 là tải đơn giản nhất: vài người dùng ảo lặp lại đúng 7 hành trình W1–W7. Nó để kiểm stack có tải, không dùng trong final test.
+
+Nạp dữ liệu seed profile `small` một lần (1 000 học viên, 10 giảng viên; mật khẩu `seed-password`). Làm xong phần F rồi hãy nạp, vì sau đó mỗi đợt thông báo ở W5 sẽ gửi cho cả nghìn học viên:
 
 ```bash
 cd lms
@@ -1043,7 +1163,8 @@ RUN_ID=thu-level1-r1 SEED=7 aiops-platform/load/run-k6.sh level-1    # tự đ�
 
 - Mỗi hành trình W1–W7 là một nhóm người dùng ảo cố định, nghỉ đều 1–3 giây giữa hai thao tác.
 - Kết quả: `aiops-platform/load/results/<RUN_ID>/k6-summary.json`, gồm `started_at`, `finished_at` (cửa sổ thời gian UTC của run), số lượt, số request, tỉ lệ lỗi ngoài mong đợi, p95 của từng hành trình, `thresholds_ok`.
-- Số đo khi làm PR: 7/7 hành trình, 737 request, 0 lỗi ngoài mong đợi.
+- Số đo tham khảo ngày 17/11/2026: 7/7 hành trình, 737 request, 0 lỗi ngoài mong đợi.
+- Dùng lại một `RUN_ID` đã có kết quả thì script từ chối; đặt tên mới.
 - Dữ liệu do k6 tạo không bị xóa sau run; mỗi đợt thông báo hàng loạt gửi khoảng 1 000 email vào Mailpit.
 - W7 trong k6 dùng thời gian giữ 168 giờ (`W7_RETENTION_HOURS`), nên **không** cần hạ `MEDIA_CLEANUP_MIN_RETENTION_HOURS` như F7.
 
@@ -1062,18 +1183,40 @@ uv run aiops-training quality artifacts/<RUN_ID>
 - `quality` ghi `quality-report.json`, in mỗi runtime một dòng và trả `pass`/`partial`/`fail`. Run khỏe nên ra `pass`; log của 4 worker hiện `not_instrumented` là bình thường.
 - Ý nghĩa từng file và từng cờ: [`05-observability.md`](05-observability.md) mục 10.
 
+## J5. Chạy trọn một run thí nghiệm, hoặc chỉ kiểm lại kết quả
+
+J1–J4 là từng mảnh. Lúc làm thí nghiệm, **runner** (`aiops-platform/experiments/run-experiment.mjs`) tự nối chúng lại: dựng stack sạch, nạp seed, chạy tải bán thực, gây lỗi đúng lịch, export, kiểm chất lượng, ghi đáp án. Đừng tự ghép lệnh; theo [runbook tái lập](../guides/reproducibility-runbook-v1.md), chọn mức hợp với mục đích:
+
+| Bạn muốn | Dùng | Thời gian |
+| --- | --- | --- |
+| Kiểm bảng số trong báo cáo khớp gói kết quả | Runbook mức 1; không cần Docker | dưới 1 phút |
+| Dựng hệ thống và chạy một run thử có lỗi | Runbook mức 2 | khoảng 1 giờ 40 phút (build 14, run 65, phân tích 18) |
+| Chạy lại phân tích final test | Runbook mức 3, chỉ mô tả, chưa thử | — |
+| Trình bày trước hội đồng | [Kịch bản demo](../guides/demo-script-v1.md): chạy run trước, trình bày 13 phút | hai run trước buổi demo |
+
+**Cảnh báo trước khi chạy mức 2:**
+
+- Runner **tự xóa mọi volume của `aiops-lms`** (B7). Đang giữ trace làm bằng chứng Gate R thì chụp lại trước.
+- Chạy từ một clone sạch, đặt spec và log ở ngoài clone. File lạ trong clone làm run bị ghi là `code_dirty`.
+- Spec phải là `split: pilot` và không đặt `run_id` bắt đầu bằng `test-`. Run thử không được lẫn vào bộ dữ liệu final test.
+- Runner thêm hai dòng vào `ledger.jsonl`. Không commit hai dòng đó.
+- Runner từ chối chạy khi RAM `available` dưới 4 000 MB hoặc đĩa trống dưới 5 000 MB. Đóng bớt ứng dụng, đừng hạ ngưỡng.
+
+**Cảnh báo ở mức 1:** luôn giữ cờ kiểm (`check`, `verify`, `--verify`, `--check`). Thiếu cờ, cùng script đó sẽ **ghi đè** file kết quả đã đóng băng.
+
 ---
 
 ## Tóm tắt
 
-- Dựng stack: `docker context` đúng → Node `22.13.1` + pnpm `11.19.0` (chạy trong `lms/`) → `pnpm install` → `.env` → `compose.full.yaml up --build -d --wait` → 21 thành phần healthy.
+- Dựng stack: `docker context` đúng → Node `22.13.1` + pnpm `11.19.0` (chạy trong `lms/`) → `pnpm install` → `.env` → kiểm volume cũ → `compose.full.yaml up --build -d --wait` → 21 thành phần healthy.
+- `down` giữ dữ liệu; `down --volumes` và runner xóa mọi volume của `aiops-lms`. Dữ liệu campaign là file trên đĩa, không nằm trong volume (B7).
 - Mọi response có `meta.trace_id`; dán vào Grafana (Explore → Tempo) để xem trace của chính request đó.
 - W1, W3 đơn giản, đồng bộ; W2, W4 có một command bất đồng bộ; W5, W6 là chuỗi dài nhiều runtime; W7 không đi qua RabbitMQ mà dùng worker hỏi database định kỳ, và trace không nối với request của admin.
 - Trace thật xác nhận: `traceparent` đi qua RabbitMQ không đứt (W5 qua hai lần); `operation_name` dùng mẫu đường dẫn, không có ID.
 - Những nơi trace "mù": file tải thẳng vào MinIO (W4), thời gian băm mật khẩu (W1), mỗi lần chạy job của `scheduler-worker` (W7).
-- Case MVP gắn với luồng: C2 ↔ W2/W3, C3 ↔ W6, C4 ↔ W4 → W2 → W7, C6 ↔ mọi luồng qua token của `identity`.
+- Case MVP gắn với luồng: C2 ↔ W2/W3, C3 ↔ W6, C4 ↔ W4 (`media` và `media-worker`), C6 ↔ mọi luồng qua token của `identity`. C1, C5, C7 không làm.
 - Khi chạy thử phải nhớ hai điều kiện riêng: provider AI giả cho W6, `MEDIA_CLEANUP_MIN_RETENTION_HOURS=0` cho W7.
-- Tuần 13 (phần J, cần merge PR #75–#79): ghép `compose.faults.yaml` sau `compose.full.yaml` (23 container), bật/tắt lỗi bằng `fault-control.mjs`, chạy `run-k6.sh level-1`, rồi `aiops-training export` và `quality` ngay sau run.
+- Phần J: ghép `compose.faults.yaml` sau `compose.full.yaml` (23 container), bật/tắt lỗi bằng `fault-control.mjs`, chạy `run-k6.sh level-1`, rồi `aiops-training export` và `quality` ngay sau run. Chạy trọn một run thì theo runbook.
 
 ## Câu hỏi tự kiểm tra
 
@@ -1090,13 +1233,22 @@ uv run aiops-training quality artifacts/<RUN_ID>
    <details><summary>Đáp án</summary>W5: <code>notification-worker</code> gọi <code>GET /internal/v1/students</code> (và <code>/students/:studentId</code> cho thông báo đơn). Ngoài ra các worker gọi HTTP sang service khác (<code>notification-worker</code>, <code>scheduler-worker</code>, <code>ai-worker</code>) đều gọi identity để xin service token; <code>media-worker</code> thì không.</details>
 
 5. Một ảnh bị xóa khỏi khóa học. Kể 3 nơi bạn sẽ nhìn theo thứ tự, và vì sao.
-   <details><summary>Đáp án</summary>(1) Trace dọn dẹp của scheduler-worker → media, để xác nhận ảnh bị job dọn xóa; (2) lịch sử ảnh đó ở W4: có kẹt PENDING không, span media-minio lúc upload-complete có chậm/lỗi không; (3) trace đồng bộ usage ở W2: media-worker có gắn usage cho ảnh không. Đây chính là chuỗi C4.</details>
+   <details><summary>Đáp án</summary>(1) Trace dọn dẹp của scheduler-worker → media, để xác nhận ảnh bị job dọn xóa; (2) lịch sử ảnh đó ở W4: có kẹt PENDING không, span media-minio lúc upload-complete có chậm/lỗi không; (3) trace đồng bộ usage ở W2: media-worker có gắn usage cho ảnh không. Chuỗi này đọc được từ code; thí nghiệm C4 chưa tạo ra nó (F7).</details>
 
 6. Vì sao C6 làm lỗi xuất hiện "rải rác" ở nhiều service, mỗi nơi một thời điểm?
-   <details><summary>Đáp án</summary>Vì mỗi service/worker có service token riêng, xin vào thời điểm khác nhau, sống 600 giây và tự làm mới ở 50% thời hạn; khi identity chết, mỗi bên lỗi khi token của chính nó hết hạn.</details>
+   <details><summary>Đáp án</summary>Vì 6 runtime có service token riêng, xin vào thời điểm khác nhau và tự làm mới ở 50% thời hạn. Token sống 600 giây ở stack thường, 60 giây khi ghép lớp gây lỗi. Khi identity chết, mỗi bên chỉ lỗi khi token của chính nó hết hạn. Đây là cơ chế theo code; hai run C6 của pilot thấy rõ ở gateway, còn nhánh worker chưa xác nhận.</details>
 
 7. Khi ghép lớp gây lỗi, vì sao `compose.faults.yaml` phải đứng sau `compose.full.yaml`, và stack có bao nhiêu container?
    <details><summary>Đáp án</summary>Compose tính đường dẫn tương đối theo thư mục của file đầu tiên (<code>docker-compose/</code>); bind mount trong file fault viết theo quy ước đó, và file sau ghi đè địa chỉ kết nối của <code>course</code>, <code>media</code>, <code>media-worker</code>. Stack có 23 container: 21 cũ cộng <code>toxiproxy</code> và <code>llm-stub</code>.</details>
 
 8. Vì sao phải export telemetry ngay sau khi chạy k6?
    <details><summary>Đáp án</summary>Prometheus, Tempo, Loki của testbed chỉ giữ dữ liệu 24 giờ; lệnh export từ chối cửa sổ đã quá 24 giờ. Export đọc cửa sổ từ <code>started_at</code>/<code>finished_at</code> trong <code>k6-summary.json</code>.</details>
+
+9. `down` và `down --volumes` khác nhau thế nào? Lệnh nào có thể làm mất dữ liệu 22 run final test?
+   <details><summary>Đáp án</summary><code>down</code> chỉ dừng và gỡ container, giữ dữ liệu; <code>down --volumes</code> xóa thêm 7 volume của stack. Không lệnh nào trong hai lệnh làm mất run final test, vì chúng là file ở <code>~/DATN/wt-frozen-final-test-v1</code>. Chỉ xóa hoặc di chuyển thư mục đó mới mất.</details>
+
+10. Bạn clone repo vào thư mục mới trên cùng máy rồi dựng stack. Vì sao vẫn có thể chưa phải "máy sạch"?
+    <details><summary>Đáp án</summary>Vì volume đi theo tên project <code>aiops-lms</code>, không theo thư mục. Clone mới dùng cùng tên project nên dùng lại database cũ. Phải kiểm <code>docker volume ls --filter name=aiops-lms_</code>.</details>
+
+11. Hội đồng hỏi: "Agent đã dựng được stack từ môi trường sạch, sao Gate R điều kiện 5 vẫn mở?"
+    <details><summary>Đáp án</summary>Vì điều kiện này đòi chính người làm đồ án tự dựng và tự giải thích W1–W7. Lần dựng của agent chứng minh tài liệu chạy được, không chứng minh người làm hiểu hệ thống. Tài liệu của hai lần đó đều ghi rõ là không tính.</details>
