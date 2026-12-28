@@ -24,6 +24,7 @@ Viết bằng LaTeX phần Mở đầu và Chương 1 (Cơ sở lý thuyết và
   - Mỗi mục trích đúng các khóa BibTeX đề cương ghi; thêm khóa mới thì thêm vào `references.bib` theo cách ở [README](../../../../thesis/README.md) mục Trích dẫn.
   - Viết lại cho người đọc báo cáo, không chép tài liệu kỹ thuật hay literature-matrix.
   - Nghiên cứu liên quan nêu chỗ đồ án khác các công trình (đánh giá có đăng ký trước, testbed có ground truth kiểm độc lập), không tuyên bố vượt hơn.
+- **Trọng tâm theo [ADR-008](../../../adr/adr-008-refocus-on-diagnosis-support-v1.md) (đề xuất):** kiểm trạng thái ADR trước khi viết. Được chấp nhận thì mở đầu bằng vấn đề công sức chẩn đoán và nêu RQ6 là câu hỏi trọng tâm; chưa được chấp nhận thì viết theo ADR-006, ADR-007. Trong cả hai trường hợp: nêu bằng chứng truy vết thủ công tốn công (`zhou2021fault`), không viết "giúp người nhanh hơn".
 - Câu chữ theo luật của đề cương mục 1. Đóng góp không được nói quá kết quả: các giả thuyết không đạt viết đúng "không đủ bằng chứng để kết luận khác biệt".
 
 ### Không thực hiện

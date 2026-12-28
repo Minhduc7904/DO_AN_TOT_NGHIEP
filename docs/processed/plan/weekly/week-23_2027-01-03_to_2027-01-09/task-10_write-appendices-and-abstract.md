@@ -27,6 +27,7 @@ Tách khỏi task-05 để chương kết quả được review riêng. Ưu tiê
   - E. Tái lập và demo: kiểm gói kết quả, dựng hệ thống, kịch bản demo; các giới hạn mới của tuần 22 ([overview tuần 23](weekly-overview.md), mục rủi ro và quyết định). Kết quả buổi tập và Gate M6 do task-09 bổ sung;
   - F. Sai lệch và giới hạn đầy đủ: D1–D16, L1–L36 (findings mục 6, 7), cộng các giới hạn không có mã L: giới hạn mới của tuần 22 và danh sách tồn đọng ở overview tuần 23. Ghi rõ phần nào ngoài findings.
 - **Tóm tắt:** bản tiếng Việt nêu vấn đề, cách làm, kết quả ở tầng đăng ký (đúng câu chữ của findings), giới hạn chính. Bản tiếng Anh nếu mẫu yêu cầu; chưa có mẫu thì để chỗ.
+- **Trọng tâm theo [ADR-008](../../../adr/adr-008-refocus-on-diagnosis-support-v1.md) (đề xuất):** kiểm trạng thái ADR trước khi viết. Được chấp nhận thì tóm tắt nêu RQ6 trước. Tóm tắt luôn nêu giả thuyết chính E3 không đạt; chỉ nhắc E9 khi đã chạy.
 - Mọi số qua macro hoặc bảng sinh từ gói; thêm số thì theo README `docs/thesis/` mục Số liệu.
 
 ### Không thực hiện

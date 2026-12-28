@@ -13,8 +13,10 @@ LKEY={'chandola2009anomaly':'L1','rousseeuw1993alternatives':'L2','liu2008isolat
  'kizilcec2013deconstructing':'L-Kizilcec2013','vogele2018wessbas':'L-WESSBAS','vanhoorn2008generating':'L-vanHoorn','paxson1995wide':'L-PaxsonFloyd',
  'feitelson2015workload':'L-Feitelson','lu2025uxagent':'L-UXAgent','atil2025nondeterminism':'L-LLMNondet','milani2022unistudium':'L-Unistudium',
  'tatbul2018precision':'L9','jha2025itbench':'L-ITBench','lu2025agentab':'L-AgentAB','castelo2026simgym':'L-SimGym',
- 'li2021tracerca':'L-TraceRCA','mcnemar1947note':'kiểm định McNemar (bản đăng ký trước mục 1.3)','efron1979bootstrap':'bootstrap (protocol v1)','yu2021microrank':'L-MicroRank','yu2023nezha':'L-Nezha','li2022circa':'L-CIRCA'}
-D='08/12/2026'
+ 'li2021tracerca':'L-TraceRCA','mcnemar1947note':'kiểm định McNemar (bản đăng ký trước mục 1.3)','efron1979bootstrap':'bootstrap (protocol v1)','yu2021microrank':'L-MicroRank','yu2023nezha':'L-Nezha','li2022circa':'L-CIRCA',
+ 'zhou2021fault':'L-Zhou2021','jiang2026krca':'L-KRCA'}
+D0=D='08/12/2026'
+CHECKED={'zhou2021fault':'28/12/2026','jiang2026krca':'28/12/2026'}  # mục kiểm sau ngày D0
 def esc(s):
     s=html.unescape(s or '')
     for a,b in [('\\','\\textbackslash{}'),('&','\\&'),('%','\\%'),('_','\\_'),('#','\\#'),('$','\\$')]: s=s.replace(a,b)
@@ -49,6 +51,7 @@ def entry(typ,key,fields,comment):
 E=[]
 order=list(LKEY)
 for k in order:
+    D=CHECKED.get(k,D0)
     m=meta.get(k)
     if not m or 'error' in m: ERR.append(f'{k}: thiếu metadata hoặc có lỗi'); continue
     lk=LKEY[k]
@@ -90,6 +93,7 @@ for k in order:
         if k=='lu2025agentab': n+="; arXiv ghi tiêu đề ``A/BTesting'' (thiếu khoảng trắng), sửa thành ``A/B Testing''"
         if k=='tatbul2018precision': n=f"chưa kiểm nơi đăng: literature-matrix-v1 ghi NeurIPS 2018; đã kiểm arXiv API, {D}, bản mới nhất v{m['version']}"
         E.append(entry('misc',k,[('author',' and '.join(esc(x) for x in m['author'])),('title',title),('year',m['year']),('eprint',m['arxiv']),('archiveprefix','arXiv'),('note',n)],lk))
+D=D0
 manual=[
  ('techreport','sigelman2010dapper',[('author','Sigelman, Benjamin H. and Barroso, Luiz André and Burrows, Mike and Stephenson, Pat and Plakal, Manoj and Beaver, Donald and Jaspan, Saul and Shanbhag, Chandan'),('title','Dapper, a Large-Scale Distributed Systems Tracing Infrastructure'),('institution','Google, Inc.'),('year','2010'),('url','https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/'),('note',f'Đã kiểm: trang Google Research, {D}')],'L4'),
  ('inproceedings','ikram2022rcd',[('author','Ikram, Azam and Chakraborty, Sarthak and Mitra, Subrata and Saini, Shiv and Bagchi, Saurabh and Kocaoglu, Murat'),('title','Root Cause Analysis of Failures in Microservices through Causal Discovery'),('booktitle','Advances in Neural Information Processing Systems 35 (NeurIPS 2022)'),('year','2022'),('url','https://proceedings.neurips.cc/paper_files/paper/2022/hash/c9fcd02e6445c7dfbad6986abee53d0d-Abstract.html'),('note',f'Đã kiểm: trang NeurIPS Proceedings, {D}')],'L-RCD'),
@@ -115,7 +119,7 @@ SW=[('opentelemetry','OpenTelemetry','{OpenTelemetry Authors}','https://opentele
 for k,t,a,u,v in SW:
     E.append(entry('misc',k,[('author',a),('title',t),('version',v),('url',u),('note',f'Phần mềm; URL đã mở được ngày {D}; phiên bản theo mốc phát hành (system-release-baseline-v1)')],'phần mềm'))
 hdr="""% BibTeX nháp của báo cáo đồ án (task-05 tuần 22).
-% Sinh ngày 08/12/2026 từ metadata chính thức: Crossref (DOI), DataCite (Zenodo), arXiv API,
+% Sinh ngày 08/12/2026, bổ sung hai mục ngày 28/12/2026, từ metadata chính thức: Crossref (DOI), DataCite (Zenodo), arXiv API,
 % trang dự án hoặc nhà xuất bản. Mỗi mục có trường note ghi nguồn đã kiểm; mục còn phần chưa kiểm có note bắt đầu bằng "chưa kiểm".
 % Dòng chú thích "literature-matrix: …" trên mục là khóa trong docs/processed/plan/literature-matrix-v1.md.
 % Không sửa tay trường lấy từ metadata; muốn đổi thì kiểm lại nguồn và ghi vào note.

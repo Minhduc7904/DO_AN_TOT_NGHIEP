@@ -1293,5 +1293,74 @@
   "year": "2026",
   "journal_ref": null,
   "version": "1"
+ },
+ "zhou2021fault": {
+  "doi": "10.1109/TSE.2018.2887384",
+  "src": "crossref",
+  "type": "journal-article",
+  "title": "Fault Analysis and Debugging of Microservice Systems: Industrial Survey, Benchmark System, and Empirical Study",
+  "subtitle": null,
+  "author": [
+   [
+    "Xiang",
+    "Zhou"
+   ],
+   [
+    "Xin",
+    "Peng"
+   ],
+   [
+    "Tao",
+    "Xie"
+   ],
+   [
+    "Jun",
+    "Sun"
+   ],
+   [
+    "Chao",
+    "Ji"
+   ],
+   [
+    "Wenhai",
+    "Li"
+   ],
+   [
+    "Dan",
+    "Ding"
+   ]
+  ],
+  "editor": [],
+  "container": "IEEE Transactions on Software Engineering",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "year": 2021,
+  "year_print": 2021,
+  "volume": "47",
+  "issue": "2",
+  "page": "243-260",
+  "article": null,
+  "isbn": null
+ },
+ "jiang2026krca": {
+  "arxiv": "2607.01788",
+  "src": "arxiv",
+  "title": "KRCA: An Efficient Root Cause Analysis System in Hyper-scale Microservice Systems via Agentic AI",
+  "author": [
+   "Jiamin Jiang",
+   "Jingfei Feng",
+   "Yu Luo",
+   "Qingliang Zhang",
+   "Yongqian Sun",
+   "Wenwei Gu",
+   "Shenglin Zhang",
+   "Tianyu Cui",
+   "Yao Wu",
+   "Jielong Huang",
+   "Nan Qi",
+   "Dan Pei"
+  ],
+  "year": "2026",
+  "journal_ref": null,
+  "version": "3"
  }
 }

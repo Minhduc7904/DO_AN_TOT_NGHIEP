@@ -1,5 +1,7 @@
 # Project scope v2 — MVP, Target, Stretch và Out-of-scope
 
+> **Đề xuất 28/12/2026 ([ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md), chờ xác nhận):** đặt trọng tâm vào RQ6 (hỗ trợ chẩn đoán) và thêm nghiên cứu bổ sung E9 với LLM. Chưa được chấp nhận thì phạm vi bên dưới giữ nguyên.
+>
 > **Cập nhật 17/11/2026 ([ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md)):** workload **bán thực** — học viên dùng phiên thật phát lại từ log Moodle Unistudium 2022 (mức 2+, `[L-Unistudium]` https://zenodo.org/records/13763175), giảng viên/admin/job lịch dùng mô hình hành vi (mức 2), mức 3 chỉ dạng offline (Stretch); độ thực được kiểm chứng với hold-out so với hai nguồn tải đơn giản. Giá trị của RCA engine được chứng minh bằng bộ bằng chứng E1–E8: MVP = E1 phát hiện dưới tải bán thực, E2 bảng chính có baseline đã công bố SimpleRCA (`[L-Fang2025]` https://arxiv.org/abs/2510.04711) và BARO (`[L-BARO]` https://arxiv.org/abs/2405.09330), E3 quan sát suy giảm, E4 chi phí chẩn đoán, E5 ablation, E8 case study C6; Target = E6 đối chứng ngoài trên RCAEval (`[L-RCAEval]` https://arxiv.org/abs/2412.17015), E7 thử nghiệm người; đăng ký trước ở tuần 19. Không hứa "AI thắng mọi case": nghiên cứu cho thấy baseline đơn giản thường ngang phương pháp phức tạp (`[L-Pham2024ASE]` https://arxiv.org/abs/2408.13729). Kế hoạch: [plan-v0.4](../plan/plan-v0.4-24-weeks.md); tài liệu tham khảo: [literature-matrix-v1](../plan/literature-matrix-v1.md). Đoạn chi tiết bên dưới mâu thuẫn với ADR-007 thì ADR-007 được ưu tiên.
 >
 > **Cập nhật 17/11/2026 ([ADR-006](../adr/adr-006-trim-project-scope-v1.md)):** LMS đóng băng, R-18 hủy; RCA engine **hỗ trợ** người vận hành theo tên đề tài đã đăng ký, bỏ yêu cầu "kết luận không cần người"; ranker học có giám sát xuống Stretch; thử nghiệm người thật xuống Target; MCP/agent ra Out-of-scope; bộ case MVP còn C2 (viết lại), C3, C4, C6 với `R = 5`. Khi đoạn chi tiết dưới đây mâu thuẫn, ADR-006 được ưu tiên.
@@ -329,7 +331,9 @@ Output là `RcaIncidentResult` ([schema ở complex-case-catalogue mục 5](../a
 
 1. **Baseline "thủ công" tự động** (MVP): mô phỏng cách SRE làm thật. Từ triệu chứng, lấy trace lỗi/chậm nhất trong cửa sổ incident, đi theo span CLIENT lỗi hoặc chậm sâu nhất (kể cả qua cạnh async/auth sang service khác) và kết luận service sở hữu span đó; chạy lặp được trên cùng telemetry và cùng case. So sánh bằng độ chính xác Top-K, thời gian tới kết luận đúng và số artifact phải mở, không bằng lập luận "người không tìm ra".
 2. **Baseline đã công bố** (MVP, [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md)): SimpleRCA (`[L-Fang2025]` https://arxiv.org/abs/2510.04711) và BARO (`[L-BARO]` https://arxiv.org/abs/2405.09330) cùng bảng với `base-manual-auto`; đo thêm chi phí chẩn đoán (E4).
-3. **Thử nghiệm người thật** (Target E7, ADR-007: 6–10 người within-subject nếu có, không thì 2–3 người minh họa định tính; không phải tiêu chí hoàn thành; chốt người trước tuần 15 của plan v0.4): vài người dùng Grafana/Tempo/Loki để chẩn đoán case, đo thời gian chẩn đoán. Cấu trúc protocol (người tham gia không biết ground truth, brief chỉ nêu triệu chứng, dùng run của final test split) ở [evaluation-protocol-v1 mục 15](../architecture/evaluation-protocol-v1.md); số người và time cap chưa chốt, chờ Đức xác nhận.
+3. **Thử nghiệm người thật** (**không làm**, ra khỏi kế hoạch 19/11/2026 vì không có người tham gia hợp lệ; thiết kế giữ để tham khảo) (Target E7, ADR-007: 6–10 người within-subject nếu có, không thì 2–3 người minh họa định tính; không phải tiêu chí hoàn thành; chốt người trước tuần 15 của plan v0.4): vài người dùng Grafana/Tempo/Loki để chẩn đoán case, đo thời gian chẩn đoán. Cấu trúc protocol (người tham gia không biết ground truth, brief chỉ nêu triệu chứng, dùng run của final test split) ở [evaluation-protocol-v1 mục 15](../architecture/evaluation-protocol-v1.md); số người và time cap chưa chốt, chờ Đức xác nhận.
+
+4. **LLM chẩn đoán có và không có báo cáo của engine** (E9, **đề xuất**, [ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md)): nghiên cứu bổ sung ngoài MVP. LLM là đối tượng thí nghiệm, không thay cho người và không phải một phần của hệ thống. Cách đo: [llm-diagnosis-study-protocol-v1](../architecture/llm-diagnosis-study-protocol-v1.md).
 
 ---
 
@@ -445,7 +449,7 @@ Ràng buộc an toàn: nội dung log/trace là dữ liệu không tin cậy (c�
 | External benchmark subset — **E6 RCAEval RE2** (OB, TT; [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md), `[L-RCAEval]` https://arxiv.org/abs/2412.17015) | Evaluation trên testbed chính không bị chậm; M4 đúng hạn | Đối chứng ngoài: engine không chỉ khớp lỗi do nhóm tự thiết kế |
 | Biến thể case để có 32–40 incident test | Bốn case MVP đã có dataset | CI hẹp hơn |
 | Component-level evidence chi tiết hơn | Service-level RCA ổn định | Tăng explainability, không đổi primary metric |
-| Thử nghiệm người — E7 (6–10 người within-subject nếu có, không thì 2–3 người) | Campaign MVP đã freeze ([ADR-006](../adr/adr-006-trim-project-scope-v1.md), [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md)) | Đo thời gian, độ đúng, công sức với người thật cho RQ6 (mẫu `[L-LogAssist]`) |
+| Thử nghiệm người — E7 (6–10 người within-subject nếu có, không thì 2–3 người); **không làm**, ra khỏi kế hoạch 19/11/2026 | Campaign MVP đã freeze ([ADR-006](../adr/adr-006-trim-project-scope-v1.md), [ADR-007](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md)) | Đo thời gian, độ đúng, công sức với người thật cho RQ6 (mẫu `[L-LogAssist]`) |
 | Case C1, C5, C7 | Chuỗi nhân quả đã chạy thật; bốn case MVP đã có dataset ([ADR-006](../adr/adr-006-trim-project-scope-v1.md)) | Thêm case async/dùng chung; C5, C7 cùng dồn về `identity` |
 | Graph tách loại cạnh (async/auth/shared) trong ablation; cạnh shared-resource | C1 chạy được ([ADR-006](../adr/adr-006-trim-project-scope-v1.md)) | Ablation chi tiết theo loại cạnh |
 
@@ -498,7 +502,7 @@ Các Target trên **không nằm trong critical path** và có thể bỏ hoàn 
 | Custom dashboard framework | Out-of-scope MVP | Grafana + artifact/API tối thiểu đủ |
 | Distributed analysis architecture/Celery/Kafka | Out-of-scope MVP | Python/CLI đủ cho quy mô hiện tại |
 | Fault injection đổi code nghiệp vụ | Out-of-scope | Fault phải bật/tắt được mà không sửa business rule |
-| MCP server và agent LLM đọc kết quả RCA | Out-of-scope ([ADR-006](../adr/adr-006-trim-project-scope-v1.md)) | Không phục vụ RQ; tiến độ AI đang trễ; chỉ là hướng phát triển |
+| MCP server và agent LLM đọc kết quả RCA | Out-of-scope ([ADR-006](../adr/adr-006-trim-project-scope-v1.md)) | Không phục vụ RQ; tiến độ AI đang trễ; chỉ là hướng phát triển. E9 (đề xuất ở [ADR-008](../adr/adr-008-refocus-on-diagnosis-support-v1.md)) dùng LLM làm đối tượng thí nghiệm, không đổi dòng này |
 | Tính năng sản phẩm mới cho LMS (ví dụ URL ký media R-18) | Out-of-scope ([ADR-006](../adr/adr-006-trim-project-scope-v1.md)) | LMS đóng băng; chỉ nhận thay đổi phục vụ telemetry, fault, workload |
 
 ---
