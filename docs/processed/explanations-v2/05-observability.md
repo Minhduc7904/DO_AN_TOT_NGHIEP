@@ -1,32 +1,30 @@
 # Hệ thống quan sát (observability) của testbed v2
 
-> **File này giải thích gì:** testbed v2 phát ra dữ liệu quan sát nào (trace, metric, log), mỗi runtime tạo chúng ở đâu trong code, dữ liệu đi đường nào tới Prometheus/Tempo/Loki/Grafana, cách đọc chúng, các smoke test chứng minh điều gì, **dữ liệu còn thiếu gì** đối với RCA engine, và (mới) tuần 13 xuất telemetry của một run ra file như thế nào, kiểm chất lượng ra sao, phát hiện thêm điều gì.
+> **File này giải thích gì:** testbed phát ra dữ liệu quan sát nào (metric, trace, log), dữ liệu đi đường nào, và đọc nó thế nào. Nửa sau trả lời hai câu hỏi quan trọng khi bảo vệ: **dữ liệu còn thiếu gì** (mục 8), và dữ liệu của một run biến thành đầu vào cho bộ phát hiện lỗi và RCA engine ra sao (mục 9, 10).
 >
 > **Nguồn gốc (canonical):**
 >
-> - [`../../../lms/packages/observability/README.md`](../../../lms/packages/observability/README.md), [`../../../lms/packages/observability/src/`](../../../lms/packages/observability/src/)
-> - [`../../../lms/packages/common/src/telemetry/observe-dependency.ts`](../../../lms/packages/common/src/telemetry/observe-dependency.ts), [`../../../lms/packages/common/src/clients/http-query-client.ts`](../../../lms/packages/common/src/clients/http-query-client.ts), [`../../../lms/packages/common/src/messaging/`](../../../lms/packages/common/src/messaging/)
-> - [`../../../aiops-platform/observability/`](../../../aiops-platform/observability/) (README, compose, collector, datasource, dashboard)
-> - [`../architecture/telemetry-and-ground-truth-schema-v1.md`](../architecture/telemetry-and-ground-truth-schema-v1.md) (mục 3–5, 13), [`../architecture/complex-case-catalogue-and-rca-result-v0.md`](../architecture/complex-case-catalogue-and-rca-result-v0.md) (mục 1, 2, 4)
-> - [`../architecture/backend-microservice-testbed-blueprint-v2.md`](../architecture/backend-microservice-testbed-blueprint-v2.md) (mục 10), [`../architecture/dependency-resilience-policy-v2.md`](../architecture/dependency-resilience-policy-v2.md) (mục 3.2, 8, 9)
-> - [`../../../lms/test/observability/`](../../../lms/test/observability/)
-> - Tuần 13 (PR chưa merge, đọc trên nhánh PR): [`../architecture/telemetry-data-dictionary-v2.md`](../architecture/telemetry-data-dictionary-v2.md) (PR #79), `aiops-platform/training/README.md` (PR #77/#79), `aiops-platform/faults/README.md` (PR #75, mục "Giới hạn")
-> - Cách nói tận dụng từ [`../weekly-explanations/progress-report-week-10/week-10-observability.md`](../weekly-explanations/progress-report-week-10/week-10-observability.md) (testbed v1, trước refactor).
+> - Phát telemetry: [`lms/packages/observability/`](../../../lms/packages/observability/README.md), [`observe-dependency.ts`](../../../lms/packages/common/src/telemetry/observe-dependency.ts), [`http-query-client.ts`](../../../lms/packages/common/src/clients/http-query-client.ts), [`messaging/`](../../../lms/packages/common/src/messaging/)
+> - Thu và lưu: [`aiops-platform/observability/`](../../../aiops-platform/observability/) (compose, Collector, dashboard)
+> - Export, chất lượng, feature: [`aiops-platform/training/README.md`](../../../aiops-platform/training/README.md), [`telemetry-data-dictionary-v2`](../architecture/telemetry-data-dictionary-v2.md) (định nghĩa từng cột)
+> - Thiết kế và giới hạn: [`system-overview-v1`](../architecture/system-overview-v1.md), [`telemetry-and-ground-truth-schema-v1`](../architecture/telemetry-and-ground-truth-schema-v1.md), [`complex-case-catalogue-and-rca-result-v0`](../architecture/complex-case-catalogue-and-rca-result-v0.md) (mục 1, 2, 4), [`dependency-resilience-policy-v2`](../architecture/dependency-resilience-policy-v2.md)
+> - Số đo: [`fault-pilot-report-v1`](../architecture/fault-pilot-report-v1.md), [`final-test-findings-v1`](../architecture/final-test-findings-v1.md)
+> - Smoke: [`lms/test/observability/`](../../../lms/test/observability/)
 >
-> Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
+> Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc khác code thì code đúng.
 >
-> **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch), sau ADR-007, plan v0.4 và 5 PR của tuần 13 (#75–#79, chưa merge).
+> **Trạng thái:** viết 17/11/2026. **Soát lại 28/12/2026** với `main` `1385e19`. Phần phát telemetry không đổi từ 17/11; mục 8–10 đã viết lại theo pipeline thật. Mỗi số đo ghi kèm ngày đo hoặc tên run.
 
 ---
 
 ## 1. Vì sao đề tài cần observability
 
-**Ý chính: RCA engine là thám tử chỉ được xem băng camera.** Nó không đọc code, không vào máy, không hỏi lập trình viên. Mọi kết luận "service nào có khả năng là nguyên nhân" đều rút ra từ dữ liệu testbed phát ra. Camera nào không gắn thì thám tử mù ở đó.
+**Ý chính: RCA engine (phần mềm tìm nguyên nhân gốc) là thám tử chỉ được xem băng camera.** Nó không đọc code, không vào máy, không hỏi lập trình viên. Mọi kết luận "service nào có khả năng là nguyên nhân" đều rút ra từ dữ liệu testbed phát ra. Camera nào không gắn thì thám tử mù ở đó.
 
 - Dữ liệu **có** quyết định AI làm được gì: nhờ trace nối xuyên RabbitMQ, lỗi ở `ai-worker` vẫn nằm cùng trace với request của giảng viên.
-- Dữ liệu **thiếu** quyết định AI chắc chắn không làm được gì: không có metric pool PostgreSQL thì không phân biệt được "DB chậm" với "hết chỗ kết nối" (mục 8).
+- Dữ liệu **thiếu** quyết định AI chắc chắn không làm được gì: không có metric về pool kết nối PostgreSQL thì không phân biệt được "DB chậm" với "hết chỗ kết nối" (mục 8).
 
-Khái niệm trace, span, metric, label, log, OpenTelemetry, Collector, Prometheus, Tempo, Loki, Grafana đã có ở [khái niệm nền, nhóm 6](02-basic-concepts.md). Trước refactor (v1), stack quan sát dựng ở tuần 10 cho các service cũ; sau refactor nó tách sang `aiops-platform/observability/` và mọi tên service, tên cạnh đổi theo topology v2.
+Khái niệm trace, span, metric, label, log, OpenTelemetry, Collector, Prometheus, Tempo, Loki, Grafana đã có ở [khái niệm nền, nhóm 6](02-basic-concepts.md). Bốn case lỗi C2, C3, C4, C6 được nhắc trong file này có bảng tóm tắt ở [`04-testbed-architecture.md`](04-testbed-architecture.md) mục 1.3.
 
 ---
 
@@ -45,7 +43,9 @@ http_server_request_count_total{service_name="course", http_method="POST",
   http_route_template="/api/v1/courses/:course_id/lessons/:lesson_id/ai-jobs", http_status_class="2xx"}
 ```
 
-Cả 11 runtime chỉ có **8 instrument** (8 "đồng hồ đo"): 3 cho HTTP server, 3 cho dependency, CPU, RAM (telemetry schema v1 mục 5.2). Cộng 4 gauge (đồng hồ đo giá trị hiện tại) hàng đợi do Collector thu từ broker RabbitMQ.
+Mỗi runtime có đúng **8 instrument** (8 "đồng hồ đo"): 3 cho request nhận vào, 3 cho lời gọi ra ngoài (dependency), 1 cho CPU, 1 cho RAM. Ngoài ra có 4 gauge (đồng hồ đo giá trị hiện tại) về hàng đợi, do Collector lấy từ RabbitMQ.
+
+Tên trong Prometheus dài hơn tên trong code. Exporter tự thêm đuôi `_total` cho bộ đếm và `_seconds` cho thời gian. Vì vậy `lms_dependency_request_count` trong code thành `lms_dependency_request_count_total` khi truy vấn.
 
 ### 2.2. Trace
 
@@ -60,7 +60,7 @@ Tên span theo đúng bốn mẫu, do bốn chỗ trong code đặt. Testbed gi�
 
 ### 2.3. Log
 
-Dòng dưới dựng đúng theo code `emitStructuredLog` + `logDependencyFailure` cho case C6 (`identity` bị treo, `gateway` không lấy được service token). `trace_id`/`span_id` để chỗ trống vì không chép từ lần chạy cụ thể; version và instance là mặc định trong `docker-compose/compose.yaml`:
+Dòng dưới là ví dụ dựng theo code cho case C6: `identity` bị treo nên `gateway` không lấy được service token. `trace_id` và `span_id` để trống vì không chép từ một lần chạy cụ thể.
 
 ```json
 {
@@ -93,7 +93,7 @@ Trace  : span CLIENT lỗi "gateway-identity-token POST /internal/v1/auth/servic
 Log    : event=dependency.failure, error_type=timeout
 ```
 
-**Từ metric sang trace không có đường tắt**: metric chưa có exemplar (một `trace_id` mẫu đính kèm số liệu), nên phải lọc trace theo service, route và thời gian.
+**Từ metric sang trace không có đường tắt.** Metric chưa có exemplar, tức một `trace_id` mẫu đính kèm số liệu. Vì vậy phải lọc trace theo service, route và thời gian.
 
 ---
 
@@ -128,7 +128,7 @@ Nguyên tắc: **telemetry hỏng không được làm hỏng nghiệp vụ.** C
 - cộng `lms_dependency_request_count_total`, `lms_dependency_error_count_total`, ghi `lms_dependency_duration_seconds`, nhãn `dependency_identity`, `operation_name`, `status`;
 - khi lỗi: `error.type` = `timeout` hoặc `unavailable`, span `ERROR`, và ghi log `event=dependency.failure` **trong context của span lỗi**, nên `span_id` của log trỏ đúng span đó. Lỗi caller coi là kết quả nghiệp vụ thì `status=expected_failure`, không tính lỗi.
 
-Nơi dùng (đã grep): repository Prisma của 6 service (`<service>-postgres`), MinIO (`media-minio`), SMTP (`notification-smtp smtp.send`), LLM (`ai-llm-provider`), tải JWKS (`<service>-identity-jwks GET jwks`), `HttpQueryClient` (mọi cạnh HTTP giữa service, kể cả lấy token `<caller>-identity-token`) và proxy gateway (`gateway-<service>`, operation chỉ là method). Span HTTP có thêm `peer.service` tra từ bảng 13 cạnh `HTTP_DEPENDENCY_PEERS`. Đo 30/10/2026: **38 cặp (service, dependency_identity)**.
+Nơi dùng: repository Prisma của 6 service (`<service>-postgres`), MinIO (`media-minio`), SMTP (`notification-smtp smtp.send`), LLM (`ai-llm-provider`), tải JWKS (`<service>-identity-jwks GET jwks`), `HttpQueryClient` (mọi cạnh HTTP giữa service, kể cả lấy token `<caller>-identity-token`) và proxy gateway (`gateway-<service>`, operation chỉ là method). Span của 13 cạnh HTTP nghiệp vụ có thêm `peer.service`, ghi tên service đích (bảng `HTTP_DEPENDENCY_PEERS`). Cạnh xin token và tải JWKS **không có** trường này, nên muốn biết đích phải suy từ tên cạnh. Đo 30/10/2026: **38 cặp (service, dependency_identity)**.
 
 ### 3.4. RabbitMQ: span PRODUCER/CONSUMER giữ trace không đứt
 
@@ -150,7 +150,7 @@ ai-worker đọc header → span CONSUMER "ai-worker--run-ai-job-v1 process" →
 
 ### 3.5. Log có cấu trúc
 
-`StructuredLogger` thay logger NestJS ở 11 runtime. Mỗi lần ghi tạo một dòng JSON ra stdout và một bản ghi OTel gửi tới Loki. Hai lớp bảo vệ: allowlist trường (mục 2.3) và bộ che token `Bearer`/`Basic`, JWT, mật khẩu trong URL, `password=…`, email. Chỉ có ba `event`: `http.server.request`, `http.server.error`, `dependency.failure`. **Worker không ghi log khi xử lý command**: lỗi worker chỉ thấy qua span CONSUMER và `dependency.failure`. Tuần 13 đo lại: trong run khỏe, 4 worker không có dòng log nào ngoài access log của probe (mục 10.2).
+`StructuredLogger` thay logger NestJS ở 11 runtime. Mỗi lần ghi tạo một dòng JSON ra stdout và một bản ghi OTel gửi tới Loki. Hai lớp bảo vệ: allowlist trường (mục 2.3) và bộ che token `Bearer`/`Basic`, JWT, mật khẩu trong URL, `password=…`, email. Chỉ có ba `event`: `http.server.request`, `http.server.error`, `dependency.failure`. **Worker không ghi log khi xử lý command**: lỗi worker chỉ thấy qua span CONSUMER và `dependency.failure`. Trong run khỏe, 4 worker không có dòng log nào ngoài access log của probe (mục 10.2). Probe là lời gọi `/ready` hoặc `/health` mà Docker gửi định kỳ để hỏi "còn sống không".
 
 ### 3.6. Không có auto-instrumentation ("tự gắn camera")
 
@@ -196,11 +196,9 @@ Ba lớp chặn (`service-metrics.ts`, `metrics-smoke.mjs`):
 2. **Tối đa 512 tổ hợp** mỗi instrument; vượt thì dồn vào dãy "tràn", không giữ ID gốc.
 3. **Danh sách cấm** trong smoke: `trace_id`, `span_id`, `request_id`, `user_id`, `principal_id`, `event_id`, `run_id`, `fault_type`, `fault_id`, `root_cause_service`, `url`, `path`… Cấm `fault_type`, `root_cause_service` còn vì **ground truth không được rò vào telemetry**, nếu không AI "nhìn đáp án".
 
-Mọi histogram thời gian dùng 11 biên (giây) `0.005 … 10` cộng `+Inf`, phủ từ request rất nhanh tới timeout 3 giây của dependency, 5 giây của gateway.
-
 ### 5.1. Bản sửa 17/11/2026 (Gate R)
 
-Commit `047050f` sửa hai lỗi nhãn ảnh hưởng trực tiếp feature của AI; đây là điều kiện 4 của Gate R (plan-v0.3).
+Gate R là cổng kiểm sau refactor. Hai lỗi nhãn dưới đây làm hỏng dữ liệu đầu vào của AI nên phải sửa trước khi qua cổng (commit `047050f`).
 
 |  | Trước | Sau |
 | --- | --- | --- |
@@ -210,6 +208,15 @@ Commit `047050f` sửa hai lỗi nhãn ảnh hưởng trực tiếp feature củ
 `metrics-smoke` thêm bước: mọi `operation_name` của `lms_dependency_*` không chứa UUID hay số ID, và phải có ít nhất một template `/:tham_so`. Lần chạy 17/11/2026: **186 tổ hợp, đạt** (resilience policy mục 9).
 
 Lưu ý khi đọc code: tên tham số phía gọi và phía nhận khác nhau. Span CLIENT của `ai-worker` ghi `…/:courseId/lessons/:lessonId/ai-context`, span SERVER của `course` ghi `…/:course_id/lessons/:lesson_id/ai-context`. Ghép hai đầu một cạnh bằng quan hệ cha–con của span, không so chuỗi.
+
+### 5.2. Histogram: vì sao p95 đọc được chỉ là xấp xỉ
+
+Thời gian không được lưu từng giá trị mà được **đếm theo khoảng** (bucket). Có 11 biên, tính bằng giây: 0,005; 0,01; 0,025; 0,05; 0,1; 0,25; 0,5; 1; 2,5; 5; 10, cộng một khoảng "lớn hơn 10". p95 là mốc mà 95% lời gọi nhanh hơn ([file 02](02-basic-concepts.md) mục 8.1). Khi tính p95, công cụ chỉ biết mỗi khoảng có bao nhiêu lời gọi, nên nó giả định các lời gọi rải đều trong khoảng. Hai hệ quả, đều gặp trong số đo thật:
+
+- **Sai lệch trong một khoảng.** Khi thêm 200 ms vào PostgreSQL, mọi lời gọi mất khoảng 204 ms và rơi vào khoảng 0,1–0,25. Trung vị tính ra 0,1 + 50% × 0,15 = **0,175 giây**, thấp hơn thực tế. Ở C6, lời gọi chậm nhất là 5,002 giây, vừa quá mốc 5 nên rơi vào khoảng 5–10, và p95 đọc ra tới **9,73 giây**.
+- **Trần 10 giây.** Lời gọi LLM của C3 mất 30–35 giây, rơi vào khoảng "lớn hơn 10". p95 không thể vượt 10. Muốn thấy độ lớn thật phải xem trung bình (`duration_mean` = tổng thời gian chia số lời gọi): thử ngày 18/11/2026, nó tăng từ 1,2 ms lên 31,7 giây.
+
+Vì vậy p95 ở testbed tốt để nói "có chậm bất thường", không tốt để nói "chậm chính xác bao nhiêu".
 
 ---
 
@@ -246,7 +253,7 @@ POST /api/v1/*path                                              [gateway]   SERV
 Cách đọc:
 
 1. **Tìm span gốc.** `tracing-smoke` đòi đúng một span gốc thuộc `gateway`; hai span gốc nghĩa là trace bị đứt.
-2. **Đi xuống theo chiều sâu, tìm span đỏ** (`ERROR`, có `error.type`). Đây cũng là cách `base-manual-auto` (baseline "SRE máy" của ADR-006) làm: theo span `CLIENT` lỗi hoặc chậm **sâu nhất**, kết luận service sở hữu nó.
+2. **Đi xuống theo chiều sâu, tìm span đỏ** (`ERROR`, có `error.type`). Đây cũng là cách `base-manual-auto` làm. Nó là phương pháp đối chứng mô phỏng quy trình của một kỹ sư trực: theo span `CLIENT` lỗi hoặc chậm **sâu nhất**, kết luận service sở hữu nó.
 3. **Khoảng hở PRODUCER → CONSUMER là thời gian chờ trong queue.** Không có metric "tuổi message cũ nhất", nên catalogue mục 1.5 đề xuất suy thời gian chờ từ chính khoảng hở này.
 4. **Trace dài hơn request.** Gateway trả 202 ngay; phần `ai-worker` chạy sau.
 5. **Span PRODUCER thuộc process relay** (ở W6 là `ai`).
@@ -276,7 +283,7 @@ Không thêm `or vector(0)`: lúc khỏe, dãy lỗi **không tồn tại** ch�
 
 ## 7. Smoke observability: mỗi bài chứng minh điều gì
 
-**Ý chính: "camera có quay" phải chứng minh trên container thật.** `pnpm run test:observability` (từ `lms/`) dựng `docker-compose/compose.full.yaml` sạch với telemetry bật, TTL service token 60 giây, chạy 7 workflow regression làm traffic, chờ 15 giây, rồi chạy năm smoke theo thứ tự cố định (tracing tạo lỗi cho logs/acceptance; metrics dừng worker nên chạy cuối).
+**Ý chính: "camera có quay" phải chứng minh trên container thật.** Smoke là bài kiểm nhanh chạy trên cả hệ thống. `pnpm run test:observability` (từ `lms/`) dựng `docker-compose/compose.full.yaml` sạch với telemetry bật, TTL service token 60 giây, chạy 7 workflow regression làm traffic, chờ 15 giây, rồi chạy năm smoke theo thứ tự cố định (`tracing` tạo ra lỗi để `logs` và `acceptance` kiểm; `metrics` dừng worker nên chạy cuối).
 
 | Smoke | Chứng minh |
 | --- | --- |
@@ -291,101 +298,164 @@ Không thêm `or vector(0)`: lúc khỏe, dãy lỗi **không tồn tại** ch�
 
 ## 8. Giới hạn và khoảng trống
 
-**Ý chính: camera có góc chết, và RCA engine phải được thiết kế biết trước chúng.** Mỗi dòng đã đối chiếu tài liệu và code.
+**Ý chính: camera có góc chết, và RCA engine phải được thiết kế biết trước chúng.** Bảng dưới tóm tắt; giải thích từng dòng ở sau bảng.
 
-| # | Giới hạn | Bằng chứng | Ảnh hưởng tới RCA |
+| # | Góc chết | Đụng tới case | Hiện trạng (28/12/2026) |
 | --- | --- | --- | --- |
-| G1 | **Chưa có metric pool PostgreSQL** (kết nối đang dùng, thời gian chờ pool) và **không có `postgres-exporter`** (repo không nhắc tới; Collector chỉ thu RabbitMQ): không thấy phía máy chủ DB | catalogue 1.5; resilience 7; `otel-collector.yaml` | C2 (MVP, chèn trễ `course` → `course-postgres`) chỉ thấy qua `lms_dependency_duration_seconds{dependency_identity="course-postgres"}` tăng mọi `operation_name`; không phân biệt "DB chậm" với "hết chỗ trong pool". ADR-006 cho phép thêm, **chưa làm** |
-| G2 | **`scheduler-worker` không có span gốc mỗi lần chạy job.** `PollingLoop`, `ExecuteNextRunUseCase` không mở span, nên `run.fail-exhausted`, `run.claim-next`, `job.find-by-id`, `run.finish` và lời gọi `scheduler-worker-media POST` là **các trace riêng**. `scheduler` → `scheduler-worker` cũng không nối (worker thăm dò DB) | `execute-next-run.use-case.ts`, `polling-loop.ts`; catalogue 1.5 | C4 (MVP): không có trace "một lần dọn media"; luồng dọn media trong `tracing-smoke` lấy chính span CLIENT `scheduler-worker-media POST` làm gốc. RCA phải ghép bằng thời gian. ADR-006 cho phép thêm root span, **chưa làm** |
-| G3 | **Trace nhiễu.** (a) Docker thăm dò `/ready` mỗi 5 giây ở 10/11 runtime (gateway thăm dò `/health`): mỗi lần một trace SERVER và một access log `INFO` (access log chỉ bỏ `/health`). (b) `scheduler-worker` mặc định 2 vòng, mỗi vòng 1 giây, mỗi lượt ≥ 2 truy vấn → ước ≥ 4 trace gốc/giây lúc rảnh (**suy từ code, chưa đo**) | `docker-compose/compose.yaml`; `scheduler/src/config/env.schema.ts`; catalogue 1.5 | Số trace, tốc độ request bị thổi phồng; panel RED chỉ loại `/health`. Phải lọc theo `http_route_template`/`operation_name`, **không** bỏ cả service. Tuần 13: export lọc trace probe và trace thăm dò DB của `scheduler-worker` theo tên span gốc (data dictionary v2 ghi khoảng 3 trace/giây cho phần thăm dò); metric của route probe vẫn giữ, feature tự lọc |
-| G4 | **Độ trễ thu thập**: log ≈ 2 giây, trace ≈ 2,5 giây, counter 4–10 giây (export 5 + thu 5), backlog ≈ 9 giây | catalogue 1.4 (testbed một máy) | Cửa sổ ghép tín hiệu ≥ 15 giây; phát hiện từ metric trễ tới ~10 giây; export sau run phải chờ đủ |
-| G5 | **Tempo từng bị giết vì hết RAM (OOM)** khi truy vấn hàng nghìn trace song song (512 MiB ngày 18/11, 1 GiB ngày 20/11/2026; nay 1536 MiB); mọi kho giữ 24 giờ | catalogue 4.2; schema 13.2 | Truy vấn trace **tuần tự, giới hạn số lượng**, export ngay sau run. Đã làm ở tuần 13 (PR #77), xem mục 10.4 |
-| G6 | **Container bị `docker pause` mất lô span cuối của chính nó.** Đo 17/11/2026: mọi span của `identity` ~2 giây trước pause không tới Tempo, dù log cùng lúc đã vào Loki. Cơ chế **chưa kiểm chứng** | catalogue mục 2, quy ước 5; chú thích `logs-smoke.mjs` | C6 (MVP) dùng chính `docker pause identity`: không dùng "span cuối của `identity`" để suy lúc lỗi, `fault_start` lấy từ injector. RCA phải chịu được **service gốc im lặng**. Cờ `telemetry_silent` (đề xuất của analysis blueprint v1) đã cài trong kiểm chất lượng tuần 13 (PR #79), dựa vào bộ đếm CPU chứ không dựa vào "có mẫu hay không" (mục 10.1); đã thử với `scheduler`, chưa thử với `identity` |
-| G7 | **Circuit breaker làm đích biến mất khỏi trace.** Sau 3 lỗi liên tiếp (cooldown 5 giây, mặc định) `HttpQueryClient` từ chối ngay, không gọi mạng: span CLIENT có `circuit_breaker_open=true`, `status=unavailable`, **không có span SERVER của đích**. Lỗi lấy token (C6) cũng vậy | `http-query-client.ts`; resilience 3.2; `tracing-smoke` (b) | Triệu chứng nằm ở cạnh **bên gọi**: phải dịch `dependency_identity`/`peer.service` sang service đích (`gateway-identity-token` → `identity`), không kết luận "service cuối có span" là thủ phạm. Gateway → upstream không có breaker |
-| G8 | **Runtime ngừng mà metric vẫn "còn".** Collector giữ giá trị cuối của mọi series thêm ~5 phút, Prometheus vẫn có mẫu mỗi 5 giây với giá trị đứng yên | data dictionary v2 mục 8.2 (đo 17/11/2026, PR #79) | C6 và feature: không dùng "thiếu mẫu" để nhận ra service chết; xem bộ đếm có tăng không, mục 10.1 |
+| G1 | Không thấy pool kết nối và phía máy chủ PostgreSQL | C2 | Chưa làm |
+| G2 | `scheduler-worker` không có span gốc cho mỗi lần chạy job | C4 | Chưa làm |
+| G3 | Trace nhiễu từ probe và vòng thăm dò | mọi case | Đã lọc ở export và feature |
+| G4 | Telemetry đến muộn tới ~10 giây | mọi case | Pipeline đã tính vào |
+| G5 | Tempo hết RAM khi truy vấn nhiều trace | mọi case | Đã nâng RAM, tải tuần tự |
+| G6 | Container bị pause mất lô span cuối | C6 | Dùng cờ im lặng thay thế |
+| G7 | Cầu dao làm service đích biến mất khỏi trace | C6 | Đã dịch tên cạnh sang service đích |
+| G8 | Runtime ngừng mà metric vẫn "còn" ~5 phút | C6 | Dùng bộ đếm CPU để nhận ra |
 
-Khoảng trống phụ (catalogue 1.5, schema 5.2): không có metric publish/consume RabbitMQ ở runtime, độ trễ outbox, tuổi message cũ nhất; worker không log khi xử lý command; `message_id` chỉ trên span CONSUMER; không có metric nghiệp vụ, network, disk, event loop; ghi outbox không có span.
+- **G1 — pool PostgreSQL.** Không có metric "bao nhiêu kết nối đang dùng, chờ bao lâu", và không có `postgres-exporter`. C2 chỉ hiện ra dưới dạng mọi thao tác `course-postgres` cùng chậm. Telemetry không phân biệt được "database chậm" với "hết chỗ trong pool". Pilot C2 ở tải cao điểm cho thấy khác biệt này có thật: 75–81% request lỗi `504` vì cạn pool ([file 04](04-testbed-architecture.md) mục 3).
+- **G2 — job của scheduler.** Vòng lặp của `scheduler-worker` không mở span, nên mỗi câu truy vấn và lời gọi dọn media là một **trace riêng**. `scheduler` và `scheduler-worker` cũng không nối nhau, vì worker nhận việc qua DB. Không có trace nào kể trọn "một lần dọn media"; phải ghép bằng thời gian.
+- **G3 — nhiễu.** Docker gọi `/ready` mỗi 5 giây ở 10/11 runtime (gateway dùng `/health`), mỗi lần sinh một trace. `scheduler-worker` thăm dò DB mỗi giây, thêm khoảng 3 trace mỗi giây (data dictionary v2; tính từ code ra ít nhất 4, chưa đo riêng). Nếu không lọc, số trace và tốc độ request bị thổi phồng. Phải lọc theo tên route hoặc thao tác, **không** bỏ cả service.
+- **G4 — độ trễ thu thập.** Log đến sau khoảng 2 giây, trace 2,5 giây, metric 4–10 giây (5 giây runtime gửi, cộng 5 giây Prometheus đi thu). Bộ phát hiện vì vậy luôn biết muộn hơn thực tế tới 10 giây.
+- **G5 — Tempo hết RAM.** Tempo từng bị hệ điều hành giết ở mức 512 MiB (18/11) và 1 GiB (20/11/2026, khi tải 14.016 trace của pilot C3). Nay là 1536 MiB, và export tải trace tuần tự (mục 10.4). Mọi kho chỉ giữ dữ liệu 24 giờ, nên phải export ngay sau run.
+- **G6 — mất span cuối.** Khi `identity` bị `docker pause`, span của khoảng 2 giây trước đó không tới Tempo, dù log cùng lúc đã vào Loki. Cơ chế chưa kiểm chứng. Vì vậy không suy thời điểm lỗi từ "span cuối của `identity`"; đáp án lấy thời điểm từ bộ gây lỗi.
+- **G7 — cầu dao.** Sau 3 lỗi liên tiếp, `HttpQueryClient` từ chối ngay mà không gọi mạng. Trace chỉ còn span phía gọi, có `circuit_breaker_open=true`, không có span nào của service đích. Muốn quy lỗi đúng chỗ phải dịch tên cạnh sang service đích, ví dụ `gateway-identity-token` → `identity`. RCA engine làm việc này bằng một bảng tra cố định (`owner-map-v1.json`).
+- **G8 — metric đứng yên.** Collector giữ giá trị cuối của một runtime đã ngừng thêm khoảng 5 phút. "Vẫn có mẫu" không chứng minh runtime còn sống. Chi tiết ở mục 10.1.
+
+Khoảng trống phụ: không có metric publish/consume RabbitMQ ở runtime, độ trễ outbox, tuổi message cũ nhất; worker không log khi xử lý command; `message_id` chỉ trên span CONSUMER; không có metric nghiệp vụ, network, disk, event loop; ghi outbox không có span.
 
 ---
 
-## 9. RCA engine sẽ đọc gì
+## 9. Bộ phát hiện và RCA engine đọc gì
 
-**Ý chính: chỉ dùng tín hiệu có thật ở mục 2–4, gắn `run_id` và cửa sổ thời gian; tín hiệu chưa có ghi `not_instrumented`, không điền 0.** Từ tuần 13, engine không đọc thẳng Prometheus/Tempo/Loki mà đọc **artifact** đã export của từng run (ba file Parquet, mục 10.5). Thiết kế chi tiết ở [thiết kế AI/RCA](08-ai-rca-design.md).
+**Ý chính: chúng không đọc thẳng Prometheus, Tempo hay Loki.** Mỗi run được đóng gói thành file (mục 10.5). Pipeline cắt file đó thành các **cửa sổ thời gian**, rồi tính cho mỗi cửa sổ vài con số tóm tắt gọi là **feature**. Bộ phát hiện (detector) và RCA engine chỉ nhìn các con số này, cộng với trace và log để trích bằng chứng.
 
-| Nguyên liệu | Lấy từ | Dùng làm |
+### 9.1. Ba bảng feature
+
+Cửa sổ dài 30 giây, trượt mỗi 15 giây. Một run 48 phút cho khoảng 190 cửa sổ.
+
+| Bảng | Một dòng là | Các cột chính |
 | --- | --- | --- |
-| RED, CPU, RAM theo service và cửa sổ | `http_server_request_*` (lọc `/health`, `/ready`), `process_*` | Feature của detector không giám sát (fit trên run khỏe) |
-| Cạnh dependency | `lms_dependency_*`, span CLIENT (`dependency_identity`, `peer.service`) | Đồ thị phụ thuộc động, feature theo cạnh |
-| Cạnh bất đồng bộ, backlog | PRODUCER → CONSUMER, `rabbitmq_detailed_queue_*` | Nối triệu chứng ở worker về nơi phát command |
-| Tỉ lệ log lỗi | Loki theo `service_name`, `event` | Feature log (message đã ổn định, gần như template sẵn) |
-| Bằng chứng | `service.name` + `trace_id`/`span_id`, hoặc metric + nhãn + thời gian | Evidence trong `RcaIncidentResult` |
+| `service_windows` | một service trong một cửa sổ | tốc độ request, tỉ lệ lỗi, p50/p95/p99, CPU, RAM, tỉ lệ trace lỗi, tỉ lệ log lỗi |
+| `edge_windows` | một cạnh (bên gọi → dependency) | số lời gọi, tỉ lệ lỗi, tỉ lệ timeout, thời gian trung bình và p95 |
+| `queue_windows` | một queue của một worker | số message chờ, số message đang xử lý, số consumer |
 
-Ba quy ước đọc (catalogue mục 2): span PRODUCER thuộc process relay; queue thuộc worker tiêu thụ; lỗi xác thực hiện ở cạnh `<caller>-identity-token` của bên gọi. Candidate set là 10 `service.name` (bỏ `gateway`); `dependency_identity` như `course-postgres` chỉ là bằng chứng thành phần.
+Ba luật tính, đều nhằm tránh đọc sai dữ liệu:
+
+- **Thiếu dữ liệu thì để trống, không điền 0.** Không có lời gọi nào nghĩa là không biết nhanh hay chậm; điền 0 giây sẽ thành "rất nhanh".
+- **Bỏ nhiễu theo một bộ luật cố định** (`noise.v1`): route `/ready`, `/health` và thao tác `ping` tới MinIO không được tính.
+- **Chỉ dùng cửa sổ đã đủ dữ liệu.** Pipeline bỏ các cửa sổ kết thúc sau mốc "lúc bắt đầu export trừ 10 giây", vì metric có thể chưa tới kịp. Cái giá là mất 2–3 cửa sổ cuối mỗi run.
+
+### 9.2. Mười một tín hiệu mà detector xem
+
+Không phải feature nào cũng là triệu chứng. Detector chỉ xem 11 tín hiệu (`signals.v1`):
+
+| Nguồn | Tín hiệu |
+| --- | --- |
+| Metric, theo service (3) | tỉ lệ lỗi; p95 của request; p95 của các lời gọi ra ngoài |
+| Metric, theo cạnh (3) | tỉ lệ lỗi; tỉ lệ timeout; p95 |
+| Metric, theo queue (3) | message chờ; message đang xử lý; số consumer (bất thường khi **giảm**) |
+| Trace (1) | tỉ lệ span lỗi |
+| Log (1) | tỉ lệ log lỗi |
+
+**Tốc độ request, số lời gọi, CPU và RAM không nằm trong danh sách.** Lý do: tải tăng vào giờ cao điểm là chuyện hợp lệ. Nếu coi đó là triệu chứng, detector sẽ báo động mỗi khi có đông người học. CPU chỉ được dùng làm "nhịp tim" để biết runtime còn sống (mục 10.1).
+
+9 trên 11 tín hiệu đến từ metric, và cờ im lặng cũng suy từ metric. Vì vậy metric là nguồn không thể thiếu. Thí nghiệm bỏ hẳn metric (`drop-m`) xác nhận điều này: detector chỉ còn bắt được 5/16 run có lỗi (findings F8). Các lỗi chỉ gây chậm mất hết dấu vết, vì trace và log chỉ góp tín hiệu *tỉ lệ lỗi*, không góp tín hiệu *độ trễ*.
+
+### 9.3. Quy triệu chứng về service nào
+
+Một triệu chứng phải được gắn cho một service cụ thể. Có bốn quy ước:
+
+- Cạnh chậm hoặc lỗi được gắn cho **bên gọi**, vì đó là nơi đo được. Ví dụ `course-postgres` chậm thì gắn cho `course`.
+- Queue được gắn cho **worker tiêu thụ** nó.
+- Span PRODUCER thuộc process chạy relay, không nhất thiết là service ra lệnh.
+- Lỗi xác thực hiện ở cạnh `<caller>-identity-token` của bên gọi; RCA engine dịch nó về `identity`.
+
+Danh sách nghi phạm gồm 10 `service.name`, không có `gateway`. Tên như `course-postgres` không phải nghi phạm, chỉ là bằng chứng. Mỗi nghi phạm được kèm tối đa 5 bằng chứng, mỗi cái trỏ tới một `trace_id`/`span_id`, hoặc một metric với nhãn và thời gian. Cách tính điểm ở [`08-ai-rca-design.md`](08-ai-rca-design.md) và [`14-week-16-anomaly-detection.md`](14-week-16-anomaly-detection.md) mục 3.
 
 ---
 
-## 10. Tuần 13: export, kiểm chất lượng và các phát hiện mới
+## 10. Đóng gói telemetry của một run và các phát hiện khi làm
 
-**Ý chính: tuần 13 (PR #77 và #79, chưa merge) "đóng gói đoạn phim camera" của mỗi run thành file, kiểm xem đoạn phim có đủ không, và trong lúc làm phát hiện thêm vài góc chết.** Lệnh chạy ở [`06-stack-and-workflows-guide.md`](06-stack-and-workflows-guide.md) phần J; định nghĩa từng cột ở [telemetry-data-dictionary-v2](../architecture/telemetry-data-dictionary-v2.md).
+**Ý chính:** các kho chỉ giữ dữ liệu 24 giờ, nên mỗi run phải được "đóng gói đoạn phim" thành file rồi kiểm xem phim có đủ không. Phần này dựng ở tuần 13 và được sửa tiếp tới tuần 19. Trong lúc làm, nhóm phát hiện thêm vài góc chết; mỗi mục dưới đây nói phát hiện đó và cách pipeline đang xử lý. Lệnh chạy ở [`06-stack-and-workflows-guide.md`](06-stack-and-workflows-guide.md) phần J.
 
 ### 10.1. Runtime ngừng mà metric vẫn còn ~5 phút
 
-Khi một runtime ngừng (chết hoặc bị `docker pause`), OTel Collector vẫn xuất **giá trị cuối** của mọi series của nó thêm khoảng 5 phút. Prometheus vì vậy vẫn có mẫu mỗi 5 giây, chỉ là giá trị **đứng yên**. Đo ngày 17/11/2026: pause `scheduler` 70 giây, bộ đếm `process_cpu_time_seconds_total` của nó đứng yên ở `7.484935` suốt lúc pause rồi tăng lại sau `unpause`.
+Khi một runtime chết hoặc bị `docker pause`, Collector vẫn xuất **giá trị cuối** của nó thêm khoảng 5 phút. Prometheus vì vậy vẫn có mẫu mỗi 5 giây, chỉ là giá trị **đứng yên**. Giống như camera hỏng nhưng màn hình vẫn hiện khung hình cuối cùng: nhìn thì tưởng mọi thứ ổn.
 
-Hình dung: camera hỏng nhưng màn hình vẫn hiện **khung hình cuối cùng** thêm 5 phút. Nhìn màn hình thấy "vẫn có hình" thì tưởng mọi thứ ổn.
+**Cách nhận ra.** Process đang sống luôn tốn một chút CPU, khoảng 0,004 giây mỗi 5 giây. Vì vậy bộ đếm CPU phải luôn tăng. Bộ đếm đứng yên nghĩa là runtime đã ngừng. Thử ngày 17/11/2026: dừng `scheduler` 70 giây, bộ đếm đứng ở `7.484935` suốt lúc dừng rồi tăng lại khi chạy tiếp.
 
-- **Cách nhận ra runtime còn sống:** xem bộ đếm CPU có **tăng** không. Process Node đang sống luôn tốn một chút CPU mỗi 5 giây (khoảng 0,004 giây CPU), nên bộ đếm đứng yên là dấu hiệu tin cậy. Kiểm chất lượng gắn cờ `telemetry_silent` khi bộ đếm không tăng lâu hơn 30 giây (6 chu kỳ) ở giữa cửa sổ.
-- **Kết quả thử:** cửa sổ có pause `scheduler` cho `partial`, lý do duy nhất `telemetry_silent:scheduler`, khoảng im lặng đo được 75 giây; 10 runtime còn lại không bị gắn cờ.
-- **Hệ quả cho feature (C6):** độ trễ, số request của runtime đã ngừng sẽ "phẳng" chứ không biến mất. Feature phải dựa vào **mức tăng** của counter (tốc độ = 0) và cờ `telemetry_silent`, không dựa vào việc thiếu mẫu. Chưa thử trên `identity` (case C6); pilot tuần 15 phải xác nhận.
+Cờ `telemetry_silent` (im lặng) được tính ở hai nơi, và hai nơi có nghĩa hơi khác nhau:
+
+| Nơi | Bật khi | Dùng để |
+| --- | --- | --- |
+| Phiếu chất lượng của run | CPU không tăng lâu hơn 30 giây, ở bất kỳ đâu trong run | Ghi nhận run có runtime ngừng |
+| Mỗi cửa sổ feature | CPU không tăng trong cả cửa sổ | Đầu vào của detector và RCA engine |
+
+**Ảnh hưởng tới kết quả.** Ở cửa sổ im lặng, các feature khác của service để trống, vì service không làm gì để mà đo. Bản thân cờ im lặng được coi là bất thường: mọi detector luôn tính nó là vượt ngưỡng, và RCA engine cho thành phần "mức bất thường" điểm tối đa. Đây là bằng chứng trực tiếp nhất của C6.
+
+**Đã kiểm trên `identity`.** Trong 22 run test, đúng 4 run C6 có `telemetry_silent:identity`, và không run nào khác có cờ này.
 
 ### 10.2. Log của worker là `not_instrumented`
 
-4 worker (`media-worker`, `notification-worker`, `scheduler-worker`, `ai-worker`) không có log nào ngoài access log của probe `/ready`, `/health`. Export bỏ access log probe, nên sau đó log của worker **trống**. Kiểm chất lượng ghi trạng thái `not_instrumented` (chưa gắn "camera log"), khác với `no_traffic` (có camera nhưng không có ai đi qua) và không làm báo cáo xấu đi. Nghĩa là: ở phía worker, nguồn log không giúp được gì; lỗi worker chỉ thấy qua span và metric.
+Bốn worker không ghi log khi xử lý command. Dòng log duy nhất của chúng trong run khỏe là access log của probe, mà export đã bỏ. Kiểm chất lượng ghi trạng thái này là `not_instrumented`, tức "chưa gắn camera log". Nó khác `no_traffic`, tức "có camera nhưng không ai đi qua". Trạng thái này không làm phiếu chất lượng xấu đi.
 
-### 10.3. Bộ đếm lỗi "mới sinh" giữa cửa sổ
+Hệ quả: ở phía worker, lỗi chủ yếu thấy qua span và metric. Log chỉ có khi một lời gọi ra ngoài của worker thất bại (`dependency.failure`).
 
-Lúc khỏe, series lỗi (ví dụ `lms_dependency_request_count_total{status="unavailable"}`) **chưa tồn tại**. Lỗi đầu tiên tạo ra một series mới; hàm `increase()`/`rate()` của Prometheus không tính mẫu đầu của series mới, nên có thể trả **0 cho đợt lỗi đầu**. Vì vậy artifact giữ **giá trị thô**, và feature pipeline coi giá trị trước khi series xuất hiện là 0 rồi tự tính mức tăng. (Ghi ở README của `faults/` và `training/`.)
+### 10.3. Bộ đếm lỗi "mới sinh" giữa run
 
-### 10.4. Tải trace từ Tempo: chậm và thỉnh thoảng khựng
+Lúc khỏe, bộ đếm lỗi **chưa tồn tại**. Lỗi đầu tiên mới tạo ra nó. Hàm `increase()` của Prometheus cần hai mẫu để tính hiệu, nên có thể bỏ sót đúng đợt lỗi đầu tiên. Pipeline vì vậy lưu giá trị thô và tự tính mức tăng, theo ba luật:
 
-Tải một trace mất khoảng **0,1 giây**; run 30 phút với tải mức 1 cần khoảng 15–20 phút export. Tempo thỉnh thoảng "khựng" vài giây gây `ReadTimeout` (lần chạy trước đó 4/721 trace bị lỗi này, gọi lại tay chỉ mất 0,1 giây). Để bảo vệ Tempo (lúc đó 512 MiB, từng bị OOM; nay 1536 MiB), export:
+1. Mức tăng là tổng các hiệu dương giữa hai mẫu liên tiếp.
+2. Bộ đếm xuất hiện **giữa** run thì coi giá trị trước đó là 0. Bộ đếm có **từ đầu** run thì lấy mẫu đầu làm mốc.
+3. Giá trị tụt xuống nghĩa là process khởi động lại, nên đếm tiếp từ 0.
 
-1. tìm trace theo lát 30 giây, chia đôi lát khi chạm giới hạn 1 000 kết quả;
-2. bỏ trace nhiễu ngay ở bước tìm theo tên span gốc (`GET /ready`, `GET /health`, và `scheduler-postgres run.claim-next`, `run.fail-exhausted`, `job.lock-due-cron`);
-3. tải từng trace **tuần tự**, nghỉ 20 ms giữa hai lần, giới hạn số trace (mặc định 20 000);
-4. dời trace lỗi xuống cuối và tải lại một lượt sau 10 giây; 5 lỗi liên tiếp thì dừng hẳn;
-5. ghi mọi chỗ bị cắt bớt vào `manifest.json`, không bỏ âm thầm.
+Ví dụ minh họa: giữa run xuất hiện bộ đếm lỗi với các mẫu 3, 7, 7. Lấy hiệu các mẫu có sẵn chỉ được 7 − 3 = 4 lỗi. Pipeline tính (3 − 0) + (7 − 3) = 7 lỗi, đúng với thực tế.
+
+### 10.4. Tải trace từ Tempo: nặng và dễ mất dữ liệu
+
+Tempo không có lệnh "xuất hết". Export phải *tìm* danh sách trace, rồi *tải* từng cái, mỗi cái khoảng 0,1 giây. Hai rủi ro là làm Tempo hết RAM (G5) và bỏ sót trace mà không biết. Cách làm hiện tại:
+
+1. **Tìm theo lát 30 giây.** Lát nào chạm giới hạn 1.000 kết quả thì chia đôi, nhỏ nhất 2 giây.
+2. **Lát 2 giây vẫn chạm giới hạn** thì hỏi lại với giới hạn 20.000. Bước này thêm ở tuần 19. Lý do: Tempo trả về mọi trace *đang diễn ra* trong lát, không chỉ trace bắt đầu trong lát. Ở cao điểm, một lát 2 giây có 4.238 trace đang diễn ra nhưng chỉ 111 trace bắt đầu trong đó, nên chia nhỏ hơn không giúp gì.
+3. **Bỏ trace nhiễu** ngay khi tìm, theo tên span gốc (probe và các câu thăm dò của `scheduler-worker`).
+4. **Tải tuần tự**, nghỉ 20 ms giữa hai trace, tối đa **60.000** trace. Trước 23/11/2026 giới hạn là 20.000, và một run cao điểm có khoảng 38.000 trace đã bị bỏ 47%.
+5. **Trace tải lỗi** được dời xuống cuối và thử lại sau 10 giây. Năm lỗi liên tiếp thì dừng.
+6. **Mọi chỗ bị cắt bớt đều ghi vào `manifest.json`**, không bỏ âm thầm. Nếu export trace có vấn đề, bộ chạy thí nghiệm chờ rồi export lại một lần và giữ bản ít vấn đề hơn.
+
+Một giới hạn cần nói khi bảo vệ: dữ liệu train và validation được export bằng bản trước bước 2 (`tempo-export.v1`), còn 22 run test bằng bản có bước 2 (`v2`). Vì vậy mọi phép so test với validation có dùng trace đều là so giữa hai cách export (findings L11). Để giảm ảnh hưởng, detector chỉ dùng *tỉ lệ* lỗi của trace, không dùng *số* trace.
 
 ### 10.5. Artifact của một run
 
 ```text
-aiops-platform/training/artifacts/<run_id>/
+<thư mục telemetry của run>/
 ├── metrics.parquet      mỗi dòng một điểm của một series, bước 5 giây, giá trị thô
 ├── spans.parquet        mỗi dòng một span (trừ trace nhiễu)
 ├── logs.parquet         mỗi dòng một log (trừ access log của probe)
 ├── manifest.json        cửa sổ UTC, sha256 + số dòng từng file, truy vấn đã dùng, thống kê cắt bớt
-└── quality-report.json  do lệnh quality ghi
+├── quality-report.json  phiếu chất lượng (mục 10.6)
+└── features/            ba bảng feature (mục 9.1)
 ```
 
-Mọi dòng có `run_id`, thời gian UTC, `service_name` (một trong 11 runtime), `source`, `schema_version = telemetry.v2`, `quality_flags`. Chưa tính tốc độ, phân vị hay cửa sổ: đó là việc của feature pipeline (tuần 14). Artifact không commit vào Git.
+Run thí nghiệm nằm ở `aiops-platform/experiments/runs/<run_id>/telemetry/`. Chạy lệnh export bằng tay thì kết quả ở `aiops-platform/training/artifacts/<run_id>/`. Thư mục `features/` dùng cửa sổ 60 giây; lệnh phân tích sinh thêm `features-w30/` với cửa sổ 30 giây, và đây mới là bản dùng để chấm kết quả. Artifact không commit vào Git.
 
-Run thử `k6-level1-evidence-20261117` (k6 mức 1, 2 phút): **152 608** điểm metric (16 họ metric, 4 769 series, 11/11 runtime); **8 943** span của 721 trace (1 004 trace nhiễu bị loại; 11/11 runtime); **1 649** log (307 access log probe bị loại; 7 runtime có log, 4 worker không); export mất 82 giây.
+Mọi dòng có `run_id`, thời gian UTC, `service_name`, `source`, `schema_version = telemetry.v2` và `quality_flags`. Giá trị được giữ thô: tốc độ và phân vị chỉ được tính ở bước feature, nên đổi cách tính không cần chạy lại run.
+
+Để hình dung độ lớn, run thử `k6-level1-evidence-20261117` dài 2 phút có 152.608 điểm metric, 8.943 span của 721 trace (đã loại 1.004 trace nhiễu) và 1.649 log.
 
 ### 10.6. Phiếu kiểm chất lượng
 
-Lệnh `quality` trả một trong ba kết quả:
+Lệnh `quality` trả lời câu "phim có đủ để phân tích không", bằng một trong ba kết quả:
 
-| Kết quả | Khi nào |
-| --- | --- |
-| `fail` | Một nguồn lỗi hoặc thiếu file; runtime không có metric nào; `service_name` thiếu hoặc lạ |
-| `partial` | Có `telemetry_silent`, nguồn bị cắt bớt, mất quan hệ cha–con của span, tỉ lệ log khớp trace < 95%, bản ghi trùng |
-| `pass` | Không có lý do nào ở trên |
+| Kết quả | Khi nào | Phân tích tiếp? |
+| --- | --- | --- |
+| `pass` | Không có vấn đề nào | Có |
+| `partial` | Có runtime im lặng, nguồn bị cắt bớt, span mất cha, dưới 95% log khớp trace, hoặc bản ghi trùng | Có, kèm ghi chú |
+| `fail` | Một nguồn lỗi hoặc thiếu file; runtime không có metric nào; `service_name` thiếu hoặc lạ | Dừng |
 
-`partial` **không** làm run mất hiệu lực: run C6 **phải** có `telemetry_silent` ở `identity`. Run thử ở mục 10.5 ra `pass` (nhịp tim 11/11 runtime 100%, 0 span mất cha, 1 649/1 649 log ngữ cảnh có `trace_id`).
+`partial` **không** có nghĩa là run hỏng. Run C6 **phải** ra `partial`, vì `identity` im lặng chính là lỗi được gây ra. Trên 22 run test: 16 `pass`, 6 `partial`, 0 `fail`. Trong 6 run `partial`, 4 run là C6 với lý do duy nhất `telemetry_silent:identity`; 2 run còn lại có bản ghi trùng (`test-c3-healthy-spike-r5` và `test-healthy-normal-mixed-1`).
 
-### 10.7. Lỗi telemetry còn mở: identity của relay `notification-worker`
+### 10.7. Lỗi telemetry đã biết: tên cạnh của relay `notification-worker`
 
-Khi `notification-worker` phát lại command từ outbox, span PRODUCER mang `dependency_identity=notification-rabbitmq` thay vì `notification-worker-rabbitmq` (`lms/services/notification/src/adapters/messaging/outbox-relay.service.ts`). Data dictionary v2 mục 9 ghi lại lỗi này; chưa sửa. LMS đóng băng nhưng đây là sửa telemetry nên được phép. Khi dựng cạnh bất đồng bộ phải biết điều này (xem [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md) mục 9).
+Khi `notification-worker` phát lại command từ outbox, span ghi `dependency_identity=notification-rabbitmq` thay vì `notification-worker-rabbitmq` (`lms/services/notification/src/adapters/messaging/outbox-relay.service.ts`). Code LMS chưa sửa. Pipeline xử lý ở phía mình: khi dựng cạnh, nó đổi tên này về đúng tên (`IDENTITY_ALIASES`, ghi trong `features-manifest.json`). File `spans.parquet` vẫn giữ giá trị gốc, nên ai đọc thẳng file phải nhớ điều này (xem [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md) mục 9).
 
 ---
 
@@ -396,11 +466,14 @@ Khi `notification-worker` phát lại command từ outbox, span PRODUCER mang `d
 - Trace bất đồng bộ không đứt nhờ `traceparent` trong phong bì command; span PRODUCER thuộc process relay.
 - Đường dữ liệu: runtime → OTel Collector → Prometheus/Tempo/Loki → Grafana; metric queue do Collector thu từ broker, gán cho worker tiêu thụ.
 - Nhãn: allowlist 8 khóa, ≤ 512 tổ hợp, cấm ID và ground truth; Loki chỉ index `service_name`.
+- Thời gian lưu theo khoảng, cao nhất 10 giây, nên p95 là xấp xỉ và không vượt được 10 giây.
 - Gate R 17/11/2026: `operation_name` của client HTTP là route template (186 tổ hợp không ID); lỗi publish mang `<service>-rabbitmq`.
 - Metric → trace phải lọc theo service/thời gian (chưa có exemplar); trace ↔ log nhảy thẳng bằng `trace_id`.
 - Năm smoke trên container thật chứng minh ống dẫn, trace 9 luồng + C6, log khớp span, dashboard, metric và backlog.
-- Góc chết: thiếu pool PostgreSQL/`postgres-exporter`, `scheduler-worker` không có span gốc mỗi lần chạy, trace nhiễu, trễ thu thập tới ~10 giây, Tempo dễ OOM, `docker pause` nuốt lô span cuối, circuit breaker giấu đích, runtime ngừng mà metric vẫn "đứng yên" thêm ~5 phút.
-- Tuần 13 (PR #77, #79): mỗi run export thành ba file Parquet + `manifest.json` (`telemetry.v2`), kiểm chất lượng ra `pass`/`partial`/`fail`; cờ `telemetry_silent` dựa vào bộ đếm CPU; log worker là `not_instrumented`; bộ đếm lỗi mới sinh phải tự tính mức tăng.
+- Góc chết: không thấy pool PostgreSQL, `scheduler-worker` không có span gốc mỗi lần chạy, trace nhiễu, trễ thu thập tới ~10 giây, Tempo dễ hết RAM, `docker pause` nuốt lô span cuối, circuit breaker giấu đích, runtime ngừng mà metric vẫn "đứng yên" ~5 phút.
+- Mỗi run được export thành ba file Parquet cùng `manifest.json`, rồi chấm chất lượng `pass`/`partial`/`fail`. 22 run test: 16 `pass`, 6 `partial`, 0 `fail`.
+- Pipeline cắt cửa sổ 30 giây, bước 15 giây, thành ba bảng service, cạnh, queue. Detector chỉ xem 11 tín hiệu về lỗi, độ trễ, hàng đợi; không coi tải và CPU là triệu chứng.
+- Runtime im lặng được nhận ra bằng bộ đếm CPU đứng yên, và luôn được tính là bất thường. Đó là dấu hiệu trực tiếp nhất của C6.
 
 ## Câu hỏi tự kiểm tra
 
@@ -436,11 +509,11 @@ Không. Metric chưa có exemplar; data link chỉ mở TraceQL lọc theo servi
 
 </details>
 
-5. Vì sao cửa sổ ghép tín hiệu nên ≥ 15 giây?
+5. Vì sao pipeline chờ 10 giây sau khi cửa sổ kết thúc mới coi là đủ dữ liệu?
 
 <details><summary>Đáp án</summary>
 
-Counter vào Prometheus chậm 4–10 giây, backlog ≈ 9 giây, trong khi log ≈ 2 giây, trace ≈ 2,5 giây. Cửa sổ ngắn hơn ghép các tín hiệu lệch nhau.
+Vì ba nguồn đến lệch nhau: log khoảng 2 giây, trace 2,5 giây, metric 4–10 giây. Metric chậm nhất vì phải chờ runtime gửi (mỗi 5 giây) rồi chờ Prometheus đi thu (mỗi 5 giây). Đọc sớm hơn sẽ thấy cửa sổ thiếu dữ liệu và tưởng nhầm là tải tụt.
 
 </details>
 
@@ -456,7 +529,15 @@ Container bị `docker pause` mất lô span cuối (~2 giây trước pause). `
 
 <details><summary>Đáp án</summary>
 
-Không suy ra vậy được. Cầu dao đã ngắt sau các lỗi trước nên request không được gửi. Phải dịch `dependency_identity`/`peer.service` sang `media` và xem các trace trước lúc ngắt.
+Không suy ra vậy được. Cầu dao đã ngắt sau các lỗi trước nên request không được gửi. Phải dịch tên cạnh (`dependency_identity`, `peer.service`) sang `media` và xem các trace trước lúc ngắt.
+
+</details>
+
+8. Vì sao testbed không dùng auto-instrumentation, và đổi lại mất gì?
+
+<details><summary>Đáp án</summary>
+
+Để tên span/thao tác hữu hạn, ổn định, không lộ SQL/URL/ID. Đổi lại, chỗ không bọc bằng tay thì không có span (vòng lặp `scheduler-worker`, ghi outbox) và không có số liệu sẵn như pool kết nối.
 
 </details>
 
@@ -476,10 +557,26 @@ Worker không ghi log khi xử lý command; log duy nhất của chúng là acce
 
 </details>
 
-8. Vì sao testbed không dùng auto-instrumentation, và đổi lại mất gì?
+11. LLM trả lời sau 32 giây nhưng p95 của cạnh `ai-llm-provider` không bao giờ quá 10 giây. Số liệu sai à?
 
 <details><summary>Đáp án</summary>
 
-Để tên span/thao tác hữu hạn, ổn định, không lộ SQL/URL/ID. Đổi lại, chỗ không bọc bằng tay thì không có span (vòng lặp `scheduler-worker`, ghi outbox) và không có số liệu sẵn như pool kết nối.
+Không sai, mà bị chặn trần. Thời gian được đếm theo khoảng, và khoảng cuối là "lớn hơn 10 giây". p95 chỉ nói được là "từ 10 giây trở lên". Muốn biết độ lớn thật thì xem trung bình (tổng thời gian chia số lời gọi) hoặc xem thời lượng span. Với phát hiện lỗi thì không sao, vì bình thường cạnh này chỉ vài mili giây khi dùng `llm-stub`.
+
+</details>
+
+12. Vì sao detector không dùng tốc độ request và CPU, dù chúng có sẵn?
+
+<details><summary>Đáp án</summary>
+
+Vì chúng đo tải, không đo hỏng hóc. Giờ cao điểm làm cả hai tăng mạnh trong khi hệ thống vẫn khỏe, nên dùng chúng sẽ sinh báo động giả. Detector chỉ xem lỗi, độ trễ và hàng đợi. CPU vẫn có ích ở một việc: bộ đếm CPU đứng yên cho biết runtime đã ngừng.
+
+</details>
+
+13. Nếu chỉ được giữ một trong ba nguồn metric, trace, log thì nên giữ nguồn nào để phát hiện lỗi?
+
+<details><summary>Đáp án</summary>
+
+Với thiết kế hiện tại là metric. 9/11 tín hiệu của detector và cờ im lặng đều từ metric; trace và log chỉ góp tỉ lệ lỗi. Khi bỏ metric, detector chỉ còn bắt được 5/16 run có lỗi. Đây là đặc điểm của bộ tín hiệu đã chọn, không phải kết luận rằng trace hay log vô ích: trace là nguồn để dựng đồ thị phụ thuộc và trích bằng chứng cho RCA.
 
 </details>

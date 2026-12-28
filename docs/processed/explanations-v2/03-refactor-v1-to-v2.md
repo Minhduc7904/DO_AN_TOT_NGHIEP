@@ -1,10 +1,10 @@
 # Đợt tái cấu trúc: từ testbed v1 sang testbed v2
 
-> **File này giải thích gì:** trước đợt refactor hệ thống thử nghiệm (testbed) có gì, vì sao phải làm lại, Đức đã đổi gì và bỏ gì, Bách thu gọn phạm vi ra sao bằng ADR-006, tên cũ ứng với tên mới thế nào, phần thiết kế AI ban đầu còn giữ được bao nhiêu, và cổng nghiệm thu **Gate R** đang ở đâu. Viết cho người chưa theo sát đợt refactor.
+> **File này giải thích gì:** vì sao hệ thống thử nghiệm (testbed) phải làm lại sau báo cáo giữa kỳ, Đức đã đổi gì, và Bách thu gọn phạm vi ra sao bằng ADR-006. File cũng có bảng đối chiếu tên cũ với tên mới, phần thiết kế AI nào còn giữ được, và trạng thái cổng nghiệm thu **Gate R**. Viết cho người chưa theo sát đợt refactor.
 >
 > **Nguồn gốc (canonical):**
 >
-> - Quyết định: [`../adr/adr-001-restructure-lms-testbed-v1.md`](../adr/adr-001-restructure-lms-testbed-v1.md) → [`../adr/adr-006-trim-project-scope-v1.md`](../adr/adr-006-trim-project-scope-v1.md) (6 file ADR trong [`../adr/`](../adr/))
+> - Quyết định: [`../adr/adr-001-restructure-lms-testbed-v1.md`](../adr/adr-001-restructure-lms-testbed-v1.md) → [`../adr/adr-006-trim-project-scope-v1.md`](../adr/adr-006-trim-project-scope-v1.md); về sau thêm [`../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md`](../adr/adr-007-semi-real-workload-and-ai-evidence-v1.md)
 > - Kế hoạch: [`../plan/plan-v0.4-24-weeks.md`](../plan/plan-v0.4-24-weeks.md) (hiện hành; giai đoạn 4 và Gate R giữ nguyên từ v0.3, mục 9 nén lịch), [`../plan/plan-v0.3-24-weeks.md`](../plan/plan-v0.3-24-weeks.md) (mục 0, 4; lịch sử), [`../plan/plan-v0.2-24-weeks.md`](../plan/plan-v0.2-24-weeks.md) (lịch sử)
 > - Bảng task: [`../plan/refactor/refactor-board-v1.md`](../plan/refactor/refactor-board-v1.md)
 > - Testbed v1 (lịch sử): [`../architecture/backend_microservice_testbed_blueprint.md`](../architecture/backend_microservice_testbed_blueprint.md), [`../architecture/data-ownership-and-fault-matrix-v1.md`](../architecture/data-ownership-and-fault-matrix-v1.md), các file tuần cũ [`../weekly-explanations/week-06_2026-09-06_to_2026-09-12.md`](../weekly-explanations/week-06_2026-09-06_to_2026-09-12.md) → [`week-09`](../weekly-explanations/week-09_2026-09-27_to_2026-10-03.md)
@@ -14,7 +14,9 @@
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
 >
-> **Trạng thái tại:** 17/11/2026 (tuần 16 theo lịch), sau ADR-007, plan v0.4 và 5 PR của tuần 13 (#75–#79, chưa merge)
+> **Trạng thái:** soát lại 28/12/2026. Đợt refactor đóng ngày 17/11/2026, nên số đo của đợt đó (regression, Postman, số cặp dependency) là số tới ngày này. Trạng thái Gate R và phần việc tiếp theo cập nhật tới 09/12/2026.
+
+**ADR** (architecture decision record) là văn bản ngắn ghi một quyết định kiến trúc: bối cảnh, chọn gì, vì sao, đã loại phương án nào. **Canonical** nghĩa là bản gốc được coi là đúng.
 
 Khái niệm nền (service, worker, gateway, queue, outbox/inbox, token, JWKS, service token, MinIO, Mailpit, telemetry) đã giải thích ở [khái niệm nền](02-basic-concepts.md). File này chỉ nhắc ngắn.
 
@@ -29,13 +31,11 @@ Hình dung như **dựng đề thi cho thám tử**. Ở v1, mọi "vụ án" đ
 ```text
 Tuần 1–10   (02/08 → 10/10/2026)  Testbed v1 + observability. Báo cáo giữa kỳ sau tuần 10.
 Tuần 13–14  (27/10 → 09/11/2026)  Đức refactor một mình: ADR-001 → ADR-005, task R-01 → R-13,
-                                   PR #70, PR #71.
-03/11/2026                         R-18 slice 1 (URL ký cho media), merge qua PR #72.
-Tuần 16     (17/11/2026)           Bách: ADR-006, plan v0.3, revert R-18, sửa 2 lỗi telemetry.
-                                   Tất cả vào main qua PR #73.
-                                   PR #74 sửa các chỗ tài liệu lệch code (đã merge).
-                                   Làm việc tuần 13 của plan: PR #75–#79 (chưa merge).
-                                   ADR-007 + plan v0.4 (workload bán thực, bằng chứng E1–E8).
+                                   PR #70, PR #71. Ngày 03/11 thêm R-18 (PR #72, sau bị hủy).
+Tuần 16     (17/11/2026)           Bách: ADR-006 thu gọn phạm vi, hủy R-18, sửa 2 lỗi telemetry (PR #73);
+                                   sửa chỗ tài liệu lệch code (PR #74).
+                                   Cùng ngày bắt đầu phần AI/RCA, ADR-007 + plan v0.4.
+17/11 → 09/12/2026                 Bách làm xong phần việc tuần 13–22 của plan trên testbed v2 đã đóng băng.
 ```
 
 Lưu ý ký hiệu: bảng refactor viết "W13–W14" nghĩa là **tuần** 13–14. Còn W1–W7 trong testbed là **workflow** (luồng nghiệp vụ). Hai thứ khác nhau.
@@ -117,7 +117,7 @@ Ví dụ F2: Storage chậm thì trace của request nộp bài có ngay một c
 
 ## 3. Những gì Đức đã làm
 
-**Ý chính:** năm quyết định kiến trúc (ADR-001 → ADR-005), 15 task hoàn thành trên bảng refactor (R-01 → R-13, cộng R-04b, R-05b), hai PR bổ sung (#70, #71) và một task dở (R-18) sau này bị hủy. Theo bảng refactor, Đức làm một mình cả code lẫn tài liệu, không cần Bách review.
+**Ý chính:** Đức ra năm quyết định kiến trúc (ADR-001 → ADR-005) và hoàn thành 17 task trên bảng refactor: R-01 → R-13, R-04b, R-05b, R-16, R-17. Task thứ 18 làm dở (R-18) sau này bị hủy. Theo bảng refactor, Đức làm một mình cả code lẫn tài liệu, không cần Bách review.
 
 ### 3.1. Năm quyết định, kể bằng lời đời thường
 
@@ -150,17 +150,17 @@ Vì sao quan trọng cho RCA: dịch vụ xác thực trở thành **dependency 
 - Mất chuỗi `gateway → auth → student` trong luồng đăng ký.
 - Ba case C5, C6, C7 cùng có nguyên nhân gốc là `identity`. Một bảng xếp hạng cố định (luôn đặt `identity` đầu) đã đúng Top-3 ở 5/7 case, khoảng 71%.
 
-### 3.2. Task R-01 → R-13, gom theo nhóm
+### 3.2. Task R-01 → R-17, gom theo nhóm
 
 | Nhóm | Task | Làm gì | PR |
 | --- | --- | --- | --- |
-| Nền móng | R-01 | ADR, bộ tài liệu kiến trúc v2, chốt `service.name` | #51 (theo git) |
+| Nền móng | R-01 | ADR, bộ tài liệu kiến trúc v2, chốt `service.name` | #51 |
 | | R-02 | Tách observability sang `aiops-platform/observability/`, network `aiops-net` | #52 |
 | | R-03 | `packages/common`, khung service mẫu, luật ranh giới ESLint, Compose v2 (PostgreSQL, RabbitMQ, MinIO, Mailpit), Prisma | #53 |
 | Cửa vào và danh tính | R-04 | `auth` (3 role, 3 cửa đăng nhập), `student`, `gateway` | #53, #54, #57, #58 |
 | | R-04b | DTO dùng chung, khung phản hồi thống nhất, phân trang | #55 |
-| | R-05b | Hai mặt API, user token và service token (ADR-004) | #61 (theo git) |
-| Service nghiệp vụ | R-05 | `course` v2: khóa học, bài học, quiz, ghi danh, tiến độ, làm bài, export CSV | #61 (theo git) |
+| | R-05b | Hai mặt API, user token và service token (ADR-004) | #61 |
+| Service nghiệp vụ | R-05 | `course` v2: khóa học, bài học, quiz, ghi danh, tiến độ, làm bài, export CSV | #61 |
 | | R-06 | `media` + `media-worker`: upload thẳng MinIO, thumbnail, usage | #62 |
 | | R-07 | `notification` + worker: gửi đơn, gửi hàng loạt, email thật, hộp thư | #63 |
 | | R-08 | `ai` + worker và luồng AI trong `course` | #65 |
@@ -169,16 +169,22 @@ Vì sao quan trọng cho RCA: dịch vụ xác thực trở thành **dependency 
 | | R-11 | Regression 7 luồng, Postman v2, viết lại CI | #67 |
 | | R-12 | Viết lại 5 smoke observability, viết lại tài liệu, danh mục case C1–C7 | #68 |
 | | R-13 | Gộp `identity` (ADR-005) | #69 |
+| Bổ sung sau cùng | R-16 | `media` tự nhận diện loại file, thêm avatar (mục 3.3) | #71 |
+| | R-17 | Tách chi tiết khóa học khỏi danh sách bài học (mục 3.3) | #70 |
 
-Vài con số thật trên bảng: R-10 nạp 5.057.612 dòng trong 156,1 giây (profile `large`); R-11 regression 46/46, Postman 90 request, 223 assertion; R-12 có 9/9 luồng trace đủ service và sửa lỗi trace bất đồng bộ bị đứt; R-13 đo lại 38 cặp (service, dependency), 24 queue, C6 lỗi sau 70–74 giây.
+Vài con số thật trên bảng (**regression** là bộ test chạy lại các luồng cũ để chắc không có gì hỏng; **Postman** là bộ request mẫu gọi thẳng vào API):
+
+- R-10 nạp 5.057.612 dòng trong 156,1 giây (profile `large`).
+- R-11: regression 46/46; Postman 90 request, 223 phép kiểm.
+- R-12: 9/9 luồng trace đủ service; sửa lỗi trace bị đứt khi đi qua RabbitMQ.
+- R-13 đo lại sau khi gộp `identity`: 38 cặp (service, dependency), 24 queue, C6 bắt đầu lộ lỗi sau 70–74 giây (số của lần chạy thử nhanh này; pilot tuần 15 đo được 10–20 giây).
 
 Cần biết khi đọc bảng:
 
-- Nhiều task R-03 → R-10 ghi "bỏ qua CI theo chỉ thị của Đức", chỉ có bằng chứng chạy cục bộ. Từ R-11 CI GitHub mới chạy thật.
-- Cột "theo git" lấy từ lịch sử merge: bảng ghi R-05, R-05b "chưa có PR" (chưa cập nhật), còn git có PR #61 từ nhánh `task-05-course`.
-- Bảng không có dòng R-14 → R-17, nhưng R-18 ghi phụ thuộc "R-16, R-17". Theo tên nhánh git, task-16 là PR #71 và task-17 là PR #70 (suy luận, bảng không ghi).
+- Nhiều task R-03 → R-10 ghi "bỏ qua CI theo chỉ thị của Đức", tức chỉ có bằng chứng chạy ở máy. Từ R-11 mới kiểm bằng CI GitHub (**CI** là hệ thống tự chạy test mỗi khi có thay đổi).
+- PR của R-05 và R-05b, cùng hai dòng R-16, R-17, được bổ sung vào bảng ngày 17/11/2026 theo lịch sử Git. Bảng không có R-14 và R-15.
 
-### 3.3. Hai PR sau bảng
+### 3.3. Hai PR bổ sung (R-16, R-17)
 
 - **PR #70 (30/10):** tách chi tiết khóa học khỏi danh sách bài học. `GET /courses/{id}` chỉ trả thông tin khóa học kèm trạng thái ghi danh; thêm `GET /courses/{id}/lessons` (học viên phải đã ghi danh).
 - **PR #71 (30/10):** `media` tự nhận diện loại file (MIME) bằng cách đọc 64 KiB đầu, không tin loại file client khai báo; thêm avatar cho mọi role và trường `avatar_url`.
@@ -187,38 +193,47 @@ ADR-006 giữ cả hai vì đã xong, có test, gỡ ra tốn công hơn giữ, 
 
 ### 3.4. R-18: URL ký cho media, đã hủy
 
-R-18 muốn ảnh riêng tư chỉ xem được qua link có chữ ký và hạn dùng (như vé xem phim có giờ). Slice 1 (commit `a1ea944`, PR #72, 03/11) mới làm phía `media`; `course` và `notification` chưa dựng link ký, nên **ảnh trong markdown bài học, quiz, thông báo trả `404`**. ADR-006 hủy R-18 và revert: tính năng bảo mật không tạo đường lan lỗi cho RCA, đang làm hỏng chức năng có sẵn. Media quay về đọc bằng UUID khó đoán; code đặt `Cache-Control: public, max-age=300` (trình duyệt được giữ 5 phút). Bản đầu ADR-006 ghi nhầm `no-store`, đã đính chính ở PR #74.
+R-18 muốn ảnh riêng tư chỉ xem được qua link có chữ ký và hạn dùng, như vé xem phim có giờ. Phần đầu (commit `a1ea944`, PR #72, 03/11) mới làm phía `media`. `course` và `notification` chưa biết dựng link có chữ ký, nên **ảnh trong bài học, quiz và thông báo trả `404`**.
+
+ADR-006 hủy R-18 và gỡ phần đã làm, vì hai lý do: đây là tính năng bảo mật, không tạo đường lan lỗi nào cho RCA; và nó đang làm hỏng chức năng có sẵn. `media` quay về cách cũ: ai biết mã UUID của file thì đọc được, trình duyệt được giữ bản sao 5 phút.
 
 ---
 
 ## 4. Bách thu gọn phạm vi bằng ADR-006
 
-**Ý chính:** đến tuần 16, LMS đã dựng xong nhưng phần AI/RCA chưa có dòng code nào, trong khi phạm vi vẫn phình thêm. ADR-006 cắt bớt như người cắt hành lý trước chuyến đi: giữ cái cần để tới đích, bỏ cái "có thì hay".
+**Ý chính:** đến tuần 16, LMS đã dựng xong nhưng phần AI/RCA chưa có dòng code nào, trong khi phạm vi vẫn phình thêm. ADR-006 cắt bớt như người cắt hành lý trước chuyến đi: giữ cái cần để tới đích, bỏ cái "có thì hay". Từ đây công việc chia ba mức: **MVP** (bắt buộc phải có), **Target** (làm nếu còn thời gian), **Stretch** (mở rộng, không hứa).
 
 ### 4.1. Bối cảnh (ADR-006, mục "Bối cảnh")
 
-- Chưa có fault injector, workload k6, dataset, RCA engine; theo plan v0.2, tuần 16 lẽ ra đã có graph động và RCA baseline. Mô tả PR #73 ước tính phần AI/RCA trễ khoảng 6 tuần.
-- Phạm vi tăng hai phía: LMS thêm tính năng không tạo đường lan lỗi (R-18); tài liệu v2 đưa thêm vào MVP MCP/agent, ranker học có giám sát, thử nghiệm người thật, bảy case (chỉ C6 đã chạy thật).
-- Ba điểm lệch: (1) đề tài đăng ký là "**hỗ trợ** phân tích nguyên nhân", ADR-002 đổi thành "AI tự kết luận"; (2) phương pháp lõi là detector không giám sát và điểm tuyến tính, evaluation-protocol-v1 còn cấm huấn luyện bằng run có lỗi, nên nói "phần chính là huấn luyện mô hình" không khớp; (3) `base-manual-auto` bị cấm nhìn ra ngoài đường request, như so với đối thủ bị bịt mắt đúng chỗ case khai thác, hội đồng dễ bác.
+**Tiến độ.** Lúc đó chưa có công cụ gây lỗi, chưa có workload, chưa có dataset, chưa có RCA engine. Theo plan v0.2, tuần 16 lẽ ra đã có đồ thị phụ thuộc và RCA baseline. Mô tả PR #73 ước tính phần AI/RCA trễ khoảng 6 tuần.
+
+**Phạm vi phình ở cả hai phía.** LMS thêm tính năng không tạo đường lan lỗi (R-18). Tài liệu v2 thì đưa vào MVP cả MCP/agent (để AI ngoài gọi vào hệ thống), ranker học có giám sát, thử nghiệm người thật và bảy case, trong khi mới chỉ C6 đã chạy thật.
+
+**Ba điểm lệch trong thiết kế:**
+
+1. Đề tài đăng ký là "**hỗ trợ** phân tích nguyên nhân", còn ADR-002 đổi thành "AI tự kết luận".
+2. ADR-002 nói "phần chính là huấn luyện mô hình". Nhưng phương pháp thật là detector không giám sát ([`02`](02-basic-concepts.md) mục 8.3) và một công thức cộng điểm, còn quy trình đánh giá lại cấm huấn luyện bằng run có lỗi.
+3. `base-manual-auto` là chương trình đóng vai kỹ sư truy vết thủ công, dùng làm đối thủ so sánh. Bản cũ cấm nó nhìn ra ngoài đường đi của request, đúng chỗ mà các case khai thác. So với đối thủ bị bịt mắt thì thắng cũng không có nghĩa gì, hội đồng dễ bác.
 
 ### 4.2. Các quyết định và lý do
 
-| Nhóm | Quyết định | Lý do |
-| --- | --- | --- |
-| Đóng băng LMS | Không thêm nghiệp vụ. Chỉ nhận thay đổi phục vụ telemetry, fault, workload (ví dụ metric pool PostgreSQL, LLM stub chỉnh được độ trễ, proxy chèn trễ) | Dồn sức cho phần AI đang trễ |
-| | Hủy R-18, revert slice 1 | Tính năng bảo mật, không phục vụ RCA, đang gây `404` |
-| | Giữ phần đã xong: ba cửa đăng nhập, CRUD provider/model của `ai`, avatar, tách chi tiết khóa học, seeder, export CSV | Gỡ ra tốn công và rủi ro hơn giữ; báo cáo không cần mô tả |
-| Vai trò RCA engine | **Hỗ trợ** người vận hành: tự phát hiện incident, tự xếp hạng ứng viên kèm bằng chứng; bỏ "kết luận không cần người" | Khớp tên đề tài đã đăng ký |
-| | Phần học máy: detector không giám sát fit trên run khỏe (Isolation Forest, thống kê bền vững), trọng số và ngưỡng chỉnh trên validation | Mô tả đúng cái thực sự làm |
-| | Ranker học có giám sát ("Hướng 2") xuống **Stretch**; MVP dùng "Hướng 1" | Ít run có lỗi, không đủ dữ liệu học |
-| Đối chứng thủ công (RQ6) | Chứng minh bằng **chi phí và độ ổn định**: độ chính xác Top-K, thời gian tới kết luận đúng, số artifact phải mở, kết quả khi nhiều triệu chứng cùng lúc và có nhiễu | Không dựa vào lập luận "người không tìm ra" |
-| | `base-manual-auto` mô phỏng SRE thật: lấy trace lỗi/chậm nhất, đi theo span CLIENT lỗi hoặc chậm sâu nhất, được đi theo cạnh bất đồng bộ và xác thực | Đối thủ công bằng |
-| | Thử nghiệm người thật xuống **Target** (2–3 người, minh họa định tính) | Tốn công, không phải điều kiện hoàn thành. ADR-007 giữ Target (E7) nhưng nhắm 6–10 người nếu tìm được |
-| Bộ case | MVP: **C2 (viết lại), C3, C4, C6**. Target: C1, C5, C7 | Bốn nguyên nhân gốc ở bốn service khác nhau |
-| | C2 viết lại: chèn trễ trên kết nối `course` → `course-postgres` | Cơ chế cũ "export CSV giữ kết nối" không khớp code |
-| | `R = 5` mỗi case (1 validation + 4 test) = 20 run có lỗi | Ít case, nhiều lần lặp để thấy độ dao động |
-| Ngoài phạm vi | MCP server và agent LLM | Không phải cốt lõi đề tài |
-| | Ablation tách theo loại cạnh và cạnh tài nguyên dùng chung xuống Target; manifest chỉ giữ trường bắt buộc | Giảm khối lượng |
+**Đóng băng LMS.** Không thêm nghiệp vụ mới. LMS chỉ nhận thay đổi phục vụ telemetry, gây lỗi hoặc workload, để dồn sức cho phần AI đang trễ. R-18 bị hủy. Những phần đã xong mà ít giá trị cho RCA (ba cửa đăng nhập, quản lý provider/model của `ai`, avatar, tách chi tiết khóa học, seeder, export CSV) thì giữ lại, vì gỡ ra tốn công và rủi ro hơn giữ.
+
+**Vai trò của RCA engine: hỗ trợ người vận hành.** Engine tự phát hiện incident và tự xếp hạng nghi phạm kèm bằng chứng; người vận hành là người quyết định. Bỏ câu "kết luận không cần người" để khớp tên đề tài. Phần học máy cũng được gọi đúng tên: detector không giám sát học trên run khỏe. Công thức cộng điểm có trọng số cố định ("Hướng 1") nằm trong MVP. Bộ xếp hạng học từ dữ liệu ("Hướng 2") xuống Stretch, vì có quá ít run lỗi để học.
+
+**Đối chứng với truy vết thủ công (câu hỏi nghiên cứu RQ6).** Giá trị của engine được đo bằng **chi phí và độ ổn định**: độ chính xác Top-K, thời gian tới kết luận đúng, số thứ phải mở ra xem, kết quả khi có nhiều triệu chứng và nhiễu. Không dựa vào lập luận "người không tìm ra". Đối thủ cũng được làm công bằng: `base-manual-auto` mô phỏng kỹ sư thật, lấy trace lỗi hoặc chậm nhất, đi theo chặng gọi lỗi hoặc chậm sâu nhất, và được đi qua cả cạnh bất đồng bộ lẫn cạnh xác thực.
+
+**Bộ case.**
+
+| Quyết định | Lý do |
+| --- | --- |
+| MVP gồm **C2, C3, C4, C6**; C1, C5, C7 xuống Target | Bốn nguyên nhân gốc ở bốn service khác nhau; C5, C7 cùng gốc `identity` với C6 |
+| Viết lại C2: chèn trễ trên kết nối `course` → `course-postgres` | Cơ chế cũ "export CSV giữ kết nối" không khớp code |
+| `R = 5` lần lặp mỗi case: 1 validation + 4 test, tổng 20 run lỗi | Ít case nhưng nhiều lần lặp để thấy độ dao động |
+
+**Ngoài phạm vi hoặc hạ mức.** MCP server và agent LLM ra khỏi phạm vi. Thử nghiệm người thật, và phép tháo bớt (ablation) theo từng loại cạnh, xuống Target.
+
+**Kết cục của các mức (tới 09/12/2026).** Phần thí nghiệm của MVP đã làm đủ: 4 case, 20 run lỗi. Target và Stretch không làm: thử nghiệm người thật (E7) ra khỏi kế hoạch ngày 19/11/2026 vì không có người tham gia hợp lệ; ngày 09/12/2026 Bách chốt dừng ở MVP, kể cả E6 (chạy engine trên bộ dữ liệu công khai RCAEval).
 
 Chi tiết từng case và vì sao chọn bốn case này: [case và workload](09-cases-and-workload.md). Vai trò RCA engine và `base-manual-auto`: [thiết kế AI/RCA](08-ai-rca-design.md).
 
@@ -226,7 +241,9 @@ Chi tiết từng case và vì sao chọn bốn case này: [case và workload](0
 
 - **Gỡ CRUD provider/model của `ai` và gộp ba cửa đăng nhập:** phải sửa test, regression, Postman, seeder trong lúc AI đang trễ; lợi ích cho nghiên cứu gần bằng không.
 - **Làm nốt R-18:** thêm endpoint, scope, script mà không tạo tín hiệu mới cho RCA.
-- **Giữ bảy case với `R = 3`:** mỗi case chỉ còn 2 run test; ba case cùng `identity` làm xếp hạng cố định đạt Top-3 khoảng 71%.
+- **Giữ bảy case với `R = 3`:** mỗi case chỉ còn 2 run test. Thêm nữa, ba case cùng gốc `identity`, nên một bảng xếp hạng cố định, không nhìn dữ liệu, đã đạt Top-3 ở 5/7 case (khoảng 71%).
+
+Cần nói thẳng khi bảo vệ: bộ bốn case cũng **không** xóa được vấn đề này. Bốn thủ phạm khác nhau thì bảng cố định đặt ba tên trong số đó lên đầu vẫn đạt Top-3 = 75%, Top-1 = 25% (ADR-006, đính chính 17/11/2026). Lợi ích thật của bộ mới là nhiều run test hơn cho mỗi case. Vì vậy báo cáo dùng Top-1 và MRR làm chỉ số chính và luôn đặt cạnh mốc xếp hạng cố định ([`02`](02-basic-concepts.md) mục 8.5).
 
 ---
 
@@ -269,7 +286,7 @@ Kết quả: **7 service + 4 worker = 11 `service.name`**. Candidate set của R
 | F3 Submission tự lỗi | không còn tương ứng | — | — |
 | F4 Consumer chậm, queue dồn | FB: backlog hàng đợi của `notification-worker` | C1 | Target |
 | F5 CPU | FF: quá tải tài nguyên | không có case riêng | — |
-| — | FC: `course-postgres` (C2 viết lại thành chèn trễ) | C2 | MVP |
+| — | FC: kết nối tới `course-postgres` chậm | C2 | MVP |
 | — | FD: nhà cung cấp LLM chậm | C3 | MVP |
 | — | FE: `identity-postgres` chậm khi lấy danh sách người nhận | C5 | Target |
 | — | FG: `identity` chậm/chết | C6 | MVP |
@@ -296,9 +313,9 @@ Quy ước của R-12: viết bản mới, giữ bản cũ kèm dòng "Đã đư
 | `service-catalogue-and-topology-v1`, `http-and-event-contracts-v1`, `data-ownership-and-fault-matrix-v1`, `dependency-resilience-policy-v1`, `project-scope-v1`, `research-questions-and-metrics-v1` | cùng tên, đuôi `-v2` |
 | `telemetry-and-ground-truth-schema-v0`, `evaluation-protocol-v0` | cùng tên, đuôi `-v1` |
 | `analysis-anomaly-rca-blueprint`, `khung_dinh_huong_tong_the_lms_microservice_ai_rca` | `analysis-anomaly-rca-blueprint-v1`, `khung-dinh-huong-tong-the-lms-microservice-ai-rca-v1` |
-| `plan-v0.2-24-weeks` | `plan-v0.3-24-weeks`, nay thay tiếp bằng `plan-v0.4-24-weeks` (17/11/2026, ADR-007) |
-| `literature-matrix-v0` | `literature-matrix-v1` (đang viết cùng task-06 tuần 13) |
-| — | mới: `adr-001…adr-007`, `refactor-board-v1`, `complex-case-catalogue-and-rca-result-v0`; tuần 13: `workload-design-v1`, `telemetry-data-dictionary-v2` (PR #78, #79, chưa merge) |
+| `plan-v0.2-24-weeks`, `plan-v0.3-24-weeks` | `plan-v0.4-24-weeks` (17/11/2026, ADR-007) |
+| `literature-matrix-v0` | `literature-matrix-v1` |
+| — | mới: `adr-001…adr-007`, `refactor-board-v1`, `complex-case-catalogue-and-rca-result-v0`, `workload-design-v1`, `telemetry-data-dictionary-v2`. Các tài liệu dataset, đăng ký trước và kết quả thi thật (`dataset-v1`, `final-test-*`) xem file [`17`](17-week-19-freeze-and-preregistration.md) → [`22`](22-week-22-release-and-thesis-preparation.md) |
 
 ---
 
@@ -314,13 +331,28 @@ AI hỗ trợ, trả Top-K      ──>   AI là bên truy vết chính,       �
 cho người đọc                    tự kết luận; Hướng 1 + Hướng 2        MVP dùng Hướng 1; Hướng 2 là Stretch
 ```
 
-| Loại | Nội dung | Nguồn |
+**Giữ nguyên ý nghĩa** (blueprint-v1 mục 30):
+
+- Chia dữ liệu theo run: không để hai đoạn của cùng một run rơi vào hai tập ([`02`](02-basic-concepts.md) mục 8.3).
+- Detector chỉ học trên run khỏe; dùng ngưỡng cố định, robust z, Isolation Forest và cách gộp ba loại dữ liệu.
+- Vòng đời của incident; xử lý dữ liệu thiếu có chủ đích; chạy lại phải ra cùng kết quả.
+- Năm thành phần điểm của RCA, giải thích ở [`08`](08-ai-rca-design.md): **A** (mức bất thường), **T** (ai lệch trước), **P** (có giải thích được đường lan không), **E** (bằng chứng), **V** (độ phủ của bằng chứng).
+
+**Giữ cả con số:** công thức "Hướng 1" cộng năm thành phần với trọng số A/T/P/E/V = `0,30 / 0,20 / 0,20 / 0,20 / 0,10`. Ở tuần 18, nhóm khai báo trước hai bộ trọng số (bộ này và bộ chia đều) kết hợp hai độ dài đường lan, thành 4 tổ hợp. Cả 4 đều đúng 4/4 trên validation, nên luật hòa giữ bộ gốc và niêm phong thành `rca-engine.v1`. Nói cách khác, trọng số được **chọn trước**, không phải học được từ dữ liệu.
+
+**Phải làm lại**, vì gắn với sân cũ:
+
+| Phần | v1 | v2 |
 | --- | --- | --- |
-| **Giữ nguyên ý nghĩa** | Chia dữ liệu theo run (không trộn cửa sổ của cùng một run vào hai tập); detector chỉ fit trên run khỏe; xử lý dữ liệu thiếu có chủ đích; các detector baseline (ngưỡng cố định, z-score, z-score bền vững, Isolation Forest) và cách gộp nhiều nguồn; vòng đời incident; năm thành phần điểm A/T/P/E/V; yêu cầu chạy lại ra cùng kết quả; ablation theo nguồn dữ liệu/thời gian/bằng chứng; robustness MVP; danh sách bài báo tham khảo | blueprint-v1 mục 30 |
-| **Giữ cả con số** | Công thức điểm tuyến tính "Hướng 1" với trọng số khởi điểm `0.30 / 0.20 / 0.20 / 0.20 / 0.10` (chưa kiểm chứng trên v2, phải chỉnh trên validation) | blueprint v0 dòng 982–986, blueprint-v1 mục 12.4 |
-| **Phải làm lại** | Candidate set (6 service v1 → 10 service/worker); graph (ví dụ 5 cạnh → bốn loại cạnh: đồng bộ, bất đồng bộ, dependency, tài nguyên dùng chung, cộng cạnh xác thực); metric đầu vào (bỏ metric v1 chưa có như `redis_latency`, dùng metric có thật `http_server_*`, `lms_dependency_*`, `process_*`, `rabbitmq_detailed_queue_*`); kịch bản F1–F5 → case C2/C3/C4/C6; số run tối thiểu `5 × 3 = 15` → `4 × 5 = 20` | blueprint-v1 mục 30, ADR-006 |
-| **Thêm mới** | Đối chứng thủ công `base-manual-auto` và RQ6; đo thời gian chẩn đoán; đặc trưng "service im lặng" (không còn phát telemetry); đặc trưng queue và độ trễ từ lúc phát command tới lúc worker nhận; verdict `insufficient_evidence` (không đủ chứng cứ thì không ép ra đáp án); schema đầu ra `RcaIncidentResult` | blueprint-v1 mục 12, 14; catalogue mục 5 |
-| **Bị hạ hoặc bỏ** | "Kết luận không cần người" (bỏ); ranker học có giám sát (Stretch); MCP/agent (ngoài phạm vi); cạnh tài nguyên dùng chung và ablation theo loại cạnh (Target) | ADR-006 |
+| Danh sách nghi phạm | 6 service | 10 service/worker |
+| Đồ thị phụ thuộc | 5 cạnh cùng loại | Nhiều loại cạnh: đồng bộ, bất đồng bộ, dependency, xác thực |
+| Metric đầu vào | Có metric chưa tồn tại, như `redis_latency` | Metric có thật: `http_server_*`, `lms_dependency_*`, `process_*`, `rabbitmq_detailed_queue_*` |
+| Kịch bản lỗi | F1–F5 | C2, C3, C4, C6 |
+| Số run lỗi tối thiểu | 5 × 3 = 15 | 4 × 5 = 20 |
+
+**Thêm mới:** đối chứng `base-manual-auto` và câu hỏi RQ6; đo chi phí chẩn đoán; dấu hiệu "service im lặng" (ngừng phát telemetry); đặc trưng của hàng đợi; quyền trả lời `insufficient_evidence` khi không đủ chứng cứ; khuôn đầu ra `RcaIncidentResult`.
+
+**Bị hạ hoặc bỏ** (ADR-006): "kết luận không cần người", bộ xếp hạng học có giám sát, MCP/agent, cạnh tài nguyên dùng chung, ablation theo loại cạnh.
 
 Nhận xét: sau ADR-006, phần AI gần với thiết kế v0 hơn là với ADR-002. Cái thực sự mới so với v0 là **đối chứng thủ công** và **case có nguyên nhân ở xa triệu chứng**. Chi tiết: [thiết kế AI/RCA](08-ai-rca-design.md).
 
@@ -328,39 +360,42 @@ Nhận xét: sau ADR-006, phần AI gần với thiết kế v0 hơn là với A
 
 ## 7. Kế hoạch tuần 11–12 trong plan v0.3 và Gate R
 
-**Ý chính:** plan v0.3 gói toàn bộ đợt refactor vào "tuần 11–12", kết thúc bằng **Gate R**: cổng cứng, chưa qua thì không làm việc của tuần 13 trở đi. Tại 17/11/2026, 5/6 điều kiện đã đạt, còn điều kiện 5 (Bách tự dựng stack).
+**Ý chính:** plan v0.3 gói toàn bộ đợt refactor vào "tuần 11–12" và kết thúc bằng **Gate R**, một cổng nghiệm thu gồm sáu điều kiện. Mục đích: không thu dữ liệu trên một testbed còn đang đổi. Năm điều kiện đã đạt ngày 17/11/2026. Điều kiện 5 (Bách tự dựng stack và giải thích W1–W7) **vẫn mở** tới 09/12/2026; Bách quyết định ngày 08/12 sẽ làm khi hoàn thiện đồ án.
 
 ### 7.1. Tuần 11–12 trong plan và cách đọc số tuần
 
-- **Tuần 11:** chốt ADR-001 → 004 và tài liệu v2 trước khi code; tách observability; nền tảng chung, `gateway`, service xác thực, `course` v2. Phía B: đối chiếu ADR với thiết kế model ban đầu (mục 6).
-- **Tuần 12:** các service bất đồng bộ cùng worker, seeder, regression/Postman/CI, smoke telemetry, ADR-005, sửa nhãn telemetry. Phía B: ADR-006, plan v0.3, rà tài liệu, nghiệm thu Gate R.
+- **Tuần 11:** chốt ADR-001 → 004 và tài liệu v2 trước khi code; tách observability; nền tảng chung, `gateway`, service xác thực, `course` v2.
+- **Tuần 12:** các service bất đồng bộ cùng worker, seeder, regression/Postman/CI, smoke telemetry, ADR-005, sửa nhãn telemetry; rồi ADR-006, plan v0.3, rà tài liệu, nghiệm thu Gate R.
 
-Plan v0.3 (giai đoạn 4) có bảng đối chiếu từng hạng mục với mã R-xx.
+**Cách đọc số tuần.** Số tuần trong plan là **thứ tự công việc**, không phải ngày tháng. Theo lịch thật, refactor diễn ra ở tuần 13–14 (27/10 → 09/11/2026) và ADR-006 ra ngày 17/11 (tuần 16).
 
-**Cách đọc số tuần.** Plan ghi "số tuần trong plan là thứ tự công việc" (mục 1). Theo lịch thật, refactor diễn ra tuần 13–14 (27/10 → 09/11/2026) và ADR-006 ra ngày 17/11 (tuần 16). Vậy "tuần 11–12" của plan là **giai đoạn**, không phải ngày tháng.
+**Có phải nén lịch không?** Ngày 17/11/2026 còn 8 tuần lịch cho 11 tuần việc (tuần 13–23 của plan), nên plan v0.4 mục 9 ghi sẵn thứ tự cắt: bỏ Stretch và Target trước, rồi mới tới gộp tuần, giảm số lần lặp `R`, bỏ C3. Thực tế không phải cắt vào MVP: vẫn đủ 4 case, `R = 5`. Tới 09/12/2026 phần việc của tuần 22 đã xong, sớm khoảng ba tuần so với lịch.
 
-Tính nhẩm: tuần 13–23 của plan cần 11 tuần, trong khi plan v0.4 mục 1 ghi ngày 17/11/2026 chỉ còn 8 tuần lịch (tuần 17–24). Khi thiếu, plan v0.4 mục 9 cho **phương án nén lịch**, cắt theo thứ tự: bỏ Stretch và toàn bộ Target (E7 → E6 → biến thể case → C1/C5/C7) → gộp tuần 14 và 15 → giảm `R` từ 5 xuống 4 → gộp tuần 20 và 21 → bỏ C3 nếu LLM stub chưa ổn sau tuần 14 → dùng tuần 24. Plan chưa ghi bước nào đã được kích hoạt. Không được cắt: Gate R, ground truth, chia dữ liệu chống lộ đề, đối chứng với `base-manual-auto` và ít nhất một baseline đã công bố, kiểm chứng độ thực của workload, đăng ký trước. (Plan v0.3 có thứ tự cắt khác, nay chỉ còn là lịch sử.)
+### 7.2. Sáu điều kiện của Gate R
 
-### 7.2. Sáu điều kiện của Gate R và trạng thái tại 17/11/2026
-
-| # | Điều kiện (plan v0.3) | Trạng thái | Bằng chứng |
+| # | Điều kiện | Trạng thái | Bằng chứng chính |
 | --- | --- | --- | --- |
-| 1 | ADR-001 → 006 có hiệu lực; tài liệu v2 khớp nhau và khớp code: không còn tên `auth`/`student` cũ ngoài phần lịch sử, candidate set 10, 6 logical DB | **Đạt** | Commit `f6372ff` sửa tên service, số DB, candidate set còn lệch; banner ADR-006 trong tài liệu canonical |
-| 2 | LMS đóng băng theo ADR-006, không còn tính năng dở trên `main` | **Đạt** | R-18 đã revert; PR #73 merge ngày 17/11/2026 |
-| 3 | CI xanh; regression W1–W7, Postman v2, smoke tracing/metrics/logs đạt trên stack dựng từ volume sạch | **Đạt bằng kiểm tra chạy local** | GitHub Actions không chạy được vì tài khoản chủ repo bị khóa do vấn đề thanh toán. Thay bằng: chạy lại mọi job trong `.github/workflows/ci.yml` ở máy (commit `047050f`, cùng image và biến môi trường như CI); regression **52/52**; Postman 90 request, **226 assertion, 0 lỗi**; **5 smoke** observability đạt |
-| 4 | Telemetry: 11/11 runtime có trace/metric/log; trace nối qua RabbitMQ; `operation_name` không chứa ID; lỗi publish RabbitMQ dùng identity `<service>-rabbitmq` | **Đạt** | Commit `047050f`: `HttpQueryClient` dùng route template (ví dụ `GET /internal/v1/students/:studentId` thay vì path có ID thật); lỗi publish mang `<service>-rabbitmq`, ghi lỗi gốc lên span và log `dependency.failure`; metrics smoke kiểm 186 tổ hợp `operation_name` không chứa ID |
-| 5 | B (Bách) tự dựng stack từ máy sạch theo README và giải thích được W1–W7 (đồng thời đóng phần còn treo của Gate M2) | **Chưa đạt** (Bách làm sau) | Xem [hướng dẫn dựng stack và workflow](06-stack-and-workflows-guide.md); phải có bằng chứng trước khi đóng tuần 13 |
-| 6 | Issue thuộc topology v1 (#44, #50) đã phân loại hoặc đóng; bảng refactor đã đóng | **Đạt** | Issue #44, #50 đóng 17/11/2026 (code v1 đã xóa ở R-05); bảng refactor ghi "Đóng (17/11/2026)" |
+| 1 | ADR-001 → 006 có hiệu lực; tài liệu khớp nhau và khớp code | **Đạt** | Không còn tên `auth`/`student` ngoài phần lịch sử; 10 nghi phạm; 6 logical DB (commit `f6372ff`) |
+| 2 | LMS đóng băng, không còn tính năng dở trên `main` | **Đạt** | R-18 đã gỡ; PR #73 merge 17/11/2026 |
+| 3 | CI xanh; regression, Postman, smoke đạt trên stack sạch | **Đạt bằng kiểm tra ở máy** | Regression 52/52; Postman 226 phép kiểm, 0 lỗi; 5 smoke observability đạt |
+| 4 | 11/11 runtime có trace, metric, log; trace nối qua RabbitMQ; nhãn không chứa ID | **Đạt** | Commit `047050f`; kiểm 186 tổ hợp `operation_name` |
+| 5 | Bách tự dựng stack từ máy sạch theo README và giải thích được W1–W7 | **Chưa đạt** | Cách làm ở [file 06](06-stack-and-workflows-guide.md) |
+| 6 | Issue của topology v1 (#44, #50) đã đóng; bảng refactor đã đóng | **Đạt** | Đóng 17/11/2026 |
 
-Ghi chú:
+**Điều kiện 3 đạt theo nghĩa nào?** Ngày 17/11, GitHub Actions không chạy được vì tài khoản chủ repo bị khóa do vấn đề thanh toán. Nhóm chạy lại mọi bước của CI ở máy, với cùng image và biến môi trường. CI GitHub hoạt động lại sau đó: các PR merge từ ngày 25/11/2026 ghi "CI GitHub đạt".
 
-- **Điều kiện 3** đạt theo nghĩa thay thế: cùng các bước kiểm tra, chạy ở máy thay vì trên GitHub. Một test reset lỗi với pnpm 9.15.9 / Node 22.22.0 nhưng đạt 11/11 với phiên bản được ghim (Node 22.13.1, pnpm 11.19.0): khác biệt môi trường. Regression tăng từ 46/46 (R-11 → R-13) lên 52/52, Postman từ 223 lên 226 assertion; tài liệu không ghi test thêm đến từ PR nào (chưa kiểm chứng).
-- **Điều kiện 1** đạt theo ba tiêu chí cụ thể (tên service, candidate set, số DB). Vẫn còn vài chỗ lệch nhỏ về fault/case, ví dụ component của FB là `notification-rabbitmq` ở [`service-catalogue-and-topology-v2`](../architecture/service-catalogue-and-topology-v2.md) mục 9 nhưng `notification-worker-rabbitmq` ở fault matrix v2 và catalogue case; mục 5–6 của fault matrix v2 vẫn mô tả C2 theo cơ chế export CSV cũ. Quy tắc "ADR-006 ưu tiên khi mâu thuẫn" bao các chỗ này.
-- Ngày 17/11 còn phát hiện: container bị `docker pause` mất lô span cuối (khoảng 2 giây trước lúc pause), ảnh hưởng C6, xem [case và workload](09-cases-and-workload.md).
+**Điều kiện 4 sửa hai lỗi telemetry:**
 
-### 7.3. Sau Gate R
+- `operation_name` từng chứa đường dẫn thật có mã học viên. Nay dùng mẫu đường dẫn như `GET /internal/v1/students/:studentId` (vì sao quan trọng: [`02`](02-basic-concepts.md) mục 6.4).
+- Lỗi khi gửi thư vào RabbitMQ nay mang tên dependency `<service>-rabbitmq`, để biết ai gửi hỏng.
 
-Gate R là cổng cứng: theo plan, không bắt đầu việc tuần 13 (workload, fault injector, export telemetry) khi chưa đạt, và không làm song song với phần refactor còn dở. Thực tế ngày 17/11/2026 Bách quyết định **bắt đầu tuần 13 theo ngoại lệ** khi Gate R đạt 5/6 (ghi ở [tổng quan tuần 13](../plan/weekly/week-13_2026-10-25_to_2026-10-31/weekly-overview.md)): điều kiện 5 chỉ kiểm chứng hiểu biết của người làm, không đổi testbed, và vẫn phải xong trước khi đóng tuần 13. Phần việc tuần 13 đã xong ở 5 PR #75–#79 (chưa merge), xem [tổng quan](01-project-overview.md) mục 5.5. Tiếp theo là tuần 14–15 của plan v0.4 (workload bán thực, fault manifest, dataset v0, mốc M3), mô tả ở [case và workload](09-cases-and-workload.md).
+### 7.3. Vì sao vẫn làm tiếp khi Gate R chưa đủ
+
+Theo plan, Gate R là cổng cứng: chưa đạt thì không bắt đầu tuần 13. Ngày 17/11/2026, sau khi được cảnh báo, Bách quyết định **làm tiếp theo ngoại lệ**. Lý do: điều kiện 5 kiểm **hiểu biết của người làm**, không kiểm testbed. Testbed đã đóng băng và năm điều kiện kỹ thuật đã đạt, nên dữ liệu thu sau đó không bị ảnh hưởng. Ngoại lệ ghi ở [tổng quan tuần 13](../plan/weekly/week-13_2026-10-25_to_2026-10-31/weekly-overview.md) và được nhắc lại ở các tuần sau. Ban đầu điều kiện 5 phải xong trước khi đóng tuần 13; sau đó Bách dời tới lúc hoàn thiện đồ án (quyết định 08/12/2026).
+
+Agent đã dựng stack từ bản sạch vài lần (tuần 18, tuần 22), nhưng những lần đó **không tính** cho điều kiện 5, vì người phải tự làm và tự giải thích được là Bách.
+
+Các bước tiếp theo sau Gate R: workload, gây lỗi và dataset ở file [`12`](12-week-13-15-semi-real-workload.md), [`13`](13-week-14-15-faults-runner-pilot-dataset.md); phát hiện và RCA ở [`14`](14-week-16-anomaly-detection.md) → [`16`](16-week-18-rca-engine-and-m4.md); thi thật ở [`17`](17-week-19-freeze-and-preregistration.md) → [`21`](21-week-21-error-analysis-and-freeze.md).
 
 ---
 
@@ -368,13 +403,13 @@ Gate R là cổng cứng: theo plan, không bắt đầu việc tuần 13 (workl
 
 - Testbed v1 (trước refactor) có 6 service + gateway, 5 DB, Redis, Storage Mock, một chuỗi bất đồng bộ `grade.completed` và năm fault F1–F5. Lỗi nào cũng hiện ngay trên đường request, nên không chứng minh được giá trị của AI.
 - Sau giữa kỳ, giảng viên đòi chứng minh AI giúp chẩn đoán nhanh/hiệu quả hơn thủ công và đòi traffic giống người thật.
-- Đức refactor một mình (27/10 → 09/11/2026): ADR-001 xây lại, ADR-002 AI tự kết luận, ADR-003 bỏ `admin`, ADR-004 service token + hai mặt API, ADR-005 gộp thành `identity`; task R-01 → R-13; PR #70, #71.
+- Đức refactor một mình (27/10 → 09/11/2026): ADR-001 xây lại, ADR-002 AI tự kết luận, ADR-003 bỏ `admin`, ADR-004 service token + hai mặt API, ADR-005 gộp thành `identity`; 17 task hoàn thành (R-01 → R-13, R-04b, R-05b, R-16, R-17).
 - Testbed v2: 7 service + 4 worker = 11 `service.name`, 6 DB, RabbitMQ chở command, MinIO, Mailpit, LLM provider; candidate set RCA là 10.
 - ADR-004 làm `identity` thành dependency dùng chung có lỗi lộ muộn, nguồn của C6 và C7.
-- ADR-006 (Bách, 17/11/2026): đóng băng LMS, hủy R-18, AI quay về vai "hỗ trợ", Hướng 2 xuống Stretch, MCP/agent ngoài phạm vi, case MVP C2 (viết lại)/C3/C4/C6 với `R = 5`, `base-manual-auto` mô phỏng SRE thật.
-- Phần lớn "luật chơi" của thiết kế AI ban đầu giữ nguyên (chia theo run, detector fit trên run khỏe, điểm A/T/P/E/V với trọng số cũ); phải làm lại mọi chỗ gắn với topology.
-- Gate R: đạt điều kiện 1, 2, 3 (bằng kiểm tra local vì GitHub Actions bị khóa), 4, 6; còn điều kiện 5 là Bách tự dựng stack và giải thích W1–W7 (làm sau; tuần 13 bắt đầu theo ngoại lệ).
-- Theo lịch thật đã là tuần 16; còn 8 tuần lịch cho 11 tuần plan, nên có thể phải nén lịch theo plan v0.4 mục 9.
+- ADR-006 (Bách, 17/11/2026): đóng băng LMS, hủy R-18, AI quay về vai "hỗ trợ", "Hướng 2" (xếp hạng học có giám sát) xuống Stretch, MCP/agent ngoài phạm vi, case MVP C2 (viết lại)/C3/C4/C6 với `R = 5`, `base-manual-auto` mô phỏng SRE thật.
+- Phần lớn "luật chơi" của thiết kế AI ban đầu giữ nguyên (chia theo run, detector fit trên run khỏe, điểm A/T/P/E/V với trọng số cũ, niêm phong nguyên giá trị ở tuần 18); phải làm lại mọi chỗ gắn với topology.
+- Gate R: năm điều kiện kỹ thuật đạt ngày 17/11/2026. Điều kiện 5 (Bách tự dựng stack và giải thích W1–W7) vẫn mở, làm khi hoàn thiện đồ án; các tuần sau chạy theo ngoại lệ đã ghi.
+- MVP không bị cắt: đủ 4 case, `R = 5`. Target và Stretch không làm (Bách chốt 09/12/2026).
 
 ## Câu hỏi tự kiểm tra
 
@@ -397,10 +432,13 @@ Gate R là cổng cứng: theo plan, không bắt đầu việc tuần 13 (workl
    <details><summary>Đáp án</summary>Bản cũ bị cấm nhìn ra ngoài đường request, nên so sánh tự chứng minh. Bản mới mô phỏng SRE thật: đi theo span CLIENT lỗi/chậm sâu nhất và được đi theo cạnh bất đồng bộ và xác thực.</details>
 
 7. Phần nào của thiết kế AI ban đầu được giữ cả con số?
-   <details><summary>Đáp án</summary>Công thức điểm tuyến tính "Hướng 1" với trọng số khởi điểm 0.30 / 0.20 / 0.20 / 0.20 / 0.10, vẫn phải chỉnh lại trên validation.</details>
+   <details><summary>Đáp án</summary>Công thức điểm tuyến tính "Hướng 1" với trọng số 0,30 / 0,20 / 0,20 / 0,20 / 0,10. Trên validation, 4 tổ hợp khai báo trước đều đúng 4/4 nên luật hòa giữ bộ này. Vì vậy phải nói là trọng số được chọn trước, không phải học được.</details>
 
 8. Điều kiện 3 của Gate R "đạt" theo nghĩa nào?
-   <details><summary>Đáp án</summary>GitHub Actions không chạy được do tài khoản chủ repo bị khóa vì thanh toán. Nhóm chạy lại toàn bộ job CI ở máy, cộng regression 52/52, Postman 226 assertion 0 lỗi và 5 smoke observability trên stack sạch.</details>
+   <details><summary>Đáp án</summary>Lúc đó GitHub Actions không chạy được do tài khoản chủ repo bị khóa vì thanh toán. Nhóm chạy lại toàn bộ bước CI ở máy, cộng regression 52/52, Postman 226 phép kiểm 0 lỗi và 5 smoke observability trên stack sạch. CI GitHub chạy lại được từ các PR merge ngày 25/11/2026.</details>
 
-9. Gate R còn thiếu gì, và vì sao tuần 13 vẫn được làm?
-   <details><summary>Đáp án</summary>Còn điều kiện 5: Bách tự dựng stack từ máy sạch và giải thích W1–W7. Gate R là cổng cứng nên theo plan chưa đạt thì chưa bắt đầu tuần 13; Bách đã ghi một ngoại lệ có lý do (điều kiện 5 không đổi testbed, LMS đã đóng băng), và điều kiện 5 vẫn phải có bằng chứng trước khi đóng tuần 13.</details>
+9. Gate R còn thiếu gì, và vì sao các tuần sau vẫn được làm?
+   <details><summary>Đáp án</summary>Còn điều kiện 5: Bách tự dựng stack từ máy sạch và giải thích W1–W7. Điều kiện này kiểm hiểu biết của người làm, không kiểm testbed. Testbed đã đóng băng và năm điều kiện kỹ thuật đã đạt, nên dữ liệu không bị ảnh hưởng. Bách ghi ngoại lệ có lý do và sẽ làm khi hoàn thiện đồ án.</details>
+
+10. Chọn bốn case có bốn thủ phạm khác nhau thì có hết chuyện "đoán cố định cũng đúng" không?
+    <details><summary>Đáp án</summary>Không. Một bảng xếp hạng cố định vẫn đạt Top-3 = 75% và Top-1 = 25%. Vì vậy báo cáo dùng Top-1 và MRR làm chỉ số chính, và luôn đặt cạnh mốc xếp hạng cố định.</details>

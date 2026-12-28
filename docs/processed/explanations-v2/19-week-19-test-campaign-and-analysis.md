@@ -1,38 +1,43 @@
 # Tuần 19 (phần cuối): chạy 22 run thi thật, chạy thủ tục chấm và soát
 
-> **File này giải thích gì:** hai task cuối của tuần 19. Task-05 chạy campaign test 22 run trên đúng commit đã niêm phong. Task-06 chạy thủ tục phân tích đã đăng ký trước trên 22 run đó và soát ground truth, chất lượng, lộ đề, độ thực của tải. File **không** nói kết quả E1–E5: artifact chấm đã sinh nhưng việc đọc và viết bảng là của tuần 20. Phần đầu tuần 19 (task-01 → 04, 07) ở [`17`](17-week-19-freeze-and-preregistration.md).
+> **File này giải thích gì:** hai task cuối của tuần 19. Task-05 chạy 22 run thi thật trên đúng bản code đã niêm phong. Task-06 chạy thủ tục chấm đã đăng ký trước trên 22 run đó, rồi soát xem dữ liệu và quy trình có vấn đề gì không. Kết quả E1–E5 **không** nằm ở đây: lúc này điểm đã được máy tính ra nhưng chưa ai đọc; phần đọc và viết bảng ở [`20`](20-week-20-final-test-results.md).
 >
 > **Nguồn gốc (canonical):**
 >
 > - Card [`task-05_run-test-campaign`](../plan/weekly/week-19_2026-12-06_to_2026-12-12/task-05_run-test-campaign.md), [`task-06_analyze-test-runs-and-sanity-check`](../plan/weekly/week-19_2026-12-06_to_2026-12-12/task-06_analyze-test-runs-and-sanity-check.md), [tổng quan tuần 19](../plan/weekly/week-19_2026-12-06_to_2026-12-12/weekly-overview.md)
-> - [`../architecture/dataset-v1.md`](../architecture/dataset-v1.md) mục 6 (kết quả campaign), [`../architecture/final-test-sanity-check-v1.md`](../architecture/final-test-sanity-check-v1.md) (sanity check), [`../architecture/final-test-preregistration-v1.md`](../architecture/final-test-preregistration-v1.md) mục 1.3, 4, 5
-> - Bằng chứng: [`../../../aiops-platform/training/evaluations/final-test-v1/`](../../../aiops-platform/training/evaluations/final-test-v1/README.md) (`campaign/`, `sanity/`, `analysis/`, `e1/`, `rca/`, `compare/`, `pipeline/`)
+> - [`dataset-v1.md`](../architecture/dataset-v1.md) mục 6 (kết quả campaign), [`final-test-sanity-check-v1.md`](../architecture/final-test-sanity-check-v1.md) (soát), [`final-test-preregistration-v1.md`](../architecture/final-test-preregistration-v1.md) mục 1.3, 4, 5
+> - Bằng chứng: [`final-test-v1/`](../../../aiops-platform/training/evaluations/final-test-v1/README.md) (`campaign/`, `sanity/`, `analysis/`, `e1/`, `rca/`, `compare/`, `pipeline/`)
 >
 > Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng.
 >
-> **Trạng thái tại:** 04/12/2026. Task-05 merge PR #141 (`f836721`), task-06 merge PR #142 (`156a330`). Tuần 19 xong phần task.
+> **Trạng thái:** số liệu ngày 04/12/2026. Task-05 merge PR #141 (`f836721`), task-06 merge PR #142 (`156a330`). Tuần 19 đã xong. Soát lại 28/12/2026.
 
-Đọc trước: [`17`](17-week-19-freeze-and-preregistration.md) mục 3 (bộ đề `dataset-v1`, export trace v2), mục 4 (runner tự kiểm trace), mục 5 (freeze, đăng ký trước, `final-analysis.sh`).
+Đọc trước: [`17`](17-week-19-freeze-and-preregistration.md) mục 3 (bộ đề `dataset-v1`, export trace v2), mục 4 (runner tự kiểm trace), mục 5 (niêm phong, đăng ký trước, `final-analysis.sh`).
+
+**Từ dùng trong file này:**
+
+- **Run**: một lần dựng lại hệ thống từ đầu, chạy tải trong vài chục phút, có thể bật một lỗi, rồi lấy hết dữ liệu quan sát ra. **Slot**: một "chỗ ngồi" trong kế hoạch 22 run; mỗi slot cần đúng một run được nhận.
+- **Run lỗi**: 16 run có bật lỗi C2, C3, C4 hoặc C6. **Run khỏe**: 6 run không bật lỗi. **Run cao điểm**: 7 run dùng kế hoạch tải `healthy-spike`; số còn lại dùng `normal-mixed` (tải thường).
+- **Ground truth**: đáp án, gồm lỗi nào, bật tắt lúc nào, service nào là gốc.
+- **Ledger**: sổ ghi mọi run đã chạy, kể cả run hỏng.
+- **Artifact**: file kết quả do máy sinh ra, kèm thông tin nó được sinh từ code và dữ liệu nào (gọi là **lineage**).
 
 ---
 
 ## 0. Đọc nhanh trong một phút
 
-Đến cuối task-04, đề thi và barem đã niêm phong (`frozen_at` = merge `599f9a0`). Hai task cuối là "cho thi" và "thu bài":
+Đến cuối task-04, đề thi và cách chấm đã niêm phong tại commit `599f9a0`. Hai task cuối là "cho thi" và "thu bài".
 
-1. **Task-05: thi.** 22 run test chạy tuần tự trên đúng commit niêm phong, mất khoảng 29 giờ máy (02/12 11:42Z → 03/12 16:54Z).
-   - **22/22 slot có run được nhận**, cả 22 giữ đủ trace. Gate M3 (đối chiếu đáp án bằng script độc lập) đạt 16/16 run lỗi.
-   - Có hai sự cố: export trace đầu tiên lỗi ở 5 run cao điểm (runner tự export lại, đạt), và một run bị ngắt (đã chạy thay theo luật 8.6).
-2. **Task-06: thu bài và soát.** Chạy `final-analysis.sh` đúng như đăng ký: 118 lần `analyze`, 16 run vào tập chấm RCA, sinh đủ artifact E1–E5. Rồi soát:
-   - ground truth: đúng;
-   - chất lượng: mọi lý do `partial` thuộc loại được nhận;
-   - lộ đề: không;
-   - độ thực tải: run khỏe đạt v2 6/6.
-   - Sự cố: hai tiến trình chồng nhau ở run đầu. Đã chạy lại và chứng minh output không đổi.
+1. **Task-05: cho thi.** 22 run chạy lần lượt trên đúng code đã niêm phong, mất khoảng 29 giờ máy.
+   - Cả 22 slot có run được nhận và giữ đủ trace.
+   - Đáp án của 16 run lỗi được một script độc lập đối chiếu với dữ liệu thật (Gate M3), và cả 16 đều khớp.
+   - Có hai sự cố, cả hai xử lý theo luật viết sẵn: lần lấy trace đầu tiên lỗi ở 5 run cao điểm, và một run bị ngắt giữa chừng.
+2. **Task-06: thu bài và soát.** Chạy `final-analysis.sh` đúng như đã đăng ký, rồi kiểm bốn thứ: đáp án đúng, dữ liệu đủ chất lượng, không lộ đề, và tải giống thật tới đâu.
+   - Có một sự cố: hai tiến trình chạy chồng nhau ở run đầu. Nhóm chạy lại và chứng minh kết quả không đổi.
 
 ```text
-freeze 599f9a0 ─► task-05: 22 run (29 giờ máy) ─► task-06: final-analysis.sh + soát ─► tuần 20: đọc artifact, viết bảng E1–E5
-  02/12 18:12         02/12 18:42 → 03/12 23:54        04/12                             chưa làm
+niêm phong 599f9a0 ─► task-05: 22 run (29 giờ máy) ─► task-06: chấm + soát ─► tuần 20: đọc và viết bảng E1–E5
+  02/12 18:12           02/12 18:42 → 03/12 23:54        04/12                    file 20
   (giờ VN)
 ```
 
@@ -44,42 +49,49 @@ freeze 599f9a0 ─► task-05: 22 run (29 giờ máy) ─► task-06: final-anal
 
 ### 1.1. Cách chạy
 
-- Một worktree sạch của commit `599f9a0` (không chạy trên nhánh task-05, vì nhánh đó có commit card và ledger). Mọi run ghi `code.commit` = `599f9a0`, `code.dirty` = false.
-- Một script điều phối ngoài repo:
-  - trước mỗi đợt, kiểm HEAD và `freeze.mjs check`;
-  - mỗi slot chạy runner (`reset` → seed → k6 → bật/tắt lỗi → export → kiểm chất lượng → ground truth);
-  - chạy `verify-raw-ground-truth` (Gate M3) ngay sau mỗi run lỗi, vì run sau sẽ reset và xóa dữ liệu.
-- Thứ tự: một slot cao điểm chạy đầu (`test-c2-healthy-spike-r5`, xem thống kê export trace trước khi chạy tiếp), ba slot cao điểm còn lại, 12 slot `normal-mixed`, 6 run khỏe.
+**Chạy từ đâu.** Từ một bản checkout sạch của commit `599f9a0`, không phải từ nhánh đang làm task-05. Nhánh đó có thêm commit card và ledger, nên không còn là bản đã niêm phong. Mọi run ghi lại `code.commit` = `599f9a0` và `code.dirty` = false (không có thay đổi chưa commit).
+
+**Script điều phối làm gì.** Script này nằm ngoài repo. Trước mỗi đợt chạy, nó kiểm rằng code vẫn đúng bản niêm phong (`freeze.mjs check`). Rồi với từng run:
+
+1. gọi runner: xóa sạch dữ liệu cũ, nạp dữ liệu mẫu, phát tải, bật và tắt lỗi đúng lịch, lấy dữ liệu quan sát ra, kiểm chất lượng, ghi đáp án;
+2. với run lỗi, chạy ngay Gate M3 để đối chiếu đáp án. Phải làm liền vì run sau sẽ xóa dữ liệu của run trước.
+
+**Thứ tự.** Một run cao điểm chạy đầu tiên, vì cao điểm là nơi việc lấy trace từng hỏng ở pilot; nếu còn hỏng thì biết sớm. Sau đó là ba run cao điểm còn lại, 12 run tải thường, rồi 6 run khỏe.
 
 ### 1.2. Kết quả
 
 | Kiểm | Kết quả |
 | --- | --- |
-| Gate thực thi, ground truth, chất lượng | 22/22 slot đạt (16 `pass`, 6 `partial` với lý do được nhận) |
-| Trace (`eligibility.v1`) | 22/22 giữ đủ trace; độ phủ ứng viên 0,991–0,998; không mất trace vì ngân sách |
-| Gate M3 | 16/16 run lỗi |
-| Tập run RCA chung cho E2–E5 | đủ 16 run lỗi (không phải lùi về 12 như phương án dự phòng của task-03) |
-| Tiêu chí khỏe của 6 run khỏe | 6/6 đạt (p95 Gateway 0,067–0,115 giây; phản hồi ngoài mong đợi ≤ 0,11%; CPU service LMS ≤ 15,3% một core). Phần bộ nhớ không chấm được |
-| `check-dataset --require-complete`, `freeze.mjs check` | không lỗi |
+| Slot có run được nhận | 22/22 (16 `pass`, 6 `partial`) |
+| Trace | 22/22 giữ đủ; độ phủ ứng viên 0,991–0,998 |
+| Gate M3 (đáp án khớp dữ liệu thật) | 16/16 run lỗi |
+| Tiêu chí khỏe | 6/6 run khỏe; phần bộ nhớ không chấm được |
+| Kiểm dataset và kiểm niêm phong | không lỗi |
 
-Lý do `partial`: 4 run C6 có `telemetry_silent:identity` (identity bị pause nên im lặng; nằm trong biên −5 s/+30 s đã định), 2 run có đúng 1 dòng log trùng.
+- **`partial` không phải hỏng.** Nó nghĩa là run dùng được nhưng có một điểm bất thường thuộc danh sách đã chấp nhận trước. Bốn run C6 có `telemetry_silent:identity`: `identity` bị đóng băng nên im lặng, đúng như lỗi này phải gây ra. Hai run khác có đúng một dòng log trùng.
+- **Độ phủ ứng viên** là tỉ lệ trace thực sự lấy về được trong số trace cần lấy. 0,991 nghĩa là thiếu chưa tới 1%.
+- **Tiêu chí khỏe** kiểm rằng hệ thống không quá tải khi không có lỗi: 95% request tới Gateway xong trong 0,067–0,115 giây, không quá 0,11% phản hồi ngoài mong đợi, và service LMS dùng tối đa 15,3% một nhân CPU.
+- **Đủ 16 run lỗi cho phần khoanh vùng.** Kế hoạch có phương án dự phòng chỉ dùng 12 run nếu trace cao điểm hỏng. Không cần tới phương án đó.
 
-### 1.3. Sự cố 1: export trace đầu tiên lỗi ở 5 run cao điểm
+### 1.3. Sự cố 1: lần lấy trace đầu tiên lỗi ở 5 run cao điểm
 
-- Ở 5/7 run dùng kế hoạch `healthy-spike`, lần export trace ngay sau run nhận `HTTP 400` từ Tempo ở một lát thời gian rất ngắn (2–13 giây) nằm trong 22 giây cuối cửa sổ. Lúc đó tải đã kết thúc; đây không phải đoạn đỉnh tải.
-- Log của Tempo ở run cuối (`test-healthy-healthy-spike-3`; log của bốn run trước đã mất khi stack reset) cho thấy request có `start` = `end` (đầu và cuối lát trùng nhau). Vì sao Tempo làm vậy với lát vừa kết thúc thì chưa kiểm.
-- **Bước tự kiểm của runner (task-07) làm đúng việc của nó:** xếp bản đầu vào bậc lỗi, chờ 10 phút, export lại cùng cửa sổ. Cả 5 bản export lại sạch (độ phủ 0,997) và được giữ.
-- Không sửa code sau niêm phong. Đề xuất cải tiến export để sau nghiên cứu.
+Sau mỗi run, runner hỏi Tempo (kho lưu trace) để lấy trace ra file, theo từng lát thời gian. Ở 5 trong 7 run cao điểm, Tempo trả lỗi `HTTP 400` ở một lát rất ngắn (2–13 giây) nằm trong 22 giây cuối. Lúc đó tải đã kết thúc, nên đây không phải đoạn đỉnh tải.
+
+**Runner tự xử lý đúng như thiết kế ở task-07.** Nó thấy bản đầu có lỗi, chờ 10 phút, lấy lại đúng cửa sổ thời gian đó. Cả 5 bản lấy lại đều sạch, độ phủ 0,997, và được giữ. Luật chọn bản nào đã viết trước niêm phong và chỉ nhìn thống kê lúc lấy trace, không nhìn kết quả phát hiện hay khoanh vùng. Vì vậy đây không phải chọn bài làm đẹp.
+
+**Nguyên nhân mới biết một phần.** Log của Tempo ở một run cho thấy lát bị lỗi có điểm đầu trùng điểm cuối. Vì sao Tempo xử lý như vậy thì chưa kiểm; log của bốn run kia đã mất khi hệ thống được dựng lại. Code không sửa sau niêm phong.
 
 ### 1.4. Sự cố 2: một run bị ngắt và luật thay run
 
-- Phiên terminal điều khiển campaign bị đóng, nên run `test-c2-normal-mixed-r4` dừng ở giây 1.015 của tải. Lỗi chưa bật (lịch bật ở giây 1.080), k6 bị dừng đột ngột nên không có tóm tắt và không có ground truth.
-- Xử lý theo protocol mục 8.6: chạy run thay **cùng seed, cùng cấu hình**, ghi `replacement_for_run_id`. Run hỏng vẫn nằm trong ledger và được ghi trong `replaced_run_ids` của slot.
-- Các run khác không bị ảnh hưởng, vì mỗi run reset stack và seed lại dữ liệu. Từ run thay trở đi, script chạy tách khỏi phiên terminal.
+Cửa sổ terminal điều khiển campaign bị đóng, nên run `test-c2-normal-mixed-r4` dừng ở giây 1.015. Lỗi theo lịch tới giây 1.080 mới bật, nên run này chưa có lỗi nào, không có tóm tắt tải và không có đáp án. Nó không thể dùng được.
+
+Protocol (quy tắc thí nghiệm) mục 8.6 đã viết sẵn cách xử lý: chạy run thay với **cùng seed, cùng cấu hình**, và ghi rõ nó thay cho run nào. Run hỏng vẫn nằm trong ledger, nên ledger có 23 run cho 22 slot. Quyết định thay được đưa ra khi chưa có kết quả chấm nào, nên không thể là "chạy lại vì điểm xấu".
+
+Các run khác không bị ảnh hưởng, vì mỗi run dựng lại hệ thống và dữ liệu từ đầu. Từ run thay trở đi, script chạy tách khỏi cửa sổ terminal.
 
 ### 1.5. Image của stack
 
-Runner build lại stack mỗi run. Image ID đổi giữa các run, nhưng ngày tạo và kích thước giống hệt, phù hợp với việc mọi layer lấy từ build cache. Image kéo từ registry giữ nguyên ID.
+Runner build lại các image Docker ở mỗi run. Mã image đổi giữa các run, nhưng ngày tạo và kích thước giống hệt. Điều này phù hợp với việc mọi lớp đều lấy lại từ bộ nhớ đệm, tức nội dung không đổi. Image tải từ registry giữ nguyên mã.
 
 ---
 
@@ -89,76 +101,86 @@ Runner build lại stack mỗi run. Image ID đổi giữa các run, nhưng ngà
 
 ### 2.1. Thủ tục
 
-Trên checkout `599f9a0`, sau khi chép `dataset-v1.json` (đã gắn `run_id`) của `main` vào:
+Trên bản checkout `599f9a0`, script `final-analysis.sh` làm ba bước:
 
-1. `final-analysis.sh prepare` cho 22 run. Mỗi run chạy pipeline với mọi baseline; run lỗi thêm 6 biến thể suy giảm (E3), 4 cấu hình ablation và engine trên incident robust z (E5).
-2. `rca-runs`: tập run RCA = **16 run lỗi**, không slot nào bị loại.
-3. `evaluate --final-test`: E1 (4 detector × 22 run), RCA (7 điều kiện × 8 phương pháp và 5 artifact E5, mỗi artifact 16 run), các phép so, chi phí E4.
+1. **`prepare`**: chạy pipeline (feature → phát hiện → sự cố → khoanh vùng) cho 22 run. Run lỗi chạy thêm 6 lần với dữ liệu bị bớt đi (cho E3), rồi 4 bản engine bị tắt bớt thành phần và một bản dùng detector khác (cho E5).
+2. **`rca-runs`**: chốt danh sách run dùng cho phần khoanh vùng. Kết quả là đủ 16 run lỗi, không run nào bị loại.
+3. **`evaluate --final-test`**: chấm điểm và chạy các phép so.
 
-Mọi artifact ghi `final_test` = true và lineage `599f9a0`, code sạch. Chạy lại 8 lệnh so sánh cho đúng output cũ.
+Tổng cộng có 118 lần chạy pipeline: 22 run đủ dữ liệu, cộng 16 run lỗi × 6 biến thể thiếu dữ liệu. Kết quả là 4 file chấm phát hiện, 69 file chấm khoanh vùng và 9 file so sánh. Mọi file ghi rõ nó đến từ code `599f9a0` sạch. Chạy lại 8 lệnh so sánh cho đúng kết quả cũ.
 
-**Hai chỗ khác card**, cả hai đều làm theo bản đăng ký:
+**Hai chỗ khác với card**, cả hai theo bản đăng ký:
 
-- **Phạm vi:** card ghi "không chạy E3/E5", nhưng script đã niêm phong chạy E1–E5 trong một khối; muốn tách thì phải sửa script sau niêm phong. Vì vậy chạy trọn. Cùng code, cùng cấu hình, seed cố định thì chạy bây giờ hay ở tuần 20 cho cùng output.
-- **Thư mục kết quả:** card ghi `test-v1/`, còn output đặt ở `final-test-v1/`, đường dẫn mà bản đăng ký chỉ định và kiểm freeze cho phép ghi.
+- **Phạm vi.** Card ghi "không chạy E3/E5". Nhưng script đã niêm phong chạy E1–E5 trong một khối, muốn tách thì phải sửa script sau niêm phong. Vì code, cấu hình và seed đã khóa, chạy lúc này hay ở tuần 20 đều cho cùng kết quả, nên nhóm chạy trọn và chưa đọc.
+- **Thư mục.** Card ghi `test-v1/`, còn kết quả nằm ở `final-test-v1/`, đúng đường dẫn mà bản đăng ký chỉ định.
 
 ### 2.2. Sự cố: hai tiến trình chồng nhau ở run đầu
 
-- Lần chạy đầu bằng `setsid nohup` bị tưởng là đã chết (lệnh chờ theo dõi nhầm PID), nên run đầu được chạy tay thêm một lần. Thực ra hai tiến trình đã chạy song song: tiến trình đầu sinh 6 biến thể E3, tiến trình chạy tay dùng chúng. Sau đó tiến trình đầu bị chặn ở bước ghi (thư mục đã tồn tại) và thoát với lỗi.
-- **Cách chứng minh output không hỏng:** cất toàn bộ output của run đó, chạy lại run đó bằng một tiến trình duy nhất, rồi chấm lại toàn bộ.
-- **So với bản cũ:**
-  - 6 biến thể E3 sinh lại trùng: file dữ liệu trùng từng byte, manifest chỉ khác mốc thời gian;
-  - incident, xếp hạng, điểm chấm, khoảng tin cậy, p đều trùng;
-  - chỉ khác số đo thời gian, bộ nhớ và sha256/ID suy từ manifest có mốc thời gian.
-- Bản giữ là bản chạy lại; bảng so sánh lưu ở `analysis/rerun-run1-compare.json`.
-- **Ghi thật:** khi điều tra đã mở một log có in hạng 1 của các phương pháp cho một run. Không có gì được chọn theo đó, vì code và cấu hình đã khóa.
-- Bài học vận hành: chạy việc dài bằng `systemd-run --user` (tách hẳn khỏi phiên), và chỉ chạy tiếp khi chắc tiến trình cũ đã dừng.
+**Chuyện gì xảy ra.** Lần chạy đầu bị tưởng là đã chết, vì lệnh chờ theo dõi nhầm mã tiến trình. Người chạy bèn chạy tay thêm một lần. Thực ra hai tiến trình đã chạy song song trên cùng một run: tiến trình đầu sinh 6 bản dữ liệu bị bớt của E3, tiến trình chạy tay dùng chúng. Sau đó tiến trình đầu bị chặn vì thư mục đã tồn tại, và thoát với lỗi.
+
+**Vì sao đáng lo.** Hai tiến trình cùng ghi có thể để lại file dở dang mà không ai biết.
+
+**Cách chứng minh không hỏng.** Cất toàn bộ kết quả cũ của run đó, chạy lại bằng đúng một tiến trình, chấm lại tất cả, rồi so hai bản:
+
+- file dữ liệu của 6 biến thể E3 trùng từng byte;
+- sự cố, xếp hạng, điểm, khoảng tin cậy và p đều trùng;
+- chỉ khác thời gian chạy, bộ nhớ, và các mã suy ra từ mốc thời gian.
+
+Bản được giữ là bản chạy lại; bảng so nằm ở `analysis/rerun-run1-compare.json`.
+
+**Ghi thật một điểm:** khi điều tra, người chạy đã mở một log có in hạng 1 của các phương pháp cho một run. Không có gì được chọn theo đó, vì code và cấu hình đã khóa. Việc này được ghi là sai lệch D6 trong [findings](../architecture/final-test-findings-v1.md) mục 7.
 
 ### 2.3. Soát ground truth, chất lượng, lộ đề
 
-`sanity_check.py` đọc output và in kết quả từng mục; có mục không đạt thì thoát 1.
+"Lộ đề" (leakage) là khi thông tin của đáp án hoặc của tập test lọt vào phần được chấm, làm điểm đẹp giả tạo. Script `sanity_check.py` kiểm từng mục và dừng với lỗi nếu có mục không đạt.
 
 | Mục | Kết quả |
 | --- | --- |
-| Ground truth | 16 run lỗi `valid`, case khớp slot, Gate M3 đạt; 6 run khỏe không có trường lỗi nào |
-| Chất lượng | 22/22 eligible, giữ đủ trace; lý do `partial` thuộc bảng F; bước `quality` chạy lại cho đúng kết quả của runner |
-| Pipeline | 118/118 `analyze` hoàn tất; mọi manifest có đúng 6 file cấu hình, sha256 khớp freeze manifest |
-| Lộ đề: pipeline không đọc đáp án | 21/21 test trên code niêm phong (chỉ phần chấm điểm và module ground truth được đọc đáp án) |
-| Lộ đề: feature và baseline | `check-leakage` trên 32 run không lỗi; baseline z và Isolation Forest chỉ fit trên 4 run train |
-| Lộ đề: chọn cấu hình sau niêm phong | không (sha256 khớp, `freeze.mjs check` không lỗi) |
-| Lộ đề: ngày log Moodle | train, validation, test dùng các ngày rời nhau, không ngày nào thuộc phần giữ kín (60–90); 32 run dùng đúng kế hoạch của tập mình. Nhưng một số ngày test trùng kế hoạch đã dùng trước đó (mục 2.5) |
-| Khung artifact | 4 E1, 69 RCA, 9 file so sánh; đủ run, đúng commit |
+| Đáp án | 16 run lỗi hợp lệ, đúng case của slot; 6 run khỏe không có trường lỗi nào |
+| Chất lượng dữ liệu | 22/22 đạt; chạy lại bước kiểm cho đúng kết quả của runner |
+| Pipeline | 118/118 lần chạy xong; cấu hình khớp sha256 đã niêm phong |
+| Pipeline có đọc đáp án không? | Không: 21/21 test trên code niêm phong đạt |
+| Feature và baseline có học từ test không? | Không: kiểm 32 run không lỗi; robust z và Isolation Forest chỉ học trên 4 run train |
+| Có đổi cấu hình sau niêm phong không? | Không |
+| Ngày log Moodle của ba tập có trùng nhau không? | Không, và không dùng ngày thuộc phần giữ kín (60–90). Nhưng xem mục 2.5 |
 
-Một giới hạn được ghi thẳng: thủ tục chép `ground-truth.json` vào thư mục run làm việc, ngay cạnh telemetry. Vì vậy bằng chứng "pipeline không đọc đáp án" là các test trên code, không phải việc soi thư mục output.
+**Một giới hạn ghi thẳng.** Thủ tục chép file đáp án vào thư mục làm việc, ngay cạnh dữ liệu quan sát. Pipeline cũng đọc `run-manifest.json`, file có chứa thông tin về lỗi, dù code chỉ lấy mã run và mốc thời gian. Vì vậy nhìn thư mục kết quả thì không chứng minh được "không đọc đáp án". Bằng chứng là các test trên code: chỉ phần chấm điểm và module đáp án được phép đọc file đó.
 
 ### 2.4. Độ thực của tải trên 22 run test
 
-Chấm traffic học viên theo bản đăng ký mục 4 (không chọn run để báo, không đổi ngưỡng):
+**Câu hỏi.** Tải học viên trong 22 run có giống log Moodle thật không? Đồ án dùng hai thước, giải thích kỹ ở [`12`](12-week-13-15-semi-real-workload.md) mục 5, 6:
 
-| Nhóm | V1 (đạt cả 7 ngưỡng cứng) | V2 (so với dao động của log thật) |
+- **v1** đòi 7 chỉ số nằm dưới các ngưỡng cố định đặt từ đầu. Về sau mới thấy ngưỡng này quá chặt: hai khoảng ngày của chính log thật so với nhau cũng không qua.
+- **v2** hỏi câu hợp lý hơn: tải phát lại lệch với log thật có **nhiều hơn mức các nhóm ngày thật thường lệch nhau** không.
+
+| Nhóm | Đạt v1 | Đạt v2 |
 | --- | ---: | ---: |
 | 6 run khỏe | 0/6 | **6/6** |
 | 16 run lỗi | 0/16 | 15/16 |
 | Tổng | 0/22 | **21/22** |
 
-- V1 0/22 là điều đã biết trước: ngưỡng cứng của v1 chặt hơn cả dao động của log thật (0/10 ở train/validation).
-- Run khỏe đạt v2 6/6, kể cả hai kế hoạch `normal-mixed` mới.
-- **Lỗi làm đổi hành vi phiên**, nên điểm của run lỗi phản ánh cả tác động của lỗi:
-  - `test-c2-healthy-spike-r5` trượt v2: 1.734/3.747 phiên học viên (46%) dừng vì gặp quá nhiều lỗi, do C2 làm cạn pool `course` đúng lúc cao điểm;
-  - mỗi run C6 `normal-mixed` có khoảng 310/1.150 phiên học viên đăng nhập lỗi (identity bị pause); các phiên này không có thao tác nên rơi khỏi tập quan sát. Cả 4 run C6 vẫn đạt v2.
-- Độ thực không phải gate: run trượt vẫn thuộc dataset.
+**Đọc thế nào.** v1 trượt hết là điều đã biết trước (train và validation cũng 0/10), và vẫn được báo cáo chứ không giấu. Với v2, chỉ một run trượt.
+
+**Vì sao một run trượt.** Lỗi làm đổi hành vi người dùng, nên điểm của run lỗi phản ánh cả tác động của lỗi. Ở `test-c2-healthy-spike-r5`, lỗi C2 làm cạn kết nối cơ sở dữ liệu của `course` đúng lúc cao điểm; 1.734 trong 3.747 phiên học viên (46%) dừng sớm vì gặp quá nhiều lỗi. Run khỏe cùng kế hoạch thì đạt. Tương tự, ở mỗi run C6 tải thường có khoảng 310 trong 1.150 phiên không đăng nhập được, nhưng cả 4 run C6 vẫn đạt v2.
+
+Độ thực không phải điều kiện nhận run, nên run trượt vẫn thuộc dataset. Kết quả này chỉ nói về traffic **học viên**; giảng viên, admin và job lịch là giả định. Các giới hạn kèm theo ở [`20`](20-week-20-final-test-results.md) mục 2.2.
 
 ### 2.5. Giới hạn phát hiện sau khi có output: ngày log trùng dữ liệu đã dùng
 
-Phát hiện khi viết bộ giải thích này (README mục 35) và review sau đó, ghi vào [sanity check](../architecture/final-test-sanity-check-v1.md) mục 6 ngày 04/12 (sau khi merge PR #142, trước khi ai đọc kết quả E1–E5).
+**Vấn đề.** Ba tập train, validation, test dùng các ngày log khác nhau. Nhưng luật chia ngày quên loại những ngày đã dùng **trước khi chia**, tức các ngày trong kế hoạch tải của run pilot, nơi engine được phát triển. Hậu quả là một phần tải của tập test từng xuất hiện lúc phát triển:
 
-- Ba tập dùng các ngày log rời nhau, nhưng luật chia ngày **không loại** các ngày đã dùng trước khi chia. Kế hoạch mặc định cũ của runner là `moodle-<profile>-k4-v1`.
-  - Kế hoạch `normal-mixed` test nhóm 1 (ngày 30, 43, 35, 28) trùng ngày 30, 43 với `moodle-normal-mixed-k4-v1`. Kế hoạch này đã chấm độ thực ở `r2`, và là nền tải của run pilot (nơi engine được phát triển, có run chạy thử E3) và demo M4.
-  - Kế hoạch spike test (ngày 40, 32, 45, 37) trùng ngày 40 với `moodle-healthy-spike-k4-v1` (đã đo độ thực v1, dùng ở pilot cao điểm).
-- **Hệ quả:**
-  - Độ thực: "chấm trên ngày chưa ai xem" chỉ đúng hoàn toàn với nhóm 2, 3 (hai run khỏe, cả hai đạt v2); với 13 run nhóm 1 chỉ đúng 2/4 ngày.
-  - RCA: detector và baseline không fit trên ngày test, nhưng 13 run nhóm 1 phát lại một phần đúng những phiên Moodle đã có trong dữ liệu phát triển engine. Mức ảnh hưởng chưa đo được.
-- **Công bố trước:** ngày 40 đã có trong bản đăng ký (điểm 10, góc export trace); phần nhóm 1 thì chưa. Tuần 20 phải nêu điểm này khi viết kết quả độ thực và E2–E5.
+| Kế hoạch tải của test | Ngày log | Trùng với kế hoạch pilot | Số run test |
+| --- | --- | --- | ---: |
+| `normal-mixed` nhóm 1 | 30, 43, 35, 28 | 30, 43 (2/4 ngày) | 13 |
+| `healthy-spike` | 40, 32, 45, 37 | 40 (1/4 ngày) | 7 |
+| `normal-mixed` nhóm 2, 3 | — | không trùng | 2 |
+
+**Ảnh hưởng tới đâu.**
+
+- Độ thực: câu "chấm trên ngày chưa ai xem" chỉ đúng trọn vẹn với hai run khỏe của nhóm 2, 3 (cả hai đạt v2).
+- Khoanh vùng: không detector hay baseline nào học trên ngày test. Nhưng engine được phát triển khi nền tải có một phần chính những phiên này. Mức ảnh hưởng chưa đo được.
+
+**Phát hiện khi nào.** Ngày 04/12/2026, khi viết bộ giải thích này, sau khi có output và trước khi ai đọc kết quả E1–E5. Bản đăng ký trước chỉ nói về ngày 40, ở góc việc lấy trace; phần còn lại chưa công bố trước. Vì vậy nó được ghi là sai lệch D14, và mọi báo cáo kết quả ở tuần 20 đều nêu ([sanity check](../architecture/final-test-sanity-check-v1.md) mục 6; [danh sách chỗ lệch](document-code-mismatches.md) mục 35).
 
 ---
 
@@ -166,40 +188,41 @@ Phát hiện khi viết bộ giải thích này (README mục 35) và review sau
 
 | Kế hoạch | Thực tế | Vì sao |
 | --- | --- | --- |
-| Tập run RCA có thể chỉ còn 12 run lỗi nếu trace cao điểm hỏng | Đủ 16 | Export v2 (task-03) và bước tự kiểm của runner (task-07) giữ được trace cao điểm |
-| Export trace đầu tiên là bản dùng | 5 run cao điểm dùng bản export lại | Tempo trả 400 ở lát cuối; luật chọn bản đã khai báo trước, chỉ dựa trên thống kê export |
-| 22 run, mỗi slot một run | 23 run trong ledger | Một run bị ngắt, thay theo 8.6 |
-| Tiêu chí khỏe chấm bằng `docker stats` và Prometheus lúc chạy | Chấm sau campaign từ telemetry đã export | Campaign không chạy kèm công cụ lấy mẫu; Prometheus bị reset mỗi run. Bộ nhớ không chấm được |
-| Task-06 không chạy E3/E5 | Chạy trọn thủ tục E1–E5 | Script niêm phong là một khối; không đọc kết quả, để tuần 20 |
-| Kết quả ở `evaluations/test-v1/` | `evaluations/final-test-v1/` | Theo bản đăng ký và luật kiểm freeze |
-| Một tiến trình nặng mỗi lúc | Hai lần vi phạm (chồng tiến trình ở run đầu; chấm độ thực song song 7 phút) | Lỗi vận hành. Vụ chồng tiến trình: đã chạy lại và chứng minh output không đổi. Vụ chấm độ thực: hai việc không dùng chung file, chỉ ảnh hưởng thời gian |
-| Campaign chạy trong `tmux`/`screen` (README của experiments) | Ba đợt đầu chạy như tiến trình con của phiên điều khiển | Sai lệch vận hành, dẫn tới run bị ngắt (mục 1.4); từ run thay trở đi chạy tách khỏi phiên |
-| Tập test dùng ngày log chưa ai xem, nền tải mới | 13 run nhóm 1 trùng 2/4 ngày, 7 run cao điểm trùng 1/4 ngày với kế hoạch đã dùng trước | Phát hiện sau khi có output (mục 2.5); chưa có trong 15 điểm công bố trước |
+| Có thể chỉ còn 12 run lỗi nếu trace cao điểm hỏng | Đủ 16 | Cách lấy trace v2 và bước tự kiểm của runner giữ được trace |
+| Dùng bản trace lấy lần đầu | 5 run cao điểm dùng bản lấy lại | Tempo trả 400 ở lát cuối; luật chọn bản đã có trước |
+| 22 run | 23 run trong ledger | Một run bị ngắt và được thay |
+| Chấm tiêu chí khỏe lúc đang chạy | Chấm sau, từ dữ liệu đã lấy ra | Campaign không chạy kèm công cụ lấy mẫu; bộ nhớ vì thế không chấm được |
+| Task-06 không chạy E3/E5 | Chạy trọn E1–E5 | Script niêm phong là một khối (mục 2.1) |
+| Kết quả ở `test-v1/` | `final-test-v1/` | Theo bản đăng ký |
+| Mỗi lúc một tiến trình nặng | Vi phạm hai lần | Lỗi vận hành: chồng tiến trình ở run đầu (mục 2.2); chấm độ thực chạy song song 7 phút, chỉ ảnh hưởng thời gian đo |
+| Campaign chạy tách khỏi terminal | Ba đợt đầu chạy trong terminal | Sai vận hành, dẫn tới run bị ngắt (mục 1.4) |
+| Test dùng ngày log chưa ai xem | 13 run trùng 2/4 ngày, 7 run trùng 1/4 ngày | Luật chia ngày bỏ sót (mục 2.5) |
 
 ## 4. Bộ bằng chứng E1–E8 sau tuần 19
 
-| | Trạng thái |
-| --- | --- |
-| E1 | Artifact `e1/` cho 4 detector × 22 run, đã chấm `--final-test`; chưa đọc |
-| E2 | Artifact `rca/rq4-full/` (8 phương pháp) và `compare/e2-main.json`, `e2-descriptive.json`; chưa đọc |
-| E3 | Artifact 6 biến thể, `compare/e3-variants-*.json`, `e3-family.json` (giả thuyết chính); chưa đọc |
-| E4 | `compare/e4-engine.json` và chi phí của `base-manual-auto`; thời gian đo lúc máy bận, tuần 20 đo lại trên máy rảnh |
-| E5 | Artifact 5 điều kiện, `compare/e5.json`; chưa đọc |
-| E6 | Ngoài giả thuyết; chạy engine trên RCAEval chưa làm (Target) |
-| E7 | Không áp dụng |
-| E8 | Run đã chọn trước `test-c6-normal-mixed-r2` có đủ artifact; viết ở tuần 20 |
+Cuối tuần 19, máy đã tính xong E1–E5 nhưng chưa ai đọc. Tuần 20 đọc và công bố; kết quả ở [`20`](20-week-20-final-test-results.md).
+
+| | Cuối tuần 19 có gì | Kết quả đọc ở |
+| --- | --- | --- |
+| E1 | `e1/`: 4 detector × 22 run | File 20 mục 2 |
+| E2 | `rca/rq4-full/` (8 phương pháp), `compare/e2-main.json`, `e2-descriptive.json` | File 20 mục 3 |
+| E3 | 6 biến thể thiếu dữ liệu, `compare/e3-family.json` | File 20 mục 4 |
+| E4 | Số bước và thời gian; thời gian đo lúc máy bận nên tuần 20 đo lại | File 20 mục 3, 5 |
+| E5 | 5 biến thể, `compare/e5.json` | File 20 mục 4 |
+| E6 | Chưa làm; ngày 09/12/2026 chốt không làm | — |
+| E7 | Không áp dụng | — |
+| E8 | Run chọn trước `test-c6-normal-mixed-r2` có đủ dữ liệu | File 20 mục 6 |
 
 ---
 
 ## Tóm tắt
 
-- Task-05: 22 run test chạy sau mốc niêm phong, trên đúng commit `599f9a0`. 22/22 slot đạt, cả 22 giữ đủ trace, Gate M3 16/16, 6/6 run khỏe đạt tiêu chí khỏe. Tập run RCA đủ 16 run lỗi.
-- Hai sự cố campaign đều xử lý theo luật viết sẵn: Tempo trả 400 ở lát cuối (runner tự export lại), một run bị ngắt (thay cùng seed, theo 8.6).
-- Task-06: chạy trọn `final-analysis.sh`; mọi artifact E1–E5 đã sinh với lineage `599f9a0`, **chưa đọc kết quả**.
-- Soát: ground truth, chất lượng, pipeline, lộ đề, khung artifact đều đạt. Độ thực: v1 0/22, v2 21/22 (run khỏe 6/6); run trượt là run C2 cao điểm vì lỗi làm phiên dừng sớm.
-- Giới hạn phát hiện sau khi có output: 13 run test nhóm 1 phát lại 2/4 ngày log trùng nền tải của run pilot dùng phát triển engine (7 run cao điểm trùng 1/4 ngày); chưa công bố trước, tuần 20 phải nêu.
-- Sự cố chồng tiến trình ở run đầu được chạy lại và chứng minh không đổi output; ghi thật cả việc lỡ mở một log có hạng 1.
-- Tuần 20: đọc artifact, viết bảng E1–E5 theo đúng luật báo cáo đã đăng ký, case study C6, đo lại thời gian chạy trên máy rảnh.
+- 22 run test chạy sau mốc niêm phong, trên đúng commit `599f9a0`. Cả 22 slot đạt và giữ đủ trace; đáp án của 16 run lỗi đều được đối chiếu; 6/6 run khỏe đạt tiêu chí khỏe.
+- Hai sự cố campaign xử lý theo luật viết sẵn: lấy lại trace ở 5 run cao điểm, và thay một run bị ngắt với cùng seed.
+- Thủ tục chấm đã niêm phong được chạy trọn. Lúc đó chưa ai đọc kết quả.
+- Soát đáp án, chất lượng, pipeline và lộ đề đều đạt. Độ thực: v1 0/22, v2 21/22.
+- Sự cố chồng tiến trình đã được chạy lại và chứng minh không đổi kết quả.
+- Giới hạn phải nêu khi bảo vệ: 13 run test dùng chung 2/4 ngày log với kế hoạch pilot, 7 run cao điểm chung 1/4 ngày.
 
 ## Câu hỏi tự kiểm tra
 
@@ -207,10 +230,10 @@ Phát hiện khi viết bộ giải thích này (README mục 35) và review sau
    <details><summary>Đáp án</summary>Run test phải chạy trên đúng commit niêm phong và code sạch (<code>code.dirty</code> = false). Nhánh task-05 có thêm commit card và ledger nên HEAD khác commit niêm phong; run chạy từ đó sẽ ghi commit khác và kiểm freeze sẽ báo lỗi.</details>
 
 2. Export trace đầu tiên của 5 run cao điểm bị lỗi. Vì sao dùng bản export lại không phải là "chọn bài làm"?
-   <details><summary>Đáp án</summary>Luật chọn bản đã khai báo trước niêm phong (task-07) và chỉ dựa trên thống kê export (lỗi, độ phủ, lát bị cắt), không nhìn kết quả phát hiện hay RCA. Bản đầu có modality trace lỗi nên bị xếp bậc thấp hơn.</details>
+   <details><summary>Đáp án</summary>Luật chọn bản đã khai báo trước niêm phong (task-07) và chỉ dựa trên thống kê export (lỗi, độ phủ, lát bị cắt), không nhìn kết quả phát hiện hay RCA. Bản đầu có lát bị lỗi nên bị xếp dưới bản lấy lại.</details>
 
 3. Run `test-c2-normal-mixed-r4` bị ngắt ở giây 1.015. Vì sao được chạy thay, và chạy thay thế nào?
-   <details><summary>Đáp án</summary>Run fail gate thực thi (bị dừng đột ngột, không có ground truth) và quyết định thay đưa ra trước khi có kết quả nào. Theo 8.6: run mới cùng seed, cùng cấu hình, ghi <code>replacement_for_run_id</code>; run hỏng vẫn ở ledger và được ghi trong <code>replaced_run_ids</code>.</details>
+   <details><summary>Đáp án</summary>Run bị dừng đột ngột nên không có đáp án, không dùng được. Quyết định thay đưa ra trước khi có kết quả chấm nào. Theo 8.6: run mới cùng seed, cùng cấu hình, ghi <code>replacement_for_run_id</code>; run hỏng vẫn ở ledger và được ghi trong <code>replaced_run_ids</code>.</details>
 
 4. Card task-06 ghi "không chạy E3/E5". Vì sao vẫn chạy, và vì sao điều đó không phá niêm phong?
    <details><summary>Đáp án</summary>Script đã niêm phong là một khối, tách ra phải sửa script sau niêm phong. Code và cấu hình đã khóa, seed cố định, nên chạy bây giờ hay ở tuần 20 cho cùng output; task-06 không đọc kết quả, không chọn gì.</details>
@@ -229,3 +252,6 @@ Phát hiện khi viết bộ giải thích này (README mục 35) và review sau
 
 9. Tập test dùng ngày log rời với train/validation. Vậy vì sao vẫn có giới hạn "nền tải trùng dữ liệu phát triển"?
    <details><summary>Đáp án</summary>Luật chia ngày không loại các ngày đã dùng trước khi chia. Kế hoạch test nhóm 1 có ngày 30, 43 trùng với <code>moodle-normal-mixed-k4-v1</code>, kế hoạch mặc định của run pilot (nơi phát triển engine, chạy thử E3) và demo M4. Detector và baseline không fit trên ngày test, nhưng 13 run nhóm 1 phát lại một phần đúng các phiên đã có lúc phát triển; điểm này chưa được công bố trước nên phải nêu khi viết kết quả.</details>
+
+10. Hội đồng hỏi: "Ngày log của test trùng với lúc phát triển, vậy kết quả còn giá trị không?"
+   <details><summary>Đáp án</summary>Trùng ở <b>nền tải</b>, không trùng ở lỗi hay đáp án: run test vẫn là run mới, seed mới, chạy sau niêm phong, và không phương pháp nào học trên ngày test. Nhưng nền tải của 20 run không hoàn toàn mới, và mức ảnh hưởng chưa đo. Vì vậy kết quả chỉ được nói là "lặp lại được trên run mới của đúng bốn case này", không nói là tổng quát cho mọi loại tải.</details>

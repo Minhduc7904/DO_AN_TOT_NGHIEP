@@ -1,18 +1,18 @@
 # Kiến trúc testbed LMS v2: từ bức tranh tổng thể tới từng service
 
-> **File này giải thích gì:** testbed LMS hiện hành (v2, sau refactor) gồm những gì, mỗi service làm gì, chúng nói chuyện với nhau ra sao (gọi HTTP, gửi command qua RabbitMQ, xác thực bằng token), và những cơ chế nào khiến nguyên nhân sự cố bị che đi hoặc lộ ra muộn. Đọc xong, bạn đủ nền để tự thiết kế case lỗi và đọc trace.
+> **File này giải thích gì:** testbed LMS v2 (hệ thống học trực tuyến thu nhỏ mà đồ án cố ý gây lỗi để thử nghiệm) gồm những gì, mỗi service làm gì, và chúng nói chuyện với nhau ra sao. Phần quan trọng nhất là mục 8: những cơ chế làm nguyên nhân sự cố bị che đi hoặc lộ ra muộn. Đọc xong, bạn đủ nền để đọc trace và giải thích từng case lỗi.
 >
 > **Nguồn gốc (canonical):**
 >
-> - [`../architecture/service-catalogue-and-topology-v2.md`](../architecture/service-catalogue-and-topology-v2.md), [`../architecture/backend-microservice-testbed-blueprint-v2.md`](../architecture/backend-microservice-testbed-blueprint-v2.md)
-> - [`../architecture/http-and-event-contracts-v2.md`](../architecture/http-and-event-contracts-v2.md), [`../architecture/dependency-resilience-policy-v2.md`](../architecture/dependency-resilience-policy-v2.md)
-> - [`../architecture/data-ownership-and-fault-matrix-v2.md`](../architecture/data-ownership-and-fault-matrix-v2.md), [`../architecture/complex-case-catalogue-and-rca-result-v0.md`](../architecture/complex-case-catalogue-and-rca-result-v0.md)
-> - [`../adr/adr-004-service-access-token-and-api-surfaces-v1.md`](../adr/adr-004-service-access-token-and-api-surfaces-v1.md), [`../adr/adr-005-merge-auth-student-into-identity-v1.md`](../adr/adr-005-merge-auth-student-into-identity-v1.md), [`../adr/adr-006-trim-project-scope-v1.md`](../adr/adr-006-trim-project-scope-v1.md) (ADR-001→003 chỉ còn giá trị lịch sử)
-> - [`../../../docker-compose/compose.yaml`](../../../docker-compose/compose.yaml), [`../../../docker-compose/.env.example`](../../../docker-compose/.env.example), README của từng service trong [`../../../lms/services/`](../../../lms/services/), code trong [`../../../lms/packages/common/src/`](../../../lms/packages/common/src/)
+> - Bản hợp nhất mới nhất: [`../architecture/system-overview-v1.md`](../architecture/system-overview-v1.md) (mục 9 liệt kê chỗ tài liệu lệch code)
+> - Thiết kế: [`service-catalogue-and-topology-v2`](../architecture/service-catalogue-and-topology-v2.md), [`backend-microservice-testbed-blueprint-v2`](../architecture/backend-microservice-testbed-blueprint-v2.md), [`http-and-event-contracts-v2`](../architecture/http-and-event-contracts-v2.md), [`dependency-resilience-policy-v2`](../architecture/dependency-resilience-policy-v2.md), [`data-ownership-and-fault-matrix-v2`](../architecture/data-ownership-and-fault-matrix-v2.md), [`complex-case-catalogue-and-rca-result-v0`](../architecture/complex-case-catalogue-and-rca-result-v0.md)
+> - Quyết định: [ADR-004](../adr/adr-004-service-access-token-and-api-surfaces-v1.md), [ADR-005](../adr/adr-005-merge-auth-student-into-identity-v1.md), [ADR-006](../adr/adr-006-trim-project-scope-v1.md) (ADR-001→003 chỉ còn giá trị lịch sử)
+> - Số đo khi gây lỗi thật: [`fault-pilot-report-v1`](../architecture/fault-pilot-report-v1.md), [`final-test-case-study-c6-v1`](../architecture/final-test-case-study-c6-v1.md)
+> - Cấu hình và code: [`compose.yaml`](../../../docker-compose/compose.yaml), [`.env.example`](../../../docker-compose/.env.example), [`compose.faults.yaml`](../../../aiops-platform/faults/compose.faults.yaml), [`lms/services/`](../../../lms/services/), [`lms/packages/common/src/`](../../../lms/packages/common/src/)
 >
-> Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc mâu thuẫn nhau thì ADR-007, ADR-006 và plan-v0.4 được ưu tiên.
+> Khi ghi chú này khác tài liệu gốc thì tài liệu gốc đúng; khi tài liệu gốc khác code thì code đúng.
 >
-> Trạng thái tại: 17/11/2026 (tuần 16 theo lịch), sau ADR-007, plan v0.4 và 5 PR của tuần 13 (#75–#79, chưa merge). LMS đóng băng nên kiến trúc trong file này không đổi; tuần 13 chỉ thêm lớp gây lỗi **bên ngoài** LMS (mục 3)
+> **Trạng thái:** viết 17/11/2026. **Soát lại 28/12/2026** với `main` `1385e19`. LMS đóng băng từ ADR-006 nên kiến trúc không đổi; phần gây lỗi nằm **bên ngoài** LMS (mục 3). Số đo ghi ngày 17/11 là smoke (chạy thử nhanh); số "pilot" đo ngày 20–23/11/2026; số "run test" đo ngày 02/12/2026.
 
 Đọc kèm: [khái niệm nền](02-basic-concepts.md) (microservice, gateway, queue, outbox/inbox, token/JWKS, circuit breaker, trace…), [refactor v1 → v2](03-refactor-v1-to-v2.md) (so sánh với testbed trước refactor), [bảng tra tên](10-naming-cheatsheet.md).
 
@@ -20,7 +20,9 @@
 
 ## 1. Bức tranh tổng thể
 
-**Ý chính:** testbed là một hệ thống học trực tuyến (LMS) thu nhỏ gồm **7 service + 4 worker = 11 runtime**, chạy bằng Docker Compose, dùng chung một PostgreSQL (6 database riêng), một RabbitMQ, một MinIO, một Mailpit và một nhà cung cấp LLM. Nó không phải sản phẩm thật; nó là "sân tập có camera": nhóm cố ý gây sự cố ở một chỗ, camera (telemetry) ghi lại, rồi RCA engine phải chỉ ra chỗ đó.
+**Ý chính:** testbed là một hệ thống học trực tuyến (LMS) thu nhỏ gồm **7 service + 4 worker = 11 runtime**. "Runtime" ở đây là một tiến trình chạy riêng trong một container. Tất cả chạy bằng Docker Compose và dùng chung hạ tầng: một PostgreSQL (6 database riêng), một RabbitMQ, một MinIO, một Mailpit và một nhà cung cấp LLM.
+
+Testbed không phải sản phẩm thật. Nó là "sân tập có camera": nhóm cố ý gây sự cố ở một chỗ, camera (telemetry: metric, trace, log) ghi lại diễn biến, rồi RCA engine (phần mềm tìm nguyên nhân gốc, root cause analysis) phải chỉ ra chỗ đó.
 
 ### 1.1. Sơ đồ theo tầng
 
@@ -54,6 +56,8 @@ NỀN - XÁC THỰC (tần suất thấp, gần như vô hình)
 
 Chuỗi dài nhất là W5 (thông báo hàng loạt): `notification` ⇒ `notification-worker` → `identity`, rồi `notification-worker` ⇒ `media-worker` → MinIO. Ngoài ra có một **vòng** được chấp nhận: `course → ai ⇒ ai-worker → course` (mục 2.7).
 
+Quy ước mũi tên trong cả file: nét đơn (`→`) là gọi HTTP và chờ trả lời; nét đôi (`⇒`) là gửi command qua RabbitMQ rồi đi làm việc khác.
+
 ### 1.2. Service khác worker thế nào
 
 **Ý chính:** service là **quầy giao dịch**, worker là **bếp phía sau**. Cùng một nhà hàng (cùng code, cùng database), nhưng hai người khác nhau làm hai việc khác nhau.
@@ -68,6 +72,19 @@ Chuỗi dài nhất là W5 (thông báo hàng loạt): `notification` ⇒ `notif
 | Migration DB | Chạy `prisma migrate deploy` khi khởi động | Không; chờ service chủ `healthy` rồi mới chạy |
 
 Vì sao tách `service.name` dù chung code? Để RCA phân biệt được triệu chứng nằm ở **quầy** (API chậm) hay ở **bếp** (worker xử lý chậm). Nếu gộp tên, hai loại sự cố rất khác nhau sẽ trông như một.
+
+### 1.3. Bốn case lỗi được nhắc trong file này
+
+"Case" là một kịch bản sự cố có nguyên nhân định trước. Thiết kế có bảy case C1–C7, nhưng chỉ bốn case thuộc phạm vi MVP được chạy thật. C1, C5, C7 chỉ có trên giấy.
+
+| Case | Nguyên nhân cố ý gây ra | Tham số đã chạy | Kéo dài |
+| --- | --- | --- | ---: |
+| C2 | Đường `course` → PostgreSQL chậm | thêm 200 ± 20 ms | 600 s |
+| C3 | Nhà cung cấp LLM trả lời chậm | 30–35 s mỗi lời gọi | 900 s |
+| C4 | Đường `media` và `media-worker` → MinIO chậm | thêm 300 ± 30 ms | 600 s |
+| C6 | `identity` đứng im | `docker pause` | 300 s |
+
+Tham số lấy từ [`fault-manifest-v2.json`](../../../aiops-platform/faults/manifests/fault-manifest-v2.json). Mỗi run dài 48 phút và lỗi bắt đầu ở phút 18. Ý nghĩa đầy đủ của từng case ở [`09-cases-and-workload.md`](09-cases-and-workload.md) mục 2.
 
 ---
 
@@ -89,7 +106,7 @@ Vì sao tách `service.name` dù chung code? Để RCA phân biệt được tri
 | `ai` | service | 3009 (3009) | `ai_db` | Danh bạ provider/model LLM, completion, tài liệu và job AI |
 | `ai-worker` | worker | 3011 (3011) | `ai_db` | Trích văn bản tài liệu, chạy job AI soạn bài/sinh quiz |
 
-Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate set RCA mặc định là 10 runtime (bỏ `gateway`, vì nó chỉ là nơi triệu chứng hiện ra).
+Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Danh sách nghi phạm mặc định của RCA ("candidate set") gồm 10 runtime. `gateway` bị loại vì nó chỉ là nơi triệu chứng hiện ra.
 
 ### 2.2. `gateway`: người gác cổng tòa nhà
 
@@ -105,10 +122,19 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 | `/api/v1/scheduler` | `scheduler` |
 | `/api/v1/ai` | `ai` |
 
-- **Phân quyền ở cổng:** `/api/v1/scheduler`, `/api/v1/ai`, `/api/v1/notification-batches` chỉ cho `admin`; còn lại mọi người đã đăng nhập, service tự kiểm chi tiết. Không cần đăng nhập: đăng ký, ba cửa đăng nhập, refresh và các route đọc media nhúng vào trình duyệt.
+- **Phân quyền ở cổng:** `/api/v1/scheduler`, `/api/v1/ai`, `/api/v1/notification-batches` chỉ cho `admin`; còn lại mọi người đã đăng nhập, service tự kiểm chi tiết. Không cần đăng nhập: đăng ký, ba cửa đăng nhập, refresh, và các route `GET` đọc media mà trình duyệt nhúng thẳng vào trang (nội dung, thumbnail, avatar, URL của usage, trạng thái job usage).
 - **Dữ liệu:** không có.
 - **Gọi ai:** 6 upstream (`gateway-<service>`), `identity` để xin token và tải JWKS. **Ai gọi:** client.
-- **Điểm RCA:** Gateway **trả nguyên vẹn** mọi phản hồi của upstream (kể cả 4xx/5xx); chỉ tự sinh lỗi khi không có route (`404`), sai token (`401`), sai role (`403`), không kết nối được upstream (`503`), upstream không trả header trong hạn (`504`), hoặc không xin được service token (`503/504`, `details.dependency=gateway-identity-token`). Không retry, không circuit breaker. Upstream trả 5xx vẫn được ghi là lỗi ở metric `gateway-<service>`.
+- **Điểm RCA:** Gateway **trả nguyên vẹn** mọi phản hồi của upstream (service phía sau), kể cả 4xx/5xx. Upstream trả 5xx vẫn được ghi là lỗi ở metric `gateway-<service>`. Gateway không retry và không có circuit breaker trên đường tới upstream. Nó chỉ tự sinh lỗi trong các trường hợp sau:
+
+| Tình huống | Mã |
+| --- | --- |
+| Không có route / sai user token / sai role | `404` / `401` / `403` |
+| Không kết nối được upstream | `503` |
+| Upstream không trả header trong hạn (5 s) | `504` |
+| Không xin được service token | `503` hoặc `504`, kèm `details.dependency=gateway-identity-token` |
+
+Dòng cuối là dấu hiệu nhận ra C6: lỗi nằm ở việc xin token, chưa hề chạm tới service đích.
 
 ### 2.3. `identity`: phòng cấp thẻ và giữ con dấu
 
@@ -118,7 +144,9 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 - **Dữ liệu (`identity_db`):** `identity_users` (tài khoản 3 role), `identity_student_profiles` (hồ sơ student, khóa ngoại thật tới tài khoản), `identity_refresh_tokens`, `identity_service_clients` (sổ đăng ký client dịch vụ).
 - **Gọi ai:** chỉ `identity-postgres`. Không gọi HTTP sang service nào, tự verify token bằng khóa cục bộ. **Ai gọi:** Gateway, `media`, `notification-worker`, và mọi bên xin token/tải JWKS.
 - **Command:** không có.
-- **Điểm RCA:** `identity` là **điểm lỗi chung của lớp xác thực**. Ba case C5, C6, C7 đều có nguyên nhân gốc ở đây (khác nhau ở component: `identity-postgres`, tiến trình `identity`, khóa ký/JWKS). Làm chậm `identity-postgres` ảnh hưởng cùng lúc đăng nhập, cấp service token và lấy người nhận thông báo. Compose mặc định để trống `IDENTITY_SIGNING_KEY_PEM` và bật `IDENTITY_ALLOW_EPHEMERAL_SIGNING_KEY=true`: mỗi lần khởi động `identity` sinh khóa tạm mới, token cũ mất hiệu lực (README của identity). Vì vậy một thí nghiệm "dừng rồi khởi động lại `identity`" vô tình trộn thêm hiệu ứng đổi khóa kiểu C7.
+- **Điểm RCA:** `identity` là **điểm lỗi chung của lớp xác thực**. Làm chậm `identity-postgres` sẽ ảnh hưởng cùng lúc tới đăng nhập, cấp service token và lấy người nhận thông báo. Ba case C5, C6, C7 đều đặt nguyên nhân gốc ở đây, khác nhau ở bộ phận hỏng: database, tiến trình, khóa ký. Chỉ C6 (tiến trình đứng im) được chạy thật.
+- **Hạn service token khi thí nghiệm là 60 giây, không phải 600.** Code và Compose thường đặt 600 giây. Lớp gây lỗi `compose.faults.yaml` hạ xuống 60 giây, và mọi run thí nghiệm đều ghép lớp này, kể cả run khỏe. Nếu để 600 giây, `identity` dừng 5 phút có thể chưa đủ làm token hết hạn, nên triệu chứng có thể không kịp hiện ra (mục 8.1).
+- **Bẫy khi khởi động lại `identity`:** Compose để trống `IDENTITY_SIGNING_KEY_PEM` và cho phép khóa tạm, nên mỗi lần khởi động `identity` sinh khóa ký mới và token cũ mất hiệu lực. Dừng rồi khởi động lại sẽ trộn thêm hiệu ứng đổi khóa kiểu C7. C6 dùng `docker pause`: tiến trình bị đóng băng rồi chạy tiếp, nên khóa không đổi.
 
 ### 2.4. `course`: phòng đào tạo
 
@@ -128,7 +156,7 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 - **Dữ liệu (`course_db`):** `courses`, `lessons`, `enrollments`, `lesson_progresses`, `quizzes`, `quiz_questions`, `quiz_options`, `quiz_attempts`, `quiz_attempt_answers`, `outbox_messages`. Không có bảng AI nào.
 - **Gọi ai:** `course-postgres`; `course-media` (lấy usage khi xóa, tệp đính kèm bài học); `course-ai` (tài liệu và job AI). **Ai gọi:** Gateway, `ai-worker`.
 - **Command gửi:** `media.markdown-usage.synchronize` (khi markdown thay đổi), `media.usages.delete-by-ids` (khi xóa).
-- **Điểm RCA:** case MVP **C2** chèn trễ trên kết nối `course → course-postgres` (case đối chứng dễ). Xóa khóa học khi `media` chết thì trả `503` và không xóa gì. `ai` chết thì 5 route AI lỗi `DEPENDENCY_*`, các route khác vẫn chạy.
+- **Điểm RCA:** case **C2** chèn trễ trên kết nối `course → course-postgres`. Đây là case đối chứng dễ, vì mọi thao tác của `course` chậm cùng lúc và chậm ngay. Xóa khóa học khi `media` chết thì trả `503` và không xóa gì. `ai` chết thì 5 route AI lỗi `DEPENDENCY_*`, các route khác vẫn chạy.
 
 ### 2.5. `media` và `media-worker`: kho lưu đồ và tổ đóng gói
 
@@ -138,7 +166,7 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 - **Dữ liệu (`media_db` + MinIO):** `media_objects` (trạng thái `PENDING`/`READY`/`FAILED`), `media_usages`, `media_background_jobs`, `outbox_messages` (của `media`), `inbox_states` (của `media-worker`). Năm bucket MinIO: `images`, `videos`, `documents`, `audios`, `other`.
 - **Gọi ai:** `media`: `media-postgres`, `media-minio`, `media-identity` (chỉ khi student đặt avatar). `media-worker`: `media-postgres`, `media-minio`. **Ai gọi `media`:** Gateway, `course`, `scheduler-worker`, `ai-worker`.
 - **Command:** `media` gửi `media.thumbnail.generate` (tới `media-worker`) và `ai.document.extract` (tới `ai-worker`, khi tệp có cờ `extract_text` chuyển `READY`). `media-worker` nhận 7 loại command (xem [bảng tra](10-naming-cheatsheet.md)); worker không publish, relay outbox chỉ chạy trong process `media`.
-- **Điểm RCA:** fault FA (MinIO chậm) và case MVP **C4** (MinIO chậm hoặc ngắt lúc xác nhận upload → media kẹt `PENDING` → usage không gắn → job dọn của scheduler coi là **upload bỏ dở**: `FAILED UPLOAD_ABANDONED`, xóa object; xem mục 8.8). MinIO không có timeout ứng dụng riêng. Tuần 13 đặt proxy `media-to-minio` và `media-worker-to-minio` để chèn lỗi (PR #75); bước client tải tệp thẳng lên MinIO **không** đi qua proxy.
+- **Điểm RCA:** case **C4** làm chậm đường tới MinIO bằng hai proxy `media-to-minio` và `media-worker-to-minio`. Triệu chứng đo được ở pilot là upload chậm và `media-worker` tạo thumbnail chậm. Hai bước upload không bị ảnh hưởng: `presign-upload` chỉ ký URL tại chỗ, không gọi MinIO; client tải tệp thẳng lên MinIO, không đi qua proxy. Lời gọi MinIO không có timeout riêng của ứng dụng. Chuỗi "tệp vừa upload biến mất" trong thiết kế của C4 có trong code nhưng không lộ ra trong run thật (mục 8.8).
 
 ### 2.6. `notification` và `notification-worker`: phòng văn thư và người phát thư
 
@@ -147,7 +175,7 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 - **Dữ liệu (`notification_db`):** `notifications`, `notification_batches`, `notification_batch_items` (từng người nhận, có lease), `outbox_messages`, `inbox_states`.
 - **Gọi ai:** `notification`: `notification-postgres`. `notification-worker`: `notification-postgres`, `notification-worker-identity` (lấy người nhận theo trang, lấy email hiện tại cho thông báo đơn), `notification-smtp`. **Ai gọi:** Gateway (chỉ `notification`).
 - **Command:** `notification` gửi `notification.batch.snapshot`, `notification.single.dispatch`, `media.notification-usage.register`, `…start-job`. `notification-worker` gửi `notification.batch.dispatch` (tự gửi cho chính mình đến khi hết người nhận), `…register-batch`, `…complete-job`. **Cả hai process đều chạy relay outbox** trên cùng bảng.
-- **Điểm RCA:** W5 là chuỗi dài nhất. Case Target C5 (`identity` chậm khi chụp danh sách → batch `PARTIAL_FAILED`, log không có lỗi), C1 (backlog). Vì hai process cùng relay một bảng outbox, span PRODUCER có thể thuộc process nào cũng được.
+- **Điểm RCA:** W5 là chuỗi dài nhất. Hai case thiết kế trên chuỗi này là C1 (việc dồn ứ) và C5 (`identity` chậm đúng lúc chụp danh sách người nhận); cả hai không được chạy. Theo code, nếu một trang danh sách mất quá 3 giây thì command bị thử lại tối đa 5 lần, rồi cả đợt gửi thành `FAILED` ([`06`](06-stack-and-workflows-guide.md) mục F5). Vì hai process cùng relay một bảng outbox, span PRODUCER (span ghi lúc gửi message) có thể thuộc process nào cũng được.
 
 ### 2.7. `scheduler` và `scheduler-worker`: cuốn lịch và người trực ca
 
@@ -156,7 +184,7 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 - **Dữ liệu (`scheduler_db`):** `background_jobs`, `background_job_runs` (vừa là lịch sử vừa là **hàng đợi**).
 - **Gọi ai:** cả hai: `scheduler-postgres`. `scheduler-worker` thêm `scheduler-worker-media` (`POST /internal/v1/media/cleanup`). Loại job duy nhất hiện có: `MEDIA_UNUSED_CLEANUP`. Không có job nào được tạo sẵn khi dựng stack: admin phải tạo qua API (thủ công hoặc CRON).
 - **Command:** không dùng RabbitMQ. Worker nhận run bằng lease `FOR UPDATE SKIP LOCKED` (khóa dòng, bỏ qua dòng đang bị người khác giữ); Compose đặt thăm dò mỗi 1.000 ms, tick CRON mỗi 5.000 ms.
-- **Điểm RCA:** triệu chứng của C4 lộ ra ở đây. Trace `scheduler → scheduler-worker` **không nối** (worker đọc DB, không nhận `traceparent`), và mỗi lần thăm dò tạo một trace gốc nên gây nhiễu.
+- **Điểm RCA:** trace `scheduler → scheduler-worker` **không nối**, vì worker đọc việc từ DB và không nhận được `traceparent`. Mỗi lần thăm dò lại tạo một trace gốc nên gây nhiễu. Job dọn media là nơi hậu quả của C4 lộ ra *theo thiết kế*; trong run 48 phút thì không thấy (mục 8.8).
 
 ### 2.8. `ai` và `ai-worker`: phòng trợ lý AI
 
@@ -167,7 +195,8 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 - **Gọi ai:** `ai`: `ai-postgres`, `ai-llm-provider` (health check, route completion). `ai-worker`: `ai-postgres`, `ai-llm-provider` (gọi **trong process**, không qua HTTP), `ai-worker-course`, `ai-worker-media`. **Ai gọi `ai`:** Gateway, `course`.
 - **Command:** `ai` gửi `ai.document.extract` và `ai.job.run`; `media` cũng gửi `ai.document.extract`. `ai-worker` nhận cả hai.
 - **Vòng `course → ai → course`:** `course` tạo job ở `ai`, nhận `202` rồi kết thúc, không bao giờ chờ `ai-worker`. Sau đó `ai-worker` gọi ngược `course` (`ai-worker-course`). Vòng được chấp nhận vì hai chiều là bất đồng bộ và `ai-worker` có tên riêng.
-- **Điểm RCA:** case MVP **C3** (provider chậm hoặc lỗi). Kết cục thật phụ thuộc tham số (mục 8.5): đo ngày 17/11/2026 với LLM stub (PR #75), trễ 2000±500 ms thì job vẫn `COMPLETED`; lỗi 100% thì job `FAILED` với `AI_PROVIDER_ERROR`; `WORKER_INTERRUPTED` chỉ xuất hiện khi command được giao lại lúc job đã quá lease. Cấu hình provider (base URL, key) nằm trong `ai_db` qua API admin, không qua biến môi trường; regression dùng provider giả (HTTP stub), thí nghiệm dùng `llm-stub` của `aiops-platform/faults/`.
+- **Điểm RCA:** case **C3** làm nhà cung cấp LLM chậm. Bên trong tham số đã chạy (30–35 giây mỗi lời gọi, dưới timeout 240 giây), job **không lỗi mà chỉ chậm**, và việc dồn lại ở `ai-worker` (mục 8.5). Smoke ngày 17/11/2026 cho thấy hai kết cục khác: trễ 2000 ± 500 ms thì job vẫn `COMPLETED`; provider lỗi 100% thì job `FAILED` với `AI_PROVIDER_ERROR`.
+- **Provider thật và provider giả:** địa chỉ và API key của provider nằm trong `ai_db`, đặt qua API admin, không qua biến môi trường. Thí nghiệm dùng `llm-stub` của `aiops-platform/faults/`: một máy chủ giả nói cùng giao thức với OpenAI, trả lời cố định và cho đặt độ trễ.
 
 ---
 
@@ -177,17 +206,23 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 | --- | --- | --- | --- |
 | PostgreSQL 17.6 | 5432 | 1 instance, 6 logical DB, 6 role | Chung cư 6 căn, mỗi căn một chìa |
 | RabbitMQ 4.1.4 | 5672; quản trị 15672 | Chở command | Bưu điện |
-| MinIO | 9000 (cổng 9001 vẫn map nhưng image đang dùng không còn giao diện console) | Lưu byte tệp | Kho gửi đồ |
+| MinIO | 9000 (9001 có map nhưng image không còn console) | Lưu byte tệp | Kho gửi đồ |
 | Mailpit 1.31.6 | SMTP 1025; giao diện 8025 | SMTP giả, giữ email để xem | Hộp thư giả |
-| LLM provider | ngoài Compose (thí nghiệm: `llm-stub` trong lớp fault) | Mô hình ngôn ngữ chuẩn OpenAI | Chuyên gia thuê ngoài |
+| LLM provider | ngoài Compose; thí nghiệm dùng `llm-stub` | Mô hình ngôn ngữ chuẩn OpenAI | Chuyên gia thuê ngoài |
 
-- **PostgreSQL:** mỗi database `<service>_db` có role riêng `<service>_user` (script `docker-compose/postgres-init/`, có `REVOKE ALL … FROM PUBLIC`). Không role nào đọc được DB khác, không có khóa ngoại xuyên DB; tham chiếu chéo là ID logic. Code không đặt timeout hay kích thước pool riêng (mặc định của driver: **chưa kiểm chứng**), chưa có metric pool.
+- **PostgreSQL:** mỗi database `<service>_db` có role riêng `<service>_user`, tạo bằng script `docker-compose/postgres-init/`. Code của mỗi service chỉ dùng role của mình. Không có khóa ngoại xuyên DB; tham chiếu chéo là ID logic. Năm database có thêm lệnh `REVOKE ALL … FROM PUBLIC` để role khác không kết nối vào được; riêng `identity_db` thiếu lệnh này (system-overview mục 9 dòng 18), nên PUBLIC còn quyền kết nối mặc định của PostgreSQL.
+- **Pool kết nối PostgreSQL:** pool là nhóm kết nối mở sẵn để các truy vấn dùng chung. LMS không đặt kích thước, nên mỗi process dùng mặc định của thư viện `pg-pool`: tối đa **10 kết nối**, và truy vấn đến sau phải chờ **không giới hạn thời gian**. Đây là lý do C2 có hai bộ mặt. Mỗi truy vấn đang mất khoảng 205 ms (số đo pilot), nên 10 kết nối chỉ phục vụ được khoảng 10 / 0,205 ≈ 49 truy vấn mỗi giây. Tải thường nằm dưới mức đó nên hệ thống chỉ chậm. Tải cao điểm 685 học viên cùng lúc vượt mức đó: truy vấn xếp hàng, Gateway hết 5 giây chờ, và 75–81% request lỗi `504`. (Con số 49 là phép tính của ghi chú này; 75–81% là số đo.) Hiện chưa có metric nào đo số kết nối đang dùng.
 - **RabbitMQ:** một exchange `lms.commands` (direct), 12 queue canonical + 12 queue `.error` = 24 queue. Không có dead-letter exchange hay queue `.retry`. Kết nối dùng vhost mặc định `/` (URL trong Compose không ghi vhost). Metric hàng đợi do Collector của `aiops-platform` đọc từ broker (cổng 15692), không do runtime LMS gửi.
 - **MinIO:** chỉ `media`/`media-worker` chạm; 5 bucket do container `minio-init` tạo. Service khác chỉ cầm `media_id`.
 - **Mailpit:** chỉ `notification-worker` dùng; giữ tối đa 5.000 email (`MP_MAX_MESSAGES`).
 - **LLM provider:** chỉ `ai`/`ai-worker` chạm; không retry, không circuit breaker; không theo redirect để API key không bị gửi sang host khác.
-- **Observability** nằm riêng ở `aiops-platform/observability/` (Collector, Prometheus, Tempo, Loki, Grafana). LMS chỉ gửi OTLP/HTTP tới `otel-collector:4318`. `compose.full.yaml` ghép hai bên thành 21 thành phần (11 runtime + PostgreSQL, MinIO, `minio-init`, Mailpit, RabbitMQ + 5 thành phần quan sát).
-- **Lớp gây lỗi (tuần 13, PR #75, chưa merge):** `aiops-platform/faults/compose.faults.yaml` ghép **sau** `compose.full.yaml`, thêm `toxiproxy` và `llm-stub` (23 container). Nó **không sửa code LMS**, chỉ đổi địa chỉ kết nối: `course` nối PostgreSQL qua proxy `course-to-postgres`; `media`, `media-worker` nối MinIO qua `media-to-minio`, `media-worker-to-minio`. Proxy luôn nằm trên đường đi, kể cả run khỏe, để run khỏe và run có lỗi cùng một kiểu mạng; đo bằng `pgbench`, proxy chỉ thêm khoảng 0,02 ms mỗi truy vấn. Chi tiết: [`09-cases-and-workload.md`](09-cases-and-workload.md) mục 2, tên ở [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md) mục 11.
+- **Observability** (bộ công cụ quan sát) nằm riêng ở `aiops-platform/observability/`: Collector, Prometheus, Tempo, Loki, Grafana. LMS chỉ gửi telemetry tới `otel-collector:4318`. `compose.full.yaml` ghép hai bên thành 21 thành phần: 11 runtime, 5 thành phần hạ tầng (PostgreSQL, MinIO, `minio-init`, Mailpit, RabbitMQ) và 5 thành phần quan sát.
+- **Lớp gây lỗi** (`aiops-platform/faults/compose.faults.yaml`) được ghép **sau** `compose.full.yaml`. Nó thêm hai container, thành 23, và **không sửa code LMS**:
+  - `toxiproxy` 2.12.0 là một trạm trung chuyển mạng có thể thêm độ trễ theo lệnh. `course` nối PostgreSQL qua proxy `course-to-postgres`; `media` và `media-worker` nối MinIO qua `media-to-minio` và `media-worker-to-minio`.
+  - `llm-stub` đóng vai nhà cung cấp LLM.
+  - Ngoài địa chỉ kết nối, lớp này còn hạ hạn service token xuống 60 giây (mục 2.3).
+
+Proxy luôn nằm trên đường đi, kể cả trong run khỏe. Nhờ vậy run khỏe và run có lỗi đi qua cùng một kiểu mạng, nên bản thân proxy không tạo ra khác biệt giữa chúng. Cái giá của proxy rất nhỏ: đo bằng `pgbench`, mỗi truy vấn chỉ thêm khoảng 0,02 ms. Tên các proxy ở [`10-naming-cheatsheet.md`](10-naming-cheatsheet.md) mục 9b.
 
 ---
 
@@ -201,7 +236,7 @@ Cổng host của `scheduler` là 3018 vì host 3008 thuộc Grafana. Candidate 
 | Internal | `/internal/v1` | Service khác | Service token có đúng `aud` và scope của route |
 | Mở | `/health`, `/ready`, `/.well-known/jwks.json`, `POST /internal/v1/auth/service-token` | Hạ tầng, mọi service | Không cần bearer (route xin token xác thực bằng `client_id`/`client_secret` trong body) |
 
-Mỗi service tách controller thành hai thư mục `adapters/http/public/` và `adapters/http/internal/`, không import lẫn nhau. Hình ảnh: **cửa trước** cho khách (qua bảo vệ), **cửa sau** cho nhân viên (cần thẻ nhân viên đúng phòng).
+Mỗi service tách controller thành hai thư mục `adapters/http/public/` và `adapters/http/internal/`, không import lẫn nhau. Có thể hình dung: **cửa trước** cho khách (qua bảo vệ), **cửa sau** cho nhân viên (cần thẻ nhân viên đúng phòng).
 
 ### 4.2. Hai loại token
 
@@ -209,9 +244,11 @@ Mỗi service tách controller thành hai thư mục `adapters/http/public/` và
 | --- | --- | --- |
 | Cấp bởi | Đăng nhập, refresh | `POST /internal/v1/auth/service-token` |
 | Claim | `typ=user`, `sub`=user id, `role`, `aud=aiops-lms` | `typ=service`, `sub`=tên service, `aud`=service đích, `scope` |
-| Hạn | 1 giờ (refresh token 24 giờ) | 10 phút, không refresh (`IDENTITY_SERVICE_TOKEN_TTL_SECONDS=600`) |
+| Hạn | 1 giờ (refresh token 24 giờ) | 600 giây ở stack thường, **60 giây ở mọi run thí nghiệm**; không có refresh token |
 
-Cả hai ký EdDSA (Ed25519), `iss=aiops-lms-identity`, header có `kid`. Bên nhận verify **cục bộ** bằng JWKS, không gọi `identity` cho mỗi request. Dùng nhầm loại token → `401 TOKEN_TYPE_MISMATCH`.
+User token chứng minh "người dùng này là ai"; service token chứng minh "service đang gọi là ai và được làm gì". Hạn service token do biến `IDENTITY_SERVICE_TOKEN_TTL_SECONDS` quyết định.
+
+Cả hai loại được ký bằng EdDSA (Ed25519), có `iss=aiops-lms-identity`, và header ghi `kid` (mã của khóa ký). Bên nhận kiểm chữ ký **tại chỗ** bằng JWKS, tức danh sách khóa công khai mà `identity` công bố ([file 02](02-basic-concepts.md) mục 5.2). Vì vậy không phải gọi `identity` cho mỗi request. Dùng nhầm loại token → `401 TOKEN_TYPE_MISMATCH`.
 
 ### 4.3. Sổ đăng ký client dịch vụ
 
@@ -248,7 +285,9 @@ Student, instructor và admin đăng nhập ở ba đường khác nhau nhưng d
 
 ## 5. Gọi đồng bộ: `HttpQueryClient`
 
-**Ý chính:** mọi lời gọi HTTP giữa service (và cả lời xin service token) đi qua một lớp dùng chung là `HttpQueryClient` trong `lms/packages/common/src/clients/`. Lớp này có bốn luật: **timeout bắt buộc**, **circuit breaker**, **không retry**, **`operation_name` là route template**.
+**Ý chính:** khi một service gọi HTTP sang service khác, hoặc xin service token, lời gọi đi qua một lớp dùng chung tên `HttpQueryClient` (`lms/packages/common/src/clients/`). Lớp này áp bốn luật: **timeout bắt buộc**, **circuit breaker**, **không retry**, và **`operation_name` là route template**. Nhờ dùng chung, mọi cạnh hỏng theo cùng một kiểu nên RCA dễ đọc.
+
+Có hai lời gọi HTTP không đi qua lớp này. Gateway chuyển tiếp request bằng client proxy riêng (`FetchUpstreamClient`). Việc tải JWKS gọi `fetch` trực tiếp. Cả hai có timeout nhưng không có circuit breaker.
 
 ### 5.1. Timeout bắt buộc
 
@@ -263,11 +302,19 @@ Student, instructor và admin đăng nhập ở ba đường khác nhau nhưng d
 | `ai-worker-media` | `AI_MEDIA_CONTENT_TIMEOUT_MS` | 30.000 ms |
 | `<caller>-identity-token` | `IDENTITY_TOKEN_TIMEOUT_MS` | 3.000 ms |
 
-Gateway không dùng `HttpQueryClient` (nó có client proxy riêng); timeout của Gateway chỉ tính **tới lúc nhận header phản hồi**, phần thân (tải video, CSV) stream tiếp không giới hạn thời gian.
+Timeout của Gateway chỉ tính **tới lúc nhận header phản hồi**, phần thân (tải video, CSV) stream tiếp không giới hạn thời gian.
 
 ### 5.2. Circuit breaker: cầu dao tự ngắt
 
-Cầu dao tự ngắt (xem [khái niệm nền](02-basic-concepts.md)) ở testbed này có thông số: **3 lỗi liên tiếp** (không có cửa sổ thời gian) thì mở **5 giây**; hết 5 giây cho đúng **một** request thử. Lỗi tính vào bộ đếm: timeout, lỗi mạng, 5xx, body không phải JSON; mọi phản hồi 2xx/3xx/4xx đặt lại bộ đếm. Khi mở, request bị từ chối ngay bằng `DEPENDENCY_UNAVAILABLE`, không gọi mạng, span có `circuit_breaker_open=true`. Mỗi client có **một cầu dao riêng trong bộ nhớ process**, không chia sẻ giữa service và worker. Biến chỉnh: `<TIỀN_TỐ>_BREAKER_THRESHOLD`, `<TIỀN_TỐ>_BREAKER_COOLDOWN_MS` (Compose không đặt). **Không có** cầu dao ở: Gateway → upstream, tải JWKS, publish RabbitMQ, SMTP, MinIO, PostgreSQL, LLM provider.
+Circuit breaker là "cầu dao": bên dưới lỗi liên tục thì bên gọi ngừng gọi một lúc và báo lỗi ngay ([file 02](02-basic-concepts.md) mục 4.3). Thông số ở testbed:
+
+- **Mở** sau **3 lỗi liên tiếp**. Lỗi gồm timeout, lỗi mạng, 5xx, và body không phải JSON. Một phản hồi 2xx/3xx/4xx đặt bộ đếm về 0.
+- **Mở trong 5 giây.** Request bị từ chối ngay bằng `DEPENDENCY_UNAVAILABLE`, không gọi mạng. Span ghi `circuit_breaker_open=true`.
+- **Thử lại:** hết 5 giây thì cho đúng **một** request đi thử. Thành công thì đóng, thất bại thì mở tiếp 5 giây.
+
+Mỗi client có **một cầu dao riêng trong bộ nhớ của process**, không chia sẻ giữa service và worker. Biến chỉnh là `<TIỀN_TỐ>_BREAKER_THRESHOLD` và `<TIỀN_TỐ>_BREAKER_COOLDOWN_MS`; Compose không đặt nên dùng mặc định.
+
+**Không có** cầu dao ở: Gateway → upstream, tải JWKS, publish RabbitMQ, SMTP, MinIO, PostgreSQL, LLM provider.
 
 ### 5.3. Không retry
 
@@ -275,7 +322,7 @@ Không có retry HTTP ở bất kỳ đâu (kể cả `GET`, kể cả gọi LLM
 
 ### 5.4. Route template trong `operation_name`
 
-Bên gọi truyền đường dẫn dạng mẫu và tham số riêng, ví dụ `{ path: '/internal/v1/students/:studentId', params: { studentId } }`. Client tự ghép URL, còn metric ghi `operation_name = "GET /internal/v1/students/:studentId"`. Nhờ vậy số giá trị nhãn **hữu hạn** (không mỗi student một nhãn). Đây là sửa đổi ngày 17/11/2026 cho Gate R; trước đó `operation_name` còn chứa ID.
+Bên gọi truyền đường dẫn dạng mẫu và tham số riêng, ví dụ `{ path: '/internal/v1/students/:studentId', params: { studentId } }`. Client tự ghép URL, còn metric ghi `operation_name = "GET /internal/v1/students/:studentId"`. Nhờ vậy số giá trị của nhãn **hữu hạn**: 1.000 student vẫn chỉ là một nhãn. Trước ngày 17/11/2026 `operation_name` còn chứa ID thật; đã sửa để đạt Gate R (cổng kiểm sau refactor).
 
 ### 5.5. Quy đổi lỗi
 
@@ -314,17 +361,28 @@ Mã `DEPENDENCY_*` luôn mang `details.dependency` là tên cạnh (ví dụ `co
                  (đặt job/batch → FAILED), rồi ack
 ```
 
-- **Outbox** (`<SVC>_OUTBOX_POLL_MS` 500, `_BATCH_SIZE` 20, `_LEASE_MS` 30.000; `<SVC>` là `COURSE`, `MEDIA`, `NOTIFICATION`, `AI`): publish lỗi thì lùi lịch `min(30.000, 500 × 2^attempts)` ms, **không giới hạn số lần**. Broker chết không làm service chết, nhưng thư dồn trong bảng DB.
-- **Consumer** (`<WORKER>_PREFETCH` 4/4/2 cho media/notification/ai, `_MAX_ATTEMPTS` 5, `_RETRY_DELAY_MS` 1.000): chờ **cố định**, không tăng dần. Message sai khuôn (JSON hỏng, sai schema) vào thẳng `.error`, không retry. Không ghi được `.error` thì `nack` để broker giao lại, không mất thư.
-- **Inbox:** giao nhận "ít nhất một lần" (at-least-once) nên một thư có thể đến hai lần; `runOnce` ghi `(message_id, consumer)` cùng transaction với kết quả, thư trùng thì bỏ qua và ack. Một số handler (dispatch batch, job AI) dựa vào lease và máy trạng thái thay cho inbox.
-- **Nối trace:** envelope (`message_id`, `command_name`, `schema_version`, `occurred_at`, `producer`, `correlation`, `payload`) mang `correlation.traceparent` của request lúc ghi outbox. Relay chạy ngoài request nên dùng chính `traceparent` đó làm cha cho span PRODUCER (`lms.commands publish <command>`), rồi tiêm context vào **header AMQP**; consumer lấy cha **từ header** (không từ envelope) cho span CONSUMER (`<queue> process`). Kết quả: request của người dùng và việc nền của worker nằm **trong cùng một trace**.
-- **Ngoại lệ scheduler:** không dùng RabbitMQ; bảng `background_job_runs` là hàng đợi, worker nhận việc bằng lease (`SCHEDULER_RUN_LEASE_MS` 120.000, tối đa `SCHEDULER_RUN_MAX_ATTEMPTS` 3 lần).
+Từng phần của sơ đồ:
+
+- **Lease** là "quyền giữ việc có hạn". Relay nhận một lá thư thì giữ nó 30 giây. Nếu relay chết giữa chừng, hết hạn là process khác được nhận lại.
+- **Outbox khi publish lỗi:** relay lùi lịch rồi thử lại, chờ `min(30.000, 500 × 2^attempts)` ms và **không giới hạn số lần**. `attempts` tăng ngay lúc nhận thư, nên lần lỗi đầu chờ 500 × 2 = 1.000 ms, lần hai 2.000 ms, và từ lần sáu trở đi luôn là 30.000 ms. RabbitMQ chết không làm service chết, nhưng thư dồn trong bảng DB.
+- **Consumer khi xử lý lỗi:** chờ **cố định** 1 giây rồi thử lại, tối đa 5 lần. Message sai khuôn (JSON hỏng, sai schema) vào thẳng `.error` vì thử lại cũng vô ích. Nếu không ghi được vào `.error` thì consumer trả message về cho broker (`nack`), nên không mất thư.
+- **Prefetch** là số message một consumer được cầm cùng lúc: 4 với `media-worker` và `notification-worker`, 2 với `ai-worker`.
+- **Inbox:** RabbitMQ chỉ bảo đảm giao "ít nhất một lần", nên một thư có thể đến hai lần. Hàm `runOnce` ghi cặp `(message_id, consumer)` cùng transaction với kết quả. Thư đến lần hai thấy cặp đó đã có nên được bỏ qua. Một số handler (gửi batch, job AI) dùng lease và trạng thái của job thay cho inbox.
+- **Ngoại lệ scheduler:** không dùng RabbitMQ. Bảng `background_job_runs` là hàng đợi; worker nhận việc bằng lease 120 giây, tối đa 3 lần.
+
+**Trace nối qua hàng đợi thế nào?** Trace là toàn bộ hành trình của một yêu cầu, ghép từ nhiều span ([file 02](02-basic-concepts.md) mục 6.2). Muốn nối, bên sau phải biết mã trace của bên trước, gọi là `traceparent`. Mã này đi qua ba chặng:
+
+1. Lúc ghi outbox, service cất `traceparent` của request vào phong bì của thư (`correlation.traceparent`).
+2. Relay chạy ngoài request, nên nó lấy mã trong phong bì làm cha cho span gửi (PRODUCER, tên `lms.commands publish <command>`), rồi ghi mã mới vào **header AMQP** của message.
+3. Consumer lấy cha **từ header**, không từ phong bì, cho span nhận (CONSUMER, tên `<queue> process`).
+
+Kết quả là request của người dùng và việc nền của worker nằm **trong cùng một trace**. Tên các biến cấu hình: `<SVC>_OUTBOX_POLL_MS`, `_BATCH_SIZE`, `_LEASE_MS` cho relay; `<WORKER>_PREFETCH`, `_MAX_ATTEMPTS`, `_RETRY_DELAY_MS` cho consumer.
 
 ---
 
 ## 7. Đồ thị phụ thuộc: các cạnh `e01–e29`
 
-Mã cạnh chỉ là số thứ tự trên bản đồ thiết kế. `e03` và `e09` đã bỏ ở R-13 (gộp `auth` và `student`) nhưng giữ số để tài liệu khác không phải đánh lại, nên còn **27 cạnh**.
+Đồ thị phụ thuộc là bản đồ "ai gọi ai". RCA cần nó để lần từ nơi có triệu chứng về nơi có nguyên nhân. Mỗi mũi tên gọi là một **cạnh**. Mã `e01`, `e02`… chỉ là số thứ tự trên bản đồ thiết kế. `e03` và `e09` đã bỏ ở R-13 (gộp `auth` và `student`) nhưng giữ số để tài liệu khác không phải đánh lại, nên còn **27 cạnh**.
 
 **Nhóm A: HTTP qua cửa vào**
 
@@ -373,43 +431,71 @@ Mã cạnh chỉ là số thứ tự trên bản đồ thiết kế. `e03` và `
 | `e23` | mọi service/worker → PostgreSQL | `<service chủ>-postgres` (6 tên) |
 | `e24` | publisher/consumer → RabbitMQ | `<process>-rabbitmq` (chỉ span + metric broker) |
 
-Không có mã cạnh cho `scheduler ┄ scheduler-worker` (chung bảng DB, không phải lời gọi). Bản đồ này dùng để **đối chiếu** với đồ thị dựng từ trace thật, không thay thế: cạnh nào trace không thấy thì ghi là thiếu dữ liệu, không tự vẽ bù.
+Không có mã cạnh cho `scheduler ┄ scheduler-worker` (chung bảng DB, không phải lời gọi). Bản đồ này là thiết kế, dùng để **đối chiếu** với đồ thị dựng từ trace thật chứ không thay thế nó. Cạnh nào không thấy trong trace thì ghi là thiếu dữ liệu, không tự vẽ bù.
 
 ---
 
 ## 8. Các cơ chế khiến nguyên nhân bị che hoặc đến muộn
 
-**Ý chính:** testbed có nhiều "bộ giảm xóc" hợp lý về kỹ thuật (cache, cầu dao, lease, retry trong worker, thời gian lưu giữ). Chúng giúp hệ thống bền hơn, nhưng cũng làm **triệu chứng xuất hiện ở chỗ khác, vào lúc khác** so với nguyên nhân. Đây chính là chất liệu để thiết kế case RCA, và là lý do truy vết thủ công khó. Với mỗi cơ chế: nó là gì, vì sao có, và nó gây khó gì.
+**Ý chính:** testbed có nhiều "bộ giảm xóc" hợp lý về kỹ thuật: cache, cầu dao, lease, retry trong worker, thời gian lưu giữ. Chúng giúp hệ thống bền hơn. Cái giá là **triệu chứng xuất hiện ở chỗ khác, vào lúc khác** so với nguyên nhân. Đây là lý do truy vết thủ công khó, và cũng là chất liệu để thiết kế case. Mỗi mục dưới đây trả lời ba câu: nó là gì, vì sao có, gây khó gì.
 
 ### 8.1. Cache service token (stale-while-error)
 
-- **Là gì:** `ServiceTokenProvider` giữ token theo từng (bên gọi, audience). Hạn token 600 giây; ở **50% hạn (~300 giây)** nó làm mới **ở nền**, nhiều request cùng lúc dùng chung một lần làm mới (single-flight), request vẫn dùng token cũ ngay. Làm mới lỗi thì **tạm dùng token cũ còn hạn** (stale-while-error) và giãn lần thử kế tiếp 5 giây. Chỉ khi chưa có token hoặc token đã hết hạn thì request mới phải chờ `identity`.
-- **Vì sao có:** để `identity` không nằm trên đường đi của mọi request; nhiễu nền thấp và đều (mỗi cặp ~5 phút một lần).
-- **Gây khó:** `identity` chết thì **chưa ai thấy gì** trong tối đa ~1 hạn token (tối đa 10 phút). Sau đó lỗi bùng ở **mọi service cùng lúc**, ghi ở cạnh `<caller>-identity-token` của bên gọi, không phải ở `identity`. Đo thật (C6, đặt hạn 60 giây): lỗi `gateway-identity-token` xuất hiện **70–74 giây** sau khi dừng `identity`. Người trực nhìn đồng hồ sẽ tìm nguyên nhân trong 1–2 phút gần nhất và bỏ qua thời điểm thật.
+- **Là gì:** mỗi service giữ sẵn service token trong bộ nhớ, một token cho mỗi service đích (lớp `ServiceTokenProvider`). Khi token qua **nửa hạn**, service xin token mới **ở nền** trong lúc request vẫn dùng token cũ. Xin lỗi thì **tiếp tục dùng token cũ còn hạn** (đó là "stale-while-error") và 5 giây sau mới thử lại. Chỉ khi token đã hết hạn thì request mới phải đứng chờ `identity`.
+- **Vì sao có:** để `identity` không nằm trên đường đi của mọi request.
+- **Gây khó:** `identity` chết nhưng phần lớn hệ thống chạy tiếp một lúc bằng token cũ. Khi lỗi lan rộng, nó lại được ghi ở **bên gọi** (cạnh `<caller>-identity-token`), không phải ở `identity`.
+
+Diễn biến của C6 có ba giai đoạn. Số liệu dưới đây là của hai run pilot có hạn token 60 giây, tính từ lúc `identity` bị đóng băng:
+
+| Giai đoạn | Chuyện gì xảy ra | Số đo |
+| --- | --- | --- |
+| 1. Ngay lập tức | Đăng nhập, đăng ký, refresh lỗi, vì phải gọi thẳng `identity`. Gateway chờ đủ 5 giây rồi trả `504` | 88 span lỗi `gateway-identity`, trung vị 5.000 ms (lịch mặc định) |
+| 2. Vài giây sau | Việc xin token mới ở nền bắt đầu lỗi. Người đã đăng nhập chưa bị ảnh hưởng, vì token cũ còn hạn | span lỗi xin token đầu tiên ở giây 10 (lịch mặc định) và 1,2 (cao điểm); ở giây 17–36 vẫn có 3 request tới được `course` (lịch mặc định) |
+| 3. Token hết hạn | Mọi route qua Gateway trả 5xx và dừng ngay ở Gateway | 889/892 và 1.158/1.163 trace lỗi không tới service đích |
+
+Vì sao giai đoạn 3 không đến đúng giây 60? Token được làm mới lúc nửa hạn, nên khi `identity` dừng, mỗi token đã dùng được từ 0 tới khoảng 30 giây. Nếu có tải liên tục, nó còn sống thêm 30–60 giây (suy từ code). Với hạn 600 giây của stack thường, khoảng này là 300–600 giây. Mỗi cặp (bên gọi, service đích) có token riêng, nên các cặp hết hạn **lần lượt**, không cùng lúc.
+
+Các file khác gọi thời gian từ lúc `identity` dừng tới lỗi xin token đầu tiên là "khoảng yên lặng". Pilot đo được 10–20 giây ở lịch mặc định và 1,2–10 giây ở cao điểm. Smoke ngày 17/11/2026 đo được 70–74 giây; đó là một lần rơi vào pha muộn, không phải hằng số.
+
+Trong giai đoạn 3, vài lời gọi xin token đầu tiên chờ hết timeout 3 giây (`504`). Sau 3 lỗi liên tiếp cầu dao mở, nên các lời gọi tiếp theo bị từ chối ngay (`503`, trung vị dưới 0,2 ms). Người nhìn độ trễ trung bình sẽ thấy Gateway "nhanh lên" đúng lúc hệ thống hỏng.
+
+Worker cũng cần service token. Ở pilot chỉ thấy một lỗi như vậy ở `ai-worker` nên chưa kết luận được. Ở run test `test-c6-normal-mixed-r2` đã thấy cửa sổ lỗi thật trên cạnh `ai-worker-identity-token` ([case study C6](../architecture/final-test-case-study-c6-v1.md) mục 3.3).
 
 ### 8.2. Cache JWKS
 
 - **Là gì:** `HttpJwksKeyProvider` giữ bộ khóa công khai; tải lại khi cache quá **5 phút** (`IDENTITY_JWKS_CACHE_TTL_MS` 300.000) ở lần dùng kế tiếp hoặc khi gặp `kid` lạ, nhưng **tối đa một lần mỗi 10 giây** (`IDENTITY_JWKS_MIN_REFETCH_MS`). Tải lỗi mà đã có khóa thì **dùng khóa cũ không thời hạn**.
 - **Vì sao có:** verify token cục bộ, không gọi mạng mỗi request.
-- **Gây khó:** đổi khóa ký ở `identity` (C7) chỉ lộ ra khi cache của từng service hết hạn, lệch nhau tới 5 phút, dưới dạng `401 SERVICE_TOKEN_INVALID` rải rác ở nhiều service trong khi mọi hạ tầng đều khỏe. Ngược lại, `identity` chết **không** làm JWKS lỗi chừng nào cache còn khóa.
+- **Gây khó:** theo thiết kế của C7, đổi khóa ký ở `identity` chỉ lộ ra khi cache của từng service hết hạn, lệch nhau tới 5 phút. Triệu chứng là `401 SERVICE_TOKEN_INVALID` rải rác trong khi mọi hạ tầng đều khỏe. C7 không được chạy thật. Ngược lại, `identity` chết **không** làm việc kiểm chữ ký lỗi, chừng nào cache còn khóa. Vì vậy ở C6, thứ hỏng là việc *xin* token chứ không phải việc *kiểm* token.
 
 ### 8.3. Circuit breaker làm service đích "biến mất" khỏi trace
 
 - **Là gì:** sau 3 lỗi liên tiếp, request tới cạnh đó bị từ chối ngay trong 5 giây mà **không gọi mạng**.
 - **Vì sao có:** tránh dồn thêm tải lên service đang hỏng, trả lỗi nhanh.
-- **Gây khó:** trong lúc cầu dao mở, trace vẫn có span CLIENT `DEPENDENCY_UNAVAILABLE` (có `circuit_breaker_open=true`) nhưng **không có span SERVER nào ở service đích**. Ai chỉ đếm "service nào có span lỗi" sẽ thấy bên gọi lỗi còn bên đích sạch sẽ. Nhãn `status=unavailable` lẫn lộn giữa "bên dưới thật sự chết" và "cầu dao tự chặn", phải đọc thuộc tính span mới phân biệt được. Cầu dao nằm trong bộ nhớ từng process nên service và worker có thể ở trạng thái khác nhau cùng lúc. Một chi tiết nhỏ: client lấy service token **trước** khi kiểm cầu dao, nên token hết hạn vẫn có thể sinh một lời gọi tới `identity` ngay cả khi cầu dao của cạnh đích đang mở.
+- **Gây khó:**
+  - Trong lúc cầu dao mở, trace vẫn có span CLIENT (span phía gọi) lỗi `DEPENDENCY_UNAVAILABLE`, kèm `circuit_breaker_open=true`. Nhưng **không có span SERVER nào ở service đích**. Ai chỉ đếm "service nào có span lỗi" sẽ thấy bên gọi lỗi còn bên đích sạch sẽ.
+  - Metric có nhãn `status=unavailable` cho cả hai tình huống "bên dưới thật sự chết" và "cầu dao tự chặn". Phải đọc thuộc tính của span mới phân biệt được.
+  - Cầu dao nằm trong bộ nhớ từng process, nên service và worker có thể ở trạng thái khác nhau cùng lúc.
+  - Client lấy service token **trước** khi kiểm cầu dao. Vì vậy token hết hạn vẫn sinh lời gọi tới `identity`, kể cả khi cầu dao của cạnh đích đang mở.
 
-### 8.4. Timeout của tầng ngoài không còn lớn hơn tầng trong
+### 8.4. Timeout của tầng ngoài không lớn hơn tầng trong
 
-- **Là gì:** Gateway chờ 5 giây (Compose), `course-ai` cũng chờ 5 giây. Health check provider của `ai` chờ 6 giây (`AI_HEALTH_CHECK_TIMEOUT_MS`), lâu hơn Gateway.
-- **Vì sao đáng để ý:** ở testbed trước refactor, Gateway được đặt chờ lâu hơn tầng trong để lỗi được báo ở tầng gần nguyên nhân nhất.
-- **Gây khó (suy luận từ cấu hình, chưa kiểm chứng bằng chạy thật):** nếu `ai` chậm, đồng hồ của Gateway bắt đầu sớm hơn đồng hồ của `course-ai`, nên Gateway có thể báo `504` với `details.dependency=gateway-course` **trước** khi `course` kịp ghi lỗi `course-ai`. Người đọc phản hồi của client sẽ nghi `course`, trong khi span `course-ai` lỗi chỉ xuất hiện sau đó trong trace.
+- **Là gì:** Gateway chờ 5 giây, và `course-ai` ở tầng trong cũng chờ 5 giây. Health check provider của `ai` còn chờ tới 6 giây (`AI_HEALTH_CHECK_TIMEOUT_MS`), lâu hơn cả Gateway.
+- **Vì sao đáng để ý:** bình thường tầng ngoài nên chờ lâu hơn tầng trong, để tầng gần nguyên nhân nhất kịp báo lỗi trước. Testbed trước refactor làm như vậy.
+- **Gây khó (suy luận từ cấu hình, chưa kiểm chứng bằng chạy thật):** giả sử `ai` chậm. Đồng hồ của Gateway bắt đầu sớm hơn đồng hồ của `course-ai`, nên Gateway có thể trả `504` với `details.dependency=gateway-course` **trước** khi `course` kịp ghi lỗi `course-ai`. Người chỉ đọc phản hồi của client sẽ nghi `course`.
 
-### 8.5. Lease của `ai-worker` và timeout gọi LLM
+### 8.5. Timeout dài và lease của `ai-worker`
 
-- **Là gì:** mỗi lượt gọi provider được chờ tới `AI_COMPLETION_TIMEOUT_MS` = **240.000 ms (4 phút)**. Job/tài liệu được giữ bằng lease `AI_WORKER_LEASE_MS` = **600.000 ms (10 phút)**, gia hạn trước mỗi lượt; một job có tối đa **6 lượt** gọi provider. Job **không bao giờ chạy lại**: khi command của job được giao lại mà job đang `RUNNING` và lease đã hết, job mới bị đánh `FAILED`/`WORKER_INTERRUPTED`. Code **không có tiến trình quét định kỳ**, nên nếu không có lần giao lại nào thì job có thể nằm `RUNNING` mãi. Tài liệu `PROCESSING` quá lease chỉ được nhận lại khi có command trích xuất mới (gọi lại `documents/sync`), tối đa 3 lần rồi `EXTRACTION_INTERRUPTED`. Quy ước "lease > timeout" mới là chú thích, schema chưa ép (khác `scheduler`, nơi schema có ép).
-- **Vì sao có:** gọi LLM chậm và tốn tiền; không chạy lại job để tránh tạo trùng quiz hay ghi đè nội dung lần hai.
-- **Gây khó (C3):** provider chậm không gây lỗi ngay. Người dùng chỉ thấy job "mãi `RUNNING`" hoặc tài liệu "mãi `EXTRACTING`" trong nhiều phút, có khi không bao giờ chuyển sang lỗi (nếu mỗi lượt vẫn dưới 240 giây thì job còn có thể `COMPLETED`, chỉ là rất chậm). Lỗi bên trong vòng agent (provider hay `course` lỗi) được ghi thẳng vào job `FAILED` kèm mã lỗi chứ không qua retry của consumer. Triệu chứng có thể hiện ở `course` (route AI) hoặc cạnh `ai-worker-course`, cách nguyên nhân (`ai-llm-provider`) nhiều phút và hai service.
+- **Là gì:** gọi LLM vốn chậm, nên mỗi lượt gọi được chờ tới **240 giây** (`AI_COMPLETION_TIMEOUT_MS`). Mỗi job được giữ bằng lease **600 giây** (`AI_WORKER_LEASE_MS`), gia hạn trước mỗi lượt. Một job gọi provider tối đa **6 lượt**.
+- **Vì sao có:** gọi LLM tốn tiền, và chạy lại job có thể tạo trùng quiz hoặc ghi đè nội dung. Vì vậy job **không bao giờ tự chạy lại**.
+- **Gây khó, theo số đo của C3:** provider chậm 30–35 giây vẫn dưới 240 giây, nên **không có lỗi nào**. Job hoàn tất, chỉ là lâu hơn. Dấu vết nằm ở `ai-worker`: lời gọi LLM kéo dài khoảng 32 giây, và message `run-ai-job` nằm lâu ở trạng thái chưa xác nhận. `gateway` và `course` không có triệu chứng; tỉ lệ request lỗi chỉ 0,08%.
+- **Triệu chứng đến muộn vì phải chờ có người dùng AI.** Ở lịch mặc định, dấu hiệu đầu tiên hiện sau 275–305 giây; lúc cao điểm sau 70–100 giây. Đó là lý do lỗi C3 được giữ 900 giây, lâu hơn các case khác.
+
+Hai tình huống xấu hơn có trong code nhưng không xảy ra trong run C3:
+
+- **Job kẹt `RUNNING`.** Job chỉ bị đánh `FAILED`/`WORKER_INTERRUPTED` khi command của nó được giao lại *và* lease đã hết. Không có tiến trình quét định kỳ, nên nếu không có lần giao lại, job có thể nằm `RUNNING` mãi.
+- **Tài liệu kẹt `PROCESSING`.** Tài liệu quá lease chỉ được nhận lại khi có command trích xuất mới, tối đa 3 lần rồi thành `EXTRACTION_INTERRUPTED`.
+
+Lỗi thật sự của provider hay của `course` trong lúc chạy job được ghi thẳng vào job (`FAILED` kèm mã lỗi), không đi qua retry của consumer.
 
 ### 8.6. Outbox giữ thư trong database, broker không thấy
 
@@ -421,42 +507,49 @@ Không có mã cạnh cho `scheduler ┄ scheduler-worker` (chung bảng DB, kh�
 
 - **Là gì:** handler lỗi được thử lại 5 lần, mỗi lần cách 1 giây, trong lúc đó vẫn **giữ chỗ prefetch**; hết lượt mới vào `.error` và job/batch chuyển `FAILED`.
 - **Vì sao có:** lỗi thoáng qua tự khỏi mà không cần người can thiệp.
-- **Gây khó:** lỗi cuối cùng đến muộn vài giây; trong lúc retry, các message khác cùng queue phải chờ (prefetch bị chiếm), nên một loại command hỏng có thể làm chậm loại khác trong cùng worker. Worker chưa có log riêng khi xử lý command; lỗi chỉ thấy ở span CONSUMER và log `dependency.failure`. Queue `.error` không tự xử lý lại; kích thước của nó là tín hiệu.
+- **Gây khó:** lỗi cuối cùng đến muộn vài giây. Trong lúc chờ thử lại, message vẫn chiếm một chỗ prefetch, nên các message khác **cùng queue** phải chờ. Queue khác của cùng worker không bị chặn theo cách này, vì mỗi queue có consumer và prefetch riêng (đọc từ code, chưa đo). Worker chưa có log riêng khi xử lý command; lỗi chỉ thấy ở span CONSUMER và log `dependency.failure`. Không có gì tự xử lý lại queue `.error`, nên kích thước của nó là một tín hiệu.
 
 ### 8.8. Thời gian lưu giữ và thời gian ân hạn của job dọn media
 
-- **Là gì:** job `MEDIA_UNUSED_CLEANUP` gọi `POST /internal/v1/media/cleanup` với ba pha: (1) upload `PENDING` quá hạn presigned (900 giây) cộng **thời gian ân hạn 15 phút** (`MEDIA_CLEANUP_PENDING_GRACE_MINUTES`) thì bị đánh `FAILED`/`UPLOAD_ABANDONED`; (2) media gốc `READY` **không còn usage nào** và cũ hơn **`retention_hours` (mặc định 168 giờ)** thì bị xóa; (3) thumbnail mồ côi. Thời gian lưu giữ tính từ `created_at`/`updated_at` của media, không phải từ lúc usage cuối bị gỡ. Mỗi pha tối đa 200 media/lần (`MEDIA_CLEANUP_DEFAULT_LIMIT`).
-- **Vì sao có:** dọn rác tệp không ai dùng mà không xóa nhầm tệp vừa upload.
-- **Gây khó:** hậu quả xuất hiện **rất muộn** (giờ, ngày) và ở **service khác** (`scheduler-worker`, `media`), khi dấu vết của nguyên nhân đã trôi khỏi cửa sổ quan sát. Chuỗi C4: MinIO chậm → media kẹt `PENDING` → usage không được gắn (mục 8.9) → lần dọn sau (khi đã quá hạn upload 900 giây cộng ân hạn 15 phút) coi media là **upload bỏ dở** (pha 1): `FAILED UPLOAD_ABANDONED`, xóa object. Pha 2 ("`READY` không có usage") không áp dụng vì media chưa bao giờ `READY`.
+- **Là gì:** job `MEDIA_UNUSED_CLEANUP` gọi `POST /internal/v1/media/cleanup`. Mỗi lần chạy có ba pha, mỗi pha tối đa 200 media:
+  1. **Upload bỏ dở:** media còn `PENDING` sau khi URL upload hết hạn (900 giây) và qua thêm **15 phút ân hạn** thì bị đánh `FAILED`/`UPLOAD_ABANDONED`, object bị xóa.
+  2. **Không ai dùng:** media `READY` **không còn usage nào** và cũ hơn **168 giờ** (`retention_hours`) thì bị xóa. Tuổi tính từ lúc media được tạo hoặc cập nhật, không phải từ lúc usage cuối bị gỡ.
+  3. **Thumbnail mồ côi:** thumbnail không còn ảnh gốc thì bị xóa.
+- **Vì sao có:** dọn rác mà không xóa nhầm tệp vừa upload.
+- **Gây khó:** hậu quả có thể xuất hiện sau hàng giờ, hàng ngày, và ở **service khác**, khi dấu vết của nguyên nhân đã trôi khỏi cửa sổ quan sát.
+
+**Chuỗi của C4 theo thiết kế và theo số đo.** Thiết kế ban đầu của C4 dựa đúng vào cơ chế này: MinIO hỏng lúc xác nhận upload → media kẹt `PENDING` → usage không được gắn (mục 8.9) → job dọn coi là upload bỏ dở và xóa tệp. Pilot cho thấy chuỗi này **không lộ ra trong run 48 phút**, vì ba lý do. Trễ 300 ms chỉ làm upload chậm, không làm nó thất bại. Media chỉ bị coi là bỏ dở sau 900 giây cộng 15 phút, tức 30 phút. Và job dọn của workload chạy ở phút 4, trước khi lỗi bắt đầu ở phút 18.
+
+Vì vậy mô tả của C4 đã được sửa theo số đo. Mỗi thao tác MinIO tăng từ khoảng 1 ms lên khoảng 300 ms (`get-object` khoảng 600 ms vì đọc hai lần), kéo `gateway → media` chậm theo. Việc tạo thumbnail ở `media-worker` cũng chậm, và đó là phần nằm ngoài đường request. Triệu chứng đầu tiên hiện sau 100–155 giây ở lịch mặc định vì phải chờ có người upload; lúc cao điểm chỉ 25–35 giây.
 
 ### 8.9. Đồng bộ usage markdown chỉ gắn media `READY`
 
-- **Là gì:** khi `course` lưu markdown có ảnh, `media-worker` so danh sách media trong markdown với usage hiện có rồi thêm/xóa phần chênh. Chỉ media đã `READY` mới được gắn usage. Media chưa `READY` (hoặc không tồn tại) bị đếm là thất bại: job đồng bộ trong `media_background_jobs` thành `PARTIAL_FAILED` với `last_error` "N media không tồn tại hoặc chưa sẵn sàng", nhưng command vẫn **thành công**, không retry, không log. Khi media đó `READY` sau này, **không có lần đồng bộ lại** nào tự chạy.
+- **Là gì:** khi `course` lưu nội dung bài học có ảnh, `media-worker` so danh sách media trong markdown với sổ usage rồi thêm hoặc xóa phần chênh. Chỉ media đã `READY` mới được gắn usage. Media chưa `READY` bị đếm là thất bại, và job đồng bộ trong `media_background_jobs` thành `PARTIAL_FAILED`. Nhưng command vẫn được coi là **thành công**: không retry, không log. Khi media đó `READY` sau này, **không có lần đồng bộ lại** nào tự chạy.
 - **Vì sao có:** không gắn usage cho tệp chưa tải xong hoặc đã lỗi.
-- **Gây khó:** nếu media còn `PENDING` lúc command được xử lý (do MinIO chậm), dấu vết duy nhất là một dòng `PARTIAL_FAILED` trong database của `media`; trace có span CONSUMER bình thường, không có span lỗi, không có log lỗi. Khóa học trông bình thường; chỉ đến khi job dọn chạy, tệp mới "biến mất".
+- **Gây khó:** nếu media còn `PENDING` lúc command được xử lý, dấu vết duy nhất là một dòng `PARTIAL_FAILED` trong database của `media`. Trace không có span lỗi, log cũng không có gì. Đây là ví dụ về hỏng hóc mà telemetry không thấy. Cơ chế này đọc từ code; báo cáo pilot không ghi nhận lần nào.
 
 ### 8.10. Các cơ chế nhỏ khác cần nhớ khi đọc telemetry
 
 | Cơ chế | Hệ quả khi truy vết |
 | --- | --- |
-| Item thông báo retry tối đa 3 lần, chờ nhân đôi từ 1 giây | Batch kết thúc `PARTIAL_FAILED` muộn, log không có lỗi rõ (C5) |
+| Item thông báo retry tối đa 3 lần, chờ nhân đôi từ 1 giây | Gửi email lỗi cho một phần người nhận thì batch kết thúc `PARTIAL_FAILED` muộn, log không có lỗi rõ |
 | Lease run scheduler 120 giây, tối đa 3 lần | Worker chết chỉ lộ ra sau vài phút dưới dạng `RUN_LEASE_EXPIRED` |
 | Trace `scheduler → scheduler-worker` không nối; worker tạo trace gốc mỗi lần thăm dò | Không đi được từ thao tác admin tới run; nhiều trace rác |
 | Span PRODUCER thuộc process relay, không nhất thiết thuộc service ghi command | `service_name` của span publish có thể là `notification-worker` dù `notification` ghi thư |
-| Độ trễ thu thập: log ~2 giây, trace ~2,5 giây, metric ~4–10 giây | Cửa sổ ghép tín hiệu nên ≥ 15 giây |
-| Container bị `docker pause` mất lô span ~2 giây cuối của chính nó (đo 17/11/2026) | Service gốc "im lặng" thay vì phát span lỗi; không suy thời điểm fault từ span cuối |
-| Runtime ngừng mà Prometheus vẫn có mẫu của nó thêm ~5 phút, giá trị đứng yên (Collector giữ giá trị cuối; đo 17/11/2026, PR #79) | "Có mẫu" không có nghĩa là còn sống; xem bộ đếm CPU có tăng không ([`05-observability.md`](05-observability.md) mục 10.1) |
+| Telemetry đến muộn: log ~2 giây, trace ~2,5 giây, metric ~4–10 giây | Pipeline chờ 10 giây sau khi cửa sổ kết thúc mới coi là đủ dữ liệu |
+| Container bị `docker pause` mất lô span ~2 giây cuối của chính nó | Service gốc "im lặng" thay vì phát span lỗi; không suy thời điểm fault từ span cuối |
+| Runtime ngừng mà Prometheus vẫn có mẫu của nó thêm ~5 phút, giá trị đứng yên | "Có mẫu" không có nghĩa là còn sống; phải xem bộ đếm CPU có tăng không ([`05-observability.md`](05-observability.md) mục 10.1) |
 | Client ngắt kết nối giữa chừng: Gateway hủy lời gọi upstream và ghi `DEPENDENCY_UNAVAILABLE` cho `gateway-<service>` | Lỗi giả ở cạnh Gateway dù upstream không làm gì sai (đọc từ code, chưa đo) |
 | Tạo thumbnail khi media gốc chưa `READY`: worker lặng lẽ không làm gì | Thumbnail thiếu mà không có span lỗi |
 | Dispatch batch tự gửi lại cho chính mình, không giới hạn số lần | Một batch lỗi kéo dài sinh rất nhiều span CONSUMER cùng loại |
-| `/ready` của worker dựa vào cờ đặt một lần lúc khởi động | Có thể vẫn báo sẵn sàng sau khi kênh RabbitMQ đóng (**chưa kiểm chứng** đầy đủ) |
+| `/ready` của ba worker dùng RabbitMQ đọc một cờ bật lúc khởi động, không tắt khi mất kênh (đọc từ code) | Worker vẫn báo sẵn sàng dù đang không nhận được message |
 | Dữ liệu seed ghi thẳng bằng SQL (id bắt đầu `5eed`) | Không có trace/log/outbox cho các dòng đó |
 
 ---
 
 ## 9. Phần giữ lại nhưng ít liên quan RCA
 
-ADR-006 (mục 1.3) đóng băng LMS: không thêm nghiệp vụ, chỉ nhận thay đổi phục vụ telemetry, fault, workload. Các phần dưới đây đã xong, có test, nên **giữ lại** vì gỡ ra tốn công và rủi ro hơn, nhưng báo cáo đồ án **không cần mô tả**:
+ADR-006 (mục 1.3) đóng băng LMS: không thêm nghiệp vụ, chỉ nhận thay đổi phục vụ telemetry, gây lỗi và workload. Các phần dưới đây đã xong và có test. Chúng được **giữ lại** vì gỡ ra tốn công và rủi ro hơn, nhưng báo cáo đồ án **không cần mô tả**:
 
 - Ba cửa đăng nhập riêng cho student/instructor/admin.
 - CRUD provider/model/binding của `ai`.
@@ -465,7 +558,7 @@ ADR-006 (mục 1.3) đóng băng LMS: không thêm nghiệp vụ, chỉ nhận t
 - Giao diện terminal của seeder.
 - Export CSV khóa học.
 
-Ngược lại, R-18 (URL ký có hạn cho media) đã **hủy và revert**: route đọc nội dung media lại công khai, chỉ được bảo vệ bằng UUID khó đoán. Code đặt `Cache-Control: public, max-age=300` cho nội dung và thumbnail (`lms/services/media/src/adapters/http/shared/stream-media.ts`), nên nội dung media có thể được trình duyệt giữ tới 5 phút. Bản đầu ADR-006 và contract v2 ghi nhầm `no-store`; đã đính chính ở PR #74.
+Có một phần đã làm rồi **hủy**: R-18, URL ký có hạn cho media. Route đọc nội dung media hiện công khai, chỉ được bảo vệ bằng UUID khó đoán. Phản hồi có `Cache-Control: public, max-age=300` (`lms/services/media/src/adapters/http/shared/stream-media.ts`), nên trình duyệt có thể giữ nội dung tới 5 phút.
 
 ---
 
@@ -479,14 +572,15 @@ Ngược lại, R-18 (URL ký có hạn cho media) đã **hủy và revert**: ro
 
 ## Tóm tắt
 
-- Testbed v2 có 7 service + 4 worker = 11 `service.name`; worker cùng image, cùng database với service chủ nhưng có tên riêng để RCA phân biệt API với việc nền.
-- Hạ tầng: PostgreSQL 17 (6 database, 6 role), RabbitMQ (exchange `lms.commands`, 24 queue), MinIO (5 bucket), Mailpit, LLM provider; observability tách riêng ở `aiops-platform`.
-- Hai bề mặt API: `/api/v1` chỉ Gateway gọi, `/internal/v1` giữa service; mọi request vào service đều cần service token EdDSA do `identity` cấp, verify cục bộ bằng JWKS.
+- Testbed v2 là LMS thu nhỏ để cố ý gây lỗi. Nó có 7 service + 4 worker = 11 `service.name`; worker cùng image, cùng database với service chủ nhưng có tên riêng để RCA phân biệt API với việc nền.
+- Hạ tầng: PostgreSQL 17 (6 database, 6 role), RabbitMQ (exchange `lms.commands`, 24 queue), MinIO (5 bucket), Mailpit, LLM provider; observability và lớp gây lỗi (`toxiproxy`, `llm-stub`) tách riêng ở `aiops-platform`, không sửa code LMS.
+- Hai bề mặt API: `/api/v1` chỉ Gateway gọi, `/internal/v1` giữa service; mọi request nghiệp vụ vào service đều cần service token do `identity` cấp, kiểm tại chỗ bằng JWKS. Hạn token là 600 giây ở stack thường và 60 giây ở mọi run thí nghiệm.
 - Gọi đồng bộ qua `HttpQueryClient`: timeout bắt buộc, cầu dao 3 lỗi/5 giây, không retry, `operation_name` là route template; lỗi quy về `DEPENDENCY_TIMEOUT`/`DEPENDENCY_UNAVAILABLE`.
 - Gọi bất đồng bộ qua outbox → relay → RabbitMQ → consumer → inbox; retry 5 lần trong consumer rồi vào `.error`; trace nối nhờ `traceparent` trong envelope và header.
 - Bản đồ thiết kế có 27 cạnh (`e01–e29`, bỏ `e03`, `e09`), chia 5 nhóm: HTTP cửa vào, HTTP giữa service, command, xác thực, hạ tầng.
-- Cache token/JWKS, cầu dao, lease AI, outbox, retry consumer, thời gian lưu giữ của job dọn media và quy tắc "chỉ gắn usage cho media `READY`" làm triệu chứng xuất hiện muộn hoặc ở service khác: đây là chất liệu của case RCA.
-- `identity` là điểm lỗi chung của lớp xác thực; C5, C6, C7 cùng dồn về nó.
+- Cache token/JWKS, cầu dao, timeout dài của AI, outbox, retry consumer và thời gian lưu giữ của job dọn làm triệu chứng xuất hiện muộn hoặc ở service khác. Đây là chất liệu của case RCA.
+- Bốn case đã chạy thật: C2 (chậm PostgreSQL của `course`), C3 (LLM chậm), C4 (MinIO chậm), C6 (`identity` đứng im). Số đo khác thiết kế ở hai chỗ lớn: C6 không có khoảng yên lặng cố định 70 giây, và chuỗi "tệp biến mất" của C4 không lộ ra trong run 48 phút.
+- `identity` là điểm lỗi chung của lớp xác thực; C5, C6, C7 cùng đặt nguyên nhân ở đó, nhưng chỉ C6 được chạy.
 
 ## Câu hỏi tự kiểm tra
 
@@ -497,10 +591,10 @@ Worker không nhận request nghiệp vụ (chỉ `/health`, `/ready`), nhận v
 
 </details>
 
-2. Vì sao `identity` chết mà 5 phút đầu hệ thống vẫn chạy bình thường?
+2. `identity` chết thì cái gì hỏng ngay, cái gì hỏng sau, và vì sao?
 <details><summary>Đáp án</summary>
 
-Service token đã cache còn hạn (600 giây) và được dùng tiếp khi làm mới lỗi; JWKS đã cache được dùng không thời hạn. Lỗi chỉ lộ khi token hết hạn, ở cạnh `<caller>-identity-token` của bên gọi.
+Hỏng ngay: đăng nhập, đăng ký, refresh, vì các route này gọi thẳng `identity` (Gateway trả `504` sau 5 giây). Hỏng sau: mọi route khác qua Gateway. Chúng chạy tiếp bằng service token đã cache, và chỉ lỗi khi token hết hạn. Với hạn 60 giây của thí nghiệm, token còn sống 30–60 giây nếu có tải liên tục; với hạn 600 giây là 300–600 giây. Lỗi được ghi ở cạnh `<caller>-identity-token` của bên gọi. Việc kiểm token không hỏng vì JWKS đã cache được dùng không thời hạn.
 
 </details>
 
@@ -518,17 +612,17 @@ Command nằm lại trong bảng `outbox_messages` của `course_db` và đượ
 
 </details>
 
-5. Một command lỗi liên tục trong `media-worker` thì sau bao lâu và đi đâu?
+5. Một command lỗi liên tục trong `media-worker` thì được thử mấy lần và đi đâu?
 <details><summary>Đáp án</summary>
 
 Sau 5 lần xử lý, mỗi lần cách 1 giây, message được chép vào `<queue>.error`, `onFault` đặt job sang `FAILED`, rồi ack.
 
 </details>
 
-6. Kể chuỗi nhân quả của C4 và giải thích vì sao khó truy vết thủ công.
+6. Thiết kế C4 nói "tệp vừa upload biến mất". Run thật cho thấy gì, và vì sao khác?
 <details><summary>Đáp án</summary>
 
-MinIO chậm hoặc ngắt lúc xác nhận upload → media kẹt `PENDING` → đồng bộ usage bỏ qua media chưa `READY` (chỉ ghi job `PARTIAL_FAILED` trong DB, không span lỗi, không log) → khi quá hạn upload cộng ân hạn, job dọn của `scheduler-worker` coi media là upload bỏ dở: `FAILED UPLOAD_ABANDONED` và xóa object. Hậu quả lộ ở service khác, muộn nhiều phút hoặc giờ.
+Thiết kế: MinIO hỏng lúc xác nhận upload → media kẹt `PENDING` → usage không được gắn (chỉ ghi `PARTIAL_FAILED` trong DB) → job dọn coi là upload bỏ dở và xóa tệp. Run thật chỉ thấy upload chậm và tạo thumbnail chậm. Lý do: trễ 300 ms không làm upload thất bại; media chỉ bị coi bỏ dở sau 900 giây cộng 15 phút; job dọn của workload chạy ở phút 4, trước khi lỗi bắt đầu.
 
 </details>
 
@@ -543,5 +637,19 @@ Bảng `background_job_runs` vừa là lịch sử vừa là hàng đợi; tạo
 <details><summary>Đáp án</summary>
 
 `course → ai` (`e11`) và `ai-worker → course` (`e27`). Chấp nhận vì `course` chỉ nhận `202` rồi kết thúc, không chờ `ai-worker`; chiều ngược do worker gọi bất đồng bộ và có `service.name` riêng.
+
+</details>
+
+9. Cùng một lỗi C2 (thêm 200 ms vào đường tới PostgreSQL), vì sao có run chỉ chậm mà có run 75–81% request lỗi `504`?
+<details><summary>Đáp án</summary>
+
+Vì pool kết nối của `course` chỉ có 10 kết nối. Khi mỗi truy vấn mất khoảng 205 ms, pool phục vụ được khoảng 49 truy vấn mỗi giây. Dưới mức đó hệ thống chỉ chậm. Tải cao điểm (`healthy-spike`, 685 học viên cùng lúc) vượt mức đó, truy vấn xếp hàng không giới hạn thời gian, và Gateway hết 5 giây chờ nên trả `504`.
+
+</details>
+
+10. Thí nghiệm hạ hạn service token xuống 60 giây. Làm vậy có phải là "dàn xếp" cho dễ phát hiện không?
+<details><summary>Đáp án</summary>
+
+Đây là một điều chỉnh có thật và phải nói rõ khi báo cáo. Nó rút ngắn thời gian chờ để triệu chứng của C6 kịp lộ ra trong 300 giây lỗi; với hạn 600 giây, token có thể sống 300–600 giây nên lỗi có thể kết thúc trước khi triệu chứng xuất hiện. Nó không đổi cơ chế: vẫn là cache, làm mới ở nền, rồi hết hạn. Điều chỉnh áp cho mọi run, kể cả run khỏe, nên không phải là dấu hiệu riêng giúp nhận ra run có lỗi. Giới hạn: số giây đo được ở C6 không mang thẳng sang hệ thống dùng hạn 600 giây.
 
 </details>
