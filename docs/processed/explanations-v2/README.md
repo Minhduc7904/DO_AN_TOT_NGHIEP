@@ -72,6 +72,7 @@ Hai file 10 và 11 dùng để tra cứu, không cần đọc theo thứ tự. T
 | --- | --- |
 | [`research-defense/`](research-defense/README.md) | Nghiên cứu đứng sau ADR-007, câu hỏi phản biện, tài liệu tham khảo |
 | [`document-code-mismatches.md`](document-code-mismatches.md) | Danh sách chỗ tài liệu lệch code phát hiện khi viết bộ này (mục 1–49) |
+| [`reading-schedule-and-progress-report.md`](reading-schedule-and-progress-report.md) | Lịch đọc cả bộ từ 28 tới 30/12/2026, câu tự kiểm tra, khung báo cáo tiến độ 6–7 phút |
 
 ## Quy ước chung
 
@@ -90,5 +91,6 @@ Hai file 10 và 11 dùng để tra cứu, không cần đọc theo thứ tự. T
 | 07/12/2026 | Thêm file 20 (kết quả) và 21 (phân tích lỗi, đóng băng) |
 | 09/12/2026 | Thêm file 22 (mốc phát hành, chuẩn bị báo cáo) |
 | 28/12/2026 | Soát và viết lại toàn bộ cho dễ hiểu: đưa kết quả thật vào thân bài thay cho các banner "Cập nhật"; thêm Nhóm 8 (thống kê, học máy) vào file 02; tách danh sách chỗ lệch ra file riêng |
+| 28/12/2026 | Thêm lộ trình đọc và khung báo cáo tiến độ |
 
 Danh sách chỗ lệch trước đây nằm ở cuối README này. Tài liệu nào ghi "README mục 35" thì xem mục 35 của [`document-code-mismatches.md`](document-code-mismatches.md); số mục giữ nguyên.
