@@ -181,7 +181,7 @@ Kiểm ngày 30/12/2026 trên 22 lần phân tích `rq4-full` của final test. 
 
 ### 4.3. Dữ liệu mẫu trong Git
 
-Chép năm lần phân tích `rq4-full`, chỉ những file trang đang đọc (24 file, khoảng 0,5 MB). Lệnh chép là `scripts/copy_sample_data.py`. Nấc 4 chép thêm `anomalies-fused.parquet` và đồ thị của `rca-engine`:
+Chép năm lần phân tích `rq4-full`, chỉ những file trang đang đọc (29 file, khoảng 0,3 MB). Lệnh chép là `scripts/copy_sample_data.py`. Nấc 4 chép thêm `anomalies-fused.parquet` và đồ thị của `rca-engine`:
 
 | Run | Vì sao chọn |
 | --- | --- |
@@ -192,7 +192,7 @@ Chép năm lần phân tích `rq4-full`, chỉ những file trang đang đọc (
 | `test-healthy-normal-mixed-s3005-…` | Không có incident |
 
 - **Bẫy `.gitignore`:** `aiops-platform/training/.gitignore` bỏ qua mọi thư mục `results/`, nên dữ liệu mẫu sẽ **âm thầm không được commit**. Thêm `!sample-data/**/results/` vào `.gitignore` của `incident-viewer`. Cách này đã thử và chạy đúng.
-- Repo đang công khai. Đã quét các file JSON của 22 lần phân tích, không thấy chuỗi giống mật khẩu, token, email hay đường dẫn thư mục cá nhân. Đã quét lại đúng 24 file được commit, kết quả như trên.
+- Repo đang công khai. Đã quét các file JSON của 22 lần phân tích, không thấy chuỗi giống mật khẩu, token, email hay đường dẫn thư mục cá nhân. Đã quét lại đúng 29 file được commit, kết quả như trên.
 
 ## 5. API
 
@@ -221,7 +221,7 @@ Ví dụ `/incidents/{key}` với sự cố C3, số lấy từ file thật:
   "estimated_start_time": "2026-12-02T20:16:00Z",
   "detected_at": "2026-12-02T20:17:10Z",
   "resolved_at": "2026-12-02T20:21:25Z",
-  "symptom": { "service": "ai-worker", "signal": "edge.duration_p95" },
+  "symptom": { "service": "ai-worker", "signal": "edge.duration_p95", "entity": "ai-worker|ai-llm-provider" },
   "verdict": "ranked",
   "top1": {
     "service": "ai",
@@ -260,7 +260,7 @@ Mỗi dòng: lúc phát hiện, service có triệu chứng, service bị nghi s
 ├───────────────────────────────┬──────────────────────────────────────┤
 │ XẾP HẠNG 10 SERVICE           │ BẰNG CHỨNG CỦA: ai                   │
 │ 1 ai         ███████░░ 0,600  │ [metric] ai-worker gọi ai-llm-provider│
-│ 2 ai-worker  █████░░░░ 0,454  │   p95: 0,005 s → từ 10 s trở lên     │
+│ 2 ai-worker  █████░░░░ 0,454  │   p95: ≤ 5 ms → từ 10 s trở lên      │
 │ 3 course     ░░░░░░░░░ 0,000  │ [trace]  2 span chậm, dài nhất 33,1 s│
 │ …            (bấm để đổi)     │   trace_id f22c46f7…  [chép]         │
 ├───────────────────────────────┴──────────────────────────────────────┤
@@ -286,17 +286,17 @@ Các quy tắc này để trang không nói quá những gì engine biết.
    | T | s có dấu hiệu **sớm** không? | 0,20 |
    | P | Nếu s là thủ phạm, triệu chứng ở **các service khác** có nằm đúng phía lỗi sẽ lan tới không? | 0,20 |
    | E | Các kết nối **thuộc về** s có hỏng không? | 0,20 |
-   | V | Bao nhiêu nguồn (metric, trace, log) cùng xác nhận? | 0,10 |
+   | V | Bằng chứng từ ba nguồn metric, trace, log mạnh tới đâu? | 0,10 |
 
    Trong bảng, `s` là service đang xét. Câu chữ lấy từ [giải thích thiết kế RCA](../explanations-v2/08-ai-rca-design.md). Trọng số đọc từ trường `model.parameters.ranker.weights` của file kết quả, không gõ tay vào code giao diện.
-3. **Đổi số cho dễ đọc.** Câu `summary` trong file có dạng "10 (z 1e+03)", khó hiểu. Dựng lại từ `value`, `baseline.median` và đơn vị. Mốc 10 giây là mức cao nhất mà histogram đo được, nên ghi "từ 10 s trở lên", không ghi "10 s".
+3. **Đổi số cho dễ đọc.** Câu `summary` trong file có dạng "10 (z 1e+03)", khó hiểu. Dựng lại từ `value`, `baseline.median` và đơn vị. Độ trễ p95 là số nội suy trong một khoảng của histogram, nên hiện cả khoảng ("5–10 s", "không quá 5 ms"), không hiện số lẻ. Mốc 10 giây là mức cao nhất nên ghi "từ 10 s trở lên".
 4. **Bằng chứng phản bác** hiện riêng, màu nhạt, nhãn "Không thấy dấu hiệu bất thường rõ".
 5. **`insufficient_evidence`** hiện thành "Engine không đủ bằng chứng để xếp hạng", không phải lỗi trang.
 6. **Hai loại mũi tên khác nhau trên sơ đồ.** Nét mảnh là "ai gọi ai", nét đậm là "lỗi lan từ đâu tới đâu". Với lời gọi HTTP, hai chiều này **ngược nhau**: `gateway` gọi `identity`, còn lỗi lan từ `identity` sang `gateway`. Phải có chú giải.
 7. **Sơ đồ mặc định** gồm 11 service và các cạnh đo được giữa chúng; chỉ thêm hạ tầng nào là `component` của nghi ngờ số 1. Vị trí nút cố định để lần nào mở cũng giống nhau.
 8. **Dòng thời gian** là bảng màu 11 service theo thời gian, có vạch "ước lượng bắt đầu" và "phát hiện". Phần sau vạch phát hiện làm mờ, kèm chữ "engine không dùng đoạn này". Ô không có dữ liệu để màu xám, không coi là bình thường.
 9. **Giờ hiện theo UTC** và ghi rõ chữ UTC, để khớp với log và báo cáo.
-10. **`run_id` chứa tên case** (`test-c3-…`), tức là lộ đáp án. Chỉ để ở phần "Nguồn" cuối trang. Khi demo cần nói rõ: engine không dùng `run_id` để xếp hạng.
+10. **`run_id` chứa tên case** (`test-c3-…`), tức là lộ đáp án. Trong trang chỉ để ở phần "Nguồn" cuối trang (thanh địa chỉ của trình duyệt vẫn có). Khi demo cần nói rõ: engine không dùng `run_id` để xếp hạng.
 
 ### 6.4. Đối chiếu đáp án
 

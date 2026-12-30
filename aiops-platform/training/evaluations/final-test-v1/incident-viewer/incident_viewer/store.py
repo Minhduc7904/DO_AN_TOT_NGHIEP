@@ -19,12 +19,14 @@ from pathlib import Path
 from typing import Any
 
 from .errors import DataError, NotFoundError
+from .models import IncidentDetail, IncidentRow
 
 logger = logging.getLogger(__name__)
 
 ENGINE = "rca-engine"
 MANIFEST = "pipeline-manifest.json"
 INCIDENTS = Path("telemetry/features-w30/anomalies/incidents-fused.json")
+QUALITY = Path("telemetry/quality-report.json")
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
@@ -139,8 +141,11 @@ class Store:
         analysis = self.find(run_id, analysis_id, incident_id)
         result = self.result(analysis, incident_id)
         try:
-            return self._detail(analysis, incident_id, result)
-        except (KeyError, TypeError, AttributeError) as error:
+            detail = self._detail(analysis, incident_id, result)
+            IncidentDetail.model_validate(detail)
+            return detail
+        # ValueError gồm cả lỗi kiểm kiểu của Pydantic.
+        except (KeyError, TypeError, AttributeError, ValueError) as error:
             logger.exception("Kết quả RCA sai cấu trúc: %s/%s", analysis.path, incident_id)
             raise DataError(
                 "result_invalid", f"Kết quả RCA của {incident_id} sai cấu trúc"
@@ -164,8 +169,6 @@ class Store:
                 "mechanism": entry.get("mechanism"),
                 "propagation_path": entry.get("propagation_path") or [],
                 "missing_modalities": missing.get(entry["candidate"]["service"], []),
-                "supporting_evidence": _count(entry, "supports"),
-                "refuting_evidence": _count(entry, "refutes"),
             }
             for entry in data["ranking"]
         ]
@@ -175,13 +178,14 @@ class Store:
             "estimated_start_time": record.get("estimated_start_time"),
             "resolved_at": record.get("resolved_at"),
             "duration_s": record.get("duration_s"),
-            "symptom": data.get("symptom"),
+            "symptom": _symptom(data, record),
             "verdict": data["verdict"],
             "verdict_reason": (data.get("diagnostics") or {}).get("verdict_reason"),
             "top1": ranking[0] if ranking else None,
             "ranking": ranking,
             "weights": ranker.get("weights"),
             "top1_by_method": analysis.summaries[incident_id].get("top1_by_method") or {},
+            "quality_reasons": _quality_reasons(analysis.path / QUALITY),
             "unavailable_modalities": analysis.unavailable_modalities,
             "analysis_finished_at": analysis.finished_at,
             "result_sha256": result.sha256,
@@ -210,7 +214,8 @@ class Store:
     def _evaluation(
         self, run_id: str, incident_id: str, ranking: list[dict[str, Any]]
     ) -> dict[str, Any] | None:
-        """None khi không bật `--evaluation`. Incident ngoài tập chấm không có đúng hay sai."""
+        """None khi không bật `--evaluation`. Incident ngoài tập chấm, và incident engine từ chối
+        xếp hạng, không có đúng hay sai."""
         if self._truth is None:
             return None
         truth = self._truth.get((run_id, incident_id))
@@ -219,12 +224,36 @@ class Store:
         return {
             "status": "scored",
             "root_cause_service": truth,
-            "top1_correct": bool(ranking) and ranking[0]["service"] == truth,
+            "top1_correct": ranking[0]["service"] == truth if ranking else None,
         }
 
 
-def _count(entry: dict[str, Any], stance: str) -> int:
-    return sum(item.get("stance") == stance for item in entry.get("evidence") or [])
+def _symptom(data: dict[str, Any], record: dict[str, Any]) -> dict[str, Any] | None:
+    """Thêm `entity` (ví dụ `ai-worker|ai-llm-provider`): với tín hiệu của kết nối, `service` chỉ là
+    bên gọi, còn bên chậm hoặc lỗi nằm ở đầu kia."""
+    symptom = data.get("symptom")
+    if symptom is None:
+        return None
+    return {**symptom, "entity": (record.get("first_symptom") or {}).get("entity")}
+
+
+def _symptom_ties(record: dict[str, Any], symptom_service: str | None) -> list[str]:
+    """Service bắt đầu cùng lúc với triệu chứng đầu tiên. Khi hòa, lifecycle lấy tên đứng trước theo
+    bảng chữ cái, nên chỉ nêu một tên là nói quá."""
+    episodes = record.get("episodes") or []
+    first = min((episode["estimated_start_time"] for episode in episodes), default=None)
+    return sorted(
+        {episode["service"] for episode in episodes if episode["estimated_start_time"] == first}
+        - {symptom_service}
+    )
+
+
+def _quality_reasons(path: Path) -> list[str] | None:
+    try:
+        return list(_read_json(path)["reasons"])
+    except (OSError, ValueError, KeyError, TypeError):
+        logger.warning("Không đọc được báo cáo chất lượng dữ liệu: %s", path, exc_info=True)
+        return None
 
 
 def _load_analysis(path: Path, manifest: dict[str, Any]) -> Analysis:
@@ -250,7 +279,8 @@ def _load_analysis(path: Path, manifest: dict[str, Any]) -> Analysis:
         records=records,
     )
     for incident_id in summaries:
-        _row(analysis, incident_id)  # Thiếu trường thì lộ ra ở đây, không làm hỏng cả danh sách.
+        # Thiếu trường hoặc sai kiểu thì lộ ra ở đây, không làm hỏng cả danh sách.
+        IncidentRow.model_validate(_row(analysis, incident_id))
     return analysis
 
 
@@ -263,6 +293,7 @@ def _row(analysis: Analysis, incident_id: str) -> dict[str, Any]:
         "incident_id": incident_id,
         "detected_at": summary["detected_at"],
         "symptom_service": summary["symptom_service"],
+        "symptom_ties": _symptom_ties(analysis.records[incident_id], summary["symptom_service"]),
         "verdict": summary["verdict"],
         "top1": None
         if top is None

@@ -65,6 +65,54 @@ def test_score_is_the_weighted_sum_shown_on_the_page(run_id, incident_id):
         assert total == pytest.approx(entry["score"], abs=1e-5)
 
 
+def test_weights_come_from_the_result_file(root):
+    weights = {"A": 0.1, "T": 0.1, "P": 0.1, "E": 0.1, "V": 0.6}
+    edit_json(
+        result_path(root, C3, C3_FIRST),
+        lambda data: data["model"]["parameters"]["ranker"].update(weights=weights),
+    )
+
+    assert Store(root).detail(C3, ANALYSIS, C3_FIRST)["weights"] == weights
+
+
+def test_symptom_names_both_ends_of_the_connection():
+    symptom = Store(SAMPLE).detail(C3, ANALYSIS, C3_FIRST)["symptom"]
+
+    assert (symptom["service"], symptom["entity"]) == ("ai-worker", "ai-worker|ai-llm-provider")
+
+
+def test_services_that_start_together_are_all_reported():
+    rows = {row["incident_id"]: row for row in Store(SAMPLE).list_incidents()}
+
+    tied = rows["inc-0343974baac6713f"]
+    assert (tied["symptom_service"], tied["symptom_ties"]) == ("gateway", ["media"])
+    assert rows[C3_FIRST]["symptom_ties"] == []
+
+
+def test_quality_reasons_are_read_from_the_report(root):
+    store = Store(root)
+    assert store.detail(C6, ANALYSIS, "inc-6a49203a7afc6d8c")["quality_reasons"] == [
+        "telemetry_silent:identity"
+    ]
+    assert store.detail(C3, ANALYSIS, C3_FIRST)["quality_reasons"] == []
+
+    (root / C3 / ANALYSIS / "telemetry/quality-report.json").unlink()
+
+    assert store.detail(C3, ANALYSIS, C3_FIRST)["quality_reasons"] is None
+
+
+def test_duration_and_missing_modalities_are_passed_through(root):
+    edit_json(
+        root / C3 / ANALYSIS / "summary.json",
+        lambda data: data.update(unavailable_modalities=["logs"]),
+    )
+    detail = Store(root).detail(C3, ANALYSIS, C3_FIRST)
+
+    # Tính từ lúc phát hiện (20:17:10) tới lúc xác nhận đã hết (20:21:25).
+    assert detail["duration_s"] == 255
+    assert detail["unavailable_modalities"] == ["logs"]
+
+
 def test_incidents_are_listed_newest_first():
     detected = [row["detected_at"] for row in Store(SAMPLE).list_incidents()]
 
@@ -124,6 +172,19 @@ def test_missing_checksum_is_not_reported_as_ok(root):
     assert Store(root).detail(C3, ANALYSIS, C3_FIRST)["integrity"] == "unverified"
 
 
+def test_result_without_its_own_checksum_is_unverified(root):
+    edit_json(
+        result_path(root, C3, C3_FIRST).parent / "manifest.json",
+        lambda data: data.update(
+            results=[item for item in data["results"] if item["incident_id"] != C3_FIRST]
+        ),
+    )
+    store = Store(root)
+
+    assert store.detail(C3, ANALYSIS, C3_FIRST)["integrity"] == "unverified"
+    assert store.detail(C3, ANALYSIS, C3_SECOND)["integrity"] == "ok"
+
+
 def test_one_broken_analysis_does_not_hide_the_others(root, caplog):
     (root / C2 / ANALYSIS / "summary.json").write_text("{", encoding="utf-8")
     store = Store(root)
@@ -136,11 +197,19 @@ def test_one_broken_analysis_does_not_hide_the_others(root, caplog):
     assert "JSONDecodeError" in caplog.text
 
 
-def test_summary_without_a_required_field_is_skipped(root):
-    edit_json(
-        root / C2 / ANALYSIS / "summary.json",
+@pytest.mark.parametrize(
+    "change",
+    [
         lambda data: data["incidents"][0].pop("detected_at"),
-    )
+        lambda data: data["incidents"][0].update(detected_at=None),
+        lambda data: data["incidents"][0].update(verdict=None),
+        lambda data: data["incidents"][0].update(incident_id="../manifest"),
+        lambda data: data["incidents"][0].update(incident_id="inc-khong-co-trong-lifecycle"),
+        lambda data: data.update(run_id=C3),
+    ],
+)
+def test_invalid_summary_is_skipped_without_breaking_the_list(root, change):
+    edit_json(root / C2 / ANALYSIS / "summary.json", change)
 
     assert Store(root).scan().skipped == 1
     assert len(Store(root).list_incidents()) == 4
@@ -167,8 +236,18 @@ def test_unreadable_result_keeps_the_original_error(root, caplog):
     assert "FileNotFoundError" in caplog.text
 
 
-def test_result_with_wrong_structure_has_its_own_code(root):
+@pytest.mark.parametrize("read", [Store.detail, Store.evidence])
+def test_result_with_wrong_structure_has_its_own_code(root, read):
     edit_json(result_path(root, C3, C3_FIRST), lambda data: data.pop("ranking"))
+
+    with pytest.raises(DataError) as error:
+        read(Store(root), C3, ANALYSIS, C3_FIRST)
+
+    assert error.value.code == "result_invalid"
+
+
+def test_result_with_wrong_type_has_its_own_code(root):
+    edit_json(result_path(root, C3, C3_FIRST), lambda data: data["ranking"][0].update(score="cao"))
 
     with pytest.raises(DataError) as error:
         Store(root).detail(C3, ANALYSIS, C3_FIRST)
@@ -183,9 +262,13 @@ def test_insufficient_evidence_has_no_suspect(root):
     )
     edit_json(
         result_path(root, C3, C3_FIRST),
-        lambda data: data.update(verdict="insufficient_evidence", ranking=[]),
+        lambda data: data.update(
+            verdict="insufficient_evidence",
+            ranking=[],
+            diagnostics={"verdict_reason": "không candidate nào có điểm"},
+        ),
     )
-    store = Store(root)
+    store = Store(root, evaluation=EVALUATION)
 
     detail = store.detail(C3, ANALYSIS, C3_FIRST)
     assert (detail["verdict"], detail["top1"], detail["ranking"]) == (
@@ -193,6 +276,9 @@ def test_insufficient_evidence_has_no_suspect(root):
         None,
         [],
     )
+    assert detail["verdict_reason"] == "không candidate nào có điểm"
+    # Không có nghi ngờ nào thì cũng không có đúng hay sai.
+    assert detail["evaluation"]["top1_correct"] is None
     row = next(row for row in store.list_incidents() if row["incident_id"] == C3_FIRST)
     assert row["top1"] is None
 

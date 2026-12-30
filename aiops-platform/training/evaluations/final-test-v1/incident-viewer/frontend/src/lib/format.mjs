@@ -1,8 +1,8 @@
 // Đổi giá trị trong file kết quả thành chữ trên trang. Không import React: CI chạy test của file này
 // mà không cài gói npm.
 
-/** Mốc cao nhất histogram độ trễ đo được (giây): số thật có thể lớn hơn. */
-export const LATENCY_CEILING_S = 10;
+/** Các mốc histogram độ trễ, giây (`DURATION_BUCKETS_SECONDS` của `lms/packages/observability`). */
+const LATENCY_BOUNDS_S = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
 
 /** @param {number} value @param {number} digits */
 function decimal(value, digits) {
@@ -63,16 +63,33 @@ export function formatLatency(seconds) {
   return `${decimal(ms, ms < 10 ? 2 : 0)} ms`;
 }
 
+/** Độ trễ p95 theo khoảng. Hệ thống chỉ đếm số lời gọi rơi vào từng khoảng; con số trong file là
+ * nội suy trong khoảng đó, có khi gần gấp đôi thời gian thật, nên không hiện như số đo được.
+ * @param {number} seconds */
+export function formatLatencyRange(seconds) {
+  const top = LATENCY_BOUNDS_S.length - 1;
+  if (seconds >= LATENCY_BOUNDS_S[top]) return `từ ${formatLatency(LATENCY_BOUNDS_S[top])} trở lên`;
+  const index = LATENCY_BOUNDS_S.findIndex((bound) => seconds <= bound);
+  const upper = formatLatency(LATENCY_BOUNDS_S[index]);
+  if (index === 0) return `không quá ${upper}`;
+  const lower = formatLatency(LATENCY_BOUNDS_S[index - 1]);
+  const [lowerValue, lowerUnit] = lower.split(' ');
+  return upper.endsWith(` ${lowerUnit}`) ? `${lowerValue}–${upper}` : `${lower}–${upper}`;
+}
+
 /** @typedef {'latency' | 'ratio' | 'rate' | 'count'} Unit */
 
-/** Tên và đơn vị theo `aiops_training/features/pipeline.py`.
- * @type {Record<string, { label: string, unit: Unit }>} */
+/** Tên, đơn vị và nguồn đo, theo `features/pipeline.py` và `anomaly/signals.py`.
+ * @type {Record<string, { label: string, unit: Unit, modality?: string }>} */
 const METRICS = {
   'service.error_rate': { label: 'Tỉ lệ request lỗi', unit: 'ratio' },
   'service.latency_p95': { label: 'Thời gian xử lý p95', unit: 'latency' },
-  'service.downstream_latency_p95': { label: 'Thời gian chờ service khác p95', unit: 'latency' },
-  'service.trace_error_rate': { label: 'Tỉ lệ span lỗi', unit: 'ratio' },
-  'service.log_error_rate': { label: 'Số dòng log lỗi', unit: 'rate' },
+  'service.downstream_latency_p95': {
+    label: 'Thời gian chờ các lời gọi ra ngoài p95',
+    unit: 'latency',
+  },
+  'service.trace_error_rate': { label: 'Tỉ lệ span lỗi', unit: 'ratio', modality: 'traces' },
+  'service.log_error_rate': { label: 'Số dòng log lỗi', unit: 'rate', modality: 'logs' },
   'edge.error_ratio': { label: 'Tỉ lệ lời gọi lỗi', unit: 'ratio' },
   'edge.timeout_ratio': { label: 'Tỉ lệ lời gọi quá hạn', unit: 'ratio' },
   'edge.duration_p95': { label: 'Thời gian phản hồi p95', unit: 'latency' },
@@ -93,9 +110,7 @@ export function formatMetric(metric, value) {
   if (value == null) return null;
   switch (METRICS[metric]?.unit) {
     case 'latency':
-      return value >= LATENCY_CEILING_S
-        ? `từ ${LATENCY_CEILING_S} s trở lên`
-        : formatLatency(value);
+      return formatLatencyRange(value);
     case 'ratio':
       return `${decimal(value * 100, 1)}%`;
     case 'rate':
@@ -120,6 +135,19 @@ export function mechanismLabel(mechanism) {
   return MECHANISMS[mechanism] ?? mechanism;
 }
 
+/** Loại dấu hiệu cho danh sách. Danh sách không có tên thành phần nên không được viết như thể chính
+ * service chậm hay lỗi. @param {string | null | undefined} mechanism */
+export function signKind(mechanism) {
+  if (!mechanism) return 'chưa xác định';
+  return (
+    {
+      dependency_latency: 'độ trễ tăng',
+      dependency_unavailable: 'lỗi tăng hoặc mất phản hồi',
+      queue_backlog: 'message dồn trong hàng đợi',
+    }[mechanism] ?? mechanism
+  );
+}
+
 /** Cơ chế kèm thành phần gây ra nó, khi thành phần đó không phải chính service.
  * @param {{ service: string, component: string | null, mechanism: string | null }} candidate */
 export function mechanismSentence({ service, component, mechanism }) {
@@ -127,10 +155,18 @@ export function mechanismSentence({ service, component, mechanism }) {
   return mechanism && component && component !== service ? `${component} ${label}` : label;
 }
 
-/** @param {string | null | undefined} status */
+/** `partial` nghĩa là báo cáo chất lượng có ít nhất một lý do cần lưu ý, không phải thiếu dữ liệu.
+ * @param {string | null | undefined} status */
 export function qualityLabel(status) {
   if (!status) return 'không rõ';
-  return { pass: 'đủ', partial: 'thiếu một phần', fail: 'không đạt' }[status] ?? status;
+  return { pass: 'đạt', partial: 'đạt, có lưu ý', fail: 'không đạt' }[status] ?? status;
+}
+
+/** Lý do lạ thì giữ nguyên mã gốc. @param {string} reason */
+export function qualityReason(reason) {
+  if (reason === 'duplicates') return 'có bản ghi trùng';
+  const silent = reason.match(/^telemetry_silent:(.+)$/);
+  return silent ? `${silent[1]} có lúc ngừng gửi số liệu` : reason;
 }
 
 /** @param {string} modality */
@@ -160,7 +196,7 @@ export const SCORE_PARTS = /** @type {const} */ ([
   ['T', 'Có dấu hiệu sớm không'],
   ['P', 'Triệu chứng ở các service khác có nằm đúng phía lỗi sẽ lan tới không'],
   ['E', 'Các kết nối thuộc về service này có hỏng không'],
-  ['V', 'Bao nhiêu nguồn (metric, trace, log) cùng xác nhận'],
+  ['V', 'Bằng chứng từ ba nguồn metric, trace, log mạnh tới đâu'],
 ]);
 
 /** @typedef {{
@@ -172,15 +208,46 @@ export const SCORE_PARTS = /** @type {const} */ ([
  *   trace_id?: string | null, span_id?: string | null,
  * }} EvidenceItem */
 
+/** @param {string} dependency @param {string} caller */
+const connection = (dependency, caller) => `kết nối ${dependency}, gọi từ ${caller}`;
+/** @param {string} queue @param {string} consumer */
+const queueOf = (queue, consumer) => `hàng đợi ${queue} của ${consumer}`;
+
 /** Nơi đo được bằng chứng. @param {EvidenceItem} item */
 export function evidencePlace(item) {
   const labels = item.labels ?? {};
-  if (labels.queue)
-    return `hàng đợi ${labels.queue} của ${labels.consumer_service ?? item.service}`;
+  if (labels.queue) return queueOf(labels.queue, labels.consumer_service ?? item.service);
   if (labels.dependency_identity) {
-    return `kết nối ${labels.dependency_identity}, gọi từ ${labels.caller_service ?? item.service}`;
+    return connection(labels.dependency_identity, labels.caller_service ?? item.service);
   }
   return labels.service_name ?? item.service;
+}
+
+/** Triệu chứng đầu tiên, nêu đủ hai đầu khi tín hiệu là của một kết nối: `service` chỉ là bên gọi,
+ * bên chậm hoặc lỗi nằm ở đầu kia. `entity` có dạng `bên gọi|kết nối` hoặc `consumer|hàng đợi`.
+ * @param {{ signal: string | null, entity: string | null, service: string | null } | null} symptom */
+export function symptomSentence(symptom) {
+  const label = metricLabel(symptom?.signal);
+  if (!symptom || !label) return null;
+  const [owner, target] = (symptom.entity ?? '').split('|');
+  if (target && symptom.signal?.startsWith('edge.'))
+    return `${label}: ${connection(target, owner)}`;
+  if (target && symptom.signal?.startsWith('queue.')) return `${label}: ${queueOf(target, owner)}`;
+  return `${label}: ${owner || symptom.service || 'không rõ service'}`;
+}
+
+/** Nguồn thật của bằng chứng: file ghi `metric` cho cả tín hiệu tính từ trace và log.
+ * @param {EvidenceItem} item @returns {string} */
+export function evidenceModality(item) {
+  if (item.kind === 'metric') return METRICS[item.metric ?? '']?.modality ?? 'metrics';
+  return { trace: 'traces', log: 'logs' }[item.kind] ?? item.kind;
+}
+
+/** Bằng chứng có hiện thời gian p95 theo khoảng không. @param {EvidenceItem} item */
+export function showsLatencyRange(item) {
+  return (
+    item.kind === 'metric' && item.value != null && METRICS[item.metric ?? '']?.unit === 'latency'
+  );
 }
 
 /** Một câu cho mỗi bằng chứng, dựng từ số gốc thay vì câu `summary` kiểu "10 (z 1e+03)".
@@ -208,6 +275,13 @@ export function evidenceReading(item) {
   const measured = formatMetric(item.metric, item.value);
   if (measured === null) return null;
   return { normal: formatMetric(item.metric, item.baseline?.median), measured };
+}
+
+/** Các ô của đường lan truyền. `apart` là nơi có triệu chứng đầu tiên khi nó không nằm trên đường.
+ * @param {string} suspect @param {string[]} path @param {string | null} symptom */
+export function routeOf(suspect, path, symptom) {
+  const hops = path.length > 0 ? path : [suspect];
+  return { hops, apart: symptom !== null && !hops.includes(symptom) ? symptom : null };
 }
 
 /** Khóa incident trong địa chỉ trang: `#/<run_id>/<analysis_id>/<incident_id>`.

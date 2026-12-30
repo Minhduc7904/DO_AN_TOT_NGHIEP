@@ -70,7 +70,7 @@ function Incident({ incident, evidence, resultHref }: IncidentProps) {
       {incident.unavailable_modalities.length > 0 && (
         <Warning>
           Lần phân tích này không có {incident.unavailable_modalities.map(modalityLabel).join(', ')}
-          . Điểm được tính từ các nguồn còn lại.
+          . Nguồn thiếu được tính là 0 ở mức V, nên điểm thấp hơn khi đủ dữ liệu.
         </Warning>
       )}
       {incident.evaluation && <Evaluation incident={incident} />}
@@ -137,6 +137,10 @@ function Evaluation({ incident }: { incident: IncidentDetail }) {
       <h2>Đối chiếu thí nghiệm</h2>
       {evaluation.status === 'not_scored' ? (
         <p>Sự cố này không được chấm: nó không nằm trong tập được ghép với lỗi đã tạo.</p>
+      ) : evaluation.top1_correct === null ? (
+        <p>
+          Lỗi thật được tạo ở <b>{evaluation.root_cause_service}</b>. Engine không nêu nghi ngờ nào.
+        </p>
       ) : (
         <p>
           Lỗi thật được tạo ở <b>{evaluation.root_cause_service}</b>. Nghi ngờ số 1{' '}

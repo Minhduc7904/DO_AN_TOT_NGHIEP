@@ -15,6 +15,7 @@ export interface IncidentRow {
   incident_id: string;
   detected_at: string;
   symptom_service: string | null;
+  symptom_ties: string[];
   verdict: string;
   top1: Suspect | null;
   quality_status: string | null;
@@ -28,19 +29,23 @@ export interface RankedService extends Suspect {
   components: Partial<Record<ScorePart, number | null>> | null;
   propagation_path: string[];
   missing_modalities: string[];
-  supporting_evidence: number;
-  refuting_evidence: number;
 }
 
 export interface IncidentDetail extends Omit<IncidentRow, 'top1'> {
   estimated_start_time: string | null;
   resolved_at: string | null;
   duration_s: number | null;
-  symptom: { service?: string; signal?: string; first_seen?: string } | null;
+  symptom: {
+    service: string | null;
+    signal: string | null;
+    entity: string | null;
+    first_seen: string | null;
+  } | null;
   verdict_reason: string | null;
   top1: RankedService | null;
   ranking: RankedService[];
   weights: Partial<Record<ScorePart, number>> | null;
+  quality_reasons: string[] | null;
   top1_by_method: Record<string, string | null>;
   unavailable_modalities: string[];
   analysis_finished_at: string | null;

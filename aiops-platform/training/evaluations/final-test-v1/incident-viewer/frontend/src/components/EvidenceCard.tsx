@@ -1,36 +1,55 @@
 import { useState } from 'react';
 
 import type { Evidence } from '../api';
-import { evidencePlace, evidenceReading, evidenceTitle, formatTime } from '../lib/format.mjs';
+import {
+  evidenceModality,
+  evidencePlace,
+  evidenceReading,
+  evidenceTitle,
+  formatTime,
+  modalityLabel,
+} from '../lib/format.mjs';
 
-const KINDS: Record<string, string> = { metric: 'Metric', trace: 'Trace', log: 'Log' };
+interface Props {
+  item: Evidence;
+  /** Nguồn không có dữ liệu ở service đang xét. */
+  missing?: string[];
+}
 
-export function EvidenceCard({ item }: { item: Evidence }) {
+export function EvidenceCard({ item, missing = [] }: Props) {
   const reading = evidenceReading(item);
-  const since = formatTime(item.first_observed_at);
+  const modality = evidenceModality(item);
+  const windowStart = item.stance === 'supports' ? formatTime(item.first_observed_at) : null;
   return (
     <li className="evidence">
-      <span className="kind">{KINDS[item.kind] ?? item.kind}</span>
+      <span className="kind">{modalityLabel(modality)}</span>
       <div>
         <p className="evidence-title">{evidenceTitle(item)}</p>
         <p className="evidence-place">{evidencePlace(item)}</p>
-        {reading && (
+        {missing.includes(modality) ? (
           <p className="reading">
-            {reading.normal === null ? (
-              'chưa có mức bình thường để so'
-            ) : (
-              <>
-                bình thường <b>{reading.normal}</b>
-              </>
-            )}
-            , đo được <b className="measured">{reading.measured}</b>
+            Service này không có {modalityLabel(modality)}, nên con số engine ghi ở đây không có
+            nghĩa.
           </p>
+        ) : (
+          reading && (
+            <p className="reading">
+              {reading.normal === null ? (
+                'chưa có mức bình thường để so'
+              ) : (
+                <>
+                  bình thường <b>{reading.normal}</b>
+                </>
+              )}
+              , lúc sự cố <b className="measured">{reading.measured}</b>
+            </p>
+          )
         )}
         {item.trace_id && <TraceId value={item.trace_id} />}
         <details>
           <summary>Câu gốc trong file kết quả</summary>
           <p>{item.summary}</p>
-          {since && <p>Thấy lần đầu lúc {since} UTC</p>}
+          {windowStart && <p>Cửa sổ 30 giây đầu tiên có dấu hiệu bắt đầu lúc {windowStart} UTC.</p>}
         </details>
       </div>
     </li>

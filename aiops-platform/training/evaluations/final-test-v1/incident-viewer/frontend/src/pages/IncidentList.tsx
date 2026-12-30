@@ -2,13 +2,7 @@ import { useEffect } from 'react';
 
 import { useApi, type AnalysisRow, type Health, type IncidentRow } from '../api';
 import { Failure, Loading, Warning } from '../components/Status';
-import {
-  formatDay,
-  formatScore,
-  formatTime,
-  mechanismLabel,
-  qualityLabel,
-} from '../lib/format.mjs';
+import { formatDay, formatScore, formatTime, qualityLabel, signKind } from '../lib/format.mjs';
 
 const hrefOf = (row: IncidentRow) =>
   `#/${[row.run_id, row.analysis_id, row.incident_id].map(encodeURIComponent).join('/')}`;
@@ -63,7 +57,7 @@ export function IncidentListPage() {
               <th scope="col" className="number">
                 Điểm
               </th>
-              <th scope="col">Cơ chế</th>
+              <th scope="col">Dấu hiệu</th>
               <th scope="col">Dữ liệu</th>
               {manyAnalyses && <th scope="col">Lần phân tích</th>}
             </tr>
@@ -77,7 +71,9 @@ export function IncidentListPage() {
                     <span className="quiet">{formatDay(row.detected_at)}</span>
                   </a>
                 </td>
-                <td data-label="Triệu chứng đầu tiên">{row.symptom_service ?? 'không rõ'}</td>
+                <td data-label="Triệu chứng đầu tiên">
+                  {[row.symptom_service ?? 'không rõ', ...row.symptom_ties].join(', ')}
+                </td>
                 <td data-label="Nghi ngờ số 1">
                   {row.top1 ? (
                     <span className="suspect-name">{row.top1.service}</span>
@@ -88,7 +84,7 @@ export function IncidentListPage() {
                 <td data-label="Điểm" className="number">
                   {row.top1 ? formatScore(row.top1.score) : ''}
                 </td>
-                <td data-label="Cơ chế">{row.top1 ? mechanismLabel(row.top1.mechanism) : ''}</td>
+                <td data-label="Dấu hiệu">{row.top1 ? signKind(row.top1.mechanism) : ''}</td>
                 <td data-label="Dữ liệu">{qualityLabel(row.quality_status)}</td>
                 {manyAnalyses && <td data-label="Lần phân tích">{row.analysis_id}</td>}
               </tr>

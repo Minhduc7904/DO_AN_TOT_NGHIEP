@@ -383,6 +383,7 @@ h3 {
 }
 .kind {
   color: var(--ink-quiet);
+  text-transform: capitalize;
 }
 .evidence-title {
   font-weight: 600;

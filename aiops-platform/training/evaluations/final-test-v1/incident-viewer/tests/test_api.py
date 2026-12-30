@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from incident_viewer.app import create_app
 from incident_viewer.store import Store
 
-from .conftest import ANALYSIS, C2, C3, C3_FIRST, SAMPLE, result_path
+from .conftest import ANALYSIS, C2, C3, C3_FIRST, SAMPLE, edit_json, result_path
 
 INCIDENT = f"/api/v1/incidents/{C3}/{ANALYSIS}/{C3_FIRST}"
 
@@ -34,6 +34,30 @@ def test_health_reports_unreadable_analyses(client_for, root):
     body = client.get("/api/v1/system/health").json()
     assert (body["status"], body["skipped"], body["analyses"]) == ("degraded", 1, 4)
     assert client.get("/api/v1/incidents").status_code == 200
+
+
+def test_health_counts_unfinished_analyses(client_for, root):
+    edit_json(
+        root / C2 / ANALYSIS / "pipeline-manifest.json", lambda data: data.update(status="failed")
+    )
+
+    body = client_for(Store(root)).get("/api/v1/system/health").json()
+    assert (body["status"], body["not_completed"], body["analyses"]) == ("ok", 1, 4)
+
+
+def test_unexpected_error_still_has_a_code(tmp_path):
+    class BrokenStore(Store):
+        def scan(self):
+            raise RuntimeError("hỏng")
+
+    client = TestClient(
+        create_app(BrokenStore(tmp_path)),
+        base_url="http://127.0.0.1",
+        raise_server_exceptions=False,
+    )
+    response = client.get("/api/v1/incidents")
+
+    assert (response.status_code, response.json()["code"]) == (500, "internal_error")
 
 
 def test_analyses_include_runs_without_incident(client):

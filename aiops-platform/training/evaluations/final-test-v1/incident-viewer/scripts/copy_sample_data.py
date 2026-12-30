@@ -25,6 +25,7 @@ RUNS = (
 )
 PATTERNS = (
     "summary.json",
+    "telemetry/quality-report.json",
     "telemetry/features-w30/anomalies/incidents-fused.json",
     "results/rca-engine/test-*/*.json",
 )

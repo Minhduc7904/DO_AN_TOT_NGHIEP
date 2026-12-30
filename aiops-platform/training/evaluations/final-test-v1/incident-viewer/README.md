@@ -53,8 +53,11 @@ Lỗi luôn có dạng `{"code": "...", "message": "..."}`. Trường không có
 - **"Nghi ngờ số 1" không phải "nguyên nhân đã chứng minh".** Engine xếp hạng, người trực kết luận.
 - **Điểm không phải xác suất.** Nó là tổng có trọng số của năm mức A, T, P, E, V.
 - **Mũi tên là hướng lỗi lan.** Với lời gọi HTTP, hướng này ngược với hướng gọi.
-- **"Từ 10 s trở lên":** 10 giây là mức cao nhất histogram đo được, số thật có thể lớn hơn.
-- **`run_id` chứa tên tình huống lỗi** nên chỉ hiện ở mục "Nguồn" cuối trang. Engine không dùng tên này.
+- **Độ trễ p95 hiện theo khoảng,** ví dụ "5–10 s". Metric chỉ đếm số lời gọi rơi vào từng khoảng. Con số lẻ trong file (như 9,7 s) là nội suy, có khi gần gấp đôi thời gian thật, nên trang không hiện nó như số đo. Thời gian ở dòng trace là số đo thật.
+- **Triệu chứng ở một kết nối thuộc về bên gọi.** "Kết nối `ai-llm-provider`, gọi từ `ai-worker`" nghĩa là đầu `ai-llm-provider` chậm, còn `ai-worker` là nơi nhìn thấy.
+- **"Xác nhận đã hết" muộn hơn lúc lỗi thật sự dứt.** Hệ thống chờ đủ số cửa sổ sạch rồi mới xác nhận.
+- **"Đạt, có lưu ý" không phải thiếu dữ liệu.** Lý do ghi ngay bên dưới ở trang chi tiết. Ở C6, lý do chính là lỗi đã tạo làm `identity` ngừng gửi số liệu.
+- **`run_id` chứa tên tình huống lỗi** nên trong trang chỉ hiện ở mục "Nguồn" cuối trang; thanh địa chỉ của trình duyệt cũng có nó. Engine không dùng tên này.
 
 ## Dữ liệu mẫu
 

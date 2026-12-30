@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -41,6 +41,7 @@ class IncidentRow(BaseModel):
     incident_id: str
     detected_at: str
     symptom_service: str | None
+    symptom_ties: list[str]
     verdict: str
     top1: Suspect | None
     quality_status: str | None
@@ -52,8 +53,13 @@ class RankedService(Suspect):
     components: dict[str, float | None] | None
     propagation_path: list[str]
     missing_modalities: list[str]
-    supporting_evidence: int
-    refuting_evidence: int
+
+
+class Symptom(BaseModel):
+    service: str | None
+    signal: str | None
+    entity: str | None
+    first_seen: str | None
 
 
 class Evaluation(BaseModel):
@@ -71,7 +77,8 @@ class IncidentDetail(BaseModel):
     resolved_at: str | None
     duration_s: float | None
     symptom_service: str | None
-    symptom: dict[str, Any] | None
+    symptom_ties: list[str]
+    symptom: Symptom | None
     verdict: str
     verdict_reason: str | None
     top1: RankedService | None
@@ -79,6 +86,7 @@ class IncidentDetail(BaseModel):
     weights: dict[str, float] | None
     top1_by_method: dict[str, str | None]
     quality_status: str | None
+    quality_reasons: list[str] | None
     unavailable_modalities: list[str]
     analysis_finished_at: str | None
     result_sha256: str

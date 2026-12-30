@@ -62,6 +62,11 @@ def create_app(store: Store, static: Path = STATIC) -> FastAPI:
     async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
         return _error(422, "invalid_request", str(error))
 
+    @app.exception_handler(Exception)
+    async def unexpected(_: Request, __: Exception) -> JSONResponse:
+        # Starlette ném lại lỗi gốc sau khi trả lời, nên uvicorn vẫn ghi đủ vào log.
+        return _error(500, "internal_error", "Lỗi chưa lường trước, xem log của máy chủ")
+
     @app.get(API + "/system/health", response_model=Health)
     def health() -> dict[str, Any]:
         found = store.scan()

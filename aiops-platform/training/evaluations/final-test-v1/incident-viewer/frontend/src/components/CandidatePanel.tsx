@@ -1,7 +1,13 @@
 import type { Ref } from 'react';
 
 import type { Evidence, IncidentDetail, RankedService } from '../api';
-import { formatScore, mechanismSentence, modalityLabel, SCORE_PARTS } from '../lib/format.mjs';
+import {
+  formatScore,
+  mechanismSentence,
+  modalityLabel,
+  SCORE_PARTS,
+  showsLatencyRange,
+} from '../lib/format.mjs';
 import { EvidenceCard } from './EvidenceCard';
 
 interface Props {
@@ -45,24 +51,34 @@ export function CandidatePanel({ candidate, weights, evidence, panelRef }: Props
           <p>Các tín hiệu tính cho service này đều dưới ngưỡng. Tín hiệu cao nhất trong số đó:</p>
           <ul className="evidence-list evidence-refutes">
             {refutes.map((item, index) => (
-              <EvidenceCard key={index} item={item} />
+              <EvidenceCard key={index} item={item} missing={candidate.missing_modalities} />
             ))}
           </ul>
         </>
       )}
 
+      {evidence.some(showsLatencyRange) && (
+        <p className="quiet">
+          p95 là mức mà 95% số lời gọi không vượt quá. Nó hiện theo khoảng vì metric chỉ đếm số
+          lời gọi rơi vào từng khoảng thời gian, không giữ thời gian của từng lời gọi.
+        </p>
+      )}
       {evidence.length === 0 && <p>File kết quả không ghi bằng chứng nào cho service này.</p>}
 
       <ScoreTable candidate={candidate} weights={weights} />
-      {supports.length === 0 && formatScore(candidate.components?.A) !== formatScore(0) && (
+      {supports.length === 0 && highWithoutEvidence(candidate) && (
         <p className="quiet">
-          Mức A vẫn có thể cao dù không có bằng chứng: A chỉ so các service với nhau, và tính cả
-          những kết nối mà service này gọi ra ngoài. Khi một kết nối hỏng, bằng chứng được ghi cho
-          service ở đầu kia.
+          A và T vẫn có thể cao dù không có bằng chứng. Hai mức này tính cả những kết nối mà service
+          này gọi ra ngoài, và A chỉ so các service với nhau. Khi một kết nối chậm hoặc lỗi, bằng
+          chứng được ghi cho service sở hữu đầu kia của kết nối.
         </p>
       )}
     </section>
   );
+}
+
+function highWithoutEvidence({ components }: RankedService) {
+  return [components?.A, components?.T].some((level) => formatScore(level ?? 0) !== formatScore(0));
 }
 
 function ScoreTable({ candidate, weights }: Pick<Props, 'candidate' | 'weights'>) {

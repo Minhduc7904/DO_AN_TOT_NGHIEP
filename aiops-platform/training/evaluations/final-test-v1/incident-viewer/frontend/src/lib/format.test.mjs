@@ -2,21 +2,30 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  evidenceModality,
   evidencePlace,
   evidenceReading,
   evidenceTitle,
   formatDay,
   formatDuration,
   formatLatency,
+  formatLatencyRange,
   formatMetric,
   formatScore,
   formatTime,
   mechanismLabel,
   mechanismSentence,
+  methodLabel,
   metricLabel,
   parseRoute,
   qualityLabel,
+  qualityReason,
+  routeOf,
+  SCORE_PARTS,
   secondsBetween,
+  showsLatencyRange,
+  signKind,
+  symptomSentence,
 } from './format.mjs';
 
 test('điểm luôn có ba chữ số lẻ và không phải phần trăm', () => {
@@ -42,10 +51,19 @@ test('khoảng thời gian', () => {
   assert.equal(secondsBetween('2026-12-02T20:16:00Z', null), null);
 });
 
-test('độ trễ chạm mốc cao nhất của histogram thì ghi "trở lên"', () => {
-  assert.equal(formatMetric('edge.duration_p95', 10), 'từ 10 s trở lên');
-  assert.equal(formatMetric('edge.duration_p95', 9.99), '10 s');
-  assert.equal(formatMetric('edge.duration_p95', 2.2627), '2,3 s');
+test('p95 hiện theo khoảng histogram, không hiện số nội suy', () => {
+  // 9,7 là số nội suy; lời gọi thật bị ngắt ở 5 giây (C6, gateway-identity).
+  assert.equal(formatMetric('edge.duration_p95', 9.7), '5–10 s');
+  assert.equal(formatMetric('service.latency_p95', 2.2627), '1–2,5 s');
+  assert.equal(formatLatencyRange(0.00475), 'không quá 5 ms');
+  assert.equal(formatLatencyRange(0.005), 'không quá 5 ms');
+  assert.equal(formatLatencyRange(0.0051), '5–10 ms');
+  assert.equal(formatLatencyRange(0.7), '500 ms–1 s');
+  assert.equal(formatLatencyRange(10), 'từ 10 s trở lên');
+});
+
+test('thời gian của một span là số đo thật nên hiện thẳng', () => {
+  assert.equal(formatLatency(33.1), '33,1 s');
   assert.equal(formatLatency(0.03999), '40 ms');
   assert.equal(formatLatency(0.00475), '4,75 ms');
 });
@@ -65,8 +83,68 @@ test('tên lạ được giữ nguyên thay vì đoán', () => {
   assert.equal(metricLabel('service.moi'), 'service.moi');
   assert.equal(mechanismLabel('co_che_moi'), 'co_che_moi');
   assert.equal(mechanismLabel(null), 'chưa xác định');
-  assert.equal(qualityLabel('partial'), 'thiếu một phần');
   assert.equal(qualityLabel(null), 'không rõ');
+});
+
+test('chất lượng dữ liệu: "partial" là có lưu ý, không phải thiếu dữ liệu', () => {
+  assert.equal(qualityLabel('pass'), 'đạt');
+  assert.equal(qualityLabel('partial'), 'đạt, có lưu ý');
+  assert.equal(qualityLabel('fail'), 'không đạt');
+  assert.equal(qualityReason('duplicates'), 'có bản ghi trùng');
+  assert.equal(qualityReason('telemetry_silent:identity'), 'identity có lúc ngừng gửi số liệu');
+  assert.equal(qualityReason('ly_do_moi'), 'ly_do_moi');
+});
+
+test('nhãn cơ chế và phương pháp', () => {
+  assert.equal(mechanismLabel('dependency_unavailable'), 'báo lỗi hoặc không phản hồi');
+  assert.equal(signKind('dependency_latency'), 'độ trễ tăng');
+  assert.equal(signKind('dependency_unavailable'), 'lỗi tăng hoặc mất phản hồi');
+  assert.equal(signKind(null), 'chưa xác định');
+  assert.equal(methodLabel('base-manual-auto'), 'Mô phỏng kỹ sư tự truy vết');
+  assert.equal(methodLabel('phuong-phap-moi'), 'phuong-phap-moi');
+  assert.equal(metricLabel('service.error_rate'), 'Tỉ lệ request lỗi');
+});
+
+test('năm câu hỏi của điểm đứng đúng ký hiệu', () => {
+  const questions = Object.fromEntries(SCORE_PARTS);
+  assert.deepEqual(Object.keys(questions), ['A', 'T', 'P', 'E', 'V']);
+  assert.match(questions.A, /Bất thường tới đâu/);
+  assert.match(questions.T, /sớm/);
+  assert.match(questions.P, /service khác.*lan tới/);
+  assert.match(questions.E, /kết nối thuộc về/);
+  assert.match(questions.V, /ba nguồn/);
+});
+
+test('triệu chứng của kết nối nêu cả bên gọi lẫn đầu kia', () => {
+  const symptom = {
+    service: 'ai-worker',
+    signal: 'edge.duration_p95',
+    entity: 'ai-worker|ai-llm-provider',
+  };
+  assert.equal(
+    symptomSentence(symptom),
+    'Thời gian phản hồi p95: kết nối ai-llm-provider, gọi từ ai-worker',
+  );
+  assert.equal(
+    symptomSentence({ service: 'course', signal: 'service.latency_p95', entity: 'course' }),
+    'Thời gian xử lý p95: course',
+  );
+  assert.equal(
+    symptomSentence({ service: 'w', signal: 'queue.messages_ready', entity: 'w|q1' }),
+    'Số message đang chờ: hàng đợi q1 của w',
+  );
+  assert.equal(symptomSentence({ ...symptom, entity: null }), 'Thời gian phản hồi p95: ai-worker');
+  assert.equal(symptomSentence(null), null);
+});
+
+test('đường lan truyền rỗng thì chỉ còn nghi ngờ số 1, triệu chứng đứng riêng', () => {
+  assert.deepEqual(routeOf('identity', [], 'gateway'), { hops: ['identity'], apart: 'gateway' });
+  assert.deepEqual(routeOf('ai', ['ai', 'ai-worker'], 'ai-worker'), {
+    hops: ['ai', 'ai-worker'],
+    apart: null,
+  });
+  assert.deepEqual(routeOf('media', ['media', 'ai-worker'], 'gateway').apart, 'gateway');
+  assert.deepEqual(routeOf('course', [], null), { hops: ['course'], apart: null });
 });
 
 test('cơ chế nêu tên thành phần khi nó không phải chính service', () => {
@@ -91,11 +169,24 @@ const metric = {
 test('bằng chứng metric nói rõ mức bình thường và mức đo được', () => {
   assert.equal(evidenceTitle(metric), 'Thời gian phản hồi p95');
   assert.equal(evidencePlace(metric), 'kết nối ai-llm-provider, gọi từ ai-worker');
-  assert.deepEqual(evidenceReading(metric), { normal: '5 ms', measured: 'từ 10 s trở lên' });
+  assert.deepEqual(evidenceReading(metric), {
+    normal: 'không quá 5 ms',
+    measured: 'từ 10 s trở lên',
+  });
   assert.deepEqual(evidenceReading({ ...metric, baseline: { median: null } }), {
     normal: null,
     measured: 'từ 10 s trở lên',
   });
+});
+
+test('tín hiệu tính từ trace và log được ghi đúng nguồn', () => {
+  assert.equal(evidenceModality(metric), 'metrics');
+  assert.equal(evidenceModality({ ...metric, metric: 'service.log_error_rate' }), 'logs');
+  assert.equal(evidenceModality({ ...metric, metric: 'service.trace_error_rate' }), 'traces');
+  assert.equal(evidenceModality({ ...metric, kind: 'trace' }), 'traces');
+  assert.equal(showsLatencyRange(metric), true);
+  assert.equal(showsLatencyRange({ ...metric, metric: 'edge.error_ratio' }), false);
+  assert.equal(showsLatencyRange({ ...metric, kind: 'trace' }), false);
 });
 
 test('service ngừng gửi số liệu không có số để so', () => {

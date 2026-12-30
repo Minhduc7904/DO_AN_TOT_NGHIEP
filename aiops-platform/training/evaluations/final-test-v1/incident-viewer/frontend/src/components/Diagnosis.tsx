@@ -7,9 +7,11 @@ import {
   formatScore,
   formatTime,
   mechanismSentence,
-  metricLabel,
   qualityLabel,
+  qualityReason,
+  routeOf,
   secondsBetween,
+  symptomSentence,
 } from '../lib/format.mjs';
 
 interface Props {
@@ -26,7 +28,7 @@ export function Diagnosis({ incident, headingRef }: Props) {
           <h1 ref={headingRef} tabIndex={-1}>
             Nghi ngờ số 1: <span className="suspect-name">{top1.service}</span>
           </h1>
-          <Route top1={top1} symptom={incident.symptom_service} />
+          <Route top1={top1} symptom={incident.symptom_service} ties={incident.symptom_ties} />
         </>
       ) : (
         <>
@@ -45,9 +47,18 @@ export function Diagnosis({ incident, headingRef }: Props) {
   );
 }
 
-function Route({ top1, symptom }: { top1: RankedService; symptom: string | null }) {
-  const hops = top1.propagation_path.length > 0 ? top1.propagation_path : [top1.service];
-  const symptomOnRoute = symptom !== null && hops.includes(symptom);
+interface RouteProps {
+  top1: RankedService;
+  symptom: string | null;
+  ties: string[];
+}
+
+function Route({ top1, symptom, ties }: RouteProps) {
+  const { hops, apart } = routeOf(top1.service, top1.propagation_path, symptom);
+  const symptomLabel =
+    ties.length > 0
+      ? `triệu chứng đầu tiên, cùng lúc với ${ties.join(', ')}`
+      : 'triệu chứng đầu tiên';
   return (
     <figure className="route">
       <ol>
@@ -57,15 +68,15 @@ function Route({ top1, symptom }: { top1: RankedService; symptom: string | null 
             <div className="hop-box">
               <b>{service}</b>
               {service === top1.service && <span>{mechanismSentence(top1)}</span>}
-              {service === symptom && <span>triệu chứng đầu tiên</span>}
+              {service === symptom && <span>{symptomLabel}</span>}
             </div>
           </li>
         ))}
-        {symptom !== null && !symptomOnRoute && (
+        {apart && (
           <li className="hop hop-apart">
             <div className="hop-box">
-              <b>{symptom}</b>
-              <span>triệu chứng đầu tiên</span>
+              <b>{apart}</b>
+              <span>{symptomLabel}</span>
             </div>
           </li>
         )}
@@ -74,10 +85,7 @@ function Route({ top1, symptom }: { top1: RankedService; symptom: string | null 
         {hops.length > 1
           ? 'Mũi tên chỉ hướng lỗi lan, không phải hướng gọi.'
           : 'Engine không ghi đường lan truyền cho sự cố này.'}
-        {hops.length > 1 &&
-          symptom !== null &&
-          !symptomOnRoute &&
-          ` ${symptom} không nằm trên đường engine ghi lại.`}
+        {hops.length > 1 && apart && ` ${apart} không nằm trên đường engine ghi lại.`}
       </figcaption>
     </figure>
   );
@@ -99,7 +107,7 @@ function Arrow() {
 }
 
 function Facts({ incident }: { incident: IncidentDetail }) {
-  const { top1, symptom } = incident;
+  const { top1 } = incident;
   const lag = formatDuration(secondsBetween(incident.estimated_start_time, incident.detected_at));
   const runnerUp = incident.ranking[1];
   return (
@@ -115,6 +123,11 @@ function Facts({ incident }: { incident: IncidentDetail }) {
         </div>
       )}
       <div>
+        <dt>Bắt đầu (ước lượng)</dt>
+        <dd>{formatTime(incident.estimated_start_time) ?? 'không rõ'} UTC</dd>
+        <dd className="quiet">{symptomSentence(incident.symptom)}</dd>
+      </div>
+      <div>
         <dt>Phát hiện</dt>
         <dd>{formatTime(incident.detected_at) ?? incident.detected_at} UTC</dd>
         <dd className="quiet">
@@ -123,22 +136,23 @@ function Facts({ incident }: { incident: IncidentDetail }) {
         </dd>
       </div>
       <div>
-        <dt>Bắt đầu (ước lượng)</dt>
-        <dd>{formatTime(incident.estimated_start_time) ?? 'không rõ'}</dd>
-        <dd className="quiet">
-          {symptom?.signal && `${metricLabel(symptom.signal)} ở ${incident.symptom_service}`}
-        </dd>
+        <dt>Xác nhận đã hết</dt>
+        {incident.resolved_at ? (
+          <>
+            <dd>{formatTime(incident.resolved_at)} UTC</dd>
+            <dd className="quiet">
+              {incident.duration_s != null &&
+                `${formatDuration(incident.duration_s)} sau lúc phát hiện`}
+            </dd>
+          </>
+        ) : (
+          <dd>chưa hết khi dữ liệu kết thúc</dd>
+        )}
       </div>
       <div>
-        <dt>Kết thúc</dt>
-        <dd>{formatTime(incident.resolved_at) ?? 'chưa kết thúc khi hết dữ liệu'}</dd>
-        <dd className="quiet">
-          {incident.duration_s != null && `kéo dài ${formatDuration(incident.duration_s)}`}
-        </dd>
-      </div>
-      <div>
-        <dt>Dữ liệu đầu vào</dt>
+        <dt>Chất lượng dữ liệu</dt>
         <dd>{qualityLabel(incident.quality_status)}</dd>
+        <dd className="quiet">{incident.quality_reasons?.map(qualityReason).join(', ')}</dd>
       </div>
     </dl>
   );
