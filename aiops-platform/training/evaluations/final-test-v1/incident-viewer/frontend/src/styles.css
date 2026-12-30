@@ -101,7 +101,8 @@ a {
   outline: 3px solid var(--action);
   outline-offset: 2px;
 }
-h1:focus {
+h1:focus,
+.candidate:focus {
   outline: none;
 }
 .quiet {
@@ -250,6 +251,9 @@ h3 {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 6px;
+}
+.overview-note {
+  grid-column: 1 / -1;
 }
 .overview h2 {
   margin-bottom: 8px;

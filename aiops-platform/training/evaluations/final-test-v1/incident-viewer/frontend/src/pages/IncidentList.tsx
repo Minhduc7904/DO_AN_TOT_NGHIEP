@@ -14,6 +14,10 @@ import {
   signKind,
 } from '../lib/format.mjs';
 
+/** Một sự cố được phân tích nhiều lần thì có nhiều dòng nhưng chỉ là một sự cố. */
+const countIncidents = (rows: IncidentRow[]) =>
+  new Set(rows.map((row) => `${row.run_id}/${row.incident_id}`)).size;
+
 /** Giữ bộ lọc khi mở một sự cố rồi quay lại danh sách; mất khi tải lại trang. */
 let remembered = { service: '', analysis: '' };
 
@@ -47,7 +51,7 @@ export function IncidentListPage() {
   return (
     <>
       <h1>
-        {incidents.length} sự cố trong {analyses.length} lần phân tích
+        {countIncidents(incidents)} sự cố trong {analyses.length} lần phân tích
       </h1>
       {health.skipped > 0 && (
         <Warning>
@@ -70,6 +74,7 @@ export function IncidentListPage() {
       {incidents.length > 0 && (
         <Overview
           incidents={inAnalysis}
+          repeated={countIncidents(inAnalysis) < inAnalysis.length}
           service={filter.service}
           onService={(service) => change({ service })}
         />
@@ -91,7 +96,7 @@ export function IncidentListPage() {
             </label>
           )}
           <p role="status">
-            Đang hiện {shown.length} trong {incidents.length} sự cố
+            Đang hiện {shown.length} trong {incidents.length} dòng
             {filter.service && (
               <>
                 , nghi ngờ số 1 là <b>{filter.service}</b>

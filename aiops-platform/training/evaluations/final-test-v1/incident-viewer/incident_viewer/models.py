@@ -123,8 +123,9 @@ class TimelineCell(BaseModel):
     """`silent`: service ngừng gửi số liệu, engine coi là bất thường dù không có điểm."""
 
     state: Literal["normal", "abnormal", "silent", "no_data"]
-    #: Điểm bất thường chia cho ngưỡng; null khi không có điểm.
+    #: Điểm bất thường (trung bình các nguồn có dữ liệu) chia cho ngưỡng; null khi không có điểm.
     ratio: float | None = None
+    #: Tín hiệu mạnh nhất trong cửa sổ; điểm riêng của nó thường cao hơn điểm trung bình.
     signal: str | None = None
     entity: str | None = None
 

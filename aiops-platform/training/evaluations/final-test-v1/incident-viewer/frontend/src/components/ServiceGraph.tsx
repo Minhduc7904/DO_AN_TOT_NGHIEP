@@ -27,17 +27,16 @@ export function ServiceGraph(props: Props) {
     if (service === top1?.service) return 'nghi ngờ số 1';
     if (firstSymptoms.has(service)) return 'triệu chứng đầu tiên';
     if (abnormal?.has(service)) return 'có bất thường';
-    if (!connected.has(service)) return 'không đo được lời gọi';
+    if (!connected.has(service)) return 'không có lời gọi';
     return null;
   };
 
   return (
-    <section className="card" id="so-do">
+    <section className="card">
       <h2>Sơ đồ service lúc xảy ra sự cố</h2>
       <p className="quiet">
-        Chỉ vẽ lời gọi đo được từ {formatTime(graph.window_start)} tới{' '}
-        {formatTime(graph.window_end)} UTC. Chọn một service để xem kết nối, điểm và bằng chứng của
-        nó.
+        Lời gọi đo được từ {formatTime(graph.window_start)} tới {formatTime(graph.window_end)} UTC,
+        đã bỏ các lời gọi thăm dò định kỳ. Chọn một service để xem kết nối của nó.
       </p>
       <div className="figure-scroll" role="group" aria-label="Sơ đồ service" tabIndex={0}>
         <svg className="graph" viewBox={`0 0 ${VIEW_WIDTH} ${drawing.height}`}>
@@ -117,15 +116,6 @@ export function ServiceGraph(props: Props) {
                 <NodeText box={box} name={box.id} note={note} />
               </>
             );
-            // gateway không phải ứng viên nên không có điểm hay bằng chứng để mở.
-            if (rank === undefined) {
-              return (
-                <g key={box.id} className={`node ${kind}`}>
-                  <title>Engine không xếp hạng {box.id}</title>
-                  {content}
-                </g>
-              );
-            }
             return (
               <g
                 key={box.id}
@@ -133,7 +123,13 @@ export function ServiceGraph(props: Props) {
                 role="button"
                 tabIndex={0}
                 aria-pressed={box.id === selected}
-                aria-label={`${box.id}, hạng ${rank}${note ? `, ${note}` : ''}`}
+                aria-label={[
+                  box.id,
+                  rank === undefined ? 'không được xếp hạng' : `hạng ${rank}`,
+                  note,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
                 onClick={() => onSelect(box.id)}
                 onKeyDown={(event) => pressed(event) && onSelect(box.id)}
               >
@@ -225,16 +221,24 @@ function LegendLine({ className }: { className: string }) {
 }
 
 function SelectedService({ graph, incident, selected, onShowEvidence }: Props) {
+  if (!selected) return null;
   const entry = incident.ranking.find((item) => item.service === selected);
-  if (!entry) return null;
-  const { outgoing, incoming } = connectionsOf(graph.edges, entry.service);
+  const { outgoing, incoming } = connectionsOf(graph.edges, selected);
   return (
     <div className="selected" aria-live="polite">
       <p>
-        <b>{entry.service}</b> hạng {entry.rank}, {formatScore(entry.score)} điểm{' '}
-        <button type="button" className="button" onClick={onShowEvidence}>
-          Xem bằng chứng
-        </button>
+        {entry ? (
+          <>
+            <b>{entry.service}</b> hạng {entry.rank}, {formatScore(entry.score)} điểm{' '}
+            <button type="button" className="button" onClick={onShowEvidence}>
+              Xem bằng chứng
+            </button>
+          </>
+        ) : (
+          <>
+            <b>{selected}</b> không được xếp hạng
+          </>
+        )}
       </p>
       <div className="connections">
         <Connections title="Được gọi bởi" edges={incoming} end="source" />
@@ -257,7 +261,7 @@ function Connections({ title, edges, end }: ConnectionsProps) {
     <div>
       <h3>{title}</h3>
       {edges.length === 0 ? (
-        <p className="quiet">không đo được lời gọi nào</p>
+        <p className="quiet">không có lời gọi nào</p>
       ) : (
         <ul>
           {edges.map((edge) => (

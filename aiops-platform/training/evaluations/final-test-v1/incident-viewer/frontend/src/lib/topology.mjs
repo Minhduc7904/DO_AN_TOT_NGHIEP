@@ -155,9 +155,11 @@ export function layout(graph, top1) {
     const own = SPREADS[`${source}>${target}`];
     if (own) return [{ source, target, path: own, shift: [0, 0] }];
     const back = calls.get(`${target}>${source}`);
-    const path =
-      calls.get(`${source}>${target}`)?.path ??
-      (back ? reversePath(back.path) : straight(from, to));
+    const along = calls.get(`${source}>${target}`);
+    // Hai service gọi nhau theo cả hai chiều: engine ưu tiên lời gọi trực tiếp hoặc xác thực (lỗi lan
+    // ngược chiều gọi) hơn hàng đợi, vì loại cạnh đó có hệ số cao hơn.
+    const direct = back && (back.types.has('sync') || back.types.has('auth'));
+    const path = back && (direct || !along) ? reversePath(back.path) : along?.path ?? straight(from, to); // prettier-ignore
     // Vẽ lệch khỏi nét gọi để thấy cả hai: nét ngang lệch xuống, nét khác lệch sang phải.
     const flat = from.y === to.y && !path.includes('C');
     return [{ source, target, path, shift: flat ? [0, 14] : [14, 0] }];

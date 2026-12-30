@@ -83,7 +83,10 @@ function Incident({ incident, evidence, graph, timeline, resultHref }: IncidentP
   const panel = useRef<HTMLElement>(null);
   const candidate = incident.ranking.find((entry) => entry.service === selected);
 
-  const showEvidence = () => panel.current?.scrollIntoView();
+  const showEvidence = () => {
+    panel.current?.scrollIntoView();
+    panel.current?.focus({ preventScroll: true });
+  };
   const selectInRanking = (service: string) => {
     setSelected(service);
     // Màn hình hẹp: khung bằng chứng nằm dưới danh sách, không cuộn thì tưởng bấm không có tác dụng.
@@ -144,13 +147,22 @@ function Incident({ incident, evidence, graph, timeline, resultHref }: IncidentP
       {incident.ranking.length > 0 && (
         <div className="workbench">
           <RankingTable ranking={incident.ranking} selected={selected} onSelect={selectInRanking} />
-          {candidate && (
+          {candidate ? (
             <CandidatePanel
               panelRef={panel}
               candidate={candidate}
               weights={incident.weights}
               evidence={evidence.filter((item) => item.candidate === candidate.service)}
             />
+          ) : (
+            <section className="candidate" ref={panel} tabIndex={-1}>
+              <h2>Engine không xếp hạng {selected}</h2>
+              <p>
+                {selected === 'gateway'
+                  ? 'Tín hiệu ở gateway được quy cho service đứng sau nó. Chọn một service trong bảng xếp hạng để xem bằng chứng.'
+                  : 'Chọn một service trong bảng xếp hạng để xem bằng chứng.'}
+              </p>
+            </section>
           )}
         </div>
       )}

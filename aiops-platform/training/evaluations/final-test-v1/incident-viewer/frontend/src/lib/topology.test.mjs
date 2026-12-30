@@ -7,12 +7,17 @@ import { connectionsOf, layout, reversePath, serviceBox } from './topology.mjs';
 const SAMPLE = new URL('../../../sample-data/', import.meta.url);
 
 /** Đồ thị thật trong dữ liệu mẫu, đã bỏ cạnh chỉ có trong thiết kế như API làm. */
-const graphs = readdirSync(SAMPLE, { recursive: true })
+const samples = readdirSync(SAMPLE, { recursive: true })
   .filter((path) => /graphs\/.*\.json$/.test(path))
   .map((path) => {
-    const data = JSON.parse(readFileSync(new URL(path, SAMPLE), 'utf8'));
-    return { nodes: data.nodes, edges: data.edges.filter((edge) => edge.observed) };
+    const read = (name) => JSON.parse(readFileSync(new URL(name, SAMPLE), 'utf8'));
+    const data = read(path);
+    return {
+      graph: { nodes: data.nodes, edges: data.edges.filter((edge) => edge.observed) },
+      path: read(path.replace('/graphs/', '/')).ranking[0].propagation_path ?? [],
+    };
   });
+const graphs = samples.map((sample) => sample.graph);
 
 const service = (id) => ({ id, kind: 'service' });
 const edge = (source, target, type = 'sync') => ({ source, target, type, calls: 1, errors: 0 });
@@ -33,9 +38,10 @@ test('mọi service trong dữ liệu mẫu có chỗ trên sơ đồ, không ô
   }
 });
 
+const on = ([x, y], box) =>
+  x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
+
 test('nét gọi bắt đầu ở bên gọi và kết thúc ở bên được gọi', () => {
-  const on = ([x, y], box) =>
-    x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
   for (const graph of graphs) {
     for (const call of layout(graph, null).calls) {
       const [start, end] = endsOf(call.path);
@@ -43,6 +49,41 @@ test('nét gọi bắt đầu ở bên gọi và kết thúc ở bên được g
       assert.ok(on(end, serviceBox(call.target)), `${call.source}>${call.target} sai điểm cuối`);
     }
   }
+});
+
+test('mũi tên lỗi lan của dữ liệu mẫu đi từ ô nguồn tới ô đích', () => {
+  let drawn = 0;
+  for (const { graph, path } of samples) {
+    const { spread } = layout(graph, { component: null, propagation_path: path });
+    assert.equal(spread.length, Math.max(path.length - 1, 0));
+    for (const arrow of spread) {
+      const [start, end] = endsOf(arrow.path);
+      assert.ok(on(start, serviceBox(arrow.source)), `${arrow.source}>${arrow.target} sai đầu`);
+      assert.ok(on(end, serviceBox(arrow.target)), `${arrow.source}>${arrow.target} sai cuối`);
+      drawn += 1;
+    }
+  }
+  assert.equal(drawn, 4);
+});
+
+test('hai service gọi nhau cả hai chiều: lỗi lan vẽ cạnh lời gọi trực tiếp, không phải hàng đợi', () => {
+  const nodes = [service('media'), service('ai-worker')];
+  const queue = edge('media', 'ai-worker', 'async');
+  const top1 = { component: null, propagation_path: ['media', 'ai-worker'] };
+  const both = layout({ nodes, edges: [queue, edge('ai-worker', 'media')] }, top1);
+  const direct = both.calls.find((call) => call.source === 'ai-worker');
+  assert.equal(both.spread[0].path, reversePath(direct.path));
+  const queueOnly = layout({ nodes, edges: [queue] }, top1);
+  assert.equal(queueOnly.spread[0].path, queueOnly.calls[0].path);
+});
+
+test('kiểu nét theo loại lời gọi', () => {
+  const nodes = [service('course'), service('media-worker'), service('identity')];
+  const edges = [edge('course', 'media-worker', 'async'), edge('course', 'identity', 'auth')];
+  assert.deepEqual(
+    layout({ nodes, edges }, null).calls.map((call) => call.style),
+    ['async', 'auth'],
+  );
 });
 
 test('mũi tên lỗi lan đi từ service bị nghi, kể cả khi ngược chiều gọi', () => {
@@ -84,7 +125,9 @@ test('chỉ vẽ hạ tầng là thành phần bị nghi, đặt cạnh service 
     infrastructure?.calls.map((call) => call.source),
     ['media', 'media-worker'],
   );
-  assert.equal(layout(graph, { component: 'media', propagation_path: [] }).infrastructure, null);
+  // Nghi chính service (như C6) thì không vẽ thêm ô nào, kể cả khi có service khác gọi nó.
+  const called = { ...graph, edges: [...graph.edges, edge('media-worker', 'media')] };
+  assert.equal(layout(called, { component: 'media', propagation_path: [] }).infrastructure, null);
 });
 
 test('một cặp vừa gọi thẳng vừa xác thực chỉ vẽ một nét, kiểu gọi thẳng', () => {

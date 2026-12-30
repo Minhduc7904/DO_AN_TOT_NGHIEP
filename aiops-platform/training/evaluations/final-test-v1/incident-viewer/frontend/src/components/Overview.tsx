@@ -3,12 +3,14 @@ import { countBy, formatDuration, median, secondsBetween, signKind } from '../li
 
 interface Props {
   incidents: IncidentRow[];
+  /** Có sự cố xuất hiện ở nhiều lần phân tích. */
+  repeated: boolean;
   service: string;
   onService: (service: string) => void;
 }
 
 /** Tóm tắt các sự cố trong danh sách; bấm một service để lọc. */
-export function Overview({ incidents, service, onService }: Props) {
+export function Overview({ incidents, repeated, service, onService }: Props) {
   const suspects = countBy(incidents.map((row) => row.top1?.service));
   const signs = countBy(incidents.map((row) => row.top1 && signKind(row.top1.mechanism)));
   const most = suspects[0]?.[1] ?? 1;
@@ -56,6 +58,12 @@ export function Overview({ incidents, service, onService }: Props) {
             {formatDuration(Math.max(...delays))}
           </p>
         </div>
+      )}
+      {repeated && (
+        <p className="quiet overview-note">
+          Một sự cố được phân tích nhiều lần thì được đếm lại ở mỗi lần. Chọn một lần phân tích để
+          xem riêng.
+        </p>
       )}
     </section>
   );

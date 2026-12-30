@@ -55,10 +55,10 @@ Lỗi luôn có dạng `{"code": "...", "message": "..."}`. Trường không có
 - **"Nghi ngờ số 1" không phải "nguyên nhân đã chứng minh".** Engine xếp hạng, người trực kết luận.
 - **Điểm không phải xác suất.** Nó là tổng có trọng số của năm mức A, T, P, E, V.
 - **Mũi tên là hướng lỗi lan.** Với lời gọi HTTP, hướng này ngược với hướng gọi.
-- **Sơ đồ chỉ vẽ lời gọi đo được.** Service ghi "không đo được lời gọi" là không có số liệu trong khoảng đó, không có nghĩa là nó hỏng. Hạ tầng chỉ hiện khi là thành phần bị nghi.
+- **Sơ đồ chỉ vẽ lời gọi engine tính.** "Không có lời gọi" nghĩa là trong 10 phút đó service không có lời gọi nghiệp vụ nào; lời gọi thăm dò định kỳ (như `scheduler-worker` hỏi cơ sở dữ liệu) đã bị engine lọc. Ở biến thể bỏ bớt dữ liệu, lý do cũng có thể là thiếu dữ liệu. Hạ tầng chỉ hiện khi là thành phần bị nghi.
 - **Trên dòng thời gian, chỉ các ô cao được engine dùng để chấm điểm:** từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Ô thấp hiện thêm cho người đọc.
-- **Service bị nghi có thể không có ô đậm nào.** Kết nối chậm được ghi ở bên gọi. Ở C3, ô đậm nằm ở `ai-worker`, còn engine nghi `ai` vì `ai` sở hữu kết nối tới `ai-llm-provider`.
-- **"Điểm bất thường gấp 47 lần ngưỡng" không phải chậm hơn 47 lần.** Đó là mức lệch so với lúc bình thường, chia cho ngưỡng báo động.
+- **Service bị nghi có thể không có ô đậm nào.** Bảng màu ghi kết nối chậm ở bên gọi, còn engine tìm bằng chứng cho bên sở hữu đầu kia. Ở C3, ô đậm nằm ở `ai-worker`, còn engine nghi `ai` vì `ai` sở hữu kết nối tới `ai-llm-provider`.
+- **"Điểm bất thường gấp 47 lần ngưỡng" không phải chậm hơn 47 lần.** Điểm này đo mức lệch so với lúc bình thường, lấy trung bình các nguồn có dữ liệu trong metric, trace, log, rồi chia cho ngưỡng. Tín hiệu nêu kèm là tín hiệu mạnh nhất lúc đó; riêng nó thường lệch hơn điểm trung bình. Vì vậy ô "dưới ngưỡng" vẫn có thể có một tín hiệu vượt ngưỡng.
 - **Độ trễ p95 hiện theo khoảng,** ví dụ "5–10 s". Metric chỉ đếm số lời gọi rơi vào từng khoảng. Con số lẻ trong file (như 9,7 s) là nội suy, có khi gần gấp đôi thời gian thật, nên trang không hiện nó như số đo. Thời gian ở dòng trace là số đo thật.
 - **Triệu chứng ở một kết nối thuộc về bên gọi.** "Kết nối `ai-llm-provider`, gọi từ `ai-worker`" nghĩa là đầu `ai-llm-provider` chậm, còn `ai-worker` là nơi nhìn thấy.
 - **"Xác nhận đã hết" muộn hơn lúc lỗi thật sự dứt.** Hệ thống chờ đủ số cửa sổ sạch rồi mới xác nhận.

@@ -27,11 +27,11 @@ const ROW = 26;
 
 const LEGEND = [
   ['low', 'dưới ngưỡng'],
-  ['1', `vượt ngưỡng dưới ${LEVEL_BOUNDS[0]} lần`],
+  ['1', `vượt ngưỡng, dưới ${LEVEL_BOUNDS[0]} lần`],
   ['2', `${LEVEL_BOUNDS[0]} tới ${LEVEL_BOUNDS[1]} lần`],
   ['3', `từ ${LEVEL_BOUNDS[1]} lần`],
   ['silent', 'ngừng gửi số liệu'],
-  ['none', 'không có dữ liệu'],
+  ['none', 'không có điểm'],
 ] as const;
 
 export function Timeline({ timeline, incident, selected, onSelect }: Props) {
@@ -82,12 +82,13 @@ export function Timeline({ timeline, incident, selected, onSelect }: Props) {
   };
 
   return (
-    <section className="card" id="dong-thoi-gian">
+    <section className="card">
       <h2>Diễn biến theo thời gian</h2>
       <p>
-        Mỗi ô là một cửa sổ 30 giây, cách nhau 15 giây. Màu càng đậm thì tín hiệu bất thường nhất
-        của service lúc đó càng vượt xa ngưỡng. Engine chỉ chấm điểm bằng các ô cao; ô thấp là phần
-        trước đó và sau lúc phát hiện, hiện thêm cho người đọc.
+        Mỗi ô là một cửa sổ 30 giây, cách nhau 15 giây. Màu càng đậm thì điểm bất thường của service
+        càng vượt xa ngưỡng; điểm này là trung bình của những nguồn có dữ liệu trong ba nguồn
+        metric, trace, log. Engine chỉ chấm điểm bằng các ô cao; ô thấp là phần trước đó và sau lúc
+        phát hiện, hiện thêm cho người đọc.
       </p>
       <Readout
         cell={active && rows[active.row].cells[active.column]}
@@ -124,7 +125,7 @@ export function Timeline({ timeline, incident, selected, onSelect }: Props) {
                   className={`heat-label${row.service === incident.top1?.service ? ' heat-suspect' : ''}${row.service === selected ? ' heat-selected' : ''}`}
                   x={LABEL_WIDTH - 12}
                   y={top + 18}
-                  onClick={() => ranked.includes(row.service) && onSelect(row.service)}
+                  onClick={() => onSelect(row.service)}
                 >
                   {row.service}
                 </text>
@@ -185,8 +186,8 @@ export function Timeline({ timeline, incident, selected, onSelect }: Props) {
         ))}
       </ul>
       <p className="quiet">
-        Khi một kết nối chậm hoặc lỗi, bảng này ghi nó ở service gọi. Vì vậy service bị nghi có thể
-        không có ô đậm nào: engine quy tín hiệu đó cho service sở hữu đầu kia của kết nối. Giờ là
+        Khi một kết nối chậm hoặc lỗi, bảng này ghi nó ở service gọi, còn engine tìm bằng chứng cho
+        service sở hữu đầu kia của kết nối. Vì vậy service bị nghi có thể không có ô đậm nào. Giờ là
         UTC.
       </p>
       <TimelineTable timeline={{ windows, rows }} />
@@ -222,25 +223,27 @@ interface ReadoutProps {
 }
 
 function Readout({ cell, service, window }: ReadoutProps) {
-  if (!cell || !service || !window) {
-    return (
-      <p className="readout quiet">Rê chuột vào một ô, hoặc dùng phím mũi tên, để đọc chi tiết.</p>
-    );
-  }
+  // Phần tử luôn có mặt: trình đọc màn hình chỉ đọc thay đổi trong vùng đã có từ trước.
   return (
     <p className="readout" role="status">
-      <b>{service}</b>, {formatTime(window.start)} tới {formatTime(window.end)}:{' '}
-      {cellSentence(cell, service)}
+      {cell && service && window ? (
+        <>
+          <b>{service}</b>, {formatTime(window.start)} tới {formatTime(window.end)}:{' '}
+          {cellSentence(cell, service)}
+        </>
+      ) : (
+        <span className="quiet">Rê chuột vào một ô, hoặc dùng phím mũi tên, để đọc chi tiết.</span>
+      )}
     </p>
   );
 }
 
 function cellSentence(cell: TimelineCell, service: string) {
-  if (cell.state === 'no_data') return 'không có dữ liệu để chấm';
+  if (cell.state === 'no_data') return 'không có điểm, vì thiếu dữ liệu hoặc đang khởi động';
   if (cell.state === 'silent') return 'service ngừng gửi số liệu';
-  if (cell.state === 'normal') return 'mọi tín hiệu dưới ngưỡng';
+  if (cell.state === 'normal') return 'điểm bất thường dưới ngưỡng';
   const signal = symptomSentence({ signal: cell.signal, entity: cell.entity, service });
-  return `${signal ?? 'bất thường'}, ${formatRatio(cell.ratio)}`;
+  return `${formatRatio(cell.ratio)}${signal ? `; tín hiệu mạnh nhất: ${signal}` : ''}`;
 }
 
 function TimelineTable({ timeline }: { timeline: TimelineData }) {
@@ -259,7 +262,7 @@ function TimelineTable({ timeline }: { timeline: TimelineData }) {
               <th scope="col" className="number">
                 Engine dùng
               </th>
-              <th scope="col">Tín hiệu vượt ngưỡng xa nhất</th>
+              <th scope="col">Lúc điểm cao nhất</th>
             </tr>
           </thead>
           <tbody>

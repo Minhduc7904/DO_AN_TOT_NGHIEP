@@ -22,7 +22,7 @@ export function CandidatePanel({ candidate, weights, evidence, panelRef }: Props
   const supports = evidence.filter((item) => item.stance === 'supports');
   const refutes = evidence.filter((item) => item.stance !== 'supports');
   return (
-    <section className="candidate" id="bang-chung" ref={panelRef}>
+    <section className="candidate" ref={panelRef} tabIndex={-1}>
       <h2>
         Bằng chứng của {candidate.service} <span className="quiet">hạng {candidate.rank}</span>
       </h2>
