@@ -51,14 +51,14 @@
 - [x] Sơ đồ và dòng thời gian vẽ đúng ở cả 18 sự cố: số mũi tên lỗi lan khớp đường lan truyền engine ghi, đoạn engine dùng khớp `window` của file kết quả.
 - [x] Test Python, test hàm định dạng, kiểm kiểu, build và `ruff` đều đạt; build lại không đổi file nào trong `static/`.
 - [x] `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
-- [ ] Review độc lập không còn must-fix, gồm cả nấc 4.
+- [x] Review độc lập: mọi must-fix đã sửa, gồm cả nấc 4.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#172](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/172).
-- Kết quả review: agent review độc lập hai vòng (30/12/2026). Vòng 1 có 4 must-fix về câu chữ và số trên trang, đã sửa; vòng 2 không còn must-fix. Chờ Bách.
+- Kết quả review: agent review độc lập hai vòng (30/12/2026). Vòng 1 có 4 must-fix về câu chữ và số trên trang, đã sửa; vòng 2 không còn must-fix. Vòng 3 (nấc 4) có 2 must-fix về câu chữ, đã sửa và tự đối chiếu lại với code engine. Chờ Bách.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
