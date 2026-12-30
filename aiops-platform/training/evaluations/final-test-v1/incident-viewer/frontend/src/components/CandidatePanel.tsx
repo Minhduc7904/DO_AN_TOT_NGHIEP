@@ -3,6 +3,7 @@ import type { Ref } from 'react';
 import type { Evidence, IncidentDetail, RankedService } from '../api';
 import {
   formatScore,
+  highWithoutEvidence,
   mechanismSentence,
   modalityLabel,
   SCORE_PARTS,
@@ -59,14 +60,15 @@ export function CandidatePanel({ candidate, weights, evidence, panelRef }: Props
 
       {evidence.some(showsLatencyRange) && (
         <p className="quiet">
-          p95 là mức mà 95% số lời gọi không vượt quá. Nó hiện theo khoảng vì metric chỉ đếm số
-          lời gọi rơi vào từng khoảng thời gian, không giữ thời gian của từng lời gọi.
+          p95 là mức mà 95% số lời gọi không vượt quá. Nó hiện theo khoảng vì metric chỉ đếm số lời
+          gọi rơi vào từng khoảng thời gian, không giữ thời gian của từng lời gọi. Số lẻ trong câu
+          gốc là số nội suy.
         </p>
       )}
       {evidence.length === 0 && <p>File kết quả không ghi bằng chứng nào cho service này.</p>}
 
       <ScoreTable candidate={candidate} weights={weights} />
-      {supports.length === 0 && highWithoutEvidence(candidate) && (
+      {supports.length === 0 && highWithoutEvidence(candidate.components) && (
         <p className="quiet">
           A và T vẫn có thể cao dù không có bằng chứng. Hai mức này tính cả những kết nối mà service
           này gọi ra ngoài, và A chỉ so các service với nhau. Khi một kết nối chậm hoặc lỗi, bằng
@@ -75,10 +77,6 @@ export function CandidatePanel({ candidate, weights, evidence, panelRef }: Props
       )}
     </section>
   );
-}
-
-function highWithoutEvidence({ components }: RankedService) {
-  return [components?.A, components?.T].some((level) => formatScore(level ?? 0) !== formatScore(0));
 }
 
 function ScoreTable({ candidate, weights }: Pick<Props, 'candidate' | 'weights'>) {

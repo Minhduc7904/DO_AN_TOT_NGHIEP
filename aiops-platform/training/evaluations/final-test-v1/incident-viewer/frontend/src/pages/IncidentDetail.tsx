@@ -70,7 +70,7 @@ function Incident({ incident, evidence, resultHref }: IncidentProps) {
       {incident.unavailable_modalities.length > 0 && (
         <Warning>
           Lần phân tích này không có {incident.unavailable_modalities.map(modalityLabel).join(', ')}
-          . Nguồn thiếu được tính là 0 ở mức V, nên điểm thấp hơn khi đủ dữ liệu.
+          . Nguồn thiếu được tính là 0 ở mức V. Đừng so điểm này với lần phân tích đủ dữ liệu.
         </Warning>
       )}
       {incident.evaluation && <Evaluation incident={incident} />}

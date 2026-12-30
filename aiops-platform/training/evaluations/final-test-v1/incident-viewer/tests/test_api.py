@@ -63,8 +63,9 @@ def test_unexpected_error_still_has_a_code(tmp_path):
 def test_analyses_include_runs_without_incident(client):
     rows = client.get("/api/v1/analyses").json()
 
-    assert [row["run_id"] for row in rows if not row["incident_ids"]] == [
-        "test-healthy-normal-mixed-s3005-20261203t075830z"
+    quiet = [row for row in rows if not row["incident_ids"]]
+    assert [(row["run_id"], row["quality_reasons"]) for row in quiet] == [
+        ("test-healthy-normal-mixed-s3005-20261203t075830z", ["duplicates"])
     ]
 
 

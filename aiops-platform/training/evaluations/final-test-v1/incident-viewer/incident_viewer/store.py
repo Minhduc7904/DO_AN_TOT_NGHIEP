@@ -185,7 +185,7 @@ class Store:
             "ranking": ranking,
             "weights": ranker.get("weights"),
             "top1_by_method": analysis.summaries[incident_id].get("top1_by_method") or {},
-            "quality_reasons": _quality_reasons(analysis.path / QUALITY),
+            "quality_reasons": quality_reasons(analysis),
             "unavailable_modalities": analysis.unavailable_modalities,
             "analysis_finished_at": analysis.finished_at,
             "result_sha256": result.sha256,
@@ -248,7 +248,8 @@ def _symptom_ties(record: dict[str, Any], symptom_service: str | None) -> list[s
     )
 
 
-def _quality_reasons(path: Path) -> list[str] | None:
+def quality_reasons(analysis: Analysis) -> list[str] | None:
+    path = analysis.path / QUALITY
     try:
         return list(_read_json(path)["reasons"])
     except (OSError, ValueError, KeyError, TypeError):

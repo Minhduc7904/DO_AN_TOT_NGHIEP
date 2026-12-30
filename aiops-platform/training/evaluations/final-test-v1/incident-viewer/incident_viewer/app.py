@@ -14,7 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .errors import ViewerError
 from .models import AnalysisRow, ErrorBody, Health, IncidentDetail, IncidentRow
-from .store import Store
+from .store import Store, quality_reasons
 
 API = "/api/v1"
 STATIC = Path(__file__).parent / "static"
@@ -86,6 +86,7 @@ def create_app(store: Store, static: Path = STATIC) -> FastAPI:
                 "analysis_id": analysis.analysis_id,
                 "finished_at": analysis.finished_at,
                 "quality_status": analysis.quality_status,
+                "quality_reasons": quality_reasons(analysis),
                 "unavailable_modalities": analysis.unavailable_modalities,
                 "incident_ids": list(analysis.summaries),
             }

@@ -63,6 +63,7 @@ export interface AnalysisRow {
   analysis_id: string;
   finished_at: string | null;
   quality_status: string | null;
+  quality_reasons: string[] | null;
   unavailable_modalities: string[];
   incident_ids: string[];
 }

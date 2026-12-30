@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
@@ -13,6 +14,8 @@ import {
   formatMetric,
   formatScore,
   formatTime,
+  highWithoutEvidence,
+  LATENCY_BOUNDS_S,
   mechanismLabel,
   mechanismSentence,
   methodLabel,
@@ -62,6 +65,26 @@ test('p95 hiện theo khoảng histogram, không hiện số nội suy', () => {
   assert.equal(formatLatencyRange(10), 'từ 10 s trở lên');
 });
 
+test('mốc histogram trùng với code của LMS', () => {
+  const source = readFileSync(
+    new URL(
+      '../../../../../../../../lms/packages/observability/src/service-metrics.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  const bounds = source.match(/DURATION_BUCKETS_SECONDS = (\[[^\]]+\])/);
+  assert.deepEqual(LATENCY_BOUNDS_S, JSON.parse(bounds[1]));
+});
+
+test('chỉ giải thích A, T khi chúng đủ lớn để người xem thắc mắc', () => {
+  assert.equal(highWithoutEvidence({ A: 1, T: 0 }), true);
+  assert.equal(highWithoutEvidence({ A: 0, T: 0.769 }), true);
+  assert.equal(highWithoutEvidence({ A: 0.001, T: 0 }), false);
+  assert.equal(highWithoutEvidence({ A: null, T: null }), false);
+  assert.equal(highWithoutEvidence(null), false);
+});
+
 test('thời gian của một span là số đo thật nên hiện thẳng', () => {
   assert.equal(formatLatency(33.1), '33,1 s');
   assert.equal(formatLatency(0.03999), '40 ms');
@@ -92,6 +115,11 @@ test('chất lượng dữ liệu: "partial" là có lưu ý, không phải thi�
   assert.equal(qualityLabel('fail'), 'không đạt');
   assert.equal(qualityReason('duplicates'), 'có bản ghi trùng');
   assert.equal(qualityReason('telemetry_silent:identity'), 'identity có lúc ngừng gửi số liệu');
+  assert.equal(qualityReason('filtered_by_degradation:logs'), 'thí nghiệm đã bỏ log');
+  assert.equal(
+    qualityReason('filtered_by_degradation:trace_keep'),
+    'thí nghiệm đã bỏ một phần trace',
+  );
   assert.equal(qualityReason('ly_do_moi'), 'ly_do_moi');
 });
 

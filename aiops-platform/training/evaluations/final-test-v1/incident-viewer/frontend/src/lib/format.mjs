@@ -2,7 +2,7 @@
 // mà không cài gói npm.
 
 /** Các mốc histogram độ trễ, giây (`DURATION_BUCKETS_SECONDS` của `lms/packages/observability`). */
-const LATENCY_BOUNDS_S = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
+export const LATENCY_BOUNDS_S = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
 
 /** @param {number} value @param {number} digits */
 function decimal(value, digits) {
@@ -155,7 +155,8 @@ export function mechanismSentence({ service, component, mechanism }) {
   return mechanism && component && component !== service ? `${component} ${label}` : label;
 }
 
-/** `partial` nghĩa là báo cáo chất lượng có ít nhất một lý do cần lưu ý, không phải thiếu dữ liệu.
+/** `partial` nghĩa là báo cáo chất lượng có ít nhất một lý do cần lưu ý; lý do đó có thể là thiếu dữ liệu
+ * hoặc không.
  * @param {string | null | undefined} status */
 export function qualityLabel(status) {
   if (!status) return 'không rõ';
@@ -165,8 +166,15 @@ export function qualityLabel(status) {
 /** Lý do lạ thì giữ nguyên mã gốc. @param {string} reason */
 export function qualityReason(reason) {
   if (reason === 'duplicates') return 'có bản ghi trùng';
-  const silent = reason.match(/^telemetry_silent:(.+)$/);
-  return silent ? `${silent[1]} có lúc ngừng gửi số liệu` : reason;
+  const [code, detail] = reason.split(':');
+  if (code === 'telemetry_silent' && detail) return `${detail} có lúc ngừng gửi số liệu`;
+  if (code === 'filtered_by_degradation' && detail) {
+    const removed =
+      { log_trace_context: 'mã trace trong log', trace_keep: 'một phần trace' }[detail] ??
+      modalityLabel(detail);
+    return `thí nghiệm đã bỏ ${removed}`;
+  }
+  return reason;
 }
 
 /** @param {string} modality */
@@ -275,6 +283,13 @@ export function evidenceReading(item) {
   const measured = formatMetric(item.metric, item.value);
   if (measured === null) return null;
   return { normal: formatMetric(item.metric, item.baseline?.median), measured };
+}
+
+/** Có cần giải thích vì sao A hoặc T cao dù service không có bằng chứng ủng hộ không. Dưới 0,05 thì
+ * đóng góp vào điểm quá nhỏ để ai thắc mắc.
+ * @param {Partial<Record<string, number | null>> | null} components */
+export function highWithoutEvidence(components) {
+  return Math.max(components?.A ?? 0, components?.T ?? 0) >= 0.05;
 }
 
 /** Các ô của đường lan truyền. `apart` là nơi có triệu chứng đầu tiên khi nó không nằm trên đường.

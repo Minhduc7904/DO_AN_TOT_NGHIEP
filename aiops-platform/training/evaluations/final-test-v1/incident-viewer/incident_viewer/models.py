@@ -25,6 +25,7 @@ class AnalysisRow(BaseModel):
     analysis_id: str
     finished_at: str | None
     quality_status: str | None
+    quality_reasons: list[str] | None
     unavailable_modalities: list[str]
     incident_ids: list[str]
 

@@ -2,7 +2,14 @@ import { useEffect } from 'react';
 
 import { useApi, type AnalysisRow, type Health, type IncidentRow } from '../api';
 import { Failure, Loading, Warning } from '../components/Status';
-import { formatDay, formatScore, formatTime, qualityLabel, signKind } from '../lib/format.mjs';
+import {
+  formatDay,
+  formatScore,
+  formatTime,
+  qualityLabel,
+  qualityReason,
+  signKind,
+} from '../lib/format.mjs';
 
 const hrefOf = (row: IncidentRow) =>
   `#/${[row.run_id, row.analysis_id, row.incident_id].map(encodeURIComponent).join('/')}`;
@@ -101,6 +108,9 @@ export function IncidentListPage() {
               <li key={`${analysis.run_id}/${analysis.analysis_id}`}>
                 Phân tích xong lúc {formatTime(analysis.finished_at) ?? 'không rõ'} UTC{' '}
                 {formatDay(analysis.finished_at)}, dữ liệu {qualityLabel(analysis.quality_status)}
+                {analysis.quality_reasons?.length
+                  ? ` (${analysis.quality_reasons.map(qualityReason).join(', ')})`
+                  : ''}
                 {manyAnalyses && `, ${analysis.analysis_id}`}
               </li>
             ))}
