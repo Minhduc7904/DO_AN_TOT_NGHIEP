@@ -1,0 +1,92 @@
+# Incident viewer
+
+Trang web trên máy cục bộ để xem sự cố, service bị nghi và bằng chứng. Nó đọc các file mà lệnh `aiops-training analyze` đã ghi.
+
+- **Chỉ đọc.** Không phát hiện, không xếp hạng lại, không sửa file kết quả.
+- **Không giám sát trực tiếp.** Có kết quả phân tích mới thì tải lại trang là thấy.
+- **Chỉ mở trên `127.0.0.1`.** Không cần mạng khi đã cài xong thư viện Python.
+
+Lý do đặt code ở thư mục này và thiết kế đầy đủ: [kế hoạch](../../../../../docs/processed/plan/incident-viewer-plan-v1.md).
+
+## Chạy
+
+Cần `uv`. Không cần Node, vì bản build của trang đã có trong Git.
+
+```bash
+cd aiops-platform/training/evaluations/final-test-v1/incident-viewer
+
+uv run python -m incident_viewer                                          # dữ liệu mẫu
+uv run python -m incident_viewer --data-root ../../../results/pipeline    # kết quả vừa phân tích
+uv run python -m incident_viewer --data-root <thư mục pipeline> --analysis rq4-full
+```
+
+Mở `http://127.0.0.1:8088`. Dừng bằng `Ctrl+C`.
+
+| Tham số | Mặc định | Nghĩa |
+| --- | --- | --- |
+| `--data-root` | `sample-data/` | Thư mục có dạng `<run_id>/<analysis_id>/` |
+| `--analysis` | `*` | Chỉ hiện lần phân tích có tên khớp. Final test có nhiều biến thể mỗi run nên cần `rq4-full` |
+| `--port` | `8088` | Cổng |
+| `--evaluation` | tắt | File chấm điểm, ví dụ `../rca/rq4-full/rca-engine.json`. Bật thì trang chi tiết hiện thêm khung "Đối chiếu thí nghiệm" |
+
+## API
+
+Chỉ có `GET`. `{key}` là `{run_id}/{analysis_id}/{incident_id}`: cùng một `incident_id` có mặt ở nhiều lần phân tích nên phải đủ ba phần.
+
+| Địa chỉ | Trả về |
+| --- | --- |
+| `/api/v1/system/health` | Số lần phân tích, số incident, số lần không đọc được, số lần chưa hoàn tất |
+| `/api/v1/analyses` | Các lần phân tích, gồm cả lần không có incident |
+| `/api/v1/incidents` | Danh sách incident, mới nhất trước. Lọc bằng `run_id`, `service` |
+| `/api/v1/incidents/{key}` | Chi tiết: xếp hạng, thành phần điểm, trọng số, phương pháp khác, `integrity` |
+| `/api/v1/incidents/{key}/evidence` | Bằng chứng. Lọc bằng `service` |
+| `/api/v1/incidents/{key}/result` | Nguyên văn file `RcaIncidentResult`, đúng từng byte |
+
+Mô tả đầy đủ các trường: `/openapi.json`. Trang `/docs` của FastAPI đã tắt vì nó tải giao diện từ Internet.
+
+Lỗi luôn có dạng `{"code": "...", "message": "..."}`. Trường không có dữ liệu trả `null`.
+
+`integrity` so sha256 của file kết quả với mã ghi lúc phân tích xong: `ok` là khớp, `mismatch` là file đã bị sửa, `unverified` là không có mã để so.
+
+## Đọc trang cho đúng
+
+- **"Nghi ngờ số 1" không phải "nguyên nhân đã chứng minh".** Engine xếp hạng, người trực kết luận.
+- **Điểm không phải xác suất.** Nó là tổng có trọng số của năm mức A, T, P, E, V.
+- **Mũi tên là hướng lỗi lan.** Với lời gọi HTTP, hướng này ngược với hướng gọi.
+- **"Từ 10 s trở lên":** 10 giây là mức cao nhất histogram đo được, số thật có thể lớn hơn.
+- **`run_id` chứa tên tình huống lỗi** nên chỉ hiện ở mục "Nguồn" cuối trang. Engine không dùng tên này.
+
+## Dữ liệu mẫu
+
+`sample-data/` có năm lần phân tích `rq4-full` của final test: bốn run lỗi (C2, C3, C4, C6) và một run khỏe. Chép bằng lệnh dưới; lệnh dừng nếu sha256 của file khác với `pipeline-manifest.json`.
+
+```bash
+uv run python scripts/copy_sample_data.py --source ~/DATN/final-analysis-v1/work/pipeline
+```
+
+## Sửa giao diện
+
+Cần Node 22 trở lên và pnpm. Mở hai cửa sổ terminal:
+
+```bash
+uv run python -m incident_viewer                    # cửa sổ 1: API
+cd frontend && pnpm install && pnpm dev             # cửa sổ 2: trang tự cập nhật khi sửa
+```
+
+Sửa xong thì build lại rồi commit cùng nhau, vì `incident_viewer/static/` là bản build:
+
+```bash
+cd frontend && pnpm install --frozen-lockfile && pnpm test && pnpm build
+```
+
+## Kiểm
+
+```bash
+uv run pytest                                       # đọc file và API
+cd frontend && pnpm test && pnpm build              # hàm định dạng, kiểu TypeScript, build
+cd ../../../.. && uv run ruff check . && uv run ruff format --check .   # từ aiops-platform/training
+```
+
+CI chỉ chạy sẵn `ruff` và `*.test.mjs`. `pytest`, kiểm kiểu và build phải chạy tay, vì thêm bước CI là sửa `.github/`, ngoài các đường dẫn được đổi sau đóng băng.
+
+Chữ Việt dùng font Be Vietnam Pro (SIL Open Font License 1.1). Giấy phép của font và của React nằm trong `incident_viewer/static/`.

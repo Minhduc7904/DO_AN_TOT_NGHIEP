@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+
+import type { EvidenceItem } from './lib/format.mjs';
+
+/** Các kiểu dưới đây khớp với `incident_viewer/models.py`. */
+export interface Suspect {
+  service: string;
+  score: number | null;
+  mechanism: string | null;
+}
+
+export interface IncidentRow {
+  run_id: string;
+  analysis_id: string;
+  incident_id: string;
+  detected_at: string;
+  symptom_service: string | null;
+  verdict: string;
+  top1: Suspect | null;
+  quality_status: string | null;
+}
+
+export type ScorePart = 'A' | 'T' | 'P' | 'E' | 'V';
+
+export interface RankedService extends Suspect {
+  rank: number;
+  component: string | null;
+  components: Partial<Record<ScorePart, number | null>> | null;
+  propagation_path: string[];
+  missing_modalities: string[];
+  supporting_evidence: number;
+  refuting_evidence: number;
+}
+
+export interface IncidentDetail extends Omit<IncidentRow, 'top1'> {
+  estimated_start_time: string | null;
+  resolved_at: string | null;
+  duration_s: number | null;
+  symptom: { service?: string; signal?: string; first_seen?: string } | null;
+  verdict_reason: string | null;
+  top1: RankedService | null;
+  ranking: RankedService[];
+  weights: Partial<Record<ScorePart, number>> | null;
+  top1_by_method: Record<string, string | null>;
+  unavailable_modalities: string[];
+  analysis_finished_at: string | null;
+  result_sha256: string;
+  integrity: 'ok' | 'mismatch' | 'unverified';
+  evaluation: {
+    status: 'scored' | 'not_scored';
+    root_cause_service: string | null;
+    top1_correct: boolean | null;
+  } | null;
+}
+
+export interface AnalysisRow {
+  run_id: string;
+  analysis_id: string;
+  finished_at: string | null;
+  quality_status: string | null;
+  unavailable_modalities: string[];
+  incident_ids: string[];
+}
+
+export interface Health {
+  status: 'ok' | 'degraded';
+  analyses: number;
+  incidents: number;
+  skipped: number;
+  not_completed: number;
+}
+
+/** Bằng chứng kèm service đang bị xét (`candidate`); `service` là nơi quan sát được. */
+export type Evidence = EvidenceItem & { candidate: string; rank: number };
+
+export type Loaded<T> =
+  { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; data: T };
+
+export const incidentPath = (key: readonly string[]) =>
+  `/api/v1/incidents/${key.map(encodeURIComponent).join('/')}`;
+
+async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(path, { signal });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(body?.message ?? `Máy chủ trả mã ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
+/** Tải nhiều địa chỉ cùng lúc; đổi trang giữa chừng thì hủy lần tải cũ. */
+export function useApi<T extends unknown[]>(...paths: { [K in keyof T]: string }): Loaded<T> {
+  const key = paths.join('\n');
+  const [loaded, setLoaded] = useState<{ key: string; result: Loaded<T> } | null>(null);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    Promise.all(key.split('\n').map((path) => getJson<unknown>(path, abort.signal))).then(
+      (data) => setLoaded({ key, result: { state: 'ready', data: data as T } }),
+      (error: unknown) => {
+        if (abort.signal.aborted) return;
+        console.error(error);
+        const offline = error instanceof TypeError;
+        const message = offline
+          ? 'Không kết nối được máy chủ. Kiểm tra lệnh python -m incident_viewer còn chạy không.'
+          : (error as Error).message;
+        setLoaded({ key, result: { state: 'error', message } });
+      },
+    );
+    return () => abort.abort();
+  }, [key]);
+
+  return loaded?.key === key ? loaded.result : { state: 'loading' };
+}

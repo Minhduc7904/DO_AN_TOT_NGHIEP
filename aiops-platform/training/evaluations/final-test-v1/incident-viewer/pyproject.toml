@@ -1,0 +1,29 @@
+[project]
+name = "incident-viewer"
+version = "0.1.0"
+description = "API chỉ đọc và trang web xem kết quả phân tích sự cố của lệnh aiops-training analyze"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18,<3",
+    "pytest>=8.4,<9",
+]
+
+# Chạy thẳng từ thư mục này (`uv run python -m incident_viewer`), không đóng gói.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+# Cùng luật với aiops-platform/training: CI chạy ruff từ thư mục đó và quét cả thư mục này.
+[tool.ruff]
+extend = "../../../pyproject.toml"

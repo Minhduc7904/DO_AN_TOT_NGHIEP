@@ -1,0 +1,16 @@
+{
+  "results": [
+    {
+      "incident_id": "inc-45e0b0b58573964a",
+      "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+      "created_at": "2026-12-04T02:35:23.798705Z",
+      "sha256": "99e60caee7f219c89742164c3da49909e0df6bfa19101ecce90c861104a9344d"
+    },
+    {
+      "incident_id": "inc-958250bac6855d04",
+      "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+      "created_at": "2026-12-04T02:35:23.798705Z",
+      "sha256": "2ba4850ccd5ed043260d99f300bcc65ddd461882091feeda76ac513ca7474907"
+    }
+  ]
+}

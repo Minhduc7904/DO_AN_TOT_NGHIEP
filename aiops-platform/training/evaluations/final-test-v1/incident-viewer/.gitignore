@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+# aiops-platform/training/.gitignore bỏ qua mọi results/; dữ liệu mẫu thì phải commit.
+!sample-data/**/results/
