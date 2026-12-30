@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+# Bản phác và ảnh chụp khi thiết kế bằng skill impeccable; kết quả nằm ở frontend/DESIGN.md.
+.impeccable/
+# aiops-platform/training/.gitignore bỏ qua mọi results/; dữ liệu mẫu thì phải commit.
+!sample-data/**/results/

@@ -1,0 +1,100 @@
+{
+  "run_id": "test-c3-normal-mixed-s3001-20261202t195552z",
+  "incidents": [
+    {
+      "incident_id": "inc-45e0b0b58573964a",
+      "detected_at": "2026-12-02T20:17:10Z",
+      "symptom_service": "ai-worker",
+      "verdict": "ranked",
+      "top3": [
+        {
+          "rank": 1,
+          "service": "ai",
+          "score": 0.600280133,
+          "mechanism": "dependency_latency",
+          "evidence": [
+            "edge.duration_p95 tại ai-worker|ai-llm-provider: 10 (z 1e+03), bắt đầu 2026-12-02T20:15:45Z",
+            "2 span CLIENT chậm của ai-worker (ai-llm-provider) trong 1 trace; chậm nhất 33140 ms"
+          ]
+        },
+        {
+          "rank": 2,
+          "service": "ai-worker",
+          "score": 0.453846154,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của ai-worker trong cửa sổ đều dưới ngưỡng; lớn nhất queue.messages_unacked tại ai-worker|ai-worker--run-ai-job-v1 (z 1)"
+          ]
+        },
+        {
+          "rank": 3,
+          "service": "course",
+          "score": 0.000313668,
+          "mechanism": null,
+          "evidence": [
+            "2 span SERVER chậm của course (POST /api/v1/courses/:course_id/lessons/:lesson_id/ai-documents/sync) trong 2 trace; chậm nhất 98 ms",
+            "2 span CLIENT chậm của gateway (gateway-course) trong 2 trace; chậm nhất 99 ms"
+          ]
+        }
+      ],
+      "top1_by_method": {
+        "rca-engine": "ai",
+        "max-anomaly": "ai-worker",
+        "earliest-anomaly": "ai-worker",
+        "static-threshold": "ai-worker",
+        "graph-aware-simple": "ai-worker",
+        "base-manual-auto": "ai",
+        "simplerca": "media",
+        "baro": "ai"
+      }
+    },
+    {
+      "incident_id": "inc-958250bac6855d04",
+      "detected_at": "2026-12-02T20:28:25Z",
+      "symptom_service": "ai-worker",
+      "verdict": "ranked",
+      "top3": [
+        {
+          "rank": 1,
+          "service": "ai",
+          "score": 0.6,
+          "mechanism": "dependency_latency",
+          "evidence": [
+            "edge.duration_p95 tại ai-worker|ai-llm-provider: 10 (z 1e+03), bắt đầu 2026-12-02T20:27:00Z",
+            "2 span CLIENT chậm của ai-worker (ai-llm-provider) trong 1 trace; chậm nhất 32280 ms"
+          ]
+        },
+        {
+          "rank": 2,
+          "service": "ai-worker",
+          "score": 0.5,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của ai-worker trong cửa sổ đều dưới ngưỡng; lớn nhất queue.messages_unacked tại ai-worker|ai-worker--run-ai-job-v1 (z 1)"
+          ]
+        },
+        {
+          "rank": 3,
+          "service": "media",
+          "score": 0.000127561,
+          "mechanism": null,
+          "evidence": [
+            "Tín hiệu của media trong cửa sổ đều dưới ngưỡng; lớn nhất edge.duration_p95 tại ai-worker|ai-worker-media (z 0.5)"
+          ]
+        }
+      ],
+      "top1_by_method": {
+        "rca-engine": "ai",
+        "max-anomaly": "ai-worker",
+        "earliest-anomaly": "ai-worker",
+        "static-threshold": "ai-worker",
+        "graph-aware-simple": "ai-worker",
+        "base-manual-auto": "ai",
+        "simplerca": "course",
+        "baro": "scheduler"
+      }
+    }
+  ],
+  "quality_status": "pass",
+  "unavailable_modalities": []
+}
