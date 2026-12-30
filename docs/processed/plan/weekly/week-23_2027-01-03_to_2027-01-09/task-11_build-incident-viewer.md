@@ -1,0 +1,67 @@
+# Task tuần: API và trang web xem sự cố
+
+## Thông tin chung
+
+| Trường | Nội dung |
+| --- | --- |
+| Mã task | `task-11_build-incident-viewer` |
+| Tuần | `week-23_2027-01-03_to_2027-01-09` |
+| Trạng thái | Đang thực hiện |
+| Người phụ trách | Bách |
+| Collaborator | Không có |
+| Ưu tiên | Trung bình |
+| Hạn dự kiến | Trước task-08 |
+| Nhánh thực hiện | `feat/week-23/task-11-build-incident-viewer` |
+
+## Yêu cầu và phạm vi
+
+### Cần thực hiện
+
+[Mô tả đề tài](../../../description/Mo_ta_de_tai_DATN_260811_125322_day_du.md) mục 8 hứa "Backend API và dashboard hỗ trợ developer/SRE xem incident và bằng chứng". Phần này chưa có. Làm nấc 0 đến nấc 3 của [kế hoạch incident viewer](../../incident-viewer-plan-v1.md):
+
+- API chỉ đọc trên các file mà lệnh `analyze` đã ghi;
+- trang danh sách sự cố và trang chi tiết: xếp hạng, thành phần điểm, bằng chứng, phương pháp khác;
+- dữ liệu mẫu trong Git để máy nào cũng mở được;
+- test và README.
+
+### Không thực hiện
+
+- Không sửa engine, cấu hình, gói `final-results-v1`. Không tính lại điểm hay hạng.
+- Không giám sát trực tiếp, không có nút chạy phân tích hay tiêm lỗi.
+- Sơ đồ service và dòng thời gian (nấc 4): chỉ làm khi bản thảo các chương đã xong.
+- Kịch bản demo, mục trong báo cáo, slide (nấc 5): làm ở task-08, task-03, task-07.
+
+## Đầu vào và phụ thuộc
+
+- Tài liệu/task cần có trước: [kế hoạch incident viewer](../../incident-viewer-plan-v1.md); output pipeline của final test (ngoài Git, chỉ cần khi chép dữ liệu mẫu).
+- Người hoặc phần việc cần phối hợp: không.
+- Rủi ro/giả định: code phải nằm trong `final-test-v1/` vì `freeze.mjs check` chỉ cho thêm file ở đó và ở `docs/`. CI không chạy `pytest`, kiểm kiểu và build của phần này nên phải chạy tay.
+
+## Sản phẩm kỳ vọng
+
+| Sản phẩm | Loại | Vị trí hoặc link dự kiến |
+| --- | --- | --- |
+| API và trang web | Code | [`final-test-v1/incident-viewer/`](../../../../../aiops-platform/training/evaluations/final-test-v1/incident-viewer/README.md) |
+| Kế hoạch | Docs | [`incident-viewer-plan-v1.md`](../../incident-viewer-plan-v1.md) |
+
+## Definition of Done
+
+- [ ] Trang mở được chỉ bằng một lệnh Python, không cần Node, không có yêu cầu nào ra ngoài máy.
+- [ ] Năm sự cố mẫu khớp bảng nghiệm thu mục 9.2 của kế hoạch; toàn bộ final test ra 22 lần phân tích, 18 sự cố, 6 lần không có sự cố.
+- [ ] Test Python, test hàm định dạng, kiểm kiểu, build và `ruff` đều đạt; build lại không đổi file nào trong `static/`.
+- [ ] `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
+- [ ] Review độc lập không còn must-fix.
+
+## Liên kết hồ sơ thực hiện
+
+- Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
+- Output workspace: Không tạo.
+- Pull request: Chưa tạo.
+- Kết quả review: Chưa review.
+
+> URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
+
+## Cập nhật tiến độ
+
+- Cập nhật gần nhất: 30/12/2026 — lập card, làm nấc 0 đến nấc 3.
+- Ghi chú/tồn đọng: nấc 4 và nấc 5 của kế hoạch.

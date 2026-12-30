@@ -25,6 +25,7 @@
 | [task-08_rehearse-demo-and-record-video](task-08_rehearse-demo-and-record-video.md) | Chạy lại hai run của kịch bản demo, thử phương án mất mạng, tập dượt có bấm giờ (DoD 3 của task-03 tuần 22), xem Grafana bằng mắt, Bách quay video dự phòng | Bách | Không có | Cao | Đã giao |
 | [task-09_run-gate-m6-and-release-v1](task-09_run-gate-m6-and-release-v1.md) | Gate M6 (Bách dựng mới theo runbook mức 2 và demo; kiểm claim, số liệu, tái lập theo checklist), Gate R điều kiện 5 nếu Bách làm cùng; ghi chú phát hành v1.0; tag khi Bách đồng ý | Bách | Không có | Cao | Đã giao |
 | [task-10_write-appendices-and-abstract](task-10_write-appendices-and-abstract.md) | Phụ lục A–F (kết quả theo run, case study C6, phân tích lỗi, runtime, tái lập và demo, toàn bộ sai lệch và giới hạn) và tóm tắt; ưu tiên Trung bình vì phần lớn là bảng sinh sẵn, nhưng task-06 cần nó, không bỏ được | Bách | Không có | Trung bình | Đã giao |
+| [task-11_build-incident-viewer](task-11_build-incident-viewer.md) | API chỉ đọc và trang web xem sự cố, service bị nghi, bằng chứng; kết quả đã hứa ở mục 8 của mô tả đề tài | Bách | Không có | Trung bình | Đang thực hiện |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
@@ -57,6 +58,7 @@
   - **Viết thân chương trước, ghép mẫu sau** (Bách, 09/12/2026; thay quyết định 08/12/2026 "chương viết khi Bách đưa mẫu"). Agent viết thân các chương bằng LaTeX trung tính (`\chapter`, `\section`, bảng, hình, `\cite`, macro số liệu). Khi có mẫu chỉ thay preamble, trang bìa và style trích dẫn.
   - **Slide bảo vệ làm bằng PowerPoint (`.pptx`)** (Bách, 09/12/2026), không dùng Beamer. Số liệu trên slide kiểm riêng bằng script (task-07).
   - **Dừng ở MVP, không làm Target nào** (Bách, 09/12/2026, sau khi được trình bày MVP đã đạt và các Target còn làm được). Kể cả E6 (RCAEval): chưa đăng ký trước nên chỉ là khám phá, engine phải đơn giản hóa để chạy trên dữ liệu ngoài, code adapter nằm ngoài đường dẫn pha B; báo cáo chưa viết là việc gấp hơn. E6 đưa vào "hướng phát triển" (chương 6); xem lại chỉ khi giảng viên hướng dẫn hoặc hội đồng yêu cầu rõ đối chứng ngoài.
+  - **Thêm task-11, API và trang web xem sự cố** (Bách, 30/12/2026). Đây không phải Target mà là kết quả đã hứa ở mục 8 của mô tả đề tài nhưng chưa làm. Chỉ đọc kết quả có sẵn, không đổi engine hay số liệu. Viết báo cáo vẫn là việc chính: phần còn lại của [kế hoạch](../../incident-viewer-plan-v1.md) (sơ đồ service, dòng thời gian) chỉ làm khi bản thảo các chương đã xong.
   - **Biên dịch trên máy:** Bách cài TeX Live (XeLaTeX, `latexmk`, biber, gói tiếng Việt) và `librsvg2-bin` ngày 09/12/2026 (TeX Live 2023, `rsvg-convert` 2.58.0). Agent biên dịch và kiểm ở mọi commit; thư mục `docs/thesis/` vẫn tải lên Overleaf được (README `docs/thesis/`, mục Biên dịch).
   - Các quyết định của tuần 22 vẫn áp dụng:
     - Gate M5 đạt (Bách xác nhận 08/12/2026);
