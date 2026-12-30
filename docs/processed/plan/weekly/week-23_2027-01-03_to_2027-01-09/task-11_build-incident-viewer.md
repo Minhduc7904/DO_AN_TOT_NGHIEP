@@ -6,7 +6,7 @@
 | --- | --- |
 | Mã task | `task-11_build-incident-viewer` |
 | Tuần | `week-23_2027-01-03_to_2027-01-09` |
-| Trạng thái | Đang thực hiện |
+| Trạng thái | Chờ review |
 | Người phụ trách | Bách |
 | Collaborator | Không có |
 | Ưu tiên | Trung bình |
@@ -46,22 +46,22 @@
 
 ## Definition of Done
 
-- [ ] Trang mở được chỉ bằng một lệnh Python, không cần Node, không có yêu cầu nào ra ngoài máy.
-- [ ] Năm sự cố mẫu khớp bảng nghiệm thu mục 9.2 của kế hoạch; toàn bộ final test ra 22 lần phân tích, 18 sự cố, 6 lần không có sự cố.
-- [ ] Test Python, test hàm định dạng, kiểm kiểu, build và `ruff` đều đạt; build lại không đổi file nào trong `static/`.
-- [ ] `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
-- [ ] Review độc lập không còn must-fix.
+- [x] Trang mở được chỉ bằng một lệnh Python, không cần Node, không có yêu cầu nào ra ngoài máy.
+- [x] Năm sự cố mẫu khớp bảng nghiệm thu mục 9.2 của kế hoạch; toàn bộ final test ra 22 lần phân tích, 18 sự cố, 6 lần không có sự cố.
+- [x] Test Python, test hàm định dạng, kiểm kiểu, build và `ruff` đều đạt; build lại không đổi file nào trong `static/`.
+- [x] `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
+- [x] Review độc lập không còn must-fix.
 
 ## Liên kết hồ sơ thực hiện
 
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
-- Pull request: Chưa tạo.
-- Kết quả review: Chưa review.
+- Pull request: [#172](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/172).
+- Kết quả review: agent review độc lập hai vòng (30/12/2026). Vòng 1 có 4 must-fix về câu chữ và số trên trang, đã sửa; vòng 2 không còn must-fix. Chờ Bách.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/12/2026 — lập card, làm nấc 0 đến nấc 3.
-- Ghi chú/tồn đọng: nấc 4 và nấc 5 của kế hoạch.
+- Cập nhật gần nhất: 30/12/2026 — lập card, làm nấc 0 đến nấc 3, mở PR #172.
+- Ghi chú/tồn đọng: nấc 4 và nấc 5 của kế hoạch. Chưa thử khi ngắt mạng thật và trên máy khác; nên thử ở task-08.

@@ -25,7 +25,7 @@
 | [task-08_rehearse-demo-and-record-video](task-08_rehearse-demo-and-record-video.md) | Chạy lại hai run của kịch bản demo, thử phương án mất mạng, tập dượt có bấm giờ (DoD 3 của task-03 tuần 22), xem Grafana bằng mắt, Bách quay video dự phòng | Bách | Không có | Cao | Đã giao |
 | [task-09_run-gate-m6-and-release-v1](task-09_run-gate-m6-and-release-v1.md) | Gate M6 (Bách dựng mới theo runbook mức 2 và demo; kiểm claim, số liệu, tái lập theo checklist), Gate R điều kiện 5 nếu Bách làm cùng; ghi chú phát hành v1.0; tag khi Bách đồng ý | Bách | Không có | Cao | Đã giao |
 | [task-10_write-appendices-and-abstract](task-10_write-appendices-and-abstract.md) | Phụ lục A–F (kết quả theo run, case study C6, phân tích lỗi, runtime, tái lập và demo, toàn bộ sai lệch và giới hạn) và tóm tắt; ưu tiên Trung bình vì phần lớn là bảng sinh sẵn, nhưng task-06 cần nó, không bỏ được | Bách | Không có | Trung bình | Đã giao |
-| [task-11_build-incident-viewer](task-11_build-incident-viewer.md) | API chỉ đọc và trang web xem sự cố, service bị nghi, bằng chứng; kết quả đã hứa ở mục 8 của mô tả đề tài | Bách | Không có | Trung bình | Đang thực hiện |
+| [task-11_build-incident-viewer](task-11_build-incident-viewer.md) | API chỉ đọc và trang web xem sự cố, service bị nghi, bằng chứng; kết quả đã hứa ở mục 8 của mô tả đề tài | Bách | Không có | Trung bình | Chờ review |
 
 > Khi đọc tiến độ project-wide, chỉ coi hàng có trạng thái `Hoàn thành` trên nhánh canonical là hoàn thành; trạng thái đã finalization trên task branch chưa thay thế nguồn này.
 
