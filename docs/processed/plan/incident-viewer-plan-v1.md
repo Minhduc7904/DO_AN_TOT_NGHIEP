@@ -1,6 +1,6 @@
 # Kế hoạch làm Backend API và dashboard xem incident v1
 
-> **Trạng thái:** đã làm nấc 0 đến nấc 4 ngày 30/12/2026 (task-11 tuần 23). Nấc 5 chưa làm. Bách yêu cầu làm luôn nấc 4 sau khi xem bản nấc 3. Cách chạy và bảng địa chỉ API: [README của `incident-viewer`](../../../aiops-platform/training/evaluations/final-test-v1/incident-viewer/README.md).
+> **Trạng thái:** đã làm nấc 0 đến nấc 4 ngày 30/12/2026 (task-11 tuần 23). Nấc 5 chưa làm. Bách yêu cầu làm luôn nấc 4 sau khi xem bản nấc 3, rồi yêu cầu thiết kế lại giao diện vì trang quá nhiều nội dung (mục 6 ghi bản mới). Cách chạy và bảng địa chỉ API: [README của `incident-viewer`](../../../aiops-platform/training/evaluations/final-test-v1/incident-viewer/README.md).
 >
 > **Tên phần mềm:** `incident-viewer`.
 >
@@ -250,21 +250,23 @@ Bản đầu (sáng 30/12/2026) dồn mọi thứ vào một trang dài: khoản
 
 - **Mỗi màn hình một câu hỏi.** Tiêu đề to là câu trả lời; chi tiết phải bấm mới hiện.
 - **Có thứ tự đọc.** Năm phần xếp theo thứ tự câu hỏi tự nhiên, cuối mỗi phần có nút "Đọc tiếp".
-- **Màu vàng chỉ dùng cho service bị nghi ngờ số 1.** Còn lại là đen, xám, trắng, nên in đen trắng vào báo cáo vẫn đọc được.
+- **Màu vàng chỉ dùng cho service bị nghi ngờ số 1 và hướng lỗi lan từ nó.** Còn lại là đen, xám, trắng, nên in đen trắng vào báo cáo vẫn đọc được.
 
 ### 6.1. Danh sách
 
-Mỗi dòng: lúc phát hiện, service bị nghi ngờ, dấu hiệu, nơi thấy triệu chứng đầu tiên, thời gian kéo dài. Dòng xếp theo ngày, mới nhất trước. Hàng nút phía trên lọc theo service và cho biết mỗi service bị nghi bao nhiêu lần. Cuối trang có mục gấp lại ghi các lần phân tích không phát hiện sự cố.
+Mỗi dòng: lúc phát hiện, service bị nghi ngờ, dấu hiệu, nơi thấy triệu chứng đầu tiên, bao lâu thì hệ thống xác nhận đã hết. Dòng xếp theo ngày, mới nhất trước. Hàng nút phía trên lọc theo service và cho biết mỗi service bị nghi bao nhiêu lần. Cuối trang có mục gấp lại ghi các lần phân tích không phát hiện sự cố. Mở một sự cố rồi quay lại thì về đúng chỗ cũ, giữ bộ lọc.
 
 ### 6.2. Một sự cố
 
 | Thứ tự | Phần | Nội dung |
 | ---: | --- | --- |
-| 1 | Tóm tắt | Một câu kết luận; hình các service liên quan với vạch "bắt đầu", "phát hiện", "đã hết"; bằng chứng đầu tiên của mỗi nguồn |
-| 2 | Bằng chứng | Danh sách bằng chứng, bấm để xem mã trace và câu gốc; năm phần của điểm; bảng xếp hạng để đổi service |
+| 1 | Tóm tắt | Một câu kết luận; hình các service liên quan với vạch "bắt đầu", "phát hiện", "xác nhận hết"; một bằng chứng của mỗi nguồn, ưu tiên bằng chứng về thành phần nêu ở tiêu đề |
+| 2 | Bằng chứng | Danh sách bằng chứng, bấm để xem mã trace và câu gốc; năm phần của điểm, kèm lý do khi điểm trông trái với bằng chứng; bảng xếp hạng để đổi service |
 | 3 | Đường lan | Sơ đồ service và hướng lỗi lan; lời gọi vào, ra của service đang chọn |
 | 4 | Dòng thời gian | Điểm bất thường của cả 11 service theo cửa sổ 30 giây |
 | 5 | Đối chiếu | Đáp án thí nghiệm (khi bật), phương pháp khác, chất lượng dữ liệu, file gốc |
+
+Service đang chọn ở phần Bằng chứng và Đường lan nằm trong địa chỉ. Nhờ vậy nút lùi của trình duyệt chạy đúng, và nút "Đọc tiếp" luôn dẫn về nghi ngờ số 1.
 
 ### 6.3. Quy tắc hiển thị
 
@@ -283,11 +285,11 @@ Các quy tắc này để trang không nói quá những gì engine biết.
 
    Trong bảng, `s` là service đang xét. Câu chữ lấy từ [giải thích thiết kế RCA](../explanations-v2/08-ai-rca-design.md). Trọng số đọc từ trường `model.parameters.ranker.weights` của file kết quả, không gõ tay vào code giao diện.
 3. **Đổi số cho dễ đọc.** Câu `summary` trong file có dạng "10 (z 1e+03)", khó hiểu. Dựng lại từ `value`, `baseline.median` và đơn vị. Độ trễ p95 là số nội suy trong một khoảng của histogram, nên hiện cả khoảng ("5–10 s", "không quá 5 ms"), không hiện số lẻ. Mốc 10 giây là mức cao nhất nên ghi "từ 10 s trở lên".
-4. **Tín hiệu dưới ngưỡng** không được trình bày như bằng chứng: câu dẫn nói rõ chúng đều dưới ngưỡng; nếu service có cả hai loại thì chúng nằm ở danh sách riêng.
+4. **Tín hiệu dưới ngưỡng** không được trình bày như bằng chứng: câu dẫn nói rõ chúng đều dưới ngưỡng; nếu service có cả hai loại thì chúng nằm ở danh sách riêng. Nguồn không có dữ liệu thì không hiện con số engine ghi cho nguồn đó.
 5. **`insufficient_evidence`** hiện thành "Engine không đủ bằng chứng để nghi ngờ service nào", không phải lỗi trang.
-6. **Hai loại mũi tên khác nhau trên sơ đồ.** Nét mảnh là "ai gọi ai", nét vàng dày là "lỗi lan từ đâu tới đâu". Với lời gọi HTTP, hai chiều này **ngược nhau**: `gateway` gọi `identity`, còn lỗi lan từ `identity` sang `gateway`. Phải có chú giải.
+6. **Hai loại mũi tên khác nhau trên sơ đồ.** Nét mảnh là "ai gọi ai", nét vàng dày là "lỗi lan từ đâu tới đâu". Với lời gọi HTTP, hai chiều này **ngược nhau**: `gateway` gọi `identity`, còn lỗi lan từ `identity` sang `gateway`. Phải có chú giải. Engine chỉ ghi một đường lan nên tiêu đề viết "Đường lan rõ nhất", không viết như thể lỗi chỉ lan tới đó.
 7. **Sơ đồ mặc định** gồm 11 service và các cạnh đo được giữa chúng; chỉ thêm hạ tầng nào là `component` của nghi ngờ số 1. Vị trí nút cố định để lần nào mở cũng giống nhau.
-8. **Dòng thời gian** có 11 hàng service, ô càng đậm thì càng vượt xa ngưỡng, có vạch "bắt đầu", "phát hiện" và "đã hết". Đoạn engine dùng để chấm điểm có nền xám, từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Dưới ngưỡng chỉ là nét mảnh; không có điểm thì để trống, không coi là bình thường.
+8. **Dòng thời gian** có 11 hàng service, ô càng đậm thì càng vượt xa ngưỡng, có vạch "bắt đầu", "phát hiện" và "xác nhận hết". Đoạn engine dùng để chấm điểm có nền xám, từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Dưới ngưỡng chỉ là nét mảnh; không có điểm thì để trống, không coi là bình thường.
 9. **Giờ hiện theo UTC** và ghi rõ chữ UTC, để khớp với log và báo cáo.
 10. **`run_id` chứa tên case** (`test-c3-…`), tức là lộ đáp án. Trong trang chỉ để ở mục "Mã của lần chạy" của phần Đối chiếu, phải bấm mới hiện (thanh địa chỉ của trình duyệt vẫn có). Khi demo cần nói rõ: engine không dùng `run_id` để xếp hạng.
 
