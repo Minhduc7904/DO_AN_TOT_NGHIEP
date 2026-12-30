@@ -367,14 +367,16 @@ summary {
 }
 
 /* Tóm tắt: các hàng thời gian trải hết chiều ngang trang */
-.view > .lanes {
+.lane-plot {
   position: relative;
+}
+.view > .lanes {
   grid-column: 1 / -1;
 }
 .lanes ul {
   padding-top: 40px;
 }
-/* Sự cố ngắn thì nhãn "đã hết" xuống dòng riêng để không đè nhãn "phát hiện". */
+/* Sự cố ngắn thì nhãn "xác nhận hết" xuống dòng riêng để không đè nhãn "phát hiện". */
 .lanes-tight ul {
   padding-top: 66px;
 }
@@ -431,6 +433,10 @@ summary {
   background: repeating-linear-gradient(135deg, var(--ink) 0 3px, transparent 3px 7px);
   border-block: 2px solid var(--ink);
 }
+/* Bất thường nhưng không thuộc sự cố này */
+.lane-outside {
+  opacity: 0.35;
+}
 .lane-note,
 .lane-name > * {
   z-index: 2;
@@ -452,7 +458,6 @@ summary {
   position: absolute;
   z-index: 1;
   inset: 0;
-  bottom: 34px;
   pointer-events: none;
 }
 .lane-marks .lane-track {
@@ -506,6 +511,9 @@ summary {
 .reasons li {
   display: grid;
   align-content: start;
+}
+.gloss {
+  margin-top: 14px;
 }
 .evidence-kind {
   color: var(--ink-quiet);
@@ -602,11 +610,14 @@ summary {
 }
 .latency-label {
   grid-row: 1;
-  justify-self: center;
   width: max-content;
 }
-.latency-end {
+/* Hai nhãn nằm hai phía của thang nên không đè nhau khi hai khoảng liền kề. */
+.latency-below {
   grid-row: 3;
+}
+.latency-end {
+  grid-row: 4;
   grid-column: 9 / -1;
   justify-self: end;
   color: var(--ink-quiet);
@@ -621,6 +632,9 @@ summary {
   grid-template-columns: minmax(0, 1fr) 190px 140px;
   gap: 0 20px;
   align-items: center;
+}
+.score-note {
+  margin-top: 20px;
 }
 .score .number {
   white-space: nowrap;
@@ -650,7 +664,8 @@ summary {
   align-items: center;
   padding: 4px 10px;
   text-align: left;
-  background: none;
+  color: inherit;
+  text-decoration: none;
   border: 2px solid transparent;
   border-radius: 2px;
 }
@@ -661,7 +676,7 @@ summary {
 .rank-first:hover {
   background: var(--mark);
 }
-.rank[aria-pressed='true'] {
+.rank[aria-current] {
   font-weight: 700;
   border-color: var(--ink);
 }
@@ -775,7 +790,7 @@ summary {
   stroke-width: 2;
   stroke-dasharray: 6 4;
 }
-.node[aria-pressed='true'] rect {
+.node[aria-current] rect {
   stroke: var(--ink);
   stroke-width: 5;
 }
@@ -807,6 +822,23 @@ summary {
 }
 
 /* Dòng thời gian */
+.heat-frame {
+  display: flex;
+  align-items: flex-start;
+  min-width: 960px;
+}
+.heat-names {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  flex: 0 0 auto;
+  background: var(--paper);
+}
+.heat-plot {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: visible;
+}
 .heat {
   touch-action: pan-x pan-y;
 }

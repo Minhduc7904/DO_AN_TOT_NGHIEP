@@ -2,27 +2,37 @@
 // React: CI chạy test của file này mà không cài gói npm.
 
 import { evidenceModality } from './format.mjs';
-import { timeScale } from './timeline.mjs';
+import { insideIncident, timeScale } from './timeline.mjs';
 
 /** @typedef {import('./timeline.mjs').Cell} Cell */
 /** @typedef {import('./timeline.mjs').Window} Window */
 
-/** Các đoạn bất thường liền nhau của một service, vị trí tính bằng phần trăm chiều ngang.
- * @param {Window[]} windows @param {Cell[]} cells */
-export function segmentsOf(windows, cells) {
+/** Các đoạn bất thường liền nhau của một service, vị trí tính bằng phần trăm chiều ngang. `outside` là
+ * đoạn không thuộc sự cố này.
+ * @param {Window[]} windows @param {Cell[]} cells
+ * @param {Parameters<typeof insideIncident>[1]} incident */
+export function segmentsOf(windows, cells, incident) {
   const { x, cellWidth } = timeScale(windows, 100);
-  /** @type {{ state: 'abnormal' | 'silent', left: number, right: number, from: number, to: number }[]} */
+  /** @type {{ state: 'abnormal' | 'silent', outside: boolean, left: number, right: number, from: number, to: number }[]} */
   const segments = [];
   let previous = -2;
   cells.forEach((cell, index) => {
     if (cell.state !== 'abnormal' && cell.state !== 'silent') return;
     const last = segments.at(-1);
     const right = x(windows[index].end);
-    if (last && previous === index - 1 && last.state === cell.state) {
+    const outside = !insideIncident(windows[index], incident);
+    if (last && previous === index - 1 && last.state === cell.state && last.outside === outside) {
       last.right = right;
       last.to = index;
     } else {
-      segments.push({ state: cell.state, left: right - cellWidth, right, from: index, to: index });
+      segments.push({
+        state: cell.state,
+        outside,
+        left: right - cellWidth,
+        right,
+        from: index,
+        to: index,
+      });
     }
     previous = index;
   });
@@ -49,22 +59,71 @@ export function involvedRows(rows, { suspect, path, symptoms }) {
     .sort((a, b) => order(a) - order(b));
 }
 
-/** Chỗ của nhãn "đã hết": bên rộng hơn của vạch để không tràn mép; sự cố quá ngắn thì xuống dòng riêng
+/** Chỗ của nhãn "xác nhận hết": bên rộng hơn của vạch để không tràn mép; sự cố quá ngắn thì xuống dòng riêng
  * (`below`) để không đè nhãn "phát hiện".
  * @param {number} detected @param {number} resolved vị trí tính bằng phần trăm */
 export function resolvedLabel(detected, resolved) {
-  if (resolved - detected < 17) return 'below';
+  if (resolved - detected < 22) return 'below';
   return resolved - detected > 2 * (100 - resolved) ? 'left' : 'right';
 }
 
-/** Bằng chứng đầu tiên của mỗi nguồn metric, trace, log, giữ thứ tự của engine.
- * @template {import('./format.mjs').EvidenceItem} T @param {T[]} supports */
-export function keyEvidence(supports) {
-  const seen = new Set();
-  return supports.filter((item) => {
+/** Mỗi nguồn metric, trace, log lấy một bằng chứng: ưu tiên bằng chứng về chính thành phần bị nghi, vì
+ * tiêu đề nêu tên nó; không có thì lấy bằng chứng đầu tiên theo thứ tự của engine.
+ * @template {import('./format.mjs').EvidenceItem} T
+ * @param {T[]} supports @param {string | null} component */
+export function keyEvidence(supports, component) {
+  /** @type {Map<string, T>} */
+  const picked = new Map();
+  const about = (/** @type {T | undefined} */ item) =>
+    component !== null && item?.labels?.dependency_identity === component;
+  for (const item of supports) {
     const modality = evidenceModality(item);
-    return !seen.has(modality) && seen.add(modality);
-  });
+    if (!picked.has(modality) || (about(item) && !about(picked.get(modality)))) {
+      picked.set(modality, item);
+    }
+  }
+  return [...picked.values()];
+}
+
+/** Vì sao một service không có bằng chứng mà vẫn có điểm. `calls`: điểm đến từ lời gọi của nó sang nơi
+ * khác, bằng chứng được ghi cho service sở hữu đầu kia. `relative`: nó không vượt ngưỡng, nhưng A so các
+ * service với nhau nên vẫn cao. Dưới 0,05 thì phần đóng góp quá nhỏ để ai thắc mắc.
+ * @param {Partial<Record<string, number | null>> | null} components
+ * @param {Cell[]} cells các ô trong đoạn engine dùng để chấm điểm */
+export function unsupportedReason(components, cells) {
+  if (Math.max(components?.A ?? 0, components?.T ?? 0) < 0.05 || cells.length === 0) return null;
+  const abnormal = cells.filter((cell) => cell.state === 'abnormal' || cell.state === 'silent');
+  if (abnormal.some((cell) => cell.signal?.startsWith('edge.'))) return 'calls';
+  return abnormal.length === 0 && (components?.T ?? 0) < 0.05 ? 'relative' : null;
+}
+
+/** Có bằng chứng mà phần V vẫn bằng 0: engine trừ đi số span chậm vẫn gặp lúc bình thường, nên vài span
+ * lẻ không cộng điểm.
+ * @param {Partial<Record<string, number | null>> | null} components
+ * @param {import('./format.mjs').EvidenceItem[]} supports */
+export function onlyUsualTraces(components, supports) {
+  return (
+    supports.length > 0 &&
+    supports.every((item) => item.kind === 'trace') &&
+    components?.V != null &&
+    components.V < 0.0005
+  );
+}
+
+/** Bất thường ở gateway chỉ đo được trên lời gọi của nó: engine tính hết cho service được gọi, nên
+ * gateway không thể là một chặng của đường lan.
+ * @param {Cell[]} cells ô của gateway trong đoạn engine dùng */
+export function countedElsewhere(cells) {
+  const abnormal = cells.filter((cell) => cell.state === 'abnormal' || cell.state === 'silent');
+  return abnormal.length > 0 && abnormal.every((cell) => cell.signal?.startsWith('edge.'));
+}
+
+/** Ô của một service trong đoạn engine dùng để chấm điểm.
+ * @param {{ windows: Window[], rows: { service: string, cells: Cell[] }[] } | null} timeline
+ * @param {string | null} service */
+export function usedCells(timeline, service) {
+  const row = timeline?.rows.find((item) => item.service === service);
+  return row?.cells.filter((_, index) => timeline?.windows[index].used) ?? [];
 }
 
 /** Các service gọi tới thành phần bị nghi, khi chính service bị nghi không gọi nó. Lúc đó số liệu bất

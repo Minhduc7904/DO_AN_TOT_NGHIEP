@@ -12,9 +12,11 @@ export function Loading() {
 
 export function Failure({ message }: { message: string }) {
   return (
-    <p className="notice notice-serious" role="alert">
-      <b>Không đọc được dữ liệu.</b> {message}
-    </p>
+    <main>
+      <p className="notice notice-serious" role="alert">
+        <b>Không đọc được dữ liệu.</b> {message}
+      </p>
+    </main>
   );
 }
 

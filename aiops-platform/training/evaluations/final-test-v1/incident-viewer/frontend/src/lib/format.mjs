@@ -1,6 +1,8 @@
 // Đổi giá trị trong file kết quả thành chữ trên trang. Không import React: CI chạy test của file này
 // mà không cài gói npm.
 
+import { belongsToService } from './topology.mjs';
+
 /** Các mốc histogram độ trễ, giây (`DURATION_BUCKETS_SECONDS` của `lms/packages/observability`). */
 export const LATENCY_BOUNDS_S = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
 
@@ -75,9 +77,9 @@ export function formatLatency(seconds) {
   return `${decimal(ms, ms < 10 ? 2 : 0)} ms`;
 }
 
-/** Giữ số và đơn vị trên cùng một dòng. @param {string} text */
+/** Giữ số và đơn vị, và hai đầu của một khoảng, trên cùng một dòng. @param {string} text */
 export function keepUnits(text) {
-  return text.replace(/(\d) (ms|s)\b/g, '$1\u00a0$2');
+  return text.replace(/(\d) (ms|s)\b/g, '$1\u00a0$2').replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
 }
 
 /** Khoảng của histogram chứa độ trễ này: 0 là khoảng đầu, `LATENCY_BOUNDS_S.length` là từ mốc cuối
@@ -244,8 +246,13 @@ export const SCORE_PARTS = /** @type {const} */ ([
  *   trace_id?: string | null, span_id?: string | null,
  * }} EvidenceItem */
 
-/** @param {string} dependency @param {string} caller */
-const connection = (dependency, caller) => `kết nối ${dependency}, gọi từ ${caller}`;
+/** Tên kết nối thường có dạng `<bên gọi>-<bên nhận>`; bên nhận là service thì bỏ phần lặp. Hạ tầng giữ
+ * nguyên tên (`media-minio`) vì tiêu đề và sơ đồ gọi nó như vậy.
+ * @param {string} dependency @param {string} caller */
+function connection(dependency, caller) {
+  const rest = dependency.startsWith(`${caller}-`) ? dependency.slice(caller.length + 1) : '';
+  return `${caller} gọi ${belongsToService(rest) ? rest : dependency}`;
+}
 /** @param {string} queue @param {string} consumer */
 const queueOf = (queue, consumer) => `hàng đợi ${queue} của ${consumer}`;
 
@@ -319,20 +326,6 @@ export function evidenceReading(item) {
   const measured = formatMetric(item.metric, item.value);
   if (measured === null) return null;
   return { normal: formatMetric(item.metric, item.baseline?.median), measured };
-}
-
-/** Có cần giải thích vì sao A hoặc T cao dù service không có bằng chứng ủng hộ không. Dưới 0,05 thì
- * đóng góp vào điểm quá nhỏ để ai thắc mắc.
- * @param {Partial<Record<string, number | null>> | null} components */
-export function highWithoutEvidence(components) {
-  return Math.max(components?.A ?? 0, components?.T ?? 0) >= 0.05;
-}
-
-/** Các ô của đường lan truyền. `apart` là nơi có triệu chứng đầu tiên khi nó không nằm trên đường.
- * @param {string} suspect @param {string[]} path @param {string | null} symptom */
-export function routeOf(suspect, path, symptom) {
-  const hops = path.length > 0 ? path : [suspect];
-  return { hops, apart: symptom !== null && !hops.includes(symptom) ? symptom : null };
 }
 
 /** Đếm số lần mỗi giá trị xuất hiện, nhiều nhất đứng trước. @param {(string | null | undefined)[]} values

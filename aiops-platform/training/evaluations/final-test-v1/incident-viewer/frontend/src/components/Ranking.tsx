@@ -4,28 +4,27 @@ import { formatScore } from '../lib/format.mjs';
 interface Props {
   ranking: RankedService[];
   selected: string | null;
-  onSelect: (service: string) => void;
+  hrefOf: (service: string) => string;
 }
 
 /** Điểm in ra là 0,000 thì gộp lại: chúng không giúp người đọc so sánh. */
 const scored = (entry: RankedService) => (entry.score ?? 0) >= 0.0005;
 
-export function Ranking({ ranking, selected, onSelect }: Props) {
+export function Ranking({ ranking, selected, hrefOf }: Props) {
   const rest = ranking.filter((entry) => !scored(entry));
   const list = (entries: RankedService[]) => (
     <ol className="ranking">
       {entries.map((entry) => (
         <li key={entry.service}>
-          <button
-            type="button"
-            aria-pressed={entry.service === selected}
+          <a
+            href={hrefOf(entry.service)}
+            aria-current={entry.service === selected ? 'true' : undefined}
             className={entry.rank === 1 ? 'rank rank-first' : 'rank'}
-            onClick={() => onSelect(entry.service)}
           >
             <span>{entry.rank}</span>
             <span>{entry.service}</span>
             <span className="number">{formatScore(entry.score)}</span>
-          </button>
+          </a>
         </li>
       ))}
     </ol>

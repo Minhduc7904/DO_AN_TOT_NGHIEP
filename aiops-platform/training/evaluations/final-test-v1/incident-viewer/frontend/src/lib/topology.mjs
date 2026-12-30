@@ -74,6 +74,11 @@ const SPREADS = {
   'ai-worker>course': 'M1038 150C980 112 832 112 774 150',
 };
 
+/** Tên là một service, hoặc một phần của service (`identity-token`). @param {string} name */
+export function belongsToService(name) {
+  return Object.keys(SERVICES).some((id) => name === id || name.startsWith(`${id}-`));
+}
+
 /** @param {string} id @returns {Box | null} */
 export function serviceBox(id) {
   const place = SERVICES[id];

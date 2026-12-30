@@ -3,7 +3,9 @@ import { test } from 'node:test';
 
 import {
   abnormalServices,
+  insideIncident,
   levelOf,
+  middleOf,
   minuteTicks,
   orderRows,
   summarize,
@@ -24,16 +26,28 @@ test('màu theo số lần vượt ngưỡng', () => {
   assert.equal(levelOf(cell('abnormal', 100)), '3');
 });
 
-test('chỉ gọi là bất thường khi ô nằm trong đoạn engine dùng', () => {
-  const timeline = {
-    windows: [window(0, true), window(15, false)],
-    rows: [
-      { service: 'gateway', cells: [cell('abnormal', 40), cell('normal', 0)] },
-      { service: 'identity', cells: [cell('silent'), cell('normal', 0)] },
-      { service: 'ai-worker', cells: [cell('normal', 0), cell('abnormal', 40)] },
-    ],
-  };
-  assert.deepEqual([...abnormalServices(timeline)], ['gateway', 'identity']);
+test('ô bất thường trước lúc bắt đầu hoặc sau khi hết không thuộc sự cố', () => {
+  // Giữa các cửa sổ: giây 15, 30, 45, 60.
+  const windows = [window(0, true), window(15, true), window(30, false), window(45, false)];
+  const incident = { estimated_start_time: at(30), resolved_at: at(60) };
+  assert.deepEqual(
+    windows.map((item) => insideIncident(item, incident)),
+    [false, true, true, false],
+  );
+  const open = { estimated_start_time: null, resolved_at: null };
+  assert.ok(windows.every((item) => insideIncident(item, open)));
+
+  const row = (service, ...states) => ({ service, cells: states.map((state) => cell(state)) });
+  const rows = [
+    row('before', 'abnormal', 'normal', 'normal', 'normal'),
+    row('during', 'normal', 'normal', 'silent', 'normal'),
+    row('after', 'normal', 'normal', 'normal', 'abnormal'),
+  ];
+  assert.deepEqual([...abnormalServices({ windows, rows }, incident)], ['during']);
+});
+
+test('giờ của một ô là giữa cửa sổ, trùng với giờ bắt đầu engine ghi', () => {
+  assert.equal(middleOf(window(0, true)), at(15));
 });
 
 test('tóm tắt một hàng: ô đầu tiên, số ô, ô vượt xa nhất', () => {

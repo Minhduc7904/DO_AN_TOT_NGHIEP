@@ -1,33 +1,38 @@
-import type { Evidence, IncidentDetail, RankedService } from '../api';
+import {
+  keyOf,
+  type Evidence,
+  type Graph,
+  type IncidentDetail,
+  type RankedService,
+  type Timeline,
+} from '../api';
 import { EvidenceRow } from '../components/EvidenceRow';
 import { Ranking } from '../components/Ranking';
 import { ScoreParts } from '../components/ScoreParts';
 import { Suspect, View } from '../components/View';
-import {
-  evidenceModality,
-  highWithoutEvidence,
-  modalityLabel,
-  showsLatencyRange,
-} from '../lib/format.mjs';
+import { evidenceModality, modalityLabel, showsLatencyRange } from '../lib/format.mjs';
+import { hrefTo } from '../lib/route.mjs';
+import { callersInstead, onlyUsualTraces, unsupportedReason, usedCells } from '../lib/story.mjs';
 
 interface Props {
   incident: IncidentDetail;
   evidence: Evidence[];
+  timeline: Timeline | null;
+  graph: Graph | null;
   selected: string | null;
-  onSelect: (service: string) => void;
   next: React.ComponentProps<typeof View>['next'];
 }
 
 /** Vì sao một service đứng ở hạng của nó: bằng chứng trước, cách tính điểm sau. */
-export function WhySuspect({ incident, evidence, selected, onSelect, next }: Props) {
+export function WhySuspect({ incident, evidence, timeline, graph, selected, next }: Props) {
   const candidate = incident.ranking.find((entry) => entry.service === selected);
-  const own = evidence.filter((item) => item.candidate === selected);
-
-  const select = (service: string) => {
-    onSelect(service);
-    // Màn hình hẹp: bảng xếp hạng nằm dưới bằng chứng, không cuộn thì tưởng bấm không có tác dụng.
-    if (window.matchMedia('(max-width: 900px)').matches) window.scrollTo(0, 0);
-  };
+  const own = evidence.filter(
+    (item) =>
+      item.candidate === selected &&
+      // Nguồn không có dữ liệu mà engine vẫn ghi "tín hiệu cao nhất": con số đó không nói lên điều gì.
+      (item.stance === 'supports' ||
+        !candidate?.missing_modalities.includes(evidenceModality(item))),
+  );
 
   return (
     <View
@@ -60,12 +65,20 @@ export function WhySuspect({ incident, evidence, selected, onSelect, next }: Pro
           {candidate && (
             <>
               <EvidenceList candidate={candidate} evidence={own} />
-              <ScoreParts candidate={candidate} weights={incident.weights} />
+              <ScoreParts
+                candidate={candidate}
+                weights={incident.weights}
+                note={scoreNote(candidate, own, incident, timeline, graph)}
+              />
             </>
           )}
         </div>
         {incident.ranking.length > 0 && (
-          <Ranking ranking={incident.ranking} selected={selected} onSelect={select} />
+          <Ranking
+            ranking={incident.ranking}
+            selected={selected}
+            hrefOf={(service) => hrefTo(keyOf(incident), 'bang-chung', service)}
+          />
         )}
       </div>
     </View>
@@ -84,8 +97,40 @@ function leadOf(selected: string | null, candidate: RankedService | undefined, o
     return `Có ${supports.length} bằng chứng, lấy từ ${sources.join(', ')}. Bấm vào một dòng để xem chi tiết.`;
   }
   return own.length > 0
-    ? 'Các tín hiệu tính cho service này đều dưới ngưỡng. Dưới đây là tín hiệu cao nhất trong số đó.'
-    : 'File kết quả không ghi bằng chứng nào cho service này.';
+    ? 'Không có bằng chứng nào tính cho service này. Dưới đây là tín hiệu cao nhất, vẫn dưới ngưỡng.'
+    : 'Không có bằng chứng nào tính cho service này.';
+}
+
+/** Điểm và bằng chứng đôi khi trông trái nhau; mỗi trường hợp có một lý do khác nhau trong engine. */
+function scoreNote(
+  candidate: RankedService,
+  own: Evidence[],
+  { top1 }: IncidentDetail,
+  timeline: Timeline | null,
+  graph: Graph | null,
+) {
+  const { service, components } = candidate;
+  const supports = own.filter((item) => item.stance === 'supports');
+  if (onlyUsualTraces(components, supports)) {
+    return 'Bằng chứng ở trên không cộng điểm, vì số span chậm không nhiều hơn mức vẫn gặp lúc bình thường.';
+  }
+  if (supports.length === 0) {
+    switch (unsupportedReason(components, usedCells(timeline, service))) {
+      case 'calls':
+        return (
+          `Không có bằng chứng mà vẫn có điểm, vì ${service} gọi sang nơi khác và lời gọi đó bất thường. Phần A và T tính cả lời gọi này, còn bằng chứng được ghi cho service sở hữu đầu kia.` +
+          ((components?.P ?? 0) >= 0.05
+            ? ' Phần P là triệu chứng ở các service khác mà nó có thể gây ra.'
+            : '')
+        );
+      case 'relative':
+        return 'Không có bằng chứng mà vẫn có điểm, vì phần A chỉ so các service với nhau. Service cao hơn các service còn lại vẫn được điểm, dù chưa vượt ngưỡng.';
+    }
+  }
+  const callers = service === top1?.service ? callersInstead(graph?.edges ?? [], top1) : [];
+  return callers.length > 0 && (components?.A ?? 1) < 0.05
+    ? `Phần A gần 0 vì bất thường đo được ở bên gọi là ${callers.join(', ')}. Phần E tính lời gọi này cho ${service}, vì ${service} sở hữu ${top1?.component}.`
+    : null;
 }
 
 function EvidenceList({ candidate, evidence }: { candidate: RankedService; evidence: Evidence[] }) {
@@ -95,7 +140,7 @@ function EvidenceList({ candidate, evidence }: { candidate: RankedService; evide
   const list = (items: Evidence[]) => (
     <ul className="evidence-list">
       {items.map((item, index) => (
-        <EvidenceRow key={`${candidate.service}/${index}`} item={item} missing={missing} />
+        <EvidenceRow key={`${candidate.service}/${index}`} item={item} />
       ))}
     </ul>
   );
@@ -107,13 +152,6 @@ function EvidenceList({ candidate, evidence }: { candidate: RankedService; evide
       {missing.length > 0 && (
         <p className="quiet">
           Không có {missing.map(modalityLabel).join(', ')} của service này trong khoảng được xét.
-        </p>
-      )}
-      {supports.length === 0 && highWithoutEvidence(candidate.components) && (
-        <p className="quiet">
-          Không có bằng chứng mà điểm vẫn khác 0, vì phần A và T tính cả những kết nối service này
-          gọi ra ngoài. Khi một kết nối chậm hoặc lỗi, bằng chứng được ghi cho service sở hữu đầu
-          kia.
         </p>
       )}
       {evidence.some(showsLatencyRange) && (

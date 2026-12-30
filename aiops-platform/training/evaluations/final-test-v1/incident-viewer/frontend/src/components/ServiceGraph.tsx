@@ -1,7 +1,6 @@
-import type { KeyboardEvent } from 'react';
-
-import type { Graph, IncidentDetail } from '../api';
+import { keyOf, type Graph, type IncidentDetail } from '../api';
 import { formatCount } from '../lib/format.mjs';
+import { hrefTo } from '../lib/route.mjs';
 import { scrollTo } from '../lib/scroll';
 import { connectionsOf, layout, VIEW_WIDTH } from '../lib/topology.mjs';
 
@@ -11,10 +10,9 @@ interface Props {
   /** null khi không đọc được dòng thời gian. */
   abnormal: Set<string> | null;
   selected: string | null;
-  onSelect: (service: string) => void;
 }
 
-export function ServiceGraph({ graph, incident, abnormal, selected, onSelect }: Props) {
+export function ServiceGraph({ graph, incident, abnormal, selected }: Props) {
   const { top1 } = incident;
   const drawing = layout(graph, top1);
   const focus = drawing.boxes.find((box) => box.id === top1?.service) ?? { x: 0, width: 0 };
@@ -109,12 +107,11 @@ export function ServiceGraph({ graph, incident, abnormal, selected, onSelect }: 
                     ? ''
                     : 'node-idle';
             return (
-              <g
+              <a
                 key={box.id}
                 className={`node node-button ${kind}`}
-                role="button"
-                tabIndex={0}
-                aria-pressed={box.id === selected}
+                href={hrefTo(keyOf(incident), 'duong-lan', box.id)}
+                aria-current={box.id === selected ? 'true' : undefined}
                 aria-label={[
                   box.id,
                   rank === undefined ? 'không được xếp hạng' : `hạng ${rank}`,
@@ -123,12 +120,10 @@ export function ServiceGraph({ graph, incident, abnormal, selected, onSelect }: 
                 ]
                   .filter(Boolean)
                   .join(', ')}
-                onClick={() => onSelect(box.id)}
-                onKeyDown={(event) => pressed(event) && onSelect(box.id)}
               >
                 <rect {...frame(box)} rx="3" />
                 <NodeText box={box} name={box.id} note={note} />
-              </g>
+              </a>
             );
           })}
         </svg>
@@ -169,12 +164,6 @@ const frame = ({ x, y, width, height }: Record<'x' | 'y' | 'width' | 'height', n
   width,
   height,
 });
-
-function pressed(event: KeyboardEvent) {
-  if (event.key !== 'Enter' && event.key !== ' ') return false;
-  event.preventDefault();
-  return true;
-}
 
 interface NodeTextProps {
   box: { x: number; y: number; width: number };

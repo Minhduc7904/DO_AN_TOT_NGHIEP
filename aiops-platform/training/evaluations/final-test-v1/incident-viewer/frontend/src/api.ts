@@ -34,7 +34,6 @@ export interface RankedService extends Suspect {
 }
 
 export interface IncidentDetail extends Omit<IncidentRow, 'top1'> {
-  duration_s: number | null;
   symptom: {
     service: string | null;
     signal: string | null;

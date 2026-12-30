@@ -41,7 +41,7 @@ Trang đầu là danh sách; bấm một dòng để mở sự cố. Mỗi sự 
 | Dòng thời gian | Từng service bất thường lúc nào? | `/dong-thoi-gian` |
 | Đối chiếu | Nghi ngờ này có đúng không? Phương pháp khác nghi ai? | `/doi-chieu` |
 
-Đuôi địa chỉ giúp mở thẳng một phần khi demo. **Màu vàng chỉ có một nghĩa: service bị nghi ngờ số 1.**
+Đuôi địa chỉ giúp mở thẳng một phần khi demo. Hai phần Bằng chứng và Đường lan nhận thêm tên service ở cuối, ví dụ `/bang-chung/course` để xem vì sao `course` đứng sau. **Màu vàng chỉ dùng cho service bị nghi ngờ số 1 và hướng lỗi lan từ nó.**
 
 ## API
 
@@ -69,14 +69,17 @@ Lỗi luôn có dạng `{"code": "...", "message": "..."}`. Trường không có
 - **"Nghi ngờ số 1" không phải "nguyên nhân đã chứng minh".** Engine xếp hạng, người trực kết luận.
 - **Điểm không phải xác suất.** Nó là tổng có trọng số của năm mức A, T, P, E, V.
 - **Mũi tên vàng là hướng lỗi lan, mũi tên mảnh là hướng gọi.** Với lời gọi HTTP, hai hướng này ngược nhau.
+- **Engine chỉ ghi một đường lan,** là đường góp nhiều nhất vào phần P của điểm. Service nằm ngoài đường đó vẫn có thể bị ảnh hưởng. `gateway` thường nằm ngoài vì engine tính lời gọi bất thường của nó cho service được gọi.
+- **Có điểm mà không có bằng chứng, hoặc ngược lại,** là chuyện bình thường. Trang ghi lý do ngay dưới năm phần của điểm.
 - **Sơ đồ chỉ vẽ lời gọi engine tính.** Tên service chữ mờ, không có khung, nghĩa là trong 10 phút đó service không có lời gọi nghiệp vụ nào; lời gọi thăm dò định kỳ (như `scheduler-worker` hỏi cơ sở dữ liệu) đã bị engine lọc. Ở biến thể bỏ bớt dữ liệu, lý do cũng có thể là thiếu dữ liệu. Hạ tầng chỉ hiện khi là thành phần bị nghi.
 - **Trên dòng thời gian, engine chỉ chấm điểm bằng đoạn nền xám:** từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Phần còn lại hiện thêm cho người đọc.
 - **Phần Tóm tắt chỉ hiện service có liên quan:** service bị nghi, service trên đường lan, nơi có triệu chứng đầu tiên và service có ô vượt ngưỡng. Muốn xem đủ 11 service thì sang phần Dòng thời gian.
 - **Service bị nghi có thể không có ô đậm nào.** Hình ghi kết nối chậm ở bên gọi, còn engine tìm bằng chứng cho bên sở hữu đầu kia. Ở C3, ô đậm nằm ở `ai-worker`, còn engine nghi `ai` vì `ai` sở hữu kết nối tới `ai-llm-provider`.
 - **"Điểm bất thường gấp 47 lần ngưỡng" không phải chậm hơn 47 lần.** Điểm này đo mức lệch so với lúc bình thường, lấy trung bình các nguồn có dữ liệu trong metric, trace, log, rồi chia cho ngưỡng. Tín hiệu nêu kèm là tín hiệu mạnh nhất lúc đó; riêng nó thường lệch hơn điểm trung bình. Vì vậy ô "dưới ngưỡng" vẫn có thể có một tín hiệu vượt ngưỡng.
 - **Độ trễ p95 hiện theo khoảng,** ví dụ "5–10 s". Metric chỉ đếm số lời gọi rơi vào từng khoảng. Con số lẻ trong file (như 9,7 s) là nội suy, có khi gần gấp đôi thời gian thật, nên trang không hiện nó như số đo. Thời gian ở dòng trace là số đo thật.
-- **Triệu chứng ở một kết nối thuộc về bên gọi.** "Kết nối `ai-llm-provider`, gọi từ `ai-worker`" nghĩa là đầu `ai-llm-provider` chậm, còn `ai-worker` là nơi nhìn thấy.
-- **"Xác nhận đã hết" muộn hơn lúc lỗi thật sự dứt.** Hệ thống chờ đủ số cửa sổ sạch rồi mới xác nhận.
+- **Triệu chứng ở một kết nối thuộc về bên gọi.** "`ai-worker` gọi `ai-llm-provider`" nghĩa là đầu `ai-llm-provider` chậm, còn `ai-worker` là nơi nhìn thấy.
+- **Ô bất thường vẽ nhạt ở phần Tóm tắt nằm ngoài khoảng sự cố:** nó lẻ tẻ, chưa đủ 4 cửa sổ liên tiếp để mở sự cố, hoặc thuộc sự cố kề bên.
+- **"Xác nhận hết" muộn hơn lúc lỗi thật sự dứt.** Hệ thống chờ đủ số cửa sổ sạch rồi mới xác nhận.
 - **"Đạt, có lưu ý" không nhất thiết là thiếu dữ liệu,** hãy đọc lý do ghi cạnh nó (phần Đối chiếu, hoặc cuối danh sách với lần phân tích không có sự cố). Ở C6, lý do chính là lỗi đã tạo làm `identity` ngừng gửi số liệu.
 - **`run_id` chứa tên tình huống lỗi** nên chỉ hiện khi mở mục "Mã của lần chạy" ở phần Đối chiếu; thanh địa chỉ của trình duyệt cũng có nó. Engine không dùng tên này.
 

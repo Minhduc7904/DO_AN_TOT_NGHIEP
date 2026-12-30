@@ -12,17 +12,26 @@ import {
   secondsBetween,
   signKind,
 } from '../lib/format.mjs';
+import { listState } from '../lib/listState';
 import { hrefTo } from '../lib/route.mjs';
 
 /** Một sự cố được phân tích nhiều lần thì có nhiều dòng nhưng chỉ là một sự cố. */
 const countIncidents = (rows: IncidentRow[]) =>
   new Set(rows.map((row) => `${row.run_id}/${row.incident_id}`)).size;
 
-/** Giữ bộ lọc khi mở một sự cố rồi quay lại danh sách; mất khi tải lại trang. */
-let remembered = { service: '', analysis: '' };
+/** Quay lại từ một sự cố: về đúng chỗ vừa rời đi, tiêu điểm ở dòng vừa mở. */
+function restore(link: HTMLAnchorElement | null) {
+  if (!link) return;
+  link.focus({ preventScroll: true });
+  window.scrollTo(0, listState.scroll);
+  listState.opened = '';
+}
 
 export function IncidentListPage() {
-  const [filter, setFilter] = useState(remembered);
+  const [filter, setFilter] = useState({
+    service: listState.service,
+    analysis: listState.analysis,
+  });
   const loaded = useApi<[IncidentRow[], AnalysisRow[], Health]>(
     '/api/v1/incidents',
     '/api/v1/analyses',
@@ -40,8 +49,8 @@ export function IncidentListPage() {
   const analysisIds = [...new Set(incidents.map((row) => row.analysis_id))].sort();
 
   const change = (next: Partial<typeof filter>) => {
-    remembered = { ...filter, ...next };
-    setFilter(remembered);
+    Object.assign(listState, next);
+    setFilter({ ...filter, ...next });
   };
   const inAnalysis = incidents.filter(
     (row) => !filter.analysis || row.analysis_id === filter.analysis,
@@ -55,7 +64,12 @@ export function IncidentListPage() {
         <h1>{countIncidents(incidents)} sự cố đã phân tích</h1>
         <div className="lead">
           {incidents.length > 0 ? (
-            <p>Chọn một sự cố để xem engine nghi ngờ service nào và vì sao.</p>
+            <p>
+              Engine là chương trình xếp hạng service đáng nghi nhất. Chọn một sự cố để xem nó nghi
+              ngờ service nào và vì sao.
+              {countIncidents(incidents) < incidents.length &&
+                ` Có ${incidents.length} dòng, vì một sự cố được phân tích nhiều lần.`}
+            </p>
           ) : (
             analyses.length === 0 && (
               <p>
@@ -144,7 +158,7 @@ function Incidents({ rows, showAnalysis }: { rows: IncidentRow[]; showAnalysis: 
           <th scope="col">Engine nghi ngờ</th>
           <th scope="col">Dấu hiệu</th>
           <th scope="col">Thấy đầu tiên ở</th>
-          <th scope="col">Kéo dài</th>
+          <th scope="col">Xác nhận hết sau</th>
           {showAnalysis && <th scope="col">Lần phân tích</th>}
         </tr>
       </thead>
@@ -157,10 +171,18 @@ function Incidents({ rows, showAnalysis }: { rows: IncidentRow[]; showAnalysis: 
           </tr>
           {rows
             .filter((row) => formatDay(row.detected_at) === day)
-            .map((row) => (
-              <tr key={keyOf(row).join('/')}>
+            .map((row) => ({ row, href: hrefTo(keyOf(row)) }))
+            .map(({ row, href }) => (
+              <tr key={href}>
                 <td>
-                  <a className="row-link" href={hrefTo(keyOf(row))}>
+                  <a
+                    className="row-link"
+                    href={href}
+                    ref={href === listState.opened ? restore : undefined}
+                    onClick={() =>
+                      Object.assign(listState, { opened: href, scroll: window.scrollY })
+                    }
+                  >
                     {formatTime(row.detected_at) ?? row.detected_at}
                   </a>
                 </td>

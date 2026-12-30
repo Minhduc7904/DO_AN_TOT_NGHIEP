@@ -21,12 +21,32 @@ export function levelOf(cell) {
 /** @param {Cell} cell */
 const isAbnormal = (cell) => cell.state === 'abnormal' || cell.state === 'silent';
 
-/** Service có ô bất thường trong đoạn engine dùng để chấm điểm.
- * @param {{ windows: Window[], rows: { service: string, cells: Cell[] }[] }} timeline */
-export function abnormalServices(timeline) {
+/** Giữa cửa sổ: cách engine ghi giờ bắt đầu của sự cố, nên bảng chữ và vạch trên hình cùng một giờ.
+ * @param {Window} window */
+export function middleOf(window) {
+  return new Date((Date.parse(window.start) + Date.parse(window.end)) / 2).toISOString();
+}
+
+/** Cửa sổ có thuộc sự cố này không. Ô bất thường ở ngoài là lẻ tẻ (chưa đủ 4 cửa sổ liên tiếp để mở sự
+ * cố) hoặc thuộc sự cố kề bên.
+ * @param {Window} window
+ * @param {{ estimated_start_time: string | null, resolved_at: string | null }} incident */
+export function insideIncident(window, { estimated_start_time: from, resolved_at: to }) {
+  const middle = Date.parse(middleOf(window));
+  return (!from || middle >= Date.parse(from)) && (!to || middle < Date.parse(to));
+}
+
+/** Service có ô bất thường trong lúc sự cố.
+ * @param {{ windows: Window[], rows: { service: string, cells: Cell[] }[] }} timeline
+ * @param {Parameters<typeof insideIncident>[1]} incident */
+export function abnormalServices(timeline, incident) {
   return new Set(
     timeline.rows
-      .filter((row) => row.cells.some((cell, i) => timeline.windows[i].used && isAbnormal(cell)))
+      .filter((row) =>
+        row.cells.some(
+          (cell, i) => isAbnormal(cell) && insideIncident(timeline.windows[i], incident),
+        ),
+      )
       .map((row) => row.service),
   );
 }

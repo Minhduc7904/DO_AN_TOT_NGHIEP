@@ -7,6 +7,7 @@ import {
   formatDuration,
   formatTime,
   secondsBetween,
+  showsLatencyRange,
   suspicionReason,
 } from '../lib/format.mjs';
 import { keyEvidence } from '../lib/story.mjs';
@@ -24,6 +25,7 @@ export function Summary({ incident, evidence, timeline, graph, next }: Props) {
   const { top1 } = incident;
   const reasons = keyEvidence(
     evidence.filter((item) => item.candidate === top1?.service && item.stance === 'supports'),
+    top1?.component ?? null,
   );
   return (
     <View
@@ -54,7 +56,18 @@ export function Summary({ incident, evidence, timeline, graph, next }: Props) {
               </li>
             ))}
           </ul>
+          <p className="quiet gloss">
+            {reasons.some(showsLatencyRange) && 'p95 là mức mà 95% số lời gọi không vượt quá. '}
+            {reasons.some((item) => item.kind === 'trace') &&
+              'Span là một lần xử lý hoặc một lời gọi được ghi lại trong trace.'}
+          </p>
         </section>
+      )}
+      {top1 && reasons.length === 0 && (
+        <p>
+          Engine không ghi bằng chứng nào cho {top1.service}. Phần sau cho biết điểm của nó từ đâu
+          ra.
+        </p>
       )}
     </View>
   );
@@ -62,18 +75,17 @@ export function Summary({ incident, evidence, timeline, graph, next }: Props) {
 
 function Lead({ incident }: { incident: IncidentDetail }) {
   const places = [incident.symptom_service ?? 'service không rõ', ...incident.symptom_ties];
-  const lag = formatDuration(secondsBetween(incident.estimated_start_time, incident.detected_at));
-  const length = formatDuration(
-    secondsBetween(incident.estimated_start_time, incident.resolved_at),
-  );
-  const started = incident.estimated_start_time ?? incident.detected_at;
+  const started = incident.estimated_start_time;
+  const lag = formatDuration(secondsBetween(started, incident.detected_at));
+  const length = formatDuration(secondsBetween(started, incident.resolved_at));
+  const after = [lag && `phát hiện sau ${lag}`, length && `xác nhận đã hết sau ${length}`];
+  const shown = started ?? incident.detected_at;
   return (
     <p>
-      Triệu chứng đầu tiên xuất hiện ở <b>{places.join(' và ')}</b> khoảng {formatTime(started)}{' '}
-      ngày {formatDay(started)}.{lag && ` Hệ thống phát hiện sau ${lag}.`}{' '}
-      {incident.resolved_at
-        ? length && `Sự cố kéo dài ${length}.`
-        : 'Khi dữ liệu kết thúc, sự cố vẫn chưa hết.'}
+      Triệu chứng đầu tiên xuất hiện ở <b>{places.join(' và ')}</b> khoảng {formatTime(shown)} ngày{' '}
+      {formatDay(shown)}.
+      {after.some(Boolean) && ` Tính từ lúc đó, hệ thống ${after.filter(Boolean).join(' và ')}.`}
+      {!incident.resolved_at && ' Khi dữ liệu kết thúc, sự cố vẫn chưa hết.'}
       {!incident.top1 &&
         incident.verdict_reason &&
         ` Lý do engine ghi: ${incident.verdict_reason}.`}

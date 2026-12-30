@@ -1,7 +1,7 @@
 import type { Graph, IncidentDetail, Timeline } from '../api';
 import { formatTime } from '../lib/format.mjs';
 import { callersInstead, involvedRows, resolvedLabel, segmentsOf } from '../lib/story.mjs';
-import { timeScale } from '../lib/timeline.mjs';
+import { middleOf, timeScale } from '../lib/timeline.mjs';
 
 interface Props {
   incident: IncidentDetail;
@@ -36,66 +36,74 @@ export function Lanes({ incident, timeline, graph }: Props) {
   ].map((time) => (time ? x(time) : null));
 
   const ending = detected != null && resolved != null ? resolvedLabel(detected, resolved) : null;
-  const lanes = rows.map((row) => ({ ...row, segments: segmentsOf(windows, row.cells) }));
+  const lanes = rows.map((row) => ({ ...row, segments: segmentsOf(windows, row.cells, incident) }));
   const silent = lanes.some((lane) => lane.segments.some((part) => part.state === 'silent'));
+  const outside = lanes.some((lane) => lane.segments.some((part) => part.outside));
   return (
     <figure
       className={ending === 'below' ? 'lanes lanes-tight' : 'lanes'}
       aria-label="Các service bất thường theo thời gian"
     >
-      <div className="lane-marks" aria-hidden="true">
-        <div className="lane-track">
-          {started != null && (
-            <Moment at={started} side="left" label="bắt đầu" time={incident.estimated_start_time} />
-          )}
-          {detected != null && (
-            <Moment at={detected} side="right" label="phát hiện" time={incident.detected_at} />
-          )}
-          {resolved != null && ending && (
-            <Moment
-              at={resolved}
-              side={ending === 'right' ? 'right' : 'left'}
-              label="đã hết"
-              last
-              time={incident.resolved_at}
-            />
-          )}
+      <div className="lane-plot">
+        <div className="lane-marks" aria-hidden="true">
+          <div className="lane-track">
+            {started != null && (
+              <Moment
+                at={started}
+                side="left"
+                label="bắt đầu"
+                time={incident.estimated_start_time}
+              />
+            )}
+            {detected != null && (
+              <Moment at={detected} side="right" label="phát hiện" time={incident.detected_at} />
+            )}
+            {resolved != null && ending && (
+              <Moment
+                at={resolved}
+                side={ending === 'right' ? 'right' : 'left'}
+                label="xác nhận hết"
+                last
+                time={incident.resolved_at}
+              />
+            )}
+          </div>
         </div>
+        <ul>
+          {lanes.map(({ service, segments }) => (
+            <li key={service} className={service === suspect ? 'lane lane-suspect' : 'lane'}>
+              <div className="lane-name">
+                <b>{service}</b>
+                {roleOf(service) && <span>{roleOf(service)}</span>}
+              </div>
+              <div className="lane-track">
+                {segments.map((part) => (
+                  <span
+                    key={part.from}
+                    className={`lane-bar lane-${part.state}${part.outside ? ' lane-outside' : ''}`}
+                    style={{ left: `${part.left}%`, width: `${part.right - part.left}%` }}
+                  />
+                ))}
+                {segments.length === 0 && (
+                  <p className="lane-note">
+                    {service === suspect && callers.length > 0
+                      ? `Bất thường đo được ở bên gọi là ${callers.join(', ')}. Kết nối tới ${incident.top1?.component} thuộc về ${service}.`
+                      : 'không vượt ngưỡng'}
+                  </p>
+                )}
+                <span className="sr-only">
+                  {segments
+                    .map(
+                      (part) =>
+                        `${part.state === 'silent' ? 'ngừng gửi số liệu' : 'bất thường'} từ ${formatTime(middleOf(windows[part.from]))} tới ${formatTime(windows[part.to].end)}${part.outside ? ', ngoài khoảng sự cố này' : ''}`,
+                    )
+                    .join('; ')}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul>
-        {lanes.map(({ service, segments }) => (
-          <li key={service} className={service === suspect ? 'lane lane-suspect' : 'lane'}>
-            <div className="lane-name">
-              <b>{service}</b>
-              {roleOf(service) && <span>{roleOf(service)}</span>}
-            </div>
-            <div className="lane-track">
-              {segments.map((part) => (
-                <span
-                  key={part.from}
-                  className={`lane-bar lane-${part.state}`}
-                  style={{ left: `${part.left}%`, width: `${part.right - part.left}%` }}
-                />
-              ))}
-              {segments.length === 0 && (
-                <p className="lane-note">
-                  {service === suspect && callers.length > 0
-                    ? `Bất thường đo được ở bên gọi là ${callers.join(', ')}. Kết nối tới ${incident.top1?.component} thuộc về ${service}.`
-                    : 'không vượt ngưỡng'}
-                </p>
-              )}
-              <span className="sr-only">
-                {segments
-                  .map(
-                    (part) =>
-                      `${part.state === 'silent' ? 'ngừng gửi số liệu' : 'bất thường'} từ ${formatTime(windows[part.from].start)} tới ${formatTime(windows[part.to].end)}`,
-                  )
-                  .join('; ')}
-              </span>
-            </div>
-          </li>
-        ))}
-      </ul>
       <figcaption>
         <span>
           <i className="lane-key lane-abnormal" /> bất thường vượt ngưỡng
@@ -103,6 +111,11 @@ export function Lanes({ incident, timeline, graph }: Props) {
         {silent && (
           <span>
             <i className="lane-key lane-silent" /> ngừng gửi số liệu
+          </span>
+        )}
+        {outside && (
+          <span>
+            <i className="lane-key lane-abnormal lane-outside" /> ngoài khoảng sự cố này
           </span>
         )}
         <span>giờ UTC</span>

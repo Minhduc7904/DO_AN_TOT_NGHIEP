@@ -2,9 +2,11 @@ import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 import type { IncidentDetail, Timeline as TimelineData, TimelineCell } from '../api';
 import { formatRatio, formatTime, symptomSentence } from '../lib/format.mjs';
+import { scrollTo } from '../lib/scroll';
 import {
   LEVEL_BOUNDS,
   levelOf,
+  middleOf,
   minuteTicks,
   orderRows,
   summarize,
@@ -49,8 +51,8 @@ export function Heatmap({ timeline, incident }: Props) {
 
   const point = (event: PointerEvent<SVGSVGElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
-    const ratio = VIEW_WIDTH / bounds.width;
-    const left = (event.clientX - bounds.left) * ratio - LABEL_WIDTH;
+    const ratio = (VIEW_WIDTH - LABEL_WIDTH) / bounds.width;
+    const left = (event.clientX - bounds.left) * ratio;
     const row = Math.floor(((event.clientY - bounds.top) * ratio - TOP) / ROW);
     const column = windows.findIndex(
       (window) => left > scale.x(window.end) - scale.cellWidth && left <= scale.x(window.end),
@@ -80,88 +82,99 @@ export function Heatmap({ timeline, incident }: Props) {
     );
   };
 
+  const suspectRow = rows.findIndex((row) => row.service === incident.top1?.service);
+  const band = suspectRow >= 0 && (
+    <rect className="heat-suspect" y={TOP + suspectRow * ROW} width={VIEW_WIDTH} height={ROW} />
+  );
+  // Màn hình hẹp: lúc bắt đầu nằm ngay bên phải cột tên, chừa chỗ cho nhãn của vạch.
+  const opening = incident.estimated_start_time ?? incident.detected_at;
   return (
     <figure className="heatmap">
-      <div className="figure-scroll">
-        <svg
-          className="heat"
-          viewBox={`0 0 ${VIEW_WIDTH} ${bottom + 48}`}
-          role="application"
-          tabIndex={0}
-          aria-label="Bảng màu bất thường của từng service theo thời gian. Dùng phím mũi tên để đọc từng ô, hoặc mở bảng chữ bên dưới."
-          onPointerMove={point}
-          onPointerLeave={() => setActive(null)}
-          onKeyDown={move}
-          onBlur={() => setActive(null)}
-        >
-          <defs>
-            <pattern id="heat-silent" width="6" height="6" patternUnits="userSpaceOnUse">
-              <path className="heat-silent-ground" d="M0 0h6v6H0z" />
-              <path className="heat-silent-line" d="M-1 7 7-1M-1 1 1-1M5 7 7 5" />
-            </pattern>
-          </defs>
+      <div className="figure-scroll" ref={scrollTo((x(opening) - 60) / VIEW_WIDTH)}>
+        <div className="heat-frame">
+          {/* Hình riêng cho cột tên để nó đứng yên khi cuộn ngang. */}
+          <svg
+            className="heat heat-names"
+            viewBox={`0 0 ${LABEL_WIDTH} ${bottom + 48}`}
+            style={{ flexBasis: `${(LABEL_WIDTH / VIEW_WIDTH) * 100}%` }}
+            aria-hidden="true"
+          >
+            {band}
+            {rows.map((row, rowIndex) => (
+              <text key={row.service} className="heat-label" x={10} y={TOP + rowIndex * ROW + 19}>
+                {row.service}
+              </text>
+            ))}
+          </svg>
+          <svg
+            className="heat heat-plot"
+            viewBox={`${LABEL_WIDTH} 0 ${VIEW_WIDTH - LABEL_WIDTH} ${bottom + 48}`}
+            role="application"
+            tabIndex={0}
+            aria-label="Bảng màu bất thường của từng service theo thời gian. Dùng phím mũi tên để đọc từng ô, hoặc mở bảng chữ bên dưới."
+            onPointerMove={point}
+            onPointerDown={point}
+            // Chạm bằng ngón tay thì `leave` tới ngay sau khi nhấc tay: giữ ô vừa chạm để còn đọc.
+            onPointerLeave={(event) => event.pointerType === 'mouse' && setActive(null)}
+            onKeyDown={move}
+            onBlur={() => setActive(null)}
+          >
+            <defs>
+              <pattern id="heat-silent" width="6" height="6" patternUnits="userSpaceOnUse">
+                <path className="heat-silent-ground" d="M0 0h6v6H0z" />
+                <path className="heat-silent-line" d="M-1 7 7-1M-1 1 1-1M5 7 7 5" />
+              </pattern>
+            </defs>
 
-          {rows.map((row, rowIndex) =>
-            row.service === incident.top1?.service ? (
+            {band}
+            {usedFrom !== null && usedTo !== null && (
+              <g className="heat-used">
+                <rect x={usedFrom} y={TOP} width={usedTo - usedFrom} height={bottom - TOP} />
+                <text x={(usedFrom + usedTo) / 2} y={bottom + 42}>
+                  engine chấm điểm bằng đoạn này
+                </text>
+              </g>
+            )}
+            {rows.map((row, rowIndex) => {
+              const top = TOP + rowIndex * ROW;
+              return (
+                <g key={row.service}>
+                  {row.cells.map((cell, column) => (
+                    <Cell
+                      key={column}
+                      level={levelOf(cell)}
+                      x={x(windows[column].end) - scale.cellWidth}
+                      middle={top + ROW / 2}
+                      width={scale.cellWidth}
+                    />
+                  ))}
+                </g>
+              );
+            })}
+            {active && (
               <rect
-                key={row.service}
-                className="heat-suspect"
-                y={TOP + rowIndex * ROW}
-                width={VIEW_WIDTH}
+                className="heat-active"
+                x={x(windows[active.column].end) - scale.cellWidth}
+                y={TOP + active.row * ROW}
+                width={scale.cellWidth}
                 height={ROW}
               />
-            ) : null,
-          )}
-          {usedFrom !== null && usedTo !== null && (
-            <g className="heat-used">
-              <rect x={usedFrom} y={TOP} width={usedTo - usedFrom} height={bottom - TOP} />
-              <text x={(usedFrom + usedTo) / 2} y={bottom + 42}>
-                engine chấm điểm bằng đoạn này
-              </text>
-            </g>
-          )}
-          {rows.map((row, rowIndex) => {
-            const top = TOP + rowIndex * ROW;
-            return (
-              <g key={row.service}>
-                <text className="heat-label" x={10} y={top + 19}>
-                  {row.service}
+            )}
+
+            <Mark at={incident.estimated_start_time} label="bắt đầu" side="end" x={x} to={bottom} />
+            <Mark at={incident.detected_at} label="phát hiện" side="start" x={x} to={bottom} />
+            <Mark at={incident.resolved_at} label="xác nhận hết" side="start" x={x} to={bottom} />
+
+            {minuteTicks(scale.from, scale.to).map((tick) => (
+              <g className="heat-tick" key={tick}>
+                <path d={`M${x(tick)} ${bottom}v5`} />
+                <text x={x(tick)} y={bottom + 20}>
+                  {formatTime(new Date(tick).toISOString())?.slice(0, 5)}
                 </text>
-                {row.cells.map((cell, column) => (
-                  <Cell
-                    key={column}
-                    level={levelOf(cell)}
-                    x={x(windows[column].end) - scale.cellWidth}
-                    middle={top + ROW / 2}
-                    width={scale.cellWidth}
-                  />
-                ))}
               </g>
-            );
-          })}
-          {active && (
-            <rect
-              className="heat-active"
-              x={x(windows[active.column].end) - scale.cellWidth}
-              y={TOP + active.row * ROW}
-              width={scale.cellWidth}
-              height={ROW}
-            />
-          )}
-
-          <Mark at={incident.estimated_start_time} label="bắt đầu" side="end" x={x} to={bottom} />
-          <Mark at={incident.detected_at} label="phát hiện" side="start" x={x} to={bottom} />
-          <Mark at={incident.resolved_at} label="đã hết" side="start" x={x} to={bottom} />
-
-          {minuteTicks(scale.from, scale.to).map((tick) => (
-            <g className="heat-tick" key={tick}>
-              <path d={`M${x(tick)} ${bottom}v5`} />
-              <text x={x(tick)} y={bottom + 20}>
-                {formatTime(new Date(tick).toISOString())?.slice(0, 5)}
-              </text>
-            </g>
-          ))}
-        </svg>
+            ))}
+          </svg>
+        </div>
       </div>
       <Readout
         cell={active && rows[active.row].cells[active.column]}
@@ -188,7 +201,11 @@ export function Heatmap({ timeline, incident }: Props) {
         </p>
         <p>
           Service bị nghi ngờ có thể không có ô đậm nào. Khi một kết nối chậm hoặc lỗi, hình này ghi
-          nó ở service gọi, còn engine tìm bằng chứng cho service sở hữu đầu kia của kết nối.
+          nó ở service gọi, còn engine tìm bằng chứng cho service sở hữu đầu kia của kết nối. Vì vậy
+          gateway có thể rất đậm mà không bị nghi: engine không xếp hạng gateway.
+        </p>
+        <p>
+          Vài ô đậm lẻ trước vạch "bắt đầu" không mở sự cố: phải có 4 cửa sổ bất thường liên tiếp.
         </p>
       </details>
       <TimelineTable timeline={{ windows, rows }} />
@@ -256,7 +273,9 @@ function Readout({ cell, service, window }: ReadoutProps) {
           {cellSentence(cell, service)}
         </>
       ) : (
-        <span className="quiet">Rê chuột vào một ô, hoặc dùng phím mũi tên, để đọc chi tiết.</span>
+        <span className="quiet">
+          Rê chuột hoặc chạm vào một ô, hoặc dùng phím mũi tên, để đọc chi tiết.
+        </span>
       )}
     </p>
   );
@@ -286,7 +305,7 @@ function TimelineTable({ timeline }: { timeline: TimelineData }) {
               <th scope="col" className="number">
                 Engine dùng
               </th>
-              <th scope="col">Lúc điểm cao nhất</th>
+              <th scope="col">Điểm cao nhất</th>
             </tr>
           </thead>
           <tbody>
@@ -295,7 +314,7 @@ function TimelineTable({ timeline }: { timeline: TimelineData }) {
               return (
                 <tr key={row.service}>
                   <th scope="row">{row.service}</th>
-                  <td>{first ? formatTime(first.start) : 'không có'}</td>
+                  <td>{first ? formatTime(middleOf(first)) : 'không có'}</td>
                   <td className="number">{total}</td>
                   <td className="number">{used}</td>
                   <td>{peak ? cellSentence(peak, row.service) : ''}</td>

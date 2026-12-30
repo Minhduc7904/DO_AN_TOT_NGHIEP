@@ -4,10 +4,12 @@ import { formatScore, SCORE_PARTS } from '../lib/format.mjs';
 interface Props {
   candidate: RankedService;
   weights: IncidentDetail['weights'];
+  /** Câu giải thích khi điểm trông không khớp với bằng chứng ở trên. */
+  note: string | null;
 }
 
 /** Năm phần của điểm. Khung dài theo trọng số, phần tô là điểm đạt được. */
-export function ScoreParts({ candidate, weights }: Props) {
+export function ScoreParts({ candidate, weights, note }: Props) {
   const { components } = candidate;
   if (!components || !weights) return null;
   const heaviest = Math.max(...SCORE_PARTS.map(([key]) => weights[key] ?? 0));
@@ -46,6 +48,7 @@ export function ScoreParts({ candidate, weights }: Props) {
           );
         })}
       </ul>
+      {note && <p className="score-note">{note}</p>}
     </section>
   );
 }

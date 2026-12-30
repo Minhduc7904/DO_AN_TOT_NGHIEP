@@ -10,9 +10,17 @@ function App() {
   const [hash, setHash] = useState(window.location.hash);
 
   useEffect(() => {
+    let before = parseRoute(window.location.hash);
     const follow = () => {
+      const now = parseRoute(window.location.hash);
+      // Chọn service khác trên sơ đồ: giữ chỗ đang xem, không nhảy lên đầu trang.
+      const sameGraph =
+        now?.view === 'duong-lan' &&
+        before?.view === 'duong-lan' &&
+        now.key.join('/') === before.key.join('/');
+      before = now;
       setHash(window.location.hash);
-      window.scrollTo(0, 0);
+      if (!sameGraph) window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', follow);
     return () => window.removeEventListener('hashchange', follow);
@@ -22,8 +30,7 @@ function App() {
   return (
     <>
       {route ? (
-        // Đổi phần trong cùng một sự cố thì giữ dữ liệu đã tải và service đang chọn.
-        <IncidentDetailPage key={route.key.join('/')} incidentKey={route.key} view={route.view} />
+        <IncidentDetailPage incidentKey={route.key} view={route.view} service={route.service} />
       ) : (
         <IncidentListPage />
       )}

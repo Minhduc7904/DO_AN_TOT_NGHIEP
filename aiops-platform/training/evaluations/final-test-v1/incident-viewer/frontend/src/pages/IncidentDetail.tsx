@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   incidentPath,
@@ -13,8 +13,8 @@ import {
 } from '../api';
 import { Failure, Loading, Warning } from '../components/Status';
 import { modalityLabel } from '../lib/format.mjs';
+import { listState } from '../lib/listState';
 import { hrefTo, nextView, VIEWS, type View } from '../lib/route.mjs';
-import { abnormalServices } from '../lib/timeline.mjs';
 import { Compare } from '../views/Compare';
 import { Moments } from '../views/Moments';
 import { Spread } from '../views/Spread';
@@ -24,14 +24,20 @@ import { WhySuspect } from '../views/WhySuspect';
 interface Props {
   incidentKey: readonly [string, string, string];
   view: View;
+  /** Service được chọn trong địa chỉ; null thì là nghi ngờ số 1. */
+  service: string | null;
 }
 
-export function IncidentDetailPage({ incidentKey, view }: Props) {
+export function IncidentDetailPage({ incidentKey, view, service }: Props) {
   const path = incidentPath(incidentKey);
   const loaded = useApi<[IncidentDetail, Evidence[]]>(path, `${path}/evidence`);
   // Tải riêng: thiếu một hình thì phần còn lại của trang vẫn xem được.
   const graph = useApi<[Graph]>(`${path}/graph`);
   const timeline = useApi<[Timeline]>(`${path}/timeline`);
+
+  useEffect(() => {
+    if (loaded.state === 'error') document.title = 'Không mở được sự cố';
+  }, [loaded.state]);
 
   return (
     <>
@@ -42,6 +48,7 @@ export function IncidentDetailPage({ incidentKey, view }: Props) {
         <Incident
           incidentKey={incidentKey}
           view={view}
+          service={service}
           incident={loaded.data[0]}
           evidence={loaded.data[1]}
           graph={graph}
@@ -53,15 +60,18 @@ export function IncidentDetailPage({ incidentKey, view }: Props) {
 }
 
 /** Thanh duy nhất của trang: về danh sách, các phần theo thứ tự đọc, sự cố bên cạnh. */
-function Bar({ incidentKey, view }: Props) {
+function Bar({ incidentKey, view }: Omit<Props, 'service'>) {
   const loaded = useApi<[IncidentRow[]]>('/api/v1/incidents');
-  const rows =
+  const isCurrent = (row: IncidentRow) =>
+    row.run_id === incidentKey[0] && row.incident_id === incidentKey[2];
+  const all =
     loaded.state === 'ready'
       ? loaded.data[0].filter((row) => row.analysis_id === incidentKey[1])
       : [];
-  const index = rows.findIndex(
-    (row) => row.run_id === incidentKey[0] && row.incident_id === incidentKey[2],
-  );
+  // Danh sách đang lọc thì đi trong phần đã lọc; mở thẳng một sự cố ngoài bộ lọc thì đi trong tất cả.
+  const filtered = all.filter((row) => row.top1?.service === listState.service);
+  const rows = filtered.some(isCurrent) ? filtered : all;
+  const index = rows.findIndex(isCurrent);
   const current = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     // Màn hình hẹp: các phần nằm trên một dải cuộn ngang, phần đang mở phải nhìn thấy được.
@@ -112,9 +122,12 @@ interface IncidentProps extends Props {
   timeline: Loaded<[Timeline]>;
 }
 
-function Incident({ incidentKey, view, incident, evidence, graph, timeline }: IncidentProps) {
+function Incident(props: IncidentProps) {
+  const { incidentKey, view, service, incident, evidence, graph, timeline } = props;
   const suspect = incident.top1?.service ?? null;
-  const [selected, setSelected] = useState(suspect);
+  const selected = service ?? suspect;
+  const drawn = timeline.state === 'ready' ? timeline.data[0] : null;
+  const calls = graph.state === 'ready' ? graph.data[0] : null;
 
   useEffect(() => {
     const label = VIEWS.find(([slug]) => slug === view)?.[1];
@@ -149,24 +162,20 @@ function Incident({ incidentKey, view, incident, evidence, graph, timeline }: In
         </Warning>
       )}
       {view === 'tom-tat' && (
-        <Summary
-          {...shared}
-          evidence={evidence}
-          timeline={timeline.state === 'ready' ? timeline.data[0] : null}
-          graph={graph.state === 'ready' ? graph.data[0] : null}
-        />
+        <Summary {...shared} evidence={evidence} timeline={drawn} graph={calls} />
       )}
       {view === 'bang-chung' && (
-        <WhySuspect {...shared} evidence={evidence} selected={selected} onSelect={setSelected} />
+        <WhySuspect
+          key={selected}
+          {...shared}
+          evidence={evidence}
+          timeline={drawn}
+          graph={calls}
+          selected={selected}
+        />
       )}
       {view === 'duong-lan' && (
-        <Spread
-          {...shared}
-          graph={graph}
-          abnormal={timeline.state === 'ready' ? abnormalServices(timeline.data[0]) : null}
-          selected={selected}
-          onSelect={setSelected}
-        />
+        <Spread {...shared} graph={graph} timeline={drawn} selected={selected} />
       )}
       {view === 'dong-thoi-gian' && <Moments {...shared} timeline={timeline} />}
       {view === 'doi-chieu' && (
@@ -181,10 +190,12 @@ function questionOf(view: View, { top1, evaluation }: IncidentDetail) {
     case 'bang-chung':
       return top1 ? `Vì sao nghi ngờ ${top1.service}?` : 'Engine đã xét những gì?';
     case 'duong-lan':
-      return top1 ? `Lỗi lan từ ${top1.service} tới đâu?` : 'Các service gọi nhau thế nào?';
+      return top1 ? `Lỗi lan từ ${top1.service} theo đường nào?` : 'Các service gọi nhau thế nào?';
     case 'dong-thoi-gian':
       return 'Từng service bất thường lúc nào?';
     default:
-      return top1 && evaluation ? 'Nghi ngờ này có đúng không?' : 'Phương pháp khác nghi ngờ ai?';
+      return top1 && evaluation?.status === 'scored'
+        ? 'Nghi ngờ này có đúng không?'
+        : 'Phương pháp khác nghi ngờ ai?';
   }
 }

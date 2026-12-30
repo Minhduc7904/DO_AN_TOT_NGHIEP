@@ -13,27 +13,20 @@ import {
 } from '../lib/format.mjs';
 import { LatencyScale } from './LatencyScale';
 
-interface Props {
-  item: Evidence;
-  /** Nguồn không có dữ liệu ở service đang xét. */
-  missing?: string[];
-}
-
 /** Phần luôn hiện của một bằng chứng: nguồn, điều quan sát được, nơi quan sát. */
-export function EvidenceBrief({ item, missing = [] }: Props) {
+export function EvidenceBrief({ item }: { item: Evidence }) {
   const reading = evidenceReading(item);
-  const modality = evidenceModality(item);
   return (
     <>
-      <span className="evidence-kind">{modalityLabel(modality)}</span>
+      <span className="evidence-kind">{modalityLabel(evidenceModality(item))}</span>
       <span className="evidence-text">
         <b>{keepUnits(evidenceTitle(item))}</b>
-        {missing.includes(modality)
-          ? `: service này không có ${modalityLabel(modality)}, nên con số engine ghi ở đây không có nghĩa`
-          : reading &&
-            (reading.normal === null
-              ? keepUnits(`: ${reading.measured}, chưa có mức bình thường để so`)
-              : keepUnits(`: bình thường ${reading.normal}, lúc sự cố ${reading.measured}`))}
+        {reading &&
+          keepUnits(
+            reading.normal === null
+              ? `: ${reading.measured}, chưa có mức bình thường để so`
+              : `: bình thường ${reading.normal}, lúc sự cố ${reading.measured}`,
+          )}
         <span className="evidence-place">{evidencePlace(item)}</span>
       </span>
     </>
@@ -41,16 +34,15 @@ export function EvidenceBrief({ item, missing = [] }: Props) {
 }
 
 /** Một bằng chứng; bấm vào mới hiện mã trace, thang độ trễ và câu gốc. */
-export function EvidenceRow({ item, missing = [] }: Props) {
+export function EvidenceRow({ item }: { item: Evidence }) {
   const supports = item.stance === 'supports';
-  const buckets =
-    supports && !missing.includes(evidenceModality(item)) ? latencyBuckets(item) : null;
+  const buckets = supports ? latencyBuckets(item) : null;
   const windowStart = supports ? formatTime(item.first_observed_at) : null;
   return (
     <li>
       <details className="evidence">
         <summary>
-          <EvidenceBrief item={item} missing={missing} />
+          <EvidenceBrief item={item} />
         </summary>
         <div className="evidence-more">
           {buckets && <LatencyScale {...buckets} />}

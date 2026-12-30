@@ -16,7 +16,6 @@ import {
   formatRatio,
   formatScore,
   formatTime,
-  highWithoutEvidence,
   keepUnits,
   LATENCY_BOUNDS_S,
   latencyBuckets,
@@ -25,7 +24,6 @@ import {
   metricLabel,
   qualityLabel,
   qualityReason,
-  routeOf,
   SCORE_PARTS,
   secondsBetween,
   showsLatencyRange,
@@ -78,14 +76,6 @@ test('mốc histogram trùng với code của LMS', () => {
   );
   const bounds = source.match(/DURATION_BUCKETS_SECONDS = (\[[^\]]+\])/);
   assert.deepEqual(LATENCY_BOUNDS_S, JSON.parse(bounds[1]));
-});
-
-test('chỉ giải thích A, T khi chúng đủ lớn để người xem thắc mắc', () => {
-  assert.equal(highWithoutEvidence({ A: 1, T: 0 }), true);
-  assert.equal(highWithoutEvidence({ A: 0, T: 0.769 }), true);
-  assert.equal(highWithoutEvidence({ A: 0.001, T: 0 }), false);
-  assert.equal(highWithoutEvidence({ A: null, T: null }), false);
-  assert.equal(highWithoutEvidence(null), false);
 });
 
 test('thời gian của một span là số đo thật nên hiện thẳng', () => {
@@ -152,10 +142,7 @@ test('triệu chứng của kết nối nêu cả bên gọi lẫn đầu kia', 
     signal: 'edge.duration_p95',
     entity: 'ai-worker|ai-llm-provider',
   };
-  assert.equal(
-    symptomSentence(symptom),
-    'Thời gian phản hồi p95: kết nối ai-llm-provider, gọi từ ai-worker',
-  );
+  assert.equal(symptomSentence(symptom), 'Thời gian phản hồi p95: ai-worker gọi ai-llm-provider');
   assert.equal(
     symptomSentence({ service: 'course', signal: 'service.latency_p95', entity: 'course' }),
     'Thời gian xử lý p95: course',
@@ -168,14 +155,18 @@ test('triệu chứng của kết nối nêu cả bên gọi lẫn đầu kia', 
   assert.equal(symptomSentence(null), null);
 });
 
-test('đường lan truyền rỗng thì chỉ còn nghi ngờ số 1, triệu chứng đứng riêng', () => {
-  assert.deepEqual(routeOf('identity', [], 'gateway'), { hops: ['identity'], apart: 'gateway' });
-  assert.deepEqual(routeOf('ai', ['ai', 'ai-worker'], 'ai-worker'), {
-    hops: ['ai', 'ai-worker'],
-    apart: null,
-  });
-  assert.deepEqual(routeOf('media', ['media', 'ai-worker'], 'gateway').apart, 'gateway');
-  assert.deepEqual(routeOf('course', [], null), { hops: ['course'], apart: null });
+test('lời gọi giữa hai service nêu tên hai bên, hạ tầng giữ nguyên tên', () => {
+  const place = (caller, dependency) =>
+    evidencePlace({
+      kind: 'trace',
+      service: caller,
+      labels: { caller_service: caller, dependency_identity: dependency },
+    });
+  assert.equal(place('gateway', 'gateway-media'), 'gateway gọi media');
+  assert.equal(place('gateway', 'gateway-identity-token'), 'gateway gọi identity-token');
+  assert.equal(place('ai-worker', 'ai-worker-media'), 'ai-worker gọi media');
+  assert.equal(place('media', 'media-minio'), 'media gọi media-minio');
+  assert.equal(place('media-worker', 'media-minio'), 'media-worker gọi media-minio');
 });
 
 test('cơ chế nêu tên thành phần khi nó không phải chính service', () => {
@@ -203,7 +194,7 @@ const metric = {
 
 test('bằng chứng metric nói rõ mức bình thường và mức đo được', () => {
   assert.equal(evidenceTitle(metric), 'Thời gian phản hồi p95');
-  assert.equal(evidencePlace(metric), 'kết nối ai-llm-provider, gọi từ ai-worker');
+  assert.equal(evidencePlace(metric), 'ai-worker gọi ai-llm-provider');
   assert.deepEqual(evidenceReading(metric), {
     normal: 'không quá 5 ms',
     measured: 'từ 10 s trở lên',
@@ -287,6 +278,7 @@ test('số và đơn vị không bị tách dòng', () => {
     keepUnits('từ 10 s trở lên, 25 ms, 5 span'),
     'từ 10\u00a0s trở lên, 25\u00a0ms, 5 span',
   );
+  assert.equal(keepUnits('10–25 ms'), '10\u2060–\u206025\u00a0ms');
 });
 
 test('số lần vượt ngưỡng, có một chữ số lẻ khi dưới 10', () => {
