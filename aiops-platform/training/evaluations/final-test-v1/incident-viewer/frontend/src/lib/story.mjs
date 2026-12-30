@@ -85,6 +85,11 @@ export function keyEvidence(supports, component) {
   return [...picked.values()];
 }
 
+/** Tín hiệu đo ở phía gọi, nói về nơi được gọi chứ không về chính service.
+ * @param {string | null} signal */
+const isCallSignal = (signal) =>
+  signal === 'service.downstream_latency_p95' || Boolean(signal?.startsWith('edge.'));
+
 /** Vì sao một service không có bằng chứng mà vẫn có điểm. `calls`: điểm đến từ lời gọi của nó sang nơi
  * khác, bằng chứng được ghi cho service sở hữu đầu kia. `relative`: nó không vượt ngưỡng, nhưng A so các
  * service với nhau nên vẫn cao. Dưới 0,05 thì phần đóng góp quá nhỏ để ai thắc mắc.
@@ -93,7 +98,7 @@ export function keyEvidence(supports, component) {
 export function unsupportedReason(components, cells) {
   if (Math.max(components?.A ?? 0, components?.T ?? 0) < 0.05 || cells.length === 0) return null;
   const abnormal = cells.filter((cell) => cell.state === 'abnormal' || cell.state === 'silent');
-  if (abnormal.some((cell) => cell.signal?.startsWith('edge.'))) return 'calls';
+  if (abnormal.some((cell) => isCallSignal(cell.signal))) return 'calls';
   return abnormal.length === 0 && (components?.T ?? 0) < 0.05 ? 'relative' : null;
 }
 

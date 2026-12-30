@@ -173,6 +173,8 @@ test('ưu tiên bằng chứng về thành phần bị nghi, vì tiêu đề nê
 test('điểm không có bằng chứng: phân biệt do lời gọi ra ngoài và do so với service khác', () => {
   const calls = cellsOf('.xx.', 'edge.duration_p95');
   const quiet = cellsOf('....', 'service.latency_p95');
+  const downstream = cellsOf('.x', 'service.downstream_latency_p95');
+  assert.equal(unsupportedReason({ A: 1, T: 1 }, downstream), 'calls');
   assert.equal(unsupportedReason({ A: 1, T: 1 }, calls), 'calls');
   // course ở sự cố C6: mọi ô dưới ngưỡng nhưng A = 0,99.
   assert.equal(unsupportedReason({ A: 0.99, T: 0 }, quiet), 'relative');

@@ -2,13 +2,16 @@ import { keyOf, type Graph, type IncidentDetail } from '../api';
 import { formatCount } from '../lib/format.mjs';
 import { hrefTo } from '../lib/route.mjs';
 import { scrollTo } from '../lib/scroll';
+import type { abnormalServices } from '../lib/timeline.mjs';
 import { connectionsOf, layout, VIEW_WIDTH } from '../lib/topology.mjs';
+
+const LATER = 'bất thường về sau';
 
 interface Props {
   graph: Graph;
   incident: IncidentDetail;
   /** null khi không đọc được dòng thời gian. */
-  abnormal: Set<string> | null;
+  abnormal: ReturnType<typeof abnormalServices> | null;
   selected: string | null;
 }
 
@@ -23,8 +26,9 @@ export function ServiceGraph({ graph, incident, abnormal, selected }: Props) {
   const noteOf = (service: string) => {
     if (service === top1?.service) return 'nghi ngờ số 1';
     if (firstSymptoms.has(service)) return 'triệu chứng đầu tiên';
-    if (abnormal?.has(service)) return 'có bất thường';
-    return null;
+    const when = abnormal?.get(service);
+    if (when === 'later') return LATER;
+    return when ? 'có bất thường' : null;
   };
 
   return (
@@ -143,6 +147,9 @@ export function ServiceGraph({ graph, incident, abnormal, selected }: Props) {
           <li>
             <LegendLine className="spread" /> hướng lỗi lan
           </li>
+        )}
+        {drawing.boxes.some((box) => noteOf(box.id) === LATER) && (
+          <li>về sau: sau lúc phát hiện, đường lan và số lời gọi chưa tính tới</li>
         )}
         {drawing.boxes.some((box) => !connected.has(box.id)) && (
           <li>chữ mờ: không có lời gọi trong lúc này</li>

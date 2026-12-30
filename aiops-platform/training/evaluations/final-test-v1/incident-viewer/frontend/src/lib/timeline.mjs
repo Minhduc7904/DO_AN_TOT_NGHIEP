@@ -27,8 +27,8 @@ export function middleOf(window) {
   return new Date((Date.parse(window.start) + Date.parse(window.end)) / 2).toISOString();
 }
 
-/** Cửa sổ có thuộc sự cố này không. Ô bất thường ở ngoài là lẻ tẻ (chưa đủ 4 cửa sổ liên tiếp để mở sự
- * cố) hoặc thuộc sự cố kề bên.
+/** Cửa sổ có thuộc sự cố này không. Ô bất thường ở ngoài là lẻ tẻ (chưa đủ để mở sự cố) hoặc thuộc sự
+ * cố kề bên.
  * @param {Window} window
  * @param {{ estimated_start_time: string | null, resolved_at: string | null }} incident */
 export function insideIncident(window, { estimated_start_time: from, resolved_at: to }) {
@@ -36,19 +36,23 @@ export function insideIncident(window, { estimated_start_time: from, resolved_at
   return (!from || middle >= Date.parse(from)) && (!to || middle < Date.parse(to));
 }
 
-/** Service có ô bất thường trong lúc sự cố.
+/** Service có ô bất thường trong lúc sự cố. `scored`: có ô trong đoạn engine dùng để chấm điểm; `later`:
+ * chỉ bất thường sau đó, nên đường lan và số lời gọi chưa tính tới.
  * @param {{ windows: Window[], rows: { service: string, cells: Cell[] }[] }} timeline
- * @param {Parameters<typeof insideIncident>[1]} incident */
+ * @param {Parameters<typeof insideIncident>[1]} incident
+ * @returns {Map<string, 'scored' | 'later'>} */
 export function abnormalServices(timeline, incident) {
-  return new Set(
-    timeline.rows
-      .filter((row) =>
-        row.cells.some(
-          (cell, i) => isAbnormal(cell) && insideIncident(timeline.windows[i], incident),
-        ),
-      )
-      .map((row) => row.service),
-  );
+  /** @type {Map<string, 'scored' | 'later'>} */
+  const found = new Map();
+  for (const { service, cells } of timeline.rows) {
+    const windows = timeline.windows.filter(
+      (window, i) => isAbnormal(cells[i]) && insideIncident(window, incident),
+    );
+    if (windows.length > 0) {
+      found.set(service, windows.some((window) => window.used) ? 'scored' : 'later');
+    }
+  }
+  return found;
 }
 
 /** Tóm tắt từng hàng cho bảng chữ. @param {Window[]} windows @param {Cell[]} cells */

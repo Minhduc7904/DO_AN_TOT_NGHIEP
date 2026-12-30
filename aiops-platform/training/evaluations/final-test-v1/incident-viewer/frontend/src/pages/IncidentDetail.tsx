@@ -68,9 +68,13 @@ function Bar({ incidentKey, view }: Omit<Props, 'service'>) {
     loaded.state === 'ready'
       ? loaded.data[0].filter((row) => row.analysis_id === incidentKey[1])
       : [];
-  // Danh sách đang lọc thì đi trong phần đã lọc; mở thẳng một sự cố ngoài bộ lọc thì đi trong tất cả.
+  // Danh sách đang lọc thì đi trong phần đã lọc; mở thẳng một sự cố ngoài bộ lọc thì bỏ bộ lọc.
   const filtered = all.filter((row) => row.top1?.service === listState.service);
+  const outside = all.some(isCurrent) && !filtered.some(isCurrent);
   const rows = filtered.some(isCurrent) ? filtered : all;
+  useEffect(() => {
+    if (outside) listState.service = '';
+  }, [outside]);
   const index = rows.findIndex(isCurrent);
   const current = useRef<HTMLAnchorElement>(null);
   useEffect(() => {

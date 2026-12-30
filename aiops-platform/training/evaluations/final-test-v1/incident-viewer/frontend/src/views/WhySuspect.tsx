@@ -112,7 +112,7 @@ function scoreNote(
   const { service, components } = candidate;
   const supports = own.filter((item) => item.stance === 'supports');
   if (onlyUsualTraces(components, supports)) {
-    return 'Bằng chứng ở trên không cộng điểm, vì số span chậm không nhiều hơn mức vẫn gặp lúc bình thường.';
+    return 'Bằng chứng ở trên không cộng điểm, vì số span chậm không nhiều hơn đáng kể so với lúc bình thường.';
   }
   if (supports.length === 0) {
     switch (unsupportedReason(components, usedCells(timeline, service))) {
@@ -124,7 +124,7 @@ function scoreNote(
             : '')
         );
       case 'relative':
-        return 'Không có bằng chứng mà vẫn có điểm, vì phần A chỉ so các service với nhau. Service cao hơn các service còn lại vẫn được điểm, dù chưa vượt ngưỡng.';
+        return `Không có bằng chứng mà vẫn có điểm, vì phần ${(components?.E ?? 0) >= 0.05 ? 'A và E' : 'A'} chỉ so các service với nhau. Service cao hơn các service còn lại vẫn được điểm, dù chưa vượt ngưỡng.`;
     }
   }
   const callers = service === top1?.service ? callersInstead(graph?.edges ?? [], top1) : [];

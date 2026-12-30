@@ -40,10 +40,18 @@ test('ô bất thường trước lúc bắt đầu hoặc sau khi hết không 
   const row = (service, ...states) => ({ service, cells: states.map((state) => cell(state)) });
   const rows = [
     row('before', 'abnormal', 'normal', 'normal', 'normal'),
-    row('during', 'normal', 'normal', 'silent', 'normal'),
+    row('scored', 'normal', 'abnormal', 'silent', 'normal'),
+    row('later', 'normal', 'normal', 'silent', 'normal'),
     row('after', 'normal', 'normal', 'normal', 'abnormal'),
   ];
-  assert.deepEqual([...abnormalServices({ windows, rows }, incident)], ['during']);
+  // Cửa sổ thứ hai còn trong đoạn chấm điểm, cửa sổ thứ ba thì không.
+  assert.deepEqual(
+    [...abnormalServices({ windows, rows }, incident)],
+    [
+      ['scored', 'scored'],
+      ['later', 'later'],
+    ],
+  );
 });
 
 test('giờ của một ô là giữa cửa sổ, trùng với giờ bắt đầu engine ghi', () => {

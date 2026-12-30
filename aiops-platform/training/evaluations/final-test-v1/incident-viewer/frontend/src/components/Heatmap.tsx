@@ -22,6 +22,8 @@ const VIEW_WIDTH = 1200;
 const LABEL_WIDTH = 170;
 /** Chừa chỗ cho nửa nhãn giờ cuối cùng. */
 const RIGHT = 22;
+/** Nửa bề rộng của nhãn giờ. */
+const HALF_TICK = 20;
 const TOP = 50;
 const ROW = 28;
 const CELL = 20;
@@ -168,9 +170,12 @@ export function Heatmap({ timeline, incident }: Props) {
             {minuteTicks(scale.from, scale.to).map((tick) => (
               <g className="heat-tick" key={tick}>
                 <path d={`M${x(tick)} ${bottom}v5`} />
-                <text x={x(tick)} y={bottom + 20}>
-                  {formatTime(new Date(tick).toISOString())?.slice(0, 5)}
-                </text>
+                {/* Nhãn sát mép trái sẽ bị cột tên che mất một nửa. */}
+                {scale.x(tick) >= HALF_TICK && (
+                  <text x={x(tick)} y={bottom + 20}>
+                    {formatTime(new Date(tick).toISOString())?.slice(0, 5)}
+                  </text>
+                )}
               </g>
             ))}
           </svg>
@@ -205,7 +210,8 @@ export function Heatmap({ timeline, incident }: Props) {
           gateway có thể rất đậm mà không bị nghi: engine không xếp hạng gateway.
         </p>
         <p>
-          Vài ô đậm lẻ trước vạch "bắt đầu" không mở sự cố: phải có 4 cửa sổ bất thường liên tiếp.
+          Vài ô đậm lẻ trước vạch "bắt đầu" chưa đủ để mở sự cố: phải có 4 cửa sổ vượt ngưỡng ở cùng
+          một tín hiệu, hai lần vượt cách nhau không quá 2 phút.
         </p>
       </details>
       <TimelineTable timeline={{ windows, rows }} />

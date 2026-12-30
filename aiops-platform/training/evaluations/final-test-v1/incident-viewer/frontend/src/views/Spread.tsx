@@ -54,9 +54,9 @@ export function Spread({ incident, graph, timeline, selected, next }: Props) {
             'Mũi tên vàng là hướng lỗi lan, do engine suy ra. Engine chỉ ghi một đường, nên service khác vẫn có thể bị ảnh hưởng. '}
           {gatewayElsewhere &&
             'Bất thường ở gateway nằm trên lời gọi của nó sang service khác. Engine tính cho service được gọi, nên không coi gateway là một chặng lan. '}
-          {reached.length > 0 &&
+          {top1 &&
             apart.length > 0 &&
-            `${apart.join(' và ')} có triệu chứng đầu tiên nhưng không nằm trên đường này. `}
+            `${apart.join(' và ')} có triệu chứng đầu tiên nhưng ${reached.length > 0 ? 'không nằm trên đường này' : 'engine không ghi đường nào tới đó'}. `}
           {callers.length > 0 &&
             top1 &&
             `${callers.join(', ')} gọi ${top1.component}, nhưng engine tính lời gọi này cho ${top1.service} vì ${top1.service} sở hữu ${top1.component}. `}

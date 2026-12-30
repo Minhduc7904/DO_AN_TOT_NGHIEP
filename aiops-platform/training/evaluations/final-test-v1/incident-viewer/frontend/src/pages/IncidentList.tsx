@@ -24,7 +24,6 @@ function restore(link: HTMLAnchorElement | null) {
   if (!link) return;
   link.focus({ preventScroll: true });
   window.scrollTo(0, listState.scroll);
-  listState.opened = '';
 }
 
 export function IncidentListPage() {
@@ -49,7 +48,8 @@ export function IncidentListPage() {
   const analysisIds = [...new Set(incidents.map((row) => row.analysis_id))].sort();
 
   const change = (next: Partial<typeof filter>) => {
-    Object.assign(listState, next);
+    // Dòng cũ có thể hiện lại khi bỏ lọc; lúc đó không được kéo người đọc về chỗ cũ.
+    Object.assign(listState, next, { opened: '' });
     setFilter({ ...filter, ...next });
   };
   const inAnalysis = incidents.filter(
