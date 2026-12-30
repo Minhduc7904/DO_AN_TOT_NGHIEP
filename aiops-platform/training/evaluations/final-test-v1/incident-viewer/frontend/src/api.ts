@@ -107,9 +107,9 @@ export type Evidence = EvidenceItem & { candidate: string; rank: number };
 export type Loaded<T> =
   { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; data: T };
 
-/** Địa chỉ trang chi tiết của một sự cố. */
-export const hrefOf = (row: Pick<IncidentRow, 'run_id' | 'analysis_id' | 'incident_id'>) =>
-  `#/${[row.run_id, row.analysis_id, row.incident_id].map(encodeURIComponent).join('/')}`;
+/** Khóa của một sự cố: cùng một mã sự cố có thể có ở nhiều lần phân tích nên phải đủ ba phần. */
+export const keyOf = (row: Pick<IncidentRow, 'run_id' | 'analysis_id' | 'incident_id'>) =>
+  [row.run_id, row.analysis_id, row.incident_id] as const;
 
 export const incidentPath = (key: readonly string[]) =>
   `/api/v1/incidents/${key.map(encodeURIComponent).join('/')}`;

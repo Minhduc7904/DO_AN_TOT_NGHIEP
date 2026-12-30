@@ -246,32 +246,25 @@ Ví dụ `/incidents/{key}` với sự cố C3, số lấy từ file thật:
 
 ## 6. Giao diện
 
-### 6.1. Màn hình 1: danh sách
+Bản đầu (sáng 30/12/2026) dồn mọi thứ vào một trang dài: khoảng 900 chữ, 8 khung giống nhau. Bách xem và thấy không biết nên đọc gì trước. Bản hiện tại thiết kế lại theo ba nguyên tắc:
 
-Mỗi dòng: lúc phát hiện, service có triệu chứng, service bị nghi số 1, điểm, cơ chế, chất lượng dữ liệu. Bấm vào dòng để mở chi tiết. Phía dưới là danh sách ngắn "Các lần phân tích không phát hiện sự cố".
+- **Mỗi màn hình một câu hỏi.** Tiêu đề to là câu trả lời; chi tiết phải bấm mới hiện.
+- **Có thứ tự đọc.** Năm phần xếp theo thứ tự câu hỏi tự nhiên, cuối mỗi phần có nút "Đọc tiếp".
+- **Màu vàng chỉ dùng cho service bị nghi ngờ số 1.** Còn lại là đen, xám, trắng, nên in đen trắng vào báo cáo vẫn đọc được.
 
-### 6.2. Màn hình 2: chi tiết
+### 6.1. Danh sách
 
-```text
-┌──────────────────────────────────────────────────────────────────────┐
-│ Nghi ngờ số 1: ai  (thành phần: ai-llm-provider)       điểm 0,600    │
-│ Cơ chế: ai-llm-provider phản hồi chậm Đường lan truyền: ai ⇒ ai-worker│
-│ Triệu chứng đầu tiên: ai-worker      Phát hiện: 20:17:10 UTC         │
-├───────────────────────────────┬──────────────────────────────────────┤
-│ XẾP HẠNG 10 SERVICE           │ BẰNG CHỨNG CỦA: ai                   │
-│ 1 ai         ███████░░ 0,600  │ [metric] ai-worker gọi ai-llm-provider│
-│ 2 ai-worker  █████░░░░ 0,454  │   p95: ≤ 5 ms → từ 10 s trở lên      │
-│ 3 course     ░░░░░░░░░ 0,000  │ [trace]  2 span chậm, dài nhất 33,1 s│
-│ …            (bấm để đổi)     │   trace_id f22c46f7…  [chép]         │
-├───────────────────────────────┴──────────────────────────────────────┤
-│ SƠ ĐỒ SERVICE (nấc 4)                                                │
-├──────────────────────────────────────────────────────────────────────┤
-│ DÒNG THỜI GIAN (nấc 4)                                               │
-├──────────────────────────────────────────────────────────────────────┤
-│ Hạng 1 của phương pháp khác: base-manual-auto ai · SimpleRCA media … │
-│ Nguồn: run_id, analysis_id, sha256, link tải JSON gốc                │
-└──────────────────────────────────────────────────────────────────────┘
-```
+Mỗi dòng: lúc phát hiện, service bị nghi ngờ, dấu hiệu, nơi thấy triệu chứng đầu tiên, thời gian kéo dài. Dòng xếp theo ngày, mới nhất trước. Hàng nút phía trên lọc theo service và cho biết mỗi service bị nghi bao nhiêu lần. Cuối trang có mục gấp lại ghi các lần phân tích không phát hiện sự cố.
+
+### 6.2. Một sự cố
+
+| Thứ tự | Phần | Nội dung |
+| ---: | --- | --- |
+| 1 | Tóm tắt | Một câu kết luận; hình các service liên quan với vạch "bắt đầu", "phát hiện", "đã hết"; bằng chứng đầu tiên của mỗi nguồn |
+| 2 | Bằng chứng | Danh sách bằng chứng, bấm để xem mã trace và câu gốc; năm phần của điểm; bảng xếp hạng để đổi service |
+| 3 | Đường lan | Sơ đồ service và hướng lỗi lan; lời gọi vào, ra của service đang chọn |
+| 4 | Dòng thời gian | Điểm bất thường của cả 11 service theo cửa sổ 30 giây |
+| 5 | Đối chiếu | Đáp án thí nghiệm (khi bật), phương pháp khác, chất lượng dữ liệu, file gốc |
 
 ### 6.3. Quy tắc hiển thị
 
@@ -290,17 +283,17 @@ Các quy tắc này để trang không nói quá những gì engine biết.
 
    Trong bảng, `s` là service đang xét. Câu chữ lấy từ [giải thích thiết kế RCA](../explanations-v2/08-ai-rca-design.md). Trọng số đọc từ trường `model.parameters.ranker.weights` của file kết quả, không gõ tay vào code giao diện.
 3. **Đổi số cho dễ đọc.** Câu `summary` trong file có dạng "10 (z 1e+03)", khó hiểu. Dựng lại từ `value`, `baseline.median` và đơn vị. Độ trễ p95 là số nội suy trong một khoảng của histogram, nên hiện cả khoảng ("5–10 s", "không quá 5 ms"), không hiện số lẻ. Mốc 10 giây là mức cao nhất nên ghi "từ 10 s trở lên".
-4. **Bằng chứng phản bác** hiện riêng, màu nhạt, nhãn "Không thấy dấu hiệu bất thường rõ".
-5. **`insufficient_evidence`** hiện thành "Engine không đủ bằng chứng để xếp hạng", không phải lỗi trang.
-6. **Hai loại mũi tên khác nhau trên sơ đồ.** Nét mảnh là "ai gọi ai", nét đậm là "lỗi lan từ đâu tới đâu". Với lời gọi HTTP, hai chiều này **ngược nhau**: `gateway` gọi `identity`, còn lỗi lan từ `identity` sang `gateway`. Phải có chú giải.
+4. **Tín hiệu dưới ngưỡng** không được trình bày như bằng chứng: câu dẫn nói rõ chúng đều dưới ngưỡng; nếu service có cả hai loại thì chúng nằm ở danh sách riêng.
+5. **`insufficient_evidence`** hiện thành "Engine không đủ bằng chứng để nghi ngờ service nào", không phải lỗi trang.
+6. **Hai loại mũi tên khác nhau trên sơ đồ.** Nét mảnh là "ai gọi ai", nét vàng dày là "lỗi lan từ đâu tới đâu". Với lời gọi HTTP, hai chiều này **ngược nhau**: `gateway` gọi `identity`, còn lỗi lan từ `identity` sang `gateway`. Phải có chú giải.
 7. **Sơ đồ mặc định** gồm 11 service và các cạnh đo được giữa chúng; chỉ thêm hạ tầng nào là `component` của nghi ngờ số 1. Vị trí nút cố định để lần nào mở cũng giống nhau.
-8. **Dòng thời gian** là bảng màu 11 service theo thời gian, có vạch "bắt đầu", "phát hiện" và "đã hết". Đoạn engine dùng để chấm điểm là các ô cao, từ 1 phút trước lúc bắt đầu tới lúc phát hiện; phần còn lại là ô thấp. Không làm mờ, vì màu đậm bị mờ trông giống màu nhạt. Ô không có dữ liệu gạch chéo nhạt, không coi là bình thường.
+8. **Dòng thời gian** có 11 hàng service, ô càng đậm thì càng vượt xa ngưỡng, có vạch "bắt đầu", "phát hiện" và "đã hết". Đoạn engine dùng để chấm điểm có nền xám, từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Dưới ngưỡng chỉ là nét mảnh; không có điểm thì để trống, không coi là bình thường.
 9. **Giờ hiện theo UTC** và ghi rõ chữ UTC, để khớp với log và báo cáo.
-10. **`run_id` chứa tên case** (`test-c3-…`), tức là lộ đáp án. Trong trang chỉ để ở phần "Nguồn" cuối trang (thanh địa chỉ của trình duyệt vẫn có). Khi demo cần nói rõ: engine không dùng `run_id` để xếp hạng.
+10. **`run_id` chứa tên case** (`test-c3-…`), tức là lộ đáp án. Trong trang chỉ để ở mục "Mã của lần chạy" của phần Đối chiếu, phải bấm mới hiện (thanh địa chỉ của trình duyệt vẫn có). Khi demo cần nói rõ: engine không dùng `run_id` để xếp hạng.
 
 ### 6.4. Đối chiếu đáp án
 
-Mặc định **tắt**, vì người trực thật không có đáp án. Bật bằng `--evaluation ../rca/rq4-full/rca-engine.json`; khi đó trang chi tiết có thêm khung "Đối chiếu thí nghiệm", đọc `ground_truth_service` theo đúng `run_id` và `matched_incident_id`. Hai incident không thuộc tập chấm thì ghi "không được chấm", không ghi đúng hay sai.
+Mặc định **tắt**, vì người trực thật không có đáp án. Bật bằng `--evaluation ../rca/rq4-full/rca-engine.json`; khi đó phần Đối chiếu, nằm cuối cùng, cho biết nghi ngờ đúng hay sai. Trang đọc `ground_truth_service` theo đúng `run_id` và `matched_incident_id`. Hai incident không thuộc tập chấm thì ghi "không được chấm", không ghi đúng hay sai.
 
 ## 7. An toàn
 

@@ -15,7 +15,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@fontsource/be-vietnam-pro':
+      '@fontsource/barlow':
         specifier: 6.0.1
         version: 6.0.1
       '@types/react':
@@ -36,8 +36,8 @@ importers:
 
 packages:
 
-  '@fontsource/be-vietnam-pro@6.0.1':
-    resolution: {integrity: sha512-zczhIthSqXH4LzhvlMn4V+VqVTTfGJlkiaJlGZWFzyPTV7RI43gHRzK6gPiI6Vvie93Veh6d6fx5bewI+gQ3Vg==}
+  '@fontsource/barlow@6.0.1':
+    resolution: {integrity: sha512-R2Ny0DEvXBv+xsdVCIC9AtH9ywYKYxKXc1pVtFNfv/3WfkMsWTIfS7sb1+qGaJYBxSDDvFv9dbnGw9361CJxXg==}
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
@@ -488,7 +488,7 @@ packages:
 
 snapshots:
 
-  '@fontsource/be-vietnam-pro@6.0.1': {}
+  '@fontsource/barlow@6.0.1': {}
 
   '@oxc-project/types@0.164.0': {}
 

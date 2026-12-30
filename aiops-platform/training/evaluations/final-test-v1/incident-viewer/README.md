@@ -27,7 +27,21 @@ Mở `http://127.0.0.1:8088`. Dừng bằng `Ctrl+C`.
 | `--data-root` | `sample-data/` | Thư mục có dạng `<run_id>/<analysis_id>/` |
 | `--analysis` | `*` | Chỉ hiện lần phân tích có tên khớp. Final test có nhiều biến thể mỗi run nên cần `rq4-full` |
 | `--port` | `8088` | Cổng |
-| `--evaluation` | tắt | File chấm điểm, ví dụ `../rca/rq4-full/rca-engine.json`. Bật thì trang chi tiết hiện thêm khung "Đối chiếu thí nghiệm" |
+| `--evaluation` | tắt | File chấm điểm, ví dụ `../rca/rq4-full/rca-engine.json`. Bật thì phần "Đối chiếu" của mỗi sự cố cho biết nghi ngờ đúng hay sai |
+
+## Đọc một sự cố
+
+Trang đầu là danh sách; bấm một dòng để mở sự cố. Mỗi sự cố chia thành năm phần, mỗi phần trả lời một câu hỏi. Nút "Đọc tiếp" cuối trang dẫn sang phần sau.
+
+| Phần | Trả lời câu hỏi | Đuôi địa chỉ |
+| --- | --- | --- |
+| Tóm tắt | Engine nghi service nào, lúc nào, dựa vào đâu? | không có |
+| Bằng chứng | Vì sao nghi service đó? Vì sao service khác đứng sau? | `/bang-chung` |
+| Đường lan | Lỗi lan từ đâu tới đâu? Service nào gọi service nào? | `/duong-lan` |
+| Dòng thời gian | Từng service bất thường lúc nào? | `/dong-thoi-gian` |
+| Đối chiếu | Nghi ngờ này có đúng không? Phương pháp khác nghi ai? | `/doi-chieu` |
+
+Đuôi địa chỉ giúp mở thẳng một phần khi demo. **Màu vàng chỉ có một nghĩa: service bị nghi ngờ số 1.**
 
 ## API
 
@@ -54,16 +68,17 @@ Lỗi luôn có dạng `{"code": "...", "message": "..."}`. Trường không có
 
 - **"Nghi ngờ số 1" không phải "nguyên nhân đã chứng minh".** Engine xếp hạng, người trực kết luận.
 - **Điểm không phải xác suất.** Nó là tổng có trọng số của năm mức A, T, P, E, V.
-- **Mũi tên là hướng lỗi lan.** Với lời gọi HTTP, hướng này ngược với hướng gọi.
-- **Sơ đồ chỉ vẽ lời gọi engine tính.** "Không có lời gọi" nghĩa là trong 10 phút đó service không có lời gọi nghiệp vụ nào; lời gọi thăm dò định kỳ (như `scheduler-worker` hỏi cơ sở dữ liệu) đã bị engine lọc. Ở biến thể bỏ bớt dữ liệu, lý do cũng có thể là thiếu dữ liệu. Hạ tầng chỉ hiện khi là thành phần bị nghi.
-- **Trên dòng thời gian, chỉ các ô cao được engine dùng để chấm điểm:** từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Ô thấp hiện thêm cho người đọc.
-- **Service bị nghi có thể không có ô đậm nào.** Bảng màu ghi kết nối chậm ở bên gọi, còn engine tìm bằng chứng cho bên sở hữu đầu kia. Ở C3, ô đậm nằm ở `ai-worker`, còn engine nghi `ai` vì `ai` sở hữu kết nối tới `ai-llm-provider`.
+- **Mũi tên vàng là hướng lỗi lan, mũi tên mảnh là hướng gọi.** Với lời gọi HTTP, hai hướng này ngược nhau.
+- **Sơ đồ chỉ vẽ lời gọi engine tính.** Tên service chữ mờ, không có khung, nghĩa là trong 10 phút đó service không có lời gọi nghiệp vụ nào; lời gọi thăm dò định kỳ (như `scheduler-worker` hỏi cơ sở dữ liệu) đã bị engine lọc. Ở biến thể bỏ bớt dữ liệu, lý do cũng có thể là thiếu dữ liệu. Hạ tầng chỉ hiện khi là thành phần bị nghi.
+- **Trên dòng thời gian, engine chỉ chấm điểm bằng đoạn nền xám:** từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Phần còn lại hiện thêm cho người đọc.
+- **Phần Tóm tắt chỉ hiện service có liên quan:** service bị nghi, service trên đường lan, nơi có triệu chứng đầu tiên và service có ô vượt ngưỡng. Muốn xem đủ 11 service thì sang phần Dòng thời gian.
+- **Service bị nghi có thể không có ô đậm nào.** Hình ghi kết nối chậm ở bên gọi, còn engine tìm bằng chứng cho bên sở hữu đầu kia. Ở C3, ô đậm nằm ở `ai-worker`, còn engine nghi `ai` vì `ai` sở hữu kết nối tới `ai-llm-provider`.
 - **"Điểm bất thường gấp 47 lần ngưỡng" không phải chậm hơn 47 lần.** Điểm này đo mức lệch so với lúc bình thường, lấy trung bình các nguồn có dữ liệu trong metric, trace, log, rồi chia cho ngưỡng. Tín hiệu nêu kèm là tín hiệu mạnh nhất lúc đó; riêng nó thường lệch hơn điểm trung bình. Vì vậy ô "dưới ngưỡng" vẫn có thể có một tín hiệu vượt ngưỡng.
 - **Độ trễ p95 hiện theo khoảng,** ví dụ "5–10 s". Metric chỉ đếm số lời gọi rơi vào từng khoảng. Con số lẻ trong file (như 9,7 s) là nội suy, có khi gần gấp đôi thời gian thật, nên trang không hiện nó như số đo. Thời gian ở dòng trace là số đo thật.
 - **Triệu chứng ở một kết nối thuộc về bên gọi.** "Kết nối `ai-llm-provider`, gọi từ `ai-worker`" nghĩa là đầu `ai-llm-provider` chậm, còn `ai-worker` là nơi nhìn thấy.
 - **"Xác nhận đã hết" muộn hơn lúc lỗi thật sự dứt.** Hệ thống chờ đủ số cửa sổ sạch rồi mới xác nhận.
-- **"Đạt, có lưu ý" không nhất thiết là thiếu dữ liệu,** hãy đọc lý do ghi cạnh nó (trang chi tiết, hoặc danh sách với lần phân tích không có sự cố). Ở C6, lý do chính là lỗi đã tạo làm `identity` ngừng gửi số liệu.
-- **`run_id` chứa tên tình huống lỗi** nên trong trang chỉ hiện ở mục "Nguồn" cuối trang; thanh địa chỉ của trình duyệt cũng có nó. Engine không dùng tên này.
+- **"Đạt, có lưu ý" không nhất thiết là thiếu dữ liệu,** hãy đọc lý do ghi cạnh nó (phần Đối chiếu, hoặc cuối danh sách với lần phân tích không có sự cố). Ở C6, lý do chính là lỗi đã tạo làm `identity` ngừng gửi số liệu.
+- **`run_id` chứa tên tình huống lỗi** nên chỉ hiện khi mở mục "Mã của lần chạy" ở phần Đối chiếu; thanh địa chỉ của trình duyệt cũng có nó. Engine không dùng tên này.
 
 ## Dữ liệu mẫu
 
@@ -92,10 +107,10 @@ cd frontend && pnpm install --frozen-lockfile && pnpm test && pnpm build
 
 ```bash
 uv run pytest                                       # đọc file và API
-cd frontend && pnpm test && pnpm build              # hàm định dạng, sơ đồ, dòng thời gian, kiểu TypeScript, build
+cd frontend && pnpm test && pnpm build              # hàm tính toán và câu chữ, kiểu TypeScript, build
 cd ../../../.. && uv run ruff check . && uv run ruff format --check .   # từ aiops-platform/training
 ```
 
 CI chỉ chạy sẵn `ruff` và `*.test.mjs`. `pytest`, kiểm kiểu và build phải chạy tay, vì thêm bước CI là sửa `.github/`, ngoài các đường dẫn được đổi sau đóng băng.
 
-Chữ Việt dùng font Be Vietnam Pro (SIL Open Font License 1.1). Giấy phép của font và của React nằm trong `incident_viewer/static/`.
+Chữ Việt dùng font Barlow (SIL Open Font License 1.1). Giấy phép của font và của React nằm trong `incident_viewer/static/`.

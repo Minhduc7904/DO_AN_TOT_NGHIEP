@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import './styles.css';
-import { parseRoute } from './lib/format.mjs';
+import { parseRoute } from './lib/route.mjs';
 import { IncidentDetailPage } from './pages/IncidentDetail';
 import { IncidentListPage } from './pages/IncidentList';
 
@@ -21,13 +21,15 @@ function App() {
   const route = parseRoute(hash);
   return (
     <>
-      <header className="masthead">
-        <a className="masthead-name" href="#/">
-          Sự cố đã phân tích
-        </a>
-        <p>Kết quả sau khi pipeline chạy xong, không giám sát trực tiếp</p>
-      </header>
-      <main>{route ? <IncidentDetailPage key={hash} route={route} /> : <IncidentListPage />}</main>
+      {route ? (
+        // Đổi phần trong cùng một sự cố thì giữ dữ liệu đã tải và service đang chọn.
+        <IncidentDetailPage key={route.key.join('/')} incidentKey={route.key} view={route.view} />
+      ) : (
+        <IncidentListPage />
+      )}
+      <footer className="foot">
+        Trang này đọc kết quả sau khi phân tích xong, không giám sát trực tiếp.
+      </footer>
     </>
   );
 }

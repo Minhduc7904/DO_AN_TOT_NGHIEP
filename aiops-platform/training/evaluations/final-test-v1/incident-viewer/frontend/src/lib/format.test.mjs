@@ -17,14 +17,12 @@ import {
   formatScore,
   formatTime,
   highWithoutEvidence,
+  keepUnits,
   LATENCY_BOUNDS_S,
   latencyBuckets,
   mechanismLabel,
-  mechanismSentence,
-  median,
   methodLabel,
   metricLabel,
-  parseRoute,
   qualityLabel,
   qualityReason,
   routeOf,
@@ -32,6 +30,7 @@ import {
   secondsBetween,
   showsLatencyRange,
   signKind,
+  suspicionReason,
   symptomSentence,
 } from './format.mjs';
 
@@ -181,10 +180,14 @@ test('đường lan truyền rỗng thì chỉ còn nghi ngờ số 1, triệu c
 
 test('cơ chế nêu tên thành phần khi nó không phải chính service', () => {
   const ai = { service: 'ai', component: 'ai-llm-provider', mechanism: 'dependency_latency' };
-  assert.equal(mechanismSentence(ai), 'ai-llm-provider phản hồi chậm');
-  assert.equal(mechanismSentence({ ...ai, component: 'ai' }), 'phản hồi chậm');
-  assert.equal(mechanismSentence({ ...ai, component: null }), 'phản hồi chậm');
-  assert.equal(mechanismSentence({ ...ai, mechanism: null }), 'chưa xác định');
+  assert.equal(suspicionReason(ai), 'vì ai-llm-provider phản hồi chậm');
+  assert.equal(suspicionReason({ ...ai, component: 'ai' }), 'phản hồi chậm');
+  assert.equal(suspicionReason({ ...ai, component: null }), 'phản hồi chậm');
+  assert.equal(suspicionReason({ ...ai, mechanism: null }), null);
+  assert.equal(
+    suspicionReason({ ...ai, mechanism: 'queue_backlog', component: 'run-ai-job' }),
+    'vì message dồn trong hàng đợi run-ai-job',
+  );
 });
 
 const metric = {
@@ -264,14 +267,6 @@ test('hàng đợi ghi tên hàng đợi và service đọc nó', () => {
   assert.equal(evidencePlace(queue), 'hàng đợi ai-worker--run-ai-job-v1 của ai-worker');
 });
 
-test('địa chỉ trang phải đủ ba phần', () => {
-  assert.deepEqual(parseRoute('#/run/rq4-full/inc-1'), ['run', 'rq4-full', 'inc-1']);
-  assert.deepEqual(parseRoute('#/a%2Fb/c/d'), ['a/b', 'c', 'd']);
-  for (const hash of ['', '#', '#/', '#/run/rq4-full', '#/run//inc-1', '#/%/b/c', '#/a/b/c/d']) {
-    assert.equal(parseRoute(hash), null, hash);
-  }
-});
-
 test('khoảng độ trễ trên thang trùng với khoảng ghi bằng chữ', () => {
   const item = { kind: 'metric', stance: 'supports', service: 'media', summary: '' };
   const latency = {
@@ -287,19 +282,23 @@ test('khoảng độ trễ trên thang trùng với khoảng ghi bằng chữ', 
   assert.equal(latencyBuckets({ ...latency, metric: 'edge.error_ratio' }), null);
 });
 
+test('số và đơn vị không bị tách dòng', () => {
+  assert.equal(
+    keepUnits('từ 10 s trở lên, 25 ms, 5 span'),
+    'từ 10\u00a0s trở lên, 25\u00a0ms, 5 span',
+  );
+});
+
 test('số lần vượt ngưỡng, có một chữ số lẻ khi dưới 10', () => {
   assert.equal(formatRatio(1.14), 'điểm bất thường gấp 1,1 lần ngưỡng');
   assert.equal(formatRatio(41.02), 'điểm bất thường gấp 41 lần ngưỡng');
   assert.equal(formatRatio(null), 'điểm bất thường vượt ngưỡng');
 });
 
-test('đếm và trung vị cho phần tóm tắt', () => {
+test('đếm số sự cố của từng service cho bộ lọc', () => {
   assert.deepEqual(countBy(['media', 'ai', null, 'ai', 'course']), [
     ['ai', 2],
     ['course', 1],
     ['media', 1],
   ]);
-  assert.equal(median([70, 115, 70]), 70);
-  assert.equal(median([70, 115]), 92.5);
-  assert.equal(median([]), null);
 });

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { Loaded } from '../api';
+
 export function Loading() {
   return (
     <p className="notice" role="status">
@@ -10,20 +12,22 @@ export function Loading() {
 
 export function Failure({ message }: { message: string }) {
   return (
-    <div className="notice notice-error" role="alert">
-      <strong>Không đọc được dữ liệu.</strong> {message}
-    </div>
+    <p className="notice notice-serious" role="alert">
+      <b>Không đọc được dữ liệu.</b> {message}
+    </p>
   );
 }
 
-export function Warning({ children }: { children: ReactNode }) {
+/** Cảnh báo làm thay đổi cách đọc trang nên hiện ở mọi phần. */
+export function Warning({ children, serious }: { children: ReactNode; serious?: boolean }) {
+  return <p className={serious ? 'notice notice-serious' : 'notice'}>{children}</p>;
+}
+
+/** Chỗ của một hình khi đang tải hoặc không có dữ liệu để vẽ. */
+export function Missing({ loaded }: { loaded: Loaded<unknown> }) {
   return (
-    <div className="notice notice-warning">
-      <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
-        <path d="M10 2.5 18.5 17h-17z" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M10 8v4.2m0 1.6v1.4" stroke="currentColor" strokeWidth="1.8" />
-      </svg>
-      <p>{children}</p>
-    </div>
+    <p className="quiet" role="status">
+      {loaded.state === 'error' ? `Không vẽ được: ${loaded.message}.` : 'Đang đọc dữ liệu…'}
+    </p>
   );
 }

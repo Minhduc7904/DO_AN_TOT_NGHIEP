@@ -75,6 +75,11 @@ export function formatLatency(seconds) {
   return `${decimal(ms, ms < 10 ? 2 : 0)} ms`;
 }
 
+/** Giữ số và đơn vị trên cùng một dòng. @param {string} text */
+export function keepUnits(text) {
+  return text.replace(/(\d) (ms|s)\b/g, '$1\u00a0$2');
+}
+
 /** Khoảng của histogram chứa độ trễ này: 0 là khoảng đầu, `LATENCY_BOUNDS_S.length` là từ mốc cuối
  * trở lên. @param {number} seconds */
 export function latencyBucket(seconds) {
@@ -168,11 +173,14 @@ export function signKind(mechanism) {
   );
 }
 
-/** Cơ chế kèm thành phần gây ra nó, khi thành phần đó không phải chính service.
- * @param {{ service: string, component: string | null, mechanism: string | null }} candidate */
-export function mechanismSentence({ service, component, mechanism }) {
+/** Vế sau của câu "Engine nghi ngờ <service> …": nêu thành phần gây ra khi nó không phải chính service.
+ * @param {{ service: string, component: string | null, mechanism: string | null }} suspect */
+export function suspicionReason({ service, component, mechanism }) {
+  if (!mechanism) return null;
   const label = mechanismLabel(mechanism);
-  return mechanism && component && component !== service ? `${component} ${label}` : label;
+  const other = component && component !== service ? component : null;
+  if (mechanism === 'queue_backlog') return `vì ${label}${other ? ` ${other}` : ''}`;
+  return other ? `vì ${other} ${label}` : label;
 }
 
 /** `partial` nghĩa là báo cáo chất lượng có ít nhất một lý do cần lưu ý; lý do đó có thể là thiếu dữ liệu
@@ -334,25 +342,4 @@ export function countBy(values) {
   const counts = new Map();
   for (const value of values) if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-}
-
-/** @param {number[]} values */
-export function median(values) {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-
-/** Khóa incident trong địa chỉ trang: `#/<run_id>/<analysis_id>/<incident_id>`.
- * @param {string} hash @returns {[string, string, string] | null} */
-export function parseRoute(hash) {
-  const pieces = hash.replace(/^#\/?/, '').split('/');
-  if (pieces.length !== 3 || pieces.some((piece) => piece === '')) return null;
-  try {
-    const [run, analysis, incident] = pieces.map(decodeURIComponent);
-    return [run, analysis, incident];
-  } catch {
-    return null; // Địa chỉ gõ tay có dấu % sai: coi như không có, về danh sách.
-  }
 }

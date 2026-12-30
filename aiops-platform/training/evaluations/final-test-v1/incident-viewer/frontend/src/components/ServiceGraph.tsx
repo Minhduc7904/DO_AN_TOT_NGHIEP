@@ -1,7 +1,8 @@
 import type { KeyboardEvent } from 'react';
 
 import type { Graph, IncidentDetail } from '../api';
-import { formatCount, formatScore, formatTime } from '../lib/format.mjs';
+import { formatCount } from '../lib/format.mjs';
+import { scrollTo } from '../lib/scroll';
 import { connectionsOf, layout, VIEW_WIDTH } from '../lib/topology.mjs';
 
 interface Props {
@@ -11,14 +12,12 @@ interface Props {
   abnormal: Set<string> | null;
   selected: string | null;
   onSelect: (service: string) => void;
-  onShowEvidence: () => void;
 }
 
-export function ServiceGraph(props: Props) {
-  const { graph, incident, abnormal, selected, onSelect } = props;
+export function ServiceGraph({ graph, incident, abnormal, selected, onSelect }: Props) {
   const { top1 } = incident;
   const drawing = layout(graph, top1);
-  const callers = drawing.infrastructure?.calls.map((call) => call.source) ?? [];
+  const focus = drawing.boxes.find((box) => box.id === top1?.service) ?? { x: 0, width: 0 };
   const ranks = new Map(incident.ranking.map((entry) => [entry.service, entry.rank]));
   const firstSymptoms = new Set([incident.symptom_service, ...incident.symptom_ties]);
   const connected = new Set(graph.edges.flatMap((edge) => [edge.source, edge.target]));
@@ -27,18 +26,18 @@ export function ServiceGraph(props: Props) {
     if (service === top1?.service) return 'nghi ngờ số 1';
     if (firstSymptoms.has(service)) return 'triệu chứng đầu tiên';
     if (abnormal?.has(service)) return 'có bất thường';
-    if (!connected.has(service)) return 'không có lời gọi';
     return null;
   };
 
   return (
-    <section className="card">
-      <h2>Sơ đồ service lúc xảy ra sự cố</h2>
-      <p className="quiet">
-        Lời gọi đo được từ {formatTime(graph.window_start)} tới {formatTime(graph.window_end)} UTC,
-        đã bỏ các lời gọi thăm dò định kỳ. Chọn một service để xem kết nối của nó.
-      </p>
-      <div className="figure-scroll" role="group" aria-label="Sơ đồ service" tabIndex={0}>
+    <figure>
+      <div
+        className="figure-scroll"
+        role="group"
+        aria-label="Sơ đồ service"
+        tabIndex={0}
+        ref={scrollTo((focus.x + focus.width / 2) / VIEW_WIDTH)}
+      >
         <svg className="graph" viewBox={`0 0 ${VIEW_WIDTH} ${drawing.height}`}>
           <defs>
             {['call', 'focus', 'spread'].map((name) => (
@@ -49,8 +48,8 @@ export function ServiceGraph(props: Props) {
                 viewBox="0 0 10 10"
                 refX="9"
                 refY="5"
-                markerWidth={name === 'spread' ? 15 : 9}
-                markerHeight={name === 'spread' ? 15 : 9}
+                markerWidth={name === 'spread' ? 24 : 9}
+                markerHeight={name === 'spread' ? 24 : 9}
                 markerUnits="userSpaceOnUse"
                 orient="auto"
               >
@@ -82,22 +81,19 @@ export function ServiceGraph(props: Props) {
             />
           ))}
           {drawing.spread.map(({ source, target, path, shift }) => (
-            <path
-              key={`${source}>${target}`}
-              className="spread"
-              d={path}
-              transform={`translate(${shift.join(' ')})`}
-              markerEnd="url(#tip-spread)"
-            />
+            <g key={`${source}>${target}`} transform={`translate(${shift.join(' ')})`}>
+              <path className="spread-edge" d={path} />
+              <path className="spread" d={path} markerEnd="url(#tip-spread)" />
+            </g>
           ))}
 
           {drawing.infrastructure && (
             <g className="node node-component">
-              <rect {...frame(drawing.infrastructure.box)} rx="6" />
+              <rect {...frame(drawing.infrastructure.box)} rx="3" />
               <NodeText
                 box={drawing.infrastructure.box}
                 name={drawing.infrastructure.box.id}
-                note="thành phần bị nghi"
+                note="thành phần bị nghi ngờ"
               />
             </g>
           )}
@@ -109,13 +105,9 @@ export function ServiceGraph(props: Props) {
                 ? 'node-suspect'
                 : firstSymptoms.has(box.id) || abnormal?.has(box.id)
                   ? 'node-abnormal'
-                  : '';
-            const content = (
-              <>
-                <rect {...frame(box)} rx="6" />
-                <NodeText box={box} name={box.id} note={note} />
-              </>
-            );
+                  : connected.has(box.id)
+                    ? ''
+                    : 'node-idle';
             return (
               <g
                 key={box.id}
@@ -127,13 +119,15 @@ export function ServiceGraph(props: Props) {
                   box.id,
                   rank === undefined ? 'không được xếp hạng' : `hạng ${rank}`,
                   note,
+                  connected.has(box.id) ? null : 'không có lời gọi',
                 ]
                   .filter(Boolean)
                   .join(', ')}
                 onClick={() => onSelect(box.id)}
                 onKeyDown={(event) => pressed(event) && onSelect(box.id)}
               >
-                {content}
+                <rect {...frame(box)} rx="3" />
+                <NodeText box={box} name={box.id} note={note} />
               </g>
             );
           })}
@@ -152,21 +146,17 @@ export function ServiceGraph(props: Props) {
         </li>
         {drawing.spread.length > 0 && (
           <li>
-            <LegendLine className="spread" /> hướng lỗi lan, engine suy ra
+            <LegendLine className="spread" /> hướng lỗi lan
           </li>
+        )}
+        {drawing.boxes.some((box) => !connected.has(box.id)) && (
+          <li>chữ mờ: không có lời gọi trong lúc này</li>
         )}
       </ul>
       {drawing.unplaced.length > 0 && (
         <p className="quiet">Chưa có chỗ trên sơ đồ: {drawing.unplaced.join(', ')}.</p>
       )}
-      {top1 && callers.length > 0 && !callers.includes(top1.service) && (
-        <p>
-          {callers.join(', ')} gọi {top1.component}, nhưng engine tính kết nối này cho{' '}
-          <b>{top1.service}</b> vì {top1.service} sở hữu nó.
-        </p>
-      )}
-      <SelectedService {...props} />
-    </section>
+    </figure>
   );
 }
 
@@ -210,53 +200,36 @@ function NodeText({ box, name, note }: NodeTextProps) {
 
 function LegendLine({ className }: { className: string }) {
   return (
-    <svg viewBox="0 0 40 12" width="40" height="12" aria-hidden="true">
-      <path
-        className={className}
-        d="M0 6H38"
-        markerEnd={`url(#tip-${className === 'spread' ? 'spread' : 'call'})`}
-      />
+    <svg viewBox="0 0 48 20" width="48" height="20" aria-hidden="true">
+      {className === 'spread' ? (
+        <path className="legend-spread" d="M1 7h26V2l18 8-18 8v-5H1z" />
+      ) : (
+        <path className={className} d="M0 10H44" markerEnd="url(#tip-call)" />
+      )}
     </svg>
   );
 }
 
-function SelectedService({ graph, incident, selected, onShowEvidence }: Props) {
-  if (!selected) return null;
-  const entry = incident.ranking.find((item) => item.service === selected);
-  const { outgoing, incoming } = connectionsOf(graph.edges, selected);
+/** Lời gọi vào và ra của một service. */
+export function Connections({ graph, service }: { graph: Graph; service: string }) {
+  const { outgoing, incoming } = connectionsOf(graph.edges, service);
   return (
-    <div className="selected" aria-live="polite">
-      <p>
-        {entry ? (
-          <>
-            <b>{entry.service}</b> hạng {entry.rank}, {formatScore(entry.score)} điểm{' '}
-            <button type="button" className="button" onClick={onShowEvidence}>
-              Xem bằng chứng
-            </button>
-          </>
-        ) : (
-          <>
-            <b>{selected}</b> không được xếp hạng
-          </>
-        )}
-      </p>
-      <div className="connections">
-        <Connections title="Được gọi bởi" edges={incoming} end="source" />
-        <Connections title="Gọi tới" edges={outgoing} end="target" />
-      </div>
+    <div className="connections">
+      <ConnectionList title="Được gọi bởi" edges={incoming} end="source" />
+      <ConnectionList title="Gọi tới" edges={outgoing} end="target" />
     </div>
   );
 }
 
 const EDGE_TYPES: Record<string, string> = { async: 'qua hàng đợi', auth: 'xác thực' };
 
-interface ConnectionsProps {
+interface ConnectionListProps {
   title: string;
   edges: Graph['edges'];
   end: 'source' | 'target';
 }
 
-function Connections({ title, edges, end }: ConnectionsProps) {
+function ConnectionList({ title, edges, end }: ConnectionListProps) {
   return (
     <div>
       <h3>{title}</h3>
@@ -264,18 +237,20 @@ function Connections({ title, edges, end }: ConnectionsProps) {
         <p className="quiet">không có lời gọi nào</p>
       ) : (
         <ul>
-          {edges.map((edge) => (
-            <li key={`${edge[end]}/${edge.type}`}>
-              <span>
-                {edge[end]}
-                {EDGE_TYPES[edge.type] && <span className="quiet"> {EDGE_TYPES[edge.type]}</span>}
-              </span>
-              <span className="number">
-                {edge.calls == null ? '' : `${formatCount(edge.calls)} lần`}
-                {edge.errors ? <b className="measured">, {formatCount(edge.errors)} lỗi</b> : ''}
-              </span>
-            </li>
-          ))}
+          {[...edges]
+            .sort((a, b) => (b.calls ?? 0) - (a.calls ?? 0))
+            .map((edge) => (
+              <li key={`${edge[end]}/${edge.type}`}>
+                <span>
+                  {edge[end]}
+                  {EDGE_TYPES[edge.type] && <span className="quiet"> {EDGE_TYPES[edge.type]}</span>}
+                </span>
+                <span className="number">
+                  {edge.calls == null ? '' : `${formatCount(edge.calls)} lần`}
+                  {edge.errors ? <b>, {formatCount(edge.errors)} lỗi</b> : ''}
+                </span>
+              </li>
+            ))}
         </ul>
       )}
     </div>
