@@ -30,6 +30,7 @@ import {
   signKind,
   suspicionReason,
   symptomSentence,
+  median,
 } from './format.mjs';
 
 test('điểm luôn có ba chữ số lẻ và không phải phần trăm', () => {
@@ -293,4 +294,10 @@ test('đếm số sự cố của từng service cho bộ lọc', () => {
     ['course', 1],
     ['media', 1],
   ]);
+});
+
+test('trung vị: số giữa, hoặc trung bình của hai số giữa', () => {
+  assert.equal(median([30, 10, 20]), 20);
+  assert.equal(median([40, 10, 20, 30]), 25);
+  assert.equal(median([]), null);
 });

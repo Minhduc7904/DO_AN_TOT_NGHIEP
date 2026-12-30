@@ -7,71 +7,72 @@
 
 const WIDTH = 164;
 export const NODE_HEIGHT = 52;
-const ROW_1 = 150;
-const ROW_2 = 300;
-const ROW_3 = 430;
-export const VIEW_WIDTH = 1220;
+const ROW_1 = 130;
+const ROW_2 = 264;
+const ROW_3 = 378;
+export const VIEW_WIDTH = 1000;
 
 /** @type {Record<string, { x: number, y: number, width?: number }>} */
 const SERVICES = {
   // Gần như service nào cũng gọi identity để xác thực, nên nó nằm ngang phía trên.
-  identity: { x: 10, y: 8, width: 1184 },
-  'notification-worker': { x: 10, y: ROW_1 },
-  notification: { x: 214, y: ROW_1 },
-  gateway: { x: 418, y: ROW_1 },
-  course: { x: 622, y: ROW_1 },
-  ai: { x: 826, y: ROW_1 },
-  'ai-worker': { x: 1030, y: ROW_1 },
-  scheduler: { x: 10, y: ROW_2 },
-  'scheduler-worker': { x: 214, y: ROW_2 },
-  media: { x: 724, y: ROW_2 },
-  'media-worker': { x: 1030, y: ROW_2 },
+  identity: { x: 10, y: 8, width: 964 },
+  notification: { x: 10, y: ROW_1 },
+  gateway: { x: 210, y: ROW_1 },
+  course: { x: 410, y: ROW_1 },
+  ai: { x: 610, y: ROW_1 },
+  'ai-worker': { x: 810, y: ROW_1 },
+  'notification-worker': { x: 10, y: ROW_2 },
+  scheduler: { x: 210, y: ROW_2 },
+  'scheduler-worker': { x: 410, y: ROW_2 },
+  media: { x: 610, y: ROW_2 },
+  'media-worker': { x: 810, y: ROW_2 },
 };
 
-/** Chỗ của hạ tầng (cơ sở dữ liệu, kho file, LLM…), theo service gọi tới nó.
+/** Chỗ của hạ tầng (cơ sở dữ liệu, kho file, LLM…), theo service gọi tới nó. Nét của service hàng trên
+ * đi xuống theo khe giữa hai cột để không cắt qua ô hàng dưới.
  * @type {Record<string, { x: number, path: string }>} */
 const INFRASTRUCTURE = {
-  identity: { x: 520, path: 'M602 60V430' },
-  'notification-worker': { x: 112, path: 'M168 202C194 260 194 370 194 430' },
-  notification: { x: 112, path: 'M220 202C194 260 194 370 194 430' },
-  gateway: { x: 418, path: 'M470 202V430' },
-  course: { x: 622, path: 'M660 202V430' },
-  ai: { x: 878, path: 'M960 202V430' },
-  'ai-worker': { x: 1030, path: 'M1194 176C1218 176 1218 456 1194 456' },
-  scheduler: { x: 10, path: 'M92 352V430' },
-  'scheduler-worker': { x: 214, path: 'M296 352V430' },
-  media: { x: 724, path: 'M806 352V430' },
-  'media-worker': { x: 1030, path: 'M1112 352V430' },
+  identity: { x: 310, path: 'M392 60V378' },
+  notification: { x: 110, path: 'M160 182C192 210 192 240 192 378' },
+  gateway: { x: 310, path: 'M360 182C392 210 392 240 392 378' },
+  course: { x: 310, path: 'M424 182C392 210 392 240 392 378' },
+  ai: { x: 710, path: 'M760 182C792 210 792 240 792 378' },
+  'ai-worker': { x: 810, path: 'M974 156C998 156 998 404 974 404' },
+  'notification-worker': { x: 10, path: 'M92 316V378' },
+  scheduler: { x: 210, path: 'M292 316V378' },
+  'scheduler-worker': { x: 410, path: 'M492 316V378' },
+  media: { x: 610, path: 'M692 316V378' },
+  'media-worker': { x: 810, path: 'M892 316V378' },
 };
 
 /** Nét vẽ của cạnh gọi, từ bên gọi tới bên được gọi. @type {Record<string, string>} */
 const CALLS = {
-  'notification-worker>identity': 'M92 150V60',
-  'notification>identity': 'M296 150V60',
-  'gateway>identity': 'M494 150V60',
-  'course>identity': 'M680 150V60',
-  'ai>identity': 'M908 150V60',
-  'ai-worker>identity': 'M1130 150V60',
-  'media>identity': 'M806 300V60',
-  'gateway>notification': 'M418 176H378',
-  'notification>notification-worker': 'M214 176H174',
-  'gateway>course': 'M582 176H622',
-  'gateway>media': 'M530 202 744 300',
-  'course>ai': 'M786 176H826',
-  'course>media': 'M700 202 778 300',
-  'course>media-worker': 'M762 202 1062 300',
-  'ai>ai-worker': 'M990 176H1030',
-  'ai-worker>course': 'M1062 150C1000 96 812 96 750 150',
-  'ai-worker>media': 'M1042 202 850 300',
-  'media>ai-worker': 'M880 300 1072 202',
-  'media>media-worker': 'M888 326H1030',
+  'notification>identity': 'M92 130V60',
+  'gateway>identity': 'M292 130V60',
+  'course>identity': 'M470 130V60',
+  'ai>identity': 'M692 130V60',
+  'ai-worker>identity': 'M892 130V60',
+  'notification-worker>identity': 'M154 264C186 225 186 150 186 60',
+  'media>identity': 'M618 264C586 225 586 150 586 60',
+  'gateway>notification': 'M210 156H174',
+  'notification>notification-worker': 'M92 182V264',
+  'gateway>course': 'M374 156H410',
+  'gateway>media': 'M340 182 630 264',
+  'course>ai': 'M574 156H610',
+  'course>media': 'M530 182 660 264',
+  'course>media-worker': 'M560 182 830 264',
+  'ai>ai-worker': 'M774 156H810',
+  'ai-worker>course': 'M840 130C792 88 592 88 544 130',
+  'ai-worker>media': 'M822 182 726 264',
+  'media>ai-worker': 'M758 264 854 182',
+  'media>media-worker': 'M774 290H810',
 };
 
 /** Nét lỗi lan vẽ riêng: đường cong mà chỉ dịch sang bên thì cắt ngang nét gọi.
  * @type {Record<string, string>} */
 const SPREADS = {
-  'course>ai-worker': 'M774 150C832 112 980 112 1038 150',
-  'ai-worker>course': 'M1038 150C980 112 832 112 774 150',
+  'course>ai-worker': 'M562 130C600 100 780 100 822 130',
+  'ai-worker>course': 'M822 130C780 100 600 100 562 130',
 };
 
 /** Tên là một service, hoặc một phần của service (`identity-token`). @param {string} name */
@@ -116,7 +117,7 @@ function straight(from, to) {
 
 /** Loại lời gọi của một cặp service, để chọn nét. Một cặp có thể vừa gọi thẳng vừa xác thực.
  * @param {Set<string>} types */
-function styleOf(types) {
+export function styleOf(types) {
   if (types.has('sync')) return 'sync';
   return types.has('async') ? 'async' : types.has('auth') ? 'auth' : 'sync';
 }

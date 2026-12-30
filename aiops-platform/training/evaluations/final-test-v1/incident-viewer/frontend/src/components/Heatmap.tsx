@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { IncidentDetail, Timeline as TimelineData, TimelineCell } from '../api';
 import { formatRatio, formatTime, symptomSentence } from '../lib/format.mjs';
 import { scrollTo } from '../lib/scroll';
+import { notableRows } from '../lib/story.mjs';
 import {
   LEVEL_BOUNDS,
   levelOf,
@@ -16,37 +17,41 @@ import {
 interface Props {
   timeline: TimelineData;
   incident: IncidentDetail;
+  selected: string | null;
+  /** Hiện cả service không vượt ngưỡng. */
+  whole: boolean;
 }
 
-const VIEW_WIDTH = 1200;
-const LABEL_WIDTH = 170;
+const VIEW_WIDTH = 1000;
+const LABEL_WIDTH = 166;
 /** Chừa chỗ cho nửa nhãn giờ cuối cùng. */
 const RIGHT = 22;
 /** Nửa bề rộng của nhãn giờ. */
 const HALF_TICK = 20;
-const TOP = 50;
-const ROW = 28;
-const CELL = 20;
+/** Chỗ cần cho nhãn "xác nhận hết". */
+const RESOLVED_LABEL = 105;
+const TOP = 60;
+const ROW = 34;
+const CELL = 22;
 
-const LEGEND = [
-  ['1', `vượt ngưỡng, dưới ${LEVEL_BOUNDS[0]} lần`],
-  ['2', `${LEVEL_BOUNDS[0]} tới ${LEVEL_BOUNDS[1]} lần`],
-  ['3', `từ ${LEVEL_BOUNDS[1]} lần`],
-  ['silent', 'ngừng gửi số liệu'],
-  ['low', 'dưới ngưỡng'],
-] as const;
+const LEVELS = ['1', '2', '3'];
 
 /** Điểm bất thường của mọi service theo thời gian. */
-export function Heatmap({ timeline, incident }: Props) {
-  const [active, setActive] = useState<{ row: number; column: number } | null>(null);
+export function Heatmap({ timeline, incident, selected, whole }: Props) {
+  // Nhớ tên service, không nhớ số thứ tự: số hàng đổi được trong lúc con trỏ còn ở trên hình.
+  const [active, setActive] = useState<{ service: string; column: number } | null>(null);
   const { windows } = timeline;
   if (windows.length === 0) return null;
 
   const ranked = incident.ranking.map((entry) => entry.service);
-  const rows = orderRows(timeline.rows, ranked);
+  const suspect = incident.top1?.service ?? null;
+  const every = orderRows(timeline.rows, ranked);
+  const rows = whole ? every : notableRows(every, [suspect, selected]);
   const scale = timeScale(windows, VIEW_WIDTH - LABEL_WIDTH - RIGHT);
   const x = (time: string | number) => LABEL_WIDTH + scale.x(time);
   const bottom = TOP + rows.length * ROW;
+  const activeRow = rows.findIndex((row) => row.service === active?.service);
+  const current = active && activeRow >= 0 ? active : null;
   const used = windows.filter((window) => window.used);
   const usedFrom = used[0] ? x(used[0].end) - scale.cellWidth : null;
   const usedTo = used[0] ? x(used[used.length - 1].end) : null;
@@ -55,11 +60,11 @@ export function Heatmap({ timeline, incident }: Props) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const ratio = (VIEW_WIDTH - LABEL_WIDTH) / bounds.width;
     const left = (event.clientX - bounds.left) * ratio;
-    const row = Math.floor(((event.clientY - bounds.top) * ratio - TOP) / ROW);
+    const row = rows[Math.floor(((event.clientY - bounds.top) * ratio - TOP) / ROW)];
     const column = windows.findIndex(
       (window) => left > scale.x(window.end) - scale.cellWidth && left <= scale.x(window.end),
     );
-    setActive(rows[row] && column >= 0 ? { row, column } : null);
+    setActive(row && column >= 0 ? { service: row.service, column } : null);
   };
   const move = (event: KeyboardEvent) => {
     const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[
@@ -67,50 +72,42 @@ export function Heatmap({ timeline, incident }: Props) {
     ];
     if (!step) return;
     event.preventDefault();
-    const start = {
-      row: 0,
-      column: Math.max(
-        windows.findIndex((window) => window.used),
-        0,
-      ),
-    };
-    setActive((now) =>
-      now === null
-        ? start
-        : {
-            row: Math.min(Math.max(now.row + step[0], 0), rows.length - 1),
-            column: Math.min(Math.max(now.column + step[1], 0), windows.length - 1),
-          },
-    );
+    const firstUsed = windows.findIndex((window) => window.used);
+    const row = current ? activeRow + step[0] : 0;
+    const column = current ? current.column + step[1] : firstUsed;
+    setActive({
+      service: rows[Math.min(Math.max(row, 0), rows.length - 1)].service,
+      column: Math.min(Math.max(column, 0), windows.length - 1),
+    });
   };
 
-  const suspectRow = rows.findIndex((row) => row.service === incident.top1?.service);
-  const band = suspectRow >= 0 && (
-    <rect className="heat-suspect" y={TOP + suspectRow * ROW} width={VIEW_WIDTH} height={ROW} />
-  );
   // Màn hình hẹp: lúc bắt đầu nằm ngay bên phải cột tên, chừa chỗ cho nhãn của vạch.
   const opening = incident.estimated_start_time ?? incident.detected_at;
   return (
     <figure className="heatmap">
-      <div className="figure-scroll" ref={scrollTo((x(opening) - 60) / VIEW_WIDTH)}>
+      <div className="figure-scroll" ref={scrollTo((x(opening) - 125) / VIEW_WIDTH)}>
         <div className="heat-frame">
           {/* Hình riêng cho cột tên để nó đứng yên khi cuộn ngang. */}
           <svg
             className="heat heat-names"
-            viewBox={`0 0 ${LABEL_WIDTH} ${bottom + 48}`}
+            viewBox={`0 0 ${LABEL_WIDTH} ${bottom + 55}`}
             style={{ flexBasis: `${(LABEL_WIDTH / VIEW_WIDTH) * 100}%` }}
             aria-hidden="true"
           >
-            {band}
             {rows.map((row, rowIndex) => (
-              <text key={row.service} className="heat-label" x={10} y={TOP + rowIndex * ROW + 19}>
+              <text
+                key={row.service}
+                className={row.service === suspect ? 'heat-label heat-label-suspect' : 'heat-label'}
+                x={0}
+                y={TOP + rowIndex * ROW + 23}
+              >
                 {row.service}
               </text>
             ))}
           </svg>
           <svg
             className="heat heat-plot"
-            viewBox={`${LABEL_WIDTH} 0 ${VIEW_WIDTH - LABEL_WIDTH} ${bottom + 48}`}
+            viewBox={`${LABEL_WIDTH} 0 ${VIEW_WIDTH - LABEL_WIDTH} ${bottom + 55}`}
             role="application"
             tabIndex={0}
             aria-label="Bảng màu bất thường của từng service theo thời gian. Dùng phím mũi tên để đọc từng ô, hoặc mở bảng chữ bên dưới."
@@ -128,11 +125,11 @@ export function Heatmap({ timeline, incident }: Props) {
               </pattern>
             </defs>
 
-            {band}
             {usedFrom !== null && usedTo !== null && (
               <g className="heat-used">
                 <rect x={usedFrom} y={TOP} width={usedTo - usedFrom} height={bottom - TOP} />
-                <text x={(usedFrom + usedTo) / 2} y={bottom + 42}>
+                <path className="heat-bracket" d={`M${usedFrom} ${bottom + 27}v6H${usedTo}v-6`} />
+                <text x={(usedFrom + usedTo) / 2} y={bottom + 49}>
                   engine chấm điểm bằng đoạn này
                 </text>
               </g>
@@ -140,7 +137,11 @@ export function Heatmap({ timeline, incident }: Props) {
             {rows.map((row, rowIndex) => {
               const top = TOP + rowIndex * ROW;
               return (
-                <g key={row.service}>
+                <g key={row.service} className={row.service === suspect ? 'heat-red' : undefined}>
+                  <path
+                    className="heat-base"
+                    d={`M${LABEL_WIDTH} ${top + ROW / 2}H${VIEW_WIDTH - RIGHT}`}
+                  />
                   {row.cells.map((cell, column) => (
                     <Cell
                       key={column}
@@ -153,19 +154,37 @@ export function Heatmap({ timeline, incident }: Props) {
                 </g>
               );
             })}
-            {active && (
+            {current && (
               <rect
                 className="heat-active"
-                x={x(windows[active.column].end) - scale.cellWidth}
-                y={TOP + active.row * ROW}
+                x={x(windows[current.column].end) - scale.cellWidth}
+                y={TOP + activeRow * ROW}
                 width={scale.cellWidth}
                 height={ROW}
               />
             )}
 
-            <Mark at={incident.estimated_start_time} label="bắt đầu" side="end" x={x} to={bottom} />
+            <Mark
+              at={incident.estimated_start_time}
+              label="bắt đầu"
+              estimated
+              side="end"
+              x={x}
+              to={bottom}
+            />
             <Mark at={incident.detected_at} label="phát hiện" side="start" x={x} to={bottom} />
-            <Mark at={incident.resolved_at} label="xác nhận hết" side="start" x={x} to={bottom} />
+            <Mark
+              at={incident.resolved_at}
+              label="xác nhận hết"
+              // Sát mép phải thì nhãn quay vào trong, không thì bị cắt.
+              side={
+                incident.resolved_at && VIEW_WIDTH - x(incident.resolved_at) < RESOLVED_LABEL
+                  ? 'end'
+                  : 'start'
+              }
+              x={x}
+              to={bottom}
+            />
 
             {minuteTicks(scale.from, scale.to).map((tick) => (
               <g className="heat-tick" key={tick}>
@@ -181,40 +200,55 @@ export function Heatmap({ timeline, incident }: Props) {
           </svg>
         </div>
       </div>
-      <Readout
-        cell={active && rows[active.row].cells[active.column]}
-        service={active && rows[active.row].service}
-        window={active && windows[active.column]}
-      />
+      {suspect && !rows.find((row) => row.service === suspect)?.cells.some(isAbnormal) && (
+        <p className="heat-why">
+          {suspect} không có ô nào: lời gọi chậm hoặc lỗi được ghi ở service gọi, còn engine tìm
+          bằng chứng cho service sở hữu đầu kia.
+        </p>
+      )}
       <ul className="legend">
-        {LEGEND.map(([level, label]) => (
-          <li key={level}>
-            <svg viewBox="0 0 18 20" width="18" height="20" aria-hidden="true">
-              <Cell level={level} x={0} middle={10} width={18} />
-            </svg>
-            {label}
+        {suspect && (
+          <li>
+            <Swatches levels={LEVELS} red /> service bị nghi
           </li>
-        ))}
-        <li>để trống: không có điểm</li>
+        )}
+        <li>
+          <Swatches levels={LEVELS} /> {suspect && 'service khác, '}càng đậm càng khác lúc bình
+          thường
+        </li>
+        {rows.some((row) => row.cells.some((cell) => cell.state === 'silent')) && (
+          <li>
+            <Swatches levels={['silent']} /> ngừng gửi số liệu
+          </li>
+        )}
       </ul>
-      <details className="more">
-        <summary>Cách đọc hình này</summary>
-        <p>
-          Mỗi ô là một cửa sổ 30 giây, cách nhau 15 giây. Độ đậm là điểm bất thường của service so
-          với ngưỡng. Điểm này là trung bình của những nguồn có dữ liệu trong ba nguồn metric,
-          trace, log.
-        </p>
-        <p>
-          Service bị nghi ngờ có thể không có ô đậm nào. Khi một kết nối chậm hoặc lỗi, hình này ghi
-          nó ở service gọi, còn engine tìm bằng chứng cho service sở hữu đầu kia của kết nối. Vì vậy
-          gateway có thể rất đậm mà không bị nghi: engine không xếp hạng gateway.
-        </p>
-        <p>
-          Vài ô đậm lẻ trước vạch "bắt đầu" chưa đủ để mở sự cố: phải có 4 cửa sổ vượt ngưỡng ở cùng
-          một tín hiệu, hai lần vượt cách nhau không quá 2 phút.
-        </p>
-      </details>
-      <TimelineTable timeline={{ windows, rows }} />
+      <Readout
+        cell={current && rows[activeRow].cells[current.column]}
+        service={current && current.service}
+        window={current && windows[current.column]}
+      />
+      <div className="more-row">
+        <details className="more">
+          <summary>Cách đọc hình này</summary>
+          <p>
+            Mỗi ô là một cửa sổ 30 giây, cách nhau 15 giây. Độ đậm là điểm bất thường của service so
+            với ngưỡng. Điểm này là trung bình của những nguồn có dữ liệu trong ba nguồn metric,
+            trace, log. Ba mức đậm là dưới {LEVEL_BOUNDS[0]} lần ngưỡng, từ {LEVEL_BOUNDS[0]} tới{' '}
+            {LEVEL_BOUNDS[1]} lần, và từ {LEVEL_BOUNDS[1]} lần. Dưới ngưỡng hoặc không có điểm thì
+            không tô.
+          </p>
+          <p>
+            Service bị nghi ngờ có thể không có ô đậm nào. Khi một kết nối chậm hoặc lỗi, hình này
+            ghi nó ở service gọi, còn engine tìm bằng chứng cho service sở hữu đầu kia của kết nối.
+            Vì vậy gateway có thể rất đậm mà không bị nghi: engine không xếp hạng gateway.
+          </p>
+          <p>
+            Vài ô đậm lẻ trước vạch "bắt đầu" chưa đủ để mở sự cố: phải có 4 cửa sổ vượt ngưỡng ở
+            cùng một tín hiệu, hai lần vượt cách nhau không quá 2 phút.
+          </p>
+        </details>
+        <TimelineTable timeline={{ windows, rows: every }} />
+      </div>
     </figure>
   );
 }
@@ -226,38 +260,63 @@ interface CellProps {
   width: number;
 }
 
-/** Ô dưới ngưỡng chỉ là nét mảnh để ô bất thường nổi lên; không có điểm thì để trống. */
+/** Chỉ tô ô vượt ngưỡng, và để các ô kề nhau liền thành một dải: người ngồi xa đọc dải, không đọc ô. */
 function Cell({ level, x, middle, width }: CellProps) {
-  if (level === 'none') return null;
-  const height = level === 'low' ? 2 : CELL;
-  const gap = level === 'low' ? 0 : 0.5;
+  if (level === 'none' || level === 'low') return null;
   return (
+    // Nới thêm một chút để hai ô kề nhau không hở vạch trắng khi thu phóng.
     <rect
       className={`heat-${level}`}
-      x={x + gap}
-      y={middle - height / 2}
-      width={width - 2 * gap}
-      height={height}
+      x={x}
+      y={middle - CELL / 2}
+      width={width + 0.4}
+      height={CELL}
     />
+  );
+}
+
+const isAbnormal = (cell: TimelineCell) => cell.state === 'abnormal' || cell.state === 'silent';
+
+function Swatches({ levels, red }: { levels: string[]; red?: boolean }) {
+  const width = levels.length * 16;
+  return (
+    <svg
+      className={red ? 'heat-red' : undefined}
+      viewBox={`0 0 ${width} 22`}
+      width={width}
+      height="16"
+      aria-hidden="true"
+    >
+      {levels.map((level, index) => (
+        <Cell key={level} level={level} x={index * 16} middle={11} width={16} />
+      ))}
+    </svg>
   );
 }
 
 interface MarkProps {
   at: string | null;
   label: string;
+  /** Mốc do engine ước lượng, không phải giờ đo được. */
+  estimated?: boolean;
   side: 'start' | 'end';
   x: (time: string) => number;
   to: number;
 }
 
-function Mark({ at, label, side, x, to }: MarkProps) {
+function Mark({ at, label, estimated, side, x, to }: MarkProps) {
   if (!at) return null;
   const left = x(at);
+  const textX = left + (side === 'start' ? 6 : -6);
   return (
     <g className="heat-mark">
-      <path d={`M${left} 20V${to}`} />
-      <text x={left + (side === 'start' ? 6 : -6)} y={33} textAnchor={side}>
+      <path d={`M${left} 12V${to}`} />
+      <text x={textX} y={24} textAnchor={side}>
         {label}
+      </text>
+      <text className="heat-clock" x={textX} y={43} textAnchor={side}>
+        {estimated && 'khoảng '}
+        {formatTime(at)}
       </text>
     </g>
   );
@@ -279,9 +338,7 @@ function Readout({ cell, service, window }: ReadoutProps) {
           {cellSentence(cell, service)}
         </>
       ) : (
-        <span className="quiet">
-          Rê chuột hoặc chạm vào một ô, hoặc dùng phím mũi tên, để đọc chi tiết.
-        </span>
+        <span className="quiet">Chỉ vào một ô để đọc chi tiết.</span>
       )}
     </p>
   );

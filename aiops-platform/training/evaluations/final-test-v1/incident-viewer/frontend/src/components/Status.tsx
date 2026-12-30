@@ -2,25 +2,32 @@ import type { ReactNode } from 'react';
 
 import type { Loaded } from '../api';
 
+/** Khung chờ có hình dạng của trang, để nội dung hiện ra mà không xô lệch. */
 export function Loading() {
   return (
-    <p className="notice" role="status">
-      Đang đọc file kết quả…
-    </p>
+    <div className="skeleton" role="status">
+      <span className="sr-only">Đang đọc file kết quả…</span>
+      <i className="skeleton-title" />
+      <div className="stats" aria-hidden="true">
+        {[0, 1, 2, 3].map((item) => (
+          <i key={item} className="skeleton-stat" />
+        ))}
+      </div>
+      <i className="skeleton-card" />
+    </div>
   );
 }
 
 export function Failure({ message }: { message: string }) {
   return (
-    <main>
-      <p className="notice notice-serious" role="alert">
-        <b>Không đọc được dữ liệu.</b> {message}
-      </p>
-    </main>
+    <div className="notice notice-serious" role="alert">
+      <h1>Không đọc được dữ liệu</h1>
+      <p>{message}</p>
+    </div>
   );
 }
 
-/** Cảnh báo làm thay đổi cách đọc trang nên hiện ở mọi phần. */
+/** Cảnh báo làm thay đổi cách đọc trang nên đứng trên cùng. */
 export function Warning({ children, serious }: { children: ReactNode; serious?: boolean }) {
   return <p className={serious ? 'notice notice-serious' : 'notice'}>{children}</p>;
 }

@@ -27,21 +27,23 @@ Mở `http://127.0.0.1:8088`. Dừng bằng `Ctrl+C`.
 | `--data-root` | `sample-data/` | Thư mục có dạng `<run_id>/<analysis_id>/` |
 | `--analysis` | `*` | Chỉ hiện lần phân tích có tên khớp. Final test có nhiều biến thể mỗi run nên cần `rq4-full` |
 | `--port` | `8088` | Cổng |
-| `--evaluation` | tắt | File chấm điểm, ví dụ `../rca/rq4-full/rca-engine.json`. Bật thì phần "Đối chiếu" của mỗi sự cố cho biết nghi ngờ đúng hay sai |
+| `--evaluation` | tắt | File chấm điểm, ví dụ `../rca/rq4-full/rca-engine.json`. Bật thì mỗi sự cố có ô "So với đáp án", cho biết nghi ngờ đúng hay sai |
 
 ## Đọc một sự cố
 
-Trang đầu là danh sách; bấm một dòng để mở sự cố. Mỗi sự cố chia thành năm phần, mỗi phần trả lời một câu hỏi. Nút "Đọc tiếp" cuối trang dẫn sang phần sau.
+Trang đầu là danh sách; bấm một dòng để mở sự cố. Thanh bên trái của danh sách lọc theo service bị nghi. Mỗi sự cố là một trang, đọc từ trên xuống; thanh bên trái nhảy thẳng tới từng phần.
 
-| Phần | Trả lời câu hỏi | Đuôi địa chỉ |
-| --- | --- | --- |
-| Tóm tắt | Engine nghi service nào, lúc nào, dựa vào đâu? | không có |
-| Bằng chứng | Vì sao nghi service đó? Vì sao service khác đứng sau? | `/bang-chung` |
-| Đường lan | Lỗi lan từ đâu tới đâu? Service nào gọi service nào? | `/duong-lan` |
-| Dòng thời gian | Từng service bất thường lúc nào? | `/dong-thoi-gian` |
-| Đối chiếu | Nghi ngờ này có đúng không? Phương pháp khác nghi ai? | `/doi-chieu` |
+| Phần | Trả lời câu hỏi |
+| --- | --- |
+| Kết luận | Nghi service nào, vì sao? Có tiêu đề, một câu số đo, bốn ô số, sơ đồ các service liên quan và bảng xếp hạng |
+| Diễn biến | Từng service bất thường lúc nào? |
+| Chi tiết service | Bằng chứng nào, điểm tính ra sao? Đổi service để xem vì sao nó đứng sau |
+| Phương pháp khác | Các phương pháp khác nghi service nào? |
+| Nguồn dữ liệu | Chất lượng dữ liệu, file gốc, mã của lần chạy |
 
-Đuôi địa chỉ giúp mở thẳng một phần khi demo. Hai phần Bằng chứng và Đường lan nhận thêm tên service ở cuối, ví dụ `/bang-chung/course` để xem vì sao `course` đứng sau. **Màu vàng chỉ dùng cho service bị nghi ngờ số 1 và hướng lỗi lan từ nó.**
+Bấm một service ở sơ đồ hoặc bảng xếp hạng thì phần Chi tiết đổi theo. Tên service nằm ở cuối địa chỉ (`…/<incident_id>/course`), nên có thể mở thẳng khi demo và nút lùi của trình duyệt chạy đúng.
+
+**Màu đỏ dành cho service bị nghi ngờ số 1, hướng lỗi lan từ nó và số đo lúc sự cố.** Màu tím xanh dành cho service khác và những thứ bấm được.
 
 ## API
 
@@ -68,20 +70,21 @@ Lỗi luôn có dạng `{"code": "...", "message": "..."}`. Trường không có
 
 - **"Nghi ngờ số 1" không phải "nguyên nhân đã chứng minh".** Engine xếp hạng, người trực kết luận.
 - **Điểm không phải xác suất.** Nó là tổng có trọng số của năm mức A, T, P, E, V.
-- **Mũi tên vàng là hướng lỗi lan, mũi tên mảnh là hướng gọi.** Với lời gọi HTTP, hai hướng này ngược nhau.
-- **Engine chỉ ghi một đường lan,** là đường góp nhiều nhất vào phần P của điểm. Service nằm ngoài đường đó vẫn có thể bị ảnh hưởng. Đường lan và số lời gọi chỉ tính tới lúc phát hiện; service bất thường sau đó được ghi "bất thường về sau". `gateway` thường nằm ngoài vì engine tính lời gọi bất thường của nó cho service được gọi.
-- **Có điểm mà không có bằng chứng, hoặc ngược lại,** là chuyện bình thường. Trang ghi lý do ngay dưới năm phần của điểm.
-- **Sơ đồ chỉ vẽ lời gọi engine tính.** Tên service chữ mờ, không có khung, nghĩa là trong 10 phút đó service không có lời gọi nghiệp vụ nào; lời gọi thăm dò định kỳ (như `scheduler-worker` hỏi cơ sở dữ liệu) đã bị engine lọc. Ở biến thể bỏ bớt dữ liệu, lý do cũng có thể là thiếu dữ liệu. Hạ tầng chỉ hiện khi là thành phần bị nghi.
+- **Mũi tên đỏ dày là hướng lỗi lan, mũi tên mảnh là hướng gọi.** Với lời gọi HTTP, hai hướng này ngược nhau. Chữ trên mũi tên mảnh là số đo của lời gọi đó: lúc bình thường ở trên, lúc sự cố ở dưới.
+- **Sơ đồ có hai chế độ.** "Liên quan" chỉ vẽ service bị nghi, thành phần bị nghi, service trên đường lan, nơi thấy triệu chứng đầu tiên và service có bất thường. "Cả hệ thống" vẽ đủ 11 service.
+- **Engine chỉ ghi một đường lan,** là đường góp nhiều nhất vào phần P của điểm. Service nằm ngoài đường đó vẫn có thể bị ảnh hưởng. Đường lan và số lời gọi chỉ tính tới lúc phát hiện; trên sơ đồ cả hệ thống, service bất thường sau đó được ghi "bất thường về sau". `gateway` thường nằm ngoài vì engine tính lời gọi bất thường của nó cho service được gọi.
+- **Có điểm mà không có bằng chứng, hoặc ngược lại,** là chuyện bình thường. Trang ghi lý do ngay dưới năm câu hỏi của phần tính điểm.
+- **Sơ đồ chỉ vẽ lời gọi engine tính.** Ở chế độ "Cả hệ thống", tên service chữ mờ nghĩa là trong 10 phút đó service không có lời gọi nghiệp vụ nào; lời gọi thăm dò định kỳ (như `scheduler-worker` hỏi cơ sở dữ liệu) đã bị engine lọc. Ở biến thể bỏ bớt dữ liệu, lý do cũng có thể là thiếu dữ liệu. Hạ tầng chỉ hiện khi là thành phần bị nghi.
 - **Trên dòng thời gian, engine chỉ chấm điểm bằng đoạn nền xám:** từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Phần còn lại hiện thêm cho người đọc.
-- **Phần Tóm tắt chỉ hiện service có liên quan:** service bị nghi, service trên đường lan, nơi có triệu chứng đầu tiên và service có ô vượt ngưỡng. Muốn xem đủ 11 service thì sang phần Dòng thời gian.
+- **Hình diễn biến mặc định chỉ có service bị nghi và service có bất thường.** Bấm "Cả 11 service" để xem đủ. Chỉ ô vượt ngưỡng mới được tô.
 - **Service bị nghi có thể không có ô đậm nào.** Hình ghi kết nối chậm ở bên gọi, còn engine tìm bằng chứng cho bên sở hữu đầu kia. Ở C3, ô đậm nằm ở `ai-worker`, còn engine nghi `ai` vì `ai` sở hữu kết nối tới `ai-llm-provider`.
 - **"Điểm bất thường gấp 47 lần ngưỡng" không phải chậm hơn 47 lần.** Điểm này đo mức lệch so với lúc bình thường, lấy trung bình các nguồn có dữ liệu trong metric, trace, log, rồi chia cho ngưỡng. Tín hiệu nêu kèm là tín hiệu mạnh nhất lúc đó; riêng nó thường lệch hơn điểm trung bình. Vì vậy ô "dưới ngưỡng" vẫn có thể có một tín hiệu vượt ngưỡng.
 - **Độ trễ p95 hiện theo khoảng,** ví dụ "5–10 s". Metric chỉ đếm số lời gọi rơi vào từng khoảng. Con số lẻ trong file (như 9,7 s) là nội suy, có khi gần gấp đôi thời gian thật, nên trang không hiện nó như số đo. Thời gian ở dòng trace là số đo thật.
 - **Triệu chứng ở một kết nối thuộc về bên gọi.** "`ai-worker` gọi `ai-llm-provider`" nghĩa là đầu `ai-llm-provider` chậm, còn `ai-worker` là nơi nhìn thấy.
-- **Ô bất thường vẽ nhạt ở phần Tóm tắt nằm ngoài khoảng sự cố:** nó lẻ tẻ, chưa đủ để mở sự cố, hoặc thuộc sự cố kề bên. Muốn mở sự cố phải có 4 cửa sổ vượt ngưỡng ở cùng một tín hiệu, hai lần vượt cách nhau không quá 2 phút.
+- **Ô bất thường nằm trước vạch "bắt đầu" hoặc sau vạch "xác nhận hết"** là ô lẻ, chưa đủ để mở sự cố, hoặc thuộc sự cố kề bên. Muốn mở sự cố phải có 4 cửa sổ vượt ngưỡng ở cùng một tín hiệu, hai lần vượt cách nhau không quá 2 phút.
 - **"Xác nhận hết" muộn hơn lúc lỗi thật sự dứt.** Hệ thống chờ đủ số cửa sổ sạch rồi mới xác nhận.
-- **"Đạt, có lưu ý" không nhất thiết là thiếu dữ liệu,** hãy đọc lý do ghi cạnh nó (phần Đối chiếu, hoặc cuối danh sách với lần phân tích không có sự cố). Ở C6, lý do chính là lỗi đã tạo làm `identity` ngừng gửi số liệu.
-- **`run_id` chứa tên tình huống lỗi** nên chỉ hiện khi mở mục "Mã của lần chạy" ở phần Đối chiếu; thanh địa chỉ của trình duyệt cũng có nó. Engine không dùng tên này.
+- **"Đạt, có lưu ý" không nhất thiết là thiếu dữ liệu,** hãy đọc lý do ghi cạnh nó (phần Nguồn dữ liệu, hoặc cuối danh sách với lần phân tích không có sự cố). Ở C6, lý do chính là lỗi đã tạo làm `identity` ngừng gửi số liệu.
+- **`run_id` chứa tên tình huống lỗi** nên chỉ hiện khi mở mục "Mã của lần chạy" ở phần Nguồn dữ liệu; thanh địa chỉ của trình duyệt cũng có nó. Engine không dùng tên này.
 
 ## Dữ liệu mẫu
 
@@ -116,4 +119,6 @@ cd ../../../.. && uv run ruff check . && uv run ruff format --check .   # từ a
 
 CI chỉ chạy sẵn `ruff` và `*.test.mjs`. `pytest`, kiểm kiểu và build phải chạy tay, vì thêm bước CI là sửa `.github/`, ngoài các đường dẫn được đổi sau đóng băng.
 
-Chữ Việt dùng font Barlow (SIL Open Font License 1.1). Giấy phép của font và của React nằm trong `incident_viewer/static/`.
+Chữ dùng font Inter (SIL Open Font License 1.1), icon dùng Lucide (ISC). Giấy phép của chúng và của React nằm trong `incident_viewer/static/`.
+
+Quy ước hình thức (màu, cỡ chữ, thành phần) ghi ở [`frontend/DESIGN.md`](frontend/DESIGN.md); người dùng và mục đích của trang ghi ở [`frontend/PRODUCT.md`](frontend/PRODUCT.md). Đọc cả hai trước khi sửa giao diện.

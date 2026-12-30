@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import {
   incidentPath,
@@ -11,24 +12,42 @@ import {
   type Loaded,
   type Timeline,
 } from '../api';
-import { Failure, Loading, Warning } from '../components/Status';
+import { Card, Choice } from '../components/Card';
+import { Facts, Headline } from '../components/Headline';
+import { Heatmap } from '../components/Heatmap';
+import { Methods } from '../components/Methods';
+import { Ranking } from '../components/Ranking';
+import { ServiceDetail } from '../components/ServiceDetail';
+import { NavGroup, Shell } from '../components/Shell';
+import { Source } from '../components/Source';
+import { Spread } from '../components/Spread';
+import { Failure, Loading, Missing, Warning } from '../components/Status';
 import { modalityLabel } from '../lib/format.mjs';
 import { listState } from '../lib/listState';
-import { hrefTo, nextView, VIEWS, type View } from '../lib/route.mjs';
-import { Compare } from '../views/Compare';
-import { Moments } from '../views/Moments';
-import { Spread } from '../views/Spread';
-import { Summary } from '../views/Summary';
-import { WhySuspect } from '../views/WhySuspect';
+import { hrefTo } from '../lib/route.mjs';
+import { goTo, useSection } from '../lib/sections';
+import { lifespan } from '../lib/story.mjs';
+import { abnormalServices } from '../lib/timeline.mjs';
+import { serviceBox } from '../lib/topology.mjs';
+
+type Key = readonly [string, string, string];
 
 interface Props {
-  incidentKey: readonly [string, string, string];
-  view: View;
-  /** Service được chọn trong địa chỉ; null thì là nghi ngờ số 1. */
+  incidentKey: Key;
+  /** Service ghi trong địa chỉ; null thì xem nghi ngờ số 1. */
   service: string | null;
 }
 
-export function IncidentDetailPage({ incidentKey, view, service }: Props) {
+const DETAIL = 'chi-tiet';
+const SECTIONS = [
+  { id: 'ket-luan', label: 'Kết luận' },
+  { id: 'dien-bien', label: 'Diễn biến' },
+  { id: DETAIL, label: 'Chi tiết service' },
+  { id: 'phuong-phap', label: 'Phương pháp khác' },
+  { id: 'nguon', label: 'Nguồn dữ liệu' },
+];
+
+export function IncidentDetailPage({ incidentKey, service }: Props) {
   const path = incidentPath(incidentKey);
   const loaded = useApi<[IncidentDetail, Evidence[]]>(path, `${path}/evidence`);
   // Tải riêng: thiếu một hình thì phần còn lại của trang vẫn xem được.
@@ -39,28 +58,34 @@ export function IncidentDetailPage({ incidentKey, view, service }: Props) {
     if (loaded.state === 'error') document.title = 'Không mở được sự cố';
   }, [loaded.state]);
 
+  if (loaded.state !== 'ready') {
+    return (
+      <Shell>
+        {loaded.state === 'loading' ? (
+          <Loading />
+        ) : (
+          <>
+            <Failure message={loaded.message} />
+            <Pager incidentKey={incidentKey} />
+          </>
+        )}
+      </Shell>
+    );
+  }
   return (
-    <>
-      <Bar incidentKey={incidentKey} view={view} />
-      {loaded.state === 'loading' && <Loading />}
-      {loaded.state === 'error' && <Failure message={loaded.message} />}
-      {loaded.state === 'ready' && (
-        <Incident
-          incidentKey={incidentKey}
-          view={view}
-          service={service}
-          incident={loaded.data[0]}
-          evidence={loaded.data[1]}
-          graph={graph}
-          timeline={timeline}
-        />
-      )}
-    </>
+    <Incident
+      incidentKey={incidentKey}
+      service={service}
+      incident={loaded.data[0]}
+      evidence={loaded.data[1]}
+      graph={graph}
+      timeline={timeline}
+    />
   );
 }
 
-/** Thanh duy nhất của trang: về danh sách, các phần theo thứ tự đọc, sự cố bên cạnh. */
-function Bar({ incidentKey, view }: Omit<Props, 'service'>) {
+/** Đi sang sự cố bên cạnh mà không phải về danh sách. */
+function Pager({ incidentKey }: { incidentKey: Key }) {
   const loaded = useApi<[IncidentRow[]]>('/api/v1/incidents');
   const isCurrent = (row: IncidentRow) =>
     row.run_id === incidentKey[0] && row.incident_id === incidentKey[2];
@@ -76,47 +101,39 @@ function Bar({ incidentKey, view }: Omit<Props, 'service'>) {
     if (outside) listState.service = '';
   }, [outside]);
   const index = rows.findIndex(isCurrent);
-  const current = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    // Màn hình hẹp: các phần nằm trên một dải cuộn ngang, phần đang mở phải nhìn thấy được.
-    current.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [view]);
+  if (index < 0 || rows.length < 2) return null;
   return (
-    <div className="bar">
-      <a className="bar-back" href="#/">
-        ← Tất cả sự cố
-      </a>
-      <nav aria-label="Các phần của sự cố">
-        <ol className="tabs">
-          {VIEWS.map(([slug, label]) => (
-            <li key={slug}>
-              <a
-                href={hrefTo(incidentKey, slug)}
-                aria-current={slug === view ? 'page' : undefined}
-                ref={slug === view ? current : undefined}
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      {index >= 0 && rows.length > 1 && (
-        <nav className="pager" aria-label="Sự cố bên cạnh">
-          <Neighbour row={rows[index - 1]} label="Mới hơn" />
-          <span className="number">
-            {index + 1}/{rows.length}
-          </span>
-          <Neighbour row={rows[index + 1]} label="Cũ hơn" />
-        </nav>
-      )}
-    </div>
+    <nav className="pager" aria-label="Sự cố bên cạnh">
+      <Neighbour row={rows[index - 1]} label="Sự cố mới hơn">
+        <ChevronLeft size={20} aria-hidden="true" />
+      </Neighbour>
+      <span className="number">
+        {index + 1}/{rows.length}
+      </span>
+      <Neighbour row={rows[index + 1]} label="Sự cố cũ hơn">
+        <ChevronRight size={20} aria-hidden="true" />
+      </Neighbour>
+    </nav>
   );
 }
 
-/** Hết danh sách thì chữ mờ đi nhưng giữ chỗ, để nút bên kia không nhảy vị trí khi bấm liên tiếp. */
-function Neighbour({ row, label }: { row: IncidentRow | undefined; label: string }) {
-  return row ? <a href={hrefTo(keyOf(row))}>{label}</a> : <span aria-hidden="true">{label}</span>;
+interface NeighbourProps {
+  row: IncidentRow | undefined;
+  label: string;
+  children: ReactNode;
+}
+
+/** Hết danh sách thì nút mờ đi nhưng giữ chỗ, để nút bên kia không nhảy vị trí khi bấm liên tiếp. */
+function Neighbour({ row, label, children }: NeighbourProps) {
+  return row ? (
+    <a className="button" href={hrefTo(keyOf(row))} aria-label={label} title={label}>
+      {children}
+    </a>
+  ) : (
+    <span className="button" aria-hidden="true">
+      {children}
+    </span>
+  );
 }
 
 interface IncidentProps extends Props {
@@ -127,26 +144,45 @@ interface IncidentProps extends Props {
 }
 
 function Incident(props: IncidentProps) {
-  const { incidentKey, view, service, incident, evidence, graph, timeline } = props;
+  const { incidentKey, service, incident, evidence, graph, timeline } = props;
   const suspect = incident.top1?.service ?? null;
-  const selected = service ?? suspect;
+  // Tên lạ trong địa chỉ gõ tay thì xem như không chọn.
+  const known =
+    service !== null &&
+    (serviceBox(service) !== null || incident.ranking.some((entry) => entry.service === service));
+  const selected = known ? service : suspect;
+  const hrefOf = (name: string) => hrefTo(incidentKey, name);
   const drawn = timeline.state === 'ready' ? timeline.data[0] : null;
-  const calls = graph.state === 'ready' ? graph.data[0] : null;
+  const abnormal = drawn && abnormalServices(drawn, incident);
+  const hasMethods = Object.keys(incident.top1_by_method).some((method) => method !== 'rca-engine');
+  const sections = SECTIONS.filter(({ id }) => id !== 'phuong-phap' || hasMethods);
+  const [section, open] = useSection(sections.map(({ id }) => id));
+  const [everyRow, setEveryRow] = useState(false);
 
+  const heading = useRef<HTMLHeadingElement>(null);
+  const incidentId = incidentKey.join('/');
   useEffect(() => {
-    const label = VIEWS.find(([slug]) => slug === view)?.[1];
-    document.title = `${label}: ${suspect ? `nghi ngờ ${suspect}` : 'không đủ bằng chứng'}`;
-  }, [suspect, view]);
+    // Sang sự cố khác mà không tải lại trang: trình đọc màn hình cần biết nội dung đã đổi.
+    heading.current?.focus({ preventScroll: true });
+  }, [incidentId]);
+  useEffect(() => {
+    document.title = suspect ? `Nghi ngờ ${suspect}` : 'Không đủ bằng chứng';
+  }, [suspect]);
+  // Chờ địa chỉ mới được vẽ xong rồi mới cuộn; bấm lại service đang chọn thì vẫn cuộn.
+  const showDetail = () => window.setTimeout(() => goTo(DETAIL));
 
-  const following = nextView(view);
-  const next = following && {
-    incident: incidentKey,
-    view: following,
-    question: questionOf(following, incident),
-  };
-  const shared = { incident, next };
   return (
-    <>
+    <Shell
+      nav={
+        <NavGroup
+          title={suspect ? `Sự cố nghi ngờ ${suspect}` : 'Trong sự cố này'}
+          items={sections}
+          active={section}
+          kind="section"
+          onPick={open}
+        />
+      }
+    >
       {incident.integrity === 'mismatch' && (
         <Warning serious>
           File kết quả đã bị sửa sau khi phân tích xong (khác mã sha256). Đừng dùng các số trên
@@ -165,41 +201,67 @@ function Incident(props: IncidentProps) {
           . Đừng so điểm của nó với lần phân tích đủ dữ liệu.
         </Warning>
       )}
-      {view === 'tom-tat' && (
-        <Summary {...shared} evidence={evidence} timeline={drawn} graph={calls} />
-      )}
-      {view === 'bang-chung' && (
-        <WhySuspect
-          key={selected}
-          {...shared}
+      <div className="overview" id="ket-luan">
+        <Headline
+          incident={incident}
           evidence={evidence}
-          timeline={drawn}
-          graph={calls}
-          selected={selected}
+          heading={heading}
+          pager={<Pager incidentKey={incidentKey} />}
         />
-      )}
-      {view === 'duong-lan' && (
-        <Spread {...shared} graph={graph} timeline={drawn} selected={selected} />
-      )}
-      {view === 'dong-thoi-gian' && <Moments {...shared} timeline={timeline} />}
-      {view === 'doi-chieu' && (
-        <Compare incident={incident} resultHref={`${incidentPath(incidentKey)}/result`} />
-      )}
-    </>
+        <Facts incident={incident} abnormal={abnormal?.size ?? null} />
+        <div className="board">
+          <Spread
+            key={incidentId}
+            incident={incident}
+            evidence={evidence}
+            graph={graph}
+            timeline={drawn}
+            abnormal={abnormal}
+            selected={selected}
+            hrefOf={hrefOf}
+            onPick={showDetail}
+          />
+          {incident.ranking.length > 0 && (
+            <Ranking incident={incident} selected={selected} hrefOf={hrefOf} onPick={showDetail} />
+          )}
+        </div>
+      </div>
+      <Card
+        id="dien-bien"
+        title="Diễn biến"
+        lead={`${lifespan(incident)} Dải màu là lúc service khác hẳn bình thường.`}
+        action={
+          drawn && (
+            <Choice
+              label="Số hàng"
+              options={['Có bất thường', `Cả ${drawn.rows.length} service`]}
+              wide={everyRow}
+              onChange={setEveryRow}
+            />
+          )
+        }
+      >
+        {drawn ? (
+          <Heatmap timeline={drawn} incident={incident} selected={selected} whole={everyRow} />
+        ) : (
+          <Missing loaded={timeline} />
+        )}
+      </Card>
+      <ServiceDetail
+        id={DETAIL}
+        incident={incident}
+        evidence={evidence}
+        timeline={drawn}
+        graph={graph.state === 'ready' ? graph.data[0] : null}
+        selected={selected}
+        onSelect={(name) => {
+          window.location.hash = hrefOf(name);
+        }}
+      />
+      <div className="pair">
+        <Methods id="phuong-phap" incident={incident} />
+        <Source id="nguon" incident={incident} resultHref={`${incidentPath(incidentKey)}/result`} />
+      </div>
+    </Shell>
   );
-}
-
-function questionOf(view: View, { top1, evaluation }: IncidentDetail) {
-  switch (view) {
-    case 'bang-chung':
-      return top1 ? `Vì sao nghi ngờ ${top1.service}?` : 'Engine đã xét những gì?';
-    case 'duong-lan':
-      return top1 ? `Lỗi lan từ ${top1.service} theo đường nào?` : 'Các service gọi nhau thế nào?';
-    case 'dong-thoi-gian':
-      return 'Từng service bất thường lúc nào?';
-    default:
-      return top1 && evaluation?.status === 'scored'
-        ? 'Nghi ngờ này có đúng không?'
-        : 'Phương pháp khác nghi ngờ ai?';
-  }
 }

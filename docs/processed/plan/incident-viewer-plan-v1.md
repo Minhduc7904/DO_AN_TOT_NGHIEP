@@ -1,6 +1,6 @@
 # Kế hoạch làm Backend API và dashboard xem incident v1
 
-> **Trạng thái:** đã làm nấc 0 đến nấc 4 ngày 30/12/2026 (task-11 tuần 23). Nấc 5 chưa làm. Bách yêu cầu làm luôn nấc 4 sau khi xem bản nấc 3, rồi yêu cầu thiết kế lại giao diện vì trang quá nhiều nội dung (mục 6 ghi bản mới). Cách chạy và bảng địa chỉ API: [README của `incident-viewer`](../../../aiops-platform/training/evaluations/final-test-v1/incident-viewer/README.md).
+> **Trạng thái:** đã làm nấc 0 đến nấc 4 ngày 30/12/2026 (task-11 tuần 23). Nấc 5 chưa làm. Bách yêu cầu làm luôn nấc 4 sau khi xem bản nấc 3, rồi yêu cầu thiết kế lại giao diện (mục 6 ghi bản hiện tại). Cách chạy và bảng địa chỉ API: [README của `incident-viewer`](../../../aiops-platform/training/evaluations/final-test-v1/incident-viewer/README.md).
 >
 > **Tên phần mềm:** `incident-viewer`.
 >
@@ -246,27 +246,31 @@ Ví dụ `/incidents/{key}` với sự cố C3, số lấy từ file thật:
 
 ## 6. Giao diện
 
-Bản đầu (sáng 30/12/2026) dồn mọi thứ vào một trang dài: khoảng 900 chữ, 8 khung giống nhau. Bách xem và thấy không biết nên đọc gì trước. Bản hiện tại thiết kế lại theo ba nguyên tắc:
+Tình huống chính là **chiếu lên màn khi bảo vệ**: người làm đồ án bấm, hội đồng ngồi xa nhìn lên. Ý đầu tiên phải thấy là "nghi service nào, vì sao". Bách chọn kiểu trang giám sát quen thuộc: thanh bên tối, thẻ trắng, bốn ô số, sơ đồ cạnh bảng xếp hạng, diễn biến ở dưới. Ba nguyên tắc:
 
-- **Mỗi màn hình một câu hỏi.** Tiêu đề to là câu trả lời; chi tiết phải bấm mới hiện.
-- **Có thứ tự đọc.** Năm phần xếp theo thứ tự câu hỏi tự nhiên, cuối mỗi phần có nút "Đọc tiếp".
-- **Màu vàng chỉ dùng cho service bị nghi ngờ số 1 và hướng lỗi lan từ nó.** Còn lại là đen, xám, trắng, nên in đen trắng vào báo cáo vẫn đọc được.
+- **Kết luận đứng đầu và to nhất.** Hình và số bên dưới giải thích cho nó.
+- **Đủ tính năng trên một trang.** Phần ít dùng được gấp lại, không bỏ và không tách sang màn khác.
+- **Màu đỏ dành cho service bị nghi ngờ số 1, hướng lỗi lan từ nó và số đo lúc sự cố.** Màu tím xanh dành cho service khác và những thứ bấm được.
+
+Hai bản trước không dùng nữa: bản đầu dồn mọi thứ vào một trang không có thứ bậc nên rối; bản hai tách thành năm màn nên bấm nhiều mà vẫn khó nhìn.
 
 ### 6.1. Danh sách
 
-Mỗi dòng: lúc phát hiện, service bị nghi ngờ, dấu hiệu, nơi thấy triệu chứng đầu tiên, bao lâu thì hệ thống xác nhận đã hết. Dòng xếp theo ngày, mới nhất trước. Hàng nút phía trên lọc theo service và cho biết mỗi service bị nghi bao nhiêu lần. Cuối trang có mục gấp lại ghi các lần phân tích không phát hiện sự cố. Mở một sự cố rồi quay lại thì về đúng chỗ cũ, giữ bộ lọc.
+Thanh bên lọc theo service bị nghi và ghi mỗi service bị nghi bao nhiêu lần. Phía trên bảng có bốn ô số, tính theo bộ lọc. Mỗi dòng của bảng: lúc phát hiện, service bị nghi, điểm, dấu hiệu, nơi thấy đầu tiên, phát hiện sau bao lâu, chất lượng dữ liệu. Dòng xếp theo ngày, mới nhất trước. Cuối trang có mục gấp lại ghi các lần phân tích không phát hiện sự cố. Mở một sự cố rồi quay lại thì về đúng chỗ cũ, giữ bộ lọc.
 
 ### 6.2. Một sự cố
 
 | Thứ tự | Phần | Nội dung |
 | ---: | --- | --- |
-| 1 | Tóm tắt | Một câu kết luận; hình các service liên quan với vạch "bắt đầu", "phát hiện", "xác nhận hết"; một bằng chứng của mỗi nguồn, ưu tiên bằng chứng về thành phần nêu ở tiêu đề |
-| 2 | Bằng chứng | Danh sách bằng chứng, bấm để xem mã trace và câu gốc; năm phần của điểm, kèm lý do khi điểm trông trái với bằng chứng; bảng xếp hạng để đổi service |
-| 3 | Đường lan | Sơ đồ service và hướng lỗi lan; lời gọi vào, ra của service đang chọn |
-| 4 | Dòng thời gian | Điểm bất thường của cả 11 service theo cửa sổ 30 giây |
-| 5 | Đối chiếu | Đáp án thí nghiệm (khi bật), phương pháp khác, chất lượng dữ liệu, file gốc |
+| 1 | Kết luận | Tiêu đề nêu service bị nghi và lý do; một câu số đo; bốn ô số (điểm, phát hiện sau bao lâu, số service bất thường, so với đáp án); sơ đồ; bảng xếp hạng |
+| 2 | Diễn biến | Điểm bất thường theo cửa sổ 30 giây, với vạch và giờ của "bắt đầu" (ước lượng), "phát hiện", "xác nhận hết"; mặc định chỉ hiện service có bất thường, bấm để xem đủ 11 |
+| 3 | Chi tiết service | Bằng chứng, bấm để xem mã trace và câu gốc; năm phần của điểm, kèm lý do khi điểm trông trái với bằng chứng; lời gọi vào, ra |
+| 4 | Phương pháp khác | Các phương pháp khác nghi service nào |
+| 5 | Nguồn dữ liệu | Chất lượng dữ liệu, file gốc, mã của lần chạy |
 
-Service đang chọn ở phần Bằng chứng và Đường lan nằm trong địa chỉ. Nhờ vậy nút lùi của trình duyệt chạy đúng, và nút "Đọc tiếp" luôn dẫn về nghi ngờ số 1.
+**Sơ đồ có hai chế độ.** "Liên quan" (mặc định) chỉ vẽ service có vai trò trong sự cố và ghi số đo ngay trên mũi tên: lúc bình thường và lúc sự cố. "Cả hệ thống" vẽ đủ 11 service.
+
+Service đang chọn nằm trong địa chỉ, nên nút lùi của trình duyệt chạy đúng và mở thẳng được khi demo.
 
 ### 6.3. Quy tắc hiển thị
 
@@ -287,15 +291,15 @@ Các quy tắc này để trang không nói quá những gì engine biết.
 3. **Đổi số cho dễ đọc.** Câu `summary` trong file có dạng "10 (z 1e+03)", khó hiểu. Dựng lại từ `value`, `baseline.median` và đơn vị. Độ trễ p95 là số nội suy trong một khoảng của histogram, nên hiện cả khoảng ("5–10 s", "không quá 5 ms"), không hiện số lẻ. Mốc 10 giây là mức cao nhất nên ghi "từ 10 s trở lên".
 4. **Tín hiệu dưới ngưỡng** không được trình bày như bằng chứng: câu dẫn nói rõ chúng đều dưới ngưỡng; nếu service có cả hai loại thì chúng nằm ở danh sách riêng. Nguồn không có dữ liệu thì không hiện con số engine ghi cho nguồn đó.
 5. **`insufficient_evidence`** hiện thành "Engine không đủ bằng chứng để nghi ngờ service nào", không phải lỗi trang.
-6. **Hai loại mũi tên khác nhau trên sơ đồ.** Nét mảnh là "ai gọi ai", nét vàng dày là "lỗi lan từ đâu tới đâu". Với lời gọi HTTP, hai chiều này **ngược nhau**: `gateway` gọi `identity`, còn lỗi lan từ `identity` sang `gateway`. Phải có chú giải. Engine chỉ ghi một đường lan nên tiêu đề viết "Đường lan rõ nhất", không viết như thể lỗi chỉ lan tới đó.
-7. **Sơ đồ mặc định** gồm 11 service và các cạnh đo được giữa chúng; chỉ thêm hạ tầng nào là `component` của nghi ngờ số 1. Vị trí nút cố định để lần nào mở cũng giống nhau.
-8. **Dòng thời gian** có 11 hàng service, ô càng đậm thì càng vượt xa ngưỡng, có vạch "bắt đầu", "phát hiện" và "xác nhận hết". Đoạn engine dùng để chấm điểm có nền xám, từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Dưới ngưỡng chỉ là nét mảnh; không có điểm thì để trống, không coi là bình thường.
+6. **Hai loại mũi tên khác nhau trên sơ đồ.** Nét mảnh là lời gọi, từ bên gọi tới bên được gọi; nét đỏ dày là "lỗi lan từ đâu tới đâu". Với lời gọi HTTP, hai chiều này **ngược nhau**: `gateway` gọi `identity`, còn lỗi lan từ `identity` sang `gateway`. Phải có chú giải. Engine chỉ ghi một đường lan nên tiêu đề viết "Lỗi lan rõ nhất từ… sang…", không viết như thể lỗi chỉ lan tới đó.
+7. **Sơ đồ cả hệ thống** gồm 11 service và các cạnh đo được giữa chúng; chỉ thêm hạ tầng nào là `component` của nghi ngờ số 1. Vị trí nút cố định để lần nào mở cũng giống nhau.
+8. **Diễn biến** có một hàng cho mỗi service, ô càng đậm thì càng vượt xa ngưỡng, có vạch "bắt đầu", "phát hiện" và "xác nhận hết" kèm giờ. Lúc bắt đầu do engine ước lượng nên ghi "khoảng". Đoạn engine dùng để chấm điểm có nền xám, từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Dưới ngưỡng hoặc không có điểm thì không tô; trỏ vào ô sẽ biết là trường hợp nào.
 9. **Giờ hiện theo UTC** và ghi rõ chữ UTC, để khớp với log và báo cáo.
-10. **`run_id` chứa tên case** (`test-c3-…`), tức là lộ đáp án. Trong trang chỉ để ở mục "Mã của lần chạy" của phần Đối chiếu, phải bấm mới hiện (thanh địa chỉ của trình duyệt vẫn có). Khi demo cần nói rõ: engine không dùng `run_id` để xếp hạng.
+10. **`run_id` chứa tên case** (`test-c3-…`), tức là lộ đáp án. Trong trang chỉ để ở mục "Mã của lần chạy" của phần Nguồn dữ liệu, phải bấm mới hiện (thanh địa chỉ của trình duyệt vẫn có). Khi demo cần nói rõ: engine không dùng `run_id` để xếp hạng.
 
 ### 6.4. Đối chiếu đáp án
 
-Mặc định **tắt**, vì người trực thật không có đáp án. Bật bằng `--evaluation ../rca/rq4-full/rca-engine.json`; khi đó phần Đối chiếu, nằm cuối cùng, cho biết nghi ngờ đúng hay sai. Trang đọc `ground_truth_service` theo đúng `run_id` và `matched_incident_id`. Hai incident không thuộc tập chấm thì ghi "không được chấm", không ghi đúng hay sai.
+Mặc định **tắt**, vì người trực thật không có đáp án. Bật bằng `--evaluation ../rca/rq4-full/rca-engine.json`; khi đó ô số thứ tư, "So với đáp án", cho biết nghi ngờ đúng hay sai. Trang đọc `ground_truth_service` theo đúng `run_id` và `matched_incident_id`. Hai incident không thuộc tập chấm thì ghi "không được chấm", không ghi đúng hay sai.
 
 ## 7. An toàn
 
@@ -378,7 +382,7 @@ Kết quả phải là `"errors": []`. Kiểm bản build đã commit đúng v�
 | Lấn thời gian viết báo cáo | Luật dừng ở mục 8 |
 | Sửa giao diện mà quên build lại, lúc demo hiện bản cũ | Bước kiểm bản build ở mục 9.3 |
 | Trang hiện số khác báo cáo | API trả nguyên văn file; không tính lại; bảng nghiệm thu 9.2 |
-| Hội đồng tưởng hệ thống chạy trực tiếp | Dòng chữ cố định đầu trang: "Kết quả phân tích sau sự cố" |
+| Hội đồng tưởng hệ thống chạy trực tiếp | Dòng chữ cố định ở thanh bên: "Kết quả đã phân tích xong, không giám sát trực tiếp" |
 | Hội đồng hỏi vì sao code nằm trong `final-test-v1/` | Trả lời: để giữ được phép kiểm đóng băng của final test |
 
 | Cần chốt | Đề xuất |

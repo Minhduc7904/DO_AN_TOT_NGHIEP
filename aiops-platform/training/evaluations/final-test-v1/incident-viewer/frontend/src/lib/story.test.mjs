@@ -5,11 +5,11 @@ import {
   callersInstead,
   countedElsewhere,
   groupMethods,
-  involvedRows,
-  keyEvidence,
+  headline,
+  lifespan,
+  notableRows,
   onlyUsualTraces,
-  resolvedLabel,
-  segmentsOf,
+  proofFirst,
   unsupportedReason,
   usedCells,
 } from './story.mjs';
@@ -30,98 +30,6 @@ const windowsOf = (count) =>
     end: new Date(30_000 + i * 15_000).toISOString(),
     used: true,
   }));
-
-test('ô bất thường liền nhau gộp thành một đoạn, đổi loại hoặc đứt quãng thì tách', () => {
-  const segments = segmentsOf(windowsOf(10), cellsOf('.xxss.x-x.'), OPEN);
-  assert.deepEqual(
-    segments.map(({ state, from, to }) => [state, from, to]),
-    [
-      ['abnormal', 1, 2],
-      ['silent', 3, 4],
-      ['abnormal', 6, 6],
-      ['abnormal', 8, 8],
-    ],
-  );
-  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual}`);
-  near(segments[0].left, 10);
-  near(segments[0].right, 30);
-  near(segments[3].right, 90);
-});
-
-test('đoạn bất thường bị cắt ở lúc sự cố bắt đầu', () => {
-  // Giữa cửa sổ thứ ba là giây 45.
-  const incident = { ...OPEN, estimated_start_time: new Date(45_000).toISOString() };
-  assert.deepEqual(
-    segmentsOf(windowsOf(5), cellsOf('.xxx.'), incident).map((part) => [
-      part.from,
-      part.to,
-      part.outside,
-    ]),
-    [
-      [1, 1, true],
-      [2, 3, false],
-    ],
-  );
-});
-
-test('tóm tắt chỉ giữ service liên quan: bị nghi, đường lan, rồi theo lúc bắt đầu bất thường', () => {
-  const rows = [
-    { service: 'ai', cells: cellsOf('......') },
-    { service: 'gateway', cells: cellsOf('.xx...') },
-    { service: 'course', cells: cellsOf('....x.') },
-    { service: 'media-worker', cells: cellsOf('...x..') },
-    { service: 'media', cells: cellsOf('..x...') },
-    { service: 'notification', cells: cellsOf('......') },
-  ];
-  const focus = { suspect: 'media', path: ['media', 'media-worker'], symptoms: ['notification'] };
-  assert.deepEqual(
-    involvedRows(rows, focus).map((row) => row.service),
-    ['media', 'media-worker', 'gateway', 'course', 'notification'],
-  );
-});
-
-test('service bị nghi vẫn có hàng dù không có ô bất thường nào', () => {
-  const rows = [
-    { service: 'ai-worker', cells: cellsOf('xx') },
-    { service: 'ai', cells: cellsOf('..') },
-  ];
-  const focus = { suspect: 'ai', path: [], symptoms: ['ai-worker'] };
-  assert.deepEqual(
-    involvedRows(rows, focus).map((row) => row.service),
-    ['ai', 'ai-worker'],
-  );
-});
-
-test('nhãn "xác nhận hết" chọn bên rộng hơn, sự cố quá ngắn thì xuống dòng riêng', () => {
-  assert.equal(resolvedLabel(35, 89), 'left');
-  assert.equal(resolvedLabel(50, 77), 'right');
-  assert.equal(resolvedLabel(62, 76), 'below');
-});
-
-test('mỗi nguồn chỉ lấy bằng chứng đầu tiên, giữ thứ tự của engine', () => {
-  const item = (kind, metric, summary) => ({
-    kind,
-    metric,
-    summary,
-    stance: 'supports',
-    service: 'a',
-  });
-  const picked = keyEvidence(
-    [
-      item('metric', 'telemetry_silent', '1'),
-      item('trace', null, '2'),
-      item('metric', 'edge.duration_p95', '3'),
-      // File ghi `metric` cho tín hiệu tính từ log, nhưng nguồn thật là log.
-      item('metric', 'service.log_error_rate', '4'),
-      item('log', null, '5'),
-    ],
-    null,
-  );
-  assert.deepEqual(
-    picked.map((entry) => entry.summary),
-    ['1', '2', '4'],
-  );
-});
 
 test('chỉ nói tới bên gọi khi service bị nghi không tự gọi thành phần đó', () => {
   const edges = [
@@ -149,25 +57,6 @@ test('phương pháp gom theo service, nhóm trùng engine đứng đầu dù í
     { service: 'course', methods: ['baro', 'simplerca'] },
     { service: null, methods: ['static-threshold'] },
   ]);
-});
-
-test('ưu tiên bằng chứng về thành phần bị nghi, vì tiêu đề nêu tên nó', () => {
-  const trace = (dependency_identity, summary) => ({
-    kind: 'trace',
-    stance: 'supports',
-    service: 'a',
-    summary,
-    labels: { dependency_identity },
-  });
-  const supports = [
-    trace('gateway-media', '1'),
-    trace('media-minio', '2'),
-    trace('media-minio', '3'),
-  ];
-  const pick = (component) => keyEvidence(supports, component).map((item) => item.summary);
-  assert.deepEqual(pick('media-minio'), ['2']);
-  assert.deepEqual(pick('media-postgres'), ['1']);
-  assert.deepEqual(pick(null), ['1']);
 });
 
 test('điểm không có bằng chứng: phân biệt do lời gọi ra ngoài và do so với service khác', () => {
@@ -210,4 +99,103 @@ test('span chậm vẫn gặp lúc bình thường thì không cộng điểm', 
   assert.equal(onlyUsualTraces({ V: 0 }, [trace, { ...trace, kind: 'log' }]), false);
   assert.equal(onlyUsualTraces({ V: 0 }, []), false);
   assert.equal(onlyUsualTraces(null, [trace]), false);
+});
+
+test('câu dưới kết luận nêu số đo của bằng chứng đầu tiên', () => {
+  const call = {
+    kind: 'metric',
+    stance: 'supports',
+    service: 'gateway',
+    summary: '',
+    metric: 'edge.duration_p95',
+    value: 2.2,
+    baseline: { median: 0.02 },
+    labels: { caller_service: 'gateway', dependency_identity: 'gateway-media' },
+  };
+  const plain = (/** @type {string[] | null} */ parts) =>
+    parts?.join('').replaceAll('\u00a0', ' ').replaceAll('\u2060', '');
+  assert.equal(
+    plain(headline([call])),
+    'Thời gian phản hồi p95 khi gateway gọi media: bình thường 10–25 ms, lúc sự cố 1–2,5 s.',
+  );
+  assert.equal(
+    plain(headline([{ ...call, baseline: null }])),
+    'Thời gian phản hồi p95 khi gateway gọi media: 1–2,5 s lúc sự cố.',
+  );
+  const own = { ...call, metric: 'service.latency_p95', labels: { service_name: 'media' } };
+  assert.match(plain(headline([own])) ?? '', /^Thời gian xử lý p95 ở media: bình thường/);
+  const silent = { ...own, metric: 'telemetry_silent', value: null, baseline: null };
+  assert.deepEqual(headline([silent]), ['media ngừng gửi số liệu.']);
+  // Đoạn ở vị trí lẻ là số lúc sự cố, kể cả khi có câu đứng trước.
+  assert.equal(plain([headline([call])?.[1] ?? '']), '1–2,5 s');
+  assert.equal(plain([headline([silent, call])?.[1] ?? '']), '1–2,5 s');
+  assert.match(
+    plain(headline([silent, call])) ?? '',
+    /^media ngừng gửi số liệu\. Thời gian phản hồi/,
+  );
+  assert.equal(headline([]), null);
+});
+
+test('bằng chứng về thành phần bị nghi đứng trước, vì tiêu đề nói về nó', () => {
+  const item = (/** @type {any} */ rest) => ({
+    kind: 'metric',
+    stance: 'supports',
+    service: 'media',
+    summary: '',
+    ...rest,
+  });
+  const incoming = item({
+    labels: { caller_service: 'gateway', dependency_identity: 'gateway-media' },
+  });
+  const span = item({
+    kind: 'trace',
+    labels: { caller_service: 'media', dependency_identity: 'media-minio', span_count: 11 },
+  });
+  const measured = item({
+    metric: 'edge.duration_p95',
+    value: 0.7,
+    baseline: { median: 0.004 },
+    labels: { caller_service: 'media-worker', dependency_identity: 'media-minio' },
+  });
+  const silent = item({ metric: 'telemetry_silent' });
+  assert.deepEqual(proofFirst([incoming, span, measured], 'media-minio'), [
+    measured,
+    span,
+    incoming,
+  ]);
+  assert.deepEqual(proofFirst([incoming, silent, span], 'media-minio'), [silent, span, incoming]);
+  assert.deepEqual(proofFirst([incoming, span], null), [incoming, span]);
+});
+
+test('nói rõ sự cố kéo dài bao lâu, tính từ đâu, hoặc chưa hết', () => {
+  const at = (/** @type {number} */ minute) =>
+    new Date(Date.UTC(2026, 11, 3, 1, minute)).toISOString();
+  const incident = { estimated_start_time: at(0), detected_at: at(2), resolved_at: at(10) };
+  assert.equal(lifespan(incident), 'Từ lúc bắt đầu tới lúc xác nhận hết: 10 phút.');
+  assert.equal(
+    lifespan({ ...incident, estimated_start_time: null }),
+    'Từ lúc phát hiện tới lúc xác nhận hết: 8 phút.',
+  );
+  assert.equal(
+    lifespan({ ...incident, resolved_at: null }),
+    'Tới hết dữ liệu, sự cố vẫn chưa hết.',
+  );
+});
+
+test('bảng màu rút gọn bỏ service không vượt ngưỡng, trừ service bị nghi và đang chọn', () => {
+  const row = (/** @type {string} */ service, /** @type {any} */ state) => ({
+    service,
+    cells: [{ state, ratio: null, signal: null, entity: null }],
+  });
+  const rows = [
+    row('ai', 'normal'),
+    row('ai-worker', 'abnormal'),
+    row('identity', 'silent'),
+    row('course', 'no_data'),
+    row('media', 'normal'),
+  ];
+  assert.deepEqual(
+    notableRows(rows, ['ai', null]).map((item) => item.service),
+    ['ai', 'ai-worker', 'identity'],
+  );
 });

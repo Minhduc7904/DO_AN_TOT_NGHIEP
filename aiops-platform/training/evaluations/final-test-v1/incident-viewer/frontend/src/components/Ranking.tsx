@@ -1,45 +1,52 @@
-import type { RankedService } from '../api';
+import { useState } from 'react';
+
+import type { IncidentDetail } from '../api';
 import { formatScore } from '../lib/format.mjs';
+import { Card } from './Card';
 
 interface Props {
-  ranking: RankedService[];
+  incident: IncidentDetail;
   selected: string | null;
   hrefOf: (service: string) => string;
+  onPick: () => void;
 }
 
-/** Điểm in ra là 0,000 thì gộp lại: chúng không giúp người đọc so sánh. */
-const scored = (entry: RankedService) => (entry.score ?? 0) >= 0.0005;
+const SHORT = 5;
 
-export function Ranking({ ranking, selected, hrefOf }: Props) {
-  const rest = ranking.filter((entry) => !scored(entry));
-  const list = (entries: RankedService[]) => (
-    <ol className="ranking">
-      {entries.map((entry) => (
-        <li key={entry.service}>
-          <a
-            href={hrefOf(entry.service)}
-            aria-current={entry.service === selected ? 'true' : undefined}
-            className={entry.rank === 1 ? 'rank rank-first' : 'rank'}
-          >
-            <span>{entry.rank}</span>
-            <span>{entry.service}</span>
-            <span className="number">{formatScore(entry.score)}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
+/** Service theo điểm của engine. Mấy hạng đầu là đủ thấy cách biệt; phần còn lại mở ra khi cần. */
+export function Ranking({ incident, selected, hrefOf, onPick }: Props) {
+  const [all, setAll] = useState(false);
+  const { ranking, top1 } = incident;
+  const shown = ranking.filter(
+    ({ service }, index) => all || index < SHORT || service === selected,
   );
   return (
-    <aside className="aside">
-      <h2>Xếp hạng</h2>
-      <p className="quiet">Chọn một service để xem bằng chứng của nó.</p>
-      {list(ranking.filter(scored))}
-      {rest.length > 0 && (
-        <details open={rest.some((entry) => entry.service === selected) || undefined}>
-          <summary>{rest.length} service được 0 điểm</summary>
-          {list(rest)}
-        </details>
+    <Card title="Xếp hạng" lead="Điểm 0–1, không phải xác suất.">
+      <ol className="ranking">
+        {/* Thang của thanh là 0 tới 1, không kéo hạng nhất cho đầy khung. */}
+        {shown.map(({ service, rank, score }) => (
+          <li key={service} value={rank}>
+            <a
+              className={service === top1?.service ? 'rank rank-first' : 'rank'}
+              href={hrefOf(service)}
+              aria-current={service === selected ? 'true' : undefined}
+              onClick={onPick}
+            >
+              <span className="rank-place">{rank}</span>
+              <span className="rank-name">{service}</span>
+              <span className="number">{formatScore(score)}</span>
+              <span className="rank-track" aria-hidden="true">
+                <i style={{ width: `${(score ?? 0) * 100}%` }} />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      {ranking.length > SHORT && (
+        <button type="button" className="link" onClick={() => setAll(!all)}>
+          {all ? 'Thu gọn' : `Xem đủ ${ranking.length} service`}
+        </button>
       )}
-    </aside>
+    </Card>
   );
 }

@@ -4,21 +4,22 @@ import { formatScore, SCORE_PARTS } from '../lib/format.mjs';
 interface Props {
   candidate: RankedService;
   weights: IncidentDetail['weights'];
+  /** Service này là nghi ngờ số 1. */
+  suspect: boolean;
   /** Câu giải thích khi điểm trông không khớp với bằng chứng ở trên. */
   note: string | null;
 }
 
 /** Năm phần của điểm. Khung dài theo trọng số, phần tô là điểm đạt được. */
-export function ScoreParts({ candidate, weights, note }: Props) {
+export function ScoreParts({ candidate, weights, suspect, note }: Props) {
   const { components } = candidate;
   if (!components || !weights) return null;
   const heaviest = Math.max(...SCORE_PARTS.map(([key]) => weights[key] ?? 0));
   return (
-    <section className="score">
-      <h2>Vì sao được {formatScore(candidate.score)} điểm</h2>
+    <section className={suspect ? 'score score-suspect' : 'score'}>
       <p className="quiet">
-        Engine đặt năm câu hỏi. Khung càng dài thì câu hỏi càng quan trọng, phần tô đen là điểm đạt
-        được. Điểm chỉ để xếp hạng, không phải xác suất.
+        Engine đặt năm câu hỏi. Khung càng dài thì câu hỏi càng quan trọng, phần tô đậm là điểm đạt
+        được.
       </p>
       <ul>
         {SCORE_PARTS.map(([key, question]) => {

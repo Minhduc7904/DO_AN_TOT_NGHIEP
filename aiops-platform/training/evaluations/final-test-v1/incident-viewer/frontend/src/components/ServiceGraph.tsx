@@ -1,9 +1,7 @@
-import { keyOf, type Graph, type IncidentDetail } from '../api';
-import { formatCount } from '../lib/format.mjs';
-import { hrefTo } from '../lib/route.mjs';
+import type { Graph, IncidentDetail } from '../api';
 import { scrollTo } from '../lib/scroll';
 import type { abnormalServices } from '../lib/timeline.mjs';
-import { connectionsOf, layout, VIEW_WIDTH } from '../lib/topology.mjs';
+import { layout, VIEW_WIDTH } from '../lib/topology.mjs';
 
 const LATER = 'bất thường về sau';
 
@@ -13,9 +11,13 @@ interface Props {
   /** null khi không đọc được dòng thời gian. */
   abnormal: ReturnType<typeof abnormalServices> | null;
   selected: string | null;
+  hrefOf: (service: string) => string;
+  onPick: () => void;
 }
 
-export function ServiceGraph({ graph, incident, abnormal, selected }: Props) {
+/** Sơ đồ cả hệ thống, vị trí service cố định theo kiến trúc LMS. */
+export function ServiceGraph(props: Props) {
+  const { graph, incident, abnormal, selected, hrefOf, onPick } = props;
   const { top1 } = incident;
   const drawing = layout(graph, top1);
   const focus = drawing.boxes.find((box) => box.id === top1?.service) ?? { x: 0, width: 0 };
@@ -34,7 +36,7 @@ export function ServiceGraph({ graph, incident, abnormal, selected }: Props) {
   return (
     <figure>
       <div
-        className="figure-scroll"
+        className="figure-scroll graph-scroll"
         role="group"
         aria-label="Sơ đồ service"
         tabIndex={0}
@@ -91,11 +93,11 @@ export function ServiceGraph({ graph, incident, abnormal, selected }: Props) {
 
           {drawing.infrastructure && (
             <g className="node node-component">
-              <rect {...frame(drawing.infrastructure.box)} rx="3" />
+              <rect {...frame(drawing.infrastructure.box)} rx="8" />
               <NodeText
                 box={drawing.infrastructure.box}
                 name={drawing.infrastructure.box.id}
-                note="thành phần bị nghi ngờ"
+                note="thành phần bị nghi"
               />
             </g>
           )}
@@ -114,7 +116,8 @@ export function ServiceGraph({ graph, incident, abnormal, selected }: Props) {
               <a
                 key={box.id}
                 className={`node node-button ${kind}`}
-                href={hrefTo(keyOf(incident), 'duong-lan', box.id)}
+                href={hrefOf(box.id)}
+                onClick={onPick}
                 aria-current={box.id === selected ? 'true' : undefined}
                 aria-label={[
                   box.id,
@@ -125,7 +128,7 @@ export function ServiceGraph({ graph, incident, abnormal, selected }: Props) {
                   .filter(Boolean)
                   .join(', ')}
               >
-                <rect {...frame(box)} rx="3" />
+                <rect {...frame(box)} rx="8" />
                 <NodeText box={box} name={box.id} note={note} />
               </a>
             );
@@ -203,52 +206,5 @@ function LegendLine({ className }: { className: string }) {
         <path className={className} d="M0 10H44" markerEnd="url(#tip-call)" />
       )}
     </svg>
-  );
-}
-
-/** Lời gọi vào và ra của một service. */
-export function Connections({ graph, service }: { graph: Graph; service: string }) {
-  const { outgoing, incoming } = connectionsOf(graph.edges, service);
-  return (
-    <div className="connections">
-      <ConnectionList title="Được gọi bởi" edges={incoming} end="source" />
-      <ConnectionList title="Gọi tới" edges={outgoing} end="target" />
-    </div>
-  );
-}
-
-const EDGE_TYPES: Record<string, string> = { async: 'qua hàng đợi', auth: 'xác thực' };
-
-interface ConnectionListProps {
-  title: string;
-  edges: Graph['edges'];
-  end: 'source' | 'target';
-}
-
-function ConnectionList({ title, edges, end }: ConnectionListProps) {
-  return (
-    <div>
-      <h3>{title}</h3>
-      {edges.length === 0 ? (
-        <p className="quiet">không có lời gọi nào</p>
-      ) : (
-        <ul>
-          {[...edges]
-            .sort((a, b) => (b.calls ?? 0) - (a.calls ?? 0))
-            .map((edge) => (
-              <li key={`${edge[end]}/${edge.type}`}>
-                <span>
-                  {edge[end]}
-                  {EDGE_TYPES[edge.type] && <span className="quiet"> {EDGE_TYPES[edge.type]}</span>}
-                </span>
-                <span className="number">
-                  {edge.calls == null ? '' : `${formatCount(edge.calls)} lần`}
-                  {edge.errors ? <b>, {formatCount(edge.errors)} lỗi</b> : ''}
-                </span>
-              </li>
-            ))}
-        </ul>
-      )}
-    </div>
   );
 }

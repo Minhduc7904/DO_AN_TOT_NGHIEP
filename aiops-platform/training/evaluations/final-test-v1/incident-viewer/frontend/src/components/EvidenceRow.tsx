@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Evidence } from '../api';
@@ -14,21 +15,29 @@ import {
 import { LatencyScale } from './LatencyScale';
 
 /** Phần luôn hiện của một bằng chứng: nguồn, điều quan sát được, nơi quan sát. */
-export function EvidenceBrief({ item }: { item: Evidence }) {
+function EvidenceBrief({ item }: { item: Evidence }) {
   const reading = evidenceReading(item);
   return (
     <>
       <span className="evidence-kind">{modalityLabel(evidenceModality(item))}</span>
       <span className="evidence-text">
         <b>{keepUnits(evidenceTitle(item))}</b>
-        {reading &&
-          keepUnits(
-            reading.normal === null
-              ? `: ${reading.measured}, chưa có mức bình thường để so`
-              : `: bình thường ${reading.normal}, lúc sự cố ${reading.measured}`,
-          )}
-        <span className="evidence-place">{evidencePlace(item)}</span>
+        <span>{evidencePlace(item)}</span>
       </span>
+      {reading && (
+        <span className="reading">
+          {/* Dưới ngưỡng thì không tô đỏ: con số đó không phải dấu hiệu. */}
+          <b className={item.stance === 'supports' ? 'reading-bad' : undefined}>
+            <span className="sr-only">lúc sự cố </span>
+            {keepUnits(reading.measured)}
+          </b>
+          <span>
+            {reading.normal === null
+              ? 'chưa có mức để so'
+              : `bình thường ${keepUnits(reading.normal)}`}
+          </span>
+        </span>
+      )}
     </>
   );
 }
@@ -43,6 +52,7 @@ export function EvidenceRow({ item }: { item: Evidence }) {
       <details className="evidence">
         <summary>
           <EvidenceBrief item={item} />
+          <ChevronDown className="evidence-open" size={18} aria-hidden="true" />
         </summary>
         <div className="evidence-more">
           {buckets && <LatencyScale {...buckets} />}

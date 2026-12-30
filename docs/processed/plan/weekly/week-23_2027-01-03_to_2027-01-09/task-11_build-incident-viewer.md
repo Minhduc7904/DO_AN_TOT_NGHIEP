@@ -21,7 +21,7 @@
 
 - API chỉ đọc trên các file mà lệnh `analyze` đã ghi;
 - trang danh sách sự cố, có bộ lọc theo service;
-- trang của một sự cố, chia thành năm phần theo thứ tự đọc: Tóm tắt, Bằng chứng, Đường lan, Dòng thời gian, Đối chiếu;
+- trang của một sự cố, đọc từ trên xuống: Kết luận, Diễn biến, Chi tiết service, Phương pháp khác, Nguồn dữ liệu;
 - dữ liệu mẫu trong Git để máy nào cũng mở được;
 - test và README.
 
@@ -58,11 +58,11 @@
 - Input workspace: Không tạo (giai đoạn tự bắt kịp; bằng chứng nằm trong PR).
 - Output workspace: Không tạo.
 - Pull request: [#172](https://github.com/Minhduc7904/DO_AN_TOT_NGHIEP/pull/172).
-- Kết quả review: agent review độc lập (30/12/2026). Vòng 1 có 4 must-fix về câu chữ và số trên trang, đã sửa; vòng 2 không còn must-fix. Vòng 3 (nấc 4) có 2 must-fix về câu chữ, đã sửa và tự đối chiếu lại với code engine. Vòng 4 (bản thiết kế lại) có 3 must-fix: một câu giải thích điểm sai với C6, service đang chọn bị mang sang phần khác, tiêu đề Đường lan nói như thể lỗi chỉ lan theo một đường; đã sửa. Vòng 5 thử lại đúng các ca đó: không còn must-fix, các góp ý nhỏ đã sửa. Chờ Bách.
+- Kết quả review: agent review độc lập (30/12/2026). Vòng 1 có 4 must-fix về câu chữ và số trên trang, đã sửa; vòng 2 không còn must-fix. Vòng 3 (nấc 4) có 2 must-fix về câu chữ, đã sửa và tự đối chiếu lại với code engine. Vòng 4 (bản thiết kế lại) có 3 must-fix: một câu giải thích điểm sai với C6, service đang chọn bị mang sang phần khác, tiêu đề Đường lan nói như thể lỗi chỉ lan theo một đường; đã sửa. Vòng 5 thử lại đúng các ca đó: không còn must-fix, các góp ý nhỏ đã sửa. Vòng 6 (bản dựng lại bằng skill impeccable) có hai agent: agent duyệt thiết kế nêu 8 điểm, agent duyệt code nêu 10 điểm, nặng nhất là trang trắng xoá khi đổi số hàng của hình diễn biến; tất cả đã sửa và chạy lại đúng các ca đó. Chờ Bách.
 
 > URL/số PR và `Chờ review` phải được commit/push vào PR head trước review. Thành viên còn lại phải gửi `APPROVED` hợp lệ trên GitHub; sau đó người phụ trách finalization metadata, ghi `Hoàn thành` trên chính branch/PR và tự merge task của mình. Card chỉ canonically hoàn thành khi commit đó vào nhánh canonical; xem [vòng đời task canonical](../../../rules/git-and-pull-request-rules.md#vòng-đời-task-canonical).
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/12/2026 — lập card, làm nấc 0 đến nấc 3, mở PR #172; làm thêm nấc 4, rồi thiết kế lại giao diện theo yêu cầu của Bách.
+- Cập nhật gần nhất: 30/12/2026 — lập card, làm nấc 0 đến nấc 3, mở PR #172; làm thêm nấc 4, rồi thiết kế lại giao diện theo yêu cầu của Bách. Bản tách thành năm màn bị chê xấu và mất cái nhìn chung, nên dựng lại thành một trang bằng skill impeccable; Bách chọn hướng "Quen thuộc" trong các bản phác.
 - Ghi chú/tồn đọng: nấc 5 của kế hoạch. Chưa thử khi ngắt mạng thật và trên máy khác; nên thử ở task-08.

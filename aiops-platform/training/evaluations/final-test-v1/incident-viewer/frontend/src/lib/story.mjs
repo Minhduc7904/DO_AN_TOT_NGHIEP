@@ -1,89 +1,18 @@
-// Rút gọn một sự cố thành phần tóm tắt: service nào đáng nhìn, lúc nào, vì bằng chứng nào. Không import
-// React: CI chạy test của file này mà không cài gói npm.
+// Câu chữ dựng từ kết quả của engine, và lý do phải giải thích khi điểm trông trái với bằng chứng. Không
+// import React: CI chạy test của file này mà không cài gói npm.
 
-import { evidenceModality } from './format.mjs';
-import { insideIncident, timeScale } from './timeline.mjs';
+import { isCallTo } from './focus.mjs';
+import {
+  evidencePlace,
+  evidenceReading,
+  evidenceTitle,
+  formatDuration,
+  keepUnits,
+  secondsBetween,
+} from './format.mjs';
 
 /** @typedef {import('./timeline.mjs').Cell} Cell */
 /** @typedef {import('./timeline.mjs').Window} Window */
-
-/** Các đoạn bất thường liền nhau của một service, vị trí tính bằng phần trăm chiều ngang. `outside` là
- * đoạn không thuộc sự cố này.
- * @param {Window[]} windows @param {Cell[]} cells
- * @param {Parameters<typeof insideIncident>[1]} incident */
-export function segmentsOf(windows, cells, incident) {
-  const { x, cellWidth } = timeScale(windows, 100);
-  /** @type {{ state: 'abnormal' | 'silent', outside: boolean, left: number, right: number, from: number, to: number }[]} */
-  const segments = [];
-  let previous = -2;
-  cells.forEach((cell, index) => {
-    if (cell.state !== 'abnormal' && cell.state !== 'silent') return;
-    const last = segments.at(-1);
-    const right = x(windows[index].end);
-    const outside = !insideIncident(windows[index], incident);
-    if (last && previous === index - 1 && last.state === cell.state && last.outside === outside) {
-      last.right = right;
-      last.to = index;
-    } else {
-      segments.push({
-        state: cell.state,
-        outside,
-        left: right - cellWidth,
-        right,
-        from: index,
-        to: index,
-      });
-    }
-    previous = index;
-  });
-  return segments;
-}
-
-/** Hàng của phần tóm tắt: service bị nghi, rồi đường lan, rồi các service có bất thường theo thứ tự
- * xuất hiện. Service không liên quan thì bỏ, xem ở phần dòng thời gian.
- * @template {{ service: string, cells: Cell[] }} T
- * @param {T[]} rows @param {{ suspect: string | null, path: string[], symptoms: string[] }} focus */
-export function involvedRows(rows, { suspect, path, symptoms }) {
-  const first = (/** @type {T} */ row) =>
-    row.cells.findIndex((cell) => cell.state === 'abnormal' || cell.state === 'silent');
-  const named = [...new Set([...(suspect ? [suspect] : []), ...path])];
-  const order = (/** @type {T} */ row) => {
-    const index = named.indexOf(row.service);
-    if (index >= 0) return index;
-    return named.length + (first(row) === -1 ? row.cells.length : first(row));
-  };
-  return rows
-    .filter(
-      (row) => named.includes(row.service) || symptoms.includes(row.service) || first(row) >= 0,
-    )
-    .sort((a, b) => order(a) - order(b));
-}
-
-/** Chỗ của nhãn "xác nhận hết": bên rộng hơn của vạch để không tràn mép; sự cố quá ngắn thì xuống dòng riêng
- * (`below`) để không đè nhãn "phát hiện".
- * @param {number} detected @param {number} resolved vị trí tính bằng phần trăm */
-export function resolvedLabel(detected, resolved) {
-  if (resolved - detected < 22) return 'below';
-  return resolved - detected > 2 * (100 - resolved) ? 'left' : 'right';
-}
-
-/** Mỗi nguồn metric, trace, log lấy một bằng chứng: ưu tiên bằng chứng về chính thành phần bị nghi, vì
- * tiêu đề nêu tên nó; không có thì lấy bằng chứng đầu tiên theo thứ tự của engine.
- * @template {import('./format.mjs').EvidenceItem} T
- * @param {T[]} supports @param {string | null} component */
-export function keyEvidence(supports, component) {
-  /** @type {Map<string, T>} */
-  const picked = new Map();
-  const about = (/** @type {T | undefined} */ item) =>
-    component !== null && item?.labels?.dependency_identity === component;
-  for (const item of supports) {
-    const modality = evidenceModality(item);
-    if (!picked.has(modality) || (about(item) && !about(picked.get(modality)))) {
-      picked.set(modality, item);
-    }
-  }
-  return [...picked.values()];
-}
 
 /** Tín hiệu đo ở phía gọi, nói về nơi được gọi chứ không về chính service.
  * @param {string | null} signal */
@@ -159,4 +88,59 @@ export function groupMethods(methods, suspect) {
         Number(b.service === suspect) - Number(a.service === suspect) ||
         b.methods.length - a.methods.length,
     );
+}
+
+/** Bằng chứng về đúng thành phần nêu ở kết luận đứng trước, trong đó số đo so được với lúc bình thường
+ * đứng trước số span. Service ngừng gửi số liệu thì điều đó luôn đứng đầu. Còn lại giữ thứ tự của engine.
+ * @template {import('./format.mjs').EvidenceItem} T
+ * @param {T[]} supports @param {string | null | undefined} component @returns {T[]} */
+export function proofFirst(supports, component) {
+  const place = (/** @type {T} */ item) => {
+    if (item.metric === 'telemetry_silent') return 0;
+    if (!component || !isCallTo(item, component)) return 3;
+    return evidenceReading(item)?.normal ? 1 : 2;
+  };
+  return [...supports].sort((a, b) => place(a) - place(b));
+}
+
+/** Một câu nêu số đo của bằng chứng đầu tiên, đứng ngay dưới kết luận. Trả về các đoạn xen kẽ: đoạn ở vị
+ * trí lẻ là số lúc sự cố, cần làm nổi.
+ * @param {import('./format.mjs').EvidenceItem[]} supports @returns {string[] | null} */
+export function headline(supports) {
+  const item = supports[0];
+  if (!item) return null;
+  if (item.metric === 'telemetry_silent') {
+    // Im lặng là dấu hiệu mạnh nhất nhưng không kèm con số, nên nêu thêm bằng chứng kế tiếp.
+    const silent = `${evidencePlace(item)} ngừng gửi số liệu.`;
+    const [next, ...rest] = headline(supports.slice(1)) ?? [];
+    return next === undefined ? [silent] : [`${silent} ${next}`, ...rest];
+  }
+  const title = evidenceTitle(item);
+  const where = `${item.labels?.dependency_identity ? 'khi' : 'ở'} ${evidencePlace(item)}`;
+  const reading = evidenceReading(item);
+  if (!reading) return ['', keepUnits(title), ` ${where}.`];
+  const parts =
+    reading.normal === null
+      ? [`${title} ${where}: `, reading.measured, ' lúc sự cố.']
+      : [`${title} ${where}: bình thường ${reading.normal}, lúc sự cố `, reading.measured, '.'];
+  return parts.map(keepUnits);
+}
+
+/** Sự cố kéo dài bao lâu. Lúc bắt đầu có thể không ước lượng được, và dữ liệu có thể dừng trước khi hết.
+ * @param {{ estimated_start_time: string | null, detected_at: string, resolved_at: string | null }} incident */
+export function lifespan({ estimated_start_time: start, detected_at: detected, resolved_at: end }) {
+  const lasted = formatDuration(secondsBetween(start ?? detected, end));
+  if (lasted === null) return 'Tới hết dữ liệu, sự cố vẫn chưa hết.';
+  return `Từ lúc ${start ? 'bắt đầu' : 'phát hiện'} tới lúc xác nhận hết: ${lasted}.`;
+}
+
+/** Hàng đáng xem của bảng màu: service bị nghi, service đang chọn và service có ô vượt ngưỡng.
+ * @template {{ service: string, cells: Cell[] }} T
+ * @param {T[]} rows @param {(string | null)[]} always */
+export function notableRows(rows, always) {
+  return rows.filter(
+    ({ service, cells }) =>
+      always.includes(service) ||
+      cells.some((cell) => cell.state === 'abnormal' || cell.state === 'silent'),
+  );
 }
