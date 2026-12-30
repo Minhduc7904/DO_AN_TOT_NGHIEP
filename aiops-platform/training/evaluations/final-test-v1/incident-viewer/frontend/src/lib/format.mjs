@@ -19,6 +19,18 @@ export function formatScore(value) {
   }).format(value);
 }
 
+/** Số lần gọi đếm từ metric có thể lẻ một chút vì tính theo tốc độ. @param {number} value */
+export function formatCount(value) {
+  return decimal(value, 0);
+}
+
+/** Điểm bất thường so với ngưỡng. @param {number | null} ratio */
+export function formatRatio(ratio) {
+  return ratio == null
+    ? 'điểm bất thường vượt ngưỡng'
+    : `điểm bất thường gấp ${decimal(ratio, ratio < 10 ? 1 : 0)} lần ngưỡng`;
+}
+
 /** @param {string | null | undefined} iso */
 function parts(iso) {
   if (!iso) return null;
@@ -63,13 +75,21 @@ export function formatLatency(seconds) {
   return `${decimal(ms, ms < 10 ? 2 : 0)} ms`;
 }
 
+/** Khoảng của histogram chứa độ trễ này: 0 là khoảng đầu, `LATENCY_BOUNDS_S.length` là từ mốc cuối
+ * trở lên. @param {number} seconds */
+export function latencyBucket(seconds) {
+  const top = LATENCY_BOUNDS_S.length - 1;
+  if (seconds >= LATENCY_BOUNDS_S[top]) return top + 1;
+  return LATENCY_BOUNDS_S.findIndex((bound) => seconds <= bound);
+}
+
 /** Độ trễ p95 theo khoảng. Hệ thống chỉ đếm số lời gọi rơi vào từng khoảng; con số trong file là
  * nội suy trong khoảng đó, có khi gần gấp đôi thời gian thật, nên không hiện như số đo được.
  * @param {number} seconds */
 export function formatLatencyRange(seconds) {
   const top = LATENCY_BOUNDS_S.length - 1;
-  if (seconds >= LATENCY_BOUNDS_S[top]) return `từ ${formatLatency(LATENCY_BOUNDS_S[top])} trở lên`;
-  const index = LATENCY_BOUNDS_S.findIndex((bound) => seconds <= bound);
+  const index = latencyBucket(seconds);
+  if (index > top) return `từ ${formatLatency(LATENCY_BOUNDS_S[top])} trở lên`;
   const upper = formatLatency(LATENCY_BOUNDS_S[index]);
   if (index === 0) return `không quá ${upper}`;
   const lower = formatLatency(LATENCY_BOUNDS_S[index - 1]);
@@ -244,6 +264,14 @@ export function symptomSentence(symptom) {
   return `${label}: ${owner || symptom.service || 'không rõ service'}`;
 }
 
+/** Hai khoảng độ trễ để vẽ lên thang; null khi bằng chứng không phải độ trễ hoặc thiếu mức bình thường.
+ * @param {EvidenceItem} item */
+export function latencyBuckets(item) {
+  const normal = item.baseline?.median;
+  if (!showsLatencyRange(item) || item.value == null || normal == null) return null;
+  return { normal: latencyBucket(normal), measured: latencyBucket(item.value) };
+}
+
 /** Nguồn thật của bằng chứng: file ghi `metric` cho cả tín hiệu tính từ trace và log.
  * @param {EvidenceItem} item @returns {string} */
 export function evidenceModality(item) {
@@ -297,6 +325,23 @@ export function highWithoutEvidence(components) {
 export function routeOf(suspect, path, symptom) {
   const hops = path.length > 0 ? path : [suspect];
   return { hops, apart: symptom !== null && !hops.includes(symptom) ? symptom : null };
+}
+
+/** Đếm số lần mỗi giá trị xuất hiện, nhiều nhất đứng trước. @param {(string | null | undefined)[]} values
+ * @returns {[string, number][]} */
+export function countBy(values) {
+  /** @type {Map<string, number>} */
+  const counts = new Map();
+  for (const value of values) if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/** @param {number[]} values */
+export function median(values) {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
 /** Khóa incident trong địa chỉ trang: `#/<run_id>/<analysis_id>/<incident_id>`.

@@ -1,20 +1,24 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-import { useApi, type AnalysisRow, type Health, type IncidentRow } from '../api';
+import { hrefOf, useApi, type AnalysisRow, type Health, type IncidentRow } from '../api';
+import { Overview } from '../components/Overview';
 import { Failure, Loading, Warning } from '../components/Status';
 import {
   formatDay,
+  formatDuration,
   formatScore,
   formatTime,
   qualityLabel,
   qualityReason,
+  secondsBetween,
   signKind,
 } from '../lib/format.mjs';
 
-const hrefOf = (row: IncidentRow) =>
-  `#/${[row.run_id, row.analysis_id, row.incident_id].map(encodeURIComponent).join('/')}`;
+/** Giữ bộ lọc khi mở một sự cố rồi quay lại danh sách; mất khi tải lại trang. */
+let remembered = { service: '', analysis: '' };
 
 export function IncidentListPage() {
+  const [filter, setFilter] = useState(remembered);
   const loaded = useApi<[IncidentRow[], AnalysisRow[], Health]>(
     '/api/v1/incidents',
     '/api/v1/analyses',
@@ -30,6 +34,15 @@ export function IncidentListPage() {
   const quiet = analyses.filter((analysis) => analysis.incident_ids.length === 0);
   // Một run có thể được phân tích nhiều lần; chỉ khi đó mới cần cột phân biệt.
   const manyAnalyses = new Set(analyses.map((analysis) => analysis.analysis_id)).size > 1;
+
+  const change = (next: Partial<typeof filter>) => {
+    remembered = { ...filter, ...next };
+    setFilter(remembered);
+  };
+  const inAnalysis = incidents.filter(
+    (row) => !filter.analysis || row.analysis_id === filter.analysis,
+  );
+  const shown = inAnalysis.filter((row) => !filter.service || row.top1?.service === filter.service);
 
   return (
     <>
@@ -55,6 +68,49 @@ export function IncidentListPage() {
       )}
 
       {incidents.length > 0 && (
+        <Overview
+          incidents={inAnalysis}
+          service={filter.service}
+          onService={(service) => change({ service })}
+        />
+      )}
+      {(manyAnalyses || filter.service) && (
+        <div className="filters">
+          {manyAnalyses && (
+            <label>
+              Lần phân tích{' '}
+              <select
+                value={filter.analysis}
+                onChange={(event) => change({ analysis: event.target.value, service: '' })}
+              >
+                <option value="">tất cả</option>
+                {[...new Set(incidents.map((row) => row.analysis_id))].sort().map((id) => (
+                  <option key={id}>{id}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <p role="status">
+            Đang hiện {shown.length} trong {incidents.length} sự cố
+            {filter.service && (
+              <>
+                , nghi ngờ số 1 là <b>{filter.service}</b>
+              </>
+            )}
+          </p>
+          {(filter.service || filter.analysis) && (
+            <button
+              type="button"
+              className="button"
+              onClick={() => change({ service: '', analysis: '' })}
+            >
+              Bỏ lọc
+            </button>
+          )}
+        </div>
+      )}
+
+      {shown.length > 0 && (
         <table className="incidents">
           <thead>
             <tr>
@@ -65,12 +121,13 @@ export function IncidentListPage() {
                 Điểm
               </th>
               <th scope="col">Dấu hiệu</th>
+              <th scope="col">Phát hiện sau</th>
               <th scope="col">Dữ liệu</th>
               {manyAnalyses && <th scope="col">Lần phân tích</th>}
             </tr>
           </thead>
           <tbody>
-            {incidents.map((row) => (
+            {shown.map((row) => (
               <tr key={hrefOf(row)}>
                 <td data-label="Phát hiện (UTC)">
                   <a className="row-link" href={hrefOf(row)}>
@@ -92,6 +149,10 @@ export function IncidentListPage() {
                   {row.top1 ? formatScore(row.top1.score) : ''}
                 </td>
                 <td data-label="Dấu hiệu">{row.top1 ? signKind(row.top1.mechanism) : ''}</td>
+                <td data-label="Phát hiện sau">
+                  {formatDuration(secondsBetween(row.estimated_start_time, row.detected_at)) ??
+                    'không rõ'}
+                </td>
                 <td data-label="Dữ liệu">{qualityLabel(row.quality_status)}</td>
                 {manyAnalyses && <td data-label="Lần phân tích">{row.analysis_id}</td>}
               </tr>

@@ -1,6 +1,6 @@
 # Kế hoạch làm Backend API và dashboard xem incident v1
 
-> **Trạng thái:** đã làm nấc 0 đến nấc 3 ngày 30/12/2026 (task-11 tuần 23). Nấc 4 và nấc 5 chưa làm. Cách chạy và bảng địa chỉ API: [README của `incident-viewer`](../../../aiops-platform/training/evaluations/final-test-v1/incident-viewer/README.md).
+> **Trạng thái:** đã làm nấc 0 đến nấc 4 ngày 30/12/2026 (task-11 tuần 23). Nấc 5 chưa làm. Bách yêu cầu làm luôn nấc 4 sau khi xem bản nấc 3. Cách chạy và bảng địa chỉ API: [README của `incident-viewer`](../../../aiops-platform/training/evaluations/final-test-v1/incident-viewer/README.md).
 >
 > **Tên phần mềm:** `incident-viewer`.
 >
@@ -81,8 +81,8 @@ incident-viewer/
 │   └── src/
 │       ├── main.tsx, api.ts
 │       ├── pages/             # IncidentList.tsx, IncidentDetail.tsx
-│       ├── components/        # RankingTable, EvidenceCard, ServiceGraph, Timeline
-│       └── lib/               # format.mjs, graph.mjs và file .test.mjs đi kèm
+│       ├── components/        # Overview, RankingTable, EvidenceCard, ServiceGraph, Timeline, …
+│       └── lib/               # format.mjs, topology.mjs, timeline.mjs và file .test.mjs đi kèm
 ├── incident_viewer/
 │   ├── __main__.py            # đọc tham số dòng lệnh, chạy uvicorn
 │   ├── store.py               # tìm và đọc file, kiểm sha256
@@ -90,7 +90,7 @@ incident-viewer/
 │   └── static/                # bản build của frontend/, có commit
 ├── sample-data/<run_id>/<analysis_id>/…
 ├── scripts/copy_sample_data.py  # chép dữ liệu mẫu, so sha256 với pipeline-manifest.json
-└── tests/                     # test_store.py, test_api.py
+└── tests/                     # test_store.py, test_figures.py, test_api.py
 ```
 
 ### 3.3. Cách chạy
@@ -181,7 +181,7 @@ Kiểm ngày 30/12/2026 trên 22 lần phân tích `rq4-full` của final test. 
 
 ### 4.3. Dữ liệu mẫu trong Git
 
-Chép năm lần phân tích `rq4-full`, chỉ những file trang đang đọc (29 file, khoảng 0,3 MB). Lệnh chép là `scripts/copy_sample_data.py`. Nấc 4 chép thêm `anomalies-fused.parquet` và đồ thị của `rca-engine`:
+Chép năm lần phân tích `rq4-full`, chỉ những file trang đang đọc (39 file, khoảng 0,9 MB, gồm `anomalies-fused.parquet` và đồ thị của `rca-engine` cho nấc 4). Lệnh chép là `scripts/copy_sample_data.py`:
 
 | Run | Vì sao chọn |
 | --- | --- |
@@ -192,7 +192,7 @@ Chép năm lần phân tích `rq4-full`, chỉ những file trang đang đọc (
 | `test-healthy-normal-mixed-s3005-…` | Không có incident |
 
 - **Bẫy `.gitignore`:** `aiops-platform/training/.gitignore` bỏ qua mọi thư mục `results/`, nên dữ liệu mẫu sẽ **âm thầm không được commit**. Thêm `!sample-data/**/results/` vào `.gitignore` của `incident-viewer`. Cách này đã thử và chạy đúng.
-- Repo đang công khai. Đã quét các file JSON của 22 lần phân tích, không thấy chuỗi giống mật khẩu, token, email hay đường dẫn thư mục cá nhân. Đã quét lại đúng 29 file được commit, kết quả như trên.
+- Repo đang công khai. Đã quét các file JSON của 22 lần phân tích, không thấy chuỗi giống mật khẩu, token, email hay đường dẫn thư mục cá nhân. Đã quét lại các file JSON được commit, kết quả như trên.
 
 ## 5. API
 
@@ -207,7 +207,7 @@ Tất cả là `GET`, trả JSON, gốc `/api/v1`. Đặt `{key}` = `{run_id}/{a
 | `/incidents/{key}/result` | **Đúng nguyên văn** file `RcaIncidentResult` | 2 |
 | `/incidents/{key}/evidence` | Bằng chứng, lọc theo `service` | 2 |
 | `/incidents/{key}/graph` | Nút và cạnh đã rút gọn | 4 |
-| `/incidents/{key}/timeline` | Điểm bất thường theo service và các mốc trạng thái | 4 |
+| `/incidents/{key}/timeline` | Điểm bất thường theo service, theo từng cửa sổ 30 giây | 4 |
 
 Khác blueprint mục 21.2: bỏ `/services/...` và `POST /evaluations`. Trang không cần chúng, và API này chỉ đọc.
 
@@ -294,7 +294,7 @@ Các quy tắc này để trang không nói quá những gì engine biết.
 5. **`insufficient_evidence`** hiện thành "Engine không đủ bằng chứng để xếp hạng", không phải lỗi trang.
 6. **Hai loại mũi tên khác nhau trên sơ đồ.** Nét mảnh là "ai gọi ai", nét đậm là "lỗi lan từ đâu tới đâu". Với lời gọi HTTP, hai chiều này **ngược nhau**: `gateway` gọi `identity`, còn lỗi lan từ `identity` sang `gateway`. Phải có chú giải.
 7. **Sơ đồ mặc định** gồm 11 service và các cạnh đo được giữa chúng; chỉ thêm hạ tầng nào là `component` của nghi ngờ số 1. Vị trí nút cố định để lần nào mở cũng giống nhau.
-8. **Dòng thời gian** là bảng màu 11 service theo thời gian, có vạch "ước lượng bắt đầu" và "phát hiện". Phần sau vạch phát hiện làm mờ, kèm chữ "engine không dùng đoạn này". Ô không có dữ liệu để màu xám, không coi là bình thường.
+8. **Dòng thời gian** là bảng màu 11 service theo thời gian, có vạch "bắt đầu", "phát hiện" và "đã hết". Đoạn engine dùng để chấm điểm là các ô cao, từ 1 phút trước lúc bắt đầu tới lúc phát hiện; phần còn lại là ô thấp. Không làm mờ, vì màu đậm bị mờ trông giống màu nhạt. Ô không có dữ liệu gạch chéo nhạt, không coi là bình thường.
 9. **Giờ hiện theo UTC** và ghi rõ chữ UTC, để khớp với log và báo cáo.
 10. **`run_id` chứa tên case** (`test-c3-…`), tức là lộ đáp án. Trong trang chỉ để ở phần "Nguồn" cuối trang (thanh địa chỉ của trình duyệt vẫn có). Khi demo cần nói rõ: engine không dùng `run_id` để xếp hạng.
 
@@ -320,9 +320,7 @@ Mặc định **tắt**, vì người trực thật không có đáp án. Bật 
 | 4 | Sơ đồ service và dòng thời gian | Đủ năm thứ ở mục 7 của mô tả đề tài |
 | 5 | Cập nhật kịch bản demo, báo cáo, slide | Mục 10 |
 
-**Luật dừng:** viết báo cáo vẫn là việc chính của tuần 23. Đến lúc bắt đầu task-08 (tập dượt demo) mà nấc 3 chưa xong thì demo theo kịch bản cũ. Nấc 4 chỉ làm khi bản thảo các chương đã xong. Tuần 24 là tuần dự phòng, không dùng để làm tiếp.
-
-Nếu dừng ở nấc 3, báo cáo ghi thẳng: "Sơ đồ phụ thuộc và dòng thời gian có trong file kết quả nhưng chưa có trên giao diện."
+**Luật dừng:** viết báo cáo vẫn là việc chính của tuần 23. Đến lúc bắt đầu task-08 (tập dượt demo) mà nấc 3 chưa xong thì demo theo kịch bản cũ. Tuần 24 là tuần dự phòng, không dùng để làm tiếp.
 
 ## 9. Kiểm thử và nghiệm thu
 
@@ -390,6 +388,5 @@ Kết quả phải là `"errors": []`. Kiểm bản build đã commit đúng v�
 
 | Cần chốt | Đề xuất |
 | --- | --- |
-| Có làm nấc 4 không? | Có, nhưng chỉ sau khi xong bản thảo các chương |
 | Có hiện đáp án khi demo không? | Không bật trên trang. Đối chiếu ở bước B5 bằng lệnh như cũ, để thấy rõ engine không đọc đáp án |
 | Có đóng gói Docker không? | Không. Thêm service vào Compose phải sửa file đã đóng băng |

@@ -1,27 +1,43 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { incidentPath, useApi, type Evidence, type IncidentDetail } from '../api';
+import {
+  hrefOf,
+  incidentPath,
+  useApi,
+  type Evidence,
+  type Graph,
+  type IncidentDetail,
+  type IncidentRow,
+  type Loaded,
+  type Timeline as TimelineData,
+} from '../api';
 import { CandidatePanel } from '../components/CandidatePanel';
 import { Diagnosis } from '../components/Diagnosis';
 import { RankingTable } from '../components/RankingTable';
+import { ServiceGraph } from '../components/ServiceGraph';
 import { Failure, Loading, Warning } from '../components/Status';
+import { Timeline } from '../components/Timeline';
 import { formatDay, formatTime, methodLabel, modalityLabel } from '../lib/format.mjs';
+import { abnormalServices } from '../lib/timeline.mjs';
 
 export function IncidentDetailPage({ route }: { route: readonly [string, string, string] }) {
   const path = incidentPath(route);
   const loaded = useApi<[IncidentDetail, Evidence[]]>(path, `${path}/evidence`);
+  // Tải riêng: thiếu một hình thì phần còn lại của trang vẫn xem được.
+  const graph = useApi<[Graph]>(`${path}/graph`);
+  const timeline = useApi<[TimelineData]>(`${path}/timeline`);
 
   return (
     <>
-      <p className="back">
-        <a href="#/">← Tất cả sự cố</a>
-      </p>
+      <Pager route={route} />
       {loaded.state === 'loading' && <Loading />}
       {loaded.state === 'error' && <Failure message={loaded.message} />}
       {loaded.state === 'ready' && (
         <Incident
           incident={loaded.data[0]}
           evidence={loaded.data[1]}
+          graph={graph}
+          timeline={timeline}
           resultHref={`${path}/result`}
         />
       )}
@@ -29,22 +45,49 @@ export function IncidentDetailPage({ route }: { route: readonly [string, string,
   );
 }
 
+/** Đi qua lại giữa các sự cố của cùng cách phân tích, theo thứ tự của danh sách. */
+function Pager({ route }: { route: readonly [string, string, string] }) {
+  const loaded = useApi<[IncidentRow[]]>('/api/v1/incidents');
+  const rows =
+    loaded.state === 'ready' ? loaded.data[0].filter((row) => row.analysis_id === route[1]) : [];
+  const index = rows.findIndex((row) => row.run_id === route[0] && row.incident_id === route[2]);
+  const newer = rows[index - 1];
+  const older = index >= 0 ? rows[index + 1] : undefined;
+  return (
+    <nav className="pager" aria-label="Chuyển sự cố">
+      <a href="#/">← Tất cả sự cố</a>
+      {index >= 0 && rows.length > 1 && (
+        <span>
+          {newer && <a href={hrefOf(newer)}>Mới hơn</a>}
+          <span className="quiet">
+            {index + 1} / {rows.length}
+          </span>
+          {older && <a href={hrefOf(older)}>Cũ hơn</a>}
+        </span>
+      )}
+    </nav>
+  );
+}
+
 interface IncidentProps {
   incident: IncidentDetail;
   evidence: Evidence[];
+  graph: Loaded<[Graph]>;
+  timeline: Loaded<[TimelineData]>;
   resultHref: string;
 }
 
-function Incident({ incident, evidence, resultHref }: IncidentProps) {
+function Incident({ incident, evidence, graph, timeline, resultHref }: IncidentProps) {
   const [selected, setSelected] = useState(incident.top1?.service ?? null);
   const heading = useRef<HTMLHeadingElement>(null);
   const panel = useRef<HTMLElement>(null);
   const candidate = incident.ranking.find((entry) => entry.service === selected);
 
-  const select = (service: string) => {
+  const showEvidence = () => panel.current?.scrollIntoView();
+  const selectInRanking = (service: string) => {
     setSelected(service);
     // Màn hình hẹp: khung bằng chứng nằm dưới danh sách, không cuộn thì tưởng bấm không có tác dụng.
-    if (window.matchMedia('(max-width: 860px)').matches) panel.current?.scrollIntoView();
+    if (window.matchMedia('(max-width: 860px)').matches) showEvidence();
   };
 
   useEffect(() => {
@@ -75,9 +118,32 @@ function Incident({ incident, evidence, resultHref }: IncidentProps) {
       )}
       {incident.evaluation && <Evaluation incident={incident} />}
 
+      {graph.state === 'ready' ? (
+        <ServiceGraph
+          graph={graph.data[0]}
+          incident={incident}
+          abnormal={timeline.state === 'ready' ? abnormalServices(timeline.data[0]) : null}
+          selected={selected}
+          onSelect={setSelected}
+          onShowEvidence={showEvidence}
+        />
+      ) : (
+        <Figure title="Sơ đồ service lúc xảy ra sự cố" loaded={graph} />
+      )}
+      {timeline.state === 'ready' ? (
+        <Timeline
+          timeline={timeline.data[0]}
+          incident={incident}
+          selected={selected}
+          onSelect={setSelected}
+        />
+      ) : (
+        <Figure title="Diễn biến theo thời gian" loaded={timeline} />
+      )}
+
       {incident.ranking.length > 0 && (
         <div className="workbench">
-          <RankingTable ranking={incident.ranking} selected={selected} onSelect={select} />
+          <RankingTable ranking={incident.ranking} selected={selected} onSelect={selectInRanking} />
           {candidate && (
             <CandidatePanel
               panelRef={panel}
@@ -91,7 +157,7 @@ function Incident({ incident, evidence, resultHref }: IncidentProps) {
 
       <OtherMethods incident={incident} />
 
-      <section className="source">
+      <section className="card source">
         <h2>Nguồn</h2>
         <dl>
           <dt>Run</dt>
@@ -130,6 +196,20 @@ function Incident({ incident, evidence, resultHref }: IncidentProps) {
   );
 }
 
+/** Khung thay cho hình khi đang tải hoặc không có dữ liệu để vẽ. */
+function Figure({ title, loaded }: { title: string; loaded: Loaded<unknown> }) {
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      {loaded.state === 'error' ? (
+        <p>Không vẽ được: {loaded.message}.</p>
+      ) : (
+        <p className="quiet">Đang đọc dữ liệu…</p>
+      )}
+    </section>
+  );
+}
+
 function Evaluation({ incident }: { incident: IncidentDetail }) {
   const evaluation = incident.evaluation!;
   return (
@@ -156,10 +236,19 @@ function OtherMethods({ incident }: { incident: IncidentDetail }) {
     ([method]) => method !== 'rca-engine',
   );
   if (others.length === 0) return null;
+  const agreed = others.filter(([, service]) => service === incident.top1?.service).length;
   return (
-    <section>
+    <section className="card">
       <h2>Nghi ngờ số 1 của các phương pháp khác</h2>
-      <p className="quiet">Chạy trên cùng dữ liệu, chỉ để so sánh.</p>
+      <p>
+        {incident.top1 && (
+          <>
+            {agreed} trong {others.length} phương pháp cũng nghi ngờ <b>{incident.top1.service}</b>
+            .{' '}
+          </>
+        )}
+        <span className="quiet">Chạy trên cùng dữ liệu, chỉ để so sánh.</span>
+      </p>
       <ul className="methods">
         {others.map(([method, service]) => (
           <li key={method}>

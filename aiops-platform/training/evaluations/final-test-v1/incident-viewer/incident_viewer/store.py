@@ -11,15 +11,21 @@ from __future__ import annotations
 
 import fnmatch
 import hashlib
+import io
 import json
 import logging
+import math
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import pyarrow as pa
+import pyarrow.parquet as pq
+
 from .errors import DataError, NotFoundError
-from .models import IncidentDetail, IncidentRow
+from .models import Graph, IncidentDetail, IncidentRow, Timeline
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +33,10 @@ ENGINE = "rca-engine"
 MANIFEST = "pipeline-manifest.json"
 INCIDENTS = Path("telemetry/features-w30/anomalies/incidents-fused.json")
 QUALITY = Path("telemetry/quality-report.json")
+ANOMALIES = Path("telemetry/features-w30/anomalies/anomalies-fused.parquet")
+#: Dòng thời gian hiện thêm chừng này trước lúc bắt đầu và sau lúc hết sự cố.
+CONTEXT_BEFORE = timedelta(minutes=5)
+CONTEXT_AFTER = timedelta(minutes=2)
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
@@ -42,6 +52,8 @@ class Analysis:
     summaries: dict[str, dict[str, Any]]
     #: incident_id -> mục trong `incidents-fused.json` (mốc thời gian, lý do mở).
     records: dict[str, dict[str, Any]]
+    #: Đường dẫn file (tính từ `path`) -> sha256 ghi lúc phân tích xong.
+    files_sha256: dict[str, str]
 
 
 @dataclass
@@ -175,8 +187,6 @@ class Store:
         ranker = (data["model"].get("parameters") or {}).get("ranker") or {}
         return {
             **row,
-            "estimated_start_time": record.get("estimated_start_time"),
-            "resolved_at": record.get("resolved_at"),
             "duration_s": record.get("duration_s"),
             "symptom": _symptom(data, record),
             "verdict": data["verdict"],
@@ -211,6 +221,46 @@ class Store:
                 "result_invalid", f"Kết quả RCA của {incident_id} sai cấu trúc"
             ) from error
 
+    def graph(self, run_id: str, analysis_id: str, incident_id: str) -> dict[str, Any]:
+        """Đồ thị engine đã dùng cho incident này, chỉ giữ cạnh đo được (bỏ cạnh chỉ có trong thiết
+        kế)."""
+        analysis = self.find(run_id, analysis_id, incident_id)
+        relative = Path("results") / ENGINE / "graphs" / run_id / f"{incident_id}.json"
+        if not (analysis.path / relative).is_file():
+            raise NotFoundError("graph_not_found", "Lần phân tích này không dựng đồ thị service")
+        raw = _read_checked(analysis, relative)
+        try:
+            data = json.loads(raw)
+            graph = {
+                "window_start": data["window"]["start"],
+                "window_end": data["window"]["end"],
+                "nodes": [{"id": node["id"], "kind": node["kind"]} for node in data["nodes"]],
+                "edges": [_edge(edge) for edge in data["edges"] if edge["observed"]],
+            }
+            Graph.model_validate(graph)
+            return graph
+        except (KeyError, TypeError, AttributeError, ValueError) as error:
+            logger.exception("Đồ thị sai cấu trúc: %s", analysis.path / relative)
+            raise DataError("graph_invalid", f"Đồ thị của {incident_id} sai cấu trúc") from error
+
+    def timeline(self, run_id: str, analysis_id: str, incident_id: str) -> dict[str, Any]:
+        """Điểm bất thường của từng service theo cửa sổ, quanh lúc xảy ra incident."""
+        analysis = self.find(run_id, analysis_id, incident_id)
+        if not (analysis.path / ANOMALIES).is_file():
+            raise NotFoundError("timeline_not_found", "Lần phân tích này không có điểm bất thường")
+        raw = _read_checked(analysis, ANOMALIES)
+        window = self.result(analysis, incident_id).data.get("window")
+        try:
+            table = pq.read_table(io.BytesIO(raw), columns=ANOMALY_COLUMNS)
+            timeline = _timeline(table.to_pylist(), analysis.records[incident_id], window)
+            Timeline.model_validate(timeline)
+            return timeline
+        except (KeyError, TypeError, AttributeError, ValueError, pa.ArrowException) as error:
+            logger.exception("Điểm bất thường sai cấu trúc: %s", analysis.path / ANOMALIES)
+            raise DataError(
+                "timeline_invalid", f"Điểm bất thường của {analysis_id} sai cấu trúc"
+            ) from error
+
     def _evaluation(
         self, run_id: str, incident_id: str, ranking: list[dict[str, Any]]
     ) -> dict[str, Any] | None:
@@ -226,6 +276,108 @@ class Store:
             "root_cause_service": truth,
             "top1_correct": ranking[0]["service"] == truth if ranking else None,
         }
+
+
+def _read_checked(analysis: Analysis, relative: Path) -> bytes:
+    """Đọc file phụ và so với sha256 trong manifest; file đã bị sửa thì không vẽ."""
+    path = analysis.path / relative
+    try:
+        raw = path.read_bytes()
+    except OSError as error:
+        logger.exception("Không đọc được %s", path)
+        raise DataError("file_unreadable", f"Không đọc được {relative.name}") from error
+    expected = analysis.files_sha256.get(relative.as_posix())
+    if expected is None:
+        logger.warning("Không có sha256 để kiểm %s", path)
+    elif hashlib.sha256(raw).hexdigest() != expected:
+        raise DataError(
+            "file_changed", f"{relative.name} khác với mã sha256 ghi lúc phân tích xong"
+        )
+    return raw
+
+
+def _edge(edge: dict[str, Any]) -> dict[str, Any]:
+    source = "metric" if edge.get("count_source") == "metric" else "trace"
+    return {
+        "source": edge["source"],
+        "target": edge["target"],
+        "type": edge["type"],
+        "calls": edge.get(f"{source}_calls"),
+        "errors": edge.get(f"{source}_errors"),
+    }
+
+
+ANOMALY_COLUMNS = [
+    "window_start",
+    "window_end",
+    "warmup",
+    "service_name",
+    "score",
+    "threshold",
+    "flagged",
+    "telemetry_silent",
+    "top_signal",
+    "top_entity",
+]
+
+
+def _iso(value: datetime) -> str:
+    return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
+def _timeline(
+    rows: list[dict[str, Any]], record: dict[str, Any], used: dict[str, str]
+) -> dict[str, Any]:
+    start = datetime.fromisoformat(record["estimated_start_time"]) - CONTEXT_BEFORE
+    resolved = record.get("resolved_at")
+    end = datetime.fromisoformat(resolved) + CONTEXT_AFTER if resolved else None
+    # Cùng điều kiện với `window_rows` của engine.
+    used_start, used_end = (datetime.fromisoformat(used[key]) for key in ("start", "end"))
+    kept = [
+        row
+        for row in rows
+        if row["window_start"] >= start and (end is None or row["window_end"] <= end)
+    ]
+    windows = sorted({(row["window_start"], row["window_end"]) for row in kept})
+    cells = {(row["service_name"], row["window_start"]): _cell(row) for row in kept}
+    return {
+        "windows": [
+            {
+                "start": _iso(opened),
+                "end": _iso(closed),
+                "used": opened >= used_start and closed <= used_end,
+            }
+            for opened, closed in windows
+        ],
+        "rows": [
+            {
+                "service": service,
+                "cells": [
+                    cells.get((service, opened), {"state": "no_data"}) for opened, _ in windows
+                ],
+            }
+            for service in sorted({row["service_name"] for row in kept})
+        ],
+    }
+
+
+def _cell(row: dict[str, Any]) -> dict[str, Any]:
+    # Giai đoạn khởi động chưa có mức bình thường ổn định, engine cũng bỏ qua.
+    if row["warmup"]:
+        return {"state": "no_data"}
+    if row["telemetry_silent"]:
+        return {"state": "silent"}
+    if row["score"] is None:
+        return {"state": "no_data"}
+    return {
+        "state": "abnormal" if row["flagged"] else "normal",
+        # JSON không ghi được số vô hạn.
+        "ratio": row["score"] / row["threshold"]
+        if row["threshold"] and math.isfinite(row["score"])
+        else None,
+        "signal": row["top_signal"],
+        "entity": row["top_entity"],
+    }
 
 
 def _symptom(data: dict[str, Any], record: dict[str, Any]) -> dict[str, Any] | None:
@@ -278,6 +430,7 @@ def _load_analysis(path: Path, manifest: dict[str, Any]) -> Analysis:
         unavailable_modalities=summary.get("unavailable_modalities") or [],
         summaries=summaries,
         records=records,
+        files_sha256=manifest.get("files_sha256") or {},
     )
     for incident_id in summaries:
         # Thiếu trường hoặc sai kiểu thì lộ ra ở đây, không làm hỏng cả danh sách.
@@ -288,13 +441,16 @@ def _load_analysis(path: Path, manifest: dict[str, Any]) -> Analysis:
 def _row(analysis: Analysis, incident_id: str) -> dict[str, Any]:
     summary = analysis.summaries[incident_id]
     top = summary["top3"][0] if summary["top3"] else None
+    record = analysis.records[incident_id]
     return {
         "run_id": analysis.run_id,
         "analysis_id": analysis.analysis_id,
         "incident_id": incident_id,
+        "estimated_start_time": record.get("estimated_start_time"),
         "detected_at": summary["detected_at"],
+        "resolved_at": record.get("resolved_at"),
         "symptom_service": summary["symptom_service"],
-        "symptom_ties": _symptom_ties(analysis.records[incident_id], summary["symptom_service"]),
+        "symptom_ties": _symptom_ties(record, summary["symptom_service"]),
         "verdict": summary["verdict"],
         "top1": None
         if top is None

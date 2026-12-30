@@ -7,8 +7,10 @@ import {
   evidenceReading,
   evidenceTitle,
   formatTime,
+  latencyBuckets,
   modalityLabel,
 } from '../lib/format.mjs';
+import { LatencyScale } from './LatencyScale';
 
 interface Props {
   item: Evidence;
@@ -19,6 +21,7 @@ interface Props {
 export function EvidenceCard({ item, missing = [] }: Props) {
   const reading = evidenceReading(item);
   const modality = evidenceModality(item);
+  const buckets = item.stance === 'supports' ? latencyBuckets(item) : null;
   const windowStart = item.stance === 'supports' ? formatTime(item.first_observed_at) : null;
   return (
     <li className="evidence">
@@ -45,6 +48,7 @@ export function EvidenceCard({ item, missing = [] }: Props) {
             </p>
           )
         )}
+        {buckets && !missing.includes(modality) && <LatencyScale {...buckets} />}
         {item.trace_id && <TraceId value={item.trace_id} />}
         <details>
           <summary>Câu gốc trong file kết quả</summary>

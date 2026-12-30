@@ -17,10 +17,11 @@
 
 ### Cần thực hiện
 
-[Mô tả đề tài](../../../description/Mo_ta_de_tai_DATN_260811_125322_day_du.md) mục 8 hứa "Backend API và dashboard hỗ trợ developer/SRE xem incident và bằng chứng". Phần này chưa có. Làm nấc 0 đến nấc 3 của [kế hoạch incident viewer](../../incident-viewer-plan-v1.md):
+[Mô tả đề tài](../../../description/Mo_ta_de_tai_DATN_260811_125322_day_du.md) mục 8 hứa "Backend API và dashboard hỗ trợ developer/SRE xem incident và bằng chứng". Phần này chưa có. Làm nấc 0 đến nấc 4 của [kế hoạch incident viewer](../../incident-viewer-plan-v1.md):
 
 - API chỉ đọc trên các file mà lệnh `analyze` đã ghi;
-- trang danh sách sự cố và trang chi tiết: xếp hạng, thành phần điểm, bằng chứng, phương pháp khác;
+- trang danh sách sự cố: tóm tắt, bộ lọc;
+- trang chi tiết: sơ đồ service và hướng lỗi lan, dòng thời gian, xếp hạng, thành phần điểm, bằng chứng, phương pháp khác;
 - dữ liệu mẫu trong Git để máy nào cũng mở được;
 - test và README.
 
@@ -28,7 +29,6 @@
 
 - Không sửa engine, cấu hình, gói `final-results-v1`. Không tính lại điểm hay hạng.
 - Không giám sát trực tiếp, không có nút chạy phân tích hay tiêm lỗi.
-- Sơ đồ service và dòng thời gian (nấc 4): chỉ làm khi bản thảo các chương đã xong.
 - Kịch bản demo, mục trong báo cáo, slide (nấc 5): làm ở task-08, task-03, task-07.
 
 ## Đầu vào và phụ thuộc
@@ -48,9 +48,10 @@
 
 - [x] Trang mở được chỉ bằng một lệnh Python, không cần Node, không có yêu cầu nào ra ngoài máy.
 - [x] Năm sự cố mẫu khớp bảng nghiệm thu mục 9.2 của kế hoạch; toàn bộ final test ra 22 lần phân tích, 18 sự cố, 6 lần không có sự cố.
+- [x] Sơ đồ và dòng thời gian vẽ đúng ở cả 18 sự cố: số mũi tên lỗi lan khớp đường lan truyền engine ghi, đoạn engine dùng khớp `window` của file kết quả.
 - [x] Test Python, test hàm định dạng, kiểm kiểu, build và `ruff` đều đạt; build lại không đổi file nào trong `static/`.
 - [x] `freeze.mjs check --allow-test-runs` và `freeze_results.py check --hashes-only` không lỗi.
-- [x] Review độc lập không còn must-fix.
+- [ ] Review độc lập không còn must-fix, gồm cả nấc 4.
 
 ## Liên kết hồ sơ thực hiện
 
@@ -63,5 +64,5 @@
 
 ## Cập nhật tiến độ
 
-- Cập nhật gần nhất: 30/12/2026 — lập card, làm nấc 0 đến nấc 3, mở PR #172.
-- Ghi chú/tồn đọng: nấc 4 và nấc 5 của kế hoạch. Chưa thử khi ngắt mạng thật và trên máy khác; nên thử ở task-08.
+- Cập nhật gần nhất: 30/12/2026 — lập card, làm nấc 0 đến nấc 3, mở PR #172; làm thêm nấc 4 theo yêu cầu của Bách.
+- Ghi chú/tồn đọng: nấc 5 của kế hoạch. Chưa thử khi ngắt mạng thật và trên máy khác; nên thử ở task-08.

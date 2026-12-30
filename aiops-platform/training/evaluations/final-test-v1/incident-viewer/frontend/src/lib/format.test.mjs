@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
+  countBy,
   evidenceModality,
   evidencePlace,
   evidenceReading,
@@ -12,12 +13,15 @@ import {
   formatLatency,
   formatLatencyRange,
   formatMetric,
+  formatRatio,
   formatScore,
   formatTime,
   highWithoutEvidence,
   LATENCY_BOUNDS_S,
+  latencyBuckets,
   mechanismLabel,
   mechanismSentence,
+  median,
   methodLabel,
   metricLabel,
   parseRoute,
@@ -266,4 +270,36 @@ test('địa chỉ trang phải đủ ba phần', () => {
   for (const hash of ['', '#', '#/', '#/run/rq4-full', '#/run//inc-1', '#/%/b/c', '#/a/b/c/d']) {
     assert.equal(parseRoute(hash), null, hash);
   }
+});
+
+test('khoảng độ trễ trên thang trùng với khoảng ghi bằng chữ', () => {
+  const item = { kind: 'metric', stance: 'supports', service: 'media', summary: '' };
+  const latency = {
+    ...item,
+    metric: 'edge.duration_p95',
+    value: 2.275,
+    baseline: { median: 0.02 },
+  };
+  assert.equal(LATENCY_BOUNDS_S[latencyBuckets(latency).measured], 2.5);
+  assert.equal(LATENCY_BOUNDS_S[latencyBuckets(latency).normal], 0.025);
+  assert.equal(latencyBuckets({ ...latency, value: 10 }).measured, LATENCY_BOUNDS_S.length);
+  assert.equal(latencyBuckets({ ...latency, baseline: null }), null);
+  assert.equal(latencyBuckets({ ...latency, metric: 'edge.error_ratio' }), null);
+});
+
+test('số lần vượt ngưỡng, có một chữ số lẻ khi dưới 10', () => {
+  assert.equal(formatRatio(1.14), 'điểm bất thường gấp 1,1 lần ngưỡng');
+  assert.equal(formatRatio(41.02), 'điểm bất thường gấp 41 lần ngưỡng');
+  assert.equal(formatRatio(null), 'điểm bất thường vượt ngưỡng');
+});
+
+test('đếm và trung vị cho phần tóm tắt', () => {
+  assert.deepEqual(countBy(['media', 'ai', null, 'ai', 'course']), [
+    ['ai', 2],
+    ['course', 1],
+    ['media', 1],
+  ]);
+  assert.equal(median([70, 115, 70]), 70);
+  assert.equal(median([70, 115]), 92.5);
+  assert.equal(median([]), null);
 });

@@ -22,7 +22,7 @@ export function CandidatePanel({ candidate, weights, evidence, panelRef }: Props
   const supports = evidence.filter((item) => item.stance === 'supports');
   const refutes = evidence.filter((item) => item.stance !== 'supports');
   return (
-    <section className="candidate" ref={panelRef}>
+    <section className="candidate" id="bang-chung" ref={panelRef}>
       <h2>
         Bằng chứng của {candidate.service} <span className="quiet">hạng {candidate.rank}</span>
       </h2>
@@ -109,7 +109,12 @@ function ScoreTable({ candidate, weights }: Pick<Props, 'candidate' | 'weights'>
               <th scope="row">
                 <b>{key}</b> {question}
               </th>
-              <td className="number">{formatScore(value)}</td>
+              <td className="number">
+                {formatScore(value)}
+                <span className="meter" aria-hidden="true">
+                  <span style={{ width: `${(value ?? 0) * 100}%` }} />
+                </span>
+              </td>
               <td className="number">{formatScore(weight)}</td>
               <td className="number">
                 {value == null || weight == null ? 'không có' : formatScore(value * weight)}

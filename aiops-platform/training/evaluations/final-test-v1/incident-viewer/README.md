@@ -1,6 +1,6 @@
 # Incident viewer
 
-Trang web trên máy cục bộ để xem sự cố, service bị nghi và bằng chứng. Nó đọc các file mà lệnh `aiops-training analyze` đã ghi.
+Trang web trên máy cục bộ để xem sự cố, service bị nghi, sơ đồ lỗi lan, diễn biến theo thời gian và bằng chứng. Nó đọc các file mà lệnh `aiops-training analyze` đã ghi.
 
 - **Chỉ đọc.** Không phát hiện, không xếp hạng lại, không sửa file kết quả.
 - **Không giám sát trực tiếp.** Có kết quả phân tích mới thì tải lại trang là thấy.
@@ -40,19 +40,25 @@ Chỉ có `GET`. `{key}` là `{run_id}/{analysis_id}/{incident_id}`: cùng một
 | `/api/v1/incidents` | Danh sách incident, mới nhất trước. Lọc bằng `run_id`, `service` |
 | `/api/v1/incidents/{key}` | Chi tiết: xếp hạng, thành phần điểm, trọng số, phương pháp khác, `integrity` |
 | `/api/v1/incidents/{key}/evidence` | Bằng chứng. Lọc bằng `service` |
+| `/api/v1/incidents/{key}/graph` | Service, hạ tầng và lời gọi đo được trong 10 phút trước lúc phát hiện. 404 `graph_not_found` khi lần phân tích không dựng đồ thị (biến thể bỏ trace) |
+| `/api/v1/incidents/{key}/timeline` | Điểm bất thường của từng service theo cửa sổ 30 giây, từ 5 phút trước lúc bắt đầu tới 2 phút sau lúc hết |
 | `/api/v1/incidents/{key}/result` | Nguyên văn file `RcaIncidentResult`, đúng từng byte |
 
 Mô tả đầy đủ các trường: `/openapi.json`. Trang `/docs` của FastAPI đã tắt vì nó tải giao diện từ Internet.
 
 Lỗi luôn có dạng `{"code": "...", "message": "..."}`. Trường không có dữ liệu trả `null`.
 
-`integrity` so sha256 của file kết quả với mã ghi lúc phân tích xong: `ok` là khớp, `mismatch` là file đã bị sửa, `unverified` là không có mã để so.
+`integrity` so sha256 của file kết quả với mã ghi lúc phân tích xong: `ok` là khớp, `mismatch` là file đã bị sửa, `unverified` là không có mã để so. File đồ thị và file điểm bất thường cũng được so với `pipeline-manifest.json`; lệch thì trả lỗi `file_changed` và trang không vẽ hình đó.
 
 ## Đọc trang cho đúng
 
 - **"Nghi ngờ số 1" không phải "nguyên nhân đã chứng minh".** Engine xếp hạng, người trực kết luận.
 - **Điểm không phải xác suất.** Nó là tổng có trọng số của năm mức A, T, P, E, V.
 - **Mũi tên là hướng lỗi lan.** Với lời gọi HTTP, hướng này ngược với hướng gọi.
+- **Sơ đồ chỉ vẽ lời gọi đo được.** Service ghi "không đo được lời gọi" là không có số liệu trong khoảng đó, không có nghĩa là nó hỏng. Hạ tầng chỉ hiện khi là thành phần bị nghi.
+- **Trên dòng thời gian, chỉ các ô cao được engine dùng để chấm điểm:** từ 1 phút trước lúc bắt đầu tới lúc phát hiện. Ô thấp hiện thêm cho người đọc.
+- **Service bị nghi có thể không có ô đậm nào.** Kết nối chậm được ghi ở bên gọi. Ở C3, ô đậm nằm ở `ai-worker`, còn engine nghi `ai` vì `ai` sở hữu kết nối tới `ai-llm-provider`.
+- **"Điểm bất thường gấp 47 lần ngưỡng" không phải chậm hơn 47 lần.** Đó là mức lệch so với lúc bình thường, chia cho ngưỡng báo động.
 - **Độ trễ p95 hiện theo khoảng,** ví dụ "5–10 s". Metric chỉ đếm số lời gọi rơi vào từng khoảng. Con số lẻ trong file (như 9,7 s) là nội suy, có khi gần gấp đôi thời gian thật, nên trang không hiện nó như số đo. Thời gian ở dòng trace là số đo thật.
 - **Triệu chứng ở một kết nối thuộc về bên gọi.** "Kết nối `ai-llm-provider`, gọi từ `ai-worker`" nghĩa là đầu `ai-llm-provider` chậm, còn `ai-worker` là nơi nhìn thấy.
 - **"Xác nhận đã hết" muộn hơn lúc lỗi thật sự dứt.** Hệ thống chờ đủ số cửa sổ sạch rồi mới xác nhận.
@@ -86,7 +92,7 @@ cd frontend && pnpm install --frozen-lockfile && pnpm test && pnpm build
 
 ```bash
 uv run pytest                                       # đọc file và API
-cd frontend && pnpm test && pnpm build              # hàm định dạng, kiểu TypeScript, build
+cd frontend && pnpm test && pnpm build              # hàm định dạng, sơ đồ, dòng thời gian, kiểu TypeScript, build
 cd ../../../.. && uv run ruff check . && uv run ruff format --check .   # từ aiops-platform/training
 ```
 

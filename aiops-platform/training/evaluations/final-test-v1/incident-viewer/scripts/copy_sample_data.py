@@ -27,7 +27,9 @@ PATTERNS = (
     "summary.json",
     "telemetry/quality-report.json",
     "telemetry/features-w30/anomalies/incidents-fused.json",
+    "telemetry/features-w30/anomalies/anomalies-fused.parquet",
     "results/rca-engine/test-*/*.json",
+    "results/rca-engine/graphs/test-*/*.json",
 )
 TARGET = Path(__file__).resolve().parent.parent / "sample-data"
 

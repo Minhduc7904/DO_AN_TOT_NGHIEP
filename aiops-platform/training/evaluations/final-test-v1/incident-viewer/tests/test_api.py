@@ -138,7 +138,7 @@ def test_api_is_read_only(client, method, path):
 def test_openapi_lists_only_get_and_needs_no_cdn(client):
     paths = client.get("/openapi.json").json()["paths"]
 
-    assert len(paths) == 6
+    assert len(paths) == 8
     assert {method for operations in paths.values() for method in operations} == {"get"}
     assert client.get("/docs").status_code == 404
     assert client.get("/redoc").status_code == 404

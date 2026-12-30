@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .errors import ViewerError
-from .models import AnalysisRow, ErrorBody, Health, IncidentDetail, IncidentRow
+from .models import AnalysisRow, ErrorBody, Graph, Health, IncidentDetail, IncidentRow, Timeline
 from .store import Store, quality_reasons
 
 API = "/api/v1"
@@ -112,6 +112,14 @@ def create_app(store: Store, static: Path = STATIC) -> FastAPI:
         run_id: str, analysis_id: str, incident_id: str, service: str | None = None
     ) -> list[dict[str, Any]]:
         return store.evidence(run_id, analysis_id, incident_id, service=service)
+
+    @app.get(INCIDENT + "/graph", response_model=Graph, responses=errors)
+    def graph(run_id: str, analysis_id: str, incident_id: str) -> dict[str, Any]:
+        return store.graph(run_id, analysis_id, incident_id)
+
+    @app.get(INCIDENT + "/timeline", response_model=Timeline, responses=errors)
+    def timeline(run_id: str, analysis_id: str, incident_id: str) -> dict[str, Any]:
+        return store.timeline(run_id, analysis_id, incident_id)
 
     if (static / "index.html").is_file():
         app.mount("/", StaticFiles(directory=static, html=True))
