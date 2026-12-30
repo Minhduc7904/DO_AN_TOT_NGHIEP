@@ -41,6 +41,8 @@ Trang đầu là danh sách; bấm một dòng để mở sự cố. Thanh bên 
 | Phương pháp khác | Các phương pháp khác nghi service nào? |
 | Nguồn dữ liệu | Chất lượng dữ liệu, file gốc, mã của lần chạy |
 
+Khi chiếu lên màn lớn, phóng to trình duyệt lên 125–150% (`Ctrl` và `+`) để người ngồi xa đọc được; bố cục tự đổi theo.
+
 Bấm một service ở sơ đồ hoặc bảng xếp hạng thì phần Chi tiết đổi theo. Tên service nằm ở cuối địa chỉ (`…/<incident_id>/course`), nên có thể mở thẳng khi demo và nút lùi của trình duyệt chạy đúng.
 
 **Màu đỏ dành cho service bị nghi ngờ số 1, hướng lỗi lan từ nó và số đo lúc sự cố.** Màu tím xanh dành cho service khác và những thứ bấm được.

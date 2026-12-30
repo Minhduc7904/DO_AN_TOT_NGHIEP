@@ -30,7 +30,7 @@ colors:
 typography:
   display:
     fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "2.25rem"
+    fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.02em"
@@ -42,7 +42,7 @@ typography:
     letterSpacing: "-0.01em"
   figure:
     fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "1.375rem"
+    fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.35
   body:
@@ -96,7 +96,7 @@ Người ngồi xa phải thấy được ba thứ mà không cần lại gần:
 
 - Một câu kết luận to nhất trang, tên service bị nghi màu đỏ.
 - Số đo nằm ngay trên mũi tên của sơ đồ, không nằm trong chú giải.
-- Màn càng rộng thì chữ càng to, không chỉ thoáng hơn.
+- Cỡ chữ vừa cho người ngồi trước máy; khi chiếu thì phóng to bằng trình duyệt.
 - Phẳng: phân tách bằng viền và nền, gần như không có bóng.
 
 ## Colors
@@ -134,21 +134,21 @@ Nền trung tính, một màu đỏ cho điều cần nhìn và một màu tím 
 
 ### Hierarchy
 
-- **Display** (700, 2rem; 2.25rem từ 1440 px; 1.2): câu kết luận.
+- **Display** (700, 2rem, 1.2): câu kết luận.
 - **Title** (700, 1.25rem, 1.3): tên thẻ.
-- **Figure** (700, 1.375rem): số trong bốn ô. Phải nhỏ hơn câu kết luận thấy rõ.
+- **Figure** (700, 1.25rem): số trong bốn ô. Phải nhỏ hơn câu kết luận thấy rõ.
 - **Body** (400, 1rem, 1.45): chữ thường. Câu số đo dưới kết luận là 1.125rem.
 - **Note** (400, 0.9375rem): dòng phụ, chú giải.
 
 ### Named Rules
 
-**The Chữ Lớn Theo Màn Rule.** Cỡ gốc là 16 px, 17 px từ 1440, 18 px từ 1600, 20 px từ 1880. Mọi kích thước viết bằng rem để cùng lớn lên.
+**The Phóng To Khi Chiếu Rule.** Cỡ gốc là 15 px, 16 px từ 1700 px và ở màn từ 1000 px trở xuống. Không tự phình chữ theo bề ngang màn: Bách thấy to quá khi ngồi trước máy. Mọi kích thước viết bằng rem để phóng to bằng trình duyệt vẫn đúng bố cục; chữ trong hình diễn biến giữ cỡ gần cỡ gốc nhờ `useWidth`.
 
 **The Tên Không Gãy Rule.** Tên service có gạch nối (`course-postgres`) không được ngắt đôi ở câu kết luận (lớp `.whole`).
 
 ## Layout
 
-Hai cột: thanh bên 15rem đứng yên, nội dung tối đa 100rem. Các thẻ cách nhau đều 1rem. Sơ đồ và xếp hạng chia 2,3 : 1 để số trên mũi tên đủ to. Dưới 1180 px mọi cặp cột xếp chồng; dưới 1000 px thanh bên thành thanh trên cùng; dưới 720 px sơ đồ rút gọn xếp dọc và bảng danh sách thành từng khối.
+Hai cột: thanh bên 15rem đứng yên, nội dung tối đa 108rem. Các thẻ cách nhau đều 1rem. Sơ đồ và xếp hạng chia 2,3 : 1 để số trên mũi tên đủ to. Dưới 1180 px mọi cặp cột xếp chồng; dưới 1000 px thanh bên thành thanh trên cùng; dưới 720 px sơ đồ rút gọn xếp dọc và bảng danh sách thành từng khối.
 
 Sơ đồ rút gọn có từ hai service liên quan trở xuống thì vẽ to hơn (lớp `.focus-roomy`), vì khung còn thừa chỗ.
 
@@ -192,7 +192,7 @@ Mỗi service một hàng, chỉ tô ô vượt ngưỡng và các ô kề nhau 
 
 - **Do** để câu số đo ngay dưới kết luận nói về đúng thành phần nêu trong kết luận.
 - **Do** viết "nghi ngờ", "điểm", "lỗi lan rõ nhất"; quy tắc câu chữ đầy đủ ở `PRODUCT.md`.
-- **Do** thử ở 1280, 1440, 1920, 768 và 375 px với cả sự cố một, hai và ba service liên quan.
+- **Do** thử ở 1280, 1440, 1536 (màn 1920 phóng to 125%), 1920, 768 và 375 px với cả sự cố một, hai và ba service liên quan.
 - **Do** dùng icon Lucide cho mọi icon.
 
 ### Don't:

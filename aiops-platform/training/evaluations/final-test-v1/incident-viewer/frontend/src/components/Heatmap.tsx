@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { IncidentDetail, Timeline as TimelineData, TimelineCell } from '../api';
 import { formatRatio, formatTime, symptomSentence } from '../lib/format.mjs';
 import { scrollTo } from '../lib/scroll';
+import { useWidth } from '../lib/width';
 import { notableRows } from '../lib/story.mjs';
 import {
   LEVEL_BOUNDS,
@@ -22,7 +23,10 @@ interface Props {
   whole: boolean;
 }
 
-const VIEW_WIDTH = 1000;
+/** Bề ngang hình tính theo đơn vị của hình. Khung rộng hơn mức này thì hình dài thêm chứ chữ không phình. */
+const MIN_VIEW_WIDTH = 1000;
+/** Một đơn vị của hình to nhất chừng này px, để chữ trong hình bằng chữ của trang. */
+const MAX_SCALE = 1.05;
 const LABEL_WIDTH = 166;
 /** Chừa chỗ cho nửa nhãn giờ cuối cùng. */
 const RIGHT = 22;
@@ -40,6 +44,8 @@ const LEVELS = ['1', '2', '3'];
 export function Heatmap({ timeline, incident, selected, whole }: Props) {
   // Nhớ tên service, không nhớ số thứ tự: số hàng đổi được trong lúc con trỏ còn ở trên hình.
   const [active, setActive] = useState<{ service: string; column: number } | null>(null);
+  const [frame, width] = useWidth();
+  const viewWidth = Math.max(MIN_VIEW_WIDTH, Math.round(width / MAX_SCALE));
   const { windows } = timeline;
   if (windows.length === 0) return null;
 
@@ -47,7 +53,7 @@ export function Heatmap({ timeline, incident, selected, whole }: Props) {
   const suspect = incident.top1?.service ?? null;
   const every = orderRows(timeline.rows, ranked);
   const rows = whole ? every : notableRows(every, [suspect, selected]);
-  const scale = timeScale(windows, VIEW_WIDTH - LABEL_WIDTH - RIGHT);
+  const scale = timeScale(windows, viewWidth - LABEL_WIDTH - RIGHT);
   const x = (time: string | number) => LABEL_WIDTH + scale.x(time);
   const bottom = TOP + rows.length * ROW;
   const activeRow = rows.findIndex((row) => row.service === active?.service);
@@ -58,7 +64,7 @@ export function Heatmap({ timeline, incident, selected, whole }: Props) {
 
   const point = (event: PointerEvent<SVGSVGElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
-    const ratio = (VIEW_WIDTH - LABEL_WIDTH) / bounds.width;
+    const ratio = (viewWidth - LABEL_WIDTH) / bounds.width;
     const left = (event.clientX - bounds.left) * ratio;
     const row = rows[Math.floor(((event.clientY - bounds.top) * ratio - TOP) / ROW)];
     const column = windows.findIndex(
@@ -84,14 +90,14 @@ export function Heatmap({ timeline, incident, selected, whole }: Props) {
   // Màn hình hẹp: lúc bắt đầu nằm ngay bên phải cột tên, chừa chỗ cho nhãn của vạch.
   const opening = incident.estimated_start_time ?? incident.detected_at;
   return (
-    <figure className="heatmap">
-      <div className="figure-scroll" ref={scrollTo((x(opening) - 125) / VIEW_WIDTH)}>
+    <figure className="heatmap" ref={frame}>
+      <div className="figure-scroll" ref={scrollTo((x(opening) - 125) / viewWidth)}>
         <div className="heat-frame">
           {/* Hình riêng cho cột tên để nó đứng yên khi cuộn ngang. */}
           <svg
             className="heat heat-names"
             viewBox={`0 0 ${LABEL_WIDTH} ${bottom + 55}`}
-            style={{ flexBasis: `${(LABEL_WIDTH / VIEW_WIDTH) * 100}%` }}
+            style={{ flexBasis: `${(LABEL_WIDTH / viewWidth) * 100}%` }}
             aria-hidden="true"
           >
             {rows.map((row, rowIndex) => (
@@ -107,7 +113,7 @@ export function Heatmap({ timeline, incident, selected, whole }: Props) {
           </svg>
           <svg
             className="heat heat-plot"
-            viewBox={`${LABEL_WIDTH} 0 ${VIEW_WIDTH - LABEL_WIDTH} ${bottom + 55}`}
+            viewBox={`${LABEL_WIDTH} 0 ${viewWidth - LABEL_WIDTH} ${bottom + 55}`}
             role="application"
             tabIndex={0}
             aria-label="Bảng màu bất thường của từng service theo thời gian. Dùng phím mũi tên để đọc từng ô, hoặc mở bảng chữ bên dưới."
@@ -140,7 +146,7 @@ export function Heatmap({ timeline, incident, selected, whole }: Props) {
                 <g key={row.service} className={row.service === suspect ? 'heat-red' : undefined}>
                   <path
                     className="heat-base"
-                    d={`M${LABEL_WIDTH} ${top + ROW / 2}H${VIEW_WIDTH - RIGHT}`}
+                    d={`M${LABEL_WIDTH} ${top + ROW / 2}H${viewWidth - RIGHT}`}
                   />
                   {row.cells.map((cell, column) => (
                     <Cell
@@ -178,7 +184,7 @@ export function Heatmap({ timeline, incident, selected, whole }: Props) {
               label="xác nhận hết"
               // Sát mép phải thì nhãn quay vào trong, không thì bị cắt.
               side={
-                incident.resolved_at && VIEW_WIDTH - x(incident.resolved_at) < RESOLVED_LABEL
+                incident.resolved_at && viewWidth - x(incident.resolved_at) < RESOLVED_LABEL
                   ? 'end'
                   : 'start'
               }
